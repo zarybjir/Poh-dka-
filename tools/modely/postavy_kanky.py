@@ -51,7 +51,7 @@ def letavka():
 def bodlina(a, b, r, c, n=6):
     a = v3(a); b = v3(b); return hadice([a, a+(b-a)*.45+[0, 0, r*.25], b], [r, r*.62, r*.06], n, 3, konec=False)
 def pichlous():
-    p = Postava(); p.uzel("telo", (0, 0, 0)); f = nad_zemi(.02, un(.05, ell((0, 0, .235), (.205, .195, .200)), *louze(.17, .065, 6, 4))); p.dej("telo", sit(f, (-.3, -.3, -.02), (.3, .3, .5), .020), inkoust((0, .44)))
+    p = Postava(); p.uzel("telo", (0, 0, 0)); f = nad_zemi(.02, un(.05, ell((0, 0, .235), (.205, .195, .200)), *louze(.145, .070, 6, 4))); p.dej("telo", sit(f, (-.3, -.3, -.02), (.3, .3, .5), .020), inkoust((0, .44)))
     C = v3((0, .02, .22)); sp = lambda c: mal(K2, fn=lambda P, N, Q: (lambda t: Q*(1-t)+L3("#f08bb8")*t)(hlad(.215, .325, np.linalg.norm(P-C, axis=1))[:, None]))
     for i in range(46):
         z = 1-(i+.5)/46*1.32; a = i*2.39996; h = math.sqrt(max(0, 1-z*z)); d = v3((h*math.sin(a), -h*math.cos(a), z))
@@ -66,7 +66,7 @@ def plivnik():
     p.dej("telo", sit(f, (-.28, -.28, -.02), (.28, .28, .56), .019), inkoust((0, .5)))
     for s, a, L in ((1, 35, .30), (-1, -25, .27), (1, 150, .22)):
         q = math.radians(a); d = v3((s*math.cos(q), -math.sin(q)*.8, 0)); w = v3((-d[1], d[0], 0)); b0 = v3((.028*s, .03, .15))
-        fn = lambda u, v: b0+d*(L*u)[:, None]+w*((v-.5)*.125*np.sin(np.pi*np.minimum(u*.92+.06, 1))**.8)[:, None]+v3((0, 0, 1))*(.42*u*(1-u)*.55-.03*u+.030*abs(v-.5)*2)[:, None]
+        fn = lambda u, v: b0+d*(L*u)[:, None]+w*((v-.5)*.125*np.sin(np.pi*np.minimum(u*.92+.06, 1))**.8)[:, None]+v3((0, 0, 1))*(.42*u*(1-u)*.55-.03*u+.030*abs(v-.5)*2*np.sin(np.pi*np.minimum(u*.92+.06, 1)))[:, None]
         S = plocha(fn, 9, 5, tl=.014); S = S if S.normaly()[22][2] > 0 else plocha(fn, 9, 5, tl=.014, ven=-1); p.dej("telo", S, mal("#4f6fc0", "#34408c", "#7fa0e6"))
     # hlava: baňka s velkou pusou dopředu
     c = v3((0, -.01, .62)); f = un(.03, ell(c, (.150, .150, .145)), ell(c+[0, .10, .0], (.10, .10, .10))); rt = tor((0, 0, 0), .082, .036, None); M = rotm((84, 0, 0)); uc = c+[0, -.135, -.035]; lip = lambda P: rt((P-uc) @ M)
@@ -75,7 +75,7 @@ def plivnik():
     p.dej("hlava", sit(f2, (-.25, -.30, .40), (.25, .26, .85), .017), inkoust((.48, .78)) if 0 else (lambda P, N: lp(P, N, inkoust((.48, .78))(P, N)))); p.dej("hlava", elip(uc+[0, .03, -.045], (.045, .055, .022), sub=2), mal("#ef7d9d", sum_=0))
     for i in range(8):
         a = 2*np.pi*i/8+.2; d = v3((math.sin(a), 0, math.cos(a))); w = v3((d[2], 0, -d[0])); b0 = c+[0, .055, 0]; L = .150
-        fn = lambda u, v: b0+d*(.105+L*u)[:, None]+w*((v-.5)*.155*np.sin(np.pi*(u*.80+.17))**.7)[:, None]+v3((0, 1, 0))*(.02-.075*u*u*1.0+.10*u*(1-u)+.028*(2*abs(v-.5))**2)[:, None]
+        fn = lambda u, v: b0+d*(.105+L*np.sin(u*np.pi/2))[:, None]+w*((v-.5)*.145*okvet(u, .35, .6))[:, None]+v3((0, 1, 0))*(.02-.075*u*u*1.0+.10*u*(1-u)+.028*(2*abs(v-.5))**2)[:, None]
         S = plocha(fn, 8, 5, tl=.016); S = S if S.normaly()[17][1] < 0 else plocha(fn, 8, 5, tl=.016, ven=-1); p.dej("hlava", S, mal("#a355c4" if i % 2 else "#c069c8", fn=lambda P, N, C: C*(.55+.6*hlad(.10, .24, np.hypot(P[:, 0]-c[0], P[:, 2]-c[2])))[:, None]))
     oci(p, f, .060, .715, .058, rodic="hlava", smer=(.25, -1, .45), vicko=44, sklon=-12); p.uzel("usta", uc+[0, -.05, 0], "hlava"); lesk(p, "hlava", f, -.112, .690, .018); p.hotovo()
 def tlustokanka():

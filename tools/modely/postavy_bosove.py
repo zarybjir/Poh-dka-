@@ -59,7 +59,7 @@ def brcal():
         F = [kap((x, 0, .16), (x, .0, .06), .050, .055), ell((x, .035, .040), (.060, .055, .042))]; T = []
         for a in (-26, 0, 26): e = v3((x+s*.02+.235*math.sin(math.radians(a)), -.215*math.cos(math.radians(a))-.02, .026)); T.append(e); F += [kap((x, -.02, .050), e, .042, .026), ell(e, .033)]
         F += [ell((x+s*.012, -.105, .026), (.088, .105, .017))]; p.dej("noha_"+n, sit(nad_zemi(.008, un(.018, *F)), (x-.19, -.31, -.02), (x+.19, .13, .24), .021), ku)
-    p.hotovo(dosah=.25)
+    p.hotovo(dosah=.25, strop=25000)
 
 def skvarek():
     p = Postava(); p.uzel("telo", (0, .05, .75)); p.uzel("hlava", (0, -.05, 2.12), "telo"); p.uzel("celist", (0, -.12, 2.28), "hlava"); p.uzel("klobouk", (0, .02, 2.95), "hlava")
@@ -103,7 +103,7 @@ def skvarek():
         x = s*.46; p.uzel("noha_"+n, (x, 0, .62)); L = un(.12, ell((x, -.02, .52), (.33, .36, .36)), kap((x, -.05, .35), (x, -.08, .16), .22, .19), ell((x+s*.03, -.24, .13), (.245, .32, .15)), *[ell((x+s*.03+dx, -.50+abs(dx)*.25, .10), (.085, .11, .095)) for dx in (-.145, 0, .145)]); p.dej("noha_"+n, sit(nad_zemi(.03, L), *ob(s, (.06, -.75, -.03), (.90, .45, .98)), .064, .6), dr((0, .9)))
         for dx in (-.145, 0, .145): p.dej("noha_"+n, bodlina((x+s*.03+dx, -.565+abs(dx)*.25, .095), (x+s*.03+dx*1.1, -.70+abs(dx)*.25, .035), .055, None, 7), mal("#fff3d6", "#d9b27a", sum_=0))
         for q, r in (((s*.80, .10, 1.25), .10), ((s*.86, .02, 1.02), .085), ((s*.74, .32, 1.42), .075)): d = norm(v3(q)-v3((0, .05, 1.1))); p.dej("telo", nalep(t, kruh(0, 0, r, r*.8, 14), .012, 2, d, v3(q)*.6+v3((0, .05, 1.1))*.4), mal("#c9486a", sum_=0), stin=0)
-    p.hotovo(dosah=.45)
+    p.hotovo(dosah=.45, strop=25000)
 
 LED = lambda z=None: mal("#a9dcf4", "#5a9fdc", "#f4fcff", z=z, sum_=.05)
 def rampouch_cep(a, b, r, n=7): a, b = v3(a), v3(b); return hadice([a, a+(b-a)*.35, a+(b-a)*.75, b], [r*.35, r, r*.86, r*.5, r*.03], n, 3)
@@ -144,7 +144,7 @@ def rampouch():
     zz = v3((-.655, -.235, .80)); p.dej("predlokti_p", hadice([zz+[0, 0, -.62], zz+[0, 0, .2], zz+[0, 0, .72]], [.026, .032, .026], 8, 3), mal("#e9b93c", "#b17a26", "#ffe08a"), "kov"); T = zz+[0, 0, .86]
     for i in range(6): a = 2*np.pi*i/6; d = v3((math.cos(a), 0, math.sin(a))); p.dej("predlokti_p", hadice([T+d*.03, T+d*.11, T+d*(.21 if i % 2 else .25)], [.030, .038, .003], 5, 2), LED(), hrana=30)
     p.dej("predlokti_p", elip(T, (.075, .065, .075), sub=2), mal("#4f9fe0", "#3a6fd0", "#d3f3ff"), "hladka.svit"); p.dej("predlokti_p", elip(zz+[0, 0, .70], .045, sub=2), mal("#e9b93c", "#b17a26", "#ffe08a"), "kov")
-    p.zvetsi(("hlava", "klobouk", "oko_l", "oko_p"), (0, 0, 1.60), 1.17); p.hotovo(dosah=.4)
+    p.zvetsi(("hlava", "klobouk", "oko_l", "oko_p"), (0, 0, 1.60), 1.17); p.hotovo(dosah=.4, strop=25000)
 
 def duha(z0, z1, k=1.):
     R = A([L3(c) for c in ("#8a5fd6", "#4a7fe0", "#38b5ad", "#6cc04f", "#f2c933", "#f0893a", "#e2504f")]); return lambda P: (lambda t: np.stack([np.interp(t, range(7), R[:, i]) for i in range(3)], 1)*k)(np.clip((P[:, 2]-z0)/(z1-z0), 0, 1)*6)
@@ -186,7 +186,7 @@ def _kankal(bar):
         G += [cara([h0+[-s*.010, -.026, 0], h0+[-s*.034, -.060, -.022], h0+[-s*.036, -.088, -.055]], [.012, .011, .0065], .006)]; p.dej("predlokti_"+n, sit(un(.008, *G), *ob(s, (.17, -.16, .12), (.34, .06, .36)), .0098, .5), RU if 0 else ku)
         x = s*.055; p.dej("noha_"+n, sit(cara([(x, 0, .43), (x*1.15, -.004, .25), (x*1.12, .004, .085)], [.042, .027, .023], .02), *ob(s, (.0, -.06, .03), (.13, .07, .50)), .0155), KA, "latka"); L = un(.02, ell((x*1.15, -.040, .034), (.040, .078, .036)), kap((x*1.12, .004, .05), (x*1.12, .004, .095), .030, .032), cara([(x*1.15, -.085, .032), (x*1.2, -.150, .030), (x*1.2, -.185, .062), (x*1.2, -.170, .092)], [.030, .020, .012, .008], .015)); p.dej("noha_"+n, sit(nad_zemi(.006, L), *ob(s, (.0, -.23, -.01), (.13, .06, .15)), .0145), BO)
         p.dej("noha_"+n, elip((x*1.2, -.166, .098), .014, sub=1), mal("#f2c14e", sum_=0))
-    p.zvetsi(("hlava", "klobouk", "oko_l", "oko_p", "usta"), (0, 0, .745), 1.13); p.hotovo()
+    p.zvetsi(("hlava", "klobouk", "oko_l", "oko_p", "usta"), (0, 0, .745), 1.13); p.hotovo(strop=25000)
 def kankal(): _kankal(False)
 def kankal_barevny(): _kankal(True)
 if __name__ == "__main__": bezi({f.__name__: f for f in (brcal, skvarek, rampouch, kankal, kankal_barevny)})

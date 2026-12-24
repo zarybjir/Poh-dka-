@@ -23,7 +23,8 @@ var face := Vector3(-1, 0, 0)
 var _stars: Node3D
 func model() -> String: return "velka_kanka"
 func setup() -> void:
-	c = global_position; ar = p.get("r", 7.0); rig = Rig.new(model()); add_child(rig); hpm = p.get("hp", Hra.diff(3, 4, 5)); hp = hpm; rig.rotation.y = atan2(face.x, face.z); _stars = Node3D.new(); add_child(_stars); _stars.position.y = height + .5; for i in 3: var s := Mats.model("tvar_hvezda", true); s.scale = Vector3.ONE * .45; s.position = Vector3(cos(i * TAU / 3) * .8, 0, sin(i * TAU / 3) * .8); _stars.add_child(s)
+	c = global_position; if p.has("stred"): c = L.floor_pos(Vector3(p.stred[0], 0, p.stred[1]))
+	ar = p.get("r", 7.0); rig = Rig.new(model()); add_child(rig); hpm = p.get("hp", Hra.diff(3, 4, 5)); hp = hpm; rig.rotation.y = atan2(face.x, face.z); _stars = Node3D.new(); add_child(_stars); _stars.position.y = height + .5; for i in 3: var s := Mats.model("tvar_hvezda", true); s.scale = Vector3.ONE * .45; s.position = Vector3(cos(i * TAU / 3) * .8, 0, sin(i * TAU / 3) * .8); _stars.add_child(s)
 	_stars.visible = false; init()
 func init() -> void: pass
 func pl() -> Hrac: return L.player

@@ -16,7 +16,7 @@ func act(_dt: float) -> void:
 		"ponor":
 			if t < .8: rig.position.y = -2.4 * smoothstep(0, .8, t)
 			if t >= 1.4:
-				_s = (_s + 1 + randi() % (p.mista.size() - 1)) % p.mista.size(); global_position = Vector3(p.mista[_s][0], c.y, p.mista[_s][1]); L.burst(global_position + Vector3.UP * .3, Color(.6, .9, 1), 20); Zvuk.play("namoceni", .7)
+				_s = (_s + 1 + randi() % (p.mista.size() - 1)) % p.mista.size(); global_position = Vector3(p.mista[_s][0], global_position.y, p.mista[_s][1]); L.burst(global_position + Vector3.UP * .3, Color(.6, .9, 1), 20); Zvuk.play("namoceni", .7)
 				if Game.diff > 0 and hp <= hpm - 2 and L.enemies.size() < 4: spawn("kanka", pl().global_position + Vector3(2, 0, 2))
 				go("vynor")
 		"vynor": rig.position.y = -2.4 * (1.0 - smoothstep(0, .6, t)); turn(to_pl(), .5); if t > .9: rig.position.y = 0; go("hazej")

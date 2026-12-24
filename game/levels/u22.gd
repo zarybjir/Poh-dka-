@@ -1,0 +1,43 @@
+extends Level
+## 2-2: valící se sudy, barevné dveře, voda a bedny, vory, řada tvarů, myšák.
+var kb: Vec; var ky: Vec; var kr: Vec; var d1: Vec; var d2: Vec; var b1: Vec; var b2: Vec; var v1: Vec; var v2: Vec; var syr: Vec; var mys: Vec; var tv := []; var sk: Vec; var tr: Vec; var gz: Vec
+func build() -> void:
+	title = "Mlýnský náhon"
+	pole(-4, -3, 10, 6, 0); pole(6, -7, 14, 14, 0); pole(20, -4, 13, 8, 0); pole(26, -7, 3, 3, 0)
+	voda(33, -4, 3, 8, -.6); pole(36, -4, 9, 8, 0); pole(38, 4, 3, 3, 0)
+	voda(45, -5, 22, 10, -.6); pole(54, -2, 3, 4, 0); pole(54, -5, 3, 3, 1)
+	pole(67, -4, 14, 8, 0); pole(81, -4, 5, 8, 3); pole(86, -4, 9, 8, 3)
+	cesta([[-3, 0], [32.5, 0]], 2); cesta([[36, 0], [44.5, 0]], 2); cesta([[67, 0], [79, 0]], 2); cesta([[81, 0], [92, 0]], 2); start(-1, 0)
+	kulisa("vetrnik", 12, -12, {"plocha": 4, "h": 1.25, "toci": "vrtule", "osa_toc": Vector3.BACK, "rychlost": .6}); kulisa("chalupa", 40, -9, {"plocha": 4, "h": .5}); kulisa("mostek_kamenny", 74, -8.5, {"plocha": 3}); kulisa("lampa", 21.5, -3.5); kulisa("lampa", 68, -3.5); kulisa("sud", 7, -6.2); kulisa("sud", 8, -6.4); kulisa("sud", 18.8, -6.3)
+	dej(Napoveda, 4, 0, {"veta": "u22_sudy"}); dej(Napoveda, 22, 0, {"veta": "u22_dvere", "nez": "d1"}); dej(Napoveda, 30, 0, {"veta": "u22_bedna", "nez": "w1"}); dej(Napoveda, 43, 0, {"veta": "u22_vor"}); dej(Napoveda, 71, 0, {"veta": "u22_rada", "nez": "rada"})
+	dej(Koule, 9, -5.5, {"model": "sud", "trasa": [[9, 5.5], [9, -5.5]], "rychlost": 3.0}); dej(Koule, 13, 5.5, {"model": "sud", "trasa": [[13, -5.5], [13, 5.5]], "rychlost": 3.4}); dej(Koule, 17, -5.5, {"model": "sud", "trasa": [[17, 5.5], [17, -5.5]], "rychlost": 4.2, "od": 1})
+	syr = dej(Nosit, 15, 5.8, {"model": "syr"}); mys = dej(Npc, 27.5, -5.8, {"model": "mysak", "vyska": .7, "chce": "syr", "reci": ["mysak_1"], "po": ["mysak_2"], "da": "pismeno", "cislo": 0, "id": "mys"})
+	kb = dej(Kalisek, 21.8, 2.8, {"barva": "b"}); ky = dej(Kalisek, 23.6, 2.8, {"barva": "y"}); d1 = dej(Brana, 25.5, 0, {"barva": "g", "id": "d1"}); dej(Vedro, 22.6, -3.2)
+	for z in [[-4, -1.6], [1.6, 4]]: _zed(25.5, z[0], z[1])
+	b1 = dej(Bedna, 30.5, .5, {"id": "w1"}); b2 = dej(Bedna, 30.5, -1.5, {"od": 1}); dej(Srdicko, 39.5, 5.6)
+	dej(Kasna, 38, -2.6, {})
+	v1 = dej(Plosina, 46.4, 0, {"model": "vor", "body": [[52.6, 0, 0]], "rychlost": 1.8, "jizda": true}); v2 = dej(Plosina, 58.4, 0, {"model": "vor", "body": [[62, 0, 2.6], [65.6, 0, 0]], "rychlost": 1.8, "jizda": true})
+	gz = dej(Nacrt, 79, 0, {"barva": "b", "h": 3.0, "id": "gz"}); dej(Kalisek, 77.6, 3.0, {"barva": "b"})
+	# řada tvarů: hvězda, kapka, hvězda, kapka, ?
+	var R: Array = [["hvezda", "kapka", "hvezda", "kapka", "hvezda"], ["list", "hvezda", "hvezda", "list", "hvezda"], ["kapka", "srdce", "mesic", "mesic", "srdce"]][Game.diff]
+	for i in 4: dej(Kulisa, 69.0 + i * 1.25, -3.2, {"model": "podstavec", "kol": [.95, .7, .95]}); dej(Kulisa, 69.0 + i * 1.25, -3.2, {"model": "tvar_" + R[i], "y": .72, "rot": -45})
+	sk = dej(Sokl, 74.0, -3.2, {"chce": "tvar_" + R[4], "ukaz": false, "id": "rada"}); var N: Array = [["hvezda", "kapka"], ["list", "hvezda"], ["kapka", "srdce", "mesic"]][Game.diff]
+	for i in N.size(): tv.append(dej(Nosit, 69.5 + i * 1.6, 2.9, {"model": "tvar_" + N[i]}))
+	dej(Brana, 76.3, 0, {"kdyz": "rada"}); for z in [[-4, -1.6], [1.6, 4]]: _zed(76.3, z[0], z[1])
+	nepritel("kanka", 23, 1.5); nepritel("letavka", 41, 1); nepritel("plivnik", 55.5, -4, {}); nepritel("kanka", 40, 5, {"od": 1}); nepritel("kalamarnik", 72, 0, {"od": 1}); nepritel("kanka", 87, 1.5); nepritel("tlustokanka", 89, -1, {"od": 1}); nepritel("letavka", 62, 0, {"od": 2}); nepritel("kanka", 71, 0, {"do": 0})
+	rada_kapek(1, 0, 5, 0, 3); rada_kapek(11, 0, 11, 5, 3); rada_kapek(15, 0, 15, -5, 3); rada_kapek(27, 1.5, 32, 1.5, 4); rada_kapek(37, 0, 43, 0, 4); rada_kapek(47, 0, 52, 0, 4); rada_kapek(60, 1.4, 64, 1.2, 4); kap([[79, 0, 1.4], [79, 0, 2.8]]); rada_kapek(83, 0, 89, 0, 4)
+	dej(Pismeno, 55.5, -4.2, {"cislo": 1} if Game.diff == 0 else {"cislo": 1}); tr = dej(Truhla, 93.6, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Cil, 91.6, .4)
+func _zed(x: float, z0: float, z1: float) -> void: for i in maxi(1, roundi((z1 - z0) / 1.2)): dej(Kulisa, x, z0 + (i + .5) * (z1 - z0) / maxi(1, roundi((z1 - z0) / 1.2)), {"model": "sud", "kol": [.9, 1.6, (z1 - z0) / maxi(1, roundi((z1 - z0) / 1.2))]})
+func solve(b: Bot) -> void:
+	await b.go(7, 0); await _mezi(b, 0); await b.go(11, 0); await _mezi(b, 1); await b.go(15, 0); await b.go(14.8, 4.8); await b.use(15, 5.8); await b.go(15, 0)
+	if Game.diff > 0: await _mezi(b, 2)
+	await b.go(20.4, 0); await b.go(21.8, 0); await b.throw_down(); await b.at(kb, 0, -1.1, true); await b.at(ky, 0, -1.1, true); await b.go(24, 0); await b.brush(25.5, 0); await b.flag("d1"); await b.wait(1)
+	await b.at(syr, -1.0, 0); await b.go(24, 0); await b.go(27.4, 0); await b.at(mys, 0, 1.2); await b.flag("mys", 20)
+	await b.go(28.6, -1); await b.push(b1, 1, 0, 3); await b.wait(1.2); await b.go(32.2, .5); await b.jump(33.6, .5, .4); await b.jump(37, .5); await b.go(38, 0)
+	await b.go(44.2, 0); await b.ride(v1, 55, 0); await b.go(55.5, -1.2); await b.jump(55.5, -3.4); await b.go(55.5, -1); await b.go(56.2, 0); await b.ride(v2, 68, 0)
+	await b.at(tv[N_()], 0, -1.1); await b.go(74, -1); await b.at(sk, 0, 1.1); await b.flag("rada"); await b.go(75, 0); await b.wait(1); await b.go(77.6, 1.9); await b.brush(77.6, 3.0); await b.go(77.4, 0); await b.brush(79, 0); await b.wait(.6); await b.lift(gz, 82.4, 0); await b.go(92.6, -1.4); await b.at(tr, -.4, 1.2); await b.wait(1); await b.go(90.6, .4, .8)
+func N_() -> int: return [0, 1, 1][Game.diff]
+## Počká, až sud odjede od cesty.
+func _mezi(b: Bot, i: int) -> void:
+	var q: Vec = things.filter(func(v): return v is Koule)[i]; var last := [q.global_position.z]
+	await b.until(func(): var z: float = q.global_position.z; var pryc := absf(z) > absf(last[0]) and absf(z) > 1.2 and absf(z) < 3.0; last[0] = z; return pryc, 15.0, "sud")

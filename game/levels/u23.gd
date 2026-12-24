@@ -1,0 +1,36 @@
+extends Level
+## 2-3: zvonky u hrnečků, stavidla (páky), hádanka, souboj s vodníkem Brčálem.
+var zv: Vec; var pk := []; var zb: Vec; var boss_: Boss; var ky: Vec; var mo: Vec; var ba: Vec; var tr: Vec
+func build() -> void:
+	title = "Vodníkův dvůr"
+	pole(-4, -3, 14, 6, 0); pole(10, -5, 10, 10, 0); pole(20, -1, 2, 3, 0); pole(22, -5, 12, 10, 0)
+	voda(34, -5, 6, 10, -.6); pole(40, -5, 10, 10, 0); pole(41, 5, 4, 4, 0); pole(50, -1, 2, 3, 0)
+	for i in range(50, 73): for j in range(-11, 12): if Vector2(i + .5 - 62, j + .5).length() < 10.4 and not ter.cells.has(Vector2i(i, j)): dira(i, j, 1, 1, -.6)
+	kruh(62, 0, 5.4, 0); pole(50, -1, 7, 3, 0); pole(67, -1, 6, 3, 0); pole(73, -4, 10, 8, 0)
+	cesta([[-3, 0], [33.5, .5]], 2); cesta([[40, 0], [57, .5]], 2); cesta([[67, .5], [80, .5]], 2); kruh_t(62, 0, 2.2); start(-1, 0)
+	kulisa("mlyn", 28, -10, {"plocha": 5, "h": .5, "toci": "kolo", "osa_toc": Vector3.BACK, "rychlost": .5}); kulisa("lod_papirova", 37, 3.6, {"y": -.55, "rot": 30}); kulisa("lampa", 41, -4.4); kulisa("lampa", 49, -4.4); kulisa("studna", 14.5, -8.5, {"plocha": 2.5}); kulisa("chalupa", 78, -9, {"plocha": 4, "h": .5})
+	dej(Napoveda, 8, 0, {"veta": "u23_zvonky", "nez": "mel"}); dej(Napoveda, 24, 0, {"veta": "u23_paky", "nez": "a&!b&c" if Game.diff > 0 else "a&c"}); dej(Napoveda, 42, 0, {"veta": "u23_zluta", "nez": "mo"}); dej(Napoveda, 52, .5, {"veta": "u23_boss", "vzdy": true, "nez": "boss"})
+	zv = dej(Melodie, 15, -3.6, {"model": "zaba", "skupina": "z", "id": "mel", "tony": [[0, 1, 2], [0, 2, 1, 3], [3, 1, 0, 2, 1]]})
+	for i in Hra.diff(3, 4, 4): dej(Zvonek, 12.4 + i * 1.8, 1.8, {"ton": i, "skupina": "z", "model": "zvonek"})
+	dej(Brana, 20.6, .5, {"kdyz": "mel"})
+	# stavidla: obrázek u brány ukazuje, které páky mají být nahoře
+	for i in 3: pk.append(dej(Paka, 25.5 + i * 2.2, -3.4, {"id": ["a", "b", "c"][i], "stav": i == 1 and Game.diff > 0})); dej(Kulisa, 31.6 + i * .8 - .8, -4.2, {"model": ["tvar_hvezda", "tvar_mesic", "tvar_hvezda"][i], "y": 1.6, "meritko": .8, "rot": -45})
+	dej(Kulisa, 31.6, -4.3, {"model": "cedule", "meritko": 1.5, "rot": -20}); dej(Most, 34, 0, {"delka": 6.0, "kdyz": "a&!b&c"})
+	dej(Kasna, 42.4, -2.8, {}); zb = dej(Npc, 46, -3.4, {"model": "zajic" if false else "zaba", "vyska": .8, "reci": ["zaba_u23"], "hadanka": "had_ryba", "po": ["zaba_u23b"], "id": "had"}); dej(Brana, 50.6, .5, {"kdyz": "had"})
+	ky = dej(Kalisek, 47.4, 3.4, {"barva": "y"}); mo = dej(Nacrt, 45, 6.5, {"barva": "y", "delka": 4.0, "id": "mo"}); voda(45, 5, 4, 4, -.6); pole(49, 5, 3, 3, 0); tr = dej(Truhla, 50.8, 5.8, {"obsah": "pismeno", "cislo": 1})
+	nepritel("kanka", 13, -1); nepritel("letavka", 18, 0, {"od": 1}); nepritel("kanka", 28, 1.5); nepritel("plivnik", 32.5, 3.6, {}); nepritel("pichlous", 26, 3, {"od": 1, "trasa": [[23, 3], [30, 3]]}); nepritel("kalamarnik", 45, 1, {"od": 1}); nepritel("kanka", 44, 2, {"do": 0}); nepritel("letavka", 43, 7, {"od": 2})
+	rada_kapek(1, 0, 8, 0, 5); rada_kapek(23, .5, 31, .5, 5); rada_kapek(35, 0, 39, 0, 3); rada_kapek(41.5, 7.5, 44, 7.5, 3); rada_kapek(45.5, 6.5, 48.5, 6.5, 3); rada_kapek(52, .5, 55, .5, 3); rada_kapek(74, .5, 77, .5, 3)
+	dej(Pismeno, 33, -4.2, {"cislo": 0}); dej(Pismeno, 81.4, -3, {"cislo": 2}); dej(Srdicko, 48.6, -4)
+	ba = dej(Kasna, 53.6, -.0 + 0.0, {"dosah": 2.0}) if false else null; dej(Srdicko, 62, 4.4); dej(Srdicko, 62, -4.4)
+	boss_ = BossVodnik.new(); boss_.L = self; boss_.p = {"r": 9.6, "stred": [62, 0], "mista": [[69, 4.2], [69, -4.2], [62, -8], [55.4, -5], [55.4, 5.6], [62, 8]]}; boss_.position = Vector3(69, -.55, -4.2); enemies.append(boss_)
+	dej(Brana, 68.4, .5, {"kdyz": "boss"}); dej(Cil, 80, .5)
+func kruh_t(cx: float, cz: float, r: float) -> void: for c in ter.cells: if Vector2(c.x + .5 - cx, c.y + .5 - cz).length() < r: ter.cells[c][1] = 1
+func _process(dt: float) -> void:
+	super(dt)
+	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and player.global_position.distance_to(Vector3(62, 0, 0)) < 4.4: boss_.begin()
+func solve(b: Bot) -> void:
+	await b.go(10.6, -1.4); await b.melody(zv); await b.flag("mel"); await b.go(19, .5); await b.go(24, 0)
+	await b.at(pk[0], 0, 1.1); if Game.diff > 0: await b.at(pk[1], 0, 1.1)
+	await b.at(pk[2], 0, 1.1); await b.wait(1.5); await b.go(33, -3.4); await b.go(33, 0); await b.go(41, 0); await b.go(42.4, -.6)
+	await b.go(47.4, 1); await b.at(ky, 0, -1.1, true); await b.go(43.4, 4); await b.go(43.4, 6.5); await b.brush(45, 6.5); await b.wait(1.2); await b.go(49.6, 6.6); await b.at(tr, 0, 1.2); await b.wait(.8); await b.go(49.6, 6.5); await b.go(43.6, 6.5); await b.go(43.4, 2); await b.go(46, -2.2)
+	await b.use(46, -3.4); await b.flag("had", 30); await b.go(49, .5); await b.wait(1); await b.go(60, .5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(66, .5); await b.go(74, .5); await b.go(81, -2.4); await b.go(79, .5, .8)

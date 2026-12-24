@@ -23,7 +23,7 @@ func build() -> void:
 	b1 = dej(Bedna, 48.5, 5.5, {}); b2 = dej(Bedna, 47.5, 3.5, {"od": 1}); 
 	s2 = dej(Npc, 60, 1.6 if Game.diff == 0 else 2.6, {"model": "sova", "vyska": .9, "reci": ["sova_u12"], "hadanka": "had_hreben", "po": ["sova_ano"], "id": "had"}); dej(Brana, 63.5, 4.5, {"kdyz": "had"})
 	dej(Kalisek, 70.5, 3.4, {"barva": "r"}); n3 = dej(Nacrt, 68, -2.6, {"barva": "r", "id": "n3", "v": 12.2}); dej(Plosina, 71.2, -6.5, {"model": "list_plosina", "meritko": 1.25, "body": [[75.8, 7.5, -6.5]], "rychlost": 1.6})
-	dej(Pismeno, 22.8, -4.6, {"cislo": 0, "znak": "M", "y": 2.5}); dej(Pismeno, 50, -12.2, {"cislo": 1, "znak": "E"}); tr = dej(Truhla, 88.4, -9.5, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 79, -10)
+	dej(Pismeno, 22.8, -4.6, {"cislo": 0, "y": 2.5}); dej(Pismeno, 50, -12.2, {"cislo": 1, "znak": "E"}); tr = dej(Truhla, 88.4, -9.5, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 79, -10)
 	dej(Cil, 87.4, -6)
 func solve(b: Bot) -> void:
 	await b.at(k1, 0, 1, true); await b.go(12.8, 0); await b.brush(14.4, 0); await b.wait(.5); await b.bounce(14.4, 0, 17.2, 0); await b.go(22, -1); await b.go(22.8, -4.4); await b.go(22, -4.4); await b.brush(22, -6); await b.wait(.5); await b.bounce(22, -6, 22, -9.2)

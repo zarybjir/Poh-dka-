@@ -25,6 +25,7 @@ func _finish() -> void:
 	rig.pose = "jasa"; L.burst(global_position + Vector3.UP, Color(1, .9, .5), 18); Zvuk.play("vyreseno")
 	if p.has("po"): await L.talk(p.po, self)
 	if p.get("da", "") == "klic": pl().keys += 1; Zvuk.play("klic"); L.fly_to_hud(global_position + Vector3.UP, "klic"); L.hud.refresh()
+	if p.get("da", "") == "pismeno": L.got_letter(p.get("cislo", 0), global_position + Vector3.UP)
 	flag(); await get_tree().create_timer(2.0).timeout; if is_instance_valid(rig): rig.pose = p.get("poza", "stoj")
 func can_use(q: Hrac) -> bool: return not _busy and q.held == null and (p.has("reci") or p.has("hadanka")) and visible
 func use(_q: Hrac) -> void:

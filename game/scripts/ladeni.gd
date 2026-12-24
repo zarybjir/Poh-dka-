@@ -8,7 +8,7 @@ static func run(m: Main) -> void:
 	if Game.args.has("odstup"): l.cam.dist = float(Game.args.odstup)
 	var n := 0
 	for s: String in Game.args.get("mista", "%s:%s" % [Game.args.get("x", str(l.start_p.x)), Game.args.get("z", str(l.start_p.z))]).split(","):
-		var q := s.split(":"); var x := float(q[0]); var z := float(q[1]); l.player.global_position = Vector3(x, maxf(l.floor_at(x, z), -3.0), z); l.player.inv = 99; l.player.frozen = true; l.cam.jump_to(l.player.global_position); l.cam.target = l.player.global_position
+		var q := s.split(":"); var x := float(q[0]); var z := float(q[1]); l.player.global_position = Vector3(x, maxf(l.floor_at(x, z), -3.0), z); l.player.inv = 99; l.player.frozen = true; l.player.set_physics_process(false); l.player.rig.visible = true; l.cam.jump_to(l.player.global_position); l.cam.target = l.player.global_position
 		await m.get_tree().create_timer(float(Game.args.get("cas", ".7"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_%d.png" % n if n > 0 else ".png")); n += 1
 	m.get_tree().quit()
 static func _bot(m: Main, l: Level) -> void:

@@ -39,7 +39,7 @@ func _ready() -> void:
 					var x := m.find_child("dlan_p", true, false)
 					if x: var q := glb("stetec"); x.add_child(q); q.rotation = Vector3(1.2, 0, 0)
 				if ev("CEPICE", "") != "":
-					var x := m.find_child("klobouk", true, false); var c := ev("CEPICE", "").split(","); var cn := c[(k if c.size() > 1 else 0) + i * O.size() if c.size() > O.size() else (k % c.size())]
+					var x := m.find_child("klobouk", true, false); var c := ev("CEPICE", "").split(","); var cn := c[(ix - 1) % c.size()]
 					if x: x.add_child(glb(cn))
 					var y := m.find_child("cupryna", true, false)
 					if y and ev("CUPRYNA", "0") == "0": y.visible = false

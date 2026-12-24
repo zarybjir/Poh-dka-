@@ -22,7 +22,7 @@ func build() -> void:
 	dej(Kasna, 40.8, 1.8, {}); ka = dej(Kasna, 47.8, -26.8, {"dosah": 3.9})
 	jb = dej(Npc, 43.6, -28, {"model": "jezibaba", "vyska": 1.3, "reci": ["jezibaba_1", "jezibaba_2"], "samo": true, "id": "jezi", "rot": 0}); dej(Brana, 50.5, -23.5, {"kdyz": "jezi"})
 	rada_kapek(1, 0, 9, 0, 5); rada_kapek(14, -6, 14, -8, 2); rada_kapek(22, 4, 22, 6.5, 3); rada_kapek(26.5, -3.6, 35, -3.6, 5); rada_kapek(43, -4, 43, -8.5, 3); kap([[41.5, -11.5], [44, -13.5]]); rada_kapek(45, -26.5, 49, -26.5, 3); rada_kapek(70, -23.5, 73, -23.5, 3)
-	dej(Pismeno, 13, -9.2, {"cislo": 0, "znak": "D"}); dej(Pismeno, 44.3, -13.5, {"cislo": 1, "znak": "U"}); dej(Truhla, 36.6, -3.8, {"obsah": "pismeno", "cislo": 2, "kdyz": "dl"}); dej(Srdicko, 48.6, -17.8)
+	dej(Pismeno, 13, -9.2, {"cislo": 0}); dej(Pismeno, 44.3, -13.5, {"cislo": 1, "znak": "U"}); dej(Truhla, 36.6, -3.8, {"obsah": "pismeno", "cislo": 2, "kdyz": "dl"}); dej(Srdicko, 48.6, -17.8)
 	boss_ = BossKanka.new(); boss_.L = self; boss_.p = {"r": 8.4}; boss_.position = Vector3(62, 0, -23.5); enemies.append(boss_); dej(Srdicko, 60, -31.2); dej(Srdicko, 60, -15.8)
 	dej(Brana, 68.8, -23.5, {"kdyz": "boss"}); dej(Cil, 75, -23.5)
 func _process(dt: float) -> void:

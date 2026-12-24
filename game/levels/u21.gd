@@ -1,0 +1,37 @@
+extends Level
+## 2-1: lekníny, gejzír (modrá), stonek (zelená = modrá + žlutá), ozubená kola mlýna.
+var kb: Vec; var ky: Vec; var gz: Vec; var st: Vec; var k := []; var h := []; var ryb: Vec; var zab: Vec; var hv: Vec; var lek := []
+const G := "k1&k2&k3"
+func build() -> void:
+	title = "Leknínová tůň"
+	pole(-4, -3, 12, 6, 0); voda(8, -4, 14, 8, -.6); pole(22, -4, 10, 8, 0); pole(32, -4, 8, 8, 3); pole(40, -4, 6, 8, 6); pole(46, -4, 3, 8, 4.25); pole(49, -4, 12, 8, 3)
+	voda(51, 4, 10, 4, 2.4); pole(56, 8, 4, 3, 3); voda(61, -4, 6, 8, 2.2); pole(67, -4, 11, 8, 3)
+	cesta([[-3, 0], [7.5, 0]], 2); cesta([[22, 0], [31, .5]], 2); cesta([[33, 0], [59, 0]], 2); cesta([[67, 0], [75, 0]], 2); start(-1, 0)
+	kulisa("mlyn", 56, -9.5, {"plocha": 5, "h": 3.25, "toci": "kolo", "kdyz": G, "osa_toc": Vector3.BACK}); kulisa("lampa", 4, -2.4); kulisa("cedule", 6.4, -2.2, {"rot": -45}); kulisa("lavicka", 27.5, -3.4); kulisa("plot", 70, -3.5); kulisa("plot", 72, -3.5); kulisa("sud", 50, 3.2); kulisa("sud", 50.9, 3.4)
+	dej(Napoveda, 5, 0, {"veta": "u21_lekniny"}); dej(Napoveda, 27, 0, {"veta": "u21_gejzir", "nez": "gz"}); dej(Napoveda, 35, 0, {"veta": "u21_zelena", "nez": "st"}); dej(Napoveda, 53, 0, {"veta": "u21_kola", "nez": G})
+	for q in [[9.7, 0], [12.3, .9], [17.6, .7], [20.2, 0]]: lek.append(dej(Plosina, q[0], q[1], {"model": "lekin"}))
+	lek.append(dej(Plosina, 15, 1.6, {"model": "lekin", "body": [[15, 0, -1.4]], "rychlost": 1.1, "cekani": 1.0})); dej(Plosina, 13.4, -2.4, {"model": "lekin"})
+	ryb = dej(Nosit, 23.4, 3.0, {"model": "rybicka"}); zab = dej(Npc, 26, -2.9, {"model": "zaba", "vyska": .8, "chce": "rybicka", "reci": ["zaba_1", "zaba_2"], "po": ["zaba_3"], "da": "pismeno", "cislo": 0, "id": "zaba"})
+	kb = dej(Kalisek, 28.6, 2.8, {"barva": "b"}); gz = dej(Nacrt, 30.6, 0, {"barva": "b", "h": 3.0, "id": "gz"})
+	ky = dej(Kalisek, 34.4, -2.8, {"barva": "y"}); dej(Kalisek, 34.4, 2.8, {"barva": "b"}); dej(Vedro, 33, -3.2); st = dej(Nacrt, 38, 0, {"barva": "g", "h": 3.0, "id": "st"})
+	var P := [["ozubene_kolo_l", 51.5, 1.2], ["ozubene_kolo_m", 53.5, .8], ["ozubene_kolo_s", 54.8, .5]]; var where := [[44, -3], [58, 9.6], [47.4, 2.8]]
+	for i in 3:
+		h.append(dej(Sokl, P[i][1], -3.3, {"model": "hridel", "vyska": 1.3, "chce": P[i][0], "id": "k%d" % (i + 1), "toci": G, "rychlost": [.7, -1.05, 1.68][i], "malba": 8.0})); k.append(dej(Nosit, where[i][0], where[i][1], {"model": P[i][0], "dy": P[i][2]}))
+	dej(Plosina, 58, 5.2, {"model": "lekin", "y": 3.0}); dej(Plosina, 57.6, 7.0 - .15, {"model": "lekin", "y": 3.0})
+	dej(Kasna, 24.4, -2.6, {}); dej(Kasna, 50.8, -.2 + 2.3, {}); dej(Most, 61, 0, {"delka": 6.0, "kdyz": G})
+	nepritel("kanka", 26, 2, {"od": 1}); nepritel("letavka", 29, -1, {"od": 1}); nepritel("kanka", 43, 1); nepritel("plivnik", 45, -3, {"od": 1}); nepritel("letavka", 55, 1.5); nepritel("pichlous", 58, 2, {"od": 2, "trasa": [[53, 2.4], [60, 2.4]]}); nepritel("kanka", 70, 1.5); nepritel("kanka", 72, -1.5, {"od": 1})
+	rada_kapek(1, 0, 6, 0, 4); kap([[9.7, 0], [12.3, .9], [17.6, .7], [20.2, 0], [13.4, -2.4]]); rada_kapek(23, 0, 28, 0, 4); kap([[30.6, 0, 1.4], [30.6, 0, 2.6]]); rada_kapek(33, 1.8, 36, 1.8, 3); kap([[36.9, 0, 3.7], [38.5, 1, 4.9], [39.1, 0, 5.5]]); rada_kapek(41, 0, 45, 0, 4); rada_kapek(57, 8.6, 59, 8.6, 3); rada_kapek(62, 0, 66, 0, 4); rada_kapek(69, 0, 73, 0, 3)
+	dej(Pismeno, 13.4, -2.4, {"cislo": 1}); hv = dej(Truhla, 76.8, -2.4, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 59.2, 10, {}); dej(Cil, 75, .6)
+func solve(b: Bot) -> void:
+	await b.go(7.4, 0); await b.jump(9.7, 0, .3); await b.jump(12.3, .9, .3); await b.jump(13.4, -2.4, .4); await b.jump(12.3, .9, .3); await b.hop_on(lek[4], 15, .6, 15, .6, 17.6, .7); await b.jump(20.2, 0, .3); await b.jump(23.2, 0)
+	await b.carry(ryb, [[25, 1]], zab, .1, 1.2); await b.flag("zaba", 20); await b.go(28.6, 1.7); await b.at(kb, 0, -1.1, true); await b.go(28.6, 0); await b.brush(30.6, 0); await b.wait(.6); await b.lift(gz, 33.4, 0)
+	await b.at(ky, 0, 1.1, true); await b.go(35.6, 0); await b.go(36.2, 0); await b.brush(38, 0); await b.wait(1.2); await b.climb(st, 41, -.9)
+	await b.carry(k[0], [[45, -1], [47.5, -1], [49.6, -1]], h[0]); await b.go(50, -.5); await b.go(49.5, .8); await b.jump(47.8, 1.0)
+	await b.carry(k[2], [[49.6, 2.6], [50.5, 0]], h[2])
+	for i in 4: if not get_flag("k2"): await _ostrov(b)
+	await b.flag("k1&k2&k3"); await b.wait(1.5)
+	await b.go(60, 0); await b.go(68, 0); await b.at(hv, -.4, 1.2); await b.wait(1); await b.go(74, .4, .8)
+func _ostrov(b: Bot) -> void:
+	await b.go(58, 0); await b.go(58, 3.3); await b.jump(58, 5.2, .4); await b.jump(57.6, 6.85, .4); await b.go(57.6, 9.8)
+	var q: Vector3 = k[1].global_position; await b.go(57.4, 9.3); await b.use(q.x, q.z); await b.go(57.6, 8.4); await b.jump(57.6, 6.85, .4); await b.jump(58, 5.2, .4); await b.jump(58, 3); await b.go(57, 0); await b.at(h[1], 0, 1.1); await b.wait(.4)
+	if not get_flag("k2") and k[1].global_position.z < 4: await b.carry(k[1], [], h[1])

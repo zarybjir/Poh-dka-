@@ -185,6 +185,9 @@ def nalep(f, obrys, off=.003, kruhu=4, smer=(0, -1, 0), stred=None, R=1., hloub=
     S = Sit(P, F); return S if (S.normaly()[0] @ s) > 0 else S.otoc()
 def kruh(x, z, rx, rz=None, n=20, rot=0, p=2.):
     rz = rz or rx; a = np.linspace(0, 2*np.pi, n, False); c, s = np.cos(a), np.sin(a); X = rx*np.sign(c)*abs(c)**(2/p); Z = rz*np.sign(s)*abs(s)**(2/p); r = math.radians(rot); return np.stack([x+X*math.cos(r)-Z*math.sin(r), z+X*math.sin(r)+Z*math.cos(r)], 1)
+def okvet(u, od=.25, kde=.6):
+    """Šířka oblého okvětního lístku podél u (0 až 1): u stonku od, nejširší v kde, na konci kulatá."""
+    a = od+(1-od)*np.sin(np.pi/2*np.clip(u/kde, 0, 1)); b = np.sqrt(np.clip(1-((u-kde)/(1-kde)*.985)**2, 0, 1)); return np.where(u < kde, a, b)
 def krivka(p, n=8): return A([q[:] for q in lib.curve([tuple(map(float, q)) for q in p], n)])
 def hadice(p, rad, seg=8, n=6, hlad_=True, splost=1., nor=None, konec=True):
     """Trubice hladkou křivkou, rad seznam (interpoluje se). splost = poměr tloušťky ke šířce, nor = směr tloušťky (bod nebo funkce(P))."""
@@ -263,7 +266,16 @@ class Postava:
             if u in s.d: s.d[u] = [(Sit((S.V-st)*k+st, S.F), *z) for S, *z in s.d[u]]
             r, l = s.u[u]; s.u[u] = (r, (l-st)*k+st)
         return s
-    def hotovo(s, ao=.55, dosah=.14, paprsku=20, skryte=True):
+    def _dieta(s, strop):
+        """Nad stropem trojúhelníků zjednoduší větší části (obličej, oči a nálepky nechá)."""
+        poc = lambda S: sum(len(f)-2 for f in S.F); L = [(u, i) for u in s.d for i in range(len(s.d[u]))]; celk = sum(poc(s.d[u][i][0]) for u, i in L)
+        L = [(u, i) for u, i in L if poc(s.d[u][i][0]) >= 100 and ".ciste" not in s.d[u][i][2] and not u.startswith("oko") and (u, i) != ("hlava", 0)]; k = sum(poc(s.d[u][i][0]) for u, i in L)
+        if celk <= strop or not L: return
+        r = max(.45, 1-(celk-strop*.995)/k); print("dieta %d na %.2f" % (celk, r))
+        for u, i in L:
+            S, C, *z = s.d[u][i]; N = zjemni(S, None, r); uz = np.unique([j for f in S.F for j in f]); W = S.V[uz]
+            q = np.concatenate([np.argmin(((B[:, None]-W[None])**2).sum(-1), 1) for B in np.array_split(N.V, len(N.V)//200+1)]); s.d[u][i] = (N, C[uz][q], *z)
+    def hotovo(s, ao=.55, dosah=.14, paprsku=20, skryte=True, strop=12000):
         V = []; F = []; o = 0
         if os.environ.get("ROZPIS"):
             for u in s.d: print(u, [sum(len(f)-2 for f in S.F) for S, *_ in s.d[u]])
@@ -274,6 +286,7 @@ class Postava:
         T = BVHTree.FromPolygons(np.vstack(V).tolist(), F) if ao and V else None
         for u in s.d:
             if skryte and not u.startswith("oko"): _skryte([x for x in s.d[u] if ".sklo" not in x[2]])
+        s._dieta(strop)
         rng = np.random.default_rng(1); D = norm(rng.normal(size=(paprsku, 3))); obj = {}; tri = 0
         for n, (r, loc) in s.u.items():
             if n not in s.d: obj[n] = lib.empty(n); continue

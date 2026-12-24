@@ -58,7 +58,7 @@ func tick(dt: float) -> void:
 	if done:
 		if p.barva == "b":
 			var h: float = p.get("h", 2.5); var per: float = 5.5; var k := fmod(t, per) / per; var y := h * (smoothstep(0.0, .28, k) - smoothstep(.72, .96, k)); var o := _b.position.y; _b.position.y = y; Fx.set_column(_w, .85, y); if near(9.0, 9.0): Zvuk.loop("gejzir", .5)
-			var d := pl().global_position - _b.global_position; if Vector2(d.x, d.z).length() < 1.0 and d.y > -.2 and d.y < .3 and pl().velocity.y <= .1: pl().global_position.y = _b.global_position.y + .01; pl().velocity.y = 0
+			var d := pl().global_position - _b.global_position; if Vector2(d.x, d.z).length() < 1.0 and d.y > -h - .3 and d.y < .3 and pl().velocity.y <= .1: pl().global_position.y = move_toward(pl().global_position.y, _b.global_position.y + .01, dt * 7.0); pl().velocity.y = 0
 		elif p.barva == "o":
 			var f := part("plamen"); if f: f.scale = Vector3.ONE * (1.0 + .08 * sin(t * 11.0)) + Vector3.UP * .1 * sin(t * 7.0)
 			if near(7.0, 5.0): Zvuk.loop("ohen", .4)

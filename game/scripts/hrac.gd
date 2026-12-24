@@ -41,7 +41,7 @@ var hits := 0
 var _platv := Vector3.ZERO
 
 func _init() -> void:
-	collision_layer = 2; collision_mask = 1 | 8 | 16; floor_snap_length = .25; floor_max_angle = deg_to_rad(50); safe_margin = .02
+	platform_floor_layers = 0; platform_wall_layers = 0; collision_layer = 2; collision_mask = 1 | 8 | 16; floor_snap_length = .25; floor_max_angle = deg_to_rad(50); safe_margin = .02
 	_shp = CapsuleShape3D.new(); _shp.radius = .28; _shp.height = 1.0; _col = CollisionShape3D.new(); _col.shape = _shp; _col.position.y = .5; add_child(_col)
 func _ready() -> void:
 	rig = Rig.new(Game.save.hrdina); add_child(rig); rig.hat(Game.save.cepice)

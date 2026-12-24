@@ -95,3 +95,4 @@ func hat(nm: String) -> void:
 	if not n.has("klobouk"): return
 	for c in n.klobouk.get_children(): c.queue_free()
 	if nm != "": n.klobouk.add_child(Mats.model(nm, true))
+	var cu := find_child("cupryna", true, false); if cu: cu.visible = nm == ""

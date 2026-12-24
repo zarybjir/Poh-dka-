@@ -22,7 +22,7 @@ func build() -> void:
 	dej(Kasna, 60.5, 2.8, {})
 	mrkev = dej(Nosit, 66.5, -27.5, {"model": "mrkev"}); zajic = dej(Npc, 58, -26.5, {"model": "zajic", "vyska": .9, "chce": "mrkev", "reci": ["zajic_1", "zajic_2"], "po": ["zajic_3"], "da": "klic", "id": "zajic"})
 	dej(Brana, 68.5, -23.5, {"klic": true}); paka = dej(Paka, 74.5, -26.5, {"id": "p1"}); dej(Most, 77, -24, {"delka": 6.0, "kdyz": "p1"})
-	dej(Pismeno, 38, -5.4, {"cislo": 0, "znak": "L"}); dej(Pismeno, 61, -17, {"cislo": 1, "znak": "E"}); dej(Truhla, 92.5, -21.4, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 55.5, 3.5, {"od": 1})
+	dej(Pismeno, 38, -5.4, {"cislo": 0}); dej(Pismeno, 61, -17, {"cislo": 1, "znak": "E"}); dej(Truhla, 92.5, -21.4, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 55.5, 3.5, {"od": 1})
 	dej(Cil, 91, -24.5)
 func solve(b: Bot) -> void:
 	await b.go(11.3, 0); await b.jump(14.8, 0); await b.go(19, 0); await b.jump(20.9, 0); await b.jump(23.9, 0); await b.jump(26.9, 0); await b.go(30, .5); await b.crouch(true); await b.go(34.6, .5, .25, 20); await b.crouch(false)
