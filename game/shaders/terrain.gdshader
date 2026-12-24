@@ -269,7 +269,7 @@ void fragment() {
 				c += b * cc[i]; nr += b * cn[i]; t += b;
 			}
 			c /= t; nr /= t;
-			c = mix(vec3(1.0), clamp(c, 0.25, 2.6), mix(0.55, 1.0, fade) * mid);
+			c = mix(vec3(1.0), clamp(c, 0.38, 2.2), mix(0.55, 1.0, fade) * mid);
 			nr.xy *= mid;
 		}
 		// hrubší modulace, aby satelit nebyl rozmazaný
@@ -282,8 +282,8 @@ void fragment() {
 		if (rk > 0.03) {
 			vec3 wq = wp + vec3(vnoise(p / 160.0), vnoise(p / 130.0 + 7.0), vnoise(p / 145.0 + 3.0)) * 38.0;
 			vec3 m1 = rock_macro(wq, n, L_ROCK, 330.0, 1.0);
-			vec3 m2 = quality > 0 ? rock_macro(wp + 11.0, n, L_ROCK, 58.0, 0.85) : vec3(1.0, 0.0, 0.0);
-			alb *= mix(1.0, clamp(m1.x * m2.x, 0.16, 2.0) * 1.3, rk);
+			vec3 m2 = quality > 0 ? rock_macro(wp + 11.0, n, L_ROCK, 58.0, 0.75) : vec3(1.0, 0.0, 0.0);
+			alb *= mix(1.0, clamp(m1.x * m2.x, 0.30, 1.9) * 1.22, rk);
 			mnr = (m1.yz * 0.85 + m2.yz * 0.8) * rk;
 		}
 		// horská louka: trsy, kameny a prošlapaná místa

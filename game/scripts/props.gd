@@ -218,8 +218,8 @@ func _falls() -> void:
 		var many := str(d.get("name", "")).to_lower().contains("sju") or str(d.get("name", "")).to_lower().contains("sedm") or str(d.get("name", "")).to_lower().contains("syv")
 		var rep := 6 if many else 1
 		for k in rep:
-			var off := (k - rep * 0.5) * 55.0
-			_fall(Vector2(d.x, d.z), off, foam, 7.0 if many else 11.0)
+			var off := (k - rep * 0.5 + _rng.randf_range(-0.25, 0.25)) * 55.0
+			_fall(Vector2(d.x, d.z), off, foam, (13.0 if many else 19.0) * _rng.randf_range(0.6, 1.25))
 
 func _fall(c: Vector2, off: float, foam: Texture2D, wid: float) -> void:
 	# nejstrmější místo v okolí

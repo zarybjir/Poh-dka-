@@ -154,7 +154,7 @@ func _sky(cfg: Dictionary) -> void:
 	var ex: float = cfg.get("exposure", 1.0)
 	# kompenzace nízkého slunce a zatažené oblohy
 	var lum := sun_col.dot(Vector3(0.3, 0.6, 0.1)) / PI * maxf(sun_dir.y, 0.15) + amb.dot(Vector3(0.3, 0.6, 0.1))
-	env.tonemap_exposure = clampf(1.4 / pow(maxf(lum, 0.02), 0.72), 0.3, 3.0) * ex * lerpf(1.0, 0.72, winter)
+	env.tonemap_exposure = clampf(1.4 / pow(maxf(lum, 0.02), 0.72), 0.3, 3.0) * ex * lerpf(1.0, 0.63, winter)
 	base_exposure = env.tonemap_exposure
 	env.tonemap_white = 12.0
 	env.glow_enabled = true

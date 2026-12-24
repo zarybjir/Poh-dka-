@@ -10,6 +10,19 @@ Austria terrain: © offene Daten Österreichs – Digitales Geländemodell (DGM)
 Soubory game/regions/*/buildings.bin a kanál cest v masks.png jsou odvozené z dat OpenStreetMap a Overture Maps a šíří se pod licencí ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/
 
 # Letadla a protivníci
+"zlin50lx" – helijah, CC-BY 4.0, https://sketchfab.com/3d-models/c2d943fd9e60465cb576903ba2bbbe56 (upraveno)
+"North American T-28 Trojan" – helijah, CC-BY 4.0, https://sketchfab.com/3d-models/aea0923d7cda48eba3a16a03eccc1bf8 (upraveno)
+"Curtiss P-40 Warhawk" – helijah, CC-BY 4.0, https://sketchfab.com/3d-models/4Wh27miUpLqq9B3NUuluXCwZ4Ie (upraveno)
+"martin-baker-mb5.zip" – helijah, CC-BY 4.0, https://sketchfab.com/3d-models/7Bj1jvaIWwSPFEhySDQbonI0iqE (upraveno)
+"Aermacchi MB 339" – helijah, CC-BY 4.0, https://sketchfab.com/3d-models/ab6694051fd04111a1b578b43909e604 (upraveno)
+"Messerschmitt BF 109" – Jankenstein, CC-BY 4.0, https://sketchfab.com/3d-models/5a14d8cc4ee14c9bbd5ba13a38f44f44 (upraveno)
+"p38.zip" – helijah, CC-BY 4.0, https://sketchfab.com/3d-models/gIvHCgk2KedKkOIFe0tQJf54ceI (upraveno)
+"Horten Ho IX / Gotha Go 229" – helijah, CC-BY 4.0, https://sketchfab.com/3d-models/fira25l1WptpPWMZCYwKyQ9j2g6 (upraveno)
+"Stealth Drone concept" – radekstepan, CC-BY 4.0, https://sketchfab.com/3d-models/c1f0bfab4e924753994a8d953aad2621 (upraveno)
+"B17 Bomber "Midland Dime"" – Alex K Greenberg 3D, CC-BY 4.0, https://sketchfab.com/3d-models/68660bbb4dd14d07b8fd0f3a7f80d7a9 (upraveno)
+"Game-ready asset "Antiaircraft gun 25Mm Type 96"" – Daniel_Bakunin, CC-BY 4.0, https://sketchfab.com/3d-models/ae14b1a65be444f0a01f41844e142529 (upraveno)
+"Raketová baterie K-4" – vlastní práce projektu, vlastní dílo,  (upraveno)
+"Vzducholoď „Leviatan“" – vlastní práce projektu, vlastní dílo,  (upraveno)
 
 # Prostředí a textury
 Modely a textury z Poly Haven, licence CC0, adresa https://polyhaven.com/a/<název>:

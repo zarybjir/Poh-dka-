@@ -33,7 +33,7 @@ CFG=dict(
    blades=lambda c:None, spinner=[], delbox=[],
    covers=[[('b',min(s*.95,s*1.62),-.35,max(s*.95,s*1.62),.4)] for s in(-1,1)]+[[('b',-.20,4.16,.20,4.78)]],
    surf=[('AileronR',(3.3,-.685,-.8),(4.985,-.775,-.7)),('AileronL',(-4.985,-.775,-.7),(-3.3,-.685,-.8)),('ElevatorR',(.47,-4.745,-.3),(2.1,-4.87,-.3)),('ElevatorL',(-2.1,-4.87,-.3),(-.47,-4.745,-.3))],
-   rudder=None, rud_cut=((0,-3.95,.09),(0,-4.28,1.41)), tris=70000, jet=True),
+   rudder=None, rud_cut=((0,-3.98,.21),(0,-4.28,1.41)), tris=70000, jet=True),
 )
 import time
 T0=time.time()

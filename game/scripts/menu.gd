@@ -329,6 +329,7 @@ func _hangar_fill(keep := -1) -> void:
 	var s := Planes.stats(pid, up)
 	info.add_child(_ind(Style.label(s.name, 58, Style.INK, 600)))
 	info.add_child(_ind(Style.label("%d / %d%s" % [_pi + 1, Planes.PLAYER.size(), "   ·   vybraný letoun" if pid == Game.save.plane else ""], 26, Style.DIM)))
+	info.add_child(_ind(Style.label(s.about, 28, Style.INK)))
 	for r: Array in [["Rychlost", s.vmax / 260.0, "%d km/h" % int(s.vmax * 3.6)], ["Obratnost", (s.roll * 0.13 + s.pitch * 0.25) , ""], ["Zrychlení", s.accel / 19.0, ""], ["Odolnost", s.hp / 310.0, ""], ["Palebná síla", s.dmg * s.rof / 330.0, ""], ["Rakety", s.missiles / 14.0, str(s.missiles)]]:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 18)

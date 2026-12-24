@@ -280,7 +280,7 @@ func visual(dt: float) -> void:
 	_prop_ang = fposmod(_prop_ang + dt * lerpf(18.0, 55.0, throttle), TAU)
 	for p in props:
 		var bb: Basis = p.get_meta("base")
-		p.transform.basis = bb * Basis(Vector3(0, 0, 1), _prop_ang)
+		p.transform.basis = bb * Basis(Vector3(0, 0, 1), -_prop_ang if p.name == &"Propeller2" else _prop_ang)
 	for m in prop_mats:
 		m.set_shader_parameter("ang", _prop_ang)
 		m.set_shader_parameter("amt", 0.0 if dead else 1.0)

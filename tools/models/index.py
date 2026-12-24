@@ -25,8 +25,8 @@ SIGN='Osy v uzlech (Godot): Propeller rotace kolem místní Z; AileronL/R a Elev
 for d,L in(('aircraft',A),('enemies',E)):
     out=[]
     for id,uid,name,txt in L:
-        j,t,mb=gltf(G/d/f'{id}.glb'); _,lt,_=gltf(G/d/f'{id}_lod1.glb'); w=json.load(open(WK/f'{id}.json')); s=SRC.get(uid) if uid else None
-        out.append(dict(id=id,file=f'{id}.glb',lod=f'{id}_lod1.glb',name=name,description=txt,length=w['length'],span=w['span'],wingspan=w['span'],height=w['height'],tris=t,lod_tris=lt,size_mb=mb,
+        j,t,mb=gltf(G/d/f'{id}.glb'); L1=G/d/f'{id}_lod1.glb'; lt=gltf(L1)[1] if L1.exists() else 0; w=json.load(open(WK/f'{id}.json')); s=SRC.get(uid) if uid else None
+        out.append(dict(id=id,file=f'{id}.glb',lod=f'{id}_lod1.glb' if lt else '',name=name,description=txt,length=w['length'],span=w['span'],wingspan=w['span'],height=w['height'],tris=t,lod_tris=lt,size_mb=mb,
           author=s['author'] if s else 'vlastní práce projektu',title=s['title'] if s else name,url=s['url'] if s else '',license=LIC[s['license']][0] if s else 'vlastní dílo',license_url=LIC[s['license']][1] if s else '',
           changes='Upravená geometrie, oddělené pohyblivé části, nové textury PBR a fiktivní zbarvení.' if s else '',nodes=sorted(n['name'] for n in j['nodes']),notes=SIGN if d=='aircraft' or id[0]=='e' or id in('drone','bomber') else 'Turret: rotace kolem místní Y; Barrel: rotace kolem místní X, kladný úhel = hlavně nahoru.' if id in('flak','sam') else 'Střed trupu v počátku. Hardpoint_1-4 motory, 5 radar, 6 generátor. length/span/height jsou rozměry trupu pro zásahový elipsoid.'))
         print(f"{id:8} {t:6} {lt:5} {mb:5} MB  {w['length']}x{w['span']}x{w['height']}")

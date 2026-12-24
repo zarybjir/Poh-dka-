@@ -45,6 +45,7 @@ static func stats(id: String, upg: Dictionary) -> Dictionary:
 	var s: Dictionary = base(id).duplicate()
 	var e := info("aircraft", s.m)
 	s.name = e.get("name", id)
+	s.about = e.get("description", "")
 	s.model = _path("aircraft", e)
 	s.length = float(e.get("length", 9.0))
 	s.span = float(e.get("wingspan", e.get("span", 10.0)))
