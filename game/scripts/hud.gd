@@ -120,6 +120,41 @@ func _proj(p: Vector3) -> Variant:
 	if sim.cam.is_position_behind(p): return null
 	return sim.cam.unproject_position(p)
 
+## Názvy míst ve volném letu
+func _marks(S: Vector2, p: Aircraft) -> void:
+	var f: Dictionary = Game.save.get("found", {}).get(sim.world.region.id, {})
+	var l: Array = []
+	for m in sim.mission.marks:
+		var q: Vector3 = m.p + Vector3(0, 40, 0)
+		var d := q.distance_to(p.global_position)
+		var mx := 14000.0 if m.kind == "peak" else 5000.0
+		if d > mx or d < 250.0: continue
+		var s: Variant = _proj(q)
+		if s == null or s.x < 80 or s.x > S.x - 80 or s.y < 150 or s.y > S.y - 200: continue
+		l.append([d, s, m, mx])
+	l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var used: Array[Rect2] = []
+	for e: Array in l:
+		if used.size() >= 9: break
+		var r := Rect2(e[1].x - 95, e[1].y - 74, 190, 52)
+		if used.any(func(u: Rect2) -> bool: return u.intersects(r)): continue
+		if not _seen(e[2], p): continue
+		used.append(r)
+		var a := clampf((e[3] - e[0]) / (e[3] * 0.25), 0.0, 1.0) * 0.9
+		var c1 := Color(Style.INK if f.has(e[2].name) else Style.ACC, a)
+		_ln(e[1] + Vector2(0, -20), e[1], Color(c1, a * 0.7), 1.5)
+		_tx(e[1] + Vector2(0, -48), e[2].name, 26, c1, 1)
+		_tx(e[1] + Vector2(0, -26), ("%s m" % Style.num(e[2].elev)) if e[2].elev > 0 else "%.1f km" % (e[0] / 1000.0), 21, Color(c1, a * 0.75), 1)
+
+var _vis := {}
+func _seen(m: Dictionary, p: Aircraft) -> bool:
+	var v: Array = _vis.get(m.name, [-9.0, false])
+	if t - v[0] > 0.5 + randf() * 0.3:
+		var d: Vector3 = m.p + Vector3(0, 60, 0) - p.global_position
+		v = [t, sim.world.region.raycast(p.global_position, d.normalized(), d.length() - 120.0) < 0.0]
+		_vis[m.name] = v
+	return v[1]
+
 func _bar(p: Vector2, sz: Vector2, f: float, col: Color) -> void:
 	c.draw_rect(Rect2(p, sz), Color(0, 0, 0, 0.38))
 	c.draw_rect(Rect2(p, Vector2(sz.x * clampf(f, 0.0, 1.0), sz.y)), col)
@@ -137,6 +172,7 @@ func _draw() -> void:
 		_flight(S, C, p, K)
 		_targets(S, C, p)
 		_ring(S, C, p)
+		if not sim.mission.marks.is_empty(): _marks(S, p)
 	_top(S, C)
 	# --- pravý dolní roh: zbraně ---
 	var x := S.x - 60.0

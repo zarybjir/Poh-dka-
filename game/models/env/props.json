@@ -1,0 +1,350 @@
+{
+ "ring_gate": {
+  "file": "ring_gate.glb",
+  "nodes": [
+   "ring_gate"
+  ],
+  "tris": 16968,
+  "aabb_min": [
+   -23.25,
+   -23.25,
+   -1.42
+  ],
+  "aabb_max": [
+   23.25,
+   23.25,
+   1.42
+  ],
+  "inner_radius_m": 20.0,
+  "note": "Ring stands in the XY plane, fly through along Z (symmetric). Material \"ring_light\" = recolourable light strips (emission + albedo). Collision: torus R=20.95, r=1.05."
+ },
+ "pylon": {
+  "file": "pylon.glb",
+  "nodes": [
+   "pylon"
+  ],
+  "tris": 4404,
+  "aabb_min": [
+   -7.45,
+   -0.3,
+   -7.22
+  ],
+  "aabb_max": [
+   7.45,
+   25.0,
+   7.22
+  ],
+  "height_m": 25.0,
+  "base_radius_m": 2.8
+ },
+ "target_balloon": {
+  "file": "target_balloon.glb",
+  "nodes": [
+   "target_balloon",
+   "tether"
+  ],
+  "tris": 2502,
+  "aabb_min": [
+   -4.03,
+   -13.9,
+   -4.03
+  ],
+  "aabb_max": [
+   4.03,
+   4.12,
+   4.03
+  ],
+  "radius_m": 4.0,
+  "note": "origin = balloon centre; node \"tether\" hangs below (hide it when popped)"
+ },
+ "hangar_small": {
+  "file": "hangar_small.glb",
+  "nodes": [
+   "hangar_small"
+  ],
+  "tris": 2591,
+  "aabb_min": [
+   -13.35,
+   -2.0,
+   -11.45
+  ],
+  "aabb_max": [
+   15.5,
+   8.92,
+   11.45
+  ],
+  "note": "open door faces +X (Godot +X)"
+ },
+ "control_tower": {
+  "file": "control_tower.glb",
+  "nodes": [
+   "control_tower"
+  ],
+  "tris": 950,
+  "aabb_min": [
+   -7.7,
+   -3.0,
+   -4.4
+  ],
+  "aabb_max": [
+   4.34,
+   23.74,
+   4.4
+  ]
+ },
+ "runway_light": {
+  "file": "runway_light.glb",
+  "nodes": [
+   "runway_light"
+  ],
+  "tris": 232,
+  "aabb_min": [
+   -0.21,
+   -0.2,
+   -0.22
+  ],
+  "aabb_max": [
+   0.21,
+   0.48,
+   0.22
+  ]
+ },
+ "fuel_tank": {
+  "file": "fuel_tank.glb",
+  "nodes": [
+   "fuel_tank"
+  ],
+  "tris": 1264,
+  "aabb_min": [
+   -5.0,
+   -0.6,
+   -1.9
+  ],
+  "aabb_max": [
+   5.6,
+   3.85,
+   1.9
+  ]
+ },
+ "cable_car": {
+  "file": "cable_car.glb",
+  "nodes": [
+   "cable_car"
+  ],
+  "tris": 1132,
+  "aabb_min": [
+   -2.88,
+   -6.42,
+   -1.49
+  ],
+  "aabb_max": [
+   2.88,
+   0.32,
+   1.49
+  ],
+  "note": "origin = point on the carrying cable, cabin floor 6.4 m below, travels along X"
+ },
+ "cable_pylon": {
+  "file": "cable_pylon.glb",
+  "nodes": [
+   "cable_pylon"
+  ],
+  "tris": 2356,
+  "aabb_min": [
+   -4.2,
+   -4.0,
+   -6.22
+  ],
+  "aabb_max": [
+   4.2,
+   33.77,
+   6.22
+  ],
+  "height_m": 32.0,
+  "cable_points": [
+   [
+    0,
+    33.66,
+    5.3
+   ],
+   [
+    0,
+    33.66,
+    -5.3
+   ]
+  ],
+  "note": "cables run along X; cable_points in Godot axes"
+ },
+ "radar_station": {
+  "file": "radar_station.glb",
+  "nodes": [
+   "radar_station"
+  ],
+  "tris": 2490,
+  "aabb_min": [
+   -9.25,
+   -4.0,
+   -6.25
+  ],
+  "aabb_max": [
+   9.25,
+   17.39,
+   6.25
+  ]
+ },
+ "bunker": {
+  "file": "bunker.glb",
+  "nodes": [
+   "bunker"
+  ],
+  "tris": 2408,
+  "aabb_min": [
+   -5.5,
+   -4.0,
+   -5.31
+  ],
+  "aabb_max": [
+   5.5,
+   7.1,
+   6.24
+  ],
+  "note": "embrasure faces Blender -Y = Godot +Z"
+ },
+ "hangar": {
+  "file": "hangar.glb",
+  "tris": 102149,
+  "note": "Interior 30 x 26 m, door 23 m wide x 6.5 m high towards Godot -Z. Empties: PlaneSpot (floor centre), CamA/CamATarget, CamB/CamBTarget (positions, use look_at), Lamp1..6 (under each lamp shade), DoorCentre. Apron extends 34 m outside; use hangar_env HDRI as sky."
+ },
+ "boat_ferry": {
+  "file": "boat_ferry.glb",
+  "nodes": [
+   "boat_ferry"
+  ],
+  "tris": 4460,
+  "aabb_min": [
+   -37.07,
+   -2.0,
+   -7.05
+  ],
+  "aabb_max": [
+   37.07,
+   19.49,
+   7.05
+  ],
+  "note": "origin at the waterline amidships, bow along +X, draught 2 m"
+ },
+ "boat_sail": {
+  "file": "boat_sail.glb",
+  "nodes": [
+   "boat_sail"
+  ],
+  "tris": 1576,
+  "aabb_min": [
+   -5.51,
+   -0.5,
+   -1.77
+  ],
+  "aabb_max": [
+   5.52,
+   15.6,
+   1.77
+  ],
+  "note": "waterline at origin, bow +X, keel omitted"
+ },
+ "boat_small": {
+  "file": "boat_small.glb",
+  "nodes": [
+   "boat_small"
+  ],
+  "tris": 921,
+  "aabb_min": [
+   -3.55,
+   -0.35,
+   -1.11
+  ],
+  "aabb_max": [
+   3.12,
+   1.4,
+   1.12
+  ],
+  "note": "waterline at origin, bow +X"
+ },
+ "sheep_flock": {
+  "file": "sheep_flock.glb",
+  "nodes": [
+   "sheep_flock",
+   "sheep_stand",
+   "sheep_graze"
+  ],
+  "tris": 3072,
+  "aabb_min": [
+   -9.3,
+   -0.0,
+   -7.21
+  ],
+  "aabb_max": [
+   16.79,
+   1.1,
+   5.54
+  ],
+  "note": "sheep_flock = 14 merged animals in ~18x14 m; sheep_stand / sheep_graze = single animals for MultiMesh (node offsets only separate them, mesh is centred)"
+ },
+ "rock_a": {
+  "file": "rock_a.glb",
+  "nodes": [
+   "rock_a"
+  ],
+  "tris": 760,
+  "size": [
+   2.56,
+   2.0,
+   3.59
+  ],
+  "note": "sunk 12 % into the ground"
+ },
+ "rock_b": {
+  "file": "rock_b.glb",
+  "nodes": [
+   "rock_b"
+  ],
+  "tris": 780,
+  "size": [
+   5.51,
+   4.14,
+   5.47
+  ],
+  "note": "sunk 12 % into the ground"
+ },
+ "rock_c": {
+  "file": "rock_c.glb",
+  "nodes": [
+   "rock_c"
+  ],
+  "tris": 759,
+  "size": [
+   4.28,
+   1.42,
+   2.06
+  ],
+  "note": "sunk 12 % into the ground"
+ },
+ "windsock": {
+  "file": "windsock.glb",
+  "nodes": [
+   "windsock_pole",
+   "windsock_sleeve"
+  ],
+  "tris": 1572,
+  "aabb_min": [
+   -0.5,
+   -1.0,
+   -0.5
+  ],
+  "aabb_max": [
+   4.0,
+   7.3,
+   0.5
+  ],
+  "note": "rotate node windsock_sleeve about Y; sleeve streams along +X"
+ }
+}

@@ -91,27 +91,27 @@ func _credits_badge() -> void:
 # ---------- hlavní ----------
 func _main() -> void:
 	_shade(980)
-	var v := _col(104, 150, 560, 2)
+	var v := _col(104, 84, 560, 2)
 	var t := Style.label("NAD HŘEBENY", 128, Style.INK, 600)
 	v.add_child(t)
 	v.add_child(Style.label("Letecká hra nad skutečnými horami", 32, Style.DIM))
 	var sp := Control.new()
-	sp.custom_minimum_size.y = 70
+	sp.custom_minimum_size.y = 40
 	v.add_child(sp)
 	var nxt := Missions.next_mission()
-	if not Game.save.tutorial: _btn(v, "Výcvik", func() -> void: app.start(Missions.by_id("vycvik")), 42)
-	else: _btn(v, "Pokračovat:  " + nxt.name, func() -> void: app.start(nxt), 42)
-	_btn(v, "Kampaň", func() -> void: app.go("campaign"), 42)
-	_btn(v, "Časovka", func() -> void: app.go("race"), 42)
-	_btn(v, "Vlny protivníků", func() -> void: app.go("endless"), 42)
-	_btn(v, "Volný let", func() -> void: app.go("free"), 42)
-	_btn(v, "Hangár", func() -> void: app.go("hangar"), 42)
-	_btn(v, "Nastavení", func() -> void: app.go("options"), 42)
-	if Game.save.tutorial: _btn(v, "Výcvik", func() -> void: app.start(Missions.by_id("vycvik")), 42)
-	_btn(v, "Autoři a zdroje", func() -> void: app.go("credits"), 42)
+	if not Game.save.tutorial: _btn(v, "Výcvik", func() -> void: app.start(Missions.by_id("vycvik")), 36)
+	else: _btn(v, "Pokračovat:  " + nxt.name, func() -> void: app.start(nxt), 36)
+	_btn(v, "Kampaň", func() -> void: app.go("campaign"), 36)
+	_btn(v, "Časovka", func() -> void: app.go("race"), 36)
+	_btn(v, "Vlny protivníků", func() -> void: app.go("endless"), 36)
+	_btn(v, "Volný let", func() -> void: app.go("free"), 36)
+	_btn(v, "Hangár", func() -> void: app.go("hangar"), 36)
+	_btn(v, "Nastavení", func() -> void: app.go("options"), 36)
+	if Game.save.tutorial: _btn(v, "Výcvik", func() -> void: app.start(Missions.by_id("vycvik")), 36)
+	_btn(v, "Autoři a zdroje", func() -> void: app.go("credits"), 36)
 	_btn(v, "Konec", func() -> void:
 		Game.store()
-		get_tree().quit(), 42)
+		get_tree().quit(), 36)
 	_credits_badge()
 	_hint(["accept", "Potvrdit"])
 
@@ -284,6 +284,12 @@ func _unhandled_input(e: InputEvent) -> void:
 		_hangar_fill()
 		get_viewport().set_input_as_handled()
 
+func _ind(n: Control) -> MarginContainer:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 22)
+	m.add_child(n)
+	return m
+
 func _hangar_fill(keep := -1) -> void:
 	for c in info.get_children():
 		info.remove_child(c)
@@ -295,8 +301,8 @@ func _hangar_fill(keep := -1) -> void:
 	var own: bool = pid in Game.save.owned
 	var up := Game.upgrades(pid) if own else {}
 	var s := Planes.stats(pid, up)
-	info.add_child(Style.label(s.name, 58, Style.INK, 600))
-	info.add_child(Style.label("%d / %d%s" % [_pi + 1, Planes.PLAYER.size(), "   ·   vybraný letoun" if pid == Game.save.plane else ""], 26, Style.DIM))
+	info.add_child(_ind(Style.label(s.name, 58, Style.INK, 600)))
+	info.add_child(_ind(Style.label("%d / %d%s" % [_pi + 1, Planes.PLAYER.size(), "   ·   vybraný letoun" if pid == Game.save.plane else ""], 26, Style.DIM)))
 	for r: Array in [["Rychlost", s.vmax / 260.0, "%d km/h" % int(s.vmax * 3.6)], ["Obratnost", (s.roll * 0.13 + s.pitch * 0.25) , ""], ["Zrychlení", s.accel / 19.0, ""], ["Odolnost", s.hp / 310.0, ""], ["Palebná síla", s.dmg * s.rof / 330.0, ""], ["Rakety", s.missiles / 14.0, str(s.missiles)]]:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 18)
@@ -313,7 +319,7 @@ func _hangar_fill(keep := -1) -> void:
 		bg.add_child(fg)
 		h.add_child(bg)
 		h.add_child(Style.label(r[2], 26))
-		info.add_child(h)
+		info.add_child(_ind(h))
 	var sp := Control.new()
 	sp.custom_minimum_size.y = 14
 	info.add_child(sp)

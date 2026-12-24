@@ -29,7 +29,7 @@ void vertex() {
 	uint h2 = th(uint(cell.y) + 9176u, uint(cell.x) + 311u);
 	vec2 p = (vec2(cell) + 0.5 + (vec2(tf(h, 0u), tf(h, 8u)) - 0.5) * 0.9) * CELL - NEAR_SIZE * 0.5;
 	float d = texelFetch(t_masks, ivec2((p / NEAR_SIZE + 0.5) * vec2(textureSize(t_masks, 0))), 0).r;
-	bool ok = tf(h, 16u) < d * 1.05 - 0.02;
+	bool ok = tf(h, 16u) < d * (2.0 - d) * 1.05 - 0.03;
 	vec3 base = vec3(p.x, 0.0, p.y);
 	vec3 wp = vec3(0.0);
 	if (ok) {

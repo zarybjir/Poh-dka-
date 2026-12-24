@@ -32,6 +32,7 @@ var buildings: Node3D
 var common := {}
 var cam: Camera3D
 var precip: Precip
+var props: Props
 var base_exposure := 1.0
 
 const WEATHER := {
@@ -73,6 +74,9 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	buildings = Buildings.new()
 	add_child(buildings)
 	buildings.setup(self)
+	props = Props.new()
+	add_child(props)
+	props.setup(self)
 	await step.call(0.85, "Počasí")
 	_clouds()
 	if weather.rain > 0.0:
@@ -187,7 +191,7 @@ static var _det_a: Texture2DArray
 static var _det_n: Texture2DArray
 static var _det_mean := PackedVector3Array()
 static var _det_size := PackedFloat32Array()
-const LAYERS := ["rock_cliff", "rock_scree", "grass_alpine", "forest_floor", "snow", "ice", "asphalt"]
+const LAYERS := ["rock_cliff", "rock_slab", "grass_alpine", "forest_floor", "snow", "ice", "asphalt", "grass_rocky"]
 
 static func _load_layers() -> void:
 	if _det_a: return
@@ -203,8 +207,6 @@ static func _load_layers() -> void:
 		var m: Array = e.mean_linear
 		_det_mean.append(Vector3(m[0], m[1], m[2]))
 		_det_size.append(e.tile_m)
-	_det_mean.append(Vector3.ONE)
-	_det_size.append(1.0)
 	_det_a = Texture2DArray.new()
 	_det_a.create_from_images(a)
 	_det_n = Texture2DArray.new()
@@ -275,6 +277,7 @@ func update(c: Vector3, dt: float) -> void:
 	terrain.update_cam(c)
 	forest.update_cam(c)
 	if precip: precip.update_cam(c, dt)
+	props.step(dt)
 	(terrain.mat as ShaderMaterial).set_shader_parameter("wtime", fmod(wtime, 3600.0))
 	for m in mats: m.set_shader_parameter("cloud_off", cloud_off)
 	clouds.off = cloud_off

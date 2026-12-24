@@ -192,7 +192,7 @@ func tree_at(x: int, z: int) -> Dictionary:
 	var pz: float = (z + 0.5 + (f.call(h, 8) - 0.5) * 0.9) * CELL - Region.NEAR * 0.5
 	var reg := world.region
 	var d := reg.mask(px, pz).r
-	if f.call(h, 16) >= d * 1.05 - 0.02: return {}
+	if f.call(h, 16) >= d * (2.0 - d) * 1.05 - 0.03: return {}
 	var y := reg.ground(px, pz)
 	var al: float = y + (f.call(h2, 16) - 0.5) * 160.0
 	var tot := 0.0

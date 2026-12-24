@@ -1,0 +1,155 @@
+{
+ "size": 2048,
+ "order": [
+  "rock_cliff",
+  "rock_slab",
+  "rock_scree",
+  "grass_alpine",
+  "grass_rocky",
+  "forest_floor",
+  "snow",
+  "ice",
+  "asphalt"
+ ],
+ "packing": {
+  "ah": "RGB sRGB albedo, A height 0..1 linear",
+  "nr": "R,G tangent normal XY (OpenGL, +Y up in image), B roughness, A ambient occlusion"
+ },
+ "layers": {
+  "rock_cliff": {
+   "index": 0,
+   "files": [
+    "rock_cliff_ah.webp",
+    "rock_cliff_nr.webp"
+   ],
+   "mean_linear": [
+    0.2701,
+    0.2703,
+    0.2665
+   ],
+   "mean_roughness": 0.873,
+   "height_mean": 0.544,
+   "tile_m": 14
+  },
+  "rock_slab": {
+   "index": 1,
+   "files": [
+    "rock_slab_ah.webp",
+    "rock_slab_nr.webp"
+   ],
+   "mean_linear": [
+    0.2819,
+    0.2796,
+    0.2784
+   ],
+   "mean_roughness": 0.881,
+   "height_mean": 0.588,
+   "tile_m": 24
+  },
+  "rock_scree": {
+   "index": 2,
+   "files": [
+    "rock_scree_ah.webp",
+    "rock_scree_nr.webp"
+   ],
+   "mean_linear": [
+    0.2729,
+    0.2695,
+    0.2673
+   ],
+   "mean_roughness": 0.769,
+   "height_mean": 0.464,
+   "tile_m": 5
+  },
+  "grass_alpine": {
+   "index": 3,
+   "files": [
+    "grass_alpine_ah.webp",
+    "grass_alpine_nr.webp"
+   ],
+   "mean_linear": [
+    0.1769,
+    0.2172,
+    0.1037
+   ],
+   "mean_roughness": 0.804,
+   "height_mean": 0.166,
+   "tile_m": 5
+  },
+  "grass_rocky": {
+   "index": 4,
+   "files": [
+    "grass_rocky_ah.webp",
+    "grass_rocky_nr.webp"
+   ],
+   "mean_linear": [
+    0.2221,
+    0.2236,
+    0.178
+   ],
+   "mean_roughness": 0.778,
+   "height_mean": 0.499,
+   "tile_m": 40
+  },
+  "forest_floor": {
+   "index": 5,
+   "files": [
+    "forest_floor_ah.webp",
+    "forest_floor_nr.webp"
+   ],
+   "mean_linear": [
+    0.113,
+    0.1124,
+    0.0777
+   ],
+   "mean_roughness": 0.933,
+   "height_mean": 0.425,
+   "tile_m": 4
+  },
+  "snow": {
+   "index": 6,
+   "files": [
+    "snow_ah.webp",
+    "snow_nr.webp"
+   ],
+   "mean_linear": [
+    0.7673,
+    0.7683,
+    0.7697
+   ],
+   "mean_roughness": 0.688,
+   "height_mean": 0.486,
+   "tile_m": 18
+  },
+  "ice": {
+   "index": 7,
+   "files": [
+    "ice_ah.webp",
+    "ice_nr.webp"
+   ],
+   "mean_linear": [
+    0.5749,
+    0.6119,
+    0.6324
+   ],
+   "mean_roughness": 0.633,
+   "height_mean": 0.727,
+   "tile_m": 60
+  },
+  "asphalt": {
+   "index": 8,
+   "files": [
+    "asphalt_ah.webp",
+    "asphalt_nr.webp"
+   ],
+   "mean_linear": [
+    0.1324,
+    0.1295,
+    0.1282
+   ],
+   "mean_roughness": 0.931,
+   "height_mean": 0.454,
+   "tile_m": 12
+  }
+ }
+}

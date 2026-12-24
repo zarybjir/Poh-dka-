@@ -269,13 +269,31 @@ func step(dt: float) -> void:
 			if _alive() == 0 and pt > 3.0: _endless()
 		"tutorial": _tutorial(dt)
 		"free":
-			progress = ""
+			_discover()
 			var foes: int = cfg.get("foes", 0)
 			if foes > 0 and pt > 12.0:
 				spawned = spawned.filter(func(s: Variant) -> bool: return is_instance_valid(s) and not s.dead)
 				if spawned.size() < foes * 2:
 					pt = -20.0
 					spawn_group({type = ["scout", "fighter", "drone"][randi() % 3], n = foes, dist = 2800.0})
+
+var marks: Array[Dictionary] = []
+func _discover() -> void:
+	if marks.is_empty():
+		marks = Landmarks.collect(sim.world.region)
+		if marks.is_empty(): return
+	var all: Dictionary = Game.save.get_or_add("found", {})
+	var f: Dictionary = all.get_or_add(sim.world.region.id, {})
+	var p := sim.player.global_position
+	for m in marks:
+		if f.has(m.name): continue
+		var d: Vector3 = p - m.p
+		if d.x * d.x + d.z * d.z < m.r * m.r and d.y < 700.0:
+			f[m.name] = true
+			sim.hud.message("Objeveno: " + Landmarks.text(m), Style.ACC)
+			Sfx.play("unlock", -4.0)
+			sim.add_score(150)
+	progress = "Objevená místa: %d / %d" % [f.size(), marks.size()]
 
 func _endless() -> void:
 	pt = 0.0

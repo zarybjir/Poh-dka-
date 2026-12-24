@@ -43,6 +43,7 @@ static func make(b: BaseMaterial3D, w: World, opts := {}) -> ShaderMaterial:
 		m.set_shader_parameter("metallic", b.metallic)
 		m.set_shader_parameter("roughness", b.roughness)
 		if b.ao_enabled and b.ao_texture: m.set_shader_parameter("ao_strength", 1.0)
+		if b.vertex_color_use_as_albedo: m.set_shader_parameter("vc", 1.0)
 		if b.emission_enabled:
 			m.set_shader_parameter("emission", Vector3(b.emission.r, b.emission.g, b.emission.b) * b.emission_energy_multiplier)
 			m.set_shader_parameter("t_e", b.emission_texture if b.emission_texture else _white())

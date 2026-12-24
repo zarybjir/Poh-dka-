@@ -1,0 +1,226 @@
+{
+ "note": "GLB per building: node <id> (near) and <id>_far (<=60 tris). Metres, origin at ground centre, long axis X, foundations 3 m below ground. One material \"buildings\" (named buildings-vcol in the file: the Godot importer enables sRGB vertex colour as albedo), textures in models/env/tex/ (shared). Vertex colour = tint x ambient occlusion, sRGB encoded. size = [x, z, height above ground incl. overhangs]; footprint = wall size [x, z].",
+ "buildings": [
+  {
+   "id": "alp_house_a",
+   "region": "alpine",
+   "category": "house",
+   "size": [
+    16.2,
+    12.87,
+    9.1
+   ],
+   "footprint": [
+    13.0,
+    10.0
+   ],
+   "tris": 608,
+   "far_tris": 34,
+   "eave_h": 5.7
+  },
+  {
+   "id": "alp_house_b",
+   "region": "alpine",
+   "category": "house",
+   "size": [
+    12.48,
+    10.02,
+    14.1
+   ],
+   "footprint": [
+    10.0,
+    8.2
+   ],
+   "tris": 520,
+   "far_tris": 34,
+   "eave_h": 8.2
+  },
+  {
+   "id": "alp_house_c",
+   "region": "alpine",
+   "category": "house",
+   "size": [
+    20.14,
+    11.76,
+    10.5
+   ],
+   "footprint": [
+    18.0,
+    9.6
+   ],
+   "tris": 494,
+   "far_tris": 26,
+   "eave_h": 5.5
+  },
+  {
+   "id": "alp_house_d",
+   "region": "alpine",
+   "category": "house",
+   "size": [
+    12.0,
+    9.83,
+    8.2
+   ],
+   "footprint": [
+    9.0,
+    7.4
+   ],
+   "tris": 442,
+   "far_tris": 30,
+   "eave_h": 4.9
+  },
+  {
+   "id": "alp_barn",
+   "region": "alpine",
+   "category": "barn",
+   "size": [
+    13.8,
+    10.41,
+    6.53
+   ],
+   "footprint": [
+    12.0,
+    8.0
+   ],
+   "tris": 240,
+   "far_tris": 22,
+   "eave_h": 4.0
+  },
+  {
+   "id": "alp_hotel_a",
+   "region": "alpine",
+   "category": "large",
+   "size": [
+    29.88,
+    18.59,
+    17.0
+   ],
+   "footprint": [
+    27.0,
+    14.0
+   ],
+   "tris": 1492,
+   "far_tris": 54,
+   "eave_h": 12.1
+  },
+  {
+   "id": "alp_hotel_b",
+   "region": "alpine",
+   "category": "large",
+   "size": [
+    24.0,
+    14.51,
+    17.8
+   ],
+   "footprint": [
+    23.0,
+    13.0
+   ],
+   "tris": 550,
+   "far_tris": 46,
+   "eave_h": 10.1
+  },
+  {
+   "id": "alp_church",
+   "region": "alpine",
+   "category": "church",
+   "size": [
+    29.34,
+    10.92,
+    32.0
+   ],
+   "footprint": [
+    25.0,
+    9.6
+   ],
+   "tris": 773,
+   "far_tris": 62,
+   "eave_h": 8.0
+  },
+  {
+   "id": "nor_house_red",
+   "region": "norwegian",
+   "category": "house",
+   "size": [
+    11.4,
+    10.08,
+    8.07
+   ],
+   "footprint": [
+    10.5,
+    7.6
+   ],
+   "tris": 283,
+   "far_tris": 26,
+   "eave_h": 3.25
+  },
+  {
+   "id": "nor_house_white",
+   "region": "norwegian",
+   "category": "house",
+   "size": [
+    13.4,
+    10.87,
+    10.53
+   ],
+   "footprint": [
+    12.5,
+    8.4
+   ],
+   "tris": 315,
+   "far_tris": 26,
+   "eave_h": 5.85
+  },
+  {
+   "id": "nor_house_yellow",
+   "region": "norwegian",
+   "category": "house",
+   "size": [
+    11.9,
+    9.72,
+    6.73
+   ],
+   "footprint": [
+    11.0,
+    7.2
+   ],
+   "tris": 271,
+   "far_tris": 26,
+   "eave_h": 3.25
+  },
+  {
+   "id": "nor_barn",
+   "region": "norwegian",
+   "category": "barn",
+   "size": [
+    22.0,
+    16.69,
+    11.5
+   ],
+   "footprint": [
+    21.0,
+    10.0
+   ],
+   "tris": 254,
+   "far_tris": 34,
+   "eave_h": 5.2
+  },
+  {
+   "id": "nor_church",
+   "region": "norwegian",
+   "category": "church",
+   "size": [
+    27.75,
+    10.24,
+    28.6
+   ],
+   "footprint": [
+    26.0,
+    9.0
+   ],
+   "tris": 606,
+   "far_tris": 46,
+   "eave_h": 6.2
+  }
+ ]
+}

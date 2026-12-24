@@ -56,6 +56,7 @@ func load_region(rid: String) -> void:
 	id = rid
 	var d := base_dir + "/" + rid + "/"
 	meta = JSON.parse_string(FileAccess.get_file_as_string(d + "meta.json"))
+	if meta.get("sea_level") == null: meta.erase("sea_level")
 	h_min = meta.h_min
 	h_rng = meta.h_max - meta.h_min
 	raw = _zst(d + "height.zst", N * N * 2)

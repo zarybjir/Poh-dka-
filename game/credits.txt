@@ -1,0 +1,125 @@
+# Krajina
+Contains modified Copernicus Sentinel data 2019-2026, processed by ESA; Sentinel-2 L2A COGs by Element 84 Earth Search (AWS Open Data).
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0).
+© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0). https://www.openstreetmap.org/copyright
+Overture Maps buildings may include Microsoft ML Buildings (ODbL), Google Open Buildings (CC BY 4.0) and Esri Community Maps contributors (CC BY 4.0).
+Terrain Tiles: Mapzen / Tilezen Joerd, AWS Open Data.
+Norway terrain: © Kartverket (CC BY 4.0).
+Global fallback terrain: SRTM / GMTED2010 / ETOPO1 – courtesy of the U.S. Geological Survey and NOAA; EU-DEM produced using Copernicus data and information funded by the European Union.
+Austria terrain: © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich (CC BY 3.0 AT / CC BY 4.0).
+Soubory game/regions/*/buildings.bin a kanál cest v masks.png jsou odvozené z dat OpenStreetMap a Overture Maps a šíří se pod licencí ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/
+
+# Letadla a protivníci
+
+# Prostředí a textury
+Modely a textury z Poly Haven, licence CC0, adresa https://polyhaven.com/a/<název>:
+Poly Haven – Rob Tuytel: rocks_ground_01, aerial_rocks_01, forest_leaves_02, forrest_ground_01, white_plaster_02, grey_roof_01, roof_slates_02, factory_brick
+Poly Haven – Amal Kumar: marble_cliff_05, marble_cliff_06, clay_roof_tiles_03, box_profile_metal_sheet
+Poly Haven – Dimitrios Savva: wood_plank_wall, wood_floor_deck, hangar_concrete_floor
+Poly Haven – Dimitrios Savva, Rico Cilliers: weathered_brown_planks
+Poly Haven – Jenelle van Heerden, Dimitrios Savva: worn_corrugated_iron
+Poly Haven – Jenelle van Heerden, Sergej Majboroda: asphalt_04
+Poly Haven – Dario Barresi, Charlotte Baglioni: stone_wall, concrete_wall_004
+Poly Haven – Rob Tuytel, Rico Cilliers: grass_medium_01, dandelion_01, celandine_01, fir_tree_01, pine_tree_01
+Poly Haven – Rico Cilliers: tree_small_02, boulder_01
+Poly Haven – Greg Zaal, Rico Cilliers: namaqualand_boulder_02
+Poly Haven – Jenelle van Heerden: namaqualand_boulder_04
+Poly Haven – Savva Zakharov: tool_cart
+Poly Haven – Yann Kervran, John Hutcheson: metal_tool_chest
+Poly Haven – Jorge Camacho: Barrel_01
+Poly Haven – Serhii Khromov: barrel_03
+Poly Haven – James Ray Cock, Jurita Burger: wooden_crate_02
+Poly Haven – James Ray Cock: steel_frame_shelves_01
+Poly Haven – Jack Mavar: old_military_crate
+Poly Haven – Kuutti Siitonen: hanging_industrial_lamp
+Poly Haven – Miroslav Turura: wooden_ladder
+Poly Haven – Sean Buckley: metal_jerrycan
+Poly Haven – Viktor: drill_press_01
+Poly Haven – MP: old_tyre
+Poly Haven – UM JOORIN: korean_fire_extinguisher_01
+Poly Haven – Georgii Gorbunov: portable_welding_cart
+Poly Haven – Mutanzom3D: hand_truck
+Poly Haven – Rahul Chaudhary: cardboard_box_01
+Poly Haven – Mateusz Sadek: metal_toolbox
+Poly Haven – Andreas Mischok: alps_field
+Budovy, rekvizity, stromy, efekty, sníh a led: vlastní práce (skripty v tools/env)
+
+# Hudba a zvuky
+"Unforgiving Himalayas (Looping)" – Eric Matyas (www.soundimage.org), CC-BY 3.0, https://opengameart.org/content/unforgiving-himalayas-looping (upraveno)
+"P-47 Flyby" – Fight2FlyPhoto, CC-BY 3.0, https://freesound.org/people/Fight2FlyPhoto/sounds/143560/ (upraveno)
+"P-47 Thunderbolt Startup" – Fight2FlyPhoto, CC-BY 3.0, https://freesound.org/people/Fight2FlyPhoto/sounds/142900/ (upraveno)
+"Spitfires and Bf-109 Flyby" – Fight2FlyPhoto, CC-BY 3.0, https://freesound.org/people/Fight2FlyPhoto/sounds/142902/ (upraveno)
+"RPG - Misty Mountains" – Hitctrl, CC-BY 3.0, https://opengameart.org/content/rpg-misty-mountains (upraveno)
+"Beyond The Clouds (Orchestral Theme)" – Matthew Pablo (www.matthewpablo.com), CC-BY 3.0, https://opengameart.org/content/beyond-the-clouds-orchestral-theme (upraveno)
+"Colossal Boss Battle Theme (Blackmoor Colossus)" – Matthew Pablo (www.matthewpablo.com), CC-BY 3.0, https://opengameart.org/content/colossal-boss-battle-theme (upraveno)
+"Dream Raid (Cinematic Action Soundtrack)" – Matthew Pablo (www.matthewpablo.com), CC-BY 3.0, https://opengameart.org/content/dream-raid-cinematic-action-soundtrack (upraveno)
+"You Were My Brother (Live Orchestra)" – Matthew Pablo (www.matthewpablo.com), CC-BY 3.0, https://opengameart.org/content/you-were-my-brother-live-orchestra (upraveno)
+"The Pilgrimage" – Viktor Kraus, CC-BY 3.0, https://opengameart.org/content/the-pilgrimage-0 (upraveno)
+"Huge Thunder Crack [XY + MS]" – -CASK-, CC-BY 4.0, https://freesound.org/people/-CASK-/sounds/732992/ (upraveno)
+"explosive_rock_Impact_sounds_v2_10152025" – Artninja, CC-BY 4.0, https://freesound.org/people/Artninja/sounds/829680/ (upraveno)
+"Seagulls and seashore at the magellan fjord" – Diegolar, CC-BY 4.0, https://freesound.org/people/Diegolar/sounds/505271/ (upraveno)
+"Explosion Outdoors (Medium)" – EvanBoyerman, CC-BY 4.0, https://freesound.org/people/EvanBoyerman/sounds/753843/ (upraveno)
+"Grisslehamn Calm waves distant gulls.wav" – Owl, CC-BY 4.0, https://freesound.org/people/Owl/sounds/234055/ (upraveno)
+"rain_loop_01.ogg" – aesqe, CC-BY 4.0, https://freesound.org/people/aesqe/sounds/37618/ (upraveno)
+"Cinematic orchestral adventure music" – humanoide9000, CC-BY 4.0, https://freesound.org/people/humanoide9000/sounds/689177/ (upraveno)
+"Flak_Exp.wav" – kantouth, CC-BY 4.0, https://freesound.org/people/kantouth/sounds/104398/ (upraveno)
+"spitfire taxi.mp3" – mattew, CC-BY 4.0, https://freesound.org/people/mattew/sounds/42969/ (upraveno)
+"Metal Bullet Ricochets" – mikiko850, CC-BY 4.0, https://freesound.org/people/mikiko850/sounds/854335/ (upraveno)
+"Small_Bullet_Medium_Hit_Metallic_01" – BlondPanda, CC0, https://freesound.org/people/BlondPanda/sounds/777956/ (upraveno)
+"Small_Bullet_Medium_Hit_Metallic_02" – BlondPanda, CC0, https://freesound.org/people/BlondPanda/sounds/777957/ (upraveno)
+"Small_Bullet_Medium_Hit_Metallic_03" – BlondPanda, CC0, https://freesound.org/people/BlondPanda/sounds/777958/ (upraveno)
+"Small_Bullet_Medium_Hit_Metallic_04" – BlondPanda, CC0, https://freesound.org/people/BlondPanda/sounds/777959/ (upraveno)
+"Small_Bullet_Medium_Hit_Metallic_05" – BlondPanda, CC0, https://freesound.org/people/BlondPanda/sounds/777960/ (upraveno)
+"Small_Bullet_Soft_Roll_Metallic_01" – BlondPanda, CC0, https://freesound.org/people/BlondPanda/sounds/778012/ (upraveno)
+"Small_Bullet_Soft_Roll_Metallic_03" – BlondPanda, CC0, https://freesound.org/people/BlondPanda/sounds/778014/ (upraveno)
+"Determined Pursuit (epic orchestra loop)" – Emma_MA, CC0, https://opengameart.org/content/determined-pursuit-epic-orchestra-loop (upraveno)
+"Thunder 01" – Emulius, CC0, https://freesound.org/people/Emulius/sounds/744716/ (upraveno)
+"Thunder 05" – Emulius, CC0, https://freesound.org/people/Emulius/sounds/744720/ (upraveno)
+"explosion.wav" – IdkMrGarcia, CC0, https://freesound.org/people/IdkMrGarcia/sounds/446625/ (upraveno)
+"Rocket Launch" – Jarusca, CC0, https://freesound.org/people/Jarusca/sounds/521377/ (upraveno)
+"Epic Boss Battle" – Juhani Junkala (SubspaceAudio), CC0, https://opengameart.org/content/boss-battle-music (upraveno)
+"Cowbells, Close Perspective" – Kinoton, CC0, https://freesound.org/people/Kinoton/sounds/494073/ (upraveno)
+"Prop Plane" – Mozfoo, CC0, https://freesound.org/people/Mozfoo/sounds/440163/ (upraveno)
+"Ambiance_Wind_Strong_Warehouse_Loop.wav" – Nox_Sound, CC0, https://freesound.org/people/Nox_Sound/sounds/591664/ (upraveno)
+"Big Structure Collision Heard from Inside" – Osvoldon, CC0, https://freesound.org/people/Osvoldon/sounds/653294/ (upraveno)
+"Fighter Cockpit Flight Loop" – Qvantor, CC0, https://freesound.org/people/Qvantor/sounds/883850/ (upraveno)
+"Whoosh Fast Pass-By" – Qvantor, CC0, https://freesound.org/people/Qvantor/sounds/877978/ (upraveno)
+"Ambient Summer Field French Mountain Birds- stereo" – Salomé_Lubczanski, CC0, https://freesound.org/people/Salom%C3%A9_Lubczanski/sounds/733782/ (upraveno)
+"Cannon explosion sound" – SamsterBirdies, CC0, https://freesound.org/people/SamsterBirdies/sounds/621000/ (upraveno)
+"Cannon explosion sound 3" – SamsterBirdies, CC0, https://freesound.org/people/SamsterBirdies/sounds/621002/ (upraveno)
+"Explosion in a can" – SamsterBirdies, CC0, https://freesound.org/people/SamsterBirdies/sounds/587887/ (upraveno)
+"Explosion large" – SamsterBirdies, CC0, https://freesound.org/people/SamsterBirdies/sounds/587886/ (upraveno)
+"Watersplash" – Sheyvan, CC0, https://freesound.org/people/Sheyvan/sounds/469608/ (upraveno)
+"75 Hz Flying Plane Sound Loop.flac" – TheRandomSoundByte2637, CC0, https://freesound.org/people/TheRandomSoundByte2637/sounds/607776/ (upraveno)
+"Afterburner" – TiesWijnen, CC0, https://freesound.org/people/TiesWijnen/sounds/413312/ (upraveno)
+"DepthBomb_01.aif" – ZeSoundResearchInc., CC0, https://freesound.org/people/ZeSoundResearchInc./sounds/147876/ (upraveno)
+"DepthBomb_02.aif" – ZeSoundResearchInc., CC0, https://freesound.org/people/ZeSoundResearchInc./sounds/147875/ (upraveno)
+"Proton-M Rocket.wav" – brzozowsky, CC0, https://freesound.org/people/brzozowsky/sounds/341005/ (upraveno)
+"G02-03-Radial Engine Biplane Zooms By.wav" – craigsmith, CC0, https://freesound.org/people/craigsmith/sounds/437726/ (upraveno)
+"G04-21_P-51 Mustang Past Fast.wav" – craigsmith, CC0, https://freesound.org/people/craigsmith/sounds/437787/ (upraveno)
+"S10-13 Large hard metal crash; optical.wav" – craigsmith, CC0, https://freesound.org/people/craigsmith/sounds/675462/ (upraveno)
+"S37-12 Car crash; no motor sound; metallic.wav" – craigsmith, CC0, https://freesound.org/people/craigsmith/sounds/675460/ (upraveno)
+"firework_rocket_ignition.ogg" – derplayer, CC0, https://freesound.org/people/derplayer/sounds/587173/ (upraveno)
+"BLLTBy_Bullet Fly By with Ricochet x 4" – harrisonlace, CC0, https://freesound.org/people/harrisonlace/sounds/886465/ (upraveno)
+"Airship propeller engine" – ilm0player, CC0, https://freesound.org/people/ilm0player/sounds/578181/ (upraveno)
+"swirling winter wind gusty grains sand.flac" – kyles, CC0, https://freesound.org/people/kyles/sounds/454213/ (upraveno)
+"Missile Blast 2" – magnuswaker, CC0, https://freesound.org/people/magnuswaker/sounds/555063/ (upraveno)
+"ambience_big hangar" – michaelkroz, CC0, https://freesound.org/people/michaelkroz/sounds/848923/ (upraveno)
+"Fire Burning Loop" – midimagician, CC0, https://freesound.org/people/midimagician/sounds/249418/ (upraveno)
+"Airplane Propeller Loop" – modusmogulus, CC0, https://freesound.org/people/modusmogulus/sounds/789390/ (upraveno)
+"Autocannon Shot 1" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/854183/ (upraveno)
+"Autocannon Shot 2" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/854184/ (upraveno)
+"Autocannon Shot 3" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/854185/ (upraveno)
+"Autocannon Three Shot Burst" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/854186/ (upraveno)
+"Big Water Splash" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/442773/ (upraveno)
+"Jet Plane Wind Noise Loop of a KC-135 Stratotanker 4.flac" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/162414/ (upraveno)
+"M142 HIMARS Rocket Launch 2" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/854470/ (upraveno)
+"M142 HIMARS Rocket Launch 5" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/854473/ (upraveno)
+"Quadcopter Drone Stalking Hovering 2" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/854354/ (upraveno)
+"Rocket Boost Engine Loop.wav" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/146770/ (upraveno)
+"Rain from Indoors - Perfect loop" – samesamesame, CC0, https://freesound.org/people/samesamesame/sounds/242889/ (upraveno)
+"Pentax K1000 Camera Shutter.wav" – yfjesse, CC0, https://freesound.org/people/yfjesse/sounds/579883/ (upraveno)
+
+# Program
+Godot Engine 4.7, © Juan Linietsky, Ariel Manzur a přispěvatelé, licence MIT, https://godotengine.org/license
+Písmo Barlow Condensed, © The Barlow Project Authors, licence SIL OFL 1.1, https://github.com/jpt/barlow

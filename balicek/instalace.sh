@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Instalace hry Nad hřebeny na SteamOS (Lenovo Legion Go S, Steam Deck) a jiný Linux x86_64.
 #   curl -fL https://github.com/zarybjir/Poh-dka-/releases/latest/download/instalace.sh | bash
+# Pokud leží archiv nad-hrebeny-linux.tar.gz vedle skriptu, instaluje se z něj bez stahování.
 # Nepotřebuje práva správce. Opětovné spuštění hru aktualizuje, uložený postup zůstává.
 set -euo pipefail
+VEDLE="$(dirname "${BASH_SOURCE[0]:-.}")/nad-hrebeny-linux.tar.gz"
+if [ -z "${ZDROJ:-}" ] && [ -f "$VEDLE" ]; then ZDROJ="$VEDLE"; fi
 ZDROJ="${ZDROJ:-https://github.com/zarybjir/Poh-dka-/releases/latest/download/nad-hrebeny-linux.tar.gz}"
 CIL="${CIL:-$HOME/Games/nad-hrebeny}"
 ZASTUPCE="$HOME/.local/share/applications/nad-hrebeny.desktop"

@@ -36,7 +36,7 @@ const CAMPAIGN := [
 		desc = "Dva okruhy nízko nad hladinou proti třem soupeřům. Vynechaný kruh dává soupeřům náskok.",
 		phases = [{t = "rings", text = "Dva okruhy kolem jezera", count = 14, laps = 2, closed = true, route = LAKE_LOOP, start = 900.0, rivals = 3, pace = 0.80}]},
 	{id = "doprovod", name = "Doprovod přes Taury", region = "glockner", brief = "escort", weather = "polojasno", sun_elev = 24.0, sun_az = 165.0, music = "combat_1", skill = 0.35, start = [7900, -11300, 900, 200],
-		desc = "Dopravní letoun míří z Fuschského údolí přes Hochtor na jih. Protivník se ho pokusí zastavit.", medals = [0, 4500, 7000],
+		desc = "Dopravní letoun míří z Fuschského údolí přes Hochtor na jih. Protivník se ho pokusí zastavit.", medals = [0, 3800, 6200],
 		phases = [{t = "escort", text = "Ochrana dopravního letounu", route = [[7400, -10600, 700], [5800, -5600, 750], [5200, -1000, 520], [6900, 3400, 600], [9900, 6900, 800]],
 			waves = [[{type = "scout", n = 2, time = 14.0, target = "escort"}], [{type = "fighter", n = 2, time = 75.0, target = "escort"}], [{type = "scout", n = 2, time = 140.0, target = "escort"}, {type = "fighter", n = 1, time = 140.0}], [{type = "fighter", n = 2, time = 205.0, target = "escort"}]]}]},
 	{id = "ledovec", name = "Nad ledovcem Pasterze", region = "glockner", brief = "glacier_rings", weather = "jasno", sun_elev = 17.0, sun_az = 140.0, music = "flight_winter", weapons = false, 
@@ -50,7 +50,7 @@ const CAMPAIGN := [
 		desc = "Kruhy se střídají u obou stěn fjordu, několik desítek metrů nad hladinou. Trasa míjí vodopád Sedm sester.", medals = [0, 7800, 12000],
 		phases = [{t = "rings", text = "Slalom mezi stěnami fjordu", count = 26, route = FJORD, weave = 210.0, limit = 330.0, max_miss = 7}]},
 	{id = "bombardery", name = "Ochrana přehrady", region = "glockner", brief = "bombers", weather = "polojasno", sun_elev = 30.0, sun_az = 195.0, music = "combat_1", skill = 0.5, start = [-1500, -6600, 1500, 200],
-		desc = "Svaz bombardérů letí od jihu k přehradě Mooserboden. Úkolem je zastavit ho dřív, než k ní doletí.", medals = [0, 5000, 7600],
+		desc = "Svaz bombardérů letí od jihu k přehradě Mooserboden. Úkolem je zastavit ho dřív, než k ní doletí.", medals = [0, 4800, 6800],
 		phases = [{t = "kill", text = "Zastavení bombardérů před přehradou", guard = [200, -8700, "Bombardéry dosáhly přehrady"], waves = [[{type = "bomber", n = 3, route = [[-7000, 11000, 1700], [-6600, 3000, 1500], [-5600, -3500, 1000], [200, -8700, 900], [2000, -11500, 1200]]}, {type = "fighter", n = 2, at = [-6000, 5500, 1900]}, {type = "scout", n = 2, at = [-5200, 2500, 1700]}]]}]},
 	{id = "vanice", name = "Vánice", region = "glockner", brief = "blizzard", weather = "sněžení", sun_elev = 20.0, sun_az = 180.0, music = "flight_winter", skill = 0.45,
 		desc = "Trasa vede od přehrad přes Kalser Tauern do údolí. Viditelnost je nízká a u sedla čekají protivníci.", medals = [0, 7500, 11000],
@@ -60,9 +60,9 @@ const CAMPAIGN := [
 		phases = [{t = "rings", text = "Závod do Hellesyltu", count = 26, route = EIDSDAL, rivals = 3, pace = 0.86}]},
 	{id = "roj", name = "Roj", region = "geiranger", brief = "drones", weather = "bouře", sun_elev = 22.0, sun_az = 230.0, music = "combat_2", skill = 0.55, start = [-1300, -9500, 500, 178],
 		desc = "Bezpilotní letouny přilétají ve skupinách a snaží se cíl obklíčit. Bouře zhoršuje viditelnost a způsobuje turbulence.", medals = [0, 6000, 9000],
-		phases = [{t = "kill", text = "Zničení roje", waves = [[{type = "drone", n = 5}], [{type = "drone", n = 6, dist = 2600.0}], [{type = "drone", n = 4}, {type = "ace", n = 1, dist = 3000.0}]]}]},
+		phases = [{t = "kill", text = "Zničení roje", waves = [[{type = "drone", n = 4}], [{type = "drone", n = 5, dist = 2600.0}], [{type = "drone", n = 3}, {type = "ace", n = 1, dist = 3000.0}]]}]},
 	{id = "vzducholod", name = "Nad mraky", region = "hallstatt", brief = "airship", weather = "inverze", sun_elev = 13.0, sun_az = 120.0, music = "boss", skill = 0.6, start = [3500, -1000, 1500, 215],
-		desc = "Obrněná vzducholoď krouží nad Dachsteinem. Trup chrání pancíř, zranitelné jsou motory a strojovny.", medals = [0, 10000, 14000],
+		desc = "Obrněná vzducholoď krouží nad Dachsteinem. Trup chrání pancíř, zranitelné jsou motory a strojovny.", medals = [0, 9000, 12500],
 		phases = [{t = "kill", text = "Průlom stíhací ochranou", waves = [[{type = "fighter", n = 3}]]}, {t = "boss", text = "Zničení slabých míst vzducholodi", who = "airship", music = "boss", say = "boss", route = [[-1500, 1500, 1500], [-5500, 3500, 1500], [-3500, 8500, 1100], [3500, 8000, 1300], [5000, 2500, 1500]],
 			waves = [[{type = "fighter", n = 2, time = 60.0}], [{type = "ace", n = 1, time = 130.0}], [{type = "fighter", n = 2, time = 200.0}]]}]},
 ]
@@ -77,7 +77,7 @@ const RACES := [
 	{id = "cas_eidsdal", name = "Eidsdal", region = "geiranger", weather = "zataženo", sun_elev = 30.0, sun_az = 180.0, route = EIDSDAL, count = 28, desc = "Údolím k útesům a prudce dolů na hladinu fjordu."},
 ]
 # časy pro stříbro a zlato (sekundy); nastaveno podle průletů autopilota
-const RACE_T := {"cas_jezero": [330, 262, 226], "cas_gosau": [330, 262, 226], "cas_pasterze": [330, 262, 226], "cas_hochtor": [330, 262, 226], "cas_fjord": [330, 262, 226], "cas_eidsdal": [330, 262, 226]}
+const RACE_T := {"cas_jezero": [300, 236, 198], "cas_gosau": [248, 195, 163], "cas_pasterze": [196, 155, 130], "cas_hochtor": [228, 179, 150], "cas_fjord": [314, 247, 207], "cas_eidsdal": [278, 218, 183]}
 
 const TUTORIAL := {id = "vycvik", name = "Výcvik", region = "hallstatt", weather = "jasno", sun_elev = 40.0, sun_az = 160.0, music = "flight_alps", start = [2300, -7600, 550, 175], medals = [0, 0, 0],
 	desc = "Základy řízení, průlety kruhy, střelba a akrobacie. Letoun lze ztratit bez omezení počtu pokusů.", phases = [{t = "tutorial", text = ""}]}
@@ -123,4 +123,4 @@ static func endless(r: String) -> Dictionary:
 
 static func free_flight(r: String, wx: String, elev: float, az: float, foes: int) -> Dictionary:
 	return {id = "", name = "Volný let", region = r, weather = wx, sun_elev = elev, sun_az = az, winter = REGIONS[r].winter, music = REGIONS[r].music, mode = "free", start = REGIONS[r].start, medals = [0, 0, 0], foes = foes, skill = 0.35,
-		desc = "Let bez úkolu a bez časového limitu.", phases = [{t = "free", text = ""}]}
+		desc = "Let bez úkolu a bez časového limitu. Průlet nad vrcholy, jezery, vodopády a obcemi je zapíše mezi objevená místa.", phases = [{t = "free", text = ""}]}

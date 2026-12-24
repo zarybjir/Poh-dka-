@@ -1,0 +1,31 @@
+Modely a textury z Poly Haven, licence CC0, adresa https://polyhaven.com/a/<název>:
+Poly Haven – Rob Tuytel: rocks_ground_01, aerial_rocks_01, forest_leaves_02, forrest_ground_01, white_plaster_02, grey_roof_01, roof_slates_02, factory_brick
+Poly Haven – Amal Kumar: marble_cliff_05, marble_cliff_06, clay_roof_tiles_03, box_profile_metal_sheet
+Poly Haven – Dimitrios Savva: wood_plank_wall, wood_floor_deck, hangar_concrete_floor
+Poly Haven – Dimitrios Savva, Rico Cilliers: weathered_brown_planks
+Poly Haven – Jenelle van Heerden, Dimitrios Savva: worn_corrugated_iron
+Poly Haven – Jenelle van Heerden, Sergej Majboroda: asphalt_04
+Poly Haven – Dario Barresi, Charlotte Baglioni: stone_wall, concrete_wall_004
+Poly Haven – Rob Tuytel, Rico Cilliers: grass_medium_01, dandelion_01, celandine_01, fir_tree_01, pine_tree_01
+Poly Haven – Rico Cilliers: tree_small_02, boulder_01
+Poly Haven – Greg Zaal, Rico Cilliers: namaqualand_boulder_02
+Poly Haven – Jenelle van Heerden: namaqualand_boulder_04
+Poly Haven – Savva Zakharov: tool_cart
+Poly Haven – Yann Kervran, John Hutcheson: metal_tool_chest
+Poly Haven – Jorge Camacho: Barrel_01
+Poly Haven – Serhii Khromov: barrel_03
+Poly Haven – James Ray Cock, Jurita Burger: wooden_crate_02
+Poly Haven – James Ray Cock: steel_frame_shelves_01
+Poly Haven – Jack Mavar: old_military_crate
+Poly Haven – Kuutti Siitonen: hanging_industrial_lamp
+Poly Haven – Miroslav Turura: wooden_ladder
+Poly Haven – Sean Buckley: metal_jerrycan
+Poly Haven – Viktor: drill_press_01
+Poly Haven – MP: old_tyre
+Poly Haven – UM JOORIN: korean_fire_extinguisher_01
+Poly Haven – Georgii Gorbunov: portable_welding_cart
+Poly Haven – Mutanzom3D: hand_truck
+Poly Haven – Rahul Chaudhary: cardboard_box_01
+Poly Haven – Mateusz Sadek: metal_toolbox
+Poly Haven – Andreas Mischok: alps_field
+Budovy, rekvizity, stromy, efekty, sníh a led: vlastní práce (skripty v tools/env)

@@ -1,0 +1,3653 @@
+{
+ "_credits": [
+  "\"Unforgiving Himalayas (Looping)\" – Eric Matyas (www.soundimage.org), CC-BY 3.0, https://opengameart.org/content/unforgiving-himalayas-looping (upraveno)",
+  "\"P-47 Flyby\" – Fight2FlyPhoto, CC-BY 3.0, https://freesound.org/people/Fight2FlyPhoto/sounds/143560/ (upraveno)",
+  "\"P-47 Thunderbolt Startup\" – Fight2FlyPhoto, CC-BY 3.0, https://freesound.org/people/Fight2FlyPhoto/sounds/142900/ (upraveno)",
+  "\"Spitfires and Bf-109 Flyby\" – Fight2FlyPhoto, CC-BY 3.0, https://freesound.org/people/Fight2FlyPhoto/sounds/142902/ (upraveno)",
+  "\"RPG - Misty Mountains\" – Hitctrl, CC-BY 3.0, https://opengameart.org/content/rpg-misty-mountains (upraveno)",
+  "\"Beyond The Clouds (Orchestral Theme)\" – Matthew Pablo (www.matthewpablo.com), CC-BY 3.0, https://opengameart.org/content/beyond-the-clouds-orchestral-theme (upraveno)",
+  "\"Colossal Boss Battle Theme (Blackmoor Colossus)\" – Matthew Pablo (www.matthewpablo.com), CC-BY 3.0, https://opengameart.org/content/colossal-boss-battle-theme (upraveno)",
+  "\"Dream Raid (Cinematic Action Soundtrack)\" – Matthew Pablo (www.matthewpablo.com), CC-BY 3.0, https://opengameart.org/content/dream-raid-cinematic-action-soundtrack (upraveno)",
+  "\"You Were My Brother (Live Orchestra)\" – Matthew Pablo (www.matthewpablo.com), CC-BY 3.0, https://opengameart.org/content/you-were-my-brother-live-orchestra (upraveno)",
+  "\"The Pilgrimage\" – Viktor Kraus, CC-BY 3.0, https://opengameart.org/content/the-pilgrimage-0 (upraveno)",
+  "\"Huge Thunder Crack [XY + MS]\" – -CASK-, CC-BY 4.0, https://freesound.org/people/-CASK-/sounds/732992/ (upraveno)",
+  "\"explosive_rock_Impact_sounds_v2_10152025\" – Artninja, CC-BY 4.0, https://freesound.org/people/Artninja/sounds/829680/ (upraveno)",
+  "\"Seagulls and seashore at the magellan fjord\" – Diegolar, CC-BY 4.0, https://freesound.org/people/Diegolar/sounds/505271/ (upraveno)",
+  "\"Explosion Outdoors (Medium)\" – EvanBoyerman, CC-BY 4.0, https://freesound.org/people/EvanBoyerman/sounds/753843/ (upraveno)",
+  "\"Grisslehamn Calm waves distant gulls.wav\" – Owl, CC-BY 4.0, https://freesound.org/people/Owl/sounds/234055/ (upraveno)",
+  "\"rain_loop_01.ogg\" – aesqe, CC-BY 4.0, https://freesound.org/people/aesqe/sounds/37618/ (upraveno)",
+  "\"Cinematic orchestral adventure music\" – humanoide9000, CC-BY 4.0, https://freesound.org/people/humanoide9000/sounds/689177/ (upraveno)",
+  "\"Flak_Exp.wav\" – kantouth, CC-BY 4.0, https://freesound.org/people/kantouth/sounds/104398/ (upraveno)",
+  "\"spitfire taxi.mp3\" – mattew, CC-BY 4.0, https://freesound.org/people/mattew/sounds/42969/ (upraveno)",
+  "\"Metal Bullet Ricochets\" – mikiko850, CC-BY 4.0, https://freesound.org/people/mikiko850/sounds/854335/ (upraveno)",
+  "\"Small_Bullet_Medium_Hit_Metallic_01\" – BlondPanda, CC0, https://freesound.org/people/BlondPanda/sounds/777956/ (upraveno)",
+  "\"Small_Bullet_Medium_Hit_Metallic_02\" – BlondPanda, CC0, https://freesound.org/people/BlondPanda/sounds/777957/ (upraveno)",
+  "\"Small_Bullet_Medium_Hit_Metallic_03\" – BlondPanda, CC0, https://freesound.org/people/BlondPanda/sounds/777958/ (upraveno)",
+  "\"Small_Bullet_Medium_Hit_Metallic_04\" – BlondPanda, CC0, https://freesound.org/people/BlondPanda/sounds/777959/ (upraveno)",
+  "\"Small_Bullet_Medium_Hit_Metallic_05\" – BlondPanda, CC0, https://freesound.org/people/BlondPanda/sounds/777960/ (upraveno)",
+  "\"Small_Bullet_Soft_Roll_Metallic_01\" – BlondPanda, CC0, https://freesound.org/people/BlondPanda/sounds/778012/ (upraveno)",
+  "\"Small_Bullet_Soft_Roll_Metallic_03\" – BlondPanda, CC0, https://freesound.org/people/BlondPanda/sounds/778014/ (upraveno)",
+  "\"Determined Pursuit (epic orchestra loop)\" – Emma_MA, CC0, https://opengameart.org/content/determined-pursuit-epic-orchestra-loop (upraveno)",
+  "\"Thunder 01\" – Emulius, CC0, https://freesound.org/people/Emulius/sounds/744716/ (upraveno)",
+  "\"Thunder 05\" – Emulius, CC0, https://freesound.org/people/Emulius/sounds/744720/ (upraveno)",
+  "\"explosion.wav\" – IdkMrGarcia, CC0, https://freesound.org/people/IdkMrGarcia/sounds/446625/ (upraveno)",
+  "\"Rocket Launch\" – Jarusca, CC0, https://freesound.org/people/Jarusca/sounds/521377/ (upraveno)",
+  "\"Epic Boss Battle\" – Juhani Junkala (SubspaceAudio), CC0, https://opengameart.org/content/boss-battle-music (upraveno)",
+  "\"Cowbells, Close Perspective\" – Kinoton, CC0, https://freesound.org/people/Kinoton/sounds/494073/ (upraveno)",
+  "\"Prop Plane\" – Mozfoo, CC0, https://freesound.org/people/Mozfoo/sounds/440163/ (upraveno)",
+  "\"Ambiance_Wind_Strong_Warehouse_Loop.wav\" – Nox_Sound, CC0, https://freesound.org/people/Nox_Sound/sounds/591664/ (upraveno)",
+  "\"Big Structure Collision Heard from Inside\" – Osvoldon, CC0, https://freesound.org/people/Osvoldon/sounds/653294/ (upraveno)",
+  "\"Fighter Cockpit Flight Loop\" – Qvantor, CC0, https://freesound.org/people/Qvantor/sounds/883850/ (upraveno)",
+  "\"Whoosh Fast Pass-By\" – Qvantor, CC0, https://freesound.org/people/Qvantor/sounds/877978/ (upraveno)",
+  "\"Ambient Summer Field French Mountain Birds- stereo\" – Salomé_Lubczanski, CC0, https://freesound.org/people/Salom%C3%A9_Lubczanski/sounds/733782/ (upraveno)",
+  "\"Cannon explosion sound\" – SamsterBirdies, CC0, https://freesound.org/people/SamsterBirdies/sounds/621000/ (upraveno)",
+  "\"Cannon explosion sound 3\" – SamsterBirdies, CC0, https://freesound.org/people/SamsterBirdies/sounds/621002/ (upraveno)",
+  "\"Explosion in a can\" – SamsterBirdies, CC0, https://freesound.org/people/SamsterBirdies/sounds/587887/ (upraveno)",
+  "\"Explosion large\" – SamsterBirdies, CC0, https://freesound.org/people/SamsterBirdies/sounds/587886/ (upraveno)",
+  "\"Watersplash\" – Sheyvan, CC0, https://freesound.org/people/Sheyvan/sounds/469608/ (upraveno)",
+  "\"75 Hz Flying Plane Sound Loop.flac\" – TheRandomSoundByte2637, CC0, https://freesound.org/people/TheRandomSoundByte2637/sounds/607776/ (upraveno)",
+  "\"Afterburner\" – TiesWijnen, CC0, https://freesound.org/people/TiesWijnen/sounds/413312/ (upraveno)",
+  "\"DepthBomb_01.aif\" – ZeSoundResearchInc., CC0, https://freesound.org/people/ZeSoundResearchInc./sounds/147876/ (upraveno)",
+  "\"DepthBomb_02.aif\" – ZeSoundResearchInc., CC0, https://freesound.org/people/ZeSoundResearchInc./sounds/147875/ (upraveno)",
+  "\"Proton-M Rocket.wav\" – brzozowsky, CC0, https://freesound.org/people/brzozowsky/sounds/341005/ (upraveno)",
+  "\"G02-03-Radial Engine Biplane Zooms By.wav\" – craigsmith, CC0, https://freesound.org/people/craigsmith/sounds/437726/ (upraveno)",
+  "\"G04-21_P-51 Mustang Past Fast.wav\" – craigsmith, CC0, https://freesound.org/people/craigsmith/sounds/437787/ (upraveno)",
+  "\"S10-13 Large hard metal crash; optical.wav\" – craigsmith, CC0, https://freesound.org/people/craigsmith/sounds/675462/ (upraveno)",
+  "\"S37-12 Car crash; no motor sound; metallic.wav\" – craigsmith, CC0, https://freesound.org/people/craigsmith/sounds/675460/ (upraveno)",
+  "\"firework_rocket_ignition.ogg\" – derplayer, CC0, https://freesound.org/people/derplayer/sounds/587173/ (upraveno)",
+  "\"BLLTBy_Bullet Fly By with Ricochet x 4\" – harrisonlace, CC0, https://freesound.org/people/harrisonlace/sounds/886465/ (upraveno)",
+  "\"Airship propeller engine\" – ilm0player, CC0, https://freesound.org/people/ilm0player/sounds/578181/ (upraveno)",
+  "\"swirling winter wind gusty grains sand.flac\" – kyles, CC0, https://freesound.org/people/kyles/sounds/454213/ (upraveno)",
+  "\"Missile Blast 2\" – magnuswaker, CC0, https://freesound.org/people/magnuswaker/sounds/555063/ (upraveno)",
+  "\"ambience_big hangar\" – michaelkroz, CC0, https://freesound.org/people/michaelkroz/sounds/848923/ (upraveno)",
+  "\"Fire Burning Loop\" – midimagician, CC0, https://freesound.org/people/midimagician/sounds/249418/ (upraveno)",
+  "\"Airplane Propeller Loop\" – modusmogulus, CC0, https://freesound.org/people/modusmogulus/sounds/789390/ (upraveno)",
+  "\"Autocannon Shot 1\" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/854183/ (upraveno)",
+  "\"Autocannon Shot 2\" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/854184/ (upraveno)",
+  "\"Autocannon Shot 3\" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/854185/ (upraveno)",
+  "\"Autocannon Three Shot Burst\" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/854186/ (upraveno)",
+  "\"Big Water Splash\" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/442773/ (upraveno)",
+  "\"Jet Plane Wind Noise Loop of a KC-135 Stratotanker 4.flac\" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/162414/ (upraveno)",
+  "\"M142 HIMARS Rocket Launch 2\" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/854470/ (upraveno)",
+  "\"M142 HIMARS Rocket Launch 5\" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/854473/ (upraveno)",
+  "\"Quadcopter Drone Stalking Hovering 2\" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/854354/ (upraveno)",
+  "\"Rocket Boost Engine Loop.wav\" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/146770/ (upraveno)",
+  "\"Rain from Indoors - Perfect loop\" – samesamesame, CC0, https://freesound.org/people/samesamesame/sounds/242889/ (upraveno)",
+  "\"Pentax K1000 Camera Shutter.wav\" – yfjesse, CC0, https://freesound.org/people/yfjesse/sounds/579883/ (upraveno)"
+ ],
+ "alpine_valley": {
+  "files": [
+   "sfx/alpine_valley.ogg"
+  ],
+  "type": "ambience",
+  "loop": true,
+  "volume_db": -6,
+  "durations": [
+   44.0
+  ],
+  "credits": [
+   {
+    "title": "swirling winter wind gusty grains sand.flac",
+    "author": "kyles",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/kyles/sounds/454213/",
+    "modified": true
+   },
+   {
+    "title": "Ambient Summer Field French Mountain Birds- stereo",
+    "author": "Salomé_Lubczanski",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Salom%C3%A9_Lubczanski/sounds/733782/",
+    "modified": true
+   },
+   {
+    "title": "Cowbells, Close Perspective",
+    "author": "Kinoton",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Kinoton/sounds/494073/",
+    "modified": true
+   }
+  ]
+ },
+ "fjord": {
+  "files": [
+   "sfx/fjord.ogg"
+  ],
+  "type": "ambience",
+  "loop": true,
+  "volume_db": -6,
+  "durations": [
+   50.0
+  ],
+  "credits": [
+   {
+    "title": "Seagulls and seashore at the magellan fjord",
+    "author": "Diegolar",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/Diegolar/sounds/505271/",
+    "modified": true
+   },
+   {
+    "title": "Grisslehamn Calm waves distant gulls.wav",
+    "author": "Owl",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/Owl/sounds/234055/",
+    "modified": true
+   }
+  ]
+ },
+ "hangar_room": {
+  "files": [
+   "sfx/hangar_room.ogg"
+  ],
+  "type": "ambience",
+  "loop": true,
+  "volume_db": -10,
+  "durations": [
+   30.0
+  ],
+  "credits": [
+   {
+    "title": "ambience_big hangar",
+    "author": "michaelkroz",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/michaelkroz/sounds/848923/",
+    "modified": true
+   }
+  ]
+ },
+ "winter_wind": {
+  "files": [
+   "sfx/winter_wind.ogg"
+  ],
+  "type": "ambience",
+  "loop": true,
+  "volume_db": -4,
+  "durations": [
+   33.0
+  ],
+  "credits": [
+   {
+    "title": "swirling winter wind gusty grains sand.flac",
+    "author": "kyles",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/kyles/sounds/454213/",
+    "modified": true
+   },
+   {
+    "title": "Ambiance_Wind_Strong_Warehouse_Loop.wav",
+    "author": "Nox_Sound",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Nox_Sound/sounds/591664/",
+    "modified": true
+   }
+  ]
+ },
+ "thunder": {
+  "files": [
+   "sfx/thunder_1.ogg",
+   "sfx/thunder_2.ogg",
+   "sfx/thunder_3.ogg"
+  ],
+  "type": "ambience_oneshot",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   12.3,
+   11.74,
+   11.76
+  ],
+  "credits": [
+   {
+    "title": "Thunder 01",
+    "author": "Emulius",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Emulius/sounds/744716/",
+    "modified": true
+   },
+   {
+    "title": "Thunder 05",
+    "author": "Emulius",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Emulius/sounds/744720/",
+    "modified": true
+   },
+   {
+    "title": "Huge Thunder Crack [XY + MS]",
+    "author": "-CASK-",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/-CASK-/sounds/732992/",
+    "modified": true
+   }
+  ]
+ },
+ "boss": {
+  "files": [
+   "music/boss.ogg"
+  ],
+  "type": "music",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   117.65
+  ],
+  "credits": [
+   {
+    "title": "Colossal Boss Battle Theme (Blackmoor Colossus)",
+    "author": "Matthew Pablo (www.matthewpablo.com)",
+    "license": "CC-BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://opengameart.org/content/colossal-boss-battle-theme",
+    "modified": true
+   }
+  ]
+ },
+ "combat_1": {
+  "files": [
+   "music/combat_1.ogg"
+  ],
+  "type": "music",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   123.43
+  ],
+  "credits": [
+   {
+    "title": "Epic Boss Battle",
+    "author": "Juhani Junkala (SubspaceAudio)",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://opengameart.org/content/boss-battle-music",
+    "modified": true
+   }
+  ]
+ },
+ "combat_2": {
+  "files": [
+   "music/combat_2.ogg"
+  ],
+  "type": "music",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   74.37
+  ],
+  "credits": [
+   {
+    "title": "Dream Raid (Cinematic Action Soundtrack)",
+    "author": "Matthew Pablo (www.matthewpablo.com)",
+    "license": "CC-BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://opengameart.org/content/dream-raid-cinematic-action-soundtrack",
+    "modified": true
+   }
+  ]
+ },
+ "defeat": {
+  "files": [
+   "music/defeat.ogg"
+  ],
+  "type": "music",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   8.98
+  ],
+  "credits": [
+   {
+    "title": "You Were My Brother (Live Orchestra)",
+    "author": "Matthew Pablo (www.matthewpablo.com)",
+    "license": "CC-BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://opengameart.org/content/you-were-my-brother-live-orchestra",
+    "modified": true
+   }
+  ]
+ },
+ "flight_alps": {
+  "files": [
+   "music/flight_alps.ogg"
+  ],
+  "type": "music",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   120.92
+  ],
+  "credits": [
+   {
+    "title": "Beyond The Clouds (Orchestral Theme)",
+    "author": "Matthew Pablo (www.matthewpablo.com)",
+    "license": "CC-BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://opengameart.org/content/beyond-the-clouds-orchestral-theme",
+    "modified": true
+   }
+  ]
+ },
+ "flight_fjord": {
+  "files": [
+   "music/flight_fjord.ogg"
+  ],
+  "type": "music",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   96.0
+  ],
+  "credits": [
+   {
+    "title": "RPG - Misty Mountains",
+    "author": "Hitctrl",
+    "license": "CC-BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://opengameart.org/content/rpg-misty-mountains",
+    "modified": true
+   }
+  ]
+ },
+ "flight_winter": {
+  "files": [
+   "music/flight_winter.ogg"
+  ],
+  "type": "music",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   139.72
+  ],
+  "credits": [
+   {
+    "title": "Unforgiving Himalayas (Looping)",
+    "author": "Eric Matyas (www.soundimage.org)",
+    "license": "CC-BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://opengameart.org/content/unforgiving-himalayas-looping",
+    "modified": true
+   }
+  ]
+ },
+ "menu": {
+  "files": [
+   "music/menu.ogg"
+  ],
+  "type": "music",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   85.4
+  ],
+  "credits": [
+   {
+    "title": "The Pilgrimage",
+    "author": "Viktor Kraus",
+    "license": "CC-BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://opengameart.org/content/the-pilgrimage-0",
+    "modified": true
+   }
+  ]
+ },
+ "race": {
+  "files": [
+   "music/race.ogg"
+  ],
+  "type": "music",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   108.0
+  ],
+  "credits": [
+   {
+    "title": "Determined Pursuit (epic orchestra loop)",
+    "author": "Emma_MA",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://opengameart.org/content/determined-pursuit-epic-orchestra-loop",
+    "modified": true
+   }
+  ]
+ },
+ "victory": {
+  "files": [
+   "music/victory.ogg"
+  ],
+  "type": "music",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   17.46
+  ],
+  "credits": [
+   {
+    "title": "Cinematic orchestral adventure music",
+    "author": "humanoide9000",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/humanoide9000/sounds/689177/",
+    "modified": true
+   }
+  ]
+ },
+ "boost_off": {
+  "files": [
+   "sfx/boost_off.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   1.6
+  ],
+  "credits": [
+   {
+    "title": "Afterburner",
+    "author": "TiesWijnen",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/TiesWijnen/sounds/413312/",
+    "modified": true
+   }
+  ]
+ },
+ "boost_on": {
+  "files": [
+   "sfx/boost_on.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.76
+  ],
+  "credits": [
+   {
+    "title": "Afterburner",
+    "author": "TiesWijnen",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/TiesWijnen/sounds/413312/",
+    "modified": true
+   },
+   {
+    "title": "Whoosh Fast Pass-By",
+    "author": "Qvantor",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Qvantor/sounds/877978/",
+    "modified": true
+   },
+   {
+    "title": "Cannon explosion sound 3",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/621002/",
+    "modified": true
+   }
+  ]
+ },
+ "bullet_hit_metal": {
+  "files": [
+   "sfx/bullet_hit_metal_1.wav",
+   "sfx/bullet_hit_metal_2.wav",
+   "sfx/bullet_hit_metal_3.wav",
+   "sfx/bullet_hit_metal_4.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   0.92,
+   1.25,
+   0.76,
+   1.65
+  ],
+  "credits": [
+   {
+    "title": "Metal Bullet Ricochets",
+    "author": "mikiko850",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/mikiko850/sounds/854335/",
+    "modified": true
+   },
+   {
+    "title": "Small_Bullet_Medium_Hit_Metallic_03",
+    "author": "BlondPanda",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/BlondPanda/sounds/777958/",
+    "modified": true
+   },
+   {
+    "title": "Small_Bullet_Medium_Hit_Metallic_01",
+    "author": "BlondPanda",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/BlondPanda/sounds/777956/",
+    "modified": true
+   },
+   {
+    "title": "Small_Bullet_Medium_Hit_Metallic_05",
+    "author": "BlondPanda",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/BlondPanda/sounds/777960/",
+    "modified": true
+   },
+   {
+    "title": "Small_Bullet_Medium_Hit_Metallic_02",
+    "author": "BlondPanda",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/BlondPanda/sounds/777957/",
+    "modified": true
+   }
+  ]
+ },
+ "bullet_whiz": {
+  "files": [
+   "sfx/bullet_whiz_1.wav",
+   "sfx/bullet_whiz_2.wav",
+   "sfx/bullet_whiz_3.wav",
+   "sfx/bullet_whiz_4.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -4,
+  "durations": [
+   0.6,
+   0.45,
+   0.64,
+   0.61
+  ],
+  "credits": [
+   {
+    "title": "BLLTBy_Bullet Fly By with Ricochet x 4",
+    "author": "harrisonlace",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/harrisonlace/sounds/886465/",
+    "modified": true
+   }
+  ]
+ },
+ "camera_shutter": {
+  "files": [
+   "sfx/camera_shutter.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -6,
+  "durations": [
+   0.38
+  ],
+  "credits": [
+   {
+    "title": "Pentax K1000 Camera Shutter.wav",
+    "author": "yfjesse",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/yfjesse/sounds/579883/",
+    "modified": true
+   }
+  ]
+ },
+ "checkpoint": {
+  "files": [
+   "sfx/checkpoint.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   1.0
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "combo_up": {
+  "files": [
+   "sfx/combo_up.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -4,
+  "durations": [
+   0.65
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "countdown_beep": {
+  "files": [
+   "sfx/countdown_beep.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -5,
+  "durations": [
+   0.16
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "countdown_go": {
+  "files": [
+   "sfx/countdown_go.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -4,
+  "durations": [
+   0.55
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "crash": {
+  "files": [
+   "sfx/crash.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   4.13
+  ],
+  "credits": [
+   {
+    "title": "S10-13 Large hard metal crash; optical.wav",
+    "author": "craigsmith",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/craigsmith/sounds/675462/",
+    "modified": true
+   },
+   {
+    "title": "Big Structure Collision Heard from Inside",
+    "author": "Osvoldon",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Osvoldon/sounds/653294/",
+    "modified": true
+   },
+   {
+    "title": "Explosion Outdoors (Medium)",
+    "author": "EvanBoyerman",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/EvanBoyerman/sounds/753843/",
+    "modified": true
+   },
+   {
+    "title": "S37-12 Car crash; no motor sound; metallic.wav",
+    "author": "craigsmith",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/craigsmith/sounds/675460/",
+    "modified": true
+   }
+  ]
+ },
+ "explosion_air": {
+  "files": [
+   "sfx/explosion_air_1.wav",
+   "sfx/explosion_air_2.wav",
+   "sfx/explosion_air_3.wav",
+   "sfx/explosion_air_4.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   3.2,
+   3.4,
+   3.0,
+   3.3
+  ],
+  "credits": [
+   {
+    "title": "Explosion large",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/587886/",
+    "modified": true
+   },
+   {
+    "title": "Explosion Outdoors (Medium)",
+    "author": "EvanBoyerman",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/EvanBoyerman/sounds/753843/",
+    "modified": true
+   },
+   {
+    "title": "Cannon explosion sound 3",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/621002/",
+    "modified": true
+   },
+   {
+    "title": "Explosion in a can",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/587887/",
+    "modified": true
+   },
+   {
+    "title": "explosion.wav",
+    "author": "IdkMrGarcia",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/IdkMrGarcia/sounds/446625/",
+    "modified": true
+   },
+   {
+    "title": "Cannon explosion sound",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/621000/",
+    "modified": true
+   }
+  ]
+ },
+ "explosion_ground": {
+  "files": [
+   "sfx/explosion_ground_1.wav",
+   "sfx/explosion_ground_2.wav",
+   "sfx/explosion_ground_3.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   4.2,
+   4.4,
+   4.0
+  ],
+  "credits": [
+   {
+    "title": "explosive_rock_Impact_sounds_v2_10152025",
+    "author": "Artninja",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/Artninja/sounds/829680/",
+    "modified": true
+   },
+   {
+    "title": "DepthBomb_01.aif",
+    "author": "ZeSoundResearchInc.",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/ZeSoundResearchInc./sounds/147876/",
+    "modified": true
+   },
+   {
+    "title": "Cannon explosion sound 3",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/621002/",
+    "modified": true
+   },
+   {
+    "title": "DepthBomb_02.aif",
+    "author": "ZeSoundResearchInc.",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/ZeSoundResearchInc./sounds/147875/",
+    "modified": true
+   },
+   {
+    "title": "Explosion Outdoors (Medium)",
+    "author": "EvanBoyerman",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/EvanBoyerman/sounds/753843/",
+    "modified": true
+   }
+  ]
+ },
+ "explosion_huge": {
+  "files": [
+   "sfx/explosion_huge.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 2,
+  "durations": [
+   8.0
+  ],
+  "credits": [
+   {
+    "title": "Explosion large",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/587886/",
+    "modified": true
+   },
+   {
+    "title": "Explosion in a can",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/587887/",
+    "modified": true
+   },
+   {
+    "title": "Cannon explosion sound",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/621000/",
+    "modified": true
+   },
+   {
+    "title": "Cannon explosion sound 3",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/621002/",
+    "modified": true
+   },
+   {
+    "title": "DepthBomb_01.aif",
+    "author": "ZeSoundResearchInc.",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/ZeSoundResearchInc./sounds/147876/",
+    "modified": true
+   },
+   {
+    "title": "Thunder 01",
+    "author": "Emulius",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Emulius/sounds/744716/",
+    "modified": true
+   }
+  ]
+ },
+ "flak_burst": {
+  "files": [
+   "sfx/flak_burst_1.wav",
+   "sfx/flak_burst_2.wav",
+   "sfx/flak_burst_3.wav",
+   "sfx/flak_burst_4.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.2,
+   2.3,
+   2.0,
+   2.2
+  ],
+  "credits": [
+   {
+    "title": "Cannon explosion sound",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/621000/",
+    "modified": true
+   },
+   {
+    "title": "Explosion Outdoors (Medium)",
+    "author": "EvanBoyerman",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/EvanBoyerman/sounds/753843/",
+    "modified": true
+   },
+   {
+    "title": "Cannon explosion sound 3",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/621002/",
+    "modified": true
+   },
+   {
+    "title": "Explosion in a can",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/587887/",
+    "modified": true
+   },
+   {
+    "title": "Flak_Exp.wav",
+    "author": "kantouth",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/kantouth/sounds/104398/",
+    "modified": true
+   }
+  ]
+ },
+ "flare_pop": {
+  "files": [
+   "sfx/flare_pop.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   1.7
+  ],
+  "credits": [
+   {
+    "title": "Cannon explosion sound 3",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/621002/",
+    "modified": true
+   },
+   {
+    "title": "firework_rocket_ignition.ogg",
+    "author": "derplayer",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/derplayer/sounds/587173/",
+    "modified": true
+   }
+  ]
+ },
+ "flyby": {
+  "files": [
+   "sfx/flyby_1.wav",
+   "sfx/flyby_2.wav",
+   "sfx/flyby_3.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   5.2,
+   4.81,
+   5.6
+  ],
+  "credits": [
+   {
+    "title": "P-47 Flyby",
+    "author": "Fight2FlyPhoto",
+    "license": "CC-BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://freesound.org/people/Fight2FlyPhoto/sounds/143560/",
+    "modified": true
+   },
+   {
+    "title": "Spitfires and Bf-109 Flyby",
+    "author": "Fight2FlyPhoto",
+    "license": "CC-BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://freesound.org/people/Fight2FlyPhoto/sounds/142902/",
+    "modified": true
+   },
+   {
+    "title": "G04-21_P-51 Mustang Past Fast.wav",
+    "author": "craigsmith",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/craigsmith/sounds/437787/",
+    "modified": true
+   }
+  ]
+ },
+ "gun_tail_cannon": {
+  "files": [
+   "sfx/gun_tail_cannon.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.81
+  ],
+  "credits": [
+   {
+    "title": "Autocannon Three Shot Burst",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/854186/",
+    "modified": true
+   },
+   {
+    "title": "Cannon explosion sound 3",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/621002/",
+    "modified": true
+   }
+  ]
+ },
+ "gun_tail_mg": {
+  "files": [
+   "sfx/gun_tail_mg.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.0
+  ],
+  "credits": [
+   {
+    "title": "Autocannon Three Shot Burst",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/854186/",
+    "modified": true
+   },
+   {
+    "title": "Autocannon Shot 1",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/854183/",
+    "modified": true
+   }
+  ]
+ },
+ "medal_bronze": {
+  "files": [
+   "sfx/medal_bronze.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   2.2
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "medal_gold": {
+  "files": [
+   "sfx/medal_gold.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   3.6
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "medal_silver": {
+  "files": [
+   "sfx/medal_silver.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   2.6
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "missile_launch": {
+  "files": [
+   "sfx/missile_launch_1.wav",
+   "sfx/missile_launch_2.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.68,
+   2.8
+  ],
+  "credits": [
+   {
+    "title": "Missile Blast 2",
+    "author": "magnuswaker",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/magnuswaker/sounds/555063/",
+    "modified": true
+   },
+   {
+    "title": "M142 HIMARS Rocket Launch 2",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/854470/",
+    "modified": true
+   },
+   {
+    "title": "Rocket Launch",
+    "author": "Jarusca",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Jarusca/sounds/521377/",
+    "modified": true
+   },
+   {
+    "title": "M142 HIMARS Rocket Launch 5",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/854473/",
+    "modified": true
+   },
+   {
+    "title": "Cannon explosion sound 3",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/621002/",
+    "modified": true
+   }
+  ]
+ },
+ "mission_complete": {
+  "files": [
+   "sfx/mission_complete.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   4.0
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "mission_failed": {
+  "files": [
+   "sfx/mission_failed.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   3.8
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "ring_gold": {
+  "files": [
+   "sfx/ring_gold.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   1.3
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "ring_miss": {
+  "files": [
+   "sfx/ring_miss.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -5,
+  "durations": [
+   0.6
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "ring_pass": {
+  "files": [
+   "sfx/ring_pass_1.wav",
+   "sfx/ring_pass_2.wav",
+   "sfx/ring_pass_3.wav",
+   "sfx/ring_pass_4.wav",
+   "sfx/ring_pass_5.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -4,
+  "durations": [
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ],
+  "note": "Pořadí = rostoucí výška pro sérii."
+ },
+ "stall_warning": {
+  "files": [
+   "sfx/stall_warning.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -5,
+  "durations": [
+   0.9
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "thermal_vario": {
+  "files": [
+   "sfx/thermal_vario.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -8,
+  "durations": [
+   0.13
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "trick_ok": {
+  "files": [
+   "sfx/trick_ok.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   0.9
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "ui_back": {
+  "files": [
+   "sfx/ui_back.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -9,
+  "durations": [
+   0.28
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "ui_error": {
+  "files": [
+   "sfx/ui_error.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -7,
+  "durations": [
+   0.31
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "ui_move": {
+  "files": [
+   "sfx/ui_move.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -12,
+  "durations": [
+   0.06
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "ui_select": {
+  "files": [
+   "sfx/ui_select.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -8,
+  "durations": [
+   0.28
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "unlock": {
+  "files": [
+   "sfx/unlock.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   1.9
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "warning_missile": {
+  "files": [
+   "sfx/warning_missile.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -4,
+  "durations": [
+   0.76
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "warning_pullup": {
+  "files": [
+   "sfx/warning_pullup.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -4,
+  "durations": [
+   0.94
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "water_splash": {
+  "files": [
+   "sfx/water_splash.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   3.23
+  ],
+  "credits": [
+   {
+    "title": "Big Water Splash",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/442773/",
+    "modified": true
+   },
+   {
+    "title": "Watersplash",
+    "author": "Sheyvan",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Sheyvan/sounds/469608/",
+    "modified": true
+   },
+   {
+    "title": "DepthBomb_01.aif",
+    "author": "ZeSoundResearchInc.",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/ZeSoundResearchInc./sounds/147876/",
+    "modified": true
+   }
+  ]
+ },
+ "airship_drone": {
+  "files": [
+   "sfx/airship_drone.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   12.0
+  ],
+  "credits": [
+   {
+    "title": "Airship propeller engine",
+    "author": "ilm0player",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/ilm0player/sounds/578181/",
+    "modified": true
+   }
+  ]
+ },
+ "damage_rattle": {
+  "files": [
+   "sfx/damage_rattle.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   7.0
+  ],
+  "credits": [
+   {
+    "title": "Small_Bullet_Medium_Hit_Metallic_01",
+    "author": "BlondPanda",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/BlondPanda/sounds/777956/",
+    "modified": true
+   },
+   {
+    "title": "Small_Bullet_Medium_Hit_Metallic_02",
+    "author": "BlondPanda",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/BlondPanda/sounds/777957/",
+    "modified": true
+   },
+   {
+    "title": "Small_Bullet_Medium_Hit_Metallic_03",
+    "author": "BlondPanda",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/BlondPanda/sounds/777958/",
+    "modified": true
+   },
+   {
+    "title": "Small_Bullet_Medium_Hit_Metallic_04",
+    "author": "BlondPanda",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/BlondPanda/sounds/777959/",
+    "modified": true
+   },
+   {
+    "title": "Small_Bullet_Medium_Hit_Metallic_05",
+    "author": "BlondPanda",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/BlondPanda/sounds/777960/",
+    "modified": true
+   },
+   {
+    "title": "Small_Bullet_Soft_Roll_Metallic_01",
+    "author": "BlondPanda",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/BlondPanda/sounds/778012/",
+    "modified": true
+   },
+   {
+    "title": "Small_Bullet_Soft_Roll_Metallic_03",
+    "author": "BlondPanda",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/BlondPanda/sounds/778014/",
+    "modified": true
+   }
+  ]
+ },
+ "drone_loop": {
+  "files": [
+   "sfx/drone_loop.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": -2,
+  "durations": [
+   2.86
+  ],
+  "credits": [
+   {
+    "title": "Quadcopter Drone Stalking Hovering 2",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/854354/",
+    "modified": true
+   }
+  ]
+ },
+ "enemy_prop_loop": {
+  "files": [
+   "sfx/enemy_prop_loop.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": -2,
+  "durations": [
+   5.88
+  ],
+  "credits": [
+   {
+    "title": "spitfire taxi.mp3",
+    "author": "mattew",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/mattew/sounds/42969/",
+    "modified": true
+   }
+  ]
+ },
+ "engine_jet": {
+  "files": [
+   "sfx/engine_jet.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   9.0
+  ],
+  "credits": [
+   {
+    "title": "Fighter Cockpit Flight Loop",
+    "author": "Qvantor",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Qvantor/sounds/883850/",
+    "modified": true
+   },
+   {
+    "title": "Proton-M Rocket.wav",
+    "author": "brzozowsky",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/brzozowsky/sounds/341005/",
+    "modified": true
+   }
+  ]
+ },
+ "engine_radial_high": {
+  "files": [
+   "sfx/engine_radial_high.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   7.88
+  ],
+  "credits": [
+   {
+    "title": "G02-03-Radial Engine Biplane Zooms By.wav",
+    "author": "craigsmith",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/craigsmith/sounds/437726/",
+    "modified": true
+   }
+  ]
+ },
+ "engine_radial_low": {
+  "files": [
+   "sfx/engine_radial_low.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   7.88
+  ],
+  "credits": [
+   {
+    "title": "P-47 Thunderbolt Startup",
+    "author": "Fight2FlyPhoto",
+    "license": "CC-BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://freesound.org/people/Fight2FlyPhoto/sounds/142900/",
+    "modified": true
+   }
+  ]
+ },
+ "engine_radial_mid": {
+  "files": [
+   "sfx/engine_radial_mid.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   7.9
+  ],
+  "credits": [
+   {
+    "title": "Prop Plane",
+    "author": "Mozfoo",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Mozfoo/sounds/440163/",
+    "modified": true
+   }
+  ]
+ },
+ "engine_small": {
+  "files": [
+   "sfx/engine_small.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   7.35
+  ],
+  "credits": [
+   {
+    "title": "75 Hz Flying Plane Sound Loop.flac",
+    "author": "TheRandomSoundByte2637",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/TheRandomSoundByte2637/sounds/607776/",
+    "modified": true
+   },
+   {
+    "title": "Airplane Propeller Loop",
+    "author": "modusmogulus",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/modusmogulus/sounds/789390/",
+    "modified": true
+   }
+  ]
+ },
+ "fire_loop": {
+  "files": [
+   "sfx/fire_loop.ogg"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": -2,
+  "durations": [
+   15.0
+  ],
+  "credits": [
+   {
+    "title": "Fire Burning Loop",
+    "author": "midimagician",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/midimagician/sounds/249418/",
+    "modified": true
+   }
+  ]
+ },
+ "gun_loop_cannon": {
+  "files": [
+   "sfx/gun_loop_cannon.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 3,
+  "durations": [
+   1.2
+  ],
+  "credits": [
+   {
+    "title": "Autocannon Shot 1",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/854183/",
+    "modified": true
+   },
+   {
+    "title": "Autocannon Shot 3",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/854185/",
+    "modified": true
+   },
+   {
+    "title": "Autocannon Shot 2",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/854184/",
+    "modified": true
+   },
+   {
+    "title": "Cannon explosion sound 3",
+    "author": "SamsterBirdies",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/621002/",
+    "modified": true
+   }
+  ]
+ },
+ "gun_loop_mg": {
+  "files": [
+   "sfx/gun_loop_mg.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 3,
+  "durations": [
+   1.2
+  ],
+  "credits": [
+   {
+    "title": "Autocannon Shot 1",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/854183/",
+    "modified": true
+   },
+   {
+    "title": "Autocannon Shot 3",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/854185/",
+    "modified": true
+   },
+   {
+    "title": "Autocannon Shot 2",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/854184/",
+    "modified": true
+   }
+  ]
+ },
+ "lock_beep": {
+  "files": [
+   "sfx/lock_beep.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": -7,
+  "durations": [
+   1.0
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "lock_tone": {
+  "files": [
+   "sfx/lock_tone.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": -8,
+  "durations": [
+   1.0
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "missile_loop": {
+  "files": [
+   "sfx/missile_loop.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   4.35
+  ],
+  "credits": [
+   {
+    "title": "Rocket Boost Engine Loop.wav",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/146770/",
+    "modified": true
+   },
+   {
+    "title": "M142 HIMARS Rocket Launch 2",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/854470/",
+    "modified": true
+   }
+  ]
+ },
+ "rain_loop": {
+  "files": [
+   "sfx/rain_loop.ogg"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": -2,
+  "durations": [
+   19.5
+  ],
+  "credits": [
+   {
+    "title": "Rain from Indoors - Perfect loop",
+    "author": "samesamesame",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/samesamesame/sounds/242889/",
+    "modified": true
+   },
+   {
+    "title": "rain_loop_01.ogg",
+    "author": "aesqe",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/aesqe/sounds/37618/",
+    "modified": true
+   }
+  ]
+ },
+ "stall_buffet": {
+  "files": [
+   "sfx/stall_buffet.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   6.0
+  ],
+  "credits": [
+   {
+    "title": "Small_Bullet_Medium_Hit_Metallic_03",
+    "author": "BlondPanda",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/BlondPanda/sounds/777958/",
+    "modified": true
+   },
+   {
+    "title": "Small_Bullet_Medium_Hit_Metallic_01",
+    "author": "BlondPanda",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/BlondPanda/sounds/777956/",
+    "modified": true
+   }
+  ]
+ },
+ "wind_cabin": {
+  "files": [
+   "sfx/wind_cabin.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 0,
+  "durations": [
+   8.7
+  ],
+  "credits": [
+   {
+    "title": "Jet Plane Wind Noise Loop of a KC-135 Stratotanker 4.flac",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/162414/",
+    "modified": true
+   }
+  ]
+ },
+ "wind_whistle": {
+  "files": [
+   "sfx/wind_whistle.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": -3,
+  "durations": [
+   10.0
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza (tools/audio)",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/sfx_build.py",
+    "modified": false
+   }
+  ]
+ },
+ "vo_mission_start": {
+  "files": [
+   "voice/vo_mission_start_1.ogg",
+   "voice/vo_mission_start_2.ogg",
+   "voice/vo_mission_start_3.ogg",
+   "voice/vo_mission_start_4.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   3.16,
+   3.15,
+   2.11,
+   2.86
+  ],
+  "subtitles": [
+   "Jestřábe jedna, vzlet povolen. Hodně štěstí.",
+   "Jestřábe jedna, prostor je volný. Můžete začít.",
+   "Jestřáb dva je na místě. Jdu za tebou.",
+   "Motory běží, počasí drží. Jdeme na to."
+  ],
+  "speakers": [
+   "Věž",
+   "Věž",
+   "Jestřáb 2",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_ring_streak": {
+  "files": [
+   "voice/vo_ring_streak_1.ogg",
+   "voice/vo_ring_streak_2.ogg",
+   "voice/vo_ring_streak_3.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   1.8,
+   2.08,
+   1.79
+  ],
+  "subtitles": [
+   "Pěkná série, jen tak dál.",
+   "Čistý průlet. Držte stopu.",
+   "Jeden za druhým. Paráda."
+  ],
+  "speakers": [
+   "Jestřáb 2",
+   "Věž",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_ring_missed": {
+  "files": [
+   "voice/vo_ring_missed_1.ogg",
+   "voice/vo_ring_missed_2.ogg",
+   "voice/vo_ring_missed_3.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   1.79,
+   2.43,
+   1.89
+  ],
+  "subtitles": [
+   "Kruh nám utekl. Vrať se na trasu.",
+   "Minuli jste kruh. Pokračujte k dalšímu.",
+   "Těsně vedle. Další už trefíš."
+  ],
+  "speakers": [
+   "Jestřáb 2",
+   "Věž",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_enemy_spotted": {
+  "files": [
+   "voice/vo_enemy_spotted_1.ogg",
+   "voice/vo_enemy_spotted_2.ogg",
+   "voice/vo_enemy_spotted_3.ogg",
+   "voice/vo_enemy_spotted_4.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.41,
+   3.03,
+   2.21,
+   2.69
+  ],
+  "subtitles": [
+   "Kontakt! Nepřátelské letouny na dohled.",
+   "Radar hlásí nepřátelské letouny ve vašem prostoru.",
+   "Mám je v dohledu. Útočíme.",
+   "Pozor, neznámé letouny se rychle blíží."
+  ],
+  "speakers": [
+   "Jestřáb 2",
+   "Věž",
+   "Jestřáb 2",
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_enemy_six": {
+  "files": [
+   "voice/vo_enemy_six_1.ogg",
+   "voice/vo_enemy_six_2.ogg",
+   "voice/vo_enemy_six_3.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   1.47,
+   2.19,
+   2.23
+  ],
+  "subtitles": [
+   "Máš ho na šestce, uhni!",
+   "Nepřítel za tebou! Prudce do zatáčky!",
+   "Jestřábe jedna, nepřítel za vámi."
+  ],
+  "speakers": [
+   "Jestřáb 2",
+   "Jestřáb 2",
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_target_destroyed": {
+  "files": [
+   "voice/vo_target_destroyed_1.ogg",
+   "voice/vo_target_destroyed_2.ogg",
+   "voice/vo_target_destroyed_3.ogg",
+   "voice/vo_target_destroyed_4.ogg",
+   "voice/vo_target_destroyed_5.ogg",
+   "voice/vo_target_destroyed_6.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   1.37,
+   1.08,
+   1.76,
+   1.24,
+   1.33,
+   1.06
+  ],
+  "subtitles": [
+   "Zásah! Jde k zemi.",
+   "Cíl zničen.",
+   "Máš ho! Skvělá střelba.",
+   "Sestřel potvrzen.",
+   "Potvrzuji sestřel.",
+   "O jednoho míň."
+  ],
+  "speakers": [
+   "Jestřáb 2",
+   "Věž",
+   "Jestřáb 2",
+   "Jestřáb 2",
+   "Věž",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_missile_warning": {
+  "files": [
+   "voice/vo_missile_warning_1.ogg",
+   "voice/vo_missile_warning_2.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.48,
+   1.64
+  ],
+  "subtitles": [
+   "Pozor, střela! Vypusťte klamné cíle.",
+   "Střela ve vzduchu! Uhýbej!"
+  ],
+  "speakers": [
+   "Věž",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_low_altitude": {
+  "files": [
+   "voice/vo_low_altitude_1.ogg",
+   "voice/vo_low_altitude_2.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.26,
+   1.52
+  ],
+  "subtitles": [
+   "Výška! Okamžitě stoupejte.",
+   "Jsi moc nízko, přitáhni!"
+  ],
+  "speakers": [
+   "Věž",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_stall": {
+  "files": [
+   "voice/vo_stall_1.ogg",
+   "voice/vo_stall_2.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.9,
+   2.33
+  ],
+  "subtitles": [
+   "Ztrácíte vztlak. Potlačte a přidejte plyn.",
+   "Padáš! Nos dolů a naber rychlost."
+  ],
+  "speakers": [
+   "Věž",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_engine_damaged": {
+  "files": [
+   "voice/vo_engine_damaged_1.ogg",
+   "voice/vo_engine_damaged_2.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.2,
+   1.67
+  ],
+  "subtitles": [
+   "Máte poškozený motor. Šetřete ho.",
+   "Z motoru ti jde kouř. Opatrně."
+  ],
+  "speakers": [
+   "Věž",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_critical_damage": {
+  "files": [
+   "voice/vo_critical_damage_1.ogg",
+   "voice/vo_critical_damage_2.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.59,
+   2.03
+  ],
+  "subtitles": [
+   "Kritické poškození. Stáhněte se z boje.",
+   "Letadlo se ti rozpadá! Pryč odtud!"
+  ],
+  "speakers": [
+   "Věž",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_aerobatics": {
+  "files": [
+   "voice/vo_aerobatics_1.ogg",
+   "voice/vo_aerobatics_2.ogg",
+   "voice/vo_aerobatics_3.ogg",
+   "voice/vo_aerobatics_4.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   1.9,
+   1.68,
+   1.87,
+   1.98
+  ],
+  "subtitles": [
+   "To byla krása! Ještě jednou.",
+   "Výborně provedená figura.",
+   "Tak tomu říkám létání.",
+   "Čistá práce. Klobouk dolů."
+  ],
+  "speakers": [
+   "Jestřáb 2",
+   "Věž",
+   "Jestřáb 2",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_medal": {
+  "files": [
+   "voice/vo_medal_1.ogg",
+   "voice/vo_medal_2.ogg",
+   "voice/vo_medal_3.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.38,
+   2.77,
+   2.42
+  ],
+  "subtitles": [
+   "Bronzová medaile. Dobrý výkon.",
+   "Stříbrná medaile. Velmi dobrá práce.",
+   "Zlatá medaile! Vynikající let."
+  ],
+  "speakers": [
+   "Věž",
+   "Věž",
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ],
+  "note": "Pořadí: bronz, stříbro, zlato."
+ },
+ "vo_wave_start": {
+  "files": [
+   "voice/vo_wave_start_1.ogg",
+   "voice/vo_wave_start_2.ogg",
+   "voice/vo_wave_start_3.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   1.85,
+   1.72,
+   2.85
+  ],
+  "subtitles": [
+   "Blíží se další vlna.",
+   "Další vlna! Připrav se.",
+   "Nová skupina nepřátel vstupuje do prostoru."
+  ],
+  "speakers": [
+   "Věž",
+   "Jestřáb 2",
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_boss": {
+  "files": [
+   "voice/vo_boss_1.ogg",
+   "voice/vo_boss_2.ogg",
+   "voice/vo_boss_3.ogg",
+   "voice/vo_boss_4.ogg",
+   "voice/vo_boss_5.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   3.39,
+   3.41,
+   2.87,
+   2.25,
+   2.98
+  ],
+  "subtitles": [
+   "Na radaru je obrovský cíl. Je to vzducholoď.",
+   "Páni, to je obr. Nejdřív vyřadíme děla.",
+   "Děla jsou vyřazena. Miřte na motory.",
+   "Hoří! Ještě chvíli a je náš.",
+   "Vzducholoď padá! Okamžitě se vzdalte."
+  ],
+  "speakers": [
+   "Věž",
+   "Jestřáb 2",
+   "Věž",
+   "Jestřáb 2",
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ],
+  "note": "Pořadí odpovídá fázím souboje."
+ },
+ "vo_bomber_sighted": {
+  "files": [
+   "voice/vo_bomber_sighted_1.ogg",
+   "voice/vo_bomber_sighted_2.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.99,
+   2.44
+  ],
+  "subtitles": [
+   "Bombardéry míří k údolí. Zastavte je.",
+   "Vidím bombardéry. Pozor na jejich střelce."
+  ],
+  "speakers": [
+   "Věž",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_escort_attack": {
+  "files": [
+   "voice/vo_escort_attack_1.ogg",
+   "voice/vo_escort_attack_2.ogg",
+   "voice/vo_escort_attack_3.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.14,
+   1.98,
+   2.8
+  ],
+  "subtitles": [
+   "Transportní letoun je pod útokem!",
+   "Jdou po transportu! Musíme ho krýt.",
+   "Transport hlásí zásah. Pomozte mu."
+  ],
+  "speakers": [
+   "Věž",
+   "Jestřáb 2",
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_escort_safe": {
+  "files": [
+   "voice/vo_escort_safe_1.ogg",
+   "voice/vo_escort_safe_2.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.66,
+   2.52
+  ],
+  "subtitles": [
+   "Transport je v bezpečí. Děkujeme.",
+   "Transport to má za sebou. Dobrá práce."
+  ],
+  "speakers": [
+   "Věž",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_mission_done": {
+  "files": [
+   "voice/vo_mission_done_1.ogg",
+   "voice/vo_mission_done_2.ogg",
+   "voice/vo_mission_done_3.ogg",
+   "voice/vo_mission_done_4.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.76,
+   2.88,
+   1.7,
+   2.45
+  ],
+  "subtitles": [
+   "Úkol splněn. Vraťte se na základnu.",
+   "Výborná práce. Prostor je zajištěn.",
+   "A je to. Letíme domů.",
+   "Úkol splněn. První kolo platím já."
+  ],
+  "speakers": [
+   "Věž",
+   "Věž",
+   "Jestřáb 2",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_mission_failed": {
+  "files": [
+   "voice/vo_mission_failed_1.ogg",
+   "voice/vo_mission_failed_2.ogg",
+   "voice/vo_mission_failed_3.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.98,
+   2.82,
+   2.0
+  ],
+  "subtitles": [
+   "Úkol nesplněn. Vraťte se na základnu.",
+   "Mise se nezdařila. Zkusíme to znovu.",
+   "Dnes to nevyšlo. Příště to dáme."
+  ],
+  "speakers": [
+   "Věž",
+   "Věž",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_thermal": {
+  "files": [
+   "voice/vo_thermal_1.ogg",
+   "voice/vo_thermal_2.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.99,
+   2.35
+  ],
+  "subtitles": [
+   "Před vámi je stoupavý proud. Využijte ho.",
+   "Cítíš to? Termika nás zvedá."
+  ],
+  "speakers": [
+   "Věž",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_race_lead": {
+  "files": [
+   "voice/vo_race_lead_1.ogg",
+   "voice/vo_race_lead_2.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.53,
+   1.71
+  ],
+  "subtitles": [
+   "Jste ve vedení. Udržte tempo.",
+   "Vedeš! Nezpomaluj."
+  ],
+  "speakers": [
+   "Věž",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_time_low": {
+  "files": [
+   "voice/vo_time_low_1.ogg",
+   "voice/vo_time_low_2.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.42,
+   1.74
+  ],
+  "subtitles": [
+   "Čas se krátí. Pospěšte si.",
+   "Dochází čas! Přidej!"
+  ],
+  "speakers": [
+   "Věž",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_weather": {
+  "files": [
+   "voice/vo_weather_1.ogg",
+   "voice/vo_weather_2.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   3.49,
+   2.21
+  ],
+  "subtitles": [
+   "Počasí se zhoršuje. Čekejte silnou turbulenci.",
+   "Nic nevidím. Drž se přístrojů."
+  ],
+  "speakers": [
+   "Věž",
+   "Jestřáb 2"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_tut_throttle": {
+  "files": [
+   "voice/vo_tut_throttle.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.93
+  ],
+  "subtitles": [
+   "Přidejte plyn a nechte letadlo nabrat rychlost."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_tut_pitch": {
+  "files": [
+   "voice/vo_tut_pitch.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   3.06
+  ],
+  "subtitles": [
+   "Přitažením stoupáte, potlačením klesáte."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_tut_roll": {
+  "files": [
+   "voice/vo_tut_roll.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   3.46
+  ],
+  "subtitles": [
+   "Nakloňte křídla a přitáhněte. Tak se zatáčí."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_tut_rudder": {
+  "files": [
+   "voice/vo_tut_rudder.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.55
+  ],
+  "subtitles": [
+   "Směrovkou jemně dolaďte směr nosu."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_tut_boost": {
+  "files": [
+   "voice/vo_tut_boost.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   3.55
+  ],
+  "subtitles": [
+   "Zapněte přídavný výkon. Pozor, motor se zahřívá."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_tut_brake": {
+  "files": [
+   "voice/vo_tut_brake.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   3.18
+  ],
+  "subtitles": [
+   "Vysuňte vzduchové brzdy a před zatáčkou zpomalte."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_tut_rings": {
+  "files": [
+   "voice/vo_tut_rings.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   3.9
+  ],
+  "subtitles": [
+   "Proleťte středem každého kruhu. Série zvyšuje násobič."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_tut_guns": {
+  "files": [
+   "voice/vo_tut_guns.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   3.42
+  ],
+  "subtitles": [
+   "Miřte kousek před cíl a střílejte krátkými dávkami."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_tut_missiles": {
+  "files": [
+   "voice/vo_tut_missiles.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   3.65
+  ],
+  "subtitles": [
+   "Držte cíl v zaměřovači. Po zaměření odpalte střelu."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_tut_flares": {
+  "files": [
+   "voice/vo_tut_flares.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   4.04
+  ],
+  "subtitles": [
+   "Když se blíží střela, vypusťte klamné cíle a prudce zatočte."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_tut_aerobatics": {
+  "files": [
+   "voice/vo_tut_aerobatics.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   3.89
+  ],
+  "subtitles": [
+   "Zkuste přemet nebo výkrut. Nejdřív si ale naberte výšku."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_tut_finish": {
+  "files": [
+   "voice/vo_tut_finish.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.56
+  ],
+  "subtitles": [
+   "Výcvik je u konce. Vraťte se na základnu."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_brief_rings_alps": {
+  "files": [
+   "voice/vo_brief_rings_alps.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   6.32
+  ],
+  "subtitles": [
+   "Proleťte všechny kruhy nad jezerem a horskými hřebeny. Důležitá je přesnost, ne rychlost."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_brief_race_lake": {
+  "files": [
+   "voice/vo_brief_race_lake.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   5.25
+  ],
+  "subtitles": [
+   "Závod vede nízko nad hladinou jezera. Vyhrává ten, kdo proletí cílem první."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_brief_crossing": {
+  "files": [
+   "voice/vo_brief_crossing.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   6.91
+  ],
+  "subtitles": [
+   "Přeleťte hlavní horský hřeben a najděte cestu průsmykem. Využijte stoupavé proudy na osluněných svazích."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_brief_aerobatics": {
+  "files": [
+   "voice/vo_brief_aerobatics.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   5.88
+  ],
+  "subtitles": [
+   "Diváci čekají na leteckou show. Předveďte co nejvíc různých figur a neopakujte se."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_brief_first_fight": {
+  "files": [
+   "voice/vo_brief_first_fight.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   4.67
+  ],
+  "subtitles": [
+   "V našem prostoru jsou nepřátelské stíhačky. Vyhledejte je a sestřelte."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_brief_escort": {
+  "files": [
+   "voice/vo_brief_escort.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   4.95
+  ],
+  "subtitles": [
+   "Transportní letoun potřebuje doprovod přes hory. Nepusťte k němu žádného nepřítele."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_brief_flak_gorge": {
+  "files": [
+   "voice/vo_brief_flak_gorge.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   4.02
+  ],
+  "subtitles": [
+   "V soutěsce stojí protiletadlová děla. Leťte nízko a zničte je."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_brief_glacier_rings": {
+  "files": [
+   "voice/vo_brief_glacier_rings.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   4.65
+  ],
+  "subtitles": [
+   "Trasa kruhů vede nad ledovcem. Studený vzduch je neklidný, držte rychlost."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_brief_blizzard": {
+  "files": [
+   "voice/vo_brief_blizzard.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   6.08
+  ],
+  "subtitles": [
+   "Blíží se vánice a viditelnost rychle klesá. Sledujte přístroje a najděte cestu do údolí."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_brief_bombers": {
+  "files": [
+   "voice/vo_brief_bombers.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   4.43
+  ],
+  "subtitles": [
+   "Svaz bombardérů míří k přehradě. Zastavte ho dřív, než shodí pumy."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_brief_fjord_slalom": {
+  "files": [
+   "voice/vo_brief_fjord_slalom.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   4.93
+  ],
+  "subtitles": [
+   "Proleťte slalom mezi stěnami fjordu. Zůstaňte nízko, pod úrovní útesů."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_brief_canyon_race": {
+  "files": [
+   "voice/vo_brief_canyon_race.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   4.45
+  ],
+  "subtitles": [
+   "Závod vede úzkým kaňonem. Jediná chyba znamená náraz do skály."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_brief_drones": {
+  "files": [
+   "voice/vo_brief_drones.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   4.96
+  ],
+  "subtitles": [
+   "Blíží se roj bezpilotních letounů. Nenechte se obklíčit a ničte je po jednom."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ },
+ "vo_brief_airship": {
+  "files": [
+   "voice/vo_brief_airship.ogg"
+  ],
+  "type": "voice",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   5.5
+  ],
+  "subtitles": [
+   "Nad mraky se skrývá obrněná vzducholoď. Vyřaďte její děla a motory a sestřelte ji."
+  ],
+  "speakers": [
+   "Věž"
+  ],
+  "credits": [
+   {
+    "title": "Syntetický hlas, text a rádiový efekt projektu",
+    "author": "projekt; hlas gemini-3.8-flash-tts",
+    "license": "vygenerováno",
+    "license_url": "https://ai.google.dev/gemini-api/terms",
+    "source": "tools/audio/voice_gen.py",
+    "modified": true
+   }
+  ]
+ }
+}

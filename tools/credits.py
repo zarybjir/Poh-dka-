@@ -1,0 +1,30 @@
+"""Sestaví CREDITS.md a game/credits.txt z údajů u zvuků, modelů, textur a krajiny."""
+import json, os, glob
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G = R + '/game/'
+def j(p): return json.load(open(G + p)) if os.path.exists(G + p) else {}
+L = []
+def sec(t): L.append(('h', t))
+def it(t):
+    if ('i', t) not in L: L.append(('i', t))
+sec('Krajina')
+for m in sorted(glob.glob(G + 'regions/*/meta.json')):
+    for s in json.load(open(m)).get('sources', []): it(s)
+it('Soubory game/regions/*/buildings.bin a kanál cest v masks.png jsou odvozené z dat OpenStreetMap a Overture Maps a šíří se pod licencí ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/')
+sec('Letadla a protivníci')
+for d in ('aircraft', 'enemies'):
+    a = j(f'models/{d}/index.json'); a = a.get('models', list(a.values())) if isinstance(a, dict) else a
+    for e in a:
+        if e.get('url') or e.get('author'): it(f'"{e.get("title") or e.get("name")}" – {e.get("author", "")}, {e.get("license", "")}, {e.get("url") or e.get("source") or ""} (upraveno)')
+sec('Prostředí a textury')
+for l in open(R + '/tools/env/credits.txt').read().splitlines() if os.path.exists(R + '/tools/env/credits.txt') else []:
+    if l.strip(): it(l.strip().lstrip('- '))
+sec('Hudba a zvuky')
+for c in j('audio/index.json').get('_credits', []): it(c)
+sec('Program')
+it('Godot Engine 4.7, © Juan Linietsky, Ariel Manzur a přispěvatelé, licence MIT, https://godotengine.org/license')
+it('Písmo Barlow Condensed, © The Barlow Project Authors, licence SIL OFL 1.1, https://github.com/jpt/barlow')
+md, tx = ['# Zdroje a licence', '', 'Převzaté soubory a data použité ve hře Nad hřebeny. Soubor vytváří `tools/credits.py`.'], []
+for k, t in L:
+    if k == 'h': md += ['', '## ' + t, '']; tx += ['', '# ' + t]
+    else: md.append('- ' + t); tx.append(t)
+open(R + '/CREDITS.md', 'w').write('\n'.join(md) + '\n'); open(G + 'credits.txt', 'w').write('\n'.join(tx).strip() + '\n'); print(len(L), 'záznamů')

@@ -5,17 +5,17 @@ static var _idx := {}
 
 # vyplní se podle dodaných modelů
 const PLAYER := [
-	{id = "p1", price = 0, vmax = 118.0, vstall = 27.0, accel = 10.5, gmax = 9.0, pitch = 1.75, roll = 4.6, yaw = 0.75, hp = 90.0, rof = 16.0, dmg = 3.0, bullet_v = 800.0, boost_t = 5.0, missiles = 2, flares = 5},
-	{id = "p2", price = 6000, vmax = 150.0, vstall = 35.0, accel = 10.5, gmax = 8.5, pitch = 1.45, roll = 3.3, yaw = 0.6, hp = 125.0, rof = 26.0, dmg = 3.2, bullet_v = 850.0, boost_t = 6.0, missiles = 4, flares = 6},
-	{id = "p3", price = 14000, vmax = 164.0, vstall = 38.0, accel = 11.5, gmax = 8.5, pitch = 1.40, roll = 3.6, yaw = 0.55, hp = 145.0, rof = 30.0, dmg = 3.4, bullet_v = 880.0, boost_t = 7.0, missiles = 4, flares = 7},
-	{id = "p4", price = 26000, vmax = 172.0, vstall = 41.0, accel = 12.0, gmax = 8.0, pitch = 1.25, roll = 3.0, yaw = 0.5, hp = 200.0, rof = 22.0, dmg = 6.5, bullet_v = 860.0, boost_t = 7.0, missiles = 6, flares = 8, cannon = true},
-	{id = "p5", price = 48000, vmax = 225.0, vstall = 50.0, accel = 15.0, gmax = 9.0, pitch = 1.35, roll = 3.8, yaw = 0.45, hp = 175.0, rof = 28.0, dmg = 6.0, bullet_v = 980.0, boost_t = 9.0, missiles = 8, flares = 10, cannon = true, jet = true},
+	{id = "p1", m = "zlin", price = 0, vmax = 118.0, vstall = 27.0, accel = 10.5, gmax = 9.0, pitch = 1.75, roll = 4.6, yaw = 0.75, hp = 90.0, rof = 16.0, dmg = 3.0, bullet_v = 800.0, boost_t = 5.0, missiles = 2, flares = 5},
+	{id = "p2", m = "warhawk", price = 5000, vmax = 150.0, vstall = 35.0, accel = 10.5, gmax = 8.5, pitch = 1.45, roll = 3.3, yaw = 0.6, hp = 125.0, rof = 26.0, dmg = 3.2, bullet_v = 850.0, boost_t = 6.0, missiles = 4, flares = 6},
+	{id = "p3", m = "mb5", price = 11000, vmax = 164.0, vstall = 38.0, accel = 11.5, gmax = 8.5, pitch = 1.40, roll = 3.6, yaw = 0.55, hp = 145.0, rof = 30.0, dmg = 3.4, bullet_v = 880.0, boost_t = 7.0, missiles = 4, flares = 7},
+	{id = "p4", m = "trojan", price = 19000, vmax = 172.0, vstall = 41.0, accel = 12.0, gmax = 8.0, pitch = 1.25, roll = 3.0, yaw = 0.5, hp = 200.0, rof = 22.0, dmg = 6.5, bullet_v = 860.0, boost_t = 7.0, missiles = 6, flares = 8, cannon = true},
+	{id = "p5", m = "viper", price = 32000, vmax = 225.0, vstall = 50.0, accel = 15.0, gmax = 9.0, pitch = 1.35, roll = 3.8, yaw = 0.45, hp = 175.0, rof = 28.0, dmg = 6.0, bullet_v = 980.0, boost_t = 9.0, missiles = 8, flares = 10, cannon = true, jet = true},
 ]
 const UPG := {
-	engine = ["Motor", "Rychlost a zrychlení", [1500, 3500, 7000]],
-	frame = ["Drak", "Odolnost a povolené přetížení", [1500, 3500, 7000]],
-	guns = ["Zbraně", "Kadence a účinek", [1800, 4000, 8000]],
-	pods = ["Výzbroj", "Rakety, světlice a zaměřování", [1800, 4000, 8000]],
+	engine = ["Motor", "Rychlost a zrychlení", [1000, 2500, 5000]],
+	frame = ["Drak", "Odolnost a povolené přetížení", [1000, 2500, 5000]],
+	guns = ["Zbraně", "Kadence a účinek", [1200, 3000, 6000]],
+	pods = ["Výzbroj", "Rakety, světlice a zaměřování", [1200, 3000, 6000]],
 }
 const PAINTS := [["Původní", Color.WHITE, 0.0], ["Rudá", Color(0.55, 0.02, 0.02), 0.85], ["Ocelová modř", Color(0.05, 0.13, 0.30), 0.85], ["Tmavá", Color(0.035, 0.04, 0.045), 0.9], ["Žlutá", Color(0.75, 0.42, 0.01), 0.85], ["Bílá", Color(0.78, 0.79, 0.80), 0.8], ["Lesní zeleň", Color(0.06, 0.12, 0.045), 0.85]]
 
@@ -30,6 +30,7 @@ static func index(dir: String) -> Array:
 static func info(dir: String, id: String) -> Dictionary:
 	for e: Dictionary in index(dir):
 		if e.id == id: return e
+	if ResourceLoader.exists("res://models/%s/%s.glb" % [dir, id]): return {id = id, file = id + ".glb"}
 	return {}
 
 static func base(id: String) -> Dictionary:
@@ -43,7 +44,7 @@ static func _path(dir: String, e: Dictionary, key := "file") -> String:
 
 static func stats(id: String, upg: Dictionary) -> Dictionary:
 	var s: Dictionary = base(id).duplicate()
-	var e := info("aircraft", id)
+	var e := info("aircraft", s.m)
 	s.name = e.get("name", id)
 	s.model = _path("aircraft", e)
 	s.length = float(e.get("length", 9.0))

@@ -1,0 +1,300 @@
+{
+ "impostor": {
+  "files": {
+   "albedo": "tree_imp_albedo.png",
+   "normal": "tree_imp_normal.png",
+   "snow": "tree_imp_snow_albedo.png"
+  },
+  "atlas_size": [
+   4096,
+   3840
+  ],
+  "azimuths": 8,
+  "azimuth_step_deg": 45,
+  "elevations_deg": [
+   10,
+   40,
+   80
+  ],
+  "convention": "Godot axes, tree up +Y. View k: camera direction seen from the tree = (sin(k*45deg)*cos(el), sin(el), cos(k*45deg)*cos(el)); image right = (cos, 0, -sin). Consecutive azimuth cells go right by cell_w from x0 (top views wrap inside a 2048 px half row, never across). y0 counts from the top of the image. Billboard plane is perpendicular to the view direction, size width_m x height_m, tree origin (ground, trunk centre) at pivot.",
+  "albedo": "sRGB, gentle AO baked, A = coverage (x1.55, use alpha test/scissor 0.5 or alpha-to-coverage)",
+  "normal": "RGB = tree-space normal *0.5+0.5 in Godot axes, A = sky visibility 0..1",
+  "variants": [
+   {
+    "name": "spruce_a",
+    "height_m": 27.03,
+    "crown_radius_m": 3.4,
+    "views": [
+     {
+      "elevation_deg": 10,
+      "x0": 0,
+      "y0": 0,
+      "cell_w": 256,
+      "cell_h": 512,
+      "width_m": 13.909,
+      "height_m": 27.818,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.0305
+     },
+     {
+      "elevation_deg": 40,
+      "x0": 2048,
+      "y0": 0,
+      "cell_w": 256,
+      "cell_h": 512,
+      "width_m": 11.672,
+      "height_m": 23.344,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.0967
+     },
+     {
+      "elevation_deg": 80,
+      "x0": 0,
+      "y0": 3072,
+      "cell_w": 256,
+      "cell_h": 256,
+      "width_m": 9.212,
+      "height_m": 9.212,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.3769
+     }
+    ]
+   },
+   {
+    "name": "spruce_b",
+    "height_m": 21.03,
+    "crown_radius_m": 3.66,
+    "views": [
+     {
+      "elevation_deg": 10,
+      "x0": 0,
+      "y0": 512,
+      "cell_w": 256,
+      "cell_h": 512,
+      "width_m": 10.844,
+      "height_m": 21.688,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.0319
+     },
+     {
+      "elevation_deg": 40,
+      "x0": 2048,
+      "y0": 512,
+      "cell_w": 256,
+      "cell_h": 512,
+      "width_m": 9.257,
+      "height_m": 18.514,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.1121
+     },
+     {
+      "elevation_deg": 80,
+      "x0": 2048,
+      "y0": 3072,
+      "cell_w": 256,
+      "cell_h": 256,
+      "width_m": 9.477,
+      "height_m": 9.477,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.4204
+     }
+    ]
+   },
+   {
+    "name": "spruce_c",
+    "height_m": 30.03,
+    "crown_radius_m": 3.17,
+    "views": [
+     {
+      "elevation_deg": 10,
+      "x0": 0,
+      "y0": 1024,
+      "cell_w": 256,
+      "cell_h": 512,
+      "width_m": 14.711,
+      "height_m": 29.422,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": -0.0176
+     },
+     {
+      "elevation_deg": 40,
+      "x0": 2048,
+      "y0": 1024,
+      "cell_w": 256,
+      "cell_h": 512,
+      "width_m": 11.735,
+      "height_m": 23.471,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.0045
+     },
+     {
+      "elevation_deg": 80,
+      "x0": 0,
+      "y0": 3328,
+      "cell_w": 256,
+      "cell_h": 256,
+      "width_m": 9.177,
+      "height_m": 9.177,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.3023
+     }
+    ]
+   },
+   {
+    "name": "birch_a",
+    "height_m": 15.6,
+    "crown_radius_m": 5.06,
+    "views": [
+     {
+      "elevation_deg": 10,
+      "x0": 0,
+      "y0": 1536,
+      "cell_w": 256,
+      "cell_h": 512,
+      "width_m": 10.609,
+      "height_m": 21.218,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.1192
+     },
+     {
+      "elevation_deg": 40,
+      "x0": 2048,
+      "y0": 1536,
+      "cell_w": 256,
+      "cell_h": 512,
+      "width_m": 10.609,
+      "height_m": 21.218,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.2075
+     },
+     {
+      "elevation_deg": 80,
+      "x0": 2048,
+      "y0": 3328,
+      "cell_w": 256,
+      "cell_h": 256,
+      "width_m": 11.965,
+      "height_m": 11.965,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.3911
+     }
+    ]
+   },
+   {
+    "name": "beech_a",
+    "height_m": 21.56,
+    "crown_radius_m": 6.2,
+    "views": [
+     {
+      "elevation_deg": 10,
+      "x0": 0,
+      "y0": 2048,
+      "cell_w": 256,
+      "cell_h": 512,
+      "width_m": 13.004,
+      "height_m": 26.008,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.086
+     },
+     {
+      "elevation_deg": 40,
+      "x0": 2048,
+      "y0": 2048,
+      "cell_w": 256,
+      "cell_h": 512,
+      "width_m": 13.004,
+      "height_m": 26.008,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.1586
+     },
+     {
+      "elevation_deg": 80,
+      "x0": 0,
+      "y0": 3584,
+      "cell_w": 256,
+      "cell_h": 256,
+      "width_m": 15.457,
+      "height_m": 15.457,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.3831
+     }
+    ]
+   },
+   {
+    "name": "pine_a",
+    "height_m": 20.1,
+    "crown_radius_m": 5.35,
+    "views": [
+     {
+      "elevation_deg": 10,
+      "x0": 0,
+      "y0": 2560,
+      "cell_w": 256,
+      "cell_h": 512,
+      "width_m": 11.225,
+      "height_m": 22.45,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.0501
+     },
+     {
+      "elevation_deg": 40,
+      "x0": 2048,
+      "y0": 2560,
+      "cell_w": 256,
+      "cell_h": 512,
+      "width_m": 11.225,
+      "height_m": 22.45,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.1235
+     },
+     {
+      "elevation_deg": 80,
+      "x0": 2048,
+      "y0": 3584,
+      "cell_w": 256,
+      "cell_h": 256,
+      "width_m": 12.402,
+      "height_m": 12.402,
+      "pivot_u": 0.5,
+      "pivot_v_from_bottom": 0.3214
+     }
+    ]
+   }
+  ]
+ },
+ "mid": {
+  "file": "res://models/env/trees_mid.glb",
+  "textures": {
+   "albedo": "tree_mid_albedo.png",
+   "normal": "tree_mid_normal.png",
+   "snow": "tree_mid_snow_albedo.png"
+  },
+  "meshes": [
+   {
+    "name": "spruce_a",
+    "tris": 1176
+   },
+   {
+    "name": "spruce_b",
+    "tris": 1176
+   },
+   {
+    "name": "spruce_c",
+    "tris": 1176
+   },
+   {
+    "name": "birch_a",
+    "tris": 1190
+   },
+   {
+    "name": "beech_a",
+    "tris": 1190
+   },
+   {
+    "name": "pine_a",
+    "tris": 1190
+   }
+  ],
+  "note": "One surface, material \"tree_mid\" without textures (assign the atlas). Double sided, alpha scissor 0.5. Vertex colour: R wind flex 0..1, G random phase, B ambient occlusion. Normals are already blended to a crown sphere. tree_mid_normal: RGB tangent space (OpenGL), A = AO."
+ }
+}
