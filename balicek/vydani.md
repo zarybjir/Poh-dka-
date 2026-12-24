@@ -1,7 +1,43 @@
-Hra pro SteamOS a Linux x86_64.
+Letecká hra nad skutečnými horami pro Lenovo Legion Go S se systémem SteamOS. Běží i na jiném Linuxu x86_64 s podporou Vulkanu.
 
-Instalace nebo aktualizace v režimu plochy (Konsole):
+- Tři oblasti podle skutečných výškových a satelitních dat: Hallstatt a Dachstein, Großglockner v zimě, Geirangerfjord. Každá měří 24,6 × 24,6 km.
+- Kampaň se 14 misemi: tratě s kruhy, závody, letecký den, doprovod, útok na pozemní cíle, vzdušné souboje a závěrečná vzducholoď.
+- Šest časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
+- Akrobacie s rozpoznáním prvků a násobičem bodů.
+- Pět letadel, vylepšení a zbarvení.
+- Počasí, denní doba, turbulence, stoupavé proudy, přetížení a fotorežim.
+
+Hratelná verze, která se ještě ladí. Na skutečném Legion Go S zatím nebyla vyzkoušena, plynulost proto není ověřená. Kvalitu obrazu lze změnit v nastavení.
+
+## Instalace nebo aktualizace
+
+V režimu plochy otevřít Konsole a vložit:
 
 ```
-curl -fL https://github.com/zarybjir/Poh-dka-/releases/latest/download/instalace.sh | bash
+curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/instalace.sh | bash
 ```
+
+Stahuje se přibližně 650 MB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a přidá ji do knihovny Steamu, pokud to systém umožňuje. Jinak se přidá ve Steamu přes **Hry > Přidat hru mimo Steam**. Opětovné spuštění hru aktualizuje, uložený postup zůstává.
+
+## Ovládání
+
+| Funkce | Gamepad | Klávesnice |
+|---|---|---|
+| Výškovka a křidélka | levá páčka | W A S D |
+| Směrovka | LB / RB | Q / E |
+| Tah | kříž nahoru / dolů | R / V |
+| Posílení výkonu | LT | Shift |
+| Brzda | stisk levé páčky | X |
+| Střelba | RT | mezerník |
+| Raketa | A | F |
+| Světlice | B | C |
+| Další cíl | X | T |
+| Dýmovnice | Y | G |
+| Rozhlížení | pravá páčka | I J K L |
+| Kamera | kříž vpravo | B |
+| Fotorežim | kříž vlevo | P |
+| Pauza | Menu | Esc |
+
+V nastavení lze zvolit míru pomoci s řízením, obrácení výškovky, kvalitu obrazu a cílovou snímkovou frekvenci.
+
+Zdroje a licence jsou v souboru CREDITS.md v archivu.

@@ -11,22 +11,15 @@ Letecká hra nad skutečnými horami pro Lenovo Legion Go S se systémem SteamOS
 
 ## Instalace na Legion Go S
 
-1. V režimu plochy otevřít na GitHubu kartu **Actions**, poslední úspěšný běh **Sestavení** a stáhnout artefakt `nad-hrebeny-linux`. Stažení vyžaduje přihlášení ke GitHubu.
-2. Archiv rozbalit a v dané složce spustit v terminálu:
+V režimu plochy otevřít Konsole a vložit:
 
 ```
-bash instalace.sh
+curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/instalace.sh | bash
 ```
 
-Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a přidá ji do knihovny Steamu, pokud to systém umožňuje. Jinak se přidá ve Steamu přes **Hry > Přidat hru mimo Steam**.
+Stahuje se přibližně 650 MB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a přidá ji do knihovny Steamu, pokud to systém umožňuje. Jinak se přidá ve Steamu přes **Hry > Přidat hru mimo Steam**. Opětovné spuštění hru aktualizuje, uložený postup zůstává.
 
-Pokud v repozitáři existuje vydání, stačí jediný příkaz:
-
-```
-curl -fL https://github.com/zarybjir/Poh-dka-/releases/latest/download/instalace.sh | bash
-```
-
-Vydání vznikne ručním spuštěním běhu **Sestavení** (Actions > Sestavení > Run workflow).
+Vydání se aktualizuje ručním spuštěním běhu **Sestavení** (Actions > Sestavení > Run workflow).
 
 ## Ovládání
 

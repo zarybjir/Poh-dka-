@@ -1,10 +1,9 @@
-# Sestaví hru pro Linux. Vydání vzniká jen ručním spuštěním, z větve main nebo z tagu "v*"; jinak je výsledek v artefaktech běhu.
+# Sestaví hru pro Linux. Vydání "nad-hrebeny" se vytvoří nebo aktualizuje jen ručním spuštěním; jinak je výsledek v artefaktech běhu.
 name: Sestavení
 
 on:
   push:
-    branches: [main, "claude/**"]
-    tags: ["v*"]
+    branches: ["claude/**"]
   workflow_dispatch:
 
 permissions:
@@ -63,10 +62,15 @@ jobs:
           retention-days: 90
 
       - name: Vydání
-        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || github.ref_type == 'tag'
+        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
+          V: nad-hrebeny
         run: |
-          if [ "$GITHUB_REF_TYPE" = tag ]; then V=$GITHUB_REF_NAME; else V=v1.0.$GITHUB_RUN_NUMBER; fi
-          gh release create "$V" dist/nad-hrebeny-linux.tar.gz balicek/instalace.sh --target "$GITHUB_SHA" \
-            --title "Nad hřebeny $V" --notes-file balicek/vydani.md --latest
+          F="dist/nad-hrebeny-linux.tar.gz balicek/instalace.sh"
+          if gh release view "$V" >/dev/null 2>&1; then
+            gh release upload "$V" $F --clobber
+            gh release edit "$V" --notes-file balicek/vydani.md
+          else
+            gh release create "$V" $F --target "$GITHUB_SHA" --prerelease --title "Nad hřebeny" --notes-file balicek/vydani.md
+          fi
