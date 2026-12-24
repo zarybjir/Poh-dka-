@@ -33,7 +33,7 @@ func _who(k: String, x: float, y: float, z: float, r := -45.0, ps := "stoj", s :
 	return g
 func _box(sz: Vector3, p: Vector3, mat: String, c := Color.WHITE) -> void: var q := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = sz; q.mesh = b; q.material_override = Mats.get_mat(mat, true); q.position = p; add_child(q); q.set_instance_shader_parameter("odstin", c)
 func _light(p: Vector3, c: Color, e: float, r: float) -> void: var o := OmniLight3D.new(); o.light_color = c; o.light_energy = e; o.omni_range = r; o.position = p; add_child(o)
-func _brush(g: Rig, c: Color) -> void: var b := Mats.model("stetec", true); g.n.dlan_p.add_child(b); var t := b.find_child("barva", true, false); if t: Mats.tint(t, c)
+func _brush(g: Rig, c: Color) -> void: var b := Mats.model("stetec", true); g.n.dlan_p.add_child(b); b.rotation.x = 2.75 if g.act == "mavnuti" else 1.6; var t := b.find_child("barva", true, false); if t: Mats.tint(t, c)
 func _puda() -> void:      # půda domu: prkna, šikmé trámy, okno, police
 	for i in 16: _box(Vector3(12, .3, .96), Vector3(0, -.15, -5.5 + i), "drevo", Color(.78, .60, .46).lightened(.08 * (i % 3)))
 	for i in 14: _box(Vector3(.95, 7, .25), Vector3(-6 + i, 3.4, -5.6), "drevo", Color(.62, .46, .40).lightened(.06 * (i % 3)))
@@ -67,6 +67,13 @@ func scena(id: String) -> void:
 			var h := _who("matysek", 1.6, 0, .2, 40, "stoj"); h.play("mavnuti", 9.0); _brush(h, Color("ffcf3f")); _who("kankal_barevny", 3.2, 0, -.5, -70, "stoj", 1.0); var j := _who("jiskra", 2.3, 1.7, -.6, -45); j.wings(30, .6); _who("anicka", 2.4, 0, 1.4, 60, "jasa"); _cam.dist = 16; _cam.jump_to(Vector3(2.5, .5, .2))
 		"zaver_2":
 			_who("kankal_barevny", 3.4, 0, -.7, -45, "stoj", 1.0); _who("sova", 5.5, 0, -1.4, -70); _who("mysak", 2.2, 0, .4, 10); _who("permonik", 5.2, 0, .6, -80); _who("jezek", 2.6, 0, -1.6, -20); _put("knizka", 3.4, 0, .5, -45, 1.2); _put("kniha_hromada", 6.6, 0, -.6, 0, .9); _cam.dist = 19; _cam.jump_to(Vector3(3.8, .5, -.5))
+		"pozy":      # kontrola pohybů hrdiny a dlouhých sukní
+			var q := 0
+			for ps in ["stoj", "beh", "skok", "pad", "drep", "tlaci", "nese"]:
+				var h := _who(["matysek", "anicka"][q % 2], -1.6 + q * 1.05, 0, .2 + (q % 2) * 1.5 - q * .05, -45 + 60, ps); _brush(h, Color("ff5a4d")); if q == 0: h.play("mavnuti", 1.4); h.n.dlan_p.get_child(-1).rotation.x = 2.75
+				h.speed = 1.0 if ps in ["beh", "tlaci", "nese", "drep"] else 0.0; q += 1
+			for k in ["jezibaba", "princezna", "kral", "rampouch"]: var h := _who(k, -3.0 + q * .9 - 5.0, 0, -2.2, 10, "beh"); h.speed = 1.0; q += 1
+			_cam.dist = 17; _cam.jump_to(Vector3(1.6, .5, .2))
 		"zaver_3":
 			var i := 0
 			for k in ["princezna", "snehulak", "permonik", "matysek", "kankal_barevny", "anicka", "zajic", "jezibaba", "brcal", "rampouch", "skvarek", "zaba"]:

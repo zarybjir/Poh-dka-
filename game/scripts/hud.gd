@@ -87,7 +87,7 @@ func close_speech() -> void: _sp.visible = false
 ## Slovní hádanka: h = {ob: [tři ikony], ok: index}
 func ask(k: String, h: Dictionary, dur: float) -> bool:
 	if Game.test: await get_tree().process_frame; return true
-	var r := Control.new(); Ui.full(r); root.add_child(r); Ui.fade(r, .35); var p := PanelContainer.new(); Ui.center(r, p); var v := Ui.vbox(26); p.add_child(v); var top := Ui.hbox(24); v.add_child(top); top.add_child(Ui.icon("sova", 170)); var l := Ui.label(Zvuk.text(k), 46); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(1080, 0); top.add_child(l)
+	var r := Control.new(); Ui.full(r); root.add_child(r); Ui.fade(r, .35); var p := PanelContainer.new(); Ui.center(r, p); var v := Ui.vbox(26); p.add_child(v); var top := Ui.hbox(24); v.add_child(top); var kd := Zvuk.who(k); top.add_child(Ui.icon(PIC.get(kd, kd), 170)); var l := Ui.label(Zvuk.text(k), 46); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(1080, 0); top.add_child(l)
 	var row := Ui.hbox(34); v.add_child(row); var ord := [0, 1, 2]; ord.shuffle(); var res := [-1]; var bs := []
 	for i in ord:
 		var b := Button.new(); b.custom_minimum_size = Vector2(330, 390); for e in [["normal", "karta"], ["focus", "karta_f"], ["hover", "karta_f"], ["pressed", "karta_f"]]: b.add_theme_stylebox_override(e[0], Ui.box(e[1], 40, 20))
@@ -136,6 +136,6 @@ func results() -> void:
 		ls.add_child(t); t.scale = Vector2.ZERO; t.pivot_offset = Vector2(100, 100); var tw := create_tween(); tw.tween_interval(.3 + i * .3); tw.tween_property(t, "scale", Vector2.ONE, .4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); if i in got or float(i) in got: tw.tween_callback(Zvuk.play.bind("kapka", 1.0 + i * .25))
 	var dr := Ui.hbox(12); dr.add_child(Ui.icon("kapka", 84)); dr.add_child(Ui.label("%d" % L.drops_n, 56)); v.add_child(dr)
 	var b := Ui.hbox(24); v.add_child(b); var i := Game.ORDER.find(L.id)
-	var nx := Ui.button("Další stránka", func(): Main.I.play(Game.ORDER[i + 1])) if i >= 0 and i + 1 < Game.ORDER.size() and (i % 3) < 2 else Ui.button("Zpět do knihy", func(): Main.I.book(L.world + (1 if i % 3 == 2 and L.world < 4 else 0)))
+	var nx := Ui.button("Závěr příběhu", func(): Main.I.ending()) if L.id == "u53" else Ui.button("Další stránka", func(): Main.I.play(Game.ORDER[i + 1])) if i >= 0 and i + 1 < Game.ORDER.size() and (i % 3) < 2 else Ui.button("Zpět do knihy", func(): Main.I.book(L.world + (1 if i % 3 == 2 and L.world < 4 else 0)))
 	b.add_child(nx); if i % 3 < 2: b.add_child(Ui.button("Kniha", func(): Main.I.book(L.world)))
 	b.add_child(Ui.button("Znovu", func(): Main.I.play(L.id))); await get_tree().create_timer(.8).timeout; if is_instance_valid(nx): nx.grab_focus()

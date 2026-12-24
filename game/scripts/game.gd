@@ -26,6 +26,23 @@ func _enter_tree() -> void:
 	if args.has("obtiznost"): set_.obtiznost = int(args.obtiznost)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 func _ready() -> void: apply_settings()
+## Přizpůsobení rozlišení 3D obrazu: měří čas grafiky a drží ho pod 60 snímky za sekundu. Rozhraní zůstává ostré.
+var _sc := 1.0
+var _gt := 0.0
+var _gn := 0
+var _gs := 0.0
+func _process(dt: float) -> void:
+	if test: return
+	var g := RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
+	if g <= 0.0: return
+	_gt += dt; _gs += minf(g, 60.0); _gn += 1
+	if _gt < 1.5: return
+	var a := _gs / _gn; _gt = 0; _gs = 0; _gn = 0; var top: float = [.67, 1.0, 1.0][int(set_.kvalita)]; var n := _sc
+	if a > 14.5: n = maxf(.5, _sc - (.2 if a > 22.0 else .1))
+	elif a < 9.0 and _sc < top: n = minf(top, _sc + .1)
+	if absf(n - _sc) > .01: _scale(n)
+func _scale(s: float) -> void:
+	_sc = s; var v := get_viewport(); v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if s < .99 else Viewport.SCALING_3D_MODE_BILINEAR; v.scaling_3d_scale = s
 
 func _inputs() -> void:
 	var k := {"vlevo": [KEY_A, KEY_LEFT], "vpravo": [KEY_D, KEY_RIGHT], "nahoru": [KEY_W, KEY_UP], "dolu": [KEY_S, KEY_DOWN], "skok": [KEY_SPACE], "drep": [KEY_CTRL, KEY_C], "stetec": [KEY_F, KEY_J], "pouzit": [KEY_E, KEY_K], "napoveda": [KEY_H, KEY_TAB], "pauza": [KEY_ESCAPE, KEY_P], "pohled_l": [], "pohled_p": [], "pohled_n": [], "pohled_d": []}
@@ -67,7 +84,7 @@ func store() -> void:
 	f.store_string(JSON.stringify({"nastaveni": set_, "postup": save}, " ")); f.close(); DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE + ".tmp"), ProjectSettings.globalize_path(SAVE))
 func apply_settings() -> void:
 	var v := get_viewport(); var q: int = set_.kvalita
-	v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q == 0 else Viewport.SCALING_3D_MODE_BILINEAR; v.scaling_3d_scale = [.67, 1.0, 1.0][q]; v.fsr_sharpness = .4
+	Engine.max_fps = 0 if test else 60; RenderingServer.viewport_set_measure_render_time(v.get_viewport_rid(), not test); _scale(minf(_sc, [.67, 1.0, 1.0][q]) if _sc < .99 and q > 0 else [.67, 1.0, 1.0][q]); v.fsr_sharpness = .4
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.screen_space_aa = [Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA, Viewport.SCREEN_SPACE_AA_SMAA][q]
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096][q], true)
 	if not test and DisplayServer.get_name() != "headless": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if set_.cela_obrazovka else DisplayServer.WINDOW_MODE_WINDOWED)

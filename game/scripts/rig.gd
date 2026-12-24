@@ -18,7 +18,9 @@ var look := Vector3.ZERO  # natočení hlavy
 var talk := 0.0
 var limp := 1.0
 const N := ["telo", "hlava", "ruka_l", "ruka_p", "predlokti_l", "predlokti_p", "noha_l", "noha_p", "oko_l", "oko_p", "usta", "klobouk", "dlan_p", "kridlo_l", "kridlo_p", "ocas", "ocas2", "celist", "usi_l", "usi_p", "stit", "barva"]
+var krok := 1.0                 # délka kroku, kratší pod dlouhou sukní
 func _init(model := "matysek") -> void:
+	if model in ["jezibaba", "princezna", "kral", "rampouch"]: krok = .4
 	m = Mats.model(model, true); add_child(m)
 	for k in N:
 		var q := m.find_child(k, true, false)
@@ -38,7 +40,7 @@ func _process(dt: float) -> void:
 	match pose:
 		"stoj", "beh":
 			r("telo", Vector3(.10 * sp, a * .10 * sp, 0)); r("hlava", Vector3(-.04 * sp + s * .025, 0, s * .02) + look)
-			r("noha_l", Vector3(a * 1.0 * sp, 0, 0)); r("noha_p", Vector3(-a * 1.0 * sp, 0, 0))
+			r("noha_l", Vector3(a * krok * sp, 0, 0)); r("noha_p", Vector3(-a * krok * sp, 0, 0))
 			r("ruka_l", Vector3(-a * .95 * sp, 0, .16 + s * .03)); r("ruka_p", Vector3(a * .95 * sp, 0, -.16 - s * .03))
 			r("predlokti_l", Vector3(-.25 - .75 * sp, 0, 0)); r("predlokti_p", Vector3(-.25 - .75 * sp, 0, 0)); y = absf(a) * .06 * sp
 		"skok":

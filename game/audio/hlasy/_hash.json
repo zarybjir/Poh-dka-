@@ -48,6 +48,28 @@
 "mos": 2.2,
 "pokusu": 1
 },
+"had_drak": {
+"cer": 0.2,
+"delka": 4.47,
+"hash": "c388964bac1c041a",
+"mos": 4.12,
+"pokusu": 6,
+"slyset": "Rost v zemi a není to mrskév. Svítí a není to lampa."
+},
+"had_hreben": {
+"cer": 0.0,
+"delka": 4.05,
+"hash": "c4509fb72a8f295f",
+"mos": 3.8,
+"pokusu": 1
+},
+"had_ryba": {
+"cer": 0.0,
+"delka": 5.28,
+"hash": "5896fc76be4423d4",
+"mos": 3.75,
+"pokusu": 1
+},
 "jezibaba_1": {
 "cer": 0.026,
 "delka": 3.66,
@@ -55,6 +77,13 @@
 "mos": 3.14,
 "pokusu": 1,
 "posun": 1
+},
+"jezibaba_2": {
+"cer": 0.032,
+"delka": 6.18,
+"hash": "87d5441540488971",
+"mos": 3.22,
+"pokusu": 2
 },
 "jiskra_dal": {
 "cer": 0.042,
@@ -91,6 +120,65 @@
 "mos": 2.24,
 "pokusu": 1
 },
+"mysak_1": {
+"cer": 0.0,
+"delka": 3.34,
+"hash": "8d45063d169c6ac2",
+"mos": 2.5,
+"pokusu": 1
+},
+"mysak_2": {
+"cer": 0.0,
+"delka": 3.11,
+"hash": "20d2da5299ec9e83",
+"mos": 3.01,
+"pokusu": 1
+},
+"permonik_1": {
+"cer": 0.019,
+"delka": 5.06,
+"hash": "92f7ec57b5932917",
+"mos": 3.84,
+"pokusu": 3
+},
+"permonik_2": {
+"cer": 0.0,
+"delka": 3.25,
+"hash": "1745a60063da4187",
+"mos": 3.78,
+"pokusu": 1
+},
+"permonik_u33": {
+"cer": 0.026,
+"delka": 3.6,
+"hash": "41cfe260a8579e5a",
+"mos": 3.83,
+"pokusu": 1
+},
+"permonik_u33b": {
+"cer": 0.062,
+"delka": 4.59,
+"hash": "5307fb5e7ab741ee",
+"mos": 3.82,
+"pokusu": 4,
+"slyset": "Tak je to. Škvárek není zlý. Jenom ho ten Inko studí v krku."
+},
+"snehulak_1": {
+"cer": 0.056,
+"delka": 3.66,
+"hash": "4505d0380ea79600",
+"mos": 3.51,
+"pokusu": 4,
+"slyset": "Bra, dobrý den. Nevidíš náhodou někde můj noc?"
+},
+"sova_ano": {
+"cer": 0.083,
+"delka": 4.45,
+"hash": "570c5762e11b39f7",
+"mos": 2.4,
+"pokusu": 1,
+"slyset": "U, správně, brána je otevřená."
+},
 "sova_u12": {
 "cer": 0.067,
 "delka": 5.09,
@@ -99,6 +187,41 @@
 "pokusu": 4,
 "posun": 1,
 "slyset": "Ú, hů, kdo chce projít uhodně hádanku?"
+},
+"svet_1": {
+"cer": 0.0,
+"delka": 5.57,
+"hash": "07e995511628442e",
+"mos": 3.92,
+"pokusu": 2
+},
+"svet_2": {
+"cer": 0.0,
+"delka": 5.37,
+"hash": "f82537b1e8eacc80",
+"mos": 4.05,
+"pokusu": 2
+},
+"svet_3": {
+"cer": 0.0,
+"delka": 5.29,
+"hash": "e873249a1ef5299f",
+"mos": 3.98,
+"pokusu": 2
+},
+"svet_4": {
+"cer": 0.0,
+"delka": 5.46,
+"hash": "e4c1d8cae149c892",
+"mos": 3.72,
+"pokusu": 2
+},
+"svet_5": {
+"cer": 0.0,
+"delka": 6.0,
+"hash": "71234befc6039eb4",
+"mos": 3.82,
+"pokusu": 2
 },
 "u11_bedna": {
 "cer": 0.043,
@@ -460,6 +583,13 @@
 "mos": 2.29,
 "pokusu": 1
 },
+"u43_boss": {
+"cer": 0.042,
+"delka": 6.21,
+"hash": "7383e72d2ae07785",
+"mos": 2.68,
+"pokusu": 2
+},
 "u43_ohne": {
 "cer": 0.029,
 "delka": 2.74,
@@ -479,6 +609,92 @@
 "delka": 3.42,
 "hash": "4f9bb0cda8abb421",
 "mos": 3.61,
+"pokusu": 1
+},
+"u51_dvere": {
+"cer": 0.065,
+"delka": 3.68,
+"hash": "415f4acaf0d8a68f",
+"mos": 2.99,
+"pokusu": 4,
+"slyset": "Dveře ukazují, jakou barvu chtějí. Namíchej jí skalíšku."
+},
+"u51_knihy": {
+"cer": 0.0,
+"delka": 2.47,
+"hash": "b6a37d4210174e06",
+"mos": 3.34,
+"pokusu": 1
+},
+"u51_louze": {
+"cer": 0.0,
+"delka": 2.0,
+"hash": "2fd3da0c2b006360",
+"mos": 2.46,
+"pokusu": 2
+},
+"u51_slovo": {
+"cer": 0.0,
+"delka": 3.07,
+"hash": "61683bea8406c452",
+"mos": 3.45,
+"pokusu": 1
+},
+"u52_hodiny": {
+"cer": 0.103,
+"delka": 2.33,
+"hash": "2b3ea188b24a94ec",
+"mos": 3.13,
+"pokusu": 6,
+"slyset": "Hodiny stojí. Vradím ozubená kola."
+},
+"u52_nahoru": {
+"cer": 0.0,
+"delka": 2.23,
+"hash": "9943eb198e71edef",
+"mos": 2.75,
+"pokusu": 1
+},
+"u52_oblacek": {
+"cer": 0.0,
+"delka": 2.65,
+"hash": "2d4de05d3c9aa869",
+"mos": 3.31,
+"pokusu": 3
+},
+"u52_paprsek": {
+"cer": 0.027,
+"delka": 2.73,
+"hash": "7751ecc82ea936bf",
+"mos": 2.67,
+"pokusu": 1
+},
+"u52_stonek": {
+"cer": 0.0,
+"delka": 2.8,
+"hash": "4f243becbdd88431",
+"mos": 3.18,
+"pokusu": 1
+},
+"u53_boss": {
+"cer": 0.027,
+"delka": 6.52,
+"hash": "cd286e5a1a6f6a36",
+"mos": 2.73,
+"pokusu": 1
+},
+"u53_most": {
+"cer": 0.022,
+"delka": 3.44,
+"hash": "2346482ca1a855ac",
+"mos": 2.79,
+"pokusu": 1
+},
+"u53_pecete": {
+"cer": 0.0,
+"delka": 3.54,
+"hash": "f170d33822d823b3",
+"mos": 3.09,
 "pokusu": 1
 },
 "uvod_1": {
@@ -510,6 +726,42 @@
 "mos": 3.62,
 "pokusu": 2
 },
+"zaba_1": {
+"cer": 0.08,
+"delka": 2.18,
+"hash": "897fc10a2eead37b",
+"mos": 3.87,
+"pokusu": 1,
+"slyset": "Chvák, mám hlad až na dno rybníka."
+},
+"zaba_2": {
+"cer": 0.0,
+"delka": 2.75,
+"hash": "083d3ba062c1b45c",
+"mos": 3.44,
+"pokusu": 1
+},
+"zaba_3": {
+"cer": 0.0,
+"delka": 3.43,
+"hash": "ca854eb6cf6363a5",
+"mos": 3.33,
+"pokusu": 1
+},
+"zaba_u23": {
+"cer": 0.0,
+"delka": 2.92,
+"hash": "199c839a5230d31e",
+"mos": 3.61,
+"pokusu": 1
+},
+"zaba_u23b": {
+"cer": 0.0,
+"delka": 4.44,
+"hash": "36c57916cfe1dab4",
+"mos": 3.47,
+"pokusu": 2
+},
 "zajic_1": {
 "cer": 0.0,
 "delka": 3.66,
@@ -517,6 +769,20 @@
 "mos": 3.17,
 "pokusu": 2,
 "posun": 1
+},
+"zajic_2": {
+"cer": 0.0,
+"delka": 2.47,
+"hash": "0021d18f41ea9a8c",
+"mos": 3.49,
+"pokusu": 1
+},
+"zajic_3": {
+"cer": 0.037,
+"delka": 2.3,
+"hash": "a609e98af71bc3fd",
+"mos": 3.6,
+"pokusu": 1
 },
 "zaver_1": {
 "cer": 0.0,

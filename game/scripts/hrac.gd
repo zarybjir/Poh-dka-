@@ -53,6 +53,7 @@ func set_color(c: String) -> void:
 	if b: Mats.tint(b, Hra.c(c)); 
 	if L and L.hud: L.hud.refresh()
 
+func _process(dt: float) -> void: if brush: brush.rotation.x = lerpf(brush.rotation.x, 2.75 if _swing > 0.0 else 1.6, 1.0 - exp(-dt * 26.0))
 func _physics_process(dt: float) -> void:
 	inv = maxf(0, inv - dt); _busy = maxf(0, _busy - dt)
 	if dead: return

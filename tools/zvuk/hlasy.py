@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """České hlasy bez internetu a zdarma: game/audio/hlasy.json -> game/audio/hlasy/<id>.ogg
 Použití:  python3 tools/zvuk/hlasy.py            vytvoří chybějící a změněné věty (lze kdykoli přerušit a pustit znovu)
-          python3 tools/zvuk/hlasy.py ID...      znovu vytvoří jen uvedené věty (jiný náhodný základ)
+          python3 tools/zvuk/hlasy.py ID...      zkusí uvedené věty namluvit lépe (jiný náhodný základ; horší pokus nic nepřepíše)
           --co         jen vypíše, co chybí       --bez-kontroly   vynechá ověření rozpoznáním řeči (rychlejší)
           --kdo sova   jen věty dané postavy      --smaz           odstraní zvuky vět, které už v hlasy.json nejsou
 Prostředí připraví tools/zvuk/priprava.sh (model ZONOS3-Mini, Whisper). ZVUK_VLAKNA = počet vláken procesoru (2)."""
@@ -87,7 +87,7 @@ def bubliny(x, seed):
     for i in range(3): n = int(.07*SR); t = np.linspace(0, 1, n); f = r.uniform(260, 520)*(1+.9*t); b = np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-5*t)*np.minimum(1, t*30); j = min(len(y)-n, len(x)-int(.05*SR)+int(i*.085*SR)); y[j:j+n] += b*a*.16
     return y
 
-def vytvor(i, h, posun=0, kontrola=True):
+def vytvor(i, h, posun=0, kontrola=True, stare=None):
     P = postava(h["kdo"]); text = re.sub(r"\s+", " ", h["text"]).strip(); mluv = h.get("mluv", text); kand = []; zn = len(re.sub(r"\W", "", mluv))
     for k in range(6 if kontrola else 1):
         x = uprav(rec(P, mluv, 1 + k + posun), P); d = len(x)/SR
@@ -97,9 +97,10 @@ def vytvor(i, h, posun=0, kontrola=True):
         dobre = [q for q in kand if q[1] <= (.05 if zn > 25 else .12)]
         if len(dobre) >= P.get("pokusy", 1) and mimo < .1 or (k >= 3 and min(q[1] for q in kand) < .1): break
     s, c, t, m, x = min(kand, key=lambda q: q[0])
+    if stare and s >= stare.get("body", 9): return stare   # nové pokusy nejsou lepší, zůstává původní zvuk
     if P.get("bubliny"): x = bubliny(x, len(mluv))
     x = hlasitost(x - x.mean(), -18, -1.5); uloz(x, f"hlasy/{i}.ogg", 3)
-    return dict(hash=otisk(h["kdo"], h.get("mluv", "") + h["text"]) if "mluv" in h else otisk(h["kdo"], h["text"]), cer=round(c, 3), mos=round(m, 2), delka=round(len(x)/SR, 2), pokusu=len(kand), **({"slyset": t} if c > .05 else {}))
+    return dict(hash=otisk(h["kdo"], h.get("mluv", "") + h["text"]) if "mluv" in h else otisk(h["kdo"], h["text"]), body=round(s, 3), cer=round(c, 3), mos=round(m, 2), delka=round(len(x)/SR, 2), pokusu=len(kand), **({"slyset": t} if c > .05 else {}))
 
 if __name__ == "__main__":
     a = sys.argv[1:]; os.makedirs(VEN, exist_ok=True); H = json.load(open(f"{AUDIO}/hlasy.json")); C = f"{VEN}/_hash.json"; O = json.load(open(C)) if os.path.exists(C) else {}
@@ -115,7 +116,8 @@ if __name__ == "__main__":
     if "--co" in a: print(*prace); sys.exit()
     t0 = time.time(); D = 0
     for n_, i in enumerate(prace, 1):
-        t1 = time.time(); r = vytvor(i, H[i], 100*(1+O.get(i, {}).get("posun", 0)) if i in ids else 0, "--bez-kontroly" not in a)
+        t1 = time.time(); r = vytvor(i, H[i], 100*(1+O.get(i, {}).get("posun", 0)) if i in ids else 0, "--bez-kontroly" not in a, O.get(i) if i in ids and ma(i) else None)
+        r = dict(r)
         if i in ids: r["posun"] = O.get(i, {}).get("posun", 0) + 1
         O = {**(json.load(open(C)) if os.path.exists(C) else {}), i: r}; json.dump(O, open(C + ".part", "w"), ensure_ascii=False, indent=0, sort_keys=True); os.replace(C + ".part", C); D += r["delka"]
         print(f"{n_}/{len(prace)} {i:24} {H[i]['kdo']:9} {r['delka']:5.1f} s  chybovost {r['cer']:.2f}  MOS {r['mos']:.1f}  pokusů {r['pokusu']}  {time.time()-t1:3.0f} s  {('slyšet: ' + r['slyset']) if 'slyset' in r else ''}", flush=True)

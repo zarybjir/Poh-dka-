@@ -15,19 +15,25 @@ func swap(n: Node) -> void:
 	get_tree().paused = false
 	if cur: cur.queue_free()
 	Hra.L = null; cur = n; add_child(n); move_child(n, 0)
-func cover(on: bool) -> void:
+func cover(on: bool, id := "") -> void:
 	if Game.test: return
 	if on:
 		for c in _cr.get_children(): c.queue_free()
-		var r := ColorRect.new(); r.color = Color(.95, .90, .80); Ui.full(r); _cr.add_child(r); var tx := TextureRect.new(); tx.texture = Mats.tex("papir"); tx.stretch_mode = TextureRect.STRETCH_TILE; Ui.full(tx); tx.modulate = Color(1, .95, .85); _cr.add_child(tx); var h := Ui.vbox(10); Ui.center(_cr, h); var i := Ui.icon("jiskra", 260); h.add_child(i); var l := Ui.label("Otáčím stránku…", 60, Ui.INK, Ui.title()); h.add_child(l)
+		var r := ColorRect.new(); r.color = Color(.95, .90, .80); Ui.full(r); _cr.add_child(r); var tx := TextureRect.new(); tx.texture = Mats.tex("papir"); tx.stretch_mode = TextureRect.STRETCH_TILE; Ui.full(tx); tx.modulate = Color(1, .95, .85); _cr.add_child(tx); var h := Ui.vbox(24); Ui.center(_cr, h)
+		var i := Ui.icon("jiskra", 260); h.add_child(i); var l := Ui.label(Kniha.NAMES[id] if id != "" else "Otáčím stránku…", 84 if id != "" else 60, Color(.55, .16, .14) if id != "" else Ui.INK, Ui.title()); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; h.add_child(l)
+		if id != "": var hr := Ui.hbox(26); h.add_child(hr); for q in 3: hr.add_child(_kapka(q))
 		_cr.modulate.a = 0; Zvuk.play("stranka"); var t := create_tween(); t.tween_property(_cr, "modulate:a", 1.0, .3); await t.finished
 	else: var t := create_tween(); t.tween_property(_cr, "modulate:a", 0.0, .5); await t.finished; for c in _cr.get_children(): c.queue_free()
+func _kapka(i: int) -> Control:
+	var c := Control.new(); c.custom_minimum_size = Vector2(120, 150); var k := Ui.icon(["tvar_jablko", "tvar_hvezda", "tvar_kapka"][i], 120); c.add_child(k); k.pivot_offset = Vector2(60, 110)
+	var t := k.create_tween().set_loops(); t.tween_interval(.01 + i * .16); t.tween_property(k, "position:y", -34.0, .28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT); t.tween_property(k, "position:y", 0.0, .28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN); t.tween_interval(.5 - i * .16); return c
 static func make(id: String) -> Level:
 	var l: Level = load("res://levels/%s.gd" % id).new(); l.id = id; l.world = int(id[1]) - 1; return l
 func play(id: String) -> void:
-	await cover(true); var l := make(id); var th := WorkerThreadPool.add_task(l.prepare)
+	await cover(true, id); var l := make(id); var th := WorkerThreadPool.add_task(l.prepare)
 	while not WorkerThreadPool.is_task_completed(th): await get_tree().process_frame
 	WorkerThreadPool.wait_for_task_completion(th); Game.last_level = id; swap(l); for i in 6: await get_tree().process_frame
 	await cover(false)
+func ending() -> void: await cover(true); var k := Kniha.new(); k.start_ = "zaver"; swap(k); await cover(false)
 func menu() -> void: await cover(true); swap(Titul.new()); await cover(false)
 func book(w := 0) -> void: await cover(true); var k := Kniha.new(); k.w = w; swap(k); await cover(false)
