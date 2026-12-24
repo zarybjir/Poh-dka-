@@ -35,7 +35,7 @@ func solve(b: Bot) -> void:
 	await b.at(syr, -1.0, 0); await b.go(24, 0); await b.go(27.4, 0); await b.at(mys, 0, 1.2); await b.flag("mys", 20)
 	await b.go(28.6, -1); await b.push(b1, 1, 0, 3); await b.wait(1.2); await b.go(32.2, .5); await b.jump(33.6, .5, .4); await b.jump(37, .5); await b.go(38, 0)
 	await b.go(44.2, 0); await b.ride(v1, 55, 0); await b.go(55.5, -1.2); await b.jump(55.5, -3.4); await b.go(55.5, -1); await b.go(56.2, 0); await b.ride(v2, 68, 0)
-	await b.at(tv[N_()], 0, -1.1); await b.go(74, -1); await b.at(sk, 0, 1.1); await b.flag("rada"); await b.go(75, 0); await b.wait(1); await b.go(77.6, 1.9); await b.brush(77.6, 3.0); await b.go(77.4, 0); await b.brush(79, 0); await b.wait(.6); await b.lift(gz, 82.4, 0); await b.go(92.6, -1.4); await b.at(tr, -.4, 1.2); await b.wait(1); await b.go(90.6, .4, .8)
+	await b.go(70, .5); await b.carry(tv[N_()], [[73, 0]], sk); await b.flag("rada"); await b.go(75, 0); await b.wait(1); await b.go(77.6, 1.9); await b.brush(77.6, 3.0); await b.go(77.4, 0); await b.brush(79, 0); await b.wait(.6); await b.lift(gz, 82.4, 0); await b.go(92.6, -1.4); await b.at(tr, -.4, 1.2); await b.wait(1); await b.go(90.6, .4, .8)
 func N_() -> int: return [0, 1, 1][Game.diff]
 ## Počká, až sud odjede od cesty.
 func _mezi(b: Bot, i: int) -> void:

@@ -4,7 +4,6 @@ extends Node
 var L: Level
 var fail := ""
 var log_ := false
-var _zn := 0
 func p() -> Hrac: return L.player
 func pos() -> Vector3: return p().global_position
 func tick() -> void:
@@ -38,10 +37,13 @@ func go(x: float, z: float, tol := .22, tmax := 14.0) -> void:
 	var t := 0.0; var falls := p().falls; var stuck := 0.0; var last := pos()
 	while true:
 		var d := Vector3(x, 0, z) - pos(); d.y = 0
-		if d.length() < tol and not p().dead: break
+		if d.length() < tol and not p().dead and (not p().ice or Vector2(p().velocity.x, p().velocity.z).length() < .7): break
 		if p().dead: await tick(); t += .016; continue
 		if await _fight(): pass
-		var s := clampf(d.length() * 2.2, .28, 1.0); _move(d.normalized() * s); await tick(); t += get_physics_process_delta_time(); stuck = stuck + 1 if pos().distance_to(last) < .004 else 0.0; last = pos()
+		var s := clampf(d.length() * 2.2, .28, 1.0)
+		if p().ice: _move(((d * 1.7).limit_length(3.6) - p().velocity * Vector3(1, 0, 1)).limit_length(1.0))     # na ledě brzdí předem
+		else: _move(d.normalized() * s)
+		await tick(); t += get_physics_process_delta_time(); stuck = stuck + 1 if pos().distance_to(last) < .004 else 0.0; last = pos()
 		if t > tmax: stop(); bad("nedošel na %.1f %.1f" % [x, z]); return
 	stop(); for i in 3: await tick()
 func path(b: Array) -> void: for q in b: await go(q[0], q[1])
@@ -110,7 +112,13 @@ func push(b: Vec, dx: int, dz: int, n := 1) -> void:
 func climb(n: Vec, x: float, z: float) -> void:
 	if fail != "": return
 	var q := n.global_position; var sy: float = float(n.p.get("h", 4.0)) / 4.0
-	for i in 5: var a := PI + i * PI / 3; await jump(q.x + 1.1 * cos(a), q.z - 1.1 * sin(a), .3); if pos().y < q.y + .8 * (i + 1) * sy - .4: bad("spadl ze stonku na listu %d" % (i + 1)); return
+	for pokus in 4:
+		var ok := true; await go(q.x - 2.5, q.z, .4)
+		for i in 5:
+			var a := PI + i * PI / 3; await jump(q.x + 1.1 * cos(a), q.z - 1.1 * sin(a), .3)
+			if pos().y < q.y + .8 * (i + 1) * sy - .4: ok = false; break
+		if ok: break
+		if pokus == 3: bad("spadl ze stonku"); return
 	await jump(x, z)
 ## Vyjede na gejzíru a skočí na x,z.
 func lift(n: Vec, x: float, z: float) -> void:
@@ -126,13 +134,47 @@ func hop_on(v: Vec, x0: float, z0: float, x1: float, z1: float, x: float, z: flo
 	if fail != "": return
 	await until(func(): return Vector2(v.global_position.x - x0, v.global_position.z - z0).length() < .35, 40.0, "plošina"); await jump(v.global_position.x, v.global_position.z, .5, 3.0, v); await until(func(): return Vector2(v.global_position.x - x1, v.global_position.z - z1).length() < .35, 40.0, "plošina 2"); await jump(x, z)
 ## Vezme věc a položí ji na sokl nebo postavě (stojí u ní ze strany dx,dz).
-func carry(v: Vec, cesta_: Array, s: Vec, dx := 0.0, dz := 1.1) -> void:
-	if fail != "": return
-	var q := v.global_position; var sz := 1.0 if absf(L.floor_at(q.x, q.z + 1.35) - q.y) < .3 else -1.0; await go(q.x - .1, q.z + sz, .3); await use(q.x, q.z); if p().held != v: bad("nezvedl věc"); return
-	for w in cesta_: await go(w[0], w[1])
-	await go(s.global_position.x + dx, s.global_position.z + dz)
-	if p().held != v and v.enabled and _zn < 4: _zn += 1; await carry(v, [], s, dx, dz); return     # upustil ji po zásahu
-	_zn = 0; await use(s.global_position.x, s.global_position.z); await wait(.4)
+func carry(v: Vec, cesta_: Array, s: Vec, dx := 0.0, dz := 1.1, ko: Vec = null, kz := 0.0) -> void:
+	for pokus in 6:
+		if fail != "": return
+		var q := v.global_position; var i0 := 0; var bd := 1e9
+		for i in cesta_.size():
+			var l := Vector2(cesta_[i][0] - q.x, cesta_[i][1] - q.z).length()
+			if pokus > 0 and l < bd: bd = l; i0 = i
+		var sz := 1.0 if absf(L.floor_at(q.x, q.z + 1.35) - q.y) < .3 else -1.0
+		if p().held != v: await go(q.x - .1, q.z + sz, .35); await use(v.global_position.x, v.global_position.z)
+		if p().held != v: await wait(.5); continue
+		for i in range(i0, cesta_.size()):
+			if p().held != v: break
+			if cesta_[i].size() > 2: await gap(ko, kz)
+			await go(cesta_[i][0], cesta_[i][1], .35)
+		if p().held != v: continue      # upustil ji po zásahu
+		await go(s.global_position.x + dx, s.global_position.z + dz)
+		if p().held != v: continue
+		await use(s.global_position.x, s.global_position.z); await wait(.4)
+		if v.used or not v.enabled: return
+	bad("nedonesl věc")
+## Počká, až valící se věc projede přes čáru z a vzdaluje se.
+func gap(v: Vec, z: float) -> void:
+	if fail != "" or v == null: return
+	var last := [v.global_position.z]
+	await until(func(): var q: float = v.global_position.z; var ok := absf(q - z) > absf(last[0] - z) and absf(q - z) > 1.2; last[0] = q; return ok, 15.0, "koule")
+## Namíchá barvu c z kalíšků ka {barva: kalíšek}, dz = strana, ze které se namáčí.
+func mix(c: String, ka: Dictionary, dz := 1.1) -> void:
+	var parts: Array = {"g": ["b", "y"], "o": ["r", "y"], "p": ["r", "b"]}[c]
+	for i in 6:
+		if fail != "" or p().color == c: return
+		var nx: String = parts[1] if p().color == parts[0] else parts[0]
+		await at(ka[nx], 0, dz, true)
+	if p().color != c: bad("míchání " + c)
+## Otáčí zrcadlem, dokud nemá natočení a.
+func turn(z: Vec, a: int, dx := 0.0, dz := 1.2) -> void:
+	if fail != "" or z == null: return
+	await go(z.global_position.x + dx, z.global_position.z + dz)
+	for i in 8:
+		if z.a == a: return
+		await use(z.global_position.x, z.global_position.z)
+	if z.a != a: bad("zrcadlo")
 ## Dojde k houbám a zopakuje melodii.
 func melody(m: Melodie) -> void:
 	if fail != "" or m == null: return

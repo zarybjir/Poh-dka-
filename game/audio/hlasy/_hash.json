@@ -1,4 +1,12 @@
 {
+"jezibaba_1": {
+"cer": 0.026,
+"delka": 3.66,
+"hash": "233d3dc20ca59c1d",
+"mos": 3.14,
+"pokusu": 1,
+"posun": 1
+},
 "jiskra_dal": {
 "cer": 0.0,
 "delka": 1.94,
@@ -6,6 +14,15 @@
 "mos": 2.55,
 "pokusu": 1,
 "posun": 1
+},
+"sova_u12": {
+"cer": 0.067,
+"delka": 5.09,
+"hash": "7142ff270887af67",
+"mos": 4.02,
+"pokusu": 4,
+"posun": 1,
+"slyset": "Ú, hů, kdo chce projít uhodně hádanku?"
 },
 "uvod_1": {
 "cer": 0.016,

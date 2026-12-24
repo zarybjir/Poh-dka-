@@ -10,6 +10,7 @@ uniform float vzdy = 0.;                         // 1 = vždy vybarvené (postav
 instance uniform vec4 odstin : source_color = vec4(1.);
 instance uniform vec4 zablesk = vec4(1., 1., 1., 0.);
 instance uniform float sytost = 1.;
+instance uniform float zar = 0.;               // vlastní záře (sběratelské věci ve tmě)
 varying vec3 lp; varying vec3 ln; varying vec3 wp; varying vec3 wn;
 void vertex() {
 	vec3 sc = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
@@ -32,7 +33,7 @@ void fragment() {
 	float f = vzdy > .5 ? 0. : mlha(wp);
 	ALBEDO = a * (1. - f);
 	float rim = pow(1. - clamp(dot(NORMAL, VIEW), 0., 1.), 3.) * clamp(NORMAL.y * .6 + .5, 0., 1.);
-	EMISSION = a * svit * (.85 + .15 * sin(TIME * 2.4 + wp.x)) + a * rim * .22 + g_mlha.rgb * f + zablesk.rgb * zablesk.a * .3;
+	EMISSION = a * zar + a * svit * (.85 + .15 * sin(TIME * 2.4 + wp.x)) + a * rim * .22 + g_mlha.rgb * f + zablesk.rgb * zablesk.a * .3;
 	ROUGHNESS = ciste > .5 ? .5 : 1.;
 }
 #include "ton_svetlo.gdshaderinc"

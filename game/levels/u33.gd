@@ -1,0 +1,28 @@
+extends Level
+## 3-3: ohniště (oranžová), hádanka permoníka, plazení, souboj s drakem Škvárkem.
+var kr: Vec; var ky: Vec; var o := []; var pm: Vec; var boss_: Boss; var tr: Vec; var b1: Vec
+func build() -> void:
+	title = "Škvárkovo hnízdo"
+	pole(-4, -3, 10, 6, 0); pole(6, -6, 16, 12, 0); pole(22, -1, 1, 3, 0); pole(23, -3, 5, 6, 0); pole(28, -1, 3, 3, 0); pole(31, -4, 13, 8, 0); pole(34, -8, 3, 4, 0); pole(44, -1, 2, 3, 0)
+	kruh(56, .5, 10.4, 0); for i in range(44, 69): for j in range(-13, 15): if Vector2(i + .5 - 56, j).length() < 13 and not ter.cells.has(Vector2i(i, j)): dira(i, j, 1, 1, -.8)
+	pole(44, -1, 3, 3, 0); pole(66, -1, 4, 3, 0); pole(70, -4, 10, 8, 0)
+	cesta([[-3, .5], [46, .5]], 2); cesta([[66, .5], [78, .5]], 2); start(-1, .5)
+	kulisa("draci_hnizdo", 75, -7.5, {"plocha": 3.4, "h": .5}); kulisa("draci_brana", 25.5, -9, {"plocha": 4, "h": .5}); kulisa("lampa", 43, -3.4); kulisa("lampa", 71, -3.4); kulisa("krystal_velky", 10, -9, {"plocha": 2, "meritko": 1.3})
+	dej(Napoveda, 7, .5, {"veta": "u33_ohen", "nez": "o1&o2"}); dej(Napoveda, 26, .5, {"veta": "u33_tunel"}); dej(Napoveda, 47, .5, {"veta": "u33_boss", "vzdy": true, "r": 2.6, "nez": "boss"})
+	kr = dej(Kalisek, 8.4, -4.6, {"barva": "r"}); ky = dej(Kalisek, 8.4, 4.6, {"barva": "y"}); dej(Vedro, 6.8, -2.6)
+	var O := [[13, -4], [19, 3.6], [19.6, -4.4]]
+	for i in Hra.diff(2, 3, 3): o.append(dej(Nacrt, O[i][0], O[i][1], {"barva": "o", "id": "o%d" % (i + 1), "ikona_y": 1.5}))
+	dej(Brana, 22.5, .5, {"kdyz": "o1&o2" if Game.diff == 0 else "o1&o2&o3"}); dej(Tunel, 29.5, .5, {"delka": 2.6, "sirka": 3.0, "model": "skala_tunel"})
+	dej(Kasna, 33, -2.6, {}); pm = dej(Npc, 40, -2.4, {"model": "permonik", "vyska": 1.0, "reci": ["permonik_u33"], "hadanka": "had_drak", "po": ["permonik_u33b"], "id": "had"}); dej(Brana, 44.5, .5, {"kdyz": "had"})
+	nepritel("kanka", 12, 1); nepritel("kanka", 16, -2, {"od": 1}); nepritel("letavka", 17, 1); nepritel("pichlous", 11, 3, {"od": 1, "trasa": [[10, 2.6], [17, 2.6]]}); nepritel("letavka", 36, 1, {"od": 1}); nepritel("tlustokanka", 38, 1.5, {"od": 1}); nepritel("kanka", 37, 2, {"do": 0}); nepritel("kalamarnik", 35, -6, {"od": 2})
+	rada_kapek(1, .5, 5, .5, 3); rada_kapek(10, .5, 21, .5, 6); rada_kapek(24, .5, 27, .5, 2); rada_kapek(35.5, -7, 35.5, -4, 3); rada_kapek(34, 1.5, 42, 1.5, 4); rada_kapek(68, .5, 73, .5, 4)
+	dej(Pismeno, 35.5, -7.2, {"cislo": 0}); dej(Pismeno, 20.8, 5, {"cislo": 1}); tr = dej(Truhla, 78.6, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 24.6, -2.2); dej(Srdicko, 56, 9); dej(Srdicko, 56, -8.6); dej(Srdicko, 63, 5)
+	boss_ = BossDrak.new(); boss_.L = self; boss_.p = {"r": 9.6, "stred": [56, .5]}; boss_.position = Vector3(58, 0, .5); enemies.append(boss_); dej(Brana, 67.4, .5, {"kdyz": "boss"}); dej(Cil, 76.4, .8)
+func _process(dt: float) -> void:
+	super(dt)
+	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and player.global_position.distance_to(Vector3(56, 0, .5)) < 8.4: boss_.begin()
+func solve(b: Bot) -> void:
+	for q in o:
+		if player.color != "o": await b.go(8.4, -2.4); await b.at(kr, 0, 1.1, true); await b.go(9.6, 0); await b.at(ky, 0, -1.1, true)
+		await b.go(10, .5); await b.go(q.global_position.x - 1.3, .5); await b.go(q.global_position.x - 1.2, q.global_position.z); await b.brush(q.global_position.x, q.global_position.z)
+	await b.flag("o1&o2"); await b.go(18, .5); await b.go(21.4, .5); await b.wait(1); await b.go(27, .5); await b.crouch(true); await b.go(32, .5, .3, 20); await b.crouch(false); await b.go(35.5, -2.4); await b.go(35.5, -6.8); await b.go(35.5, -2.4); await b.go(38, 0); await b.at(pm, 0, 1.2); await b.flag("had", 30); await b.go(43, .5); await b.wait(1); await b.go(49, .5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(64.4, .5); await b.go(72, .5); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(75.2, .8, .8)

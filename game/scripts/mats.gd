@@ -70,6 +70,7 @@ static func _collect(n: Node, t: Transform3D, st: Dictionary) -> void:
 
 static func tint(n: Node, c: Color) -> void: _inst(n, "odstin", c)
 static func flash(n: Node, c: Color) -> void: _inst(n, "zablesk", c)
+static func glow(n: Node, s: float) -> void: _inst(n, "zar", s)
 static func sat(n: Node, s: float) -> void: _inst(n, "sytost", s)
 static func _inst(n: Node, k: String, v: Variant) -> void:
 	if n is MeshInstance3D: n.set_instance_shader_parameter(k, v)

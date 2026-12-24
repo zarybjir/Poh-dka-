@@ -1,0 +1,584 @@
+{
+ "hudba": {
+  "menu": {
+   "soubor": "hudba/menu.ogg",
+   "smycka": true,
+   "db": 0,
+   "delka": 93.6
+  },
+  "les": {
+   "soubor": "hudba/les.ogg",
+   "smycka": true,
+   "db": 0,
+   "delka": 91.05
+  },
+  "mlyn": {
+   "soubor": "hudba/mlyn.ogg",
+   "smycka": true,
+   "db": 0,
+   "delka": 96.0
+  },
+  "jeskyne": {
+   "soubor": "hudba/jeskyne.ogg",
+   "smycka": true,
+   "db": 0,
+   "delka": 145.71
+  },
+  "led": {
+   "soubor": "hudba/led.ogg",
+   "smycka": true,
+   "db": 0,
+   "delka": 88.22
+  },
+  "zamek": {
+   "soubor": "hudba/zamek.ogg",
+   "smycka": true,
+   "db": 0,
+   "delka": 97.78
+  },
+  "boss": {
+   "soubor": "hudba/boss.ogg",
+   "smycka": true,
+   "db": 0,
+   "delka": 74.17
+  },
+  "kankal": {
+   "soubor": "hudba/kankal.ogg",
+   "smycka": true,
+   "db": 0,
+   "delka": 56.0
+  },
+  "zaver": {
+   "soubor": "hudba/zaver.ogg",
+   "smycka": true,
+   "db": 0,
+   "delka": 104.73
+  },
+  "vitezstvi": {
+   "soubor": "hudba/vitezstvi.ogg",
+   "smycka": false,
+   "db": 0,
+   "delka": 5.2
+  }
+ },
+ "efekty": {
+  "krok_trava": {
+   "varianty": [
+    "efekty/krok_trava_1.ogg",
+    "efekty/krok_trava_2.ogg",
+    "efekty/krok_trava_3.ogg",
+    "efekty/krok_trava_4.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "krok_kamen": {
+   "varianty": [
+    "efekty/krok_kamen_1.ogg",
+    "efekty/krok_kamen_2.ogg",
+    "efekty/krok_kamen_3.ogg",
+    "efekty/krok_kamen_4.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "krok_drevo": {
+   "varianty": [
+    "efekty/krok_drevo_1.ogg",
+    "efekty/krok_drevo_2.ogg",
+    "efekty/krok_drevo_3.ogg",
+    "efekty/krok_drevo_4.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "krok_snih": {
+   "varianty": [
+    "efekty/krok_snih_1.ogg",
+    "efekty/krok_snih_2.ogg",
+    "efekty/krok_snih_3.ogg",
+    "efekty/krok_snih_4.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "skok": {
+   "varianty": [
+    "efekty/skok_1.ogg",
+    "efekty/skok_2.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "dopad": {
+   "varianty": [
+    "efekty/dopad.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "drep": {
+   "varianty": [
+    "efekty/drep.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "stetec": {
+   "varianty": [
+    "efekty/stetec_1.ogg",
+    "efekty/stetec_2.ogg",
+    "efekty/stetec_3.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "namoceni": {
+   "varianty": [
+    "efekty/namoceni.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "vymyti": {
+   "varianty": [
+    "efekty/vymyti.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "spatna_barva": {
+   "varianty": [
+    "efekty/spatna_barva.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "rozliti": {
+   "varianty": [
+    "efekty/rozliti.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "kapka": {
+   "varianty": [
+    "efekty/kapka_1.ogg",
+    "efekty/kapka_2.ogg",
+    "efekty/kapka_3.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "pismeno": {
+   "varianty": [
+    "efekty/pismeno.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "srdicko": {
+   "varianty": [
+    "efekty/srdicko.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "au": {
+   "varianty": [
+    "efekty/au.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "pad": {
+   "varianty": [
+    "efekty/pad.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "navrat": {
+   "varianty": [
+    "efekty/navrat.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "kontrolni_bod": {
+   "varianty": [
+    "efekty/kontrolni_bod.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "paka": {
+   "varianty": [
+    "efekty/paka.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "deska_dolu": {
+   "varianty": [
+    "efekty/deska_dolu.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "deska_nahoru": {
+   "varianty": [
+    "efekty/deska_nahoru.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "bedna_tlaceni": {
+   "varianty": [
+    "efekty/bedna_tlaceni.ogg"
+   ],
+   "smycka": true,
+   "db": 0
+  },
+  "bedna_dopad": {
+   "varianty": [
+    "efekty/bedna_dopad.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "brana": {
+   "varianty": [
+    "efekty/brana.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "most": {
+   "varianty": [
+    "efekty/most.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "skok_houba": {
+   "varianty": [
+    "efekty/skok_houba.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "gejzir": {
+   "varianty": [
+    "efekty/gejzir.ogg"
+   ],
+   "smycka": true,
+   "db": 0
+  },
+  "stonek_roste": {
+   "varianty": [
+    "efekty/stonek_roste.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "ohen": {
+   "varianty": [
+    "efekty/ohen.ogg"
+   ],
+   "smycka": true,
+   "db": 0
+  },
+  "led_taje": {
+   "varianty": [
+    "efekty/led_taje.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "oblacek": {
+   "varianty": [
+    "efekty/oblacek.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "klic": {
+   "varianty": [
+    "efekty/klic.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "odemknuti": {
+   "varianty": [
+    "efekty/odemknuti.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "zvednuti": {
+   "varianty": [
+    "efekty/zvednuti.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "hod": {
+   "varianty": [
+    "efekty/hod.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "zvonek_1": {
+   "varianty": [
+    "efekty/zvonek_1.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "zvonek_2": {
+   "varianty": [
+    "efekty/zvonek_2.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "zvonek_3": {
+   "varianty": [
+    "efekty/zvonek_3.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "zvonek_4": {
+   "varianty": [
+    "efekty/zvonek_4.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "zvonek_5": {
+   "varianty": [
+    "efekty/zvonek_5.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "zvonek_6": {
+   "varianty": [
+    "efekty/zvonek_6.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "spravne": {
+   "varianty": [
+    "efekty/spravne.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "vyreseno": {
+   "varianty": [
+    "efekty/vyreseno.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "kanka_skok": {
+   "varianty": [
+    "efekty/kanka_skok_1.ogg",
+    "efekty/kanka_skok_2.ogg",
+    "efekty/kanka_skok_3.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "kanka_zahnana": {
+   "varianty": [
+    "efekty/kanka_zahnana_1.ogg",
+    "efekty/kanka_zahnana_2.ogg",
+    "efekty/kanka_zahnana_3.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "netopyr": {
+   "varianty": [
+    "efekty/netopyr.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "plivnuti": {
+   "varianty": [
+    "efekty/plivnuti.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "plac_inkoust": {
+   "varianty": [
+    "efekty/plac_inkoust.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "stit": {
+   "varianty": [
+    "efekty/stit.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "boss_dopad": {
+   "varianty": [
+    "efekty/boss_dopad.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "boss_au": {
+   "varianty": [
+    "efekty/boss_au.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "boss_konec": {
+   "varianty": [
+    "efekty/boss_konec.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "drak_rev": {
+   "varianty": [
+    "efekty/drak_rev.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "led_klouzani": {
+   "varianty": [
+    "efekty/led_klouzani.ogg"
+   ],
+   "smycka": true,
+   "db": 0
+  },
+  "kolo": {
+   "varianty": [
+    "efekty/kolo.ogg"
+   ],
+   "smycka": true,
+   "db": 0
+  },
+  "zrcadlo": {
+   "varianty": [
+    "efekty/zrcadlo.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "paprsek": {
+   "varianty": [
+    "efekty/paprsek.ogg"
+   ],
+   "smycka": true,
+   "db": 0
+  },
+  "lucerna": {
+   "varianty": [
+    "efekty/lucerna.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "menu_pohyb": {
+   "varianty": [
+    "efekty/menu_pohyb.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "menu_ok": {
+   "varianty": [
+    "efekty/menu_ok.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "menu_zpet": {
+   "varianty": [
+    "efekty/menu_zpet.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "stranka": {
+   "varianty": [
+    "efekty/stranka.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "truhla": {
+   "varianty": [
+    "efekty/truhla.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "prasknuti": {
+   "varianty": [
+    "efekty/prasknuti.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "mluvi": {
+   "varianty": [
+    "efekty/mluvi.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "okoli_les": {
+   "varianty": [
+    "efekty/okoli_les.ogg"
+   ],
+   "smycka": true,
+   "db": 0
+  },
+  "okoli_mlyn": {
+   "varianty": [
+    "efekty/okoli_mlyn.ogg"
+   ],
+   "smycka": true,
+   "db": 0
+  },
+  "okoli_jeskyne": {
+   "varianty": [
+    "efekty/okoli_jeskyne.ogg"
+   ],
+   "smycka": true,
+   "db": 0
+  },
+  "okoli_led": {
+   "varianty": [
+    "efekty/okoli_led.ogg"
+   ],
+   "smycka": true,
+   "db": 0
+  },
+  "okoli_zamek": {
+   "varianty": [
+    "efekty/okoli_zamek.ogg"
+   ],
+   "smycka": true,
+   "db": 0
+  }
+ }
+}

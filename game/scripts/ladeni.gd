@@ -1,6 +1,7 @@
 class_name Ladeni
 ## Automatické běhy: --uroven=u11 --snimek=x.png [--x= --z= --cas= --barva=1 --odstup=] | --bot=u11 [--obtiznost=2] [--snimky=slozka] | --obrazovka=titul|kniha --snimek=
 static func run(m: Main) -> void:
+	if Game.args.has("bot"): seed(hash(Game.args.bot) + int(Game.args.get("seed", "0")))
 	var id: String = Game.args.get("uroven", Game.args.get("bot", "u11")); var l := Main.make(id); var t0 := Time.get_ticks_msec(); l.prepare(); print("příprava ms ", Time.get_ticks_msec() - t0); m.swap(l); await m.get_tree().process_frame
 	if Game.args.has("bot"): await _bot(m, l); return
 	if Game.args.has("barva"): l.malba.splash(l.start_p, 500, 9999.0, 400.0)

@@ -22,7 +22,7 @@ def server():
     if _url: return _url
     with socket.socket() as s: s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]
     m = f"{T}/m"; z = f"{T}/z3"; jadra = sorted(os.sched_getaffinity(0))[-VL:]; log = open(f"{T}/server.log", "w")
-    p = subprocess.Popen(["nice", "-n", "5", "taskset", "-c", ",".join(map(str, jadra)), f"{z}/servers/ggml/build/zonos3-server", f"{m}/backbone-ptq.gguf", "--zac", f"{m}/zac.gguf", "--spk-encoder", f"{m}/spk-encoder.gguf", "--steer", f"{m}/steer.gguf",
+    p = subprocess.Popen(["nice", "-n", "5", "taskset", "-c", ",".join(map(str, jadra)), f"{z}/servers/ggml/build/zonos3-server", f"{m}/backbone-ptq.gguf", "--zac", f"{m}/zac-keep2.gguf", "--spk-encoder", f"{m}/spk-encoder.gguf", "--steer", f"{m}/steer.gguf",
         "--laci-heads", f"cs={z}/assets/laci_heads/zonos3_mini_heads_cs.json", "--batch", "2", "--zac-threads", "1", "--host", "127.0.0.1", "--port", str(port), "--studio-dir", f"{z}/studio/dist"], stdout=log, stderr=log)
     atexit.register(p.terminate); u = f"http://127.0.0.1:{port}"
     for _ in range(240):

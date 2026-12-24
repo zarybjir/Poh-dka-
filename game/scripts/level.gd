@@ -173,9 +173,11 @@ func _on_plate(b: Vec) -> bool:
 
 # ---------------------------------------------------------------- kapky
 func _make_drops() -> void:
+	var za := .75 if styl.get("tma", false) else .18
+	for t in things: if t is Pismeno or t is Srdicko or t is Klic or t is Nosit or t is Truhla: Mats.glow(t, za)
 	drops_all = _drops.size(); var me := Mats.mesh("kapka")
 	for d in _drops:
-		var q := MeshInstance3D.new(); q.mesh = me; q.position = d[0]; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(q); q.set_instance_shader_parameter("odstin", Color.from_hsv(fmod(d[0].x * .045 + d[0].z * .03 + 10.0, 1.0), .62, 1.0)); d[1] = q
+		var q := MeshInstance3D.new(); q.mesh = me; q.position = d[0]; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(q); q.set_instance_shader_parameter("odstin", Color.from_hsv(fmod(d[0].x * .045 + d[0].z * .03 + 10.0, 1.0), .62, 1.0)); q.set_instance_shader_parameter("zar", za); d[1] = q
 func _drops_upd() -> void:
 	var p := player.global_position + Vector3(0, .5, 0); var i := 0
 	for d in _drops:
