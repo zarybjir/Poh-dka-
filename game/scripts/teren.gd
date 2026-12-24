@@ -1,0 +1,232 @@
+class_name Teren
+extends Node3D
+## Staví terén z buněk 1×1 m. Obrys každé výšky je vyhlazený (rohy zaoblené), hrana má travnatý převis.
+## Buňky: cells[Vector2i] = [výška, typ]; typ 0 základ, 1 cesta, 2 dlažba. Díry: holes[Vector2i] = výška hladiny (NAN = propast).
+const SUB := 4
+const R := .46
+var cells := {}
+var holes := {}
+var out := {}            # okolí: Vector2i -> výška
+var styl := {}
+var bounds := Rect2i()
+var mapa_img: Image
+var _n := FastNoiseLite.new()
+var _H := PackedFloat32Array()
+var _w := 0
+var _h := 0
+var _ox := 0
+var _oz := 0
+const VOID := -1000.0
+
+func height(x: float, z: float) -> float:
+	var c = cells.get(Vector2i(floori(x), floori(z)))
+	return c[0] if c != null else VOID
+func is_floor(x: float, z: float) -> bool: return cells.has(Vector2i(floori(x), floori(z)))
+
+## Okolí koridoru: od kamery dál stoupá, ke kameře klesá.
+func surroundings(far := 9, near := 6) -> void:
+	var s: Dictionary = styl; var q: Array = []; var dist := {}; var src := {}
+	for c in cells: dist[c] = 0; src[c] = c; q.append(c)
+	for c in holes: dist[c] = 0; src[c] = c; q.append(c)
+	var i := 0; var m := maxi(far, near)
+	while i < q.size():
+		var c: Vector2i = q[i]; i += 1
+		if dist[c] >= m: continue
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var e: Vector2i = c + d
+			if not dist.has(e): dist[e] = dist[c] + 1; src[e] = src[c]; q.append(e)
+	var up: float = s.get("okoli_nahoru", 1.0); var fw: float = s.get("okoli_skok", 1.0)
+	for c in dist:
+		if dist[c] == 0: continue
+		var a: Vector2i = src[c]; var v := Vector2(c - a); var h0: float = cells[a][0] if cells.has(a) else _hole_ref(a)
+		var side := (v.x * -.707 + v.y * .707) / maxf(v.length(), .01)   # + = ke kameře
+		var d := v.length(); var n := _n.get_noise_2d(c.x * 6.0, c.y * 6.0)
+		if side > .25:
+			if d > near + n * 3.0: continue
+			out[c] = snappedf(h0 - s.get("okoli_dolu", 1.0) * (.7 + d * .55) + n * 1.2, .5)
+		else:
+			if d > far + n * 5.0: continue
+			out[c] = snappedf(h0 + up * (fw + d * .36 + n * 2.2), 1.0) + .25 if up > 0.0 else snappedf(h0 - .7 - d * .3 + n, .5)
+func _hole_ref(a: Vector2i) -> float:
+	var h: float = holes[a]; return h + .6 if not is_nan(h) else 0.0
+
+func _idx(x: int, z: int) -> float:
+	x -= _ox; z -= _oz
+	return _H[z * _w + x] if x >= 0 and z >= 0 and x < _w and z < _h else VOID
+## Zaoblená příslušnost bodu k oblasti s výškou >= h.
+func _f(x: float, z: float, h: float) -> float:
+	var x0 := floori(x - R); var x1 := floori(x + R); var z0 := floori(z - R); var z1 := floori(z + R)
+	var fx := (x + R - x1) / (2.0 * R) if x1 != x0 else 1.0; var fz := (z + R - z1) / (2.0 * R) if z1 != z0 else 1.0
+	var s := 0.0
+	if _idx(x1, z1) >= h: s += fx * fz
+	if x1 != x0 and _idx(x0, z1) >= h: s += (1.0 - fx) * fz
+	if z1 != z0 and _idx(x1, z0) >= h: s += fx * (1.0 - fz)
+	if x1 != x0 and z1 != z0 and _idx(x0, z0) >= h: s += (1.0 - fx) * (1.0 - fz)
+	return s
+func _fn(x: float, z: float, h: float) -> float:
+	var s := _f(x, z, h)
+	return s + _n.get_noise_2d(x * 40.0, z * 40.0) * .10 if s > .02 and s < .98 else s
+
+class Buf:
+	var v := PackedVector3Array(); var n := PackedVector3Array(); var c := PackedColorArray()
+var _bufs := {}
+func _buf(x: float, z: float) -> Buf:
+	var k := Vector2i(floori(x / 16.0), floori(z / 24.0))
+	if not _bufs.has(k): _bufs[k] = Buf.new()
+	return _bufs[k]
+
+func build() -> void:
+	_n.seed = styl.get("seed", 7); _n.frequency = .02; _n.fractal_octaves = 2
+	if out.is_empty() and styl.get("okoli", true): surroundings(styl.get("okoli_daleko", 9), styl.get("okoli_blizko", 6))
+	var a := Vector2i(99999, 99999); var b := -a
+	for d in [cells, holes, out]:
+		for c in d: a = a.min(c); b = b.max(c)
+	_ox = a.x - 2; _oz = a.y - 2; _w = b.x - a.x + 5; _h = b.y - a.y + 5; bounds = Rect2i(_ox, _oz, _w, _h)
+	_H.resize(_w * _h); _H.fill(VOID)
+	for c in cells: _H[(c.y - _oz) * _w + c.x - _ox] = cells[c][0]
+	for c in out: _H[(c.y - _oz) * _w + c.x - _ox] = out[c]
+	var hs := {}
+	for h in _H: hs[h] = true
+	hs.erase(VOID); var levels := hs.keys(); levels.sort()
+	var bottom: float = styl.get("dno", -5.0)
+	for li in levels.size():
+		var h: float = levels[li]; var hp: float = levels[li - 1] if li > 0 else bottom; var hn: float = levels[li + 1] if li + 1 < levels.size() else 9999.0
+		_level(h, minf(hp, h - .1), hn)
+	_mapa()
+	var mt := ShaderMaterial.new(); mt.shader = preload("res://shaders/teren.gdshader")
+	for k in ["zaklad", "cesta", "dlazba", "bok"]: mt.set_shader_parameter("t_" + k, Mats.tex(styl.get(k, {"zaklad": "trava", "cesta": "cesta", "dlazba": "kamen", "bok": "skala"}[k])))
+	for k in ["odstin_zaklad", "odstin_bok", "odstin_venku"]:
+		if styl.has(k): mt.set_shader_parameter(k, styl[k])
+	mt.set_shader_parameter("mapa", ImageTexture.create_from_image(mapa_img)); mt.set_shader_parameter("mapa_rect", Vector4(_ox, _oz, 1.0 / _w, 1.0 / _h))
+	for k in _bufs:
+		var u: Buf = _bufs[k]
+		if u.v.is_empty(): continue
+		var ar := []; ar.resize(Mesh.ARRAY_MAX); ar[Mesh.ARRAY_VERTEX] = u.v; ar[Mesh.ARRAY_NORMAL] = u.n; ar[Mesh.ARRAY_COLOR] = u.c
+		var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar); me.surface_set_material(0, mt)
+		var mi := MeshInstance3D.new(); mi.mesh = me; add_child(mi)
+	_bufs.clear()
+	_collision()
+
+func _level(h: float, hp: float, hn: float) -> void:
+	for cz in range(_oz + 1, _oz + _h - 1):
+		for cx in range(_ox + 1, _ox + _w - 1):
+			var full := true; var any := false; var cov := true
+			for dz in [-1, 0, 1]:
+				for dx in [-1, 0, 1]:
+					var q := _idx(cx + dx, cz + dz)
+					if q >= h: any = true
+					else: full = false
+					if q < hn: cov = false
+			if not any or cov: continue
+			if full: _quad(cx, cz, h)
+			else: _march(cx, cz, h, hp, hn)
+func _quad(x: float, z: float, h: float) -> void:
+	var u := _buf(x, z); var p := [Vector3(x, h, z), Vector3(x + 1, h, z), Vector3(x + 1, h, z + 1), Vector3(x, h, z + 1)]
+	for i in [0, 1, 2, 0, 2, 3]: u.v.append(p[i]); u.n.append(Vector3.UP); u.c.append(Color(1, 1, 0))
+
+func _march(cx: int, cz: int, h: float, hp: float, hn: float) -> void:
+	var u := _buf(cx, cz); var st := 1.0 / SUB; var F := PackedFloat32Array(); F.resize((SUB + 1) * (SUB + 1))
+	for j in SUB + 1:
+		for i in SUB + 1: F[j * (SUB + 1) + i] = _fn(cx + i * st, cz + j * st, h) - .5
+	for j in SUB:
+		for i in SUB:
+			var x := cx + i * st; var z := cz + j * st
+			var f := [F[j * (SUB + 1) + i], F[j * (SUB + 1) + i + 1], F[(j + 1) * (SUB + 1) + i + 1], F[(j + 1) * (SUB + 1) + i]]
+			var p := [Vector3(x, h, z), Vector3(x + st, h, z), Vector3(x + st, h, z + st), Vector3(x, h, z + st)]
+			var poly: Array[Vector3] = []; var cut: Array[Vector3] = []
+			for k in 4:
+				var k2 := (k + 1) % 4; var ins: bool = f[k] >= 0.0; var ins2: bool = f[k2] >= 0.0
+				if ins: poly.append(p[k])
+				if ins != ins2:
+					var c: Vector3 = p[k].lerp(p[k2], f[k] / (f[k] - f[k2])); poly.append(c); cut.append(c)
+			for k in range(1, poly.size() - 1):
+				for q in [poly[0], poly[k], poly[k + 1]]: u.v.append(q); u.n.append(Vector3.UP); u.c.append(Color(1, 1, 0))
+			if cut.size() == 2: _wall(u, cut[0], cut[1], h, hp, hn)
+			elif cut.size() == 4: _wall(u, cut[0], cut[1], h, hp, hn); _wall(u, cut[2], cut[3], h, hp, hn)
+func _grad(p: Vector3, h: float) -> Vector3:
+	var e := .2; var g := Vector3(_f(p.x - e, p.z, h) - _f(p.x + e, p.z, h), 0, _f(p.x, p.z - e, h) - _f(p.x, p.z + e, h))
+	return g.normalized() if g.length_squared() > 1e-8 else Vector3.RIGHT
+func _off(p: Vector3, y: float) -> float:
+	return (_n.get_noise_3d(p.x * 28.0, y * 34.0, p.z * 28.0)) * .22 + .02
+func _wall(u: Buf, a: Vector3, b: Vector3, h: float, hp: float, hn: float) -> void:
+	var ga := _grad(a, h); var gb := _grad(b, h)
+	if (b - a).cross(Vector3.UP).dot(ga + gb) < 0.0: var t := a; a = b; b = t; t = ga; ga = gb; gb = t
+	var n := maxi(1, ceili((h - hp) / .55)); var bot: float = styl.get("dno", -5.0)
+	var pa := Vector3.ZERO; var pb := Vector3.ZERO; var na := ga; var nb := gb; var ca := Color(0, 1, 0)
+	for i in n + 1:
+		var y := lerpf(h, hp, float(i) / n); var qa := Vector3(a.x, y, a.z) + ga * _off(a, y); var qb := Vector3(b.x, y, b.z) + gb * _off(b, y)
+		var k := .5 if hp <= bot + .01 else 1.0
+		var c := Color(0, clampf(.45 + .55 * (y - hp) / maxf(h - hp, .01) * k + (1.0 - k) * .3, 0, 1), 0)
+		if i > 0: _q(u, pa, pb, qb, qa, na, nb, nb, na, ca, c)
+		pa = qa; pb = qb; ca = c
+	# převis: jen kde nad hranou nestojí další patro
+	var cov := maxf(_f(a.x, a.z, hn), _f(b.x, b.z, hn)) if hn < 9000.0 else 0.0
+	if cov > .3 or h - hp < .2: return
+	var pv: float = styl.get("previs", 1.0)
+	if pv <= 0.0: return
+	var da := (.10 + .16 * absf(_n.get_noise_2d(a.x * 190.0, a.z * 190.0) * 2.2)) * pv; var db := (.10 + .16 * absf(_n.get_noise_2d(b.x * 190.0, b.z * 190.0) * 2.2)) * pv
+	var oa := _off(a, h) + .09; var ob := _off(b, h) + .09; var U := Vector3.UP
+	var a0 := a + U * .012; var b0 := b + U * .012; var a1 := a + ga * oa * .75 - U * .015; var b1 := b + gb * ob * .75 - U * .015
+	var a2 := a + ga * (oa + .03) - U * .09; var b2 := b + gb * (ob + .03) - U * .09; var a3 := a + ga * (oa - .01) - U * (.09 + da); var b3 := b + gb * (ob - .01) - U * (.09 + db)
+	var n1a := (ga * .5 + U).normalized(); var n1b := (gb * .5 + U).normalized(); var n2a := (ga + U * .35).normalized(); var n2b := (gb + U * .35).normalized()
+	var C1 := Color(1, 1, 0); var C2 := Color(1, .85, 0); var C3 := Color(1, .35, 0)
+	_q(u, a0, b0, b1, a1, U, U, n1b, n1a, C1, C1); _q(u, a1, b1, b2, a2, n1a, n1b, n2b, n2a, C1, C2); _q(u, a2, b2, b3, a3, n2a, n2b, gb, ga, C2, C3)
+func _q(u: Buf, a: Vector3, b: Vector3, c: Vector3, d: Vector3, na: Vector3, nb: Vector3, nc: Vector3, nd: Vector3, c0: Color, c1: Color) -> void:
+	u.v.append_array([a, b, c, a, c, d]); u.n.append_array([na, nb, nc, na, nc, nd]); u.c.append_array([c0, c0, c1, c0, c1, c1])
+
+func _typ(x: int, z: int, t: int) -> float:
+	var c = cells.get(Vector2i(x, z)); return 1.0 if c != null and c[1] == t else 0.0
+func _mapa() -> void:
+	var s := 4; mapa_img = Image.create(_w * s, _h * s, false, Image.FORMAT_RGBA8); mapa_img.fill(Color(0, 1, 0, 0))
+	for z in range(_oz, _oz + _h):
+		for x in range(_ox, _ox + _w):
+			var h := _idx(x, z)
+			if h == VOID: continue
+			for j in s:
+				for i in s:
+					var px := x + (i + .5) / s; var pz := z + (j + .5) / s; var r := .75
+					var c := Color(0, 1, 0, 0); var x0 := floori(px - r); var x1 := floori(px + r); var z0 := floori(pz - r); var z1 := floori(pz + r)
+					for zz in range(z0, z1 + 1):
+						var wz := minf(pz + r, zz + 1.0) - maxf(pz - r, zz)
+						for xx in range(x0, x1 + 1):
+							var w := (minf(px + r, xx + 1.0) - maxf(px - r, xx)) * wz / (4.0 * r * r); var k = cells.get(Vector2i(xx, zz))
+							if k != null:
+								c.a += w
+								if k[1] == 1: c.r += w
+								elif k[1] == 2: c.b += w
+							if _idx(xx, zz) > h + .3: c.g -= w * 1.5
+					mapa_img.set_pixel((x - _ox) * s + i, (z - _oz) * s + j, c.clamp())
+
+func _collision() -> void:
+	var body := StaticBody3D.new(); body.collision_layer = 1; body.collision_mask = 0; add_child(body)
+	var bot: float = styl.get("dno", -5.0)
+	var by := {}
+	for c in cells: by.get_or_add(cells[c][0], {})[c] = true
+	var near := {}   # okolí jen v těsném sousedství
+	for c in out:
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+			if cells.has(c + d) or holes.has(c + d): by.get_or_add(out[c], {})[c] = true; near[c] = true; break
+	for h in by:
+		for r in _rects(by[h]): _box(body, r, bot - 1.0, h)
+	# neviditelné zábrany kolem koridoru
+	var wb := StaticBody3D.new(); wb.collision_layer = 16; wb.collision_mask = 0; add_child(wb)
+	for r in _rects(near): _box(wb, r, bot - 1.0, 60.0)
+func _rects(s: Dictionary) -> Array:
+	var ks := s.keys(); ks.sort_custom(func(a, b): return a.y < b.y or (a.y == b.y and a.x < b.x)); var used := {}; var o := []
+	for c: Vector2i in ks:
+		if used.has(c): continue
+		var w := 1
+		while s.has(c + Vector2i(w, 0)) and not used.has(c + Vector2i(w, 0)): w += 1
+		var d := 1; var ok := true
+		while ok:
+			for i in w:
+				var e := c + Vector2i(i, d)
+				if not s.has(e) or used.has(e): ok = false; break
+			if ok: d += 1
+		for j in d:
+			for i in w: used[c + Vector2i(i, j)] = true
+		o.append(Rect2i(c.x, c.y, w, d))
+	return o
+func _box(b: Node, r: Rect2i, y0: float, y1: float) -> void:
+	var s := CollisionShape3D.new(); var q := BoxShape3D.new(); q.size = Vector3(r.size.x, y1 - y0, r.size.y); s.shape = q
+	s.position = Vector3(r.position.x + r.size.x * .5, (y0 + y1) * .5, r.position.y + r.size.y * .5); b.add_child(s)

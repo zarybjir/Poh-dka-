@@ -1,0 +1,81 @@
+config_version=5
+
+[application]
+config/name="Ztracené barvy"
+config/version="1.0.0"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+config/use_custom_user_dir=true
+config/custom_user_dir_name="ztracene-barvy"
+config/icon="res://ui/ikona.png"
+boot_splash/bg_color=Color(0.93, 0.88, 0.78, 1)
+boot_splash/show_image=false
+
+[autoload]
+Game="*res://scripts/game.gd"
+Zvuk="*res://scripts/zvuk.gd"
+
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1200
+window/size/mode=3
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/vsync/vsync_mode=1
+
+[physics]
+common/physics_ticks_per_second=60
+common/physics_interpolation=true
+3d/physics_engine="Jolt Physics"
+3d/default_gravity=9.8
+
+[layer_names]
+3d_physics/layer_1="svet"
+3d_physics/layer_2="hrac"
+3d_physics/layer_3="nepratele"
+3d_physics/layer_4="veci"
+3d_physics/layer_5="zabrany"
+
+[rendering]
+renderer/rendering_method="forward_plus"
+rendering_device/fallback_to_opengl3=false
+textures/default_filters/anisotropic_filtering_level=2
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
+anti_aliasing/quality/use_debanding=true
+environment/defaults/default_clear_color=Color(0.93, 0.88, 0.78, 1)
+occlusion_culling/use_occlusion_culling=false
+
+[shader_globals]
+g_malba={
+"type": "sampler2D",
+"value": ""
+}
+g_malba_rect={
+"type": "vec4",
+"value": Vector4(0, 0, 0.01, 0.01)
+}
+g_malba_vse={
+"type": "float",
+"value": 1.0
+}
+g_sum={
+"type": "sampler2D",
+"value": "res://textures/sum.png"
+}
+g_srafa={
+"type": "sampler2D",
+"value": "res://textures/srafa.png"
+}
+g_stin={
+"type": "vec3",
+"value": Vector3(0.62, 0.55, 0.78)
+}
+g_mlha={
+"type": "vec4",
+"value": Vector4(0.8, 0.85, 0.95, -4)
+}
+g_hrac={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

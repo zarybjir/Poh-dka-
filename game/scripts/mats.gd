@@ -1,0 +1,76 @@
+class_name Mats
+## Sdílené materiály. Název materiálu v glb = "<textura>[.<příznak>...]".
+static var _m := {}
+static var _sh: Shader = preload("res://shaders/model.gdshader")
+const MER := {"drevo": .45, "kura": .55, "listi": .5, "latka": .9, "srst": .9, "hladka": .5, "kov": .6, "tasky": .7, "kamen": .5, "cihla": .5, "skala": .35, "pernik": .55, "snih": .4, "led": .4, "trava": .4, "papir": 1.0}
+
+static func tex(n: String) -> Texture2D: return load("res://textures/%s.png" % n)
+
+static func get_mat(nm: String, vzdy := false) -> ShaderMaterial:
+	var key := nm + ("!" if vzdy else "")
+	if _m.has(key): return _m[key]
+	var p := nm.split("."); var m := ShaderMaterial.new(); m.shader = _sh
+	var t: String = p[0]
+	if not MER.has(t): t = "hladka"
+	m.set_shader_parameter("tex", tex(t)); m.set_shader_parameter("meritko", MER[t])
+	for f in p.slice(1):
+		match f:
+			"svit": m.set_shader_parameter("svit", 1.1)
+			"vitr": m.set_shader_parameter("vitr", 1.0)
+			"trs": m.set_shader_parameter("vitr", 1.8)
+			"ciste": m.set_shader_parameter("ciste", 1.0)
+			"sklo":
+				m = ShaderMaterial.new(); m.shader = preload("res://shaders/sklo.gdshader")
+	if vzdy and m.shader == _sh: m.set_shader_parameter("vzdy", 1.0)
+	_m[key] = m
+	return m
+
+## Nahradí materiály z glb. vzdy = postava, nepodléhá vybarvování světa.
+static func apply(n: Node, vzdy := false) -> void:
+	if n is MeshInstance3D and n.mesh:
+		for i in n.mesh.get_surface_count():
+			var o: Material = n.mesh.surface_get_material(i)
+			var nm: String = o.resource_name if o else "hladka"
+			if o is ShaderMaterial and o.shader == _sh: continue
+			n.set_surface_override_material(i, get_mat(nm, vzdy))
+	for c in n.get_children(): apply(c, vzdy)
+
+static var _scn := {}
+static func model(nm: String, vzdy := false) -> Node3D:
+	if not _scn.has(nm):
+		var p := "res://models/%s.glb" % nm
+		_scn[nm] = load(p) if ResourceLoader.exists(p) else null
+		if _scn[nm] == null: push_warning("chybí model " + nm)
+	var n: Node3D
+	if _scn[nm]: n = _scn[nm].instantiate()
+	else:
+		n = Node3D.new(); var mi := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(.6, .6, .6); mi.mesh = b; mi.position.y = .3; n.add_child(mi)
+	apply(n, vzdy)
+	return n
+static func has(nm: String) -> bool: return ResourceLoader.exists("res://models/%s.glb" % nm)
+
+## Sloučená síť modelu pro MultiMesh (s materiály).
+static var _mm := {}
+static func mesh(nm: String) -> Mesh:
+	if _mm.has(nm): return _mm[nm]
+	var r := model(nm); var out := ArrayMesh.new(); var st := {}
+	_collect(r, Transform3D.IDENTITY, st)
+	for k in st:
+		(st[k] as SurfaceTool).commit(out); out.surface_set_material(out.get_surface_count() - 1, k)
+	r.free(); _mm[nm] = out
+	return out
+static func _collect(n: Node, t: Transform3D, st: Dictionary) -> void:
+	if n is Node3D: t = t * n.transform
+	if n is MeshInstance3D and n.mesh:
+		for i in n.mesh.get_surface_count():
+			var m: Material = n.get_active_material(i)
+			if not st.has(m): st[m] = SurfaceTool.new(); st[m].begin(Mesh.PRIMITIVE_TRIANGLES)
+			st[m].append_from(n.mesh, i, t)
+	for c in n.get_children(): _collect(c, t, st)
+
+static func tint(n: Node, c: Color) -> void: _inst(n, "odstin", c)
+static func flash(n: Node, c: Color) -> void: _inst(n, "zablesk", c)
+static func sat(n: Node, s: float) -> void: _inst(n, "sytost", s)
+static func _inst(n: Node, k: String, v: Variant) -> void:
+	if n is MeshInstance3D: n.set_instance_shader_parameter(k, v)
+	for c in n.get_children(): _inst(c, k, v)

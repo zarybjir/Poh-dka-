@@ -1,0 +1,47 @@
+# Ztracené barvy
+
+## Účel
+Pohádková izometrická 3D plošinovka s hádankami pro děti od 6 let, s volitelnou vyšší obtížností. Lenovo Legion Go S (jen Linux / SteamOS).
+
+## Příběh
+Skřítek Kaňkal rozlil v kouzelné knize pohádek inkoust a barvy z ní zmizely. Matýsek nebo Anička vstoupí do knihy s kouzelným štětcem,
+provází je světluška Jiskra. Barvy se vracejí stránku po stránce. Na konci se ukáže, že Kaňkal je kaňka, kterou nikdo nikdy nevybarvil. Hráč ho vybarví a stane se z něj přítel.
+
+## Prostředí
+- Godot 4.7.1, Forward+ (Vulkan), GDScript. Nativní Linux x86_64, bez závislostí.
+- 1920×1200 (16:10), iGPU AMD RDNA2/3, cíl 60 fps. Gamepad (Xbox rozložení) i klávesnice. Celou hru lze ovládat gamepadem.
+- Vzhled: kreslená kniha. Textury z tahů štětce, tónové stínování, tušové obrysy, papírové zrno. Nevybarvená místa jsou tužkový náčrt, barva se rozlévá od hráče a od vyřešených hádanek.
+
+## Hra
+- Pohyb: chůze a běh, skok (proměnná výška), dřep a plazení, tlačení beden, zvednutí / nesení / hod, použití (páky, postavy), štětec (barvení, zahnání kaněk), dupnutí na nepřítele.
+- Štětec se namáčí v kalíšcích: červená, modrá, žlutá. Dvě barvy se smíchají: zelená = modrá+žlutá, oranžová = červená+žlutá, fialová = červená+modrá. Vědro s vodou štětec vymyje. Každá barva má i značku kvůli barvosleposti: červená jablko, modrá kapka, žlutá hvězda, zelená list, oranžová plamen, fialová obláček.
+- Náčrty ožijí správnou barvou: červená = pružicí muchomůrka, modrá = vodní gejzír (výtah), žlutá = most ze světla, zelená = fazolový stonek (schody z listů), oranžová = oheň (taje led, zapaluje), fialová = obláček (pohyblivá plošina).
+- Sběr: kapky barvy (běžné), v každé úrovni 3 zlatá písmena (skrytá), za ně kloboučky v šatně.
+- Nepřátelé: kaňka, létavka (inkoustový netopýr), pichlouš (ostny, nedá se na něj dupnout), plivník (stojí a plive), tlustokaňka (rozdělí se), kalamářník (kalamář se štítem zepředu). Zahnaný nepřítel se změní v motýla nebo květinu.
+- Světy, každý 3 úrovně, třetí končí bossem: 1 Perníkový les (Velká kaňka), 2 Vodníkův mlýn (vodník Brčál), 3 Dračí jeskyně (drak Škvárek), 4 Ledové království (král Rampouch), 5 Inkoustový zámek (Kaňkal).
+- Hádanky: desky a bedny, páky v kombinaci, barvy a míchání, opakování melodie, tvary do otvorů, počítání, doplnění řady, zrcadla a paprsek, posuv po ledu, ozubená kola, vybarvení všech políček jedním tahem, slovní hádanky sovy s obrázkovou odpovědí, úkoly pro postavy.
+- Obtížnost: Pohádka (6 let: 5 srdíček, pád nic nestojí, pomalí a řidší nepřátelé, kratší hádanky, automatické nápovědy, přichytávání směru), Dobrodružství (4 srdíčka), Hrdina (3 srdíčka, pád stojí srdíčko, více a rychlejší nepřátelé, delší hádanky). Hra nikdy nekončí, návrat je ke kašně barev (kontrolní bod).
+- Vše důležité je namluvené, protože šestileté dítě nemusí číst. Nápovědu lze vyvolat tlačítkem.
+
+## Mimo rozsah
+- Hra více hráčů, Windows, Android.
+
+## Hotovo znamená
+- [ ] 15 úrovní s 5 bossy, každou projde automatický hráč skutečným vstupem na všech obtížnostech.
+- [ ] Menu, výběr stránky, šatna, nastavení, ukládání, závěr. Vše ovladatelné gamepadem.
+- [ ] Snímky ze všech úrovní bez viditelných chyb.
+- [ ] Exportovaná hra pro Linux x86_64 se spustí. Instalace jedním skriptem.
+
+## Technické dohody
+- 1 jednotka = 1 m. Y nahoru. Hrdina je vysoký 1,0 m, skočí 1,35 m vysoko a asi 3,5 m daleko. Průchod pro plazení je 0,6 m.
+- Kamera: úhel záběru 20°, stojí směrem (-x, +y, +z) od hráče, takže +x je na obrazovce vpravo nahoru a -z vlevo nahoru. Úrovně postupují hlavně k +x.
+- Modely vznikají skripty v `tools/modely/*.py` (bpy 5.3 v /opt/bl), výstup `game/models/*.glb`. Přední strana míří do **+Z** (v Godotu), počátek u země uprostřed. Bez UV a obrázků.
+  - Barva je v atributu vrcholů (COLOR_0, lineárně podle glTF). Povrch určuje název materiálu: `<textura>[.<příznak>...]`.
+  - Textury: drevo, kura, listi, latka, srst, hladka, kov, tasky, kamen, cihla, skala, pernik, snih, led, trava, papir. Příznaky: `svit` (svítí vlastní barvou), `vitr` (kývá se), `sklo` (průhledné), `ciste` (bez textury, pro oči).
+  - Pohyblivé části jsou samostatné uzly s počátkem v kloubu. Názvy uzlů postav viz `tools/modely/README.md`.
+- Texty a hlasy: `game/audio/hlasy.json` {id: {kdo, text}}, zvuk `game/audio/hlasy/<id>.ogg`.
+- Úrovně: `game/levels/u<svět><číslo>.gd`, geometrie pomocí obdélníků a kruhů s absolutními souřadnicemi, součástí je i postup automatického hráče.
+
+## Rozhodnutí
+- 2026-12-24: Samostatná větev bez společné historie, protože v repozitáři je jiná hra (Nad hřebeny).
+- 2026-12-24: Vlastní modely a textury generované skripty. Placené služby se nepoužívají.
