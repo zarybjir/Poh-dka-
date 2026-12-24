@@ -1,0 +1,97 @@
+Ztracené barvy
+
+Modely, textury, úrovně, texty a ilustrace: vlastní práce.
+Písma: Baloo 2 (Ek Type) a Berkshire Swash (Astigmatic), SIL OFL 1.1.
+Herní jádro: Godot Engine, licence MIT, godotengine.org/license
+
+Vše je volně použitelné i ve hře ke stažení. U CC BY je povinné uvést autora. Převzaté nahrávky jsou upravené (střih, výška, hlasitost, smyčka, smíchání).
+
+HUDBA
+Waltz No. I – KLY (Kim Lightyear), CC BY 3.0, opengameart.org/content/waltz-no-i
+RPG - The Enchanted Forest of Min – HitCtrl, CC BY 3.0, opengameart.org/content/rpg-the-enchanted-forest-of-min
+Fun Adventure – HitCtrl, CC BY 3.0, opengameart.org/content/fun-adventure
+The Peculiar Habits of the Cave Hermits – HitCtrl, CC BY 3.0, opengameart.org/content/the-peculiar-habits-of-the-cave-hermits
+Realm of Fantasy – Eric Matyas, www.soundimage.org, CC BY 3.0, opengameart.org/content/realm-of-fantasy
+Fantasy Music - The Savvy Merchant – HitCtrl, CC BY 3.0, opengameart.org/content/fantasy-music-the-savvy-merchant
+The Great Mantazini's Marching Circus Theme – HitCtrl, CC BY 3.0, opengameart.org/content/the-great-mantazinis-marching-circus-theme
+Trick or Treat – HitCtrl, CC BY 3.0, opengameart.org/content/trick-or-treat
+RPG - The Mysterious Companion – HitCtrl, CC BY 3.0, opengameart.org/content/rpg-the-mysterious-companion
+vlastní fanfára, nástroje VSCO 2 CE – tento projekt, CC0 1.0, tools/zvuk/hudba.py
+
+NÁSTROJE
+Zvonkohra, harfa, marimba, pizzicato, flétna, žestě a bicí ve fanfáře a efektech: VSCO 2: Community Edition, Versilian Studios (Sam Gossner, Simon Dalzell), CC0 1.0, https://github.com/sgossner/VSCO-2-CE
+
+EFEKTY A PROSTŘEDÍ (FREESOUND.ORG)
+Efekty, které tu nejsou uvedené, vznikly výpočtem v tools/zvuk/efekty.py.
+frogs01.wav – WIM, CC BY 4.0, freesound.org/s/18755/
+Page_Turn_16.wav – Koops, CC BY 4.0, freesound.org/s/20250/
+bubbling fountain.wav – cognito perceptu, CC0 1.0, freesound.org/s/36086/
+slowpaintstrokes_1-2.aif – acrober, CC0 1.0, freesound.org/s/86114/
+130921_GollmitzMill_FrontNear_R.wav – blaukreuz, CC0 1.0, freesound.org/s/201925/
+Loopable Ticking Clock – OwlStorm, CC0 1.0, freesound.org/s/212181/
+Ice Crack 1 – j_p_higgins, CC0 1.0, freesound.org/s/262635/
+Dragging On Floor – RuonVNiekerk, CC BY 3.0, freesound.org/s/327909/
+Paper Rustle – BenjaminNelan, CC0 1.0, freesound.org/s/353125/
+Footstep in the snow_03 [RAW] – cabled_mess, CC0 1.0, freesound.org/s/384421/
+Footstep in the snow_02 [RAW] – cabled_mess, CC0 1.0, freesound.org/s/384422/
+Footstep in the snow_01 [RAW] – cabled_mess, CC0 1.0, freesound.org/s/384423/
+Footstep in the snow_04 [RAW] – cabled_mess, CC0 1.0, freesound.org/s/384424/
+FX_006_footstep_stone_r.wav – d00121058, CC0 1.0, freesound.org/s/390763/
+Footstep_Grass_4.wav – GiocoSound, CC0 1.0, freesound.org/s/421128/
+Footstep_Grass_3.wav – GiocoSound, CC0 1.0, freesound.org/s/421129/
+Footstep_Grass_2.wav – GiocoSound, CC0 1.0, freesound.org/s/421130/
+Footstep_Grass_1.wav – GiocoSound, CC0 1.0, freesound.org/s/421131/
+Footstep_Wood_Toe_3.wav – GiocoSound, CC0 1.0, freesound.org/s/421140/
+Footstep_Wood_Heel_3.wav – GiocoSound, CC0 1.0, freesound.org/s/421148/
+Footstep_Wood_Heel_2.wav – GiocoSound, CC0 1.0, freesound.org/s/421149/
+Footstep_Wood_Toe_2.wav – GiocoSound, CC0 1.0, freesound.org/s/421152/
+Door_Unlocking.wav – IPaddeh, CC0 1.0, freesound.org/s/422852/
+Slime Squish – qubodup, CC0 1.0, freesound.org/s/442772/
+Mud Splat – Breviceps, CC0 1.0, freesound.org/s/445109/
+Cartoon Splat – Breviceps, CC0 1.0, freesound.org/s/445117/
+Cartoon - Splat! – Breviceps, CC0 1.0, freesound.org/s/445118/
+Cartoon - Bat / Mouse Squeak – Breviceps, CC0 1.0, freesound.org/s/445958/
+Jacket/Cloth Rustle 3 – brandondelehoy, CC0 1.0, freesound.org/s/494789/
+Jacket/Cloth Rustle 1 – brandondelehoy, CC0 1.0, freesound.org/s/494791/
+Jacket/Cloth Rustle 6 – brandondelehoy, CC0 1.0, freesound.org/s/494794/
+Footsteps Stone (4).wav – Wdomino, CC0 1.0, freesound.org/s/517126/
+Footsteps Stone (6).wav – Wdomino, CC0 1.0, freesound.org/s/517137/
+Ambiance_Atmosphere_Cave_Loop_Stereo.ogg – Nox_Sound, CC0 1.0, freesound.org/s/553080/
+Ambiance_Campfire_Loop_Stereo.wav – Nox_Sound, CC0 1.0, freesound.org/s/558967/
+Snowboard_Slide_Loop_Mono_02.wav – Nox_Sound, CC0 1.0, freesound.org/s/612664/
+Stone Scrape – alegemaate, CC0 1.0, freesound.org/s/667284/
+Lighter - Long – NearTheAtmoshphere, CC0 1.0, freesound.org/s/676469/
+lever.wav – Krokulator, CC0 1.0, freesound.org/s/696746/
+Clockwork motor – robindouglasjohnson, CC0 1.0, freesound.org/s/698991/
+Short Water Squish – qubodup, CC0 1.0, freesound.org/s/737232/
+Small Water Splash – qubodup, CC0 1.0, freesound.org/s/737233/
+Water Splash – qubodup, CC0 1.0, freesound.org/s/737234/
+Water Squirt – qubodup, CC0 1.0, freesound.org/s/737235/
+Move Stone Rune 1 – qubodup, CC0 1.0, freesound.org/s/743243/
+Move Stone Rune 3 – qubodup, CC0 1.0, freesound.org/s/743245/
+Treasure Chest Open – steprock, CC0 1.0, freesound.org/s/771164/
+Wooden Gate – RealSquink, CC0 1.0, freesound.org/s/788015/
+Key Pickup – RealSquink, CC0 1.0, freesound.org/s/788310/
+Birds in the Slovenian Forest - Processed w/ Generated Noise – GammaGool, CC0 1.0, freesound.org/s/850507/
+Wind Soft Breeze, Synthesized – Qvantor, CC0 1.0, freesound.org/s/877971/
+Wind Whistling Draft, Synthesized – Qvantor, CC0 1.0, freesound.org/s/877973/
+Whoosh Flutter Wings – Qvantor, CC0 1.0, freesound.org/s/877979/
+Magic Shimmer Swell – Qvantor, CC0 1.0, freesound.org/s/880769/
+Cartoon Pop – Qvantor, CC0 1.0, freesound.org/s/882262/
+Mouth Pop – Qvantor, CC0 1.0, freesound.org/s/882263/
+Cork Pop – Qvantor, CC0 1.0, freesound.org/s/882264/
+Cartoon Plop – Qvantor, CC0 1.0, freesound.org/s/882265/
+Cartoon Bubble Pop – Qvantor, CC0 1.0, freesound.org/s/882269/
+Underwater Bubbles Rising – Qvantor, CC0 1.0, freesound.org/s/882270/
+Cartoon Boing – Qvantor, CC0 1.0, freesound.org/s/882272/
+Comedic Spring Boing Doorstop – Qvantor, CC0 1.0, freesound.org/s/882274/
+Cartoon Boink – Qvantor, CC0 1.0, freesound.org/s/882275/
+Cartoon Wobble Jelly – Qvantor, CC0 1.0, freesound.org/s/882278/
+Cartoon Bonk Head Hit – Qvantor, CC0 1.0, freesound.org/s/882289/
+
+ČESKÉ HLASY
+Všechny hlasy jsou syntetické, žádný nenapodobuje konkrétní osobu. Vytváří je tools/zvuk/hlasy.py bez internetu a zdarma.
+- Model řeči ZONOS3-Mini, Zyphra: váhy Apache License 2.0, program MIT, https://huggingface.co/Zyphra/ZONOS3-Mini
+- Základ mužských hlasů (tools/zvuk/hlasy/jirka.npy): otisk syntetické řeči Piper cs_CZ-jirka-medium, data hlasu CC0, https://huggingface.co/rhasspy/piper-voices/tree/main/cs/cs_CZ/jirka
+- Základ ženských a dětských hlasů (tools/zvuk/hlasy/kasandra.npy): otisk syntetické řeči Piper cs_CZ-kasandra-medium, autor Ondřej Šimek, CC BY 4.0, https://huggingface.co/rhasspy/piper-voices/tree/main/cs/cs_CZ/kasandra
+- Kontrola srozumitelnosti (ve hře není): Whisper large-v3-turbo, OpenAI, MIT; UTMOS22, MIT

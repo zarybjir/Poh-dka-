@@ -1,0 +1,79 @@
+class_name Fotograf
+extends Node3D
+## Nástroj: --obrazovka=ikony --snimek=složka [--jen=a,b] vykreslí modely na průhledné pozadí; --obrazovka=sceny vykreslí obrázky příběhu.
+## Volá ho tools/obrazky.py, ve hře se nepoužívá.
+static func ikony(m: Main) -> void:
+	var out: String = Game.args.snimek; var sv := SubViewport.new(); sv.own_world_3d = true; sv.transparent_bg = true; sv.size = Vector2i(512, 512); sv.msaa_3d = Viewport.MSAA_8X; sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS; m.add_child(sv)
+	var env := WorldEnvironment.new(); var e := Styly.environment(Styly.S.les); e.glow_enabled = false; e.ssao_enabled = false; e.background_mode = Environment.BG_COLOR; e.background_color = Color(0, 0, 0, 0); env.environment = e; sv.add_child(env); sv.add_child(Styly.sun(Styly.S.les))
+	RenderingServer.global_shader_parameter_set("g_malba_vse", 1.0); RenderingServer.global_shader_parameter_set("g_mlha", Vector4(1, 1, 1, -99))
+	var cam := Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.near = .1; cam.far = 60; sv.add_child(cam); var jen: PackedStringArray = Game.args.get("jen", "").split(",", false)
+	for f in ResourceLoader.list_directory("res://models"):
+		if not f.ends_with(".glb"): continue
+		var k := f.trim_suffix(".glb")
+		if jen.size() > 0 and k not in jen: continue
+		var hold := Node3D.new(); sv.add_child(hold); var n: Node3D
+		if k in ["matysek", "anicka", "kankal", "kankal_barevny", "sova", "zajic", "jezibaba", "brcal", "skvarek", "rampouch", "kral", "princezna", "pernicek", "jezek", "zaba", "permonik", "snehulak", "mysak", "jiskra"]: n = Rig.new(k)
+		else: n = Mats.model(k, true)
+		hold.add_child(n); await m.get_tree().process_frame; await m.get_tree().process_frame; var a := AABB(); var first := true
+		for q in hold.find_children("*", "MeshInstance3D", true, false):
+			var b: AABB = q.global_transform * q.get_aabb(); a = b if first else a.merge(b); first = false
+		var d := Vector3(.42, .38, 1).normalized() if not k.begins_with("pismeno") and not k.begins_with("tvar") else Vector3(.16, .12, 1).normalized()
+		if k in ["klic", "hreben"]: d = Vector3(.1, .1, 1).normalized()
+		cam.size = a.size.length() * 1.05 + .02; cam.look_at_from_position(a.get_center() + d * 25.0, a.get_center())
+		for i in 3: await m.get_tree().process_frame
+		await RenderingServer.frame_post_draw; sv.get_texture().get_image().save_png("%s/%s.png" % [out, k]); hold.queue_free()
+	m.get_tree().quit()
+
+var _cam := Kamera.new()
+var _st: Dictionary
+func _put(k: String, x: float, y: float, z: float, r := 0.0, s := 1.0) -> Node3D: var n := Mats.model(k, true); add_child(n); n.position = Vector3(x, y, z); n.rotation.y = deg_to_rad(r); n.scale = Vector3.ONE * s; return n
+func _who(k: String, x: float, y: float, z: float, r := -45.0, ps := "stoj", s := 1.0, hat := "") -> Rig:
+	var g := Rig.new(k); g.pose = ps; add_child(g); g.position = Vector3(x, y, z); g.rotation.y = deg_to_rad(r); g.scale = Vector3.ONE * s
+	if hat != "": g.hat(hat)
+	return g
+func _box(sz: Vector3, p: Vector3, mat: String, c := Color.WHITE) -> void: var q := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = sz; q.mesh = b; q.material_override = Mats.get_mat(mat, true); q.position = p; add_child(q); q.set_instance_shader_parameter("odstin", c)
+func _light(p: Vector3, c: Color, e: float, r: float) -> void: var o := OmniLight3D.new(); o.light_color = c; o.light_energy = e; o.omni_range = r; o.position = p; add_child(o)
+func _brush(g: Rig, c: Color) -> void: var b := Mats.model("stetec", true); g.n.dlan_p.add_child(b); var t := b.find_child("barva", true, false); if t: Mats.tint(t, c)
+func _puda() -> void:      # půda domu: prkna, šikmé trámy, okno, police
+	for i in 16: _box(Vector3(12, .3, .96), Vector3(0, -.15, -5.5 + i), "drevo", Color(.78, .60, .46).lightened(.08 * (i % 3)))
+	for i in 14: _box(Vector3(.95, 7, .25), Vector3(-6 + i, 3.4, -5.6), "drevo", Color(.62, .46, .40).lightened(.06 * (i % 3)))
+	for i in 14: _box(Vector3(.25, 7, .95), Vector3(6.1, 3.4, -5.4 + i), "drevo", Color(.58, .43, .40).lightened(.06 * ((i + 1) % 3)))
+	_put("okno_vitraz", 0, .7, -5.35, 0, 1.0); _put("regal_knih", -3.6, 0, -4.9); _put("regal_knih", 5.6, 0, 1.6, -90); _put("kniha_hromada", 4.6, 0, -4.2, 20, 1.2); _put("truhla", 3.0, 0, -4.4, -10); _put("svicen", 5.2, 0, -2.6, 0, .9)
+	_put("kniha_hromada", -5.0, 0, -2.6, 60, 1.0); _light(Vector3(4.6, 2.2, -2.2), Color(1, .74, .42), 2.2, 7)
+func scena(id: String) -> void:
+	for c in get_children(): if c != _cam: c.queue_free()
+	if _cam.get_parent() == null: add_child(_cam)
+	_cam.pitch = 26; _cam.dist = 24; _cam.current = true; RenderingServer.global_shader_parameter_set("g_malba_vse", 1.0)
+	if id in ["uvod_1", "uvod_2", "uvod_4"]:
+		_st = Styly.S.jeskyne.duplicate(true); _st.mlha = Color(.16, .11, .20); _st.slunce = Color(1, .84, .66); _st.slunce_e = .85; _st.ambient = Color(.62, .52, .80); _st.ambient_e = .8; _st.mlha_y = -20.0
+		if id == "uvod_2": _st.slunce = Color(.60, .66, 1.0); _st.ambient = Color(.44, .42, .80)
+		var e := WorldEnvironment.new(); e.environment = Styly.environment(_st); add_child(e); add_child(Styly.sun(_st)); _puda()
+	else:
+		var d := Dekorace.new(); add_child(d); d.les(); for c in d.get_children(): if c is Rig or (c is Node3D and (c as Node3D).position.is_equal_approx(Vector3(-3.4, 0, 3.0))) or (id != "zaver_3" and c is Node3D and (c as Node3D).position.is_equal_approx(Vector3(.6, 0, -1.6))): c.queue_free()
+	match id:
+		"uvod_1":
+			_put("kniha_velka", .9, 0, -.9, -45, 1.7); _light(Vector3(-.6, 2.4, 1.0), Color(1, .86, .5), 2.2, 6); var j := _who("jiskra", -1.1, 2.0, .2); j.wings(30, .6)
+			_who("princezna", -1.6, 0, -.7); _who("zajic", -1.5, 0, .5); _who("jezibaba", 1.6, 0, 1.6); _who("snehulak", .7, 0, 1.0); _who("jezek", -.6, 0, 1.6); _who("zaba", .5, 0, 2.3); _who("sova", -.5, 0, .5); _who("permonik", 2.6, 0, 2.2); _cam.dist = 21; _cam.jump_to(Vector3(.2, .8, .4))
+		"uvod_2":
+			_put("kniha_velka", .9, 0, -.9, -45, 1.7); _light(Vector3(-1.2, 2.4, 1.4), Color(.75, .8, 1), 2.0, 6); _who("kankal", -.3, 0, .6, -45, "jasa", 1.25); for q in [[-1.6, 1.4, "kanka"], [1.7, 1.9, "kanka"], [-1.9, -.7, "letavka"]]: _who(q[2], q[0], 0 if q[2] == "kanka" else 1.2, q[1], -45, "stoj")
+			for i in 9:
+				var a := i * 2.4; var k := MeshInstance3D.new(); var pm := SphereMesh.new(); pm.radius = .35 + .3 * fmod(i * .37, 1.0); pm.height = .12; k.mesh = pm; k.material_override = Mats.get_mat("hladka.ciste", true); add_child(k); k.set_instance_shader_parameter("odstin", Color(.13, .09, .24)); k.position = Vector3(cos(a) * (1.0 + i * .2), .02, sin(a) * (1.0 + i * .2))
+			_cam.dist = 21; _cam.jump_to(Vector3(.2, .8, .2))
+		"uvod_3":
+			_who("jezibaba", 1.2, 0, -1.0, -30, "smutny"); _who("zajic", 3.4, 0, -.2, -50, "smutny"); _who("princezna", 2.6, 0, -1.8, -45, "smutny"); _who("snehulak", 5.0, 0, -.8, -60, "smutny"); _who("jezek", 2.0, 0, .9, -40, "smutny"); _who("zaba", 4.4, 0, 1.2, -60, "smutny"); _cam.dist = 23; _cam.jump_to(Vector3(3.2, .5, -.4))
+		"uvod_4":
+			_put("kniha_velka", .9, 0, -.9, -45, 1.7); var h := _who("matysek", -.7, .8, .6, 110, "skok"); _brush(h, Color("ff5a4d")); var g := _who("anicka", -2.0, 0, 2.2, 120, "beh"); g.speed = .8; _brush(g, Color("4aa8ff")); _light(Vector3(.8, 1.8, -.4), Color(1, .9, .6), 5.0, 6); var j := _who("jiskra", .7, 2.2, -.2, -100); j.wings(30, .6); _cam.dist = 21; _cam.jump_to(Vector3(-.1, .8, .3))
+		"zaver_1":
+			var h := _who("matysek", 1.6, 0, .2, 40, "stoj"); h.play("mavnuti", 9.0); _brush(h, Color("ffcf3f")); _who("kankal_barevny", 3.2, 0, -.5, -70, "stoj", 1.0); var j := _who("jiskra", 2.3, 1.7, -.6, -45); j.wings(30, .6); _who("anicka", 2.4, 0, 1.4, 60, "jasa"); _cam.dist = 16; _cam.jump_to(Vector3(2.5, .5, .2))
+		"zaver_2":
+			_who("kankal_barevny", 3.4, 0, -.7, -45, "stoj", 1.0); _who("sova", 5.5, 0, -1.4, -70); _who("mysak", 2.2, 0, .4, 10); _who("permonik", 5.2, 0, .6, -80); _who("jezek", 2.6, 0, -1.6, -20); _put("knizka", 3.4, 0, .5, -45, 1.2); _put("kniha_hromada", 6.6, 0, -.6, 0, .9); _cam.dist = 19; _cam.jump_to(Vector3(3.8, .5, -.5))
+		"zaver_3":
+			var i := 0
+			for k in ["princezna", "snehulak", "permonik", "matysek", "kankal_barevny", "anicka", "zajic", "jezibaba", "brcal", "rampouch", "skvarek", "zaba"]:
+				var a := i * TAU / 12.0; _who(k, 3.0 + cos(a) * 2.6, 0, .1 + sin(a) * 2.4, -45, "jasa"); i += 1
+			_cam.dist = 27; _cam.jump_to(Vector3(2.8, .7, 0))
+static func sceny(m: Main) -> void:
+	var f := Fotograf.new(); m.swap(f)
+	for id in Game.args.get("jen", "uvod_1,uvod_2,uvod_3,uvod_4,zaver_1,zaver_2,zaver_3").split(","):
+		f.scena(id); await m.get_tree().create_timer(.7).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [Game.args.snimek, id])
+	m.get_tree().quit()

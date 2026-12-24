@@ -137,7 +137,7 @@ def _(): x = bp(fs(327909, .8, 3.6), 90, 5000); return smycka(eq(x, (90, 0), (40
 @ef("bedna_dopad", -18)
 def _(): m = Mix(.1); m.pridej(bici("Percussion/LogDrumLo_MedM_v3_rr1*"), 0, .8); m.pridej(bum(140, 50, .2), 0, .8); m.pridej(bici("Percussion/LogDrumLo_MedM_v1_rr2*"), .09, .3); m.pridej(spicka(krok(0, [421140], 100, 7000), 0), 0, .4); return delka(dozvuk(m.x, .4, .1), .7, .3)
 @ef("brana", -18)
-def _(): m = Mix(.1); m.pridej(spicka(bp(fs(788015), 90, 8000), 0), 0, .8); m.pridej(bum(120, 45, .25), 1.9, .5); m.pridej(bici("Percussion/LogDrumLo_MedM_v3_rr2*"), 1.9, .5); m.pridej(akord([55, 60, 67], "harfa", .16, 1., .06), 1.95); return delka(dozvuk(m.x, .8, .15), 2.8, .5)
+def _(): m = Mix(.1); m.pridej(spicka(orez(bp(fs(788015), 90, 8000), -28), 0), 0, .8); m.pridej(bum(120, 45, .25), 1.9, .5); m.pridej(bici("Percussion/LogDrumLo_MedM_v3_rr2*"), 1.9, .5); m.pridej(akord([55, 60, 67], "harfa", .16, 1., .06), 1.95); return delka(dozvuk(m.x, .8, .15), 2.8, .5)
 @ef("most", -17)
 def _():
     m = Mix(.1); st = [q for q in range(60, 90) if q % 12 in PENTA]

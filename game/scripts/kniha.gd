@@ -9,7 +9,7 @@ var _bk := Control.new()
 var _busy := false
 var _mode := ""
 var _tok := 0
-static var NAMES := {"u11": "Na kraji lesa", "u12": "Muchomůrková stezka", "u13": "Perníková chaloupka", "u21": "Žabí tůně", "u22": "Mlýnská kola", "u23": "Vodníkova tůň", "u31": "Lucerna v tmách", "u32": "Zrcadlová síň", "u33": "Dračí doupě", "u41": "Zasněžený hřeben", "u42": "Ledové bludiště", "u43": "Rampouchův palác", "u51": "Nádvoří knih", "u52": "Hodinová věž", "u53": "Kaňkalův trůn"}
+static var NAMES := {"u11": "Na kraji lesa", "u12": "Muchomůrková stezka", "u13": "Perníková chaloupka", "u21": "Leknínová tůň", "u22": "Mlýnský náhon", "u23": "Vodníkův dvůr", "u31": "Dračí brána", "u32": "Krystalový sál", "u33": "Škvárkovo hnízdo", "u41": "Zasněžená pláň", "u42": "Klouzavý labyrint", "u43": "Palác krále Rampoucha", "u51": "Zakletá knihovna", "u52": "Věž s hodinami", "u53": "Inkoustový trůn"}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; add_child(_ui); Ui.full(_root); _root.theme = Ui.theme(); _ui.add_child(_root)
 	var bg := TextureRect.new(); bg.texture = Mats.tex("drevo"); bg.stretch_mode = TextureRect.STRETCH_TILE; Ui.full(bg); bg.modulate = Color(.52, .34, .27); _root.add_child(bg); var g := TextureRect.new(); var gr := GradientTexture2D.new(); var gg := Gradient.new(); gg.set_color(0, Color(1, .85, .6, .30)); gg.set_color(1, Color(.08, .03, .10, .75)); gr.gradient = gg; gr.fill = GradientTexture2D.FILL_RADIAL; gr.fill_from = Vector2(.5, .42); gr.fill_to = Vector2(1.08, .95); g.texture = gr; Ui.full(g); _root.add_child(g)
@@ -22,7 +22,7 @@ func _place() -> void: var s := minf(_root.size.x / 1800.0, _root.size.y / 1130.
 func _clear() -> void: _tok += 1; for c in _bk.get_children().slice(1): c.queue_free()
 func _pic(n: String, r: Rect2, col := true) -> TextureRect:
 	var t := TextureRect.new(); var p := "res://ui/obrazky/%s.jpg" % n; t.texture = load(p) if ResourceLoader.exists(p) else Mats.tex("trava"); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; t.position = r.position; t.size = r.size; t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var m := ShaderMaterial.new(); m.shader = preload("res://shaders/obrazek.gdshader"); m.set_shader_parameter("maska", load("res://ui/maska.png")); m.set_shader_parameter("srafa", Mats.tex("srafa")); m.set_shader_parameter("barva", 1.0 if col else 0.0); t.material = m; return t
+	var m := ShaderMaterial.new(); m.shader = preload("res://shaders/obrazek.gdshader"); m.set_shader_parameter("maska", load("res://ui/maska.png")); m.set_shader_parameter("srafa", Mats.tex("srafa")); m.set_shader_parameter("barva", 1.0 if col else 0.0); var ts := t.texture.get_size(); var k := maxf(r.size.x / ts.x, r.size.y / ts.y); m.set_shader_parameter("vyrez", Vector2(r.size.x / (ts.x * k), r.size.y / (ts.y * k))); t.material = m; return t
 func _lab(tx: String, r: Rect2, s: int, f: Font = null, c := Ui.INK, al := HORIZONTAL_ALIGNMENT_CENTER) -> Label: var l := Ui.label(tx, s, c, f); l.position = r.position; l.size = r.size; l.horizontal_alignment = al; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _bk.add_child(l); return l
 func page() -> void:
 	_clear(); _mode = "strana"; var any := Game.unlocked("u%d1" % (w + 1)); var alldone := range(1, 4).all(func(i): return Game.save.hotovo.has("u%d%d" % [w + 1, i]))
@@ -30,7 +30,7 @@ func page() -> void:
 	var y := 92.0; var first: Button = null
 	for i in range(1, 4):
 		var id := "u%d%d" % [w + 1, i]; var un := Game.unlocked(id); var done: bool = Game.save.hotovo.has(id); var b := Button.new(); b.position = Vector2(915, y); b.size = Vector2(765, 262); b.disabled = not un; for e in [["normal", "karta"], ["focus", "karta_f"], ["hover", "karta_f"], ["pressed", "karta_f"], ["disabled", "tlac_v"]]: b.add_theme_stylebox_override(e[0], Ui.box(e[1], 36, 16))
-		_bk.add_child(b); b.add_child(_pic(id, Rect2(14, 14, 330, 230), done)); var l := Ui.label("%d.  %s" % [i, NAMES[id]] if un else "?", 42); l.position = Vector2(356, 24); l.size = Vector2(385, 110); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; b.add_child(l)
+		_bk.add_child(b); b.add_child(_pic(id, Rect2(14, 14, 330, 230), done)); var l := Ui.label("%d.  %s" % [i, NAMES[id]] if un else "?", 37); l.add_theme_constant_override("line_spacing", -14); l.position = Vector2(356, 22); l.size = Vector2(395, 104); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; b.add_child(l)
 		var got: Array = Game.save.pismena.get(id, []); for k in 3: var t := Ui.icon("pismeno_" + Hud.LET(id, k), 88); t.position = Vector2(356 + k * 92, 144); t.modulate = Color.WHITE if (k in got or float(k) in got) else Color(.25, .2, .3, .28); b.add_child(t)
 		if not un: var z := Ui.icon("zamek", 130); z.position = Vector2(118, 66); b.add_child(z)
 		b.focus_entered.connect(func(): Zvuk.play("menu_pohyb", 1, -6); Ui.wiggle(b)); b.mouse_entered.connect(func(): if not b.disabled: b.grab_focus()); b.pressed.connect(func(): if not _busy: Zvuk.play("menu_ok"); Main.I.play(id)); y += 278

@@ -186,5 +186,325 @@
  "jezibaba_2": {
   "kdo": "jezibaba",
   "text": "Ale za chaloupkou řádí veliká kaňka. Dupe a dupe, až mi padá poleva ze střechy!"
+ },
+ "boss4_barva": {
+  "kdo": "jiskra",
+  "text": "Tohle na led neplatí. Zkus oranžovou, ta hřeje jako oheň."
+ },
+ "jiskra_kankal": {
+  "kdo": "jiskra",
+  "text": "Podívej. Jeho ještě nikdo nikdy nevybarvil. Zkusíme to?"
+ },
+ "u21_lekniny": {
+  "kdo": "jiskra",
+  "text": "Skákej z leknínu na leknín. Jeden z nich se hýbe, tak na něj počkej."
+ },
+ "u21_gejzir": {
+  "kdo": "jiskra",
+  "text": "Tady spí vodní proud. Probudí ho modrá barva."
+ },
+ "u21_zelena": {
+  "kdo": "jiskra",
+  "text": "Stonek potřebuje zelenou. Smíchej modrou a žlutou."
+ },
+ "u21_kola": {
+  "kdo": "jiskra",
+  "text": "Mlýnu chybí ozubená kola. Najdi je a nasaď na hřídele. Velikost poznáš podle obrázku."
+ },
+ "u22_sudy": {
+  "kdo": "jiskra",
+  "text": "Pozor, valí se sudy! Počkej na správnou chvíli a pak běž."
+ },
+ "u22_dvere": {
+  "kdo": "jiskra",
+  "text": "Tyhle dveře chtějí zelenou. Modrá a žlutá dohromady."
+ },
+ "u22_bedna": {
+  "kdo": "jiskra",
+  "text": "Tahle voda je moc široká. Zatlač do ní bednu."
+ },
+ "u22_vor": {
+  "kdo": "jiskra",
+  "text": "Nastup na vor. Odveze tě na druhý břeh."
+ },
+ "u22_rada": {
+  "kdo": "jiskra",
+  "text": "Podívej se na řadu tvarů. Který má přijít teď?"
+ },
+ "u23_zvonky": {
+  "kdo": "jiskra",
+  "text": "Žába zpívá písničku. Zahraj ji po ní na zvonky."
+ },
+ "u23_paky": {
+  "kdo": "jiskra",
+  "text": "Páky nastav podle obrázků. Hvězda znamená nahoru, měsíc dolů."
+ },
+ "u23_zluta": {
+  "kdo": "jiskra",
+  "text": "Žlutá umí postavit most ze světla. Zkus vybarvit náčrt."
+ },
+ "u23_boss": {
+  "kdo": "jiskra",
+  "text": "Vodník Brčál! Hází bubliny. Odpal je štětcem zpátky k němu."
+ },
+ "u31_lucerna": {
+  "kdo": "jiskra",
+  "text": "Vezmi si lucernu. V jejím světle se objeví schované kameny."
+ },
+ "u31_podstavec": {
+  "kdo": "jiskra",
+  "text": "Postav lucernu na podstavec u brány."
+ },
+ "u31_vozik": {
+  "kdo": "jiskra",
+  "text": "Naskoč do důlního vozíku a drž se. Jede sám."
+ },
+ "u31_bedny": {
+  "kdo": "jiskra",
+  "text": "Dvě bedny, dvě desky. Každá bedna patří na jednu."
+ },
+ "u32_zrcadlo": {
+  "kdo": "jiskra",
+  "text": "Otáčej zrcadlem, dokud paprsek netrefí krystal."
+ },
+ "u32_bedna": {
+  "kdo": "jiskra",
+  "text": "Paprsku něco stojí v cestě. Odsuň bednu a natoč zrcadla."
+ },
+ "u32_lava": {
+  "kdo": "jiskra",
+  "text": "Dole to svítí a hřeje. Skákej po plovoucích kamenech."
+ },
+ "u32_paky": {
+  "kdo": "jiskra",
+  "text": "Nad každou pákou je obrázek. Hvězda nahoru, měsíc dolů."
+ },
+ "u32_oblacek": {
+  "kdo": "jiskra",
+  "text": "Obláček ožije fialovou. Smíchej červenou a modrou."
+ },
+ "u33_ohen": {
+  "kdo": "jiskra",
+  "text": "Ohniště zapálí oranžová. Smíchej červenou a žlutou."
+ },
+ "u33_tunel": {
+  "kdo": "jiskra",
+  "text": "Pod skálu se dá podlézt. Sehni se."
+ },
+ "u33_boss": {
+  "kdo": "jiskra",
+  "text": "To je drak Škvárek! Když dupne, spadnou krystaly. Zvedni krystal a hoď ho po něm."
+ },
+ "u41_snehulak": {
+  "kdo": "jiskra",
+  "text": "Sněhulák ztratil nos. Zeptej se ho."
+ },
+ "u41_led": {
+  "kdo": "jiskra",
+  "text": "Pozor, led klouže. Zpomal včas."
+ },
+ "u41_vitr": {
+  "kdo": "jiskra",
+  "text": "Vítr tu fouká a zase se utiší. Běž, když je klid."
+ },
+ "u41_ohen": {
+  "kdo": "jiskra",
+  "text": "Ledovou stěnu roztaví oheň. Vybarvi ohniště oranžovou."
+ },
+ "u42_bedna": {
+  "kdo": "jiskra",
+  "text": "Ledová bedna klouže, dokud do něčeho nenarazí. Dostaň ji na desku."
+ },
+ "u42_bedna2": {
+  "kdo": "jiskra",
+  "text": "Tady jsou potřeba dvě šťouchnutí. Kdyby se bedna zasekla, zatáhni za páku a vrátí se."
+ },
+ "u42_kluziste": {
+  "kdo": "jiskra",
+  "text": "Kluziště má díry. Jeď pomalu a obloukem."
+ },
+ "u42_stonek": {
+  "kdo": "jiskra",
+  "text": "I na sněhu vyroste stonek. Stačí zelená."
+ },
+ "u42_zvonky": {
+  "kdo": "jiskra",
+  "text": "Sněhulák zvoní. Zopakuj to po něm."
+ },
+ "u43_ohne": {
+  "kdo": "jiskra",
+  "text": "Bránu z ledu roztaví ohně. Zapal je všechny."
+ },
+ "u43_schody": {
+  "kdo": "jiskra",
+  "text": "Po schodech se valí sněhové koule. Počkej, až projedou."
+ },
+ "u43_princezna": {
+  "kdo": "jiskra",
+  "text": "Princezna něco hledá. Zeptej se jí."
+ },
+ "u43_boss": {
+  "kdo": "jiskra",
+  "text": "Ledový král Rampouch! Uhni, ať narazí do zdi. Až se mu zatočí hlava, mávni na něj oranžovou."
+ },
+ "u51_louze": {
+  "kdo": "jiskra",
+  "text": "Inkoustovou louži smyješ štětcem."
+ },
+ "u51_knihy": {
+  "kdo": "jiskra",
+  "text": "Knihy tu létají. Naskoč, když jsou dole."
+ },
+ "u51_slovo": {
+  "kdo": "jiskra",
+  "text": "Slož slovo. Každé písmeno patří na svůj podstavec."
+ },
+ "u51_dvere": {
+  "kdo": "jiskra",
+  "text": "Dveře ukazují, jakou barvu chtějí. Namíchej ji z kalíšků."
+ },
+ "u52_nahoru": {
+  "kdo": "jiskra",
+  "text": "Musíme nahoru do věže. Modrá pomůže."
+ },
+ "u52_paprsek": {
+  "kdo": "jiskra",
+  "text": "Natoč zrcadla, ať paprsek doletí ke krystalu."
+ },
+ "u52_hodiny": {
+  "kdo": "jiskra",
+  "text": "Hodiny stojí. Vrať jim ozubená kola."
+ },
+ "u52_stonek": {
+  "kdo": "jiskra",
+  "text": "Další patro je vysoko. Kudy asi? Zkus zelenou."
+ },
+ "u52_oblacek": {
+  "kdo": "jiskra",
+  "text": "Už jsme skoro nahoře. Obláček chce fialovou."
+ },
+ "u53_pecete": {
+  "kdo": "jiskra",
+  "text": "Bránu drží tři pečetě. Písnička, dlaždice a koruna."
+ },
+ "u53_most": {
+  "kdo": "jiskra",
+  "text": "Přes propast vede jen most ze světla. Vybarvi ho žlutou."
+ },
+ "u53_boss": {
+  "kdo": "jiskra",
+  "text": "To je Kaňkal! Podívej se, jakou barvu má nad hlavou. Stejnou namíchej, a až si sedne, mávni na něj."
+ },
+ "zaba_1": {
+  "kdo": "zaba",
+  "text": "Kvák! Mám hlad až na dno rybníka."
+ },
+ "zaba_2": {
+  "kdo": "zaba",
+  "text": "Někde tu leží rybička. Přineseš mi ji?"
+ },
+ "zaba_3": {
+  "kdo": "zaba",
+  "text": "Kvák, to byla dobrota! Tohle zlaté písmeno je tvoje."
+ },
+ "zaba_u23": {
+  "kdo": "zaba",
+  "text": "Kvák! Za bránu smí jen ten, kdo zná odpověď."
+ },
+ "had_ryba": {
+  "kdo": "zaba",
+  "text": "Nemá nohy a nemá křídla. Celý den plave a nikdy se neutopí. Co je to?"
+ },
+ "zaba_u23b": {
+  "kdo": "zaba",
+  "text": "Kvák! Správně. A pozor na Brčála, je dneska celý zelený vzteky."
+ },
+ "mysak_1": {
+  "kdo": "mysak",
+  "text": "Píp! Cítím sýr. Někde za těmi sudy. Přineseš mi kousek?"
+ },
+ "mysak_2": {
+  "kdo": "mysak",
+  "text": "Píp, píp! Celý jenom pro mě! Vezmi si za něj tohle."
+ },
+ "permonik_1": {
+  "kdo": "permonik",
+  "text": "Zdař Bůh! Já jsem permoník. Drak Škvárek nám zhasl všechna světla."
+ },
+ "permonik_2": {
+  "kdo": "permonik",
+  "text": "Vezmi si moji lucernu. Bez ní uvidíš jen tmu."
+ },
+ "permonik_u33": {
+  "kdo": "permonik",
+  "text": "Dál je dračí hnízdo. Jestli chceš projít, hádej."
+ },
+ "had_drak": {
+  "kdo": "permonik",
+  "text": "Roste v zemi, a není to mrkev. Svítí, a není to lampa. Co je to?"
+ },
+ "permonik_u33b": {
+  "kdo": "permonik",
+  "text": "Tak je to! Škvárek není zlý. Jenom ho ten inkoust studí v krku."
+ },
+ "snehulak_1": {
+  "kdo": "snehulak",
+  "text": "Brr, dobrý den. Nevidíš náhodou někde můj nos?"
+ },
+ "snehulak_2": {
+  "kdo": "snehulak",
+  "text": "Je oranžový a dlouhý. Vítr mi ho odfoukl přes led."
+ },
+ "snehulak_3": {
+  "kdo": "snehulak",
+  "text": "Už zase voním zimu! Děkuju. Tady máš klíč od brány."
+ },
+ "jezek_1": {
+  "kdo": "jezek",
+  "text": "Fuč, fuč. Všechno zapadalo sněhem. Nenašla by se tu aspoň jedna houba?"
+ },
+ "jezek_2": {
+  "kdo": "jezek",
+  "text": "Hřib! Ten si schovám na neděli. Vezmi si tohle písmeno."
+ },
+ "princezna_1": {
+  "kdo": "princezna",
+  "text": "Ach, konečně někdo teplý! Král Rampouch zmrazil celý palác."
+ },
+ "princezna_2": {
+  "kdo": "princezna",
+  "text": "Ztratila jsem svou korunku. Bez ní mi brána neotevře."
+ },
+ "princezna_3": {
+  "kdo": "princezna",
+  "text": "To je ona! Děkuju. Bráno, otevři se! A dávej na sebe pozor."
+ },
+ "sova_u51": {
+  "kdo": "sova",
+  "text": "Hú. Vítej v knihovně. Mám pro tebe poslední hádanku."
+ },
+ "had_kniha": {
+  "kdo": "sova",
+  "text": "Má listy, a není to strom. Vypráví, a nemá pusu. Co je to?"
+ },
+ "sova_ano2": {
+  "kdo": "sova",
+  "text": "Hú! Moudrá hlava. Zlaté písmeno je tvoje."
+ },
+ "kankal_1": {
+  "kdo": "kankal",
+  "text": "Dobře, dobře! Už dost. Vzdávám se."
+ },
+ "kankal_2": {
+  "kdo": "kankal",
+  "text": "Já chtěl jenom, aby byli všichni jako já. Celí od inkoustu. Víš, jaké to je, být pořád jenom kaňka?"
+ },
+ "kankal_3": {
+  "kdo": "kankal",
+  "text": "Já mám barvy? Já mám barvy! Podívej, i na čepici!"
+ },
+ "kankal_4": {
+  "kdo": "kankal",
+  "text": "Odpusť mi to, prosím. Knihu spravím, slibuju. A budu ji hlídat."
  }
 }

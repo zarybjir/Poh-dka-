@@ -8,7 +8,8 @@ Prostředí připraví tools/zvuk/priprava.sh (model ZONOS3-Mini, Whisper). ZVUK
 import json, os, sys
 TMP = os.environ.setdefault("ZVUK_TMP", os.path.expanduser("~/.cache/ztracene-barvy-zvuk")); PY = f"{TMP}/env/bin/python"
 if os.path.exists(PY) and os.path.realpath(sys.prefix) != os.path.realpath(f"{TMP}/env"): os.execv(PY, [PY, os.path.abspath(__file__)] + sys.argv[1:])
-import atexit, base64, io, re, socket, subprocess, time, urllib.error, urllib.request
+os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE"); os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")   # na vytíženém stroji nečekat naprázdno
+import atexit, base64, io, re, signal, socket, subprocess, time, urllib.error, urllib.request
 if not os.path.exists(PY): sys.exit("Nejdřív spusťte: bash tools/zvuk/priprava.sh")
 from dsp import *
 from postavy import otisk, postava, VERZE
@@ -24,7 +25,7 @@ def server():
     m = f"{T}/m"; z = f"{T}/z3"; jadra = sorted(os.sched_getaffinity(0))[-VL:]; log = open(f"{T}/server.log", "w")
     p = subprocess.Popen(["nice", "-n", "5", "taskset", "-c", ",".join(map(str, jadra)), f"{z}/servers/ggml/build/zonos3-server", f"{m}/backbone-ptq.gguf", "--zac", f"{m}/zac-keep2.gguf", "--spk-encoder", f"{m}/spk-encoder.gguf", "--steer", f"{m}/steer.gguf",
         "--laci-heads", f"cs={z}/assets/laci_heads/zonos3_mini_heads_cs.json", "--batch", "2", "--zac-threads", "1", "--host", "127.0.0.1", "--port", str(port), "--studio-dir", f"{z}/studio/dist"], stdout=log, stderr=log)
-    atexit.register(p.terminate); u = f"http://127.0.0.1:{port}"
+    atexit.register(p.terminate); signal.signal(signal.SIGTERM, lambda *_: sys.exit(1)); u = f"http://127.0.0.1:{port}"
     for _ in range(240):
         if p.poll() is not None: sys.exit(f"Server řeči skončil, viz {T}/server.log")
         try: urllib.request.urlopen(u + "/v2/capabilities", timeout=5); _url = u; return u
@@ -55,7 +56,7 @@ def chybovost(a, b):
 def slyset(x):
     global _w
     if _w is None: from faster_whisper import WhisperModel; _w = WhisperModel(f"{T}/whisper", device="cpu", compute_type="int8", cpu_threads=VL)
-    y = librosa.resample(np.pad(x, (2000, 8000)).astype(np.float32), orig_sr=SR, target_sr=16000); s = list(_w.transcribe(y, language="cs", beam_size=4, temperature=0, condition_on_previous_text=False)[0])
+    y = librosa.resample(np.pad(x, (2000, 8000)).astype(np.float32), orig_sr=SR, target_sr=16000); s = list(_w.transcribe(y, language="cs", beam_size=4, temperature=0, condition_on_previous_text=False, max_new_tokens=100)[0])
     return " ".join(q.text.strip() for q in s), float(np.mean([q.avg_logprob for q in s])) if s else -9.
 def prirozenost(x):
     """Odhad přirozenosti UTMOS (1-5), pokud je model stažený."""
@@ -106,6 +107,7 @@ if __name__ == "__main__":
     if nezname: sys.exit(f"Neznámé id: {nezname}")
     ma = lambda i: os.path.exists(f"{VEN}/{i}.ogg") and O.get(i, {}).get("hash") == (otisk(H[i]["kdo"], H[i].get("mluv", "") + H[i]["text"]) if "mluv" in H[i] else otisk(H[i]["kdo"], H[i]["text"]))
     prace = [i for i in ids or H if (ids or not ma(i)) and (not kdo or H[i]["kdo"] == kdo)]
+    prace.sort(key=lambda i: 0 if H[i]["kdo"] == "jiskra" or i.startswith(("uvod", "zaver")) else 1)   # nápovědy a příběh první
     navic = [p[:-4] for p in os.listdir(VEN) if p.endswith(".ogg") and p[:-4] not in H]
     if "--smaz" in a: [os.remove(f"{VEN}/{q}.ogg") or O.pop(q, None) for q in navic]
     elif navic: print("zvuky bez textu (--smaz je odstraní):", *navic)

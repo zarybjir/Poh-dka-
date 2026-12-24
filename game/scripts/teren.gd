@@ -118,7 +118,7 @@ func build() -> void:
 	_mapa()
 	var mt := ShaderMaterial.new(); mt.shader = preload("res://shaders/teren.gdshader")
 	for k in ["zaklad", "cesta", "dlazba", "bok"]: mt.set_shader_parameter("t_" + k, Mats.tex(styl.get(k, {"zaklad": "trava", "cesta": "cesta", "dlazba": "kamen", "bok": "skala"}[k])))
-	for k in ["odstin_zaklad", "odstin_bok", "odstin_venku"]:
+	for k in ["odstin_zaklad", "odstin_bok", "odstin_venku", "odstin_cesta", "lem_cesty", "roztrepeni"]:
 		if styl.has(k): mt.set_shader_parameter(k, styl[k])
 	mt.set_shader_parameter("mapa", ImageTexture.create_from_image(mapa_img)); mt.set_shader_parameter("mapa_rect", Vector4(_ox, _oz, 1.0 / _w, 1.0 / _h))
 	for k in _bufs:

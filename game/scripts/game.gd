@@ -38,6 +38,9 @@ func _inputs() -> void:
 		if ax.has(a): var e := InputEventJoypadMotion.new(); e.axis = ax[a][0]; e.axis_value = ax[a][1]; InputMap.action_add_event(a, e)
 	var t := InputEventJoypadMotion.new(); t.axis = JOY_AXIS_TRIGGER_RIGHT; t.axis_value = 1; InputMap.action_add_event("stetec", t)
 	t = InputEventJoypadMotion.new(); t.axis = JOY_AXIS_TRIGGER_LEFT; t.axis_value = 1; InputMap.action_add_event("drep", t)
+	for q in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]: var e := InputEventJoypadButton.new(); e.button_index = q[1]; InputMap.action_add_event(q[0], e)
+	for a in InputMap.get_actions():      # ovladač smí být připojený jako kterýkoli v pořadí
+		for e in InputMap.action_get_events(a): if e is InputEventJoypadButton or e is InputEventJoypadMotion: e.device = -1
 func _input(e: InputEvent) -> void:
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > .5): pad = true
 	elif e is InputEventKey: pad = false

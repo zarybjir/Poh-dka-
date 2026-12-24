@@ -5,7 +5,7 @@ func build() -> void:
 	title = "Zakletá knihovna"; sl = ["LES", "DUB", "DRAK"][Game.diff]
 	pole(-4, -4, 14, 8, 0); dira(10, -6, 15, 12); pole(25, -5, 15, 10, 2); pole(40, -1, 1, 3, 2); pole(41, -5, 8, 10, 2); pole(49, -1, 1, 3, 2); pole(50, -4, 6, 8, 2); pole(56, -1, 1, 3, 2); pole(57, -5, 12, 10, 2); pole(60, 5, 3, 2, 2)
 	cesta([[-3, .5], [9.5, .5]], 2); cesta([[25, .5], [67, .5]], 2); start(-1, .5)
-	for q in [[1, -5.6], [4, -5.6], [7, -5.6], [28, -6.6], [31.4, -6.6], [35, -6.6], [43, -6.6], [46.4, -6.6], [60, -6.6], [64, -6.6]]: kulisa("regal_knih", q[0], q[1], {"plocha": 1.4, "h": 0.0 if q[0] < 20 else 2.0})
+	for q in [[1, -5.6], [4, -5.6], [7, -5.6], [28, -6.6], [31.4, -6.6], [35, -6.6], [43, -6.6], [46.4, -6.6], [60, -6.6], [64, -6.6]]: kulisa("regal_knih", q[0], q[1], {"plocha": 2.4, "h": 0.0 if q[0] < 20 else 2.0})
 	kulisa("okno_vitraz", 38.4, -5.9, {"plocha": 1.2, "h": 2.0}); kulisa("okno_vitraz", 53, -5.0, {"plocha": 1.2, "h": 2.0}); kulisa("okno_vitraz", 67, -5.9, {"plocha": 1.2, "h": 2.0}); kulisa("kniha_velka", -2.8, -3.0, {"rot": 25}); kulisa("svicen", 26, -4.2); kulisa("svicen", 39, -4.2); kulisa("svicen", 58, -4.2); kulisa("brk_velky", 48, -8.6, {"plocha": 2, "h": 2.0})
 	dej(Napoveda, 3, .5, {"veta": "u51_louze", "r": 2}); dej(Napoveda, 8.6, .5, {"veta": "u51_knihy", "r": 2}); dej(Napoveda, 28, .5, {"veta": "u51_slovo", "nez": "slovo"}); dej(Napoveda, 44, .5, {"veta": "u51_dvere", "nez": "v1&v2"})
 	for q in [[4.6, .5], [5.4, -1.2], [5, 2.2]]: dej(Louze, q[0], q[1], {"w": 1.8})

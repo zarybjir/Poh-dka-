@@ -266,7 +266,7 @@ func _scatter() -> void:
 		var tall_ok := not _blocks(c, h); var p := Vector2(c.x + r.randf_range(.2, .8), c.y + r.randf_range(.2, .8))
 		if tall_ok and near_floor > 1.2 and r.randf() < .42 and big.all(func(q): return q.distance_to(p) > 2.3) and not _reserved(p, 2.6): big.append(p); put.call(styl.daleko, p.x, h - .05, p.y, 1.0)
 		elif r.randf() < .30 and not _reserved(p, 1.2): put.call(styl.blizko, p.x, h - .02, p.y, 1.0)
-		if r.randf() < .5: put.call(styl.trava, c.x + r.randf(), h, c.y + r.randf(), 1.0)
+		if r.randf() < styl.get("hustota_venku", .5): put.call(styl.trava, c.x + r.randf(), h, c.y + r.randf(), 1.0)
 	keys = ter.cells.keys(); keys.sort()
 	for c: Vector2i in keys:
 		var e: Array = ter.cells[c]
@@ -295,10 +295,22 @@ func _water() -> void:
 	var by := {}
 	for c in ter.holes: if not is_nan(ter.holes[c]): by.get_or_add(ter.holes[c], {})[c] = true
 	var mt := ShaderMaterial.new(); mt.shader = preload("res://shaders/voda.gdshader"); var cs: Array = styl.voda; mt.set_shader_parameter("melka", cs[0]); mt.set_shader_parameter("hluboka", cs[1])
-	if world == 2: mt.set_shader_parameter("pena", Color(1, .95, .55))
+	if world == 2: mt.set_shader_parameter("zhne", 1.0); mt.set_shader_parameter("pena", Color(1, .9, .4))
 	for h in by:
-		for r: Rect2i in ter._rects(by[h]):
-			var q := r.grow(1); _plane(Rect2(q.position.x + .35, q.position.y + .35, q.size.x - .7, q.size.y - .7), h, mt)
+		_pool(by[h], h, mt)
 	if styl.has("more"): var b := ter.bounds.grow(30); _plane(Rect2(b), styl.more, mt)
+## Jedna hladina bez překryvů: buňky díry a jejich okolí, okraj stažený o .35 dovnitř břehu.
+func _pool(cs: Dictionary, y: float, mt: Material) -> void:
+	var g := {}; for c: Vector2i in cs: for dx in [-1, 0, 1]: for dz in [-1, 0, 1]: g[c + Vector2i(dx, dz)] = true
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_normal(Vector3.UP)
+	var v := func(x: int, z: int) -> Vector3:
+		var o := Vector2.ZERO; var n := 0
+		for q in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]: if g.has(Vector2i(x, z) + q): o += Vector2(q) + Vector2(.5, .5); n += 1
+		if n == 4: return Vector3(x, y, z)
+		return Vector3(x + signf(roundf(o.x * 2.0)) * .35, y, z + signf(roundf(o.y * 2.0)) * .35)
+	for c: Vector2i in g:
+		var a: Vector3 = v.call(c.x, c.y); var b: Vector3 = v.call(c.x + 1, c.y); var d: Vector3 = v.call(c.x + 1, c.y + 1); var e: Vector3 = v.call(c.x, c.y + 1)
+		for q: Vector3 in [a, b, d, a, d, e]: st.set_normal(Vector3.UP); st.add_vertex(q)
+	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = mt; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ter.add_child(mi)
 func _plane(r: Rect2, y: float, mt: Material) -> void:
 	var mi := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = r.size; pm.subdivide_width = mini(80, int(r.size.x)); pm.subdivide_depth = mini(80, int(r.size.y)); mi.mesh = pm; mi.material_override = mt; mi.position = Vector3(r.get_center().x, y, r.get_center().y); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ter.add_child(mi)

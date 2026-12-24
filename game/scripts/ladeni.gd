@@ -21,9 +21,27 @@ static func _bot(m: Main, l: Level) -> void:
 static func _shots(m: Main, l: Level) -> void:
 	var i := 0
 	while is_instance_valid(l): await m.get_tree().create_timer(float(Game.args.get("krok", "8"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [Game.args.snimky, l.id, i]); i += 1
+## Projde nabídky skutečnými stisky tlačítek ovladače a z každého kroku uloží snímek: --kroky=a,a,dolu,cekej3,...
+static func _pruchod(m: Main) -> void:
+	m.menu(); var i := 0; var B := {"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y, "dolu": JOY_BUTTON_DPAD_DOWN, "nahoru": JOY_BUTTON_DPAD_UP, "vlevo": JOY_BUTTON_DPAD_LEFT, "vpravo": JOY_BUTTON_DPAD_RIGHT, "start": JOY_BUTTON_START, "lb": JOY_BUTTON_LEFT_SHOULDER}
+	await m.get_tree().create_timer(2.5).timeout
+	for k: String in Game.args.get("kroky", "").split(","):
+		if k.begins_with("cekej"): await m.get_tree().create_timer(float(k.substr(5))).timeout
+		elif k.begins_with("foto"): await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_jpg("%s/%02d.jpg" % [Game.args.vystup, i]); i += 1
+		elif k.begins_with("vyhraj"): (m.cur as Level).finish()
+		elif k.begins_with("hadanka"): (m.cur as Level).riddle(k.split(":")[1], null)
+		else:
+			for on in [true, false]: var e := InputEventJoypadButton.new(); e.device = 1; e.button_index = B[k]; e.pressed = on; e.pressure = 1.0 if on else 0.0; Input.parse_input_event(e); await m.get_tree().create_timer(.12).timeout
+			await m.get_tree().create_timer(.25).timeout
+		var f := m.get_viewport().gui_get_focus_owner(); print("KROK ", k, "  fokus=", (f as Button).text if f is Button else str(f), "  scena=", m.cur.get_script().get_global_name() if m.cur else "")
+	m.get_tree().quit()
 static func screen(m: Main) -> void:
 	var k: Node
 	match Game.args.obrazovka:
+		"pruchod": _pruchod(m); return
+		"ikony": Fotograf.ikony(m); return
+		"sceny": Fotograf.sceny(m); return
+		"zaver": k = Kniha.new(); k.start_ = "zaver"
 		"kniha": k = Kniha.new(); k.w = int(Game.args.get("svet", "0"))
 		"satna": k = Kniha.new(); k.start_ = "satna"
 		"uvod": k = Kniha.new(); k.start_ = "uvod"

@@ -1,4 +1,53 @@
 {
+"barva_b": {
+"cer": 0.0,
+"delka": 1.98,
+"hash": "ffa4e3233e1fe9b2",
+"mos": 2.84,
+"pokusu": 1
+},
+"barva_g": {
+"cer": 0.0,
+"delka": 3.04,
+"hash": "a689887d8cc7c22a",
+"mos": 3.07,
+"pokusu": 1
+},
+"barva_o": {
+"cer": 0.0,
+"delka": 3.18,
+"hash": "5859ba4279fb2bf4",
+"mos": 2.7,
+"pokusu": 1
+},
+"barva_p": {
+"cer": 0.0,
+"delka": 3.11,
+"hash": "0c47486010258c00",
+"mos": 2.94,
+"pokusu": 1
+},
+"barva_r": {
+"cer": 0.0,
+"delka": 2.44,
+"hash": "0cba99e3846b1147",
+"mos": 3.46,
+"pokusu": 1
+},
+"barva_y": {
+"cer": 0.032,
+"delka": 2.5,
+"hash": "8eafa8e4d3d8acd7",
+"mos": 3.07,
+"pokusu": 1
+},
+"boss4_barva": {
+"cer": 0.022,
+"delka": 3.43,
+"hash": "118e43f1641998be",
+"mos": 2.2,
+"pokusu": 1
+},
 "jezibaba_1": {
 "cer": 0.026,
 "delka": 3.66,
@@ -8,12 +57,39 @@
 "posun": 1
 },
 "jiskra_dal": {
+"cer": 0.042,
+"delka": 1.89,
+"hash": "188e07cd28dfae05",
+"mos": 3.0,
+"pokusu": 1
+},
+"jiskra_kankal": {
 "cer": 0.0,
-"delka": 1.94,
-"hash": "ff8f75bff0f74367",
-"mos": 2.55,
-"pokusu": 1,
-"posun": 1
+"delka": 3.59,
+"hash": "95b241242e55033f",
+"mos": 2.49,
+"pokusu": 1
+},
+"mix_g": {
+"cer": 0.0,
+"delka": 1.5,
+"hash": "52e69df1de674c90",
+"mos": 2.28,
+"pokusu": 1
+},
+"mix_o": {
+"cer": 0.0,
+"delka": 1.93,
+"hash": "e58f7e6e3d189454",
+"mos": 2.64,
+"pokusu": 1
+},
+"mix_p": {
+"cer": 0.0,
+"delka": 1.76,
+"hash": "a56616a7ebb36138",
+"mos": 2.24,
+"pokusu": 1
 },
 "sova_u12": {
 "cer": 0.067,
@@ -24,6 +100,387 @@
 "posun": 1,
 "slyset": "Ú, hů, kdo chce projít uhodně hádanku?"
 },
+"u11_bedna": {
+"cer": 0.043,
+"delka": 3.92,
+"hash": "efaea8aff5d2c691",
+"mos": 2.9,
+"pokusu": 3
+},
+"u11_drep": {
+"cer": 0.0,
+"delka": 2.4,
+"hash": "e838303127002d90",
+"mos": 3.04,
+"pokusu": 1
+},
+"u11_kameny": {
+"cer": 0.0,
+"delka": 3.84,
+"hash": "ee1961308b93aa93",
+"mos": 3.06,
+"pokusu": 1
+},
+"u11_kanka": {
+"cer": 0.026,
+"delka": 3.36,
+"hash": "07372a945bd31253",
+"mos": 3.35,
+"pokusu": 3
+},
+"u11_paka": {
+"cer": 0.0,
+"delka": 2.3,
+"hash": "9e758133a539ea4c",
+"mos": 3.25,
+"pokusu": 1
+},
+"u11_skok": {
+"cer": 0.0,
+"delka": 2.41,
+"hash": "4c66adcfa27d73fe",
+"mos": 3.55,
+"pokusu": 1
+},
+"u11_vitej": {
+"cer": 0.0,
+"delka": 3.95,
+"hash": "c15d9d8951a23891",
+"mos": 2.3,
+"pokusu": 1
+},
+"u11_zajic": {
+"cer": 0.032,
+"delka": 2.51,
+"hash": "14aa9e2d0502d1ee",
+"mos": 2.49,
+"pokusu": 1
+},
+"u12_hadanka": {
+"cer": 0.0,
+"delka": 1.82,
+"hash": "8c2bf0016124db30",
+"mos": 3.74,
+"pokusu": 1
+},
+"u12_houba": {
+"cer": 0.04,
+"delka": 4.09,
+"hash": "49ea650f7de6d532",
+"mos": 2.87,
+"pokusu": 1
+},
+"u12_kalisek": {
+"cer": 0.04,
+"delka": 3.79,
+"hash": "f1777bf855d78464",
+"mos": 1.9,
+"pokusu": 1
+},
+"u12_melodie": {
+"cer": 0.02,
+"delka": 3.64,
+"hash": "ec4bfd4479d35d3e",
+"mos": 2.89,
+"pokusu": 1
+},
+"u12_plosina": {
+"cer": 0.026,
+"delka": 3.1,
+"hash": "b57e5a0f2777bef5",
+"mos": 3.23,
+"pokusu": 1
+},
+"u12_voda": {
+"cer": 0.0,
+"delka": 3.61,
+"hash": "2b1e5bcaf8a3b6e0",
+"mos": 2.62,
+"pokusu": 1
+},
+"u13_boss": {
+"cer": 0.041,
+"delka": 4.21,
+"hash": "8ce7cef5d045f1b0",
+"mos": 2.43,
+"pokusu": 1
+},
+"u13_dlazdice": {
+"cer": 0.0,
+"delka": 2.82,
+"hash": "0a71ae5d65d927ff",
+"mos": 2.87,
+"pokusu": 1
+},
+"u13_tvary": {
+"cer": 0.0,
+"delka": 3.59,
+"hash": "d24e4f5fcc27bfa0",
+"mos": 2.59,
+"pokusu": 1
+},
+"u21_gejzir": {
+"cer": 0.028,
+"delka": 2.54,
+"hash": "54bfce52f7655ba5",
+"mos": 2.46,
+"pokusu": 1
+},
+"u21_kola": {
+"cer": 0.014,
+"delka": 5.73,
+"hash": "f2bd1f33fce9bdd7",
+"mos": 3.19,
+"pokusu": 1
+},
+"u21_lekniny": {
+"cer": 0.0,
+"delka": 4.42,
+"hash": "c549a0644f24497b",
+"mos": 3.66,
+"pokusu": 1
+},
+"u21_zelena": {
+"cer": 0.0,
+"delka": 3.1,
+"hash": "de139a682ec0f14a",
+"mos": 2.69,
+"pokusu": 1
+},
+"u22_bedna": {
+"cer": 0.0,
+"delka": 2.89,
+"hash": "cf916d030a17713b",
+"mos": 2.55,
+"pokusu": 2
+},
+"u22_dvere": {
+"cer": 0.023,
+"delka": 3.39,
+"hash": "f154338ae6f387f0",
+"mos": 2.59,
+"pokusu": 1
+},
+"u22_rada": {
+"cer": 0.0,
+"delka": 3.0,
+"hash": "5ebacb0f05a693fc",
+"mos": 2.54,
+"pokusu": 1
+},
+"u22_sudy": {
+"cer": 0.0,
+"delka": 3.78,
+"hash": "49572d1e37a2ede0",
+"mos": 2.63,
+"pokusu": 2
+},
+"u22_vor": {
+"cer": 0.033,
+"delka": 2.34,
+"hash": "2ad690aa38a43488",
+"mos": 3.12,
+"pokusu": 1
+},
+"u23_boss": {
+"cer": 0.021,
+"delka": 4.21,
+"hash": "4cda48ab4efb0a3b",
+"mos": 3.14,
+"pokusu": 2
+},
+"u23_paky": {
+"cer": 0.02,
+"delka": 4.09,
+"hash": "6454eb38014b1835",
+"mos": 2.52,
+"pokusu": 1
+},
+"u23_zluta": {
+"cer": 0.044,
+"delka": 3.54,
+"hash": "1fd07857459d9da2",
+"mos": 3.05,
+"pokusu": 1
+},
+"u23_zvonky": {
+"cer": 0.054,
+"delka": 3.19,
+"hash": "eb098220cb260a1d",
+"mos": 2.79,
+"pokusu": 4,
+"slyset": "Žába zpívá písničku. Zahrají po ní na zvonky."
+},
+"u31_bedny": {
+"cer": 0.0,
+"delka": 3.2,
+"hash": "fdfecf62feb91541",
+"mos": 2.37,
+"pokusu": 2
+},
+"u31_lucerna": {
+"cer": 0.0,
+"delka": 3.36,
+"hash": "9ba41575ee010510",
+"mos": 2.97,
+"pokusu": 1
+},
+"u31_podstavec": {
+"cer": 0.033,
+"delka": 2.03,
+"hash": "f56fb067c186c5c7",
+"mos": 2.53,
+"pokusu": 1
+},
+"u31_vozik": {
+"cer": 0.0,
+"delka": 2.92,
+"hash": "827a888c119310df",
+"mos": 2.99,
+"pokusu": 1
+},
+"u32_bedna": {
+"cer": 0.0,
+"delka": 3.44,
+"hash": "13a70c38f6030e81",
+"mos": 3.02,
+"pokusu": 1
+},
+"u32_lava": {
+"cer": 0.0,
+"delka": 3.33,
+"hash": "dcd84df4bc7e1e77",
+"mos": 2.98,
+"pokusu": 1
+},
+"u32_oblacek": {
+"cer": 0.0,
+"delka": 3.19,
+"hash": "d4423417f4b79a2d",
+"mos": 2.67,
+"pokusu": 1
+},
+"u32_paky": {
+"cer": 0.0,
+"delka": 3.63,
+"hash": "ddd71439dbbd601a",
+"mos": 2.23,
+"pokusu": 1
+},
+"u32_zrcadlo": {
+"cer": 0.0,
+"delka": 2.91,
+"hash": "02dcc93b28acb37b",
+"mos": 2.38,
+"pokusu": 2
+},
+"u33_boss": {
+"cer": 0.0,
+"delka": 5.14,
+"hash": "e18b6373c8b0f713",
+"mos": 2.15,
+"pokusu": 1
+},
+"u33_ohen": {
+"cer": 0.07,
+"delka": 3.33,
+"hash": "6966bf98743bcf8f",
+"mos": 2.85,
+"pokusu": 4,
+"slyset": "On ještě zapálí oranžová. Smíchej červenou a žlutou."
+},
+"u33_tunel": {
+"cer": 0.038,
+"delka": 2.0,
+"hash": "961e7ace43bc48f6",
+"mos": 2.53,
+"pokusu": 1
+},
+"u41_led": {
+"cer": 0.125,
+"delka": 1.97,
+"hash": "78b490d77c38d1b5",
+"mos": 3.48,
+"pokusu": 6,
+"slyset": "Pozor, led klouže. Spomáv čas."
+},
+"u41_ohen": {
+"cer": 0.022,
+"delka": 3.43,
+"hash": "5fff444cacc4b896",
+"mos": 2.67,
+"pokusu": 1
+},
+"u41_snehulak": {
+"cer": 0.0,
+"delka": 2.03,
+"hash": "9a8044ae2732e8e3",
+"mos": 3.09,
+"pokusu": 1
+},
+"u41_vitr": {
+"cer": 0.0,
+"delka": 3.24,
+"hash": "7b542429850fe23e",
+"mos": 2.48,
+"pokusu": 1
+},
+"u42_bedna": {
+"cer": 0.038,
+"delka": 4.28,
+"hash": "10364182bcecdefb",
+"mos": 2.77,
+"pokusu": 1
+},
+"u42_bedna2": {
+"cer": 0.015,
+"delka": 5.63,
+"hash": "7e681ca07a089a44",
+"mos": 2.45,
+"pokusu": 1
+},
+"u42_kluziste": {
+"cer": 0.0,
+"delka": 2.67,
+"hash": "db9452e3f65e5a1d",
+"mos": 2.37,
+"pokusu": 1
+},
+"u42_stonek": {
+"cer": 0.031,
+"delka": 2.32,
+"hash": "127235a96d88575d",
+"mos": 2.37,
+"pokusu": 1
+},
+"u42_zvonky": {
+"cer": 0.037,
+"delka": 2.16,
+"hash": "49817245c837c765",
+"mos": 2.29,
+"pokusu": 1
+},
+"u43_ohne": {
+"cer": 0.029,
+"delka": 2.74,
+"hash": "9fcefd72d4cbd827",
+"mos": 2.38,
+"pokusu": 1
+},
+"u43_princezna": {
+"cer": 0.0,
+"delka": 2.2,
+"hash": "47a8008b6b7e0e83",
+"mos": 3.06,
+"pokusu": 1
+},
+"u43_schody": {
+"cer": 0.0,
+"delka": 3.42,
+"hash": "4f9bb0cda8abb421",
+"mos": 3.61,
+"pokusu": 1
+},
 "uvod_1": {
 "cer": 0.016,
 "delka": 6.03,
@@ -32,6 +489,27 @@
 "pokusu": 2,
 "posun": 1
 },
+"uvod_2": {
+"cer": 0.0,
+"delka": 7.14,
+"hash": "ccdf609c9faf7d27",
+"mos": 3.7,
+"pokusu": 2
+},
+"uvod_3": {
+"cer": 0.0,
+"delka": 7.54,
+"hash": "469e0edcc2cfb67f",
+"mos": 4.03,
+"pokusu": 2
+},
+"uvod_4": {
+"cer": 0.0,
+"delka": 6.92,
+"hash": "efd916b243bebf5b",
+"mos": 3.62,
+"pokusu": 2
+},
 "zajic_1": {
 "cer": 0.0,
 "delka": 3.66,
@@ -39,5 +517,26 @@
 "mos": 3.17,
 "pokusu": 2,
 "posun": 1
+},
+"zaver_1": {
+"cer": 0.0,
+"delka": 6.28,
+"hash": "54d87a9413affb9c",
+"mos": 3.89,
+"pokusu": 2
+},
+"zaver_2": {
+"cer": 0.0,
+"delka": 7.15,
+"hash": "212cebf613ce464b",
+"mos": 3.78,
+"pokusu": 3
+},
+"zaver_3": {
+"cer": 0.0,
+"delka": 6.72,
+"hash": "970088f52eceac44",
+"mos": 4.0,
+"pokusu": 2
 }
 }

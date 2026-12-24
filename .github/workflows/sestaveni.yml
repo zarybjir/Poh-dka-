@@ -1,0 +1,75 @@
+# Sestaví hru Ztracené barvy pro Linux. Vydání (předběžné, značka ztracene-barvy) se obnoví jen ručním spuštěním; jinak je výsledek v artefaktech běhu.
+name: Sestavení
+
+on:
+  push:
+    branches: ["claude/pohadkova-plosinovka"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sestaveni-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT: 4.7.1-stable
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot a exportní šablony
+        run: |
+          B=https://github.com/godotengine/godot/releases/download/$GODOT
+          curl -fsSL --retry 3 -o g.zip $B/Godot_v${GODOT}_linux.x86_64.zip
+          curl -fsSL --retry 3 -o t.tpz $B/Godot_v${GODOT}_export_templates.tpz
+          unzip -q g.zip -d "$RUNNER_TEMP/gd"
+          T="$HOME/.local/share/godot/export_templates/${GODOT/-/.}"
+          mkdir -p "$T" && unzip -q -j t.tpz 'templates/linux_*x86_64' 'templates/version.txt' -d "$T"
+          rm g.zip t.tpz
+          sudo ln -s "$RUNNER_TEMP"/gd/Godot_* /usr/local/bin/godot
+
+      - name: Mezipaměť importu
+        uses: actions/cache@v4
+        with:
+          path: game/.godot
+          key: import-${{ env.GODOT }}-${{ hashFiles('game/textures/**', 'game/models/**', 'game/audio/**', 'game/ui/**') }}
+          restore-keys: import-${{ env.GODOT }}-
+
+      - name: Import
+        run: cd game && godot --headless --import 2>&1 | tail -40
+
+      - name: Kontrola skriptů
+        run: |
+          cd game && godot --headless res://tests/check.tscn 2>&1 | tee ../check.log
+          grep -q "kontrola hotova" ../check.log && ! grep -q CHYBA ../check.log
+
+      - name: Export
+        run: balicek/sestavit.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ztracene-barvy-linux
+          path: |
+            dist/ztracene-barvy-linux.tar.gz
+            balicek/instalace.sh
+          compression-level: 0
+          retention-days: 90
+
+      - name: Vydání
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view ztracene-barvy >/dev/null 2>&1; then
+            gh release upload ztracene-barvy dist/ztracene-barvy-linux.tar.gz balicek/instalace.sh --clobber
+            gh release edit ztracene-barvy --notes-file balicek/vydani.md --prerelease
+          else
+            gh release create ztracene-barvy dist/ztracene-barvy-linux.tar.gz balicek/instalace.sh --target "$GITHUB_SHA" \
+              --title "Ztracené barvy" --notes-file balicek/vydani.md --prerelease
+          fi

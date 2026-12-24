@@ -9,14 +9,14 @@ const S := {
 		"mlha": Color(.72, .88, .84), "mlha_y": -5.0, "okoli_nahoru": .55, "voda": [Color(.46, .80, .62), Color(.10, .40, .46)],
 		"daleko": [["vrba", 5], ["strom_kulaty", 2], ["rakosi", 6], ["ker", 3], ["skala_1", 1]], "blizko": [["rakosi", 5], ["ker_maly", 2], ["trs_kytky", 3]], "trava": [["trs_travy", 8], ["trs_kytky", 2], ["trs_jetel", 2], ["kaminky", 1]]},
 	"jeskyne": {"zaklad": "jeskyne", "bok": "skala", "cesta": "pisek", "odstin_bok": Color(.62, .58, .82), "slunce": Color(.62, .66, 1.0), "slunce_e": .55, "ambient": Color(.46, .44, .78), "ambient_e": .75, "stin": Color(.42, .38, .70),
-		"mlha": Color(.20, .16, .36), "mlha_y": -4.5, "okoli_nahoru": 1.6, "previs": .5, "tma": true, "voda": [Color(1.0, .62, .20), Color(.85, .25, .12)],
+		"mlha": Color(.20, .16, .36), "mlha_y": -4.5, "okoli_nahoru": 1.6, "previs": .5, "tma": true, "hustota": .30, "hustota_venku": .4, "voda": [Color(1.0, .80, .28), Color(1.0, .42, .10)],
 		"daleko": [["krapnik", 6], ["krystal_velky", 3], ["skala_1", 3], ["houba_svitici", 2]], "blizko": [["krystal_maly", 2], ["houby_svitici_male", 3], ["kaminky", 3]], "trava": [["kaminky", 3], ["houby_svitici_male", 1], ["krystal_maly", 1]]},
 	"led": {"zaklad": "snih", "bok": "led", "cesta": "led", "slunce": Color(1.0, .93, .88), "slunce_e": 1.05, "ambient": Color(.62, .72, 1.0), "ambient_e": .85, "stin": Color(.56, .64, .94),
-		"mlha": Color(.80, .88, 1.0), "mlha_y": -4.5, "previs": 1.25, "voda": [Color(.62, .90, .98), Color(.20, .50, .80)],
+		"mlha": Color(.52, .70, .96), "mlha_y": -4.5, "previs": 1.25, "voda": [Color(.62, .90, .98), Color(.20, .50, .80)],
 		"daleko": [["smrk_snih", 7], ["rampouch_velky", 2], ["skala_snih", 2], ["strom_holy", 1]], "blizko": [["ker_snih", 3], ["rampouch_maly", 1]], "trava": [["zaveje", 3], ["ker_snih", 1], ["kaminky", 1]]},
-	"zamek": {"zaklad": "kamen", "bok": "cihla", "cesta": "latka", "dlazba": "kamen", "odstin_zaklad": Color(.90, .84, .98), "odstin_bok": Color(.80, .74, .95), "slunce": Color(1.0, .86, .76), "slunce_e": 1.0, "ambient": Color(.62, .54, .88), "ambient_e": .85, "stin": Color(.52, .44, .76),
+	"zamek": {"zaklad": "kamen", "bok": "cihla", "cesta": "latka", "dlazba": "kamen", "odstin_cesta": Color(.80, .30, .38), "lem_cesty": Color(.98, .76, .30, 1.0), "roztrepeni": .16, "hustota": .10, "hustota_venku": .22, "odstin_zaklad": Color(.90, .84, .98), "odstin_bok": Color(.80, .74, .95), "slunce": Color(1.0, .86, .76), "slunce_e": 1.0, "ambient": Color(.62, .54, .88), "ambient_e": .85, "stin": Color(.52, .44, .76),
 		"mlha": Color(.52, .42, .68), "mlha_y": -4.5, "previs": 0.0, "okoli_nahoru": .8, "voda": [Color(.32, .24, .46), Color(.10, .06, .20)],
-		"daleko": [["vezicka", 2], ["sloup", 4], ["regal_knih", 2], ["socha", 1], ["inkoustovy_ker", 3]], "blizko": [["kniha_hromada", 2], ["inkoustovy_ker_maly", 2]], "trava": [["kniha_hromada", 1], ["papirky", 3]]},
+		"daleko": [["vezicka", 2], ["sloup", 4], ["regal_knih", 2], ["socha", 1], ["inkoustovy_ker", 3]], "blizko": [["kniha_hromada", 1], ["inkoustovy_ker_maly", 3]], "trava": [["kniha_hromada", 1], ["papirky", 4]]},
 }
 static func environment(s: Dictionary) -> Environment:
 	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = s.mlha

@@ -11,7 +11,7 @@ chyby, varovani = [], []
 def spoj(x):
     """Skok ve spoji proti běžným rozdílům vzorků a rozdíl hlasitosti kolem spoje proti běžnému kolísání (dB)."""
     m = x if x.ndim == 1 else x.mean(1); d = np.abs(np.diff(m)); s = abs(m[0]-m[-1])/(np.percentile(d, 99.5)+1e-9)
-    w = int(.1*SR); y = np.concatenate([m, m]); r = 10*np.log10(np.convolve(y*y, np.ones(w)/w, "valid")[::w//4]+1e-9); q = np.abs(r[4:]-r[:-4]); i = int((len(m)-w)/(w//4)); return s, float(q[max(0, i-3):i+4].max()), float(np.percentile(q, 98))
+    w = int(.1*SR); y = np.concatenate([m, m]); r = 10*np.log10(np.convolve(y*y, np.ones(w)/w, "valid")[::w//4]+1e-9); q = np.abs(r[4:]-r[:-4]); i = int((len(m)-w)/(w//4)); jinde = q[8:max(9, i-8)]; return s, float(q[max(0, i-3):i+4].max()), float(np.percentile(jinde, 99.7))
 def soubor(rel, nazev, sm, hlidka):
     p = os.path.join(AUDIO, rel)
     if not os.path.exists(p): chyby.append(f"{nazev}: chybí {rel}"); return
@@ -24,7 +24,7 @@ def soubor(rel, nazev, sm, hlidka):
     if sm:
         s, q, b = spoj(x)
         if s > 1.6: z.append(f"lupnutí ve spoji {s:.1f}×")
-        if q > max(b*1.25, 3): z.append(f"skok hlasitosti ve spoji {q:.1f} dB (běžně {b:.1f})")
+        if q > max(b*1.1, 3): z.append(f"skok hlasitosti ve spoji {q:.1f} dB (běžně {b:.1f})")
     z += hlidka(T, L, x) or []; (varovani if z else [None]).append(f"{nazev}: " + ", ".join(z)) if z else None
     if "--vse" in sys.argv: print(f"{rel:36} {T:6.2f} s {L:6.1f} LUFS {'smyčka' if sm else ''} {'! ' + ', '.join(z) if z else ''}")
 if __name__ == "__main__":
