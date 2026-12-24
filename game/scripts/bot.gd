@@ -1,0 +1,165 @@
+class_name Bot
+extends Node
+## Automatický hráč: ovládá hru skutečnými akcemi vstupu a prochází úroveň podle Level.solve().
+var L: Level
+var fail := ""
+var log_ := false
+func p() -> Hrac: return L.player
+func pos() -> Vector3: return p().global_position
+func tick() -> void: await get_tree().physics_frame
+func _move(w: Vector3) -> void:
+	var x := w.dot(Kamera.right()); var y := w.dot(Kamera.up_dir())
+	for a in [["vpravo", x], ["vlevo", -x], ["nahoru", y], ["dolu", -y]]:
+		if a[1] > .01: Input.action_press(a[0], minf(1.0, a[1]))
+		else: Input.action_release(a[0])
+func stop() -> void: _move(Vector3.ZERO)
+func tap(a: String) -> void: Input.action_press(a); await tick(); await tick(); Input.action_release(a); await tick()
+func bad(m: String) -> void: if fail == "": fail = "%s (hrac %.1f %.1f %.1f, cas %.0f)" % [m, pos().x, pos().y, pos().z, L.time]; print("BOT SELHAL ", L.id, ": ", fail)
+func _fight() -> bool:
+	for e in L.enemies:
+		if not is_instance_valid(e) or e.dead or e is Boss: continue
+		var d: Vector3 = e.global_position - pos(); if absf(d.y) > 1.7: continue
+		d.y = 0; var l: float = d.length()
+		if l < 1.75 + e.radius and p()._swing <= 0 and p().held == null and not p().crouch:
+			if e is Nepritel and e.shielded(p()):
+				if p().is_on_floor(): _move(d.normalized()); await tap("skok")
+				for i in 40:
+					_move((e.global_position - pos()).normalized() if is_instance_valid(e) else Vector3.ZERO); await tick()
+					if p().is_on_floor(): break
+				return true
+			_move(d.normalized() * .3); await tick(); stop(); await tap("stetec"); return true
+	return false
+## Jde přímo na místo. Za pohybu zahání nepřátele.
+func go(x: float, z: float, tol := .22, tmax := 14.0) -> void:
+	if fail != "": return
+	var t := 0.0; var falls := p().falls; var stuck := 0.0; var last := pos()
+	while true:
+		var d := Vector3(x, 0, z) - pos(); d.y = 0
+		if d.length() < tol and not p().dead: break
+		if p().dead: await tick(); t += .016; continue
+		if await _fight(): pass
+		var s := clampf(d.length() * 2.2, .28, 1.0); _move(d.normalized() * s); await tick(); t += get_physics_process_delta_time(); stuck = stuck + 1 if pos().distance_to(last) < .004 else 0.0; last = pos()
+		if t > tmax: stop(); bad("nedošel na %.1f %.1f" % [x, z]); return
+	stop(); for i in 3: await tick()
+func path(b: Array) -> void: for q in b: await go(q[0], q[1])
+## Skok s dopadem na x,z.
+func jump(x: float, z: float, tol := .6, tmax := 3.0) -> void:
+	if fail != "": return
+	for att in 4:
+		var s := pos(); var d := Vector3(x, 0, z) - s; d.y = 0; _move(d.normalized()); await tick(); Input.action_press("skok"); var t := 0.0; await tick(); await tick()
+		while t < tmax:
+			d = Vector3(x, 0, z) - pos(); d.y = 0; _move(d.normalized() * clampf(d.length() * 2.6, 0, 1)); await tick(); t += .0167
+			if t > .4: Input.action_release("skok")
+			if p().dead or (p().is_on_floor() and t > .15): break
+		Input.action_release("skok"); stop(); while p().dead: await tick()
+		for i in 4: await tick()
+		if Vector2(pos().x - x, pos().z - z).length() < tol + .25: return
+		if Vector2(pos().x - s.x, pos().z - s.z).length() > 1.2: await go(s.x, s.z)
+	bad("nedoskočil na %.1f %.1f" % [x, z])
+## Odraz od pružicí houby na x1,z1 a dopad na x2,z2.
+func bounce(x1: float, z1: float, x2: float, z2: float, tmax := 9.0) -> void:
+	if fail != "": return
+	var t := 0.0; var up := false
+	while true:
+		var g := Vector3(x2, 0, z2) if up else Vector3(x1, 0, z1); var d := g - pos(); d.y = 0; _move(d.normalized() * clampf(d.length() * 2.6, 0, 1)); await tick(); t += .0167
+		if not up and p().is_on_floor() and d.length() < 1.9: Input.action_press("skok")
+		elif t > .3: Input.action_release("skok")
+		if p().velocity.y > 8.5: up = true; Input.action_release("skok")
+		if up and p().is_on_floor() and p().velocity.y < 1.0:
+			if Vector2(pos().x - x2, pos().z - z2).length() < 1.1: break
+			up = false; await go(x1 - (x2 - x1) * .4, z1 - (z2 - z1) * .4, .5)
+		if p().dead: up = false
+		if t > tmax: bad("odraz na %.1f %.1f" % [x2, z2]); break
+	Input.action_release("skok"); stop(); for i in 3: await tick()
+func face(x: float, z: float) -> void: var d := Vector3(x, 0, z) - pos(); d.y = 0; _move(d.normalized() * .3); await tick(); await tick(); stop(); await tick()
+func brush(x: float, z: float) -> void:
+	if fail != "": return
+	for i in 20: if p()._swing > 0: await tick()
+	await face(x, z); await tap("stetec"); await wait(.4)
+func use(x: float, z: float) -> void:
+	if fail != "": return
+	await face(x, z); await tap("pouzit"); await wait(.35)
+## Dojde k věci (z dané strany) a použije ji. off = odkud.
+func at(v: Vec, dx := -1.0, dz := 0.0, brush_ := false) -> void:
+	if v == null: return
+	var q := v.global_position; await go(q.x + dx, q.z + dz); if brush_: await brush(q.x, q.z)
+	else: await use(q.x, q.z)
+func wait(s: float) -> void: var n := int(s * 60); for i in n: await tick()
+func until(f: Callable, tmax := 20.0, m := "čekání") -> void:
+	if fail != "": return
+	var t := 0.0
+	while not f.call():
+		await tick(); t += .0167; await _fight()
+		if t > tmax: bad("vypršelo: " + m); return
+func flag(k: String, tmax := 12.0) -> void: await until(func(): return L.cond(k), tmax, "příznak " + k)
+## Tlačí bednu z místa (stojí za ní) n polí směrem dx,dz.
+func push(b: Vec, dx: int, dz: int, n := 1) -> void:
+	if fail != "" or b == null: return
+	for i in n:
+		var s := b.global_position; await go(s.x - dx * .95, s.z - dz * .95, .12); var t := 0.0
+		while b.global_position.distance_to(s) < .3 and t < 4.0: _move(Vector3(dx, 0, dz)); await tick(); t += .0167
+		stop(); if t >= 4.0: bad("bedna nejde tlačit z %.1f %.1f" % [s.x, s.z]); return
+		await until(func(): return not b.moving, 5.0, "bedna"); await wait(.05)
+func crouch(on: bool) -> void:
+	if on: Input.action_press("drep")
+	else: Input.action_release("drep")
+	await wait(.15)
+func paint_with(c: String) -> void: p().set_color(c)     # jen pro ladění
+func release() -> void: for a in ["vlevo", "vpravo", "nahoru", "dolu", "skok", "drep", "stetec", "pouzit"]: Input.action_release(a)
+## Obecná strategie na bosse.
+func boss(b: Boss, tmax := 240.0) -> void:
+	if fail != "": return
+	var t0 := L.time
+	while is_instance_valid(b) and not b.dead:
+		if L.time - t0 > tmax: bad("boss"); return
+		if p().dead or p().frozen: await tick(); continue
+		var d := b.global_position - pos(); d.y = 0
+		if b is BossVodnik:
+			var s: Strela = null; for e in L.enemies: if is_instance_valid(e) and e is Strela and not e.back: s = e
+			if s and s.global_position.distance_to(pos()) < 2.0: _move((s.global_position - pos()).normalized() * .3); await tick(); stop(); await tap("stetec")
+			elif await _fight(): pass
+			else: var g := L.floor_pos(b.c); var q: Vector3 = Vector3(b.p.stred[0], 0, b.p.stred[1]) - pos(); q.y = 0; _move(q.limit_length(1.0) if q.length() > .5 else Vector3.ZERO); await tick()
+			continue
+		if b is BossDrak:
+			if p().held: 
+				if d.length() > 4.2: _move(d.normalized()); await tick()
+				else: await face(b.global_position.x, b.global_position.z); await tap("pouzit"); await wait(.5)
+			else:
+				var n: Nosit = null; for v in L.things: if v is Nosit and v.enabled and v.key == "krystal" and (n == null or v.global_position.distance_to(pos()) < n.global_position.distance_to(pos())): n = v
+				if n:
+					var e := n.global_position - pos(); e.y = 0
+					if e.length() > 1.0: _move(e.normalized()); await _dodge(); await tick()
+					else: await face(n.global_position.x, n.global_position.z); await tap("pouzit"); await wait(.2)
+				else: _move(-d.normalized() if d.length() < 4.5 else d.cross(Vector3.UP).normalized() * .7); await _dodge(); await tick()
+			continue
+		var need := "" 
+		if b is BossKral: need = "o"
+		if b is BossKankal: need = b.want
+		if need != "" and p().color != need: await _mix(need); continue
+		if b.weak > .4:
+			if d.length() > b.radius + .75: _move(d.normalized()); await tick()
+			else: await face(b.global_position.x, b.global_position.z); await tap("stetec"); await wait(.3)
+		else:
+			if await _fight(): continue
+			var side := d.cross(Vector3.UP).normalized(); var g := side * .8 - d.normalized() * (1.0 if d.length() < 4.0 else -.1); var o := pos() + g.normalized() * .8; if o.distance_to(b.c) > b.ar - 1.0 or not L.is_floor(o.x, o.z): g = (b.c - pos()) * Vector3(1, 0, 1) + side * 2.0
+			_move(g.normalized()); await _dodge(); await tick()
+	stop(); await wait(.5)
+func _dodge() -> void:
+	for v in L.get_children():
+		if v is Vlna:
+			var q: Vector3 = pos() - v.global_position; q.y = 0; var gap: float = q.length() - v.r
+			if gap > 0 and gap < v.v * .24 and p().is_on_floor():
+				Input.action_press("skok")
+				for i in 12: await tick()
+				Input.action_release("skok")
+func _mix(c: String) -> void:
+	var parts: Array = {"g": ["b", "y"], "o": ["r", "y"], "p": ["r", "b"]}.get(c, [c]); var nxt := ""
+	for v in L.things: if v is Kalisek and v.p.barva == c: parts = [c]
+	if parts.size() == 1: nxt = parts[0]
+	elif p().color == parts[0]: nxt = parts[1]
+	else: nxt = parts[0]
+	var k: Vec = null; for v in L.things: if v is Kalisek and v.p.barva == nxt and (k == null or v.global_position.distance_to(pos()) < k.global_position.distance_to(pos())): k = v
+	if k == null: bad("chybí kalíšek " + nxt); return
+	var d := k.global_position - pos(); d.y = 0
+	if d.length() > 1.3: _move(d.normalized()); await _dodge(); await tick()
+	else: await face(k.global_position.x, k.global_position.z); await tap("stetec"); await wait(.25)

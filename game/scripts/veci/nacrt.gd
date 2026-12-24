@@ -1,0 +1,70 @@
+class_name Nacrt
+extends Vec
+## Náčrt, který ožije barvou. barva r pružicí houba (v), b gejzír (h), y most ze světla (delka, osa), g stonek, o oheň, p obláček (body, rychlost).
+var done := false
+var gh: Node3D
+var _ic: Node3D
+var _b: AnimatableBody3D
+var _tl := 0.0
+var _w: Node3D
+var _hb: Houba
+var _pl: Plosina
+func setup() -> void:
+	gh = Node3D.new(); add_child(gh); var c: String = p.barva
+	match c:
+		"r": gh.add_child(Mats.model("houba_pruzna")); reach = .5
+		"b": gh.add_child(Fx.column(.9, .35)); reach = .5
+		"y": gh.add_child(_bridge()); reach = .3
+		"g": var s := Mats.model("stonek"); s.scale = Vector3(1, float(p.get("h", 4.0)) / 4.0, 1); gh.add_child(s); reach = .4
+		"o": var s := Mats.model("ohniste"); gh.add_child(s); reach = .4
+		"p": var s := Mats.model("oblacek"); gh.add_child(s); reach = 1.0; s.position.y = .12
+	L.sketchify(gh, Hra.c(c)); _ic = L.icon(self, c, p.get("ikona_y", 1.7))
+	if c == "y": _ic.position += _ax() * .5
+func _ax() -> Vector3: return Vector3.RIGHT * signf(p.get("delka", 4.0)) if p.get("osa", "x") == "x" else Vector3.BACK * signf(p.get("delka", 4.0))
+func _bridge() -> Node3D:
+	var n := Node3D.new(); var l: float = absf(p.get("delka", 4.0)); var k := maxi(2, roundi(l / .8)); var a := _ax()
+	for i in k:
+		var q := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(l / k * .86, .14, 1.9) if p.get("osa", "x") == "x" else Vector3(1.9, .14, l / k * .86); q.mesh = b; q.position = a * ((i + .5) * l / k) - Vector3.UP * .07; q.material_override = Mats.get_mat("hladka", true); n.add_child(q)
+	return n
+func paintable() -> bool: return not done and visible
+func painted(q: Hrac) -> void:
+	if q.color != p.barva: nope(); L.hint_color(p.barva); return
+	live(true)
+func live(fx: bool) -> void:
+	done = true; enabled = false; _ic.visible = false; gh.visible = false; var c: String = p.barva
+	if fx: Zvuk.play("rozliti", 1.2, -4); L.burst(global_position + Vector3.UP * .6, Hra.c(c), 22); L.malba.splash(global_position, p.get("malba", 9.0)); Game.rumble(.2, .4, .2)
+	match c:
+		"r":
+			_hb = Houba.new(); _hb.L = L; _hb.p = {"v": p.get("v", 12.0)}; add_child(_hb); _hb.setup(); _hb.pop(1.4); Zvuk.play("skok_houba", 1.2)
+		"b":
+			_w = Fx.column(.8, 1.0); add_child(_w); _b = AnimatableBody3D.new(); _b.sync_to_physics = false; _b.collision_layer = 1; var cs := CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = .95; s.height = .3; cs.shape = s; cs.position.y = -.15; _b.add_child(cs); add_child(_b); t = 0
+		"y":
+			m = _bridge(); add_child(m); var i := 0
+			for q in m.get_children(): q.material_override = Fx.glow_mat(Color(1, .84, .3), 1.0, false); q.scale = Vector3.ONE * .01; var tw := create_tween(); tw.tween_interval(i * .07); tw.tween_property(q, "scale", Vector3.ONE, .3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); i += 1
+			var l: float = absf(p.get("delka", 4.0)); _b = solid(Vector3(l, .3, 1.9) if p.get("osa", "x") == "x" else Vector3(1.9, .3, l), _ax() * l * .5 - Vector3.UP * .15, 1); Zvuk.play("most", 1.3)
+		"g":
+			m = model("stonek"); var sy: float = float(p.get("h", 4.0)) / 4.0; m.scale = Vector3(1, .02, 1); var tw := create_tween(); tw.tween_property(m, "scale", Vector3(1, sy, 1), .9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); Zvuk.play("stonek_roste")
+			for i in 5:
+				var q := part("list_%d" % (i + 1)); var o := Vector3(cos(i * 1.257) * 1.1, .8 * (i + 1) * sy, sin(i * 1.257) * 1.1)
+				if q: var r := q.position; var c0 := Mats.center(q); o = Vector3(c0.x, r.y * sy if r.y > .1 else c0.y * sy, c0.z)
+				solid(Vector3(1.15, .16, 1.15), o - Vector3.UP * .08, 1)
+		"o":
+			m = model("ohniste"); var f := part("plamen"); if f: f.scale = Vector3.ONE * .01; create_tween().tween_property(f, "scale", Vector3.ONE, .5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			var li := OmniLight3D.new(); li.light_color = Color(1, .6, .25); li.light_energy = 2.5; li.omni_range = 6; li.position.y = 1.0; add_child(li); Zvuk.play("ohen", 1.0, -4)
+		"p":
+			_pl = Plosina.new(); _pl.L = L; _pl.p = p.duplicate(); _pl.p.erase("kdyz"); _pl.p.model = "oblacek"; _pl.p.cekani = p.get("cekani", 1.4); add_child(_pl); _pl.top_level = true; _pl.global_position = global_position + Vector3.UP * .12; _pl.setup(); Zvuk.play("oblacek")
+	flag(); if p.has("cas") and Game.diff == 2: _tl = p.cas
+func tick(dt: float) -> void:
+	if done:
+		if p.barva == "b":
+			var h: float = p.get("h", 2.5); var per: float = 5.5; var k := fmod(t, per) / per; var y := h * (smoothstep(0.0, .28, k) - smoothstep(.72, .96, k)); var o := _b.position.y; _b.position.y = y; Fx.set_column(_w, .85, y); if near(9.0, 9.0): Zvuk.loop("gejzir", .5)
+			var d := pl().global_position - _b.global_position; if Vector2(d.x, d.z).length() < 1.0 and d.y > -.2 and d.y < .3 and pl().velocity.y <= .1: pl().global_position.y = _b.global_position.y + .01; pl().velocity.y = 0
+		elif p.barva == "o":
+			var f := part("plamen"); if f: f.scale = Vector3.ONE * (1.0 + .08 * sin(t * 11.0)) + Vector3.UP * .1 * sin(t * 7.0)
+			if near(7.0, 5.0): Zvuk.loop("ohen", .4)
+		if _tl > 0: _tl -= dt; if _tl <= 0 and not near(1.6, 5.0) and not (p.barva == "y" and near(absf(p.get("delka", 4.0)) + 1.0)): _undo()
+	elif gh: gh.scale = Vector3.ONE * (1.0 + sin(t * 3.0) * .015)
+func _undo() -> void:
+	done = false; enabled = true; gh.visible = true; _ic.visible = true; flag(false)
+	for q in [m, _b, _w, _hb, _pl]: if q and is_instance_valid(q): q.queue_free()
+	m = null

@@ -1,0 +1,34 @@
+class_name Plosina
+extends Vec
+## Pohyblivá plošina. body = [[x,y,z],...] absolutně, rychlost, cekani, kdyz. jizda = jede jen s hrdinou.
+var _pts: Array[Vector3] = []
+var _i := 0
+var _w := 0.0
+var _b: AnimatableBody3D
+var _s := Vector3(2, .3, 2)
+var _dip := 0.0
+var _fw := 1
+const SZ := {"oblacek": 2.1, "prkno": 2.0, "plosina_kamen": 2.0, "lekin": 1.7, "vor": 2.4, "list_plosina": 1.6, "vozik": 1.4, "kniha_plosina": 2.0}
+func setup() -> void:
+	var nm: String = p.get("model", "prkno"); m = Node3D.new(); add_child(m); var q := Mats.model(nm); m.add_child(q); var s: float = SZ.get(nm, 2.0); _s = Vector3(s, .3, s) * Vector3(p.get("meritko", 1.0), 1, p.get("meritko", 1.0)); q.scale = Vector3(p.get("meritko", 1.0), 1, p.get("meritko", 1.0))
+	_b = AnimatableBody3D.new(); _b.collision_layer = 1; _b.collision_mask = 0; _b.sync_to_physics = false; var c := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = _s; c.shape = bs; c.position.y = -_s.y * .5; _b.add_child(c); add_child(_b)
+	_pts = [global_position]
+	for a in p.get("body", []): _pts.append(Vector3(a[0], a[1], a[2]))
+func riding() -> bool:
+	var d := pl().global_position - global_position; return absf(d.x) < _s.x * .5 + .15 and absf(d.z) < _s.z * .5 + .15 and d.y > -.15 and d.y < .35 and pl().is_on_floor()
+func tick(dt: float) -> void:
+	var r := riding(); _dip = lerpf(_dip, .07 if r else 0.0, .15); m.position.y = -_dip + sin(t * 1.6) * .025
+	if _pts.size() < 2 or not on(): _b.constant_linear_velocity = Vector3.ZERO; return
+	if p.get("jizda", false):
+		if not r and _w <= 0 and _i == 0: return
+	if _w > 0:
+		_w -= dt; return
+	var g := _pts[(_i + _fw) % _pts.size()] if not p.get("jizda", false) else _pts[clampi(_i + _fw, 0, _pts.size() - 1)]; var sp: float = p.get("rychlost", 2.0) * Hra.diff(.85, 1.0, 1.15); var o := global_position; global_position = global_position.move_toward(g, sp * dt); var d := global_position - o
+	if r: pl().global_position += d
+	for q in L.things: if q is Bedna and absf(q.global_position.x - o.x) < _s.x * .5 and absf(q.global_position.z - o.z) < _s.z * .5 and absf(q.global_position.y - o.y) < .3: q.global_position += d
+	if global_position.distance_to(g) < .01:
+		if p.get("jizda", false):
+			_i = clampi(_i + _fw, 0, _pts.size() - 1); _w = .6
+			if _i == _pts.size() - 1: _fw = -1; _w = 2.5
+			elif _i == 0: _fw = 1
+		else: _i = (_i + 1) % _pts.size(); _w = p.get("cekani", 1.0)

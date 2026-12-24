@@ -121,7 +121,7 @@ func _level(h: float, hp: float, hn: float) -> void:
 			if full: _quad(cx, cz, h)
 			else: _march(cx, cz, h, hp, hn)
 func _quad(x: float, z: float, h: float) -> void:
-	var u := _buf(x, z); var p := [Vector3(x, h, z), Vector3(x + 1, h, z), Vector3(x + 1, h, z + 1), Vector3(x, h, z + 1)]
+	var u := _buf(x, z); var e := .02; var y := h - .004; var p := [Vector3(x - e, y, z - e), Vector3(x + 1 + e, y, z - e), Vector3(x + 1 + e, y, z + 1 + e), Vector3(x - e, y, z + 1 + e)]   # přesah kryje spáry
 	for i in [0, 1, 2, 0, 2, 3]: u.v.append(p[i]); u.n.append(Vector3.UP); u.c.append(Color(1, 1, 0))
 
 func _march(cx: int, cz: int, h: float, hp: float, hn: float) -> void:
@@ -139,8 +139,10 @@ func _march(cx: int, cz: int, h: float, hp: float, hn: float) -> void:
 				if ins: poly.append(p[k])
 				if ins != ins2:
 					var c: Vector3 = p[k].lerp(p[k2], f[k] / (f[k] - f[k2])); poly.append(c); cut.append(c)
+			if poly.size() < 3: continue
+			var sliver := hn < 9000.0 and _f(poly[0].x, poly[0].z, hn) > .2   # úzká římsa pod vyšším patrem je kamenná
 			for k in range(1, poly.size() - 1):
-				for q in [poly[0], poly[k], poly[k + 1]]: u.v.append(q); u.n.append(Vector3.UP); u.c.append(Color(1, 1, 0))
+				for q in [poly[0], poly[k], poly[k + 1]]: u.v.append(q); u.n.append(Vector3.UP); u.c.append(Color(0 if sliver else 1, 1, 0))
 			if cut.size() == 2: _wall(u, cut[0], cut[1], h, hp, hn)
 			elif cut.size() == 4: _wall(u, cut[0], cut[1], h, hp, hn); _wall(u, cut[2], cut[3], h, hp, hn)
 func _grad(p: Vector3, h: float) -> Vector3:
@@ -161,7 +163,7 @@ func _wall(u: Buf, a: Vector3, b: Vector3, h: float, hp: float, hn: float) -> vo
 		pa = qa; pb = qb; ca = c
 	# převis: jen kde nad hranou nestojí další patro
 	var cov := maxf(_f(a.x, a.z, hn), _f(b.x, b.z, hn)) if hn < 9000.0 else 0.0
-	if cov > .3 or h - hp < .2: return
+	if cov > .12 or h - hp < .2: return
 	var pv: float = styl.get("previs", 1.0)
 	if pv <= 0.0: return
 	var da := (.10 + .16 * absf(_n.get_noise_2d(a.x * 190.0, a.z * 190.0) * 2.2)) * pv; var db := (.10 + .16 * absf(_n.get_noise_2d(b.x * 190.0, b.z * 190.0) * 2.2)) * pv

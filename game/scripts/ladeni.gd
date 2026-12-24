@@ -1,0 +1,30 @@
+class_name Ladeni
+## Automatické běhy: --uroven=u11 --snimek=x.png [--x= --z= --cas= --barva=1 --odstup=] | --bot=u11 [--obtiznost=2] [--snimky=slozka] | --obrazovka=titul|kniha --snimek=
+static func run(m: Main) -> void:
+	var id: String = Game.args.get("uroven", Game.args.get("bot", "u11")); var l := Main.make(id); var t0 := Time.get_ticks_msec(); l.prepare(); print("příprava ms ", Time.get_ticks_msec() - t0); m.swap(l); await m.get_tree().process_frame
+	if Game.args.has("bot"): await _bot(m, l); return
+	if Game.args.has("barva"): l.malba.splash(l.start_p, 500, 9999.0, 400.0)
+	if Game.args.has("bez_hud"): l.hud.root.visible = false
+	if Game.args.has("odstup"): l.cam.dist = float(Game.args.odstup)
+	var n := 0
+	for s: String in Game.args.get("mista", "%s:%s" % [Game.args.get("x", str(l.start_p.x)), Game.args.get("z", str(l.start_p.z))]).split(","):
+		var q := s.split(":"); var x := float(q[0]); var z := float(q[1]); l.player.global_position = Vector3(x, maxf(l.floor_at(x, z), -3.0), z); l.player.inv = 99; l.player.frozen = true; l.cam.jump_to(l.player.global_position); l.cam.target = l.player.global_position
+		await m.get_tree().create_timer(float(Game.args.get("cas", ".7"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_%d.png" % n if n > 0 else ".png")); n += 1
+	m.get_tree().quit()
+static func _bot(m: Main, l: Level) -> void:
+	var b := Bot.new(); b.L = l; l.add_child(b); await m.get_tree().create_timer(.3).timeout
+	if Game.args.has("snimky"): _shots(m, l)
+	l.solve(b); var t0 := Time.get_ticks_msec(); var lim := float(Game.args.get("limit", "900"))
+	while not l.finished and b.fail == "" and l.time < lim: await m.get_tree().physics_frame
+	b.release(); print("VYSLEDEK %s obtiznost=%d %s cas=%.0f s pady=%d zasahy=%d pismena=%d kapky=%d/%d skutecny=%.0f s %s" % [l.id, Game.diff, "OK" if l.finished else "CHYBA", l.time, l.player.falls, l.player.hits, l.letters.size(), l.drops_n, l.drops_all, (Time.get_ticks_msec() - t0) / 1000.0, b.fail]); m.get_tree().quit(0 if l.finished else 1)
+static func _shots(m: Main, l: Level) -> void:
+	var i := 0
+	while is_instance_valid(l): await m.get_tree().create_timer(float(Game.args.get("krok", "8"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [Game.args.snimky, l.id, i]); i += 1
+static func screen(m: Main) -> void:
+	var k: Node
+	match Game.args.obrazovka:
+		"kniha": k = Kniha.new(); k.w = int(Game.args.get("svet", "0"))
+		"satna": k = Kniha.new(); k.start_ = "satna"
+		"uvod": k = Kniha.new(); k.start_ = "uvod"
+		_: k = Titul.new()
+	m.swap(k); await m.get_tree().create_timer(float(Game.args.get("cas", "1.5"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek); m.get_tree().quit()

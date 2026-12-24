@@ -1,1 +1,79 @@
 extends Node
+## Nastavení, uložený postup, ovládání, přechody mezi obrazovkami.
+signal settings_changed
+const SAVE := "user://postup.json"
+const COLORS := {"r": Color("e8443a"), "b": Color("3a8fe0"), "y": Color("ffd23c"), "g": Color("5cbf4a"), "o": Color("ff8f2e"), "p": Color("a266d8"), "": Color("fff6e4")}
+const MIX := {"by": "g", "yb": "g", "ry": "o", "yr": "o", "rb": "p", "br": "p"}
+const SHAPE := {"r": "tvar_jablko", "b": "tvar_kapka", "y": "tvar_hvezda", "g": "tvar_list", "o": "tvar_plamen", "p": "tvar_oblacek"}
+const WORLDS := ["les", "mlyn", "jeskyne", "led", "zamek"]
+const WORLD_NAMES := ["Perníkový les", "Vodníkův mlýn", "Dračí jeskyně", "Ledové království", "Inkoustový zámek"]
+const HATS := ["", "cep_papirova", "cep_kvetiny", "cep_muchomurka", "cep_kuchar", "cep_zajic", "cep_namornik", "cep_carodej", "cep_rytir", "cep_ledova", "cep_drak", "cep_koruna", "cep_duha"]
+const HAT_COST := [0, 2, 5, 8, 11, 15, 19, 23, 27, 31, 35, 40, 45]
+var set_ := {"obtiznost": 0, "hudba": .7, "zvuky": .9, "hlas": 1.0, "kvalita": 1, "pomoc_smer": true, "titulky": true, "vibrace": true, "cela_obrazovka": true}
+var save := {"hrdina": "matysek", "cepice": "", "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false}
+var diff: int:
+	get: return set_.obtiznost
+var test := false            # automatický běh: neukládá, bez zdržování
+var args := {}
+var last_level := ""
+var pad := true
+
+func _enter_tree() -> void:
+	for a in OS.get_cmdline_user_args():
+		var kv := a.trim_prefix("--").split("=", true, 1); args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	test = args.has("bot") or args.has("snimek")
+	_inputs(); load_all()
+	if args.has("obtiznost"): set_.obtiznost = int(args.obtiznost)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+func _ready() -> void: apply_settings()
+
+func _inputs() -> void:
+	var k := {"vlevo": [KEY_A, KEY_LEFT], "vpravo": [KEY_D, KEY_RIGHT], "nahoru": [KEY_W, KEY_UP], "dolu": [KEY_S, KEY_DOWN], "skok": [KEY_SPACE], "drep": [KEY_CTRL, KEY_C], "stetec": [KEY_F, KEY_J], "pouzit": [KEY_E, KEY_K], "napoveda": [KEY_H, KEY_TAB], "pauza": [KEY_ESCAPE, KEY_P], "pohled_l": [], "pohled_p": [], "pohled_n": [], "pohled_d": []}
+	var b := {"vlevo": [JOY_BUTTON_DPAD_LEFT], "vpravo": [JOY_BUTTON_DPAD_RIGHT], "nahoru": [JOY_BUTTON_DPAD_UP], "dolu": [JOY_BUTTON_DPAD_DOWN], "skok": [JOY_BUTTON_A], "drep": [JOY_BUTTON_B], "stetec": [JOY_BUTTON_X], "pouzit": [JOY_BUTTON_Y], "napoveda": [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_BACK], "pauza": [JOY_BUTTON_START]}
+	var ax := {"vlevo": [JOY_AXIS_LEFT_X, -1], "vpravo": [JOY_AXIS_LEFT_X, 1], "nahoru": [JOY_AXIS_LEFT_Y, -1], "dolu": [JOY_AXIS_LEFT_Y, 1], "pohled_l": [JOY_AXIS_RIGHT_X, -1], "pohled_p": [JOY_AXIS_RIGHT_X, 1], "pohled_n": [JOY_AXIS_RIGHT_Y, -1], "pohled_d": [JOY_AXIS_RIGHT_Y, 1]}
+	for a in k:
+		InputMap.add_action(a, .25)
+		for c in k[a]: var e := InputEventKey.new(); e.physical_keycode = c; InputMap.action_add_event(a, e)
+		for c in b.get(a, []): var e := InputEventJoypadButton.new(); e.button_index = c; InputMap.action_add_event(a, e)
+		if ax.has(a): var e := InputEventJoypadMotion.new(); e.axis = ax[a][0]; e.axis_value = ax[a][1]; InputMap.action_add_event(a, e)
+	var t := InputEventJoypadMotion.new(); t.axis = JOY_AXIS_TRIGGER_RIGHT; t.axis_value = 1; InputMap.action_add_event("stetec", t)
+	t = InputEventJoypadMotion.new(); t.axis = JOY_AXIS_TRIGGER_LEFT; t.axis_value = 1; InputMap.action_add_event("drep", t)
+func _input(e: InputEvent) -> void:
+	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > .5): pad = true
+	elif e is InputEventKey: pad = false
+## Popisek tlačítka podle zařízení.
+func key(a: String) -> String:
+	if pad: return {"skok": "A", "drep": "B", "stetec": "X", "pouzit": "Y", "napoveda": "LB", "pauza": "☰"}.get(a, a)
+	return {"skok": "Mezerník", "drep": "Ctrl", "stetec": "F", "pouzit": "E", "napoveda": "H", "pauza": "Esc"}.get(a, a)
+func rumble(w: float, s: float, t: float) -> void:
+	if set_.vibrace and pad and not test:
+		for j in Input.get_connected_joypads(): Input.start_joy_vibration(j, w, s, t)
+
+func load_all() -> void:
+	if test: return
+	if FileAccess.file_exists(SAVE):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+		if d is Dictionary:
+			for k in d.get("nastaveni", {}): if set_.has(k): set_[k] = d.nastaveni[k]
+			for k in d.get("postup", {}): if save.has(k): save[k] = d.postup[k]
+			set_.obtiznost = clampi(int(set_.obtiznost), 0, 2); set_.kvalita = clampi(int(set_.kvalita), 0, 2); save.kapky = int(save.kapky)
+func store() -> void:
+	if test: return
+	var f := FileAccess.open(SAVE + ".tmp", FileAccess.WRITE)
+	if f == null: return
+	f.store_string(JSON.stringify({"nastaveni": set_, "postup": save}, " ")); f.close(); DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE + ".tmp"), ProjectSettings.globalize_path(SAVE))
+func apply_settings() -> void:
+	var v := get_viewport(); var q: int = set_.kvalita
+	v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q == 0 else Viewport.SCALING_3D_MODE_BILINEAR; v.scaling_3d_scale = [.67, 1.0, 1.0][q]; v.fsr_sharpness = .4
+	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.screen_space_aa = [Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA, Viewport.SCREEN_SPACE_AA_SMAA][q]
+	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096][q], true)
+	if not test and DisplayServer.get_name() != "headless": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if set_.cela_obrazovka else DisplayServer.WINDOW_MODE_WINDOWED)
+	settings_changed.emit()
+func stars() -> int:
+	var n := 0
+	for k in save.pismena: n += save.pismena[k].size()
+	return n
+func unlocked(id: String) -> bool:   # u11..u53
+	if args.has("vse"): return true
+	var i := ORDER.find(id); return i <= 0 or save.hotovo.has(ORDER[i - 1])
+const ORDER := ["u11", "u12", "u13", "u21", "u22", "u23", "u31", "u32", "u33", "u41", "u42", "u43", "u51", "u52", "u53"]

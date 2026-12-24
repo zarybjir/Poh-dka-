@@ -1,0 +1,97 @@
+class_name Rig
+extends Node3D
+## Procedurální animace postav složených z uzlů (viz tools/modely/README.md).
+var m: Node3D
+var n := {}
+var rest := {}
+var pose := "stoj"
+var speed := 0.0          # 0..1 pro chůzi
+var act := ""             # jednorázová akce
+var act_t := 0.0
+var act_len := .35
+var _ph := 0.0
+var _t := randf() * 10.0
+var _blink := 2.0
+var _sq := Vector3.ONE
+var _sv := 0.0
+var look := Vector3.ZERO  # natočení hlavy
+var talk := 0.0
+var limp := 1.0
+const N := ["telo", "hlava", "ruka_l", "ruka_p", "predlokti_l", "predlokti_p", "noha_l", "noha_p", "oko_l", "oko_p", "usta", "klobouk", "dlan_p", "kridlo_l", "kridlo_p", "ocas", "ocas2", "celist", "usi_l", "usi_p", "stit", "barva"]
+func _init(model := "matysek") -> void:
+	m = Mats.model(model, true); add_child(m)
+	for k in N:
+		var q := m.find_child(k, true, false)
+		if q: n[k] = q; rest[k] = q.transform
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+func play(a: String, l := .35) -> void: act = a; act_t = 0.0; act_len = l
+func squash(v: float) -> void: _sv = v
+func r(k: String, e: Vector3, w := 1.0) -> void:
+	if n.has(k): _tg[k] = (_tg.get(k, Vector3.ZERO) as Vector3).lerp(e, w)
+var _tg := {}
+var _cur := {}
+var _y := 0.0
+func _process(dt: float) -> void:
+	_t += dt; _tg.clear(); var y := 0.0; var s := sin(_t * 2.0); var sp := speed
+	_ph += dt * (6.0 + 7.5 * sp) if sp > .02 else 0.0
+	var a := sin(_ph); var fast := 14.0
+	match pose:
+		"stoj", "beh":
+			r("telo", Vector3(.10 * sp, a * .10 * sp, 0)); r("hlava", Vector3(-.04 * sp + s * .025, 0, s * .02) + look)
+			r("noha_l", Vector3(a * 1.0 * sp, 0, 0)); r("noha_p", Vector3(-a * 1.0 * sp, 0, 0))
+			r("ruka_l", Vector3(-a * .95 * sp, 0, .16 + s * .03)); r("ruka_p", Vector3(a * .95 * sp, 0, -.16 - s * .03))
+			r("predlokti_l", Vector3(-.25 - .75 * sp, 0, 0)); r("predlokti_p", Vector3(-.25 - .75 * sp, 0, 0)); y = absf(a) * .06 * sp
+		"skok":
+			r("telo", Vector3(-.05, 0, 0)); r("noha_l", Vector3(-.75, 0, 0)); r("noha_p", Vector3(.35, 0, 0)); r("ruka_l", Vector3(-.4, 0, 2.2)); r("ruka_p", Vector3(-.4, 0, -2.2)); r("predlokti_l", Vector3(-.4, 0, 0)); r("predlokti_p", Vector3(-.4, 0, 0)); r("hlava", Vector3(-.18, 0, 0))
+		"pad":
+			var f := sin(_t * 18.0) * .3; r("noha_l", Vector3(-.35 + f * .3, 0, .1)); r("noha_p", Vector3(.2 - f * .3, 0, -.1)); r("ruka_l", Vector3(0, 0, 1.75 + f)); r("ruka_p", Vector3(0, 0, -1.75 - f)); r("hlava", Vector3(.15, 0, 0))
+		"drep":
+			y = -.17; r("telo", Vector3(.55, 0, 0)); r("hlava", Vector3(-.45, 0, 0)); r("noha_l", Vector3(-1.1 + a * .5 * sp, 0, .2)); r("noha_p", Vector3(-1.1 - a * .5 * sp, 0, -.2)); r("ruka_l", Vector3(-1.0 - a * .5 * sp, 0, .15)); r("ruka_p", Vector3(-1.0 + a * .5 * sp, 0, -.15)); r("predlokti_l", Vector3(-.5, 0, 0)); r("predlokti_p", Vector3(-.5, 0, 0))
+		"tlaci":
+			r("telo", Vector3(.42, 0, 0)); r("hlava", Vector3(-.2, 0, 0)); r("ruka_l", Vector3(-1.75, 0, .05)); r("ruka_p", Vector3(-1.75, 0, -.05)); r("noha_l", Vector3(a * .8 * sp, 0, 0)); r("noha_p", Vector3(-a * .8 * sp, 0, 0))
+		"nese":
+			r("telo", Vector3(-.05, a * .08 * sp, 0)); r("hlava", Vector3(s * .02, 0, 0) + look); r("ruka_l", Vector3(-2.7, 0, .25)); r("ruka_p", Vector3(-2.7, 0, -.25)); r("predlokti_l", Vector3(-.2, 0, 0)); r("predlokti_p", Vector3(-.2, 0, 0)); r("noha_l", Vector3(a * .9 * sp, 0, 0)); r("noha_p", Vector3(-a * .9 * sp, 0, 0)); y = absf(a) * .05 * sp
+		"sedi":
+			y = -.22; r("noha_l", Vector3(-1.5, 0, .12)); r("noha_p", Vector3(-1.5, 0, -.12)); r("ruka_l", Vector3(-.4, 0, .2)); r("ruka_p", Vector3(-.4, 0, -.2)); r("hlava", Vector3(s * .04, 0, 0) + look)
+		"spi":
+			r("hlava", Vector3(.45 + s * .05, 0, .1)); r("ruka_l", Vector3(-.2, 0, .1)); r("ruka_p", Vector3(-.2, 0, -.1)); r("telo", Vector3(.1 + s * .02, 0, 0))
+		"jasa":
+			var j := absf(sin(_t * 7.0)); y = j * .22; r("ruka_l", Vector3(-.2, 0, 2.7 + sin(_t * 14.0) * .25)); r("ruka_p", Vector3(-.2, 0, -2.7 + sin(_t * 14.0) * .25)); r("noha_l", Vector3(-j * .5, 0, .1)); r("noha_p", Vector3(-j * .3, 0, -.1)); r("hlava", Vector3(-.15, sin(_t * 7.0) * .1, 0))
+		"bublina":
+			r("ruka_l", Vector3(-.4, 0, 1.3 + s * .2)); r("ruka_p", Vector3(-.4, 0, -1.3 - s * .2)); r("noha_l", Vector3(-.9, 0, .2)); r("noha_p", Vector3(-.6, 0, -.2)); r("hlava", Vector3(-.2, 0, s * .1))
+		"smutny":
+			r("hlava", Vector3(.4 + s * .03, 0, s * .06)); r("telo", Vector3(.12, 0, 0)); r("ruka_l", Vector3(.05, 0, .08)); r("ruka_p", Vector3(.05, 0, -.08))
+	if talk > 0.0:
+		talk -= dt; r("hlava", Vector3(sin(_t * 9.0) * .07, sin(_t * 3.1) * .12, sin(_t * 5.0) * .05) + look); r("ruka_p", Vector3(-.9 + sin(_t * 4.0) * .3, 0, -.3)); r("predlokti_p", Vector3(-.9, 0, 0)); r("celist", Vector3(.18 + .18 * sin(_t * 16.0), 0, 0))
+		if n.has("usta"): n.usta.scale.y = .6 + .7 * absf(sin(_t * 13.0))
+	elif n.has("usta"): n.usta.scale.y = lerpf(n.usta.scale.y, 1.0, dt * 10.0)
+	if act != "":
+		act_t += dt; var k := clampf(act_t / act_len, 0, 1); fast = 30.0
+		match act:
+			"mavnuti":
+				var q := smoothstep(0, .25, k); var w := smoothstep(.2, .65, k); r("ruka_p", Vector3(lerpf(-2.9, -.7, w), lerpf(-.7, .9, w), -.3 * (1 - w)), q); r("predlokti_p", Vector3(-.35, 0, 0)); r("telo", Vector3(.12, lerpf(-.5, .6, w), 0), q); r("ruka_l", Vector3(.5, 0, .7), q)
+			"zvedni": var q := sin(k * PI); r("telo", Vector3(.8, 0, 0), q); r("ruka_l", Vector3(-1.6, 0, 0), q); r("ruka_p", Vector3(-1.6, 0, 0), q)
+			"hod": var w := smoothstep(.1, .5, k); r("ruka_l", Vector3(lerpf(-3.1, -1.0, w), 0, .1)); r("ruka_p", Vector3(lerpf(-3.1, -1.0, w), 0, -.1)); r("telo", Vector3(lerpf(-.3, .4, w), 0, 0))
+			"pouzij": var q := sin(k * PI); r("ruka_p", Vector3(-1.6, 0, 0), q); r("predlokti_p", Vector3(-.2, 0, 0), q); r("telo", Vector3(.2, .2, 0), q)
+			"au": var q := 1.0 - k; r("telo", Vector3(-.5, 0, 0), q); r("hlava", Vector3(.3, 0, .2 * sin(k * 20.0)), q); r("ruka_l", Vector3(-.5, 0, 1.6), q); r("ruka_p", Vector3(-.5, 0, -1.6), q)
+		if k >= 1.0: act = ""
+	if n.has("kridlo_l"): var f: float = sin(_t * _flap) * _amp; r("kridlo_l", Vector3(0, 0, f)); r("kridlo_p", Vector3(0, 0, -f))
+	r("ocas", Vector3(s * .06, sin(_t * 1.7) * .25, 0)); r("ocas2", Vector3(0, sin(_t * 1.7 - .8) * .35, 0)); r("usi_l", Vector3(sin(_t * 3.0) * .06 + a * .2 * sp, 0, 0)); r("usi_p", Vector3(sin(_t * 3.0 + .5) * .06 + a * .2 * sp, 0, 0))
+	var e := 1.0 - exp(-dt * fast)
+	for k in n:
+		if k in ["oko_l", "oko_p", "usta", "klobouk", "dlan_p", "stit", "barva"]: continue
+		_cur[k] = (_cur.get(k, Vector3.ZERO) as Vector3).lerp(_tg.get(k, Vector3.ZERO), e); var b: Transform3D = rest[k]; n[k].transform = Transform3D(b.basis * Basis.from_euler(_cur[k]), b.origin)
+	_y = lerpf(_y, y, e); _sv = lerpf(_sv, 0.0, dt * 6.0); var sy := 1.0 + _sv * cos(_t * 26.0) if absf(_sv) > .01 else 1.0
+	m.scale = Vector3(1.0 / sqrt(maxf(sy, .2)), sy, 1.0 / sqrt(maxf(sy, .2))); m.position.y = _y
+	_blink -= dt; var o := 1.0
+	if pose == "spi": o = .08
+	elif _blink < .14: o = absf(_blink - .07) / .07 * .9 + .1
+	if _blink < 0: _blink = randf_range(1.8, 4.5)
+	for k in ["oko_l", "oko_p"]: if n.has(k): n[k].scale.y = o
+var _flap := 5.0
+var _amp := .35
+func wings(f: float, a: float) -> void: _flap = f; _amp = a
+func hat(nm: String) -> void:
+	if not n.has("klobouk"): return
+	for c in n.klobouk.get_children(): c.queue_free()
+	if nm != "": n.klobouk.add_child(Mats.model(nm, true))

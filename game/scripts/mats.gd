@@ -74,3 +74,12 @@ static func sat(n: Node, s: float) -> void: _inst(n, "sytost", s)
 static func _inst(n: Node, k: String, v: Variant) -> void:
 	if n is MeshInstance3D: n.set_instance_shader_parameter(k, v)
 	for c in n.get_children(): _inst(c, k, v)
+## Střed sítě uzlu v souřadnicích modelu (pro kolize listů).
+static func center(n: Node3D) -> Vector3:
+	var a := AABB(); var f := true
+	for c in ([n] + n.find_children("*", "MeshInstance3D", true, false)):
+		if c is MeshInstance3D:
+			var t := Transform3D.IDENTITY; var q: Node = c
+			while q != n: t = q.transform * t; q = q.get_parent()
+			var b: AABB = (n.transform * t) * c.mesh.get_aabb(); a = b if f else a.merge(b); f = false
+	return a.get_center()
