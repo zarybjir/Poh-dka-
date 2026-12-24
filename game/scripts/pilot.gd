@@ -183,7 +183,7 @@ func _attack(dt: float) -> Array:
 		_burst = maxf(_burst, 0.25)
 	if _burst > 0.0:
 		_burst -= dt
-		_shoot(dir)
+		_shoot(dir, dt)
 		if _burst <= 0.0: _cool = randf_range(0.5, 1.4) * lerpf(1.6, 0.7, skill)
 	if a.stats.get("missiles", 0) > 0 and _mcool < 0.0 and dist > 500.0 and dist < 2200.0 and tb > 0.94 and sim.can_missile():
 		_mcool = randf_range(14.0, 24.0) * lerpf(1.4, 0.8, skill)
@@ -192,9 +192,9 @@ func _attack(dt: float) -> Array:
 	return [dir, thr]
 
 var _acc := 0.0
-func _shoot(dir: Vector3) -> void:
+func _shoot(dir: Vector3, dt: float) -> void:
 	if _cool > 0.0 and _burst <= 0.0: return
-	_acc += float(a.stats.get("rof", 14.0)) * (1.0 / 60.0)
+	_acc += float(a.stats.get("rof", 14.0)) * dt
 	while _acc >= 1.0:
 		_acc -= 1.0
 		var o := a.global_position + a.fwd() * a.radius

@@ -408,6 +408,8 @@ func cycle_target(auto := false) -> void:
 	locked = false
 
 func launch() -> void:
+	if player.dead: return
+	if lock_target != null and not is_instance_valid(lock_target): lock_target = null; locked = false
 	if missiles_left <= 0 or missile_cd > 0.0 or not weapons: 
 		Sfx.play("ui_error")
 		return
@@ -423,6 +425,7 @@ func launch() -> void:
 	Game.rumble(0.5, 0.4, 0.25)
 
 func flare() -> void:
+	if player.dead: return
 	if flares_left <= 0:
 		Sfx.play("ui_error")
 		return
@@ -459,13 +462,16 @@ func _player_env(dt: float) -> void:
 	else: hud.border = 0.0
 	if m > 12050.0:
 		var c := Vector3(-p.x, 0, -p.z).normalized()
-		player.spawn(p + c * 200.0, c, player.speed)
+		var np := p + c * 200.0
+		for k in 10: np.y = maxf(np.y, world.region.surface(np.x + c.x * k * 120.0, np.z + c.z * k * 120.0) + 120.0 - k * 6.0)
+		player.spawn(np, c, player.speed)
 		_cam_rot = player.global_transform.basis.get_rotation_quaternion()
 	for ms in combat.missiles:
 		if ms.target == player:
 			Sfx.say("missile_warning")
 			break
 
+var _tree_t := 0.0
 func _collide() -> void:
 	var p := player.global_position
 	var reg := world.region
@@ -497,7 +503,8 @@ func _collide() -> void:
 	# koruny stromů
 	if p.y < h + 14.0:
 		var m := reg.mask(p.x, p.z)
-		if m.r > 0.55 and p.y < h + 4.0 + 13.0 * m.r and int(time * 30.0) % 4 == 0:
+		if m.r > 0.55 and p.y < h + 4.0 + 13.0 * m.r and time - _tree_t > 0.066:
+			_tree_t = time
 			player.hit(3.0, p, null)
 			player.vel *= 0.985
 			add_shake(0.35)
@@ -548,7 +555,7 @@ func finish(win: bool, extra := {}) -> void:
 	state = "end"
 	end_t = 0.0
 	Sfx.player_gun(false, false)
-	Sfx.lock_tone(0)
+	Sfx.lock_stop()
 	for m in muzzle: m.visible = false
 	var r := {win = win, score = score, time = time, kills = kills, tricks = tricks.total, counts = tricks.counts, shots = combat.shots, hits = combat.hits, respawns = respawns}
 	if rings: r.merge({rings = rings.n_pass, rings_total = rings.data.size()})
@@ -600,6 +607,7 @@ func _camera(dt: float) -> void:
 		cam.look_at(fw, cb.y)
 		_cam_rot = target
 		return
+	cam.near = 0.06 if cam_mode == 1 else 0.35
 	if cam_mode == 1:
 		var cp := t.origin + t.basis * Vector3(0, 1.1, -0.4)
 		var cc := player.model.find_child("CockpitCam", true, false) as Node3D
@@ -610,7 +618,6 @@ func _camera(dt: float) -> void:
 		var o := b * look * Vector3(0, L * 0.30, dist)
 		cam.global_position = t.origin + o + b * nz
 		cam.global_transform.basis = b * look * Basis(Vector3.RIGHT, -0.055)
-	player.model.visible = not (cam_mode == 1)
 	var gy := world.region.surface(cam.global_position.x, cam.global_position.z) + 1.5
 	if cam.global_position.y < gy: cam.global_position.y = gy
 

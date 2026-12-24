@@ -38,6 +38,29 @@ func _ready() -> void:
 					await get_tree().process_frame
 				for i in 200: await get_tree().process_frame
 				print("doběhlo ", lim > 0.0)
+			"cam":
+				app.sim.cam_mode = int(c[1])
+				for i in 14: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"near":
+				# letoun za prvním velkým cílem nebo protivníkem, vzdálenost v metrech
+				var g: Node3D = app.sim.enemies[0]
+				for x: Node3D in app.sim.enemies: if x is Capital: g = x
+				var d := float(c[1])
+				var p := g.global_position + g.global_transform.basis * Vector3(d * 0.75, d * 0.12, d * 0.65)
+				app.sim.player.global_transform = Transform3D(Basis.looking_at(g.global_position - p, Vector3.UP), p)
+				app.sim.set_process(true)
+				for i in 10: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"boom":
+				# výbuch před letounem: vzdálenost, velikost, počet snímků do pořízení
+				var pl: Node3D = app.sim.player
+				app.sim.fx.explosion(pl.global_position - pl.global_transform.basis.z * float(c[1]) + Vector3(18, 6, 0), float(c[2]), false)
+				for i in int(c[3]): await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
 			"photo":
 				app.open_photo()
 				for i in int(c[1]) if c.size() > 1 else 6: await get_tree().process_frame

@@ -6,6 +6,10 @@ on:
     branches: ["claude/**"]
   workflow_dispatch:
 
+defaults:
+  run:
+    shell: bash # zapíná pipefail
+
 permissions:
   contents: write
 
@@ -48,6 +52,16 @@ jobs:
         run: |
           cd game && godot --headless res://tests/check.tscn 2>&1 | tee ../check.log
           grep -q "kontrola hotova" ../check.log && ! grep -q CHYBA ../check.log
+
+      - name: Průchod hrou gamepadem a zkušební mise
+        run: |
+          cd game
+          timeout 300 godot --headless res://tests/pad.tscn 2>&1 | tee ../pad.log
+          grep -q "HOTOVO, chyb: 0" ../pad.log
+          for m in kruhy prvni cas_jezero; do
+            timeout 600 godot --headless res://tests/ui.tscn -- --fresh --unlock --do=run:700 --mission=$m --bot 2>&1 | tee ../m.log | grep VÝSLEDEK
+            grep -q '"win": true' ../m.log && ! grep -q "SCRIPT ERROR" ../m.log
+          done
 
       - name: Export
         run: balicek/sestavit.sh

@@ -3,6 +3,7 @@ class_name Style
 
 const INK := Color(0.93, 0.95, 0.96)
 const DIM := Color(0.93, 0.95, 0.96, 0.72)
+const HUD2 := Color(0.95, 0.97, 0.98, 0.9)
 const ACC := Color(1.0, 0.56, 0.16)
 const RED := Color(1.0, 0.27, 0.2)
 const GRN := Color(0.45, 0.9, 0.55)

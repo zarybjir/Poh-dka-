@@ -255,8 +255,17 @@ func _opt(p: Container, name_: String, get_: Callable, step_: Callable, w := 860
 		step_.call(d)
 		Sfx.play("ui_move")
 		ref.call()
+	var held := [0]
 	b.gui_input.connect(func(e: InputEvent) -> void:
-		if e.is_action_pressed("ui_left", true):
+		if e is InputEventJoypadMotion:
+			# jedno vychýlení páčky = jeden krok
+			if e.axis != JOY_AXIS_LEFT_X: return
+			var side := 0 if absf(e.axis_value) < (0.35 if held[0] != 0 else 0.55) else int(signf(e.axis_value))
+			if side != held[0]:
+				held[0] = side
+				if side != 0: ch.call(side)
+			b.accept_event()
+		elif e.is_action_pressed("ui_left", true):
 			ch.call(-1)
 			b.accept_event()
 		elif e.is_action_pressed("ui_right", true):

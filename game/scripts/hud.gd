@@ -109,7 +109,7 @@ func _tx(p: Vector2, s: String, size: int, col: Color, al := 0, w := 500) -> voi
 	var f := Style.font(w)
 	var sz := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size)
 	var x := p.x - (0.0 if al == 0 else (sz.x * 0.5 if al == 1 else sz.x))
-	c.draw_string(f, Vector2(x + 1.5, p.y + 1.5), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0, 0, 0, col.a * 0.55))
+	c.draw_string_outline(f, Vector2(x, p.y + 1.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 7, Color(0.02, 0.04, 0.06, col.a * 0.42))
 	c.draw_string(f, Vector2(x, p.y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 
 func _ln(a: Vector2, b: Vector2, col: Color, w := 2.0) -> void:
@@ -178,17 +178,17 @@ func _draw() -> void:
 	var x := S.x - 60.0
 	var y := S.y - 56.0
 	if sim.weapons:
-		_tx(Vector2(x, y), "RAKETY  %d" % sim.missiles_left, 30, Style.INK if sim.missiles_left > 0 else Style.DIM, 2)
-		_tx(Vector2(x, y - 38), "SVĚTLICE  %d" % sim.flares_left, 30, Style.INK if sim.flares_left > 0 else Style.DIM, 2)
-		_tx(Vector2(x, y - 76), "KANÓN" if p.stats.get("cannon", false) else "KULOMETY", 24, Style.RED if sim.overheat else Style.DIM, 2)
+		_tx(Vector2(x, y), "RAKETY  %d" % sim.missiles_left, 30, Style.INK if sim.missiles_left > 0 else Style.HUD2, 2)
+		_tx(Vector2(x, y - 38), "SVĚTLICE  %d" % sim.flares_left, 30, Style.INK if sim.flares_left > 0 else Style.HUD2, 2)
+		_tx(Vector2(x, y - 76), "KANÓN" if p.stats.get("cannon", false) else "KULOMETY", 24, Style.RED if sim.overheat else Style.HUD2, 2)
 		_bar(Vector2(x - 230, y - 90), Vector2(110, 8), sim.heat, Style.RED if sim.heat > 0.75 or sim.overheat else Style.INK)
 	# --- levý dolní roh: stav ---
 	var hp := p.hp / p.max_hp
-	_tx(Vector2(60, S.y - 118), "STAV", 24, Style.DIM)
+	_tx(Vector2(60, S.y - 118), "STAV", 24, Style.HUD2)
 	_bar(Vector2(150, S.y - 133), Vector2(240, 12), hp, Style.RED if hp < 0.3 else (Style.ACC if hp < 0.6 else Style.INK))
-	_tx(Vector2(60, S.y - 86), "TAH", 24, Style.DIM)
+	_tx(Vector2(60, S.y - 86), "TAH", 24, Style.HUD2)
 	_bar(Vector2(150, S.y - 101), Vector2(240, 12), p.throttle, Style.INK)
-	_tx(Vector2(60, S.y - 54), "POSÍLENÍ", 24, Style.DIM)
+	_tx(Vector2(60, S.y - 54), "POSÍLENÍ", 24, Style.HUD2)
 	_bar(Vector2(150, S.y - 69), Vector2(240, 12), p.boost, Style.BLU)
 	_radar(Vector2(S.x - 170, 190), 118.0, p)
 	# --- akrobacie ---
@@ -252,17 +252,17 @@ func _flight(S: Vector2, C: Vector2, p: Aircraft, K: float) -> void:
 	var xl := C.x - 520
 	var kmh := p.speed * 3.6 * K
 	_tx(Vector2(xl, yl), "%d" % int(kmh), 62, Style.RED if p.stalled else col, 2, 600)
-	_tx(Vector2(xl, yl + 30), "km/h" if K == 1.0 else "kt", 24, Style.DIM, 2)
-	_tx(Vector2(xl, yl + 62), "%.1f g" % p.g_load, 26, Style.RED if absf(p.g_load) > float(p.stats.gmax) * 0.92 else Style.DIM, 2)
+	_tx(Vector2(xl, yl + 30), "km/h" if K == 1.0 else "kt", 24, Style.HUD2, 2)
+	_tx(Vector2(xl, yl + 62), "%.1f g" % p.g_load, 26, Style.RED if absf(p.g_load) > float(p.stats.gmax) * 0.92 else Style.HUD2, 2)
 	var reg := sim.world.region
 	var agl := p.global_position.y - reg.surface(p.global_position.x, p.global_position.z)
 	var xr := C.x + 520
 	var FT := 1.0 if K == 1.0 else 3.281
 	_tx(Vector2(xr, yl), "%d" % int(p.global_position.y * FT), 62, col, 0, 600)
-	_tx(Vector2(xr, yl + 30), "m n. m." if FT == 1.0 else "ft", 24, Style.DIM)
-	_tx(Vector2(xr, yl + 62), "nad zemí %d" % int(maxf(agl, 0.0) * FT), 26, Style.RED if agl < 60 else Style.DIM)
+	_tx(Vector2(xr, yl + 30), "m n. m." if FT == 1.0 else "ft", 24, Style.HUD2)
+	_tx(Vector2(xr, yl + 62), "nad zemí %d" % int(maxf(agl, 0.0) * FT), 26, Style.RED if agl < 60 else Style.HUD2)
 	var vs := p.vel.y
-	_tx(Vector2(xr, yl + 92), "%+.0f m/s%s" % [vs, "  stoupavý proud" if p.updraft > 2.5 else ""], 24, Style.GRN if p.updraft > 2.5 else Style.DIM)
+	_tx(Vector2(xr, yl + 92), "%+.0f m/s%s" % [vs, "  stoupavý proud" if p.updraft > 2.5 else ""], 24, Style.GRN if p.updraft > 2.5 else Style.HUD2)
 	if p.stalled: _tx(Vector2(C.x, C.y + 130), "ZTRÁTA VZTLAKU", 40, Style.RED, 1, 600)
 	elif sim.pull_up and fmod(t, 0.5) < 0.32: _tx(Vector2(C.x, C.y + 130), "TERÉN", 48, Style.RED, 1, 600)
 	# kompas
@@ -360,17 +360,17 @@ func _ring(S: Vector2, C: Vector2, p: Aircraft) -> void:
 
 func _top(S: Vector2, C: Vector2) -> void:
 	_tx(Vector2(60, 84), Style.num(int(_shown_score)), int(56 + 8 * score_pop), Style.INK.lerp(Style.ACC, score_pop * 0.7), 0, 600)
-	_tx(Vector2(60, 114), "BODY", 22, Style.DIM)
+	_tx(Vector2(60, 114), "BODY", 22, Style.HUD2)
 	var m := sim.mission
 	var ti := m.pt if m.ph.get("t", "") == "rings" else sim.time
 	var lim: float = m.limit if m.ph.get("t", "") in ["rings", "tricks"] else 0.0
 	if lim > 0.0:
 		var left := maxf(lim - m.pt, 0.0)
 		_tx(Vector2(300, 84), Style.time(left), 44, Style.RED if left < 20.0 else Style.INK, 0, 500)
-		_tx(Vector2(300, 114), "ZBÝVÁ", 22, Style.DIM)
+		_tx(Vector2(300, 114), "ZBÝVÁ", 22, Style.HUD2)
 	else:
 		_tx(Vector2(300, 84), Style.time(ti), 44, Style.INK, 0, 500)
-		_tx(Vector2(300, 114), "ČAS", 22, Style.DIM)
+		_tx(Vector2(300, 114), "ČAS", 22, Style.HUD2)
 	if _split_t > 0.0 and not is_nan(_split): _tx(Vector2(300, 152), "%+.2f s" % _split, 34, Style.GRN if _split <= 0.0 else Style.RED)
 	var a := clampf((_obj_hold - _obj_t) * 1.5, 0.45, 1.0)
 	var y := 172.0

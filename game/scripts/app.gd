@@ -16,6 +16,12 @@ var _aq_t := 0.0
 var _aq_bad := 0.0
 var photo: Photo
 var fade: ColorRect
+var busy := false # probíhá přechod mezi obrazovkami
+var _wall := 0.0
+var _unfocused := false
+var _keep: Array[Resource] = []
+var _aq_good := 0.0
+var _aq_down := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -35,7 +41,12 @@ func _ready() -> void:
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fl.add_child(fade)
 	get_viewport().get_window().focus_exited.connect(func() -> void:
+		_unfocused = true
 		if sim and sim.state == "play" and not Game.args.has("bot"): pause())
+	get_viewport().get_window().focus_entered.connect(func() -> void: _unfocused = false)
+	Input.joy_connection_changed.connect(func(_d: int, on: bool) -> void:
+		if not on and Game.using_pad and sim and sim.state == "play": pause())
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	if Game.args.has("mission"):
 		start(Missions.by_id(Game.args.mission))
 		return
@@ -72,12 +83,16 @@ func _clear_flight() -> void:
 		hangar.queue_free()
 		hangar = null
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST: Game.store()
+
 func go(s: String) -> void:
+	if busy: return
 	stack.append(s)
 	_show()
 
 func back() -> void:
-	if stack.size() <= 1: return
+	if stack.size() <= 1 or busy: return
 	Sfx.play("ui_back")
 	stack.pop_back()
 	_show()
@@ -123,6 +138,8 @@ func pause() -> void:
 	_show()
 
 func resume() -> void:
+	if busy: return
+	Game.resumed = Engine.get_process_frames()
 	stack = []
 	_show()
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), false)
@@ -145,16 +162,27 @@ func open_photo() -> void:
 		resume())
 
 func quit_flight() -> void:
+	if busy: return
+	busy = true
+	if sim and cur.get("mode", "") == "endless" and sim.state != "end":
+		# předčasně ukončené vlny: rekord i odměna zůstávají
+		var id := str(cur.get("id", ""))
+		Game.save.best[id] = maxf(Game.save.best.get(id, 0.0), sim.score)
+		Game.save.credits += int(sim.score * 0.12)
+	Game.store()
 	Sfx.voice.stream_paused = false
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), false)
 	await _fade(1.0)
 	await open_menu()
+	busy = false
 
 func restart() -> void:
 	start(cur)
 
 ## Spustí misi nebo jiný režim
 func start(m: Dictionary) -> void:
+	if busy: return
+	busy = true
 	cur = m
 	get_tree().paused = false
 	Sfx.voice.stream_paused = false
@@ -180,7 +208,12 @@ func start(m: Dictionary) -> void:
 	add_child(world)
 	var t0 := Time.get_ticks_msec()
 	await world.build(cfg, _progress)
-	await _progress(0.93, "Příprava letounu")
+	await _progress(0.90, "Příprava letounu")
+	# modely protivníků předem, aby se hra při jejich příletu nezastavila
+	if _keep.is_empty():
+		for n: String in ["e1", "e2", "e3", "drone", "bomber", "airship", "flak", "sam"]:
+			_keep.append(load("res://models/enemies/%s.glb" % n))
+			await get_tree().process_frame
 	sim = Sim.new()
 	sim.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(sim)
@@ -208,11 +241,16 @@ func start(m: Dictionary) -> void:
 	loading = null
 	sim.set_process(true)
 	sim.state = "intro"
+	Game.apply_viewport()
+	_aq_t = 0.0; _aq_bad = 1.0; _aq_good = 0.0; _aq_down = false
+	busy = false
 	Sfx.ambience({"glockner": "winter_wind", "geiranger": "fjord"}.get(cfg.region, "alpine_valley"))
 	_fade(0.0, 0.5)
 	if Game.args.has("mission"): sim.intro_t = 3.0
 	while sim and sim.intro_t < 3.3: await get_tree().process_frame
-	if sim: sim.mission.begin()
+	if sim:
+		sim.mission.begin()
+		if _unfocused and not Game.args.has("bot"): pause()
 
 func _warmup() -> void:
 	# předem vykreslí efekty, aby se shadery nepřekládaly během boje
@@ -296,7 +334,7 @@ func _over(r: Dictionary) -> void:
 	for k in r.counts: sv.stats.tricks += r.counts[k]
 	var id := str(cur.get("id", ""))
 	if cur.get("time_attack", false) and r.win:
-		r.time = sim.mission.splits[-1]
+		r.time = sim.mission.final_t
 		r.medal = sim.mission.medal(r)
 		r.record = sim.ghost.save_if_best(r.time, sim.mission.splits)
 		var b: float = sv.best.get(id, 0.0)
@@ -319,8 +357,9 @@ func _over(r: Dictionary) -> void:
 	Game.store()
 	if Game.args.has("mission"):
 		print("VÝSLEDEK ", r)
+	var s0 := sim
 	await get_tree().create_timer(3.2).timeout
-	if sim == null: return
+	if sim == null or sim != s0: return
 	cur.result = r
 	stack = ["result"]
 	_show()
@@ -328,16 +367,29 @@ func _over(r: Dictionary) -> void:
 		Sfx.play(["", "medal_bronze", "medal_silver", "medal_gold"][r.medal])
 
 func _process(dt: float) -> void:
-	if hangar and sim == null: return
+	# návrat z uspání zařízení: hodiny poskočí
+	var now := Time.get_unix_time_from_system()
+	if now - _wall > 5.0 and _wall > 0.0 and sim and sim.state == "play" and OS.has_feature("template"): pause()
+	_wall = now
 	if sim == null or sim.state != "play" or not Game.opt.auto_quality or not OS.has_feature("template"): return
-	# automatické přizpůsobení: dlouhodobě nízká snímková frekvence sníží rozlišení vykreslování
+	# automatické rozlišení podle vytížení grafiky; při výkonové rezervě se obraz zase zostří
 	_aq_t += dt
-	if _aq_t < 6.0: return
+	if _aq_t < 5.0: return
 	var tgt: float = 1.0 / (Game.opt.fps if Game.opt.fps > 0 else 60)
-	_aq_bad = lerpf(_aq_bad, dt / tgt, 0.02)
+	var gpu := RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()) * 0.001
+	var load_ := gpu * 1.08 / tgt if gpu > 0.0001 else dt / tgt / 1.12
+	_aq_bad = lerpf(_aq_bad, load_, 0.02)
+	_aq_good = _aq_good + dt if _aq_bad < 0.74 else 0.0
 	var v := get_viewport()
-	if _aq_bad > 1.18 and v.scaling_3d_scale > 0.45:
-		v.scaling_3d_scale = maxf(v.scaling_3d_scale - 0.06, 0.44)
-		if v.scaling_3d_scale < 0.56 and world and world.clouds: world.clouds.steps = 22
-		_aq_t = 0.0
-		_aq_bad = 1.0
+	var top: float = [0.50, 0.59, 0.67, 0.77][Game.opt.quality]
+	var s := v.scaling_3d_scale
+	if _aq_bad > 1.0 and s > 0.45:
+		s = maxf(s - 0.06, 0.44)
+		_aq_down = true
+	elif _aq_good > (30.0 if _aq_down else 8.0) and s < top - 0.01 and gpu > 0.0001: s = minf(s + 0.05, top)
+	else: return
+	v.scaling_3d_scale = s
+	if world and world.clouds: world.clouds.steps = 22 if s < 0.56 else [20, 28, 40, 56][Game.opt.quality]
+	_aq_t = 0.0
+	_aq_good = 0.0
+	_aq_bad = 0.9

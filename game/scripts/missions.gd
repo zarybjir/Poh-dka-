@@ -61,10 +61,10 @@ const CAMPAIGN := [
 	{id = "roj", name = "Roj", region = "geiranger", brief = "drones", weather = "bouře", sun_elev = 22.0, sun_az = 230.0, music = "combat_2", skill = 0.55, start = [-1300, -9500, 500, 178],
 		desc = "Bezpilotní letouny přilétají ve skupinách a snaží se cíl obklíčit. Bouře zhoršuje viditelnost a způsobuje turbulence.", medals = [0, 6000, 9000],
 		phases = [{t = "kill", text = "Zničení roje", waves = [[{type = "drone", n = 4}], [{type = "drone", n = 5, dist = 2600.0}], [{type = "drone", n = 3}, {type = "ace", n = 1, dist = 3000.0}]]}]},
-	{id = "vzducholod", name = "Nad mraky", region = "hallstatt", brief = "airship", weather = "inverze", sun_elev = 13.0, sun_az = 120.0, music = "boss", skill = 0.6, start = [3500, -1000, 1500, 215],
+	{id = "vzducholod", name = "Nad mraky", region = "hallstatt", brief = "airship", weather = "inverze", sun_elev = 13.0, sun_az = 120.0, music = "boss", skill = 0.48, start = [3500, -1000, 1500, 215],
 		desc = "Obrněná vzducholoď krouží nad Dachsteinem. Trup chrání pancíř, zranitelné jsou motory a strojovny.", medals = [0, 9000, 12500],
 		phases = [{t = "kill", text = "Průlom stíhací ochranou", waves = [[{type = "fighter", n = 3}]]}, {t = "boss", text = "Zničení slabých míst vzducholodi", who = "airship", music = "boss", say = "boss", route = [[-1500, 1500, 1500], [-5500, 3500, 1500], [-3500, 8500, 1100], [3500, 8000, 1300], [5000, 2500, 1500]],
-			waves = [[{type = "fighter", n = 2, time = 60.0}], [{type = "ace", n = 1, time = 130.0}], [{type = "fighter", n = 2, time = 200.0}]]}]},
+			waves = [[{type = "fighter", n = 2, time = 80.0}], [{type = "ace", n = 1, time = 170.0}], [{type = "fighter", n = 2, time = 270.0}]]}]},
 ]
 
 const RACES := [

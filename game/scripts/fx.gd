@@ -56,18 +56,8 @@ func _puff(tex: String, tint: Vector3, em: float) -> ShaderMaterial:
 	return m
 
 ## Obecný jednorázový nebo trvalý zdroj obláčků
-func puffs(mat: ShaderMaterial, n: int, life: float, s0: float, s1: float, v: float, opts := {}) -> GPUParticles3D:
-	var p := GPUParticles3D.new()
-	p.amount = maxi(1, n)
-	p.lifetime = life
-	p.one_shot = opts.get("one", true)
-	p.explosiveness = opts.get("expl", 0.92)
-	p.fixed_fps = 0
-	p.interpolate = false
-	p.local_coords = false
-	p.randomness = 0.3
-	p.visibility_aabb = AABB(Vector3.ONE * -opts.get("box", 60.0), Vector3.ONE * 2.0 * opts.get("box", 60.0))
-	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+var _pm := {} # sdílené materiály částic
+func _puff_mat(s0: float, s1: float, v: float, opts: Dictionary) -> ParticleProcessMaterial:
 	var m := ParticleProcessMaterial.new()
 	m.direction = opts.get("dir", Vector3.UP)
 	m.spread = opts.get("spread", 180.0)
@@ -103,7 +93,23 @@ func puffs(mat: ShaderMaterial, n: int, life: float, s0: float, s1: float, v: fl
 	m.anim_speed_max = opts.get("aspeed", 0.9)
 	m.anim_offset_min = 0.0
 	m.anim_offset_max = opts.get("aoff", 0.1)
-	p.process_material = m
+	return m
+
+func puffs(mat: ShaderMaterial, n: int, life: float, s0: float, s1: float, v: float, opts := {}) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.amount = maxi(1, n)
+	p.lifetime = life
+	p.one_shot = opts.get("one", true)
+	p.explosiveness = opts.get("expl", 0.92)
+	p.fixed_fps = 0
+	p.interpolate = false
+	p.local_coords = false
+	p.randomness = 0.3
+	p.visibility_aabb = AABB(Vector3.ONE * -opts.get("box", 60.0), Vector3.ONE * 2.0 * opts.get("box", 60.0))
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var key := [n > 0, s0, s1, v, opts].hash()
+	if not _pm.has(key): _pm[key] = _puff_mat(s0, s1, v, opts)
+	p.process_material = _pm[key]
 	p.draw_pass_1 = quad
 	p.material_override = mat
 	add_child(p)
@@ -143,14 +149,7 @@ func flash(at: Vector3, e: float) -> void:
 	t.tween_property(l, "light_energy", 0.0, 0.45).set_ease(Tween.EASE_OUT)
 	t.tween_callback(func() -> void: l.visible = false)
 
-func sparks(at: Vector3, n: int, v: float) -> void:
-	var p := GPUParticles3D.new()
-	p.amount = maxi(n, 1)
-	p.lifetime = 0.8
-	p.one_shot = true
-	p.explosiveness = 1.0
-	p.fixed_fps = 0
-	p.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
+func _spark_mat(v: float) -> ParticleProcessMaterial:
 	var m := ParticleProcessMaterial.new()
 	m.spread = 180.0
 	m.initial_velocity_min = v * 0.3
@@ -164,7 +163,18 @@ func sparks(at: Vector3, n: int, v: float) -> void:
 	var ct := CurveTexture.new()
 	ct.curve = c
 	m.scale_curve = ct
-	p.process_material = m
+	return m
+
+func sparks(at: Vector3, n: int, v: float) -> void:
+	var p := GPUParticles3D.new()
+	p.amount = maxi(n, 1)
+	p.lifetime = 0.8
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.fixed_fps = 0
+	p.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
+	if not _pm.has(v): _pm[v] = _spark_mat(v)
+	p.process_material = _pm[v]
 	p.draw_pass_1 = spark_mesh
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(p)

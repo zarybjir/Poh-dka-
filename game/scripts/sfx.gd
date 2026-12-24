@@ -253,6 +253,9 @@ func player_gun(on: bool, cannon: bool) -> void:
 			p.volume_db = -80.0
 			play("gun_tail_cannon" if cannon else "gun_tail_mg", -3.0)
 
+func lock_stop() -> void:
+	for k in ["lock_beep", "lock_tone"]: if loops.has(k): (loops[k] as AudioStreamPlayer).stop()
+
 func lock_tone(st: int) -> void:
 	_loop_vol("lock_beep", 0.30 if st == 1 else 0.0)
 	_loop_vol("lock_tone", 0.30 if st == 2 else 0.0)
@@ -260,7 +263,10 @@ func lock_tone(st: int) -> void:
 func ambience(k: String) -> void:
 	for a in ["alpine_valley", "winter_wind", "fjord", "hangar_room"]:
 		if a != k and loops.has(a): (loops[a] as AudioStreamPlayer).volume_db = -80.0
-	if k != "": loop(k).volume_db = vol(k) - 6.0
+	if k != "":
+		var p := loop(k)
+		p.volume_db = vol(k) - 6.0
+		if p.stream and not p.playing: p.play()
 
 func stop_flight() -> void:
 	for k: String in loops:
@@ -277,13 +283,16 @@ func stop_flight() -> void:
 	voice.stop()
 	subtitle = ""
 
+var _mt := {} # přehrávač -> běžící změna hlasitosti
 func music(k: String, fade := 1.6) -> void:
 	if k == cur_music: return
 	cur_music = k
 	var old := music_a if music_a.playing else music_b
 	var nw := music_b if old == music_a else music_a
+	for q in [old, nw]: if _mt.has(q) and (_mt[q] as Tween).is_valid(): (_mt[q] as Tween).kill()
 	if old.playing:
 		var t := create_tween()
+		_mt[old] = t
 		t.tween_property(old, "volume_db", -60.0, fade)
 		t.tween_callback(old.stop)
 	var s := stream(k)
@@ -292,7 +301,9 @@ func music(k: String, fade := 1.6) -> void:
 	nw.stream = s
 	nw.volume_db = -40.0
 	nw.play()
-	create_tween().tween_property(nw, "volume_db", vol(k), fade * 0.6)
+	var up := create_tween()
+	_mt[nw] = up
+	up.tween_property(nw, "volume_db", vol(k), fade * 0.6)
 
 ## Rádio: klíč skupiny hlášek, volitelně konkrétní index
 func say(k: String, force := false, i := -1) -> void:

@@ -28,8 +28,10 @@ func _ready() -> void:
 	apply_options()
 
 func _load(p: String, into: Dictionary) -> void:
-	if args.has("fresh") or not FileAccess.file_exists(p): return
-	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
+	if args.has("fresh"): return
+	var j: Variant = null
+	for q: String in [p, p + ".bak"]:
+		if not (j is Dictionary) and FileAccess.file_exists(q): j = JSON.parse_string(FileAccess.get_file_as_string(q))
 	if j is Dictionary:
 		for k in j:
 			if into.has(k):
@@ -45,8 +47,10 @@ func store() -> void:
 		# zápis přes dočasný soubor, aby výpadek nezničil postup
 		var f := FileAccess.open(pair[0] + ".tmp", FileAccess.WRITE)
 		if f == null: continue
-		f.store_string(JSON.stringify(pair[1], "\t"))
+		var ok := f.store_string(JSON.stringify(pair[1], "\t"))
 		f.close()
+		if not ok or FileAccess.get_file_as_bytes(pair[0] + ".tmp").size() < 10: continue
+		if FileAccess.file_exists(pair[0]): DirAccess.copy_absolute(ProjectSettings.globalize_path(pair[0]), ProjectSettings.globalize_path(pair[0] + ".bak"))
 		DirAccess.rename_absolute(ProjectSettings.globalize_path(pair[0] + ".tmp"), ProjectSettings.globalize_path(pair[0]))
 
 func upgrades(id: String) -> Dictionary:
@@ -110,6 +114,9 @@ func _actions() -> void:
 	for a: String in m:
 		if not InputMap.has_action(a): InputMap.add_action(a, 0.02 if a.begins_with("pitch") or a.begins_with("roll") or a.begins_with("look") else 0.35)
 		for e: InputEvent in m[a]: InputMap.action_add_event(a, e)
+	# vestavěné akce Godotu A a B na gamepadu neobsahují, bez toho by nešla potvrdit žádná volba
+	InputMap.action_add_event("ui_accept", _btn(JOY_BUTTON_A))
+	InputMap.action_add_event("ui_cancel", _btn(JOY_BUTTON_B))
 	for p: Array in [["ui_left", _axis(JOY_AXIS_LEFT_X, -1.0)], ["ui_right", _axis(JOY_AXIS_LEFT_X, 1.0)], ["ui_up", _axis(JOY_AXIS_LEFT_Y, -1.0)], ["ui_down", _axis(JOY_AXIS_LEFT_Y, 1.0)]]:
 		InputMap.action_set_deadzone(p[0], 0.5)
 
@@ -125,6 +132,7 @@ func _curve(v: float) -> float:
 	a = (a - d) / (1.0 - d)
 	return signf(v) * (a * 0.55 + a * a * a * 0.45)
 
+var resumed := -100
 func read_flight() -> Dictionary:
 	var s: float = opt.sens
 	var p := _curve(Input.get_axis("pitch_down", "pitch_up")) * s
@@ -139,6 +147,9 @@ func read_flight() -> Dictionary:
 		look = Vector2(_curve(Input.get_axis("look_left", "look_right")), _curve(Input.get_axis("look_up", "look_down"))),
 	}
 	_smoke = false
+	# stisk, který zavřel nabídku, nesmí zároveň odpálit raketu nebo světlici
+	if Engine.get_process_frames() - resumed < 4:
+		r.missile = false; r.flare = false; r.target = false; r.camera = false; r.fire = false
 	return r
 
 ## Popisek ovladače pro nápovědu

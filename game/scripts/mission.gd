@@ -29,6 +29,8 @@ var tut_t := 0.0
 var _tut_acc := 0.0
 var lap_times: Array[float] = []
 var splits: Array[float] = []
+var final_t := 0.0 # výsledný čas tratě včetně penalizací
+var _boss_t := -1.0
 
 func setup(s: Sim, c: Dictionary) -> void:
 	sim = s
@@ -206,6 +208,11 @@ func _alive() -> int:
 
 func step(dt: float) -> void:
 	pt += dt
+	if _boss_t > 0.0:
+		_boss_t -= dt
+		if _boss_t <= 0.0 and failed == "":
+			_phase_done()
+			return
 	if failed != "": return
 	if _respawn_t > 0.0:
 		_respawn_t -= dt
@@ -351,6 +358,7 @@ func _ring_miss(_i: int) -> void:
 	sim.hud.message("Kruh vynechán")
 	Sfx.play("ring_miss")
 	Sfx.say("ring_missed")
+	splits.append(NAN) # mezičasy drží pořadí kruhů
 	if cfg.get("time_attack", false): pt += 5.0
 	for r in rivals: r.s += 110.0
 
@@ -368,6 +376,7 @@ func _race(dt: float) -> void:
 	if place == 1 and pt > 20.0: Sfx.say("race_lead")
 
 func _rings_end() -> void:
+	final_t = pt
 	if rivals.size() > 0:
 		cfg.place = place
 		if place > 3:
@@ -384,8 +393,7 @@ func on_trick(n: String) -> void:
 
 func on_kill(t: Node3D) -> void:
 	if t == boss: 
-		await sim.get_tree().create_timer(6.0).timeout
-		if is_instance_valid(sim) and sim.state == "play" and failed == "": _phase_done()
+		_boss_t = 6.0 # dopad vraku; počítá se ve hře, takže ho pauza nezruší
 
 func on_ally_down(t: Node3D) -> void:
 	if t == escort: _fail("Doprovázený letoun byl sestřelen")
