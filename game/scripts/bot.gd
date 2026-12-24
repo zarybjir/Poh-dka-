@@ -6,7 +6,9 @@ var fail := ""
 var log_ := false
 func p() -> Hrac: return L.player
 func pos() -> Vector3: return p().global_position
-func tick() -> void: await get_tree().physics_frame
+func tick() -> void:
+	await get_tree().physics_frame
+	if Game.args.has("stopa") and L.time >= float(Game.args.stopa) and Engine.get_physics_frames() % 6 == 0: print("res://stopa %.1f  %.2f %.2f %.2f v%.1f %s %s" % [L.time, pos().x, pos().y, pos().z, p().velocity.y, "Z" if p().is_on_floor() else "-", p().color + str(L.flags)])
 func _move(w: Vector3) -> void:
 	var x := w.dot(Kamera.right()); var y := w.dot(Kamera.up_dir())
 	for a in [["vpravo", x], ["vlevo", -x], ["nahoru", y], ["dolu", -y]]:
@@ -27,7 +29,7 @@ func _fight() -> bool:
 					_move((e.global_position - pos()).normalized() if is_instance_valid(e) else Vector3.ZERO); await tick()
 					if p().is_on_floor(): break
 				return true
-			_move(d.normalized() * .3); await tick(); stop(); await tap("stetec"); return true
+			_move(d.normalized() * .5); await tick(); stop(); await tap("stetec"); return true
 	return false
 ## Jde přímo na místo. Za pohybu zahání nepřátele.
 func go(x: float, z: float, tol := .22, tmax := 14.0) -> void:
@@ -71,7 +73,7 @@ func bounce(x1: float, z1: float, x2: float, z2: float, tmax := 9.0) -> void:
 		if p().dead: up = false
 		if t > tmax: bad("odraz na %.1f %.1f" % [x2, z2]); break
 	Input.action_release("skok"); stop(); for i in 3: await tick()
-func face(x: float, z: float) -> void: var d := Vector3(x, 0, z) - pos(); d.y = 0; _move(d.normalized() * .3); await tick(); await tick(); stop(); await tick()
+func face(x: float, z: float) -> void: var d := Vector3(x, 0, z) - pos(); d.y = 0; _move(d.normalized() * .5); await tick(); await tick(); stop(); await tick()
 func brush(x: float, z: float) -> void:
 	if fail != "": return
 	for i in 20: if p()._swing > 0: await tick()
@@ -100,6 +102,18 @@ func push(b: Vec, dx: int, dz: int, n := 1) -> void:
 		while b.global_position.distance_to(s) < .3 and t < 4.0: _move(Vector3(dx, 0, dz)); await tick(); t += .0167
 		stop(); if t >= 4.0: bad("bedna nejde tlačit z %.1f %.1f" % [s.x, s.z]); return
 		await until(func(): return not b.moving, 5.0, "bedna"); await wait(.05)
+## Dojde k houbám a zopakuje melodii.
+func melody(m: Melodie) -> void:
+	if fail != "" or m == null: return
+	await go(m.global_position.x, m.global_position.z + 2.0, .6); var k := 0
+	while not m.done and fail == "":
+		k += 1
+		if k > 3: bad("melodie"); return
+		await until(func(): return not m.p.get("_prvni", true) or m.done, 4.0, "ukázka"); await until(func(): return not m.playing, 15.0, "konec ukázky")
+		for n in m.seq():
+			if m.playing: break
+			var z: Vec = m.bells[n]; await go(z.position.x, z.position.z + 1.0); await until(func(): return m.i == 0 or not m.playing, 15.0); await brush(z.position.x, z.position.z)
+		await wait(1.0)
 func crouch(on: bool) -> void:
 	if on: Input.action_press("drep")
 	else: Input.action_release("drep")
@@ -113,10 +127,12 @@ func boss(b: Boss, tmax := 240.0) -> void:
 	while is_instance_valid(b) and not b.dead:
 		if L.time - t0 > tmax: bad("boss"); return
 		if p().dead or p().frozen: await tick(); continue
+		var out := (b.c - pos()) * Vector3(1, 0, 1)
+		if out.length() > b.ar + 1.0: _move(Vector3(0, 0, signf(out.z)) if absf(out.z) > .5 else Vector3(signf(out.x), 0, 0)); await tick(); continue
 		var d := b.global_position - pos(); d.y = 0
 		if b is BossVodnik:
 			var s: Strela = null; for e in L.enemies: if is_instance_valid(e) and e is Strela and not e.back: s = e
-			if s and s.global_position.distance_to(pos()) < 2.0: _move((s.global_position - pos()).normalized() * .3); await tick(); stop(); await tap("stetec")
+			if s and s.global_position.distance_to(pos()) < 2.0: _move((s.global_position - pos()).normalized() * .5); await tick(); stop(); await tap("stetec")
 			elif await _fight(): pass
 			else: var g := L.floor_pos(b.c); var q: Vector3 = Vector3(b.p.stred[0], 0, b.p.stred[1]) - pos(); q.y = 0; _move(q.limit_length(1.0) if q.length() > .5 else Vector3.ZERO); await tick()
 			continue

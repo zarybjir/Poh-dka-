@@ -33,6 +33,7 @@ var _drops := []
 var _drop_i := {}
 var _wrong := 0
 var _stuck := 0.0
+var _keep_r := []
 var _keep := []       # místa bez trávy
 var ready_ := false
 var music := ""
@@ -59,19 +60,28 @@ func voda(x: int, z: int, w: int, d: int, hl := -.7) -> void: dira(x, z, w, d, h
 ## Věc na souřadnicích x,z (střed). Výška se bere z terénu, jde ji zadat p.y. Podmínky obtížnosti p.od, p.do.
 func dej(c: GDScript, x: float, z: float, p := {}) -> Vec:
 	if Game.diff < p.get("od", 0) or Game.diff > p.get("do", 2): return null
-	var v: Vec = c.new(); v.L = self; v.p = p; v.id = p.get("id", ""); v.position = Vector3(x, p.get("y", maxf(floor_at(x, z), -20.0)), z); things.append(v); _keep.append(Vector2(x, z)); return v
-func kulisa(model: String, x: float, z: float, p := {}) -> Vec: p.model = model; return dej(Kulisa, x, z, p)
+	var v: Vec = c.new(); v.L = self; v.p = p; v.id = p.get("id", ""); v.position = Vector3(x, p.get("y", base_y(x, z)), z); things.append(v); _keep.append(Vector2(x, z)); return v
+## Ozdoba nebo stavba. V okolí (mimo podlahu) si vezme výšku okolí; plocha = poloměr srovnaného místa, h = jeho výška.
+func kulisa(model: String, x: float, z: float, p := {}) -> Vec:
+	p.model = model; if p.has("plocha"): ter.flats.append([x, z, p.plocha, p.get("h")]); _keep_r.append([Vector2(x, z), p.plocha + 1.5])
+	return dej(Kulisa, x, z, p)
 func nepritel(druh: String, x: float, z: float, p := {}) -> void:
 	if Game.diff < p.get("od", 0) or Game.diff > p.get("do", 2): return
 	var e := Nepritel.new(); e.L = self; e.druh = druh; e.p = p; e.position = Vector3(x, p.get("y", floor_at(x, z)), z); enemies.append(e)
 ## Kapky barvy: řada bodů. kap([[x,z],...]) nebo kap([[x,z,y],...])
-func kap(body: Array) -> void: for b in body: _drops.append([Vector3(b[0], (b[2] if b.size() > 2 else maxf(floor_at(b[0], b[1]), -20.0)) + .45, b[1]), null, false])
-func rada_kapek(x0: float, z0: float, x1: float, z1: float, n: int, dy := 0.0) -> void: for i in n: var k := float(i) / maxi(1, n - 1); var x := lerpf(x0, x1, k); var z := lerpf(z0, z1, k); kap([[x, z, maxf(floor_at(x, z), -20.0) + dy * sin(k * PI)]])
+func kap(body: Array) -> void: for b in body: _drops.append([Vector3(b[0], (b[2] if b.size() > 2 else base_y(b[0], b[1])) + .45, b[1]), null, false])
+func rada_kapek(x0: float, z0: float, x1: float, z1: float, n: int, dy := 0.0) -> void: for i in n: var k := float(i) / maxi(1, n - 1); var x := lerpf(x0, x1, k); var z := lerpf(z0, z1, k); kap([[x, z, base_y(x, z) + dy * sin(k * PI)]])
 func start(x: float, z: float) -> void: start_p = Vector3(x, floor_at(x, z), z); checkpoint = start_p
 
 # ---------------------------------------------------------------- dotazy na terén
 func floor_at(x: float, z: float) -> float: return ter.height(x, z)
 func is_floor(x: float, z: float) -> bool: return ter.is_floor(x, z)
+## Výška podlahy, nad dírou výška nejbližšího okraje.
+func base_y(x: float, z: float) -> float:
+	if is_floor(x, z): return floor_at(x, z)
+	var b := 0.0; var bd := 1e9; var c := Vector2i(floori(x), floori(z))
+	for i in range(-6, 7): for j in range(-6, 7): var q = ter.cells.get(c + Vector2i(i, j)); if q != null: var d := Vector2(c.x + i + .5 - x, c.y + j + .5 - z).length(); if d < bd: bd = d; b = q[0]
+	return b
 func hole_at(x: float, z: float) -> bool: return ter.holes.has(Vector2i(floori(x), floori(z)))
 func hole_level(x: float, z: float) -> float: return ter.holes.get(Vector2i(floori(x), floori(z)), NAN)
 func floor_pos(p: Vector3) -> Vector3: return Vector3(p.x, floor_at(p.x, p.z), p.z)
@@ -132,7 +142,9 @@ func _ready() -> void:
 	hud = Hud.new(); hud.L = self; add_child(hud)
 	player = Hrac.new(); player.L = self; player.position = start_p; player.safe = start_p; add_child(player)
 	jiskra = Jiskra.new(); jiskra.L = self; add_child(jiskra); jiskra.global_position = start_p + Vector3(-1, 2, 0)
-	for t in things: add_child(t); t.setup()
+	for t in things:
+		if t is Kulisa and not t.p.has("y"): t.position.y = ter.any_height(t.position.x, t.position.z)
+		add_child(t); t.setup()
 	for t in things: if t is Melodie: t.link()
 	for e in enemies: add_child(e); e.setup()
 	_make_drops(); add_child(cam); cam.jump_to(start_p); cam.current = true
@@ -267,6 +279,7 @@ func _scatter() -> void:
 		ter.add_child(mi)
 func _reserved(p: Vector2, r: float) -> bool:
 	for k in _keep: if k.distance_to(p) < r: return true
+	for k in _keep_r: if k[0].distance_to(p) < k[1] + r - 1.2: return true
 	return false
 ## Vysoká věc nesmí stínit výhled: směrem od kamery nesmí být blízko podlaha.
 func _blocks(c: Vector2i, h: float) -> bool:

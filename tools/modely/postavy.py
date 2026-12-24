@@ -101,7 +101,7 @@ def matysek():
     for s, n in ((1, "l"), (-1, "p")):
         R0 = v3((s*.112, .005, .525)); L0 = v3((s*.155, .005, .415)); W = v3((s*.176, -.004, .325))
         p.dej("ruka_"+n, sit(un(.02, kap(R0, L0, .046, .043), ell(L0+[0, 0, .0], .044)), (min(s*.05, s*.22), -.07, .35), (max(s*.05, s*.22), .08, .59), .0175), kos, "latka")
-        p.dej("predlokti_"+n, sit(un(.02, ell(L0, .0435), kap(L0, W+[0, 0, .012], .042, .044)), (min(s*.09, s*.24), -.07, .27), (max(s*.09, s*.24), .08, .47), .0175), kos, "latka")
+        p.dej("predlokti_"+n, sit(un(.02, ell(L0, .0465), kap(L0, W+[0, 0, .012], .0455, .044)), (min(s*.09, s*.24), -.07, .27), (max(s*.09, s*.24), .08, .47), .0175), kos, "latka")
         p.dej("predlokti_"+n, rot_t(hl_prof([(.026, -.010), (.043, -.012), (.047, .002), (.045, .016), (.03, .018)], 3), 14, W, (0, -s*12, 0)), mal("#fffaf0", "#d6cbd8", sum_=0), "latka")
         p.dej("predlokti_"+n, ruka_sit(W+[0, 0, -.004], 1.28, s), mal(PLET, PLET_S, sum_=0))
     # --- nohy
@@ -169,7 +169,7 @@ def anicka():
         R0 = v3((s*.110, .005, .525)); L0 = v3((s*.155, .005, .415)); W = v3((s*.176, -.004, .325)); lo = lambda a, z: (min(s*a, s*.24), -.08, z); hi = lambda a, z: (max(s*a, s*.24), .09, z)
         p.dej("ruka_"+n, sit(ell(R0+[s*.012, 0, -.012], (.056, .058, .060), (0, s*-22, 0)), lo(.04, .42), hi(.04, .60), .0175), TR, "latka")
         p.dej("ruka_"+n, sit(kap(R0, L0, .036, .034), lo(.04, .36), hi(.04, .58), .016), mal(PLET, PLET_S, sum_=0)); p.dej("ruka_"+n, rot_t(hl_prof([(.030, -.012), (.045, -.010), (.047, .004), (.034, .012)], 2), 14, (s*.139, .005, .462), (0, -s*22, 0)), bi, "latka")
-        p.dej("predlokti_"+n, sit(un(.02, ell(L0, .0345), kap(L0, W, .034, .033)), lo(.09, .27), hi(.09, .47), .016), mal(PLET, PLET_S, sum_=0)); p.dej("predlokti_"+n, ruka_sit(W+[0, 0, .004], 1.22, s), mal(PLET, PLET_S, sum_=0))
+        p.dej("predlokti_"+n, sit(un(.02, ell(L0, .0365), kap(L0, W, .036, .033)), lo(.09, .27), hi(.09, .47), .016), mal(PLET, PLET_S, sum_=0)); p.dej("predlokti_"+n, ruka_sit(W+[0, 0, .004], 1.22, s), mal(PLET, PLET_S, sum_=0))
         # --- nohy: pruhované punčochy a botky
         x = s*.060; pun = lambda P, N, C: np.where((np.sin(P[:, 2]*165) > .1)[:, None], C, L3("#e8685a")*(.8+.2*np.clip(P[:, 2:]*4, 0, 1)))
         p.dej("noha_"+n, rot_t([(.04, .10)]+[(.049, z) for z in np.linspace(.105, .235, 15)]+[(.045, .26), (.02, .275), (0, .28)], 14, (x, 0, 0)), mal("#fbf3e6", "#d9cfdd", fn=pun), "latka"); bota(x, p=p, uzel="noha_"+n, c="#a8412f", lem="#f3dfb4", vys=.095)

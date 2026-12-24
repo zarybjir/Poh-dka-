@@ -1,7 +1,190 @@
 {
- "uvod_1": {"kdo": "vypravec", "text": "Kdysi dávno ležela na půdě kouzelná kniha. Bydlely v ní všechny pohádky světa."},
- "uvod_2": {"kdo": "vypravec", "text": "Jednou v noci do ní vklouzl skřítek Kaňkal a rozlil inkoust. Všechny barvy zmizely."},
- "jiskra_skok": {"kdo": "jiskra", "text": "Před námi je potůček. Zkus ho přeskočit!"},
- "jiskra_stetec": {"kdo": "jiskra", "text": "To je kaňka! Mávni na ni štětcem."},
- "sova_1": {"kdo": "sova", "text": "Vítej, malý malíři. Mám pro tebe hádanku. Má to zuby, ale nekouše. Co je to?"}
+ "uvod_1": {
+  "kdo": "vypravec",
+  "text": "Kdysi dávno ležela na půdě kouzelná kniha. Bydlely v ní všechny pohádky světa."
+ },
+ "uvod_2": {
+  "kdo": "vypravec",
+  "text": "Jednou v noci do ní vklouzl skřítek Kaňkal. Rozlil inkoust a všechny barvy zmizely."
+ },
+ "uvod_3": {
+  "kdo": "vypravec",
+  "text": "Pohádkové bytosti zesmutněly. Bez barev si nikdo nepamatoval, jak má příběh pokračovat."
+ },
+ "uvod_4": {
+  "kdo": "vypravec",
+  "text": "Ale na půdě někdo našel kouzelný štětec. Stačilo otevřít knihu a skočit dovnitř."
+ },
+ "zaver_1": {
+  "kdo": "vypravec",
+  "text": "Kaňkal nebyl zlý. Byl to jen inkoustový skřítek, kterého nikdo nikdy nevybarvil."
+ },
+ "zaver_2": {
+  "kdo": "vypravec",
+  "text": "Teď měl barev dost pro sebe i pro ostatní. Slíbil, že bude knihu hlídat a opravovat."
+ },
+ "zaver_3": {
+  "kdo": "vypravec",
+  "text": "A pohádky? Ty zase svítí všemi barvami. Zazvonil zvonec a téhle pohádky je konec."
+ },
+ "svet_1": {
+  "kdo": "vypravec",
+  "text": "Les, kde rostou muchomůrky vyšší než stromy a z komína voní perník."
+ },
+ "svet_2": {
+  "kdo": "vypravec",
+  "text": "Tiché tůně, mlýnská kola a vodník, který ztratil svou zelenou."
+ },
+ "svet_3": {
+  "kdo": "vypravec",
+  "text": "Hluboko pod horou svítí krystaly. Něco velkého tam smutně vzdychá."
+ },
+ "svet_4": {
+  "kdo": "vypravec",
+  "text": "Království, kde sníh nikdy netaje a po ledu se jezdí po bříšku."
+ },
+ "svet_5": {
+  "kdo": "vypravec",
+  "text": "Zámek z knih a inkoustu. Nahoře ve věži sedí ten, kdo to všechno začal."
+ },
+ "jiskra_dal": {
+  "kdo": "jiskra",
+  "text": "Pojď dál za mnou. Barvy čekají!"
+ },
+ "barva_r": {
+  "kdo": "jiskra",
+  "text": "Tady je potřeba červená. Ta s jablíčkem."
+ },
+ "barva_b": {
+  "kdo": "jiskra",
+  "text": "Tady je potřeba modrá. Ta s kapkou."
+ },
+ "barva_y": {
+  "kdo": "jiskra",
+  "text": "Tady je potřeba žlutá. Ta s hvězdičkou."
+ },
+ "barva_g": {
+  "kdo": "jiskra",
+  "text": "Tady je potřeba zelená. Smíchej modrou a žlutou."
+ },
+ "barva_o": {
+  "kdo": "jiskra",
+  "text": "Tady je potřeba oranžová. Smíchej červenou a žlutou."
+ },
+ "barva_p": {
+  "kdo": "jiskra",
+  "text": "Tady je potřeba fialová. Smíchej červenou a modrou."
+ },
+ "mix_g": {
+  "kdo": "jiskra",
+  "text": "Modrá a žlutá je zelená!"
+ },
+ "mix_o": {
+  "kdo": "jiskra",
+  "text": "Červená a žlutá je oranžová!"
+ },
+ "mix_p": {
+  "kdo": "jiskra",
+  "text": "Červená a modrá je fialová!"
+ },
+ "u11_vitej": {
+  "kdo": "jiskra",
+  "text": "Ahoj! Já jsem Jiskra. Půjdeme spolu a vrátíme pohádkám barvy."
+ },
+ "u11_skok": {
+  "kdo": "jiskra",
+  "text": "Před námi je potůček. Zkus ho přeskočit!"
+ },
+ "u11_drep": {
+  "kdo": "jiskra",
+  "text": "Tady je nízko. Sehni se a prolez pod kmenem."
+ },
+ "u11_kanka": {
+  "kdo": "jiskra",
+  "text": "Pozor, kaňka! Mávni na ni štětcem, nebo na ni skoč."
+ },
+ "u11_bedna": {
+  "kdo": "jiskra",
+  "text": "Vidíš bednu? Zatlač ji na desku s hvězdou. Brána se otevře."
+ },
+ "u11_kameny": {
+  "kdo": "jiskra",
+  "text": "Skákej z kamene na kámen. Když spadneš, bublina tě vrátí."
+ },
+ "u11_zajic": {
+  "kdo": "jiskra",
+  "text": "Zajíc má hlad. Najdi mrkev a dones mu ji."
+ },
+ "u11_paka": {
+  "kdo": "jiskra",
+  "text": "Zatáhni za páku. Třeba se objeví most."
+ },
+ "u12_kalisek": {
+  "kdo": "jiskra",
+  "text": "Namoč štětec do červené barvy. Pak vybarvi náčrt muchomůrky."
+ },
+ "u12_houba": {
+  "kdo": "jiskra",
+  "text": "Další náčrt! Namoč štětec a vybarvi ho. Houba tě vyhodí nahoru."
+ },
+ "u12_plosina": {
+  "kdo": "jiskra",
+  "text": "Počkej, až plošina připluje blíž. Pak na ni skoč."
+ },
+ "u12_melodie": {
+  "kdo": "jiskra",
+  "text": "Poslouchej, jak houby hrají. Potom melodii zopakuj štětcem."
+ },
+ "u12_voda": {
+  "kdo": "jiskra",
+  "text": "Tahle voda je široká. Zatlač do ní bednu, bude z ní kámen."
+ },
+ "u12_hadanka": {
+  "kdo": "jiskra",
+  "text": "Sova má hádanku. Zeptej se jí."
+ },
+ "u13_tvary": {
+  "kdo": "jiskra",
+  "text": "U brány chybí tvary. Najdi je a polož každý na jeho místo."
+ },
+ "u13_dlazdice": {
+  "kdo": "jiskra",
+  "text": "Projdi se po všech dlaždicích, ať jsou barevné."
+ },
+ "u13_boss": {
+  "kdo": "jiskra",
+  "text": "Velká kaňka! Uhýbej, dokud se neunaví. Pak na ni mávni štětcem."
+ },
+ "zajic_1": {
+  "kdo": "zajic",
+  "text": "Ach jo. Mrkev mi spadla tam nahoru a já tak vysoko neskočím."
+ },
+ "zajic_2": {
+  "kdo": "zajic",
+  "text": "Přineseš mi ji? Mám za ni klíč od brány."
+ },
+ "zajic_3": {
+  "kdo": "zajic",
+  "text": "Mňam, křupavá! Tady je klíč. Děkuju!"
+ },
+ "sova_u12": {
+  "kdo": "sova",
+  "text": "Hú, hú. Kdo chce projít, uhodne hádanku."
+ },
+ "sova_ano": {
+  "kdo": "sova",
+  "text": "Hú! Správně. Brána je otevřená."
+ },
+ "had_hreben": {
+  "kdo": "sova",
+  "text": "Má to zuby, ale nekouše. Co je to?"
+ },
+ "jezibaba_1": {
+  "kdo": "jezibaba",
+  "text": "Neboj se, děťátko. Pečený jsou tu jenom perníčky."
+ },
+ "jezibaba_2": {
+  "kdo": "jezibaba",
+  "text": "Ale za chaloupkou řádí veliká kaňka. Dupe a dupe, až mi padá poleva ze střechy!"
+ }
 }

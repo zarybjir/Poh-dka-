@@ -1,0 +1,39 @@
+extends Level
+## 1-3: tvary do perníkových soklů, vybarvení dlaždic, ježibaba, souboj s Velkou kaňkou.
+var t := []; var so := []; var pk: Vec; var pl_: Vec; var jb: Vec; var boss_: Boss; var ka: Vec
+func build() -> void:
+	title = "Perníková chaloupka"; styl.cesta = "pernik"
+	pole(-4, -3, 14, 6, 0); pole(10, -5, 14, 10, 0); pole(12, -10, 4, 5, 1); pole(20, 5, 4, 4, 0); pole(24, -1, 1, 3, 0)
+	pole(25, -5, 13, 10, 0); pole(38, -1, 1, 3, 0); pole(39, -3, 7, 6, 0); pole(41, -9, 4, 6, 0)
+	voda(41, -17, 4, 8, -.7); pole(41, -12, 1, 1, 0); pole(43, -14, 2, 1, 0)
+	pole(39, -30, 11, 13, 0); pole(50, -25, 1, 3, 0); kruh(60, -23.5, 9.0, 0); pole(69, -25, 9, 4, 0)
+	cesta([[-3, 0], [24, .5], [46, .5]], 2); cesta([[43, 0], [43, -9]], 2); cesta([[43, -17], [44, -23.5], [52, -23.5]], 2); cesta([[68, -23.5], [77, -23.5]], 2)
+	start(-1, 0)
+	kulisa("chaloupka_pernik", 44.5, -34, {"plocha": 5, "h": .25, "rot": 0}); kulisa("lampa", 41, -28.5); kulisa("lampa", 48.6, -28.5); kulisa("lavicka", 40.2, -26, {"rot": 90}); kulisa("domek_houba", 31, -9.5, {"plocha": 3.4, "h": 0.5}); kulisa("stan_trh", 4, -6.5, {"plocha": 3, "h": .5})
+	dej(Napoveda, 8, 0, {"veta": "u13_tvary", "vzdy": true, "nez": "s1&s2"}); dej(Napoveda, 27, .5, {"veta": "u13_dlazdice", "nez": "dl"}); dej(Napoveda, 43, -8, {"veta": "u11_kameny"}); dej(Napoveda, 53.2, -23.5, {"veta": "u13_boss", "r": 2.5, "nez": "boss", "vzdy": true})
+	# tvary
+	var S := [["tvar_hvezda", 14, -9, "s1"], ["tvar_srdce", 22, 7.6, "s2"], ["tvar_mesic", 18, -3.6, "s3"]]
+	for i in Hra.diff(2, 3, 3): t.append(dej(Nosit, S[i][1], S[i][2], {"model": S[i][0]})); so.append(dej(Sokl, 23, [-2.6, 3.4, -4.2][i] if i < 2 else -4.4, {"chce": S[i][0], "id": S[i][3]}))
+	if Game.diff == 2: dej(Nosit, 12.6, 3.8, {"model": "tvar_kapka"})
+	dej(Brana, 24.5, .5, {"kdyz": "s1&s2" if Game.diff == 0 else "s1&s2&s3"})
+	nepritel("kanka", 17, 2); nepritel("pichlous", 14, -7, {"od": 1, "trasa": [[13, -6.5], [15, -6.5]]}); nepritel("kanka", 21, 4, {"od": 2}); nepritel("plivnik", 45, -1.6, {}); nepritel("kanka", 42, -21, {}); nepritel("letavka", 45, -20, {"od": 1})
+	# dlaždice: jedním tahem na vyšší obtížnosti
+	pl_ = dej(Policko, 29.5, -1.5, {"id": "dl", "jeden_tah": true, "mapa": ["S##", "###", "###"] if Game.diff == 0 else ["S###", "#.##", "####", "####"]}); dej(Brana, 38.5, .5, {"kdyz": "dl"})
+	dej(Kasna, 40.8, 1.8, {}); ka = dej(Kasna, 47.8, -26.8, {"dosah": 3.9})
+	jb = dej(Npc, 43.6, -28, {"model": "jezibaba", "vyska": 1.3, "reci": ["jezibaba_1", "jezibaba_2"], "samo": true, "id": "jezi", "rot": 0}); dej(Brana, 50.5, -23.5, {"kdyz": "jezi"})
+	rada_kapek(1, 0, 9, 0, 5); rada_kapek(14, -6, 14, -8, 2); rada_kapek(22, 4, 22, 6.5, 3); rada_kapek(26.5, -3.6, 35, -3.6, 5); rada_kapek(43, -4, 43, -8.5, 3); kap([[41.5, -11.5], [44, -13.5]]); rada_kapek(45, -26.5, 49, -26.5, 3); rada_kapek(70, -23.5, 73, -23.5, 3)
+	dej(Pismeno, 13, -9.2, {"cislo": 0, "znak": "D"}); dej(Pismeno, 44.3, -13.5, {"cislo": 1, "znak": "U"}); dej(Truhla, 36.6, -3.8, {"obsah": "pismeno", "cislo": 2, "kdyz": "dl"}); dej(Srdicko, 48.6, -17.8)
+	boss_ = BossKanka.new(); boss_.L = self; boss_.p = {"r": 8.4}; boss_.position = Vector3(62, 0, -23.5); enemies.append(boss_); dej(Srdicko, 60, -31.2); dej(Srdicko, 60, -15.8)
+	dej(Brana, 68.8, -23.5, {"kdyz": "boss"}); dej(Cil, 75, -23.5)
+func _process(dt: float) -> void:
+	super(dt)
+	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and player.global_position.distance_to(Vector3(60, 0, -23.5)) < 7.2: boss_.begin()
+func solve(b: Bot) -> void:
+	await b.go(12.5, -3); await b.jump(13.4, -6.2); await b.go(13.1, -8.4); await b.at(t[0], -.2, 1.0); await b.go(13.6, -5.6); await b.go(14, -3.4); await b.go(21.6, -2.6); await b.use(23, -2.6); await b.flag("s1")
+	await b.go(21.5, 4); await b.go(21.5, 6.6); await b.use(22, 7.6); await b.go(21.5, 3.4); await b.use(23, 3.4); await b.flag("s2")
+	if Game.diff > 0: await b.go(18, -2.4); await b.use(18, -3.6); await b.go(21.6, -4.2); await b.use(23, -4.4); await b.flag("s3")
+	await b.go(23, .5); await b.go(27.6, .5); await b.go(27.6, -1.5)
+	var pt := [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1], [0, 2], [1, 2], [2, 2]] if Game.diff == 0 else [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [1, 2], [2, 2], [2, 3], [3, 3], [3, 2], [3, 1], [2, 1], [2, 0], [3, 0]]
+	if Game.diff > 0: pt = [[1, 0], [0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [1, 2], [2, 2], [2, 3], [3, 3], [3, 2], [3, 1], [2, 1], [2, 0], [3, 0]]; await b.go(30.5, -3)
+	for q in pt: await b.go(29.5 + q[0], -1.5 + q[1], .15)
+	await b.flag("dl"); await b.go(35.4, -3); await b.use(36.6, -3.8); await b.wait(.8); await b.go(37, .5); await b.go(41, 0); await b.go(43, -3); await b.go(41.8, -8.6); await b.jump(41.5, -11.5, .35); await b.jump(43.7, -13.5, .35); await b.jump(43.5, -17.8); await b.go(44, -24.5); await b.go(43.8, -26); await b.flag("jezi"); await b.go(49, -23.5); await b.go(54, -23.5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(67, -23.5); await b.go(74, -23.5, .8)

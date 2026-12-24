@@ -8,8 +8,8 @@ def inkoust(z=None, c=K2, spod=K1, vrch=K3, sila=.45):
     def fn(P, N, C): k = hlad(.62, .98, N @ S)[:, None]*sila; r = hlad(.35, -.5, N[:, 2])[:, None]*.35; return C*(1-k)+L3("#7f6cd8")*k+L3("#3c55b8")*r*.45
     return mal(c, spod, vrch, z=z, sum_=.05, fr=5, fn=fn)
 def lesk(p, uz, f, x, z, r, rot=28, stred=None, smer=(0, -1, 0), b=LESK):
-    p.dej(uz, nalep(f, kruh(x, z, r*.46, r, 16, rot, 2.3), r*.05, 2, smer, stred), ploch(b), "hladka.ciste", 0)
-    a = math.radians(rot); p.dej(uz, nalep(f, kruh(x+math.sin(a)*r*1.62, z-math.cos(a)*r*1.62, r*.30, r*.34, 10), r*.05, 1, smer, stred), ploch(b), "hladka.ciste", 0)
+    p.dej(uz, nalep(f, kruh(x, z, r*.46, r, 16, rot, 2.3), r*.08, 2, smer, stred), ploch(b), "hladka.ciste", 0)
+    a = math.radians(rot); p.dej(uz, nalep(f, kruh(x+math.sin(a)*r*1.62, z-math.cos(a)*r*1.62, r*.30, r*.34, 10), r*.08, 1, smer, stred), ploch(b), "hladka.ciste", 0)
 def louze(R, r, n, seed=0, y=.92):
     """Kapky inkoustu kolem spodku."""
     g = np.random.default_rng(seed); return [ell((R*g.uniform(.86, 1.12)*math.sin(a), -R*y*g.uniform(.86, 1.12)*math.cos(a), r*.38), (r*g.uniform(.8, 1.25), r*g.uniform(.8, 1.25), r*.62)) for a in np.linspace(0, 2*np.pi, n, False)+.3]
@@ -24,15 +24,16 @@ def pusa(p, f, z, s, rodic="telo", **k): c = paprsek(f, A([[0, -3, z]]), A([[0, 
 def kanka():
     p = Postava(); p.uzel("telo", (0, 0, 0))
     f = nad_zemi(.02, un(.06, un(.09, ell((0, 0, .20), (.215, .195, .20)), cara([(0, .01, .30), (0, .02, .43), (.03, .03, .535), (.085, .025, .565)], [.13, .062, .036, .022], .03)), obe(0, ell((.215, -.05, .20), (.055, .05, .075), (0, 25, 0))), *louze(.20, .075, 7, 1)))
-    p.dej("telo", sit(f, (-.36, -.34, -.02), (.36, .34, .64), .020), inkoust((0, .55))); oci(p, f, .078, .285, .078, sklon=8, vicko=58); pusa(p, f, .165, 1.25, zuby=[(-.022, .008, .016), (.020, .007, .013)]); lesk(p, "telo", f, -.115, .385, .038)
+    p.dej("telo", sit(f, (-.36, -.34, -.02), (.36, .34, .64), .020), inkoust((0, .55))); oci(p, f, .078, .285, .078, sklon=8, vicko=58); pusa(p, f, .165, 1.25, zuby=[(-.022, .008, .016), (.020, .007, .013)]); lesk(p, "telo", f, -.092, .392, .034)
     for x, y, r in ((.30, -.16, .030), (-.31, .06, .024), (.12, .30, .028)): p.dej("telo", elip((x, y, r*.3), (r, r, r*.6), sub=2), inkoust())
     p.hotovo()
-def kridlo_net(s, L=.36, H=.27, x0=.12, z0=.36, y0=.03):
-    """Blanité křídlo se zářezy dole: u podél rozpětí, v od horní hrany dolů."""
-    def horni(u): return .10*np.sin(np.pi*np.minimum(u*1.25, 1))*1.1-.055*np.clip(u-.75, 0, 1)*4
+def kridlo_net(s, L=.36, H=.27, x0=.12, z0=.36, y0=.03, n=3, tl=.012):
+    """Blanité křídlo se zářezy dole: u podél rozpětí, v od dolního okraje nahoru. L = délka, H = hloubka blány."""
+    k = L/.36
+    def horni(u): return (.10*np.sin(np.pi*np.minimum(u*1.25, 1))*1.1-.055*np.clip(u-.75, 0, 1)*4)*k
     def fn(u, v):
-        x = x0+L*u; t = horni(u); sp = -H*(1-u)**.55*(1-.30*np.abs(np.sin(np.pi*3*u)))-.02; z = z0+sp+(t-sp)*v; y = y0+.05*np.sin(np.pi*u)*(1-v)-.02*u; return np.stack([s*x, y, z], 1)
-    return plocha(fn, 22, 6, tl=.012, ven=s), fn, horni
+        x = x0+L*u; t = horni(u); sp = -H*(1-u)**.55*(1-.30*np.abs(np.sin(np.pi*n*u)))-.02*k; z = z0+sp+(t-sp)*v; y = y0+(.05*np.sin(np.pi*u)*(1-v)-.02*u)*k; return np.stack([s*x, y, z], 1)
+    return plocha(fn, 7*n+1, 6, tl=tl, ven=s), fn, horni
 def letavka():
     p = Postava(); p.uzel("telo", (0, 0, .30)); f = un(.05, ell((0, 0, .31), (.150, .140, .150)), ell((0, .01, .20), (.085, .08, .07)), cara([(0, .01, .17), (0, .02, .10), (.012, .03, .06)], [.045, .024, .010], .02))
     for s in (1, -1): f = un(.03, f, roz(.02, cara([(s*.07, .01, .42), (s*.115, .01, .50), (s*.135, .015, .56)], [.055, .036, .010], .02), ell((s*.112, -.045, .49), (.026, .028, .055), (0, s*15, 0))))
@@ -120,13 +121,13 @@ def velka_kanka():
     for x, y, z, L, r in ((.62, -.30, 1.30, .30, .075), (-.66, -.12, 1.15, .36, .085), (-.42, .50, 1.35, .4, .08), (.50, .45, 1.2, .45, .08)): f = un(.10, f, cara([(x*.92, y*.92, z), (x*1.18, y*1.18, z-L*.5), (x*1.24, y*1.24, z-L)], [r, r*.75, r*1.05], .04))
     p.dej("telo", sit(f, (-1.35, -1.25, -.03), (1.35, 1.25, 2.4), .075, .55), inkoust((0, 2.1))); oci(p, f, .245, 1.58, .245, dr=(1, .84), vicko=40, sklon=-10); pusa(p, f, 1.06, 6.4, sx=1.25, zuby=[(-.034, .0075, .013), (-.013, .009, .016), (.011, .0075, .011), (.032, .008, .015)]); lesk(p, "telo", f, -.40, 1.86, .10); lesk(p, "telo", f, .62, .92, .11, -18)
     # korunka z kapek
-    p.uzel("korunka", (0, .03, 2.17), "telo"); b = v3((0, .03, 2.15)); KC = mal("#7ec8f0", "#4b7fd0", "#d8f4ff"); p.dej("korunka", hadice([b+v3((.235*math.sin(a), -.235*math.cos(a), .03)) for a in np.linspace(0, 2*np.pi, 25)], .050, 8, 1, False, konec=False), KC)
+    p.uzel("korunka", (0, .03, 2.17), "telo"); b = v3((0, .03, 2.15)); KC = mal("#7ec8f0", "#4b7fd0", "#d8f4ff"); p.dej("korunka", hadice([b+v3((.275*math.sin(a), -.275*math.cos(a), .02)) for a in np.linspace(0, 2*np.pi, 25)], .050, 8, 1, False, konec=False), KC)
     for i in range(7):
-        a = 2*np.pi*i/7; d = v3((math.sin(a), -math.cos(a), 0)); h = .27+.05*(i == 0); q = rot_t(hl_prof([(0, -.075), (.050, -.055), (.070, 0), (.050, .065), (.018, .13), (0, .17)], 4), 12); p.dej("korunka", q.pos(b+d*.262+v3((0, 0, h-.175)), (math.degrees(.22)*-d[1]*-1, math.degrees(.22)*d[0], 0), 1.12 if i == 0 else .95), KC); p.dej("korunka", elip(b+d*.325+v3((-.012, 0, h-.155)), (.014, .014, .024), sub=1), ploch("#ffffff"), "hladka.ciste", 0)
+        a = 2*np.pi*i/7; d = v3((math.sin(a), -math.cos(a), 0)); h = .27+.05*(i == 0); q = rot_t(hl_prof([(0, -.075), (.050, -.055), (.070, 0), (.050, .065), (.018, .13), (0, .17)], 4), 12); p.dej("korunka", q.pos(b+d*.300+v3((0, 0, h-.185)), (math.degrees(.22)*-d[1]*-1, math.degrees(.22)*d[0], 0), 1.25 if i == 0 else 1.08), KC); p.dej("korunka", elip(b+d*.366+v3((-.012, 0, h-.165)), (.014, .014, .024), sub=1), ploch("#ffffff"), "hladka.ciste", 0)
     for s, n in ((1, "l"), (-1, "p")):
         S = v3((s*.62, -.05, 1.42)); E = v3((s*1.02, -.16, 1.10)); W = v3((s*1.10, -.38, .78)); p.uzel("ruka_"+n, S, "telo"); p.uzel("predlokti_"+n, E, "ruka_"+n)
-        p.dej("ruka_"+n, sit(cara([S, (s*.86, -.08, 1.32), E], [.20, .165, .155], .08), (min(s*.3, s*1.4), -.5, .7), (max(s*.3, s*1.4), .4, 1.8), .062), inkoust((.7, 1.7)))
-        h = un(.07, kap(E, W, .155, .15), ell(W+[0, -.05, -.10], (.21, .19, .18)), *[cara([W+[s*x, -.08+y, -.16], W+[s*x*1.35, -.13+y, -.31], W+[s*x*1.35, -.17+y, -.39]], [.085, .070, .055], .03) for x, y in ((-.13, 0), (0, -.06), (.13, 0))], cara([W+[-s*.13, -.12, -.03], W+[-s*.24, -.24, -.10]], [.075, .062], .03))
+        p.dej("ruka_"+n, sit(cara([S, (s*.86, -.08, 1.32), E], [.20, .165, .140], .08), (min(s*.3, s*1.4), -.5, .7), (max(s*.3, s*1.4), .4, 1.8), .062), inkoust((.7, 1.7)))
+        h = un(.07, kap(E, W, .162, .15), ell(W+[0, -.05, -.10], (.21, .19, .18)), *[cara([W+[s*x, -.08+y, -.16], W+[s*x*1.35, -.13+y, -.31], W+[s*x*1.35, -.17+y, -.39]], [.085, .070, .055], .03) for x, y in ((-.13, 0), (0, -.06), (.13, 0))], cara([W+[-s*.13, -.12, -.03], W+[-s*.24, -.24, -.10]], [.075, .062], .03))
         p.dej("predlokti_"+n, sit(h, (min(s*.6, s*1.6), -.9, .2), (max(s*.6, s*1.6), .15, 1.35), .058), inkoust((.3, 1.2)))
     for x, y, r in ((1.15, -.75, .12), (-1.22, -.50, .10), (.6, 1.15, .12), (-.9, .95, .09)): p.dej("telo", elip((x, y, r*.3), (r, r, r*.6), sub=2), inkoust())
     p.hotovo(dosah=.35)

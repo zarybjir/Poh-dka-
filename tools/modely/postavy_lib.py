@@ -165,6 +165,11 @@ def plat(f, osa, th0, th1, z0, z1, off=.01, tl=.012, nu=24, nv=8, dno=False, R=1
         o = np.stack([osa[0]+0*z, osa[1]+0*z, z], 1); try_ = off(th, v) if callable(off) else off
         return paprsek(f, o+d*R, -d, R)+d*np.reshape(try_, (-1, 1))
     return plocha(fn, nu, nv, ux, tl, dno)
+def promit(f, Q, s, R):
+    """Promítne body Q ze směru s na povrch f; kde paprsek mine, přitáhne bod k nejbližšímu povrchu."""
+    P = paprsek(f, Q+s*R, np.broadcast_to(-s, Q.shape), 2*R); zle = np.abs(f(P)) > .004
+    if zle.any(): hl_ = ((P[~zle]-Q[~zle]) @ s).min() if (~zle).any() else 0; P[zle] = _krok(f, Q[zle]+s*hl_, 12)
+    return P
 def nalep(f, obrys, off=.003, kruhu=4, smer=(0, -1, 0), stred=None, R=1., hloub=0):
     """Nálepka: hvězdicový obrys [(x, z)] promítnutý na povrch f ze směru smer. Souřadnice x, z jsou v rovině kolmé na směr (vodorovná osa, svislá osa) kolem bodu stred."""
     s = norm(v3(smer)); o = v3(stred if stred is not None else (0, 0, 0)); h = norm(np.cross(s, [0, 0, 1])); 
@@ -172,9 +177,7 @@ def nalep(f, obrys, off=.003, kruhu=4, smer=(0, -1, 0), stred=None, R=1., hloub=
     w = np.cross(h, s) if np.cross(h, s)[2] > 0 else np.cross(s, h); O = A(obrys, float); c = O.mean(0); n = len(O); pts = [c]
     if np.sum(O[:, 0]*np.roll(O[:, 1], -1)-O[:, 1]*np.roll(O[:, 0], -1)) < 0: O = O[::-1]
     for k in range(1, kruhu+1): pts += list(c+(O-c)*k/kruhu)
-    q = A(pts); P = o+q[:, :1]*h+q[:, 1:]*w; Q = P; P = paprsek(f, P+s*R, np.broadcast_to(-s, P.shape), 2*R); zle = np.abs(f(P)) > .004
-    if zle.any(): # paprsek minul: přitáhne bod k nejbližšímu povrchu poblíž zásahů
-        dob = P[~zle] if (~zle).any() else Q; hl_ = ((dob-Q[~zle]) @ s).min() if (~zle).any() else 0; P[zle] = _krok(f, Q[zle]+s*hl_, 12)
+    q = A(pts); P = o+q[:, :1]*h+q[:, 1:]*w; P = promit(f, P, s, R)
     P = P+gradient(f, P)*off
     F = [(0, 1+i, 1+(i+1) % n) for i in range(n)]+[(1+(k-1)*n+i, 1+k*n+i, 1+k*n+(i+1) % n, 1+(k-1)*n+(i+1) % n) for k in range(1, kruhu) for i in range(n)]
     if hloub:
@@ -229,6 +232,7 @@ def ploch(c): c = L3(c); return lambda P, N: np.tile(c, (len(P), 1))
 # ---------- postava ----------
 def _skryte(L, paprsku=70):
     """Odstraní stěny, které zevnitř uzlu nejsou vidět (kůže pod vlasy, tělo pod kabátem)."""
+    if not L: return
     V = np.vstack([S.V for S, *_ in L]); F = []; o = 0; W = []
     for q, (S, *_) in enumerate(L): F += [tuple(i+o for i in f) for f in S.F]; W += [q]*len(S.F); o += len(S.V)
     if len(F) < 200: return
@@ -252,6 +256,13 @@ class Postava:
     def dej(s, uzel, S, c="#ffffff", m="hladka", stin=1., hrana=None):
         """Vloží síť do uzlu. c = barva nebo funkce, stin = síla zapečeného zastínění, hrana = úhel (stupně) od kterého je hrana ostrá."""
         C = (c if callable(c) else mal(c))(S.V, S.normaly()); s.d.setdefault(uzel, []).append((S, C, m, stin, hrana)); return s
+    def zvetsi(s, uzly, stred, k):
+        """Zvětší hotové části uzlů (i jejich klouby) kolem bodu."""
+        st = v3(stred)
+        for u in uzly:
+            if u in s.d: s.d[u] = [(Sit((S.V-st)*k+st, S.F), *z) for S, *z in s.d[u]]
+            r, l = s.u[u]; s.u[u] = (r, (l-st)*k+st)
+        return s
     def hotovo(s, ao=.55, dosah=.14, paprsku=20, skryte=True):
         V = []; F = []; o = 0
         if os.environ.get("ROZPIS"):
@@ -329,7 +340,7 @@ def oko(p, uzel, c, r, duhovka="#5a3a22", rx=None, pohled=(0, .0), smer=(0, -1, 
 def obly_pas(f, pts, r, off=0, smer=(0, -1, 0), seg=6, R=1., splost=.7, n=5, stred=None):
     """Oblý proužek (obočí, úsměv, vrásky) podél bodů [(x, z)] promítnutých zepředu na povrch f. r číslo nebo seznam."""
     s = norm(v3(smer)); h = norm(np.cross([0, 0, 1], s)); h = h if h @ v3([1, 0, 0]) > -.01 else -h; w = np.cross(s, h); w = w if w[2] > 0 else -w; q = A(pts, float); o = v3(stred if stred is not None else (0, 0, 0)); P = o+q[:, :1]*h+q[:, 1:]*w
-    C = krivka(P, n); C = paprsek(f, C+s*R, np.broadcast_to(-s, C.shape), 2*R); G = gradient(f, C); C = C+G*off; it = iter(G)
+    C = promit(f, krivka(P, n), s, R); G = gradient(f, C); C = C+G*off; it = iter(G)
     return hadice(C, r, seg, 1, False, splost, lambda _: next(it))
 def bezi(reg):
     """Jako lib.main: spustí vybrané (nebo všechny) modely."""

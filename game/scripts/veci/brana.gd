@@ -33,5 +33,8 @@ func set_open(o: bool) -> void:
 		var q := part("mriz"); if q == null: q = part("barva")
 		if q == null: q = m
 		_tw.tween_property(q, "position:y", -2.9 if o else 0.0, .9).set_trans(Tween.TRANS_BOUNCE if not o else Tween.TRANS_QUAD).set_delay(delay)
-	if o: _tw.tween_callback(func(): _b.collision_layer = 0; if d in ["led", "trny"]: m.visible = false).set_delay(delay + .55)
+	if o:
+		_tw.tween_callback(func():
+			_b.collision_layer = 0
+			if d in ["led", "trny"]: m.visible = false).set_delay(delay + .55)
 	else: _b.collision_layer = 8; m.visible = true

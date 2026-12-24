@@ -8,6 +8,7 @@ var cells := {}
 var holes := {}
 var out := {}            # okolí: Vector2i -> výška
 var styl := {}
+var flats: Array = []     # [x, z, poloměr] srovnaná místa v okolí pro stavby
 var bounds := Rect2i()
 var mapa_img: Image
 var _n := FastNoiseLite.new()
@@ -21,6 +22,7 @@ const VOID := -1000.0
 func height(x: float, z: float) -> float:
 	var c = cells.get(Vector2i(floori(x), floori(z)))
 	return c[0] if c != null else VOID
+func any_height(x: float, z: float) -> float: var k := Vector2i(floori(x), floori(z)); return cells[k][0] if cells.has(k) else out.get(k, 0.0)
 func is_floor(x: float, z: float) -> bool: return cells.has(Vector2i(floori(x), floori(z)))
 
 ## Okolí koridoru: od kamery dál stoupá, ke kameře klesá.
@@ -47,6 +49,20 @@ func surroundings(far := 9, near := 6) -> void:
 		else:
 			if d > far + n * 5.0: continue
 			out[c] = snappedf(h0 + up * (fw + d * .36 + n * 2.2), 1.0) + .25 if up > 0.0 else snappedf(h0 - .7 - d * .3 + n, .5)
+## Terasy užší než dvě buňky se slijí se sousedy; břehy vody musí být nad hladinou.
+func _smooth() -> void:
+	for pass_ in 3:
+		var nw := {}
+		for c: Vector2i in out:
+			var v: float = out[c]; var cnt := {}
+			for i in [-1, 0, 1]: for j in [-1, 0, 1]: var q = out.get(c + Vector2i(i, j)); if q != null: cnt[q] = cnt.get(q, 0) + 1
+			if cnt.get(v, 0) >= 5: continue
+			var b := v; for k in cnt: if cnt[k] > cnt.get(b, 0) or (cnt[k] == cnt.get(b, 0) and k < b): b = k
+			nw[c] = b
+		for c in nw: out[c] = nw[c]
+	for c in holes:
+		if is_nan(holes[c]): continue
+		for i in [-1, 0, 1]: for j in [-1, 0, 1]: var e: Vector2i = c + Vector2i(i, j); if out.has(e): out[e] = maxf(out[e], holes[c] + .4)
 func _hole_ref(a: Vector2i) -> float:
 	var h: float = holes[a]; return h + .6 if not is_nan(h) else 0.0
 
@@ -78,6 +94,13 @@ func _buf(x: float, z: float) -> Buf:
 func build() -> void:
 	_n.seed = styl.get("seed", 7); _n.frequency = .02; _n.fractal_octaves = 2
 	if out.is_empty() and styl.get("okoli", true): surroundings(styl.get("okoli_daleko", 9), styl.get("okoli_blizko", 6))
+	_smooth()
+	for f in flats:
+		var k := Vector2i(floori(f[0]), floori(f[1])); var h: float = out.get(k, cells[k][0] if cells.has(k) else 0.0) if f[3] == null else f[3]
+		for i in range(-ceili(f[2]), ceili(f[2]) + 1):
+			for j in range(-ceili(f[2]), ceili(f[2]) + 1):
+				var c := k + Vector2i(i, j)
+				if Vector2(i, j).length() <= f[2] and not cells.has(c) and not holes.has(c): out[c] = h
 	var a := Vector2i(99999, 99999); var b := -a
 	for d in [cells, holes, out]:
 		for c in d: a = a.min(c); b = b.max(c)
@@ -140,9 +163,8 @@ func _march(cx: int, cz: int, h: float, hp: float, hn: float) -> void:
 				if ins != ins2:
 					var c: Vector3 = p[k].lerp(p[k2], f[k] / (f[k] - f[k2])); poly.append(c); cut.append(c)
 			if poly.size() < 3: continue
-			var sliver := hn < 9000.0 and _f(poly[0].x, poly[0].z, hn) > .2   # úzká římsa pod vyšším patrem je kamenná
 			for k in range(1, poly.size() - 1):
-				for q in [poly[0], poly[k], poly[k + 1]]: u.v.append(q); u.n.append(Vector3.UP); u.c.append(Color(0 if sliver else 1, 1, 0))
+				for q in [poly[0], poly[k], poly[k + 1]]: u.v.append(q); u.n.append(Vector3.UP); u.c.append(Color(1.0 - smoothstep(.28, .5, _f(q.x, q.z, hn)) if hn < 9000.0 else 1.0, 1, 0))
 			if cut.size() == 2: _wall(u, cut[0], cut[1], h, hp, hn)
 			elif cut.size() == 4: _wall(u, cut[0], cut[1], h, hp, hn); _wall(u, cut[2], cut[3], h, hp, hn)
 func _grad(p: Vector3, h: float) -> Vector3:

@@ -18,7 +18,9 @@ func tick(_dt: float) -> void:
 	var d := pl().global_position - global_position; var k := Vector2i(roundi(d.x), roundi(d.z)); var inside: bool = tiles.has(k) and absf(d.y) < .4 and pl().is_on_floor()
 	if inside and k != _last:
 		_last = k
-		if not tiles[k][1]: tiles[k][1] = true; cnt += 1; Mats.tint(tiles[k][0], _col(k)); Zvuk.play("kapka", .8 + cnt * .04, -4); _hop(tiles[k][0]); if cnt == tiles.size(): done = true; Zvuk.play("vyreseno"); flag(); L.fountain(global_position + Vector3(1, 1, 1))
+		if not tiles[k][1]:
+			tiles[k][1] = true; cnt += 1; Mats.tint(tiles[k][0], _col(k)); Zvuk.play("kapka", .8 + cnt * .04, -4); _hop(tiles[k][0])
+			if cnt == tiles.size(): done = true; Zvuk.play("vyreseno"); flag(); L.fountain(global_position + Vector3(1, 1, 1))
 		elif one(): reset()
 	elif not tiles.has(k): 
 		if one() and _last.x != 999 and cnt > 0 and pl().is_on_floor(): reset()

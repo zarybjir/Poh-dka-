@@ -96,7 +96,9 @@ func _flyer(dt: float, see: bool, v: Vector3, dist: float) -> void:
 	if _dive >= 0:
 		_dive += dt / 1.1; var k := _dive; _y = 1.25 - sin(clampf(k, 0, 1) * PI) * 1.05; global_position += face * 4.2 * _sm * dt
 		if k >= 1.0: _dive = -1; _cd = Hra.diff(3.4, 2.4, 1.7)
-	elif _warn > 0: _warn -= dt; face = v.normalized(); _y = lerpf(_y, 1.55, .1); if _warn <= 0: _dive = 0; Zvuk.play("netopyr", 1.2, -4, global_position)
+	elif _warn > 0:
+		_warn -= dt; face = v.normalized(); _y = lerpf(_y, 1.55, .1)
+		if _warn <= 0: _dive = 0; Zvuk.play("netopyr", 1.2, -4, global_position)
 	elif see and _cd <= 0 and dist < 5.0: _warn = .55; rig.squash(.25)
 	else:
 		_y = lerpf(_y, 1.25 + sin(t * 2.4) * .18, .1); var g := home + Vector3(cos(t * .7), 0, sin(t * .9)) * 1.8
@@ -113,7 +115,9 @@ func _knight(dt: float, see: bool, v: Vector3, dist: float) -> void:
 		if not _ok(n + face * .45): _dive = -1; stun = Hra.diff(2.8, 2.1, 1.5); Zvuk.play("stit", .8, 0, global_position); L.dust(global_position, 6); _cd = 1.5
 		elif _dive > 1.0: _dive = -1; stun = Hra.diff(1.6, .9, .4); _cd = 1.6
 		else: global_position = n; rig.speed = 1.0
-	elif _warn > 0: _warn -= dt; rig.speed = 0; if _warn <= 0: _dive = 0
+	elif _warn > 0:
+		_warn -= dt; rig.speed = 0
+		if _warn <= 0: _dive = 0
 	elif see: 
 		face = face.slerp(v.normalized(), minf(1, dt * 2.2 * _sm)).normalized() if face.dot(v.normalized()) > -.98 else v.normalized()
 		if _cd <= 0 and dist < 4.5: _warn = Hra.diff(.9, .6, .4); rig.squash(.3)
