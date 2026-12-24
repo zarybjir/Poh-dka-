@@ -22,13 +22,22 @@ func _ready() -> void:
 					Input.parse_input_event(e)
 					for i in 2: await get_tree().process_frame
 			"fly":
-				while app.sim == null or app.sim.state != "play": await get_tree().process_frame
+				while app.sim == null or app.sim.state == "intro": await get_tree().process_frame
 				app.sim.set_process(false)
 				for i in int(float(c[1]) * 60.0): app.sim.advance(1.0 / 60.0)
 				app.sim.set_process(true)
 				for i in 8: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
+			"run":
+				# celá mise v běžné smyčce, tedy včetně kamery, HUD a zvuku
+				while app.sim == null or app.sim.state != "play": await get_tree().process_frame
+				var lim := (float(c[1]) if c.size() > 1 else 600.0) * 30.0
+				while is_instance_valid(app.sim) and app.sim.state != "end" and lim > 0.0:
+					lim -= 1.0
+					await get_tree().process_frame
+				for i in 200: await get_tree().process_frame
+				print("doběhlo ", lim > 0.0)
 			"photo":
 				app.open_photo()
 				for i in int(c[1]) if c.size() > 1 else 6: await get_tree().process_frame

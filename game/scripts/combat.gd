@@ -76,7 +76,7 @@ func fire_missile(p: Vector3, v: Vector3, target: Node3D, owner_: Node, team: in
 	m.node.global_position = p
 	m.trail = Trail.new()
 	add_child(m.trail)
-	m.trail.setup(sim.world, Color(0.93, 0.93, 0.95, 0.75), 0.35, 2.6, 3.2)
+	m.trail.setup(sim.world, Color(0.93, 0.93, 0.95, 0.55), 0.2, 1.5, 2.6)
 	missiles.append(m)
 	Sfx.play3d("missile_launch", p)
 	return m

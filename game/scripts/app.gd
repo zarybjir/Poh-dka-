@@ -296,7 +296,7 @@ func _over(r: Dictionary) -> void:
 	for k in r.counts: sv.stats.tricks += r.counts[k]
 	var id := str(cur.get("id", ""))
 	if cur.get("time_attack", false) and r.win:
-		r.time = sim.mission.pt if sim.mission.ph.get("t", "") == "rings" else sim.mission.splits[-1]
+		r.time = sim.mission.splits[-1]
 		r.medal = sim.mission.medal(r)
 		r.record = sim.ghost.save_if_best(r.time, sim.mission.splits)
 		var b: float = sv.best.get(id, 0.0)

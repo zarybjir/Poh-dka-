@@ -170,7 +170,7 @@ func engine(a: Aircraft, _dt: float, sim: Sim) -> void:
 	# nejbližší protivník a průlety
 	for e in _guns3d.keys():
 		if not is_instance_valid(e) or time - _guns3d[e][1] > 0.18:
-			(_guns3d[e][0] as Node).queue_free()
+			if is_instance_valid(_guns3d[e][0]): (_guns3d[e][0] as Node).queue_free()
 			_guns3d.erase(e)
 	for e in sim.enemies:
 		if e is Aircraft and not e.dead:

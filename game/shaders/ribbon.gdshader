@@ -19,5 +19,5 @@ void fragment() {
 	float a = smoothstep(0.0, 0.75, e) * mix(1.0, 0.45 + n, clamp(UV2.x * 0.8, 0.0, 1.0));
 	vec3 lit = sky_amb + sun_col * sun_vis(wp) * 0.16;
 	ALBEDO = col.rgb * mix(lit, vec3(glow), step(0.001, glow));
-	ALPHA = clamp(a * UV2.y * col.a, 0.0, 1.0);
+	ALPHA = clamp(a * UV2.y * col.a, 0.0, 1.0) * smoothstep(2.0, 28.0, distance(CAMERA_POSITION_WORLD, wp));
 }
