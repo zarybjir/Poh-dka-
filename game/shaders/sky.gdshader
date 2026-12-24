@@ -1,0 +1,48 @@
+shader_type sky;
+render_mode use_quarter_res_pass;
+#include "atmo.gdshaderinc"
+uniform vec3 sun_d = vec3(0.0, 1.0, 0.0);
+uniform vec3 sun_e = vec3(12.0);
+uniform float mie = 4e-6;
+uniform float alt = 1000.0;
+uniform float cover = 0.4;
+uniform vec3 ground = vec3(0.12, 0.13, 0.1);
+uniform float overcast = 0.0;
+uniform float stars = 0.0;
+
+vec3 base(vec3 d, int n) {
+	vec3 h = d;
+	h.y = max(h.y, -0.012);
+	h = normalize(h);
+	return sky_radiance(alt, h, sun_d, sun_e, mie, 1e7, n);
+}
+float h31(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+
+void sky() {
+	if (AT_CUBEMAP_PASS) {
+		vec3 c = base(EYEDIR, 16);
+		vec3 st = sun_trans(alt, sun_d.y, mie) * sun_e;
+		vec3 amb = base(vec3(0.0, 1.0, 0.0), 10);
+		// mraky zjednodušeně
+		vec3 cl = (st * max(sun_d.y, 0.05) * 0.16 + amb * 1.2);
+		float k = cover * smoothstep(0.02, 0.35, EYEDIR.y) * 0.75;
+		c = mix(c, cl * mix(1.0, 0.32, overcast), max(k, overcast * smoothstep(-0.05, 0.1, EYEDIR.y)));
+		vec3 g = ground * (st * max(sun_d.y, 0.0) / PI * (1.0 - overcast * 0.8) + amb);
+		c = mix(c, g, smoothstep(0.0, -0.12, EYEDIR.y));
+		COLOR = min(c, vec3(24.0));
+	} else if (AT_QUARTER_RES_PASS) {
+		COLOR = base(EYEDIR, 24);
+	} else {
+		vec3 c = QUARTER_RES_COLOR.rgb;
+		float mu = dot(EYEDIR, sun_d);
+		vec3 st = sun_trans(alt, sun_d.y, mie) * sun_e;
+		float disc = smoothstep(0.99996, 0.999985, mu);
+		c += st * (disc * 260.0 + pow(max(mu, 0.0), 3500.0) * 3.0) * step(-0.01, EYEDIR.y) * (1.0 - overcast);
+		if (stars > 0.0 && EYEDIR.y > 0.0) {
+			vec3 q = EYEDIR * 260.0; vec3 f = floor(q);
+			float s = h31(f);
+			c += stars * step(0.9965, s) * smoothstep(0.5, 0.1, length(fract(q) - 0.5)) * 0.35 * fract(s * 7919.0);
+		}
+		COLOR = c;
+	}
+}

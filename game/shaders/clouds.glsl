@@ -1,0 +1,281 @@
+#[versions]
+march = "#define PASS_MARCH";
+temporal = "#define PASS_TEMPORAL";
+compose = "#define PASS_COMPOSE";
+
+#[compute]
+#version 450
+#VERSION_DEFINES
+#define PI 3.14159265
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+layout(set = 0, binding = 0, std140) uniform U {
+	mat4 cam;       // pohled -> svět
+	mat4 prev_vp;   // svět -> minulý klip (nejitterovaný)
+	vec4 proj;      // p00, p11, koeficienty hloubky
+	vec4 sun;       // směr, pokrytí
+	vec4 sun_e;     // irradiance slunce mimo atmosféru, mie
+	vec4 amb;       // ambient oblohy, síla blesku
+	vec4 layer;     // základna, tloušťka, hustota, čas
+	vec4 off;       // posun počasí xz, h_min, h_rng
+	vec4 fog;       // hustota údolní mlhy, základna, výška, příspěvek
+	vec4 res;       // malé rozlišení, plné rozlišení
+	vec4 misc;      // snímek, kroky, historie platná, zataženo
+} u;
+#include "atmo.gdshaderinc"
+
+vec3 ray_dir(vec2 uv) {
+	vec2 n = uv * 2.0 - 1.0;
+	return vec3(n.x / u.proj.x, -n.y / u.proj.y, -1.0);
+}
+float lin_depth(float d) { return u.proj.z / (d + u.proj.w); }
+
+#ifdef PASS_MARCH
+layout(set = 0, binding = 1) uniform sampler2D depth_tex;
+layout(set = 0, binding = 2) uniform sampler3D shape_tex;
+layout(set = 0, binding = 3) uniform sampler3D detail_tex;
+layout(set = 0, binding = 4) uniform sampler2D weather_tex;
+layout(set = 0, binding = 5) uniform sampler2D shadow_tex;
+layout(set = 0, binding = 6) uniform sampler2D blue_tex;
+layout(set = 0, binding = 7, rgba16f) uniform writeonly image2D out_col;
+layout(set = 0, binding = 8, rg32f) uniform writeonly image2D out_dep;
+layout(set = 0, binding = 9) uniform sampler2D far_shadow_tex;
+
+float cov_at(vec2 xz) {
+	vec2 uv = (xz + u.off.xy) / 21000.0;
+	return textureLod(weather_tex, uv, 0.0).r * 0.72 + textureLod(weather_tex, uv * 3.7 + 0.31, 0.0).g * 0.28;
+}
+float density(vec3 p, bool fine) {
+	float h = (p.y - u.layer.x) / u.layer.y;
+	if (h <= 0.0 || h >= 1.0) return 0.0;
+	float c = cov_at(p.xz);
+	float t = 1.0 - u.sun.w;
+	float k = smoothstep(t - 0.05, t + 0.22, c);
+	if (k <= 0.001) return 0.0;
+	// kupa: rovná základna, zaoblený vršek podle síly pokrytí
+	float top = mix(0.30, 1.0, k);
+	float prof = smoothstep(0.0, 0.09, h) * (1.0 - smoothstep(top * 0.55, top, h));
+	vec3 q = p + vec3(u.off.x, 0.0, u.off.y);
+	vec4 s = textureLod(shape_tex, q / vec3(3600.0, 3000.0, 3600.0), 0.0);
+	float base = s.r * 0.62 + (s.g * 0.6 + s.b * 0.28 + s.a * 0.12) * 0.38;
+	float d = clamp((base - (1.0 - k * prof * 0.92)) / max(k * prof * 0.92, 0.01), 0.0, 1.0) ;
+	d = clamp((base * prof - (0.62 - 0.44 * k)) * 2.6, 0.0, 1.0);
+	if (d <= 0.0) return 0.0;
+	if (fine) {
+		vec3 dt = textureLod(detail_tex, q / 420.0 + vec3(0.0, -u.layer.w * 0.004, 0.0), 0.0).rgb;
+		float e = dt.r * 0.6 + dt.g * 0.27 + dt.b * 0.13;
+		e = mix(1.0 - e, e, clamp(h * 4.0, 0.0, 1.0));
+		d = clamp((d - e * 0.42) / (1.0 - e * 0.42), 0.0, 1.0);
+	}
+	return d * u.layer.z;
+}
+float sun_vis(vec3 p) {
+	vec2 a = abs(p.xz);
+	float m = max(a.x, a.y);
+	float sh = m < 12200.0 ? textureLod(shadow_tex, p.xz / 24576.0 + 0.5, 0.0).r : textureLod(far_shadow_tex, p.xz / 98304.0 + 0.5, 0.0).r;
+	return smoothstep(-60.0, 40.0, p.y - sh);
+}
+float cloud_sh(vec3 p) {
+	float mid = u.layer.x + u.layer.y * 0.35;
+	if (p.y > mid) return 1.0;
+	float c = cov_at(p.xz + u.sun.xz / max(u.sun.y, 0.12) * (mid - p.y));
+	float t = 1.0 - u.sun.w;
+	return 1.0 - 0.85 * smoothstep(t - 0.02, t + 0.16, c);
+}
+
+void main() {
+	ivec2 id = ivec2(gl_GlobalInvocationID.xy);
+	if (id.x >= int(u.res.x) || id.y >= int(u.res.y)) return;
+	vec2 uv = (vec2(id) + 0.5) / u.res.xy;
+	// šachovnicově min/max hloubka
+	ivec2 fp = ivec2(uv * u.res.zw);
+	float d0 = texelFetch(depth_tex, fp, 0).r;
+	float d1 = texelFetch(depth_tex, min(fp + ivec2(1, 0), ivec2(u.res.zw) - 1), 0).r;
+	float d2 = texelFetch(depth_tex, min(fp + ivec2(0, 1), ivec2(u.res.zw) - 1), 0).r;
+	float d3 = texelFetch(depth_tex, min(fp + ivec2(1, 1), ivec2(u.res.zw) - 1), 0).r;
+	float dd = ((id.x + id.y) & 1) == 0 ? max(max(d0, d1), max(d2, d3)) : min(min(d0, d1), min(d2, d3));
+	vec3 rv = ray_dir(uv);
+	float rl = length(rv);
+	vec3 rd = mat3(u.cam) * (rv / rl);
+	vec3 ro = u.cam[3].xyz;
+	bool sky = dd <= 0.0;
+	float zl = sky ? 1e6 : lin_depth(dd);
+	float tmax = sky ? 1e6 : zl * rl;
+	float bn = fract(texelFetch(blue_tex, id & 127, 0).r + u.misc.x * 0.61803399);
+	float c = dot(rd, u.sun.xyz);
+	vec3 E = u.sun_e.rgb;
+	float bm = u.sun_e.w;
+	vec3 L = vec3(0.0);
+	vec3 T = vec3(1.0);
+
+	// ---- opar a údolní mlha ----
+	float hz_end = min(tmax, 60000.0);
+	float pr = ph_r(c), pm = ph_m(c, 0.72) * 0.85 + ph_m(c, 0.0) * 0.15, pf = ph_m(c, 0.55) * 0.6 + ph_m(c, -0.1) * 0.4;
+	vec3 amb = u.amb.rgb;
+	vec3 st0 = sun_trans(max(ro.y, 0.0), u.sun.y, bm);
+	const int HN = 14;
+	float tp = 0.0;
+	vec3 hz_L = vec3(0.0), hz_T = vec3(1.0);
+	float mist_tau = 0.0;
+	if (!sky || u.fog.x > 0.0) {
+		float he = sky ? min(30000.0, rd.y > 0.0 ? max((u.fog.y + u.fog.z * 5.0 - ro.y) / max(rd.y, 1e-3), 0.0) : 30000.0) : hz_end;
+		for (int i = 0; i < HN; i++) {
+			float f = (float(i) + 1.0) / float(HN);
+			float t = he * f * f;
+			float dt = t - tp;
+			vec3 p = ro + rd * mix(tp, t, bn);
+			tp = t;
+			float h = max(p.y, 0.0);
+			float dr = sky ? 0.0 : exp(-h / HR), dm = sky ? 0.0 : exp(-h / HM);
+			float fg = u.fog.x * exp(-max(p.y - u.fog.y, 0.0) / u.fog.z);
+			vec3 sr = BR * dr, sm = vec3(bm * dm), sf = vec3(fg);
+			vec3 ex = (sr + BO * dr + sm * 1.1 + sf) * dt;
+			vec3 att = exp(-ex);
+			float v = sun_vis(p) * cloud_sh(p);
+			vec3 li = (sr * pr + sm * pm + sf * pf) * E * sun_trans(h, u.sun.y, bm) * v + (sr + sm + sf) * amb * 0.9 / 1.0;
+			vec3 integ = li * dt * (vec3(1.0) - att) / max(ex, vec3(1e-6));
+			hz_L += hz_T * integ;
+			hz_T *= att;
+		}
+	}
+	L = hz_L; T = hz_T;
+
+	// ---- mraky ----
+	float tc = min(tmax, 60000.0);
+	float y0 = u.layer.x, y1 = u.layer.x + u.layer.y;
+	float ta = 0.0, tb = tmax;
+	if (abs(rd.y) < 1e-4) { if (ro.y < y0 || ro.y > y1) tb = -1.0; }
+	else {
+		float a = (y0 - ro.y) / rd.y, b = (y1 - ro.y) / rd.y;
+		ta = max(min(a, b), 0.0); tb = min(max(a, b), tmax);
+	}
+	tb = min(tb, 60000.0);
+	float ct = 1.0;
+	vec3 cL = vec3(0.0);
+	if (tb > ta && ta < 45000.0 && u.sun.w > 0.001) {
+		int N = int(u.misc.y);
+		float grow = 1.0 / float(N);
+		float s0 = 1400.0 / float(N);
+		float dt = s0 + ta * grow;
+		float t = ta + dt * 1.8 * bn;
+		float wsum = 0.0, tsum = 0.0;
+		float cp1 = ph_m(c, 0.78) * 0.35 + ph_m(c, 0.35) * 0.4 + ph_m(c, -0.25) * 0.25;
+		bool inside = false;
+		int empty = 0;
+		for (int i = 0; i < N * 2; i++) {
+			if (t > tb || ct < 0.015) break;
+			vec3 p = ro + rd * t;
+			float d = density(p, inside && t < 18000.0);
+			dt = s0 + t * grow;
+			if (!inside) {
+				// hledání mraku dlouhým krokem, po nálezu návrat zpět
+				if (d > 0.0) { inside = true; empty = 0; t -= dt * 0.9; continue; }
+				t += dt * 1.8;
+				continue;
+			}
+			if (d > 0.0) {
+				float hrel = clamp((p.y - y0) / u.layer.y, 0.0, 1.0);
+				float od = 0.0; float ls = 45.0; vec3 lp = p;
+				for (int k = 0; k < 5; k++) { lp += u.sun.xyz * ls * 0.5; od += density(lp, false) * ls; lp += u.sun.xyz * ls * 0.5; ls *= 1.75; }
+				vec3 st = sun_trans(p.y, u.sun.y, bm) * E;
+				// přiblížení vícenásobného rozptylu třemi oktávami
+				float beer = exp(-od) * cp1 + exp(-od * 0.32) * 0.5 * (ph_m(c, 0.4) * 0.6 + 0.0318) + exp(-od * 0.09) * 0.25 * 0.0795775 * 1.8;
+				float powder = 1.0 - 0.45 * exp(-d * 90.0) * clamp(0.5 - c * 0.5, 0.0, 1.0);
+				vec3 S = st * beer * powder * 1.5 * sun_vis(p) + amb * mix(0.45, 1.05, hrel);
+				S += u.amb.w * vec3(0.8, 0.9, 1.0) * 2.0;
+				float a = exp(-d * dt);
+				float w = ct * (1.0 - a);
+				cL += S * w;
+				tsum += t * w; wsum += w;
+				ct *= a;
+				empty = 0;
+			} else if (++empty > 4) inside = false;
+			t += dt;
+		}
+		if (wsum > 0.0) {
+			float tm = tsum / wsum;
+			tc = tm;
+			// vzdušná perspektiva mraku
+			vec3 tr; vec3 hz;
+			float hm = max((ro.y + rd.y * tm * 0.5), 0.0);
+			vec3 ex = (BR * exp(-hm / HR) + vec3(bm * 1.1) * exp(-hm / HM)) * tm;
+			tr = exp(-ex);
+			hz = sky_radiance(max(ro.y, 0.0), rd, u.sun.xyz, E, bm, tm, 6);
+			float fadeo = smoothstep(45000.0, 26000.0, ta);
+			ct = mix(1.0, ct, fadeo);
+			vec3 cc = (cL * tr + hz * wsum) * fadeo;
+			L = (sky || tm < tmax) ? L * mix(1.0, ct, clamp(1.0 - tm / max(min(tmax, 60000.0), 1.0), 0.0, 1.0)) + cc : L;
+		}
+	}
+	T *= ct;
+	// monochromatická propustnost, barevný zbytek přičten do rozptylu není třeba
+	float tg = dot(T, vec3(0.25, 0.5, 0.25));
+	imageStore(out_col, id, vec4(min(L, vec3(500.0)), tg));
+	imageStore(out_dep, id, vec4(sky ? 1e6 : zl, min(tc, tmax), 0.0, 0.0));
+}
+#endif
+
+#ifdef PASS_TEMPORAL
+layout(set = 0, binding = 1) uniform sampler2D cur_tex;
+layout(set = 0, binding = 2) uniform sampler2D dep_tex;
+layout(set = 0, binding = 3) uniform sampler2D hist_tex;
+layout(set = 0, binding = 4, rgba16f) uniform writeonly image2D out_col;
+void main() {
+	ivec2 id = ivec2(gl_GlobalInvocationID.xy);
+	ivec2 sz = ivec2(u.res.xy);
+	if (id.x >= sz.x || id.y >= sz.y) return;
+	vec2 uv = (vec2(id) + 0.5) / u.res.xy;
+	vec4 cur = texelFetch(cur_tex, id, 0);
+	vec4 m1 = vec4(0.0), m2 = vec4(0.0);
+	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+		vec4 s = texelFetch(cur_tex, clamp(id + ivec2(x, y), ivec2(0), sz - 1), 0);
+		m1 += s; m2 += s * s;
+	}
+	m1 /= 9.0; m2 /= 9.0;
+	vec4 sg = sqrt(max(m2 - m1 * m1, vec4(0.0)));
+	vec2 dp = texelFetch(dep_tex, id, 0).rg;
+	vec3 rv = ray_dir(uv);
+	vec3 wp = u.cam[3].xyz + mat3(u.cam) * normalize(rv) * min(dp.y, 60000.0);
+	vec4 pc = u.prev_vp * vec4(wp, 1.0);
+	vec4 o = cur;
+	if (u.misc.z > 0.5 && pc.w > 0.0) {
+		vec2 pu = pc.xy / pc.w * vec2(0.5, -0.5) + 0.5;
+		if (all(greaterThan(pu, vec2(0.0))) && all(lessThan(pu, vec2(1.0)))) {
+			vec4 h = textureLod(hist_tex, pu, 0.0);
+			h = clamp(h, m1 - sg * 1.6 - 0.002, m1 + sg * 1.6 + 0.002);
+			o = mix(h, cur, 0.12);
+		}
+	}
+	imageStore(out_col, id, o);
+}
+#endif
+
+#ifdef PASS_COMPOSE
+layout(set = 0, binding = 1) uniform sampler2D depth_tex;
+layout(set = 0, binding = 2) uniform sampler2D low_tex;
+layout(set = 0, binding = 3) uniform sampler2D dep_tex;
+layout(set = 0, binding = 4, rgba16f) uniform image2D color;
+void main() {
+	ivec2 id = ivec2(gl_GlobalInvocationID.xy);
+	if (id.x >= int(u.res.z) || id.y >= int(u.res.w)) return;
+	vec2 uv = (vec2(id) + 0.5) / u.res.zw;
+	float d = texelFetch(depth_tex, id, 0).r;
+	float z = d <= 0.0 ? 1e6 : lin_depth(d);
+	vec2 q = uv * u.res.xy - 0.5;
+	ivec2 b = ivec2(floor(q));
+	vec2 f = q - vec2(b);
+	vec4 s = vec4(0.0); float ws = 0.0;
+	ivec2 sz = ivec2(u.res.xy);
+	for (int k = 0; k < 4; k++) {
+		ivec2 o = ivec2(k & 1, k >> 1);
+		ivec2 c = clamp(b + o, ivec2(0), sz - 1);
+		float bw = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y);
+		float zz = texelFetch(dep_tex, c, 0).r;
+		float w = (bw + 0.001) / (0.0005 + abs(zz - z) / max(z, 1.0));
+		s += texelFetch(low_tex, c, 0) * w; ws += w;
+	}
+	s /= ws;
+	vec4 col = imageLoad(color, id);
+	col.rgb = col.rgb * s.a + s.rgb;
+	imageStore(color, id, col);
+}
+#endif

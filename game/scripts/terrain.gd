@@ -1,0 +1,112 @@
+class_name Terrain
+extends Node3D
+## Kvadrantový strom dlaždic s plynulým přechodem detailů (CDLOD).
+
+const LEAF := 192.0
+const LEVELS := 9 # 192 m * 2^9 = 98304 m
+var region: Region
+var mat: ShaderMaterial
+var mesh: ArrayMesh
+var lod_k := 2.6
+var _pool: Array[RID] = []
+var _keys: Dictionary = {} # klíč dlaždice -> index v poolu
+var _free: Array[int] = []
+var _last_cam := Vector3(1e9, 0, 0)
+var _want: Dictionary = {}
+
+func setup(r: Region, m: ShaderMaterial, k: float) -> void:
+	region = r
+	mat = m
+	lod_k = k
+	mat.set_shader_parameter("lod_k", k)
+	mesh = _grid_mesh(64)
+
+func _grid_mesh(n: int) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var idx := PackedInt32Array()
+	for z in n + 1:
+		for x in n + 1:
+			v.append(Vector3(x, 0, z))
+	var w := n + 1
+	for z in n:
+		for x in n:
+			var a := z * w + x
+			if (x + z) % 2 == 0:
+				idx.append_array([a, a + 1, a + w + 1, a, a + w + 1, a + w])
+			else:
+				idx.append_array([a, a + 1, a + w, a + 1, a + w + 1, a + w])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
+
+func update_cam(c: Vector3, force := false) -> void:
+	mat.set_shader_parameter("cam_pos", c)
+	if not force and c.distance_squared_to(_last_cam) < 16.0:
+		return
+	_last_cam = c
+	_want.clear()
+	_select(LEVELS, 0, 0, c)
+	for k in _keys.keys():
+		if not _want.has(k):
+			var i: int = _keys[k]
+			RenderingServer.instance_set_visible(_pool[i], false)
+			_free.append(i)
+			_keys.erase(k)
+	for k in _want:
+		if _keys.has(k): continue
+		var i := _acquire()
+		_keys[k] = i
+		var q: Vector3i = k
+		var s := LEAF * (1 << q.x)
+		var x0 := q.y * s - Region.FAR * 0.5
+		var z0 := q.z * s - Region.FAR * 0.5
+		var cell := s / 64.0
+		var rid := _pool[i]
+		RenderingServer.instance_set_transform(rid, Transform3D(Basis.from_scale(Vector3(cell, 1, cell)), Vector3(x0, 0, z0)))
+		var mm := _mm(q.x, q.y, q.z)
+		RenderingServer.instance_set_custom_aabb(rid, AABB(Vector3(0, mm.x - 5.0, 0), Vector3(64, mm.y - mm.x + 40.0, 64)))
+		RenderingServer.instance_set_visible(rid, true)
+		RenderingServer.instance_teleport(rid)
+
+func _mm(l: int, x: int, z: int) -> Vector2:
+	var a := region.mm_levels[l]
+	var n := 512 >> l
+	var k := (z * n + x) * 2
+	return Vector2(a[k], a[k + 1])
+
+func _acquire() -> int:
+	if not _free.is_empty(): return _free.pop_back()
+	var rid := RenderingServer.instance_create2(mesh.get_rid(), get_world_3d().scenario)
+	RenderingServer.instance_geometry_set_material_override(rid, mat.get_rid())
+	RenderingServer.instance_geometry_set_cast_shadows_setting(rid, RenderingServer.SHADOW_CASTING_SETTING_OFF)
+	_pool.append(rid)
+	return _pool.size() - 1
+
+func _select(l: int, x: int, z: int, c: Vector3) -> void:
+	if l > 0:
+		var s := LEAF * (1 << l)
+		var x0 := x * s - Region.FAR * 0.5
+		var z0 := z * s - Region.FAR * 0.5
+		var mm := _mm(l, x, z)
+		var dx := maxf(maxf(x0 - c.x, c.x - x0 - s), 0.0)
+		var dz := maxf(maxf(z0 - c.z, c.z - z0 - s), 0.0)
+		var dy := maxf(maxf(mm.x - c.y, c.y - mm.y), 0.0)
+		var r := s * 0.5 * lod_k
+		if dx * dx + dy * dy + dz * dz < r * r:
+			var x2 := x * 2
+			var z2 := z * 2
+			_select(l - 1, x2, z2, c)
+			_select(l - 1, x2 + 1, z2, c)
+			_select(l - 1, x2, z2 + 1, c)
+			_select(l - 1, x2 + 1, z2 + 1, c)
+			return
+	_want[Vector3i(l, x, z)] = true
+
+func _exit_tree() -> void:
+	for r in _pool: RenderingServer.free_rid(r)
+	_pool.clear()
+	_keys.clear()

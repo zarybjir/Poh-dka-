@@ -1,0 +1,126 @@
+class_name Missions
+## Oblasti, mise a trasy. Souřadnice jsou v metrech od středu oblasti (x východ, z jih), třetí číslo je výška nad terénem.
+
+const REGIONS := {
+	"hallstatt": {name = "Hallstatt a Dachstein", winter = 0.0, music = "flight_alps", start = [1900, -7400, 420, 175]},
+	"glockner": {name = "Großglockner", winter = 1.0, music = "flight_winter", start = [2600, 1900, 700, 305]},
+	"geiranger": {name = "Geirangerfjord", winter = 0.0, music = "flight_fjord", start = [-1300, -9500, 450, 178]},
+}
+const WX := {"jasno": "Jasno", "polojasno": "Polojasno", "inverze": "Inverze", "opar": "Opar", "zataženo": "Zataženo", "bouře": "Bouře", "sněžení": "Sněžení"}
+
+# --- trasy ---
+const LAKE_VALLEY := [[700, -10300, 170], [1100, -8500, 60], [2400, -6700, 45], [1900, -4600, 40], [2500, -2900, 60], [4200, -3000, 90], [6200, -3300, 110], [6750, -4800, 120], [6500, -6600, 130], [8000, -7500, 110], [10100, -8000, 110]]
+const LAKE_LOOP := [[1150, -8300, 45], [2350, -6900, 32], [2650, -5600, 28], [1900, -4500, 28], [1950, -3300, 26], [2700, -2500, 34], [3000, -3000, 40], [2150, -3900, 30], [2350, -5300, 34], [1850, -6600, 45], [1000, -7900, 50]]
+const DACHSTEIN := [[2300, -5200, 220], [1500, -2300, 190], [500, -200, 140], [-600, 2100, 110], [-900, 4100, 80], [-700, 5700, 80], [-150, 7000, 80], [-900, 8300, 260], [-3300, 7400, 230], [-5400, 6900, 160], [-6400, 5600, 170], [-6000, 3500, 150], [-6300, 2700, 80], [-7800, 1300, 80], [-9100, 300, 60], [-9000, -2200, 130]]
+const GOSAU := [[-8600, -4300, 140], [-8950, -2200, 90], [-9700, -500, 80], [-9000, 400, 45], [-7700, 1500, 70], [-6100, 3000, 60], [-5300, 4300, 120], [-3300, 4900, 120], [-1300, 4600, 80], [300, 2600, 130], [500, 0, 150], [1900, -2400, 120], [2100, -4300, 60]]
+const PASTERZE := [[4700, 4100, 170], [3300, 2700, 110], [1900, 1700, 80], [600, 700, 70], [-900, -400, 70], [-2100, -1700, 70], [-2700, -3000, 80], [-2300, -4300, 90], [-1900, -5700, 100], [-1100, -7100, 70], [100, -8300, 60], [100, -10200, 60], [-100, -11600, 80]]
+const FUSCHER := [[7600, -11200, 160], [6900, -9200, 100], [6300, -7200, 80], [5600, -5200, 70], [5000, -3600, 90], [5200, -1900, 120], [5600, -200, 110], [6900, 1400, 110], [7300, 3200, 100], [6900, 4700, 100], [8300, 5600, 90], [9900, 6600, 80], [10700, 8200, 80]]
+const TAUERN := [[-7300, -11000, 150], [-7200, -9300, 110], [-6900, -7600, 110], [-5800, -7100, 70], [-5900, -5700, 60], [-6700, -4300, 80], [-6700, -2900, 80], [-7200, -1200, 80], [-7300, 700, 80], [-7100, 2700, 70], [-7300, 4700, 80], [-6900, 6800, 90], [-6300, 8600, 90], [-6200, 10600, 90]]
+const FJORD := [[-1500, -10800, 60], [-1250, -8200, 40], [-1100, -5400, 40], [-2400, -3500, 40], [-4300, -1700, 40], [-5200, 500, 40], [-4300, 2500, 40], [-2600, 3600, 40], [-800, 4400, 35], [1200, 4100, 35], [2700, 3000, 35], [3500, 1600, 35], [5000, 1150, 35], [6700, 1800, 40], [7500, 2900, 50]]
+const EIDSDAL := [[5400, -11200, 130], [5000, -9300, 80], [5200, -7500, 60], [5400, -6000, 45], [6200, -4500, 55], [6700, -2700, 70], [6900, -1000, 80], [6300, 700, 120], [4700, 1200, 40], [3400, 1700, 35], [2700, 3000, 35], [1100, 4100, 35], [-900, 4450, 35], [-2700, 3500, 35], [-4700, 2300, 40], [-6500, 2400, 45], [-7900, 3600, 60]]
+
+const CAMPAIGN := [
+	{id = "kruhy", name = "Kruhy nad jezerem", region = "hallstatt", brief = "rings_alps", weather = "polojasno", sun_elev = 34.0, sun_az = 150.0, music = "flight_alps", weapons = false,
+		desc = "Trať z osmnácti kruhů vede podél Hallstattského jezera a údolím Obertraunu. Zlaté kruhy jsou menší a doplňují posílení výkonu.", medals = [0, 5200, 8200],
+		phases = [{t = "rings", text = "Průlet všemi kruhy", count = 18, route = LAKE_VALLEY, limit = 300.0, max_miss = 5}]},
+	{id = "prvni", name = "První střetnutí", region = "hallstatt", brief = "first_fight", weather = "jasno", sun_elev = 42.0, sun_az = 200.0, music = "combat_1", skill = 0.2, start = [1500, -9500, 700, 170],
+		desc = "V prostoru jezera se objevily průzkumné letouny protivníka. Úkolem je všechny sestřelit.", medals = [0, 2600, 4200],
+		phases = [{t = "kill", text = "Sestřelení průzkumných letounů", waves = [[{type = "scout", n = 2}], [{type = "scout", n = 3, dist = 2600.0}]]}]},
+	{id = "prejezd", name = "Přes Dachstein", region = "hallstatt", brief = "crossing", weather = "polojasno", sun_elev = 28.0, sun_az = 215.0, music = "flight_alps", weapons = false,
+		desc = "Trasa stoupá od jezera přes ledovec a sedlo Hunerscharte na jižní stranu a vrací se průsmykem ke Gosauským jezerům. Osluněné svahy vytvářejí stoupavé proudy.", medals = [0, 7600, 11500],
+		phases = [{t = "rings", text = "Přelet hlavního hřebene", count = 24, route = DACHSTEIN, limit = 480.0, max_miss = 7}]},
+	{id = "show", name = "Letecký den", region = "hallstatt", brief = "aerobatics", weather = "jasno", sun_elev = 38.0, sun_az = 235.0, music = "flight_alps", weapons = false, start = [2300, -7800, 800, 175],
+		desc = "Diváci sledují program z břehu a z lodí. Za různé prvky roste násobek bodů, opakování ho nezvyšuje.", medals = [0, 7000, 13000],
+		phases = [{t = "tricks", text = "Předvedení povinných prvků", need = {loop = 1, roll = 1, immel = 1}, limit = 150.0}, {t = "tricks", text = "Volná sestava", points = 5000, limit = 170.0}]},
+	{id = "zavod_jezero", name = "Závod na jezeře", region = "hallstatt", brief = "race_lake", weather = "opar", sun_elev = 14.0, sun_az = 105.0, music = "race", weapons = false, medal_by = "place", medals = [3, 2, 1],
+		desc = "Dva okruhy nízko nad hladinou proti třem soupeřům. Vynechaný kruh dává soupeřům náskok.",
+		phases = [{t = "rings", text = "Dva okruhy kolem jezera", count = 14, laps = 2, closed = true, route = LAKE_LOOP, start = 900.0, rivals = 3, pace = 0.80}]},
+	{id = "doprovod", name = "Doprovod přes Taury", region = "glockner", brief = "escort", weather = "polojasno", sun_elev = 24.0, sun_az = 165.0, music = "combat_1", skill = 0.35, start = [7900, -11300, 900, 200],
+		desc = "Dopravní letoun míří z Fuschského údolí přes Hochtor na jih. Protivník se ho pokusí zastavit.", medals = [0, 4500, 7000],
+		phases = [{t = "escort", text = "Ochrana dopravního letounu", route = [[7400, -10600, 700], [5800, -5600, 750], [5200, -1000, 520], [6900, 3400, 600], [9900, 6900, 800]],
+			waves = [[{type = "scout", n = 2, time = 14.0, target = "escort"}], [{type = "fighter", n = 2, time = 75.0, target = "escort"}], [{type = "scout", n = 2, time = 140.0, target = "escort"}, {type = "fighter", n = 1, time = 140.0}], [{type = "fighter", n = 2, time = 205.0, target = "escort"}]]}]},
+	{id = "ledovec", name = "Nad ledovcem Pasterze", region = "glockner", brief = "glacier_rings", weather = "jasno", sun_elev = 17.0, sun_az = 140.0, music = "flight_winter", weapons = false, 
+		desc = "Trať stoupá údolím k největšímu rakouskému ledovci, překračuje Riffltor a klesá k přehradám nad Kaprunem.", medals = [0, 6800, 10500],
+		phases = [{t = "rings", text = "Průlet kruhy nad ledovcem", count = 22, route = PASTERZE, limit = 330.0, max_miss = 6}]},
+	{id = "souteska", name = "Děla ve fjordu", region = "geiranger", brief = "flak_gorge", weather = "zataženo", sun_elev = 26.0, sun_az = 200.0, music = "combat_2", skill = 0.4, start = [-5000, -900, 330, 185],
+		desc = "Na březích fjordu stojí protiletadlová děla a radary. Nízký let mezi stěnami ztěžuje obraně zaměření.", medals = [0, 4000, 6500],
+		phases = [{t = "kill", text = "Zničení děl u vjezdu do fjordu", waves = [[{type = "flak", n = 3, at = [[-4300, 1750], [-5900, 2650], [-3300, 3850]]}, {type = "radar", n = 1, at = [[-7700, 5000]]}]]},
+			{t = "kill", text = "Zničení postavení na východě", waves = [[{type = "flak", n = 3, at = [[-1200, 5100], [2700, 4100], [3800, 2100]]}, {type = "sam", n = 1, at = [[8400, 3900]]}, {type = "scout", n = 2}]]}]},
+	{id = "slalom", name = "Slalom ve fjordu", region = "geiranger", brief = "fjord_slalom", weather = "opar", sun_elev = 9.0, sun_az = 285.0, music = "flight_fjord", weapons = false,
+		desc = "Kruhy se střídají u obou stěn fjordu, několik desítek metrů nad hladinou. Trasa míjí vodopád Sedm sester.", medals = [0, 7800, 12000],
+		phases = [{t = "rings", text = "Slalom mezi stěnami fjordu", count = 26, route = FJORD, weave = 210.0, limit = 330.0, max_miss = 7}]},
+	{id = "bombardery", name = "Ochrana přehrady", region = "glockner", brief = "bombers", weather = "polojasno", sun_elev = 30.0, sun_az = 195.0, music = "combat_1", skill = 0.5, start = [-1500, -6600, 1500, 200],
+		desc = "Svaz bombardérů letí od jihu k přehradě Mooserboden. Úkolem je zastavit ho dřív, než k ní doletí.", medals = [0, 5000, 7600],
+		phases = [{t = "kill", text = "Zastavení bombardérů před přehradou", guard = [200, -8700, "Bombardéry dosáhly přehrady"], waves = [[{type = "bomber", n = 3, route = [[-7000, 11000, 1700], [-6600, 3000, 1500], [-5600, -3500, 1000], [200, -8700, 900], [2000, -11500, 1200]]}, {type = "fighter", n = 2, at = [-6000, 5500, 1900]}, {type = "scout", n = 2, at = [-5200, 2500, 1700]}]]}]},
+	{id = "vanice", name = "Vánice", region = "glockner", brief = "blizzard", weather = "sněžení", sun_elev = 20.0, sun_az = 180.0, music = "flight_winter", skill = 0.45,
+		desc = "Trasa vede od přehrad přes Kalser Tauern do údolí. Viditelnost je nízká a u sedla čekají protivníci.", medals = [0, 7500, 11000],
+		phases = [{t = "rings", text = "Průlet sedlem Kalser Tauern", count = 22, route = TAUERN, limit = 400.0, max_miss = 7, say = "weather", ambush = {ring = 11, type = "fighter", n = 2, dist = 1500.0}}]},
+	{id = "kanon", name = "Závod kaňonem", region = "geiranger", brief = "canyon_race", weather = "polojasno", sun_elev = 16.0, sun_az = 255.0, music = "race", weapons = false, medal_by = "place", medals = [3, 2, 1],
+		desc = "Závod začíná v Eidsdalu, vede úzkým údolím a prudce klesá mezi stěny Geirangerfjordu.",
+		phases = [{t = "rings", text = "Závod do Hellesyltu", count = 26, route = EIDSDAL, rivals = 3, pace = 0.86}]},
+	{id = "roj", name = "Roj", region = "geiranger", brief = "drones", weather = "bouře", sun_elev = 22.0, sun_az = 230.0, music = "combat_2", skill = 0.55, start = [-1300, -9500, 500, 178],
+		desc = "Bezpilotní letouny přilétají ve skupinách a snaží se cíl obklíčit. Bouře zhoršuje viditelnost a způsobuje turbulence.", medals = [0, 6000, 9000],
+		phases = [{t = "kill", text = "Zničení roje", waves = [[{type = "drone", n = 5}], [{type = "drone", n = 6, dist = 2600.0}], [{type = "drone", n = 4}, {type = "ace", n = 1, dist = 3000.0}]]}]},
+	{id = "vzducholod", name = "Nad mraky", region = "hallstatt", brief = "airship", weather = "inverze", sun_elev = 13.0, sun_az = 120.0, music = "boss", skill = 0.6, start = [3500, -1000, 1500, 215],
+		desc = "Obrněná vzducholoď krouží nad Dachsteinem. Trup chrání pancíř, zranitelné jsou motory a strojovny.", medals = [0, 10000, 14000],
+		phases = [{t = "kill", text = "Průlom stíhací ochranou", waves = [[{type = "fighter", n = 3}]]}, {t = "boss", text = "Zničení slabých míst vzducholodi", who = "airship", music = "boss", say = "boss", route = [[-1500, 1500, 1500], [-5500, 3500, 1500], [-3500, 8500, 1100], [3500, 8000, 1300], [5000, 2500, 1500]],
+			waves = [[{type = "fighter", n = 2, time = 60.0}], [{type = "ace", n = 1, time = 130.0}], [{type = "fighter", n = 2, time = 200.0}]]}]},
+]
+
+const RACES := [
+	{id = "cas_jezero", name = "Okruh na jezeře", region = "hallstatt", weather = "jasno", sun_elev = 30.0, sun_az = 145.0, route = LAKE_LOOP, count = 14, laps = 2, closed = true, start_o = 900.0, medals = [0, 0, 0],
+		desc = "Dva okruhy nízko nad hladinou. Průhledný letoun ukazuje nejlepší dosavadní jízdu."},
+	{id = "cas_gosau", name = "Gosau – Hallstatt", region = "hallstatt", weather = "polojasno", sun_elev = 20.0, sun_az = 240.0, route = GOSAU, count = 26, desc = "Od Gosauských jezer přes ledovec Hallstätter Gletscher a zpět dolů k jezeru."},
+	{id = "cas_pasterze", name = "Pasterze", region = "glockner", weather = "jasno", sun_elev = 22.0, sun_az = 200.0, route = PASTERZE, count = 24, desc = "Údolím vzhůru na ledovec a přes sedlo k přehradám."},
+	{id = "cas_hochtor", name = "Hochtor", region = "glockner", weather = "polojasno", sun_elev = 12.0, sun_az = 230.0, route = FUSCHER, count = 26, desc = "Podél vysokohorské silnice z Fuschského údolí do Heiligenblutu."},
+	{id = "cas_fjord", name = "Fjord", region = "geiranger", weather = "jasno", sun_elev = 18.0, sun_az = 270.0, route = FJORD, count = 28, weave = 120.0, desc = "Celá délka fjordu od severu až do Geirangeru."},
+	{id = "cas_eidsdal", name = "Eidsdal", region = "geiranger", weather = "zataženo", sun_elev = 30.0, sun_az = 180.0, route = EIDSDAL, count = 28, desc = "Údolím k útesům a prudce dolů na hladinu fjordu."},
+]
+# časy pro stříbro a zlato (sekundy); nastaveno podle průletů autopilota
+const RACE_T := {"cas_jezero": [330, 262, 226], "cas_gosau": [330, 262, 226], "cas_pasterze": [330, 262, 226], "cas_hochtor": [330, 262, 226], "cas_fjord": [330, 262, 226], "cas_eidsdal": [330, 262, 226]}
+
+const TUTORIAL := {id = "vycvik", name = "Výcvik", region = "hallstatt", weather = "jasno", sun_elev = 40.0, sun_az = 160.0, music = "flight_alps", start = [2300, -7600, 550, 175], medals = [0, 0, 0],
+	desc = "Základy řízení, průlety kruhy, střelba a akrobacie. Letoun lze ztratit bez omezení počtu pokusů.", phases = [{t = "tutorial", text = ""}]}
+
+static func race(m: Dictionary) -> Dictionary:
+	var d := m.duplicate(true)
+	var ph := {t = "rings", text = "Průlet tratí v nejkratším čase", count = d.count, route = d.route}
+	for k: String in ["laps", "closed", "weave"]: if d.has(k): ph[k] = d[k]
+	if d.has("start_o"): ph.start = d.start_o
+	d.merge({music = "race", weapons = false, time_attack = true, medal_by = "time", phases = [ph]})
+	d.medals = RACE_T[d.id]
+	return d
+
+static func prep(m: Dictionary) -> Dictionary:
+	if m.is_empty(): return m
+	var d := race(m) if m.has("route") else m.duplicate(true)
+	if not d.has("winter"): d.winter = REGIONS[d.region].winter
+	return d
+
+static func by_id(id: String) -> Dictionary:
+	if id == "vycvik": return prep(TUTORIAL)
+	for a: Array in [CAMPAIGN, RACES]:
+		for m: Dictionary in a: if m.id == id: return prep(m)
+	if id.begins_with("vlny_"): return endless(id.substr(5))
+	if id.begins_with("volny_"): return free_flight(id.substr(6), "polojasno", 30.0, 235.0, 0)
+	return {}
+
+static func next_mission() -> Dictionary:
+	for m: Dictionary in CAMPAIGN: if int(Game.save.medals.get(m.id, 0)) == 0: return prep(m)
+	return prep(CAMPAIGN[-1])
+
+static func after(id: String) -> Dictionary:
+	if id == "vycvik": return prep(CAMPAIGN[0])
+	for i in CAMPAIGN.size() - 1: if CAMPAIGN[i].id == id: return prep(CAMPAIGN[i + 1])
+	return {}
+
+static func endless(r: String) -> Dictionary:
+	var w: Array = {"hallstatt": ["polojasno", 26.0, 230.0], "glockner": ["jasno", 18.0, 215.0], "geiranger": ["zataženo", 22.0, 250.0]}[r]
+	var s: Array = (REGIONS[r].start as Array).duplicate()
+	s[2] = 900
+	return {id = "vlny_" + r, name = "Vlny protivníků", region = r, weather = w[0], sun_elev = w[1], sun_az = w[2], winter = REGIONS[r].winter, music = "combat_1", mode = "endless", lives = 1, start = s, medals = [0, 0, 0],
+		desc = "Každá vlna je početnější než předchozí. Let končí druhou ztrátou letounu.", phases = [{t = "endless", text = "Obrana vzdušného prostoru"}]}
+
+static func free_flight(r: String, wx: String, elev: float, az: float, foes: int) -> Dictionary:
+	return {id = "", name = "Volný let", region = r, weather = wx, sun_elev = elev, sun_az = az, winter = REGIONS[r].winter, music = REGIONS[r].music, mode = "free", start = REGIONS[r].start, medals = [0, 0, 0], foes = foes, skill = 0.35,
+		desc = "Let bez úkolu a bez časového limitu.", phases = [{t = "free", text = ""}]}

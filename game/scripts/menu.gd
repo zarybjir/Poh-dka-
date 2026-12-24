@@ -1,0 +1,516 @@
+class_name Menu
+extends Control
+## Obrazovky nabídky. Všechny lze ovládat gamepadem.
+
+var app: Node
+var id := ""
+var first: Control
+var info: VBoxContainer
+var _reg := 0
+var _wx := 1
+var _tm := 1
+var _tb := {}
+
+static func build(s: String, a: Node) -> Control:
+	var m := Menu.new()
+	m.app = a
+	m.id = s
+	m.set_anchors_preset(Control.PRESET_FULL_RECT)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return m
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	call("_" + id)
+	if first: first.grab_focus.call_deferred()
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.18)
+
+func _shade(w: float, right := false) -> void:
+	var t := TextureRect.new()
+	var g := GradientTexture2D.new()
+	var gr := Gradient.new()
+	gr.colors = PackedColorArray([Color(0.02, 0.03, 0.04, 0.88), Color(0.02, 0.03, 0.04, 0.62), Color(0.02, 0.03, 0.04, 0.0)])
+	gr.offsets = PackedFloat32Array([0.0, 0.6, 1.0])
+	g.gradient = gr
+	t.texture = g
+	t.flip_h = right
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(t)
+	t.anchor_bottom = 1.0
+	if right:
+		t.anchor_left = 1.0
+		t.anchor_right = 1.0
+		t.offset_left = -w
+	else: t.offset_right = w
+
+func _col(x: float, y: float, w: float, sep := 6) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.position = Vector2(x, y)
+	v.custom_minimum_size.x = w
+	v.add_theme_constant_override("separation", sep)
+	add_child(v)
+	return v
+
+func _btn(p: Container, t: String, f: Callable, size := 36) -> Button:
+	var b := Style.button(t, size)
+	b.pressed.connect(func() -> void:
+		Sfx.play("ui_select")
+		f.call())
+	p.add_child(b)
+	if first == null: first = b
+	return b
+
+func _hint(parts: Array) -> void:
+	var s := ""
+	for i in range(0, parts.size(), 2): s += "[%s]  %s        " % [Game.glyph(parts[i]), parts[i + 1]]
+	var l := Style.label(s, 26, Style.DIM)
+	add_child(l)
+	l.anchor_top = 1.0
+	l.anchor_bottom = 1.0
+	l.offset_left = 110
+	l.offset_top = -66
+
+func _title(t: String) -> void:
+	var l := Style.label(t, 76, Style.INK, 600)
+	l.position = Vector2(110, 70)
+	add_child(l)
+
+func _credits_badge() -> void:
+	var l := Style.label("%s kreditů" % Style.num(Game.save.credits), 36, Style.ACC, 600)
+	l.name = "Kredity"
+	add_child(l)
+	l.anchor_left = 1.0
+	l.anchor_right = 1.0
+	l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	l.offset_right = -90
+	l.offset_left = -90
+	l.offset_top = 70
+
+# ---------- hlavní ----------
+func _main() -> void:
+	_shade(980)
+	var v := _col(104, 150, 560, 2)
+	var t := Style.label("NAD HŘEBENY", 128, Style.INK, 600)
+	v.add_child(t)
+	v.add_child(Style.label("Letecká hra nad skutečnými horami", 32, Style.DIM))
+	var sp := Control.new()
+	sp.custom_minimum_size.y = 70
+	v.add_child(sp)
+	var nxt := Missions.next_mission()
+	if not Game.save.tutorial: _btn(v, "Výcvik", func() -> void: app.start(Missions.by_id("vycvik")), 42)
+	else: _btn(v, "Pokračovat:  " + nxt.name, func() -> void: app.start(nxt), 42)
+	_btn(v, "Kampaň", func() -> void: app.go("campaign"), 42)
+	_btn(v, "Časovka", func() -> void: app.go("race"), 42)
+	_btn(v, "Vlny protivníků", func() -> void: app.go("endless"), 42)
+	_btn(v, "Volný let", func() -> void: app.go("free"), 42)
+	_btn(v, "Hangár", func() -> void: app.go("hangar"), 42)
+	_btn(v, "Nastavení", func() -> void: app.go("options"), 42)
+	if Game.save.tutorial: _btn(v, "Výcvik", func() -> void: app.start(Missions.by_id("vycvik")), 42)
+	_btn(v, "Autoři a zdroje", func() -> void: app.go("credits"), 42)
+	_btn(v, "Konec", func() -> void:
+		Game.store()
+		get_tree().quit(), 42)
+	_credits_badge()
+	_hint(["accept", "Potvrdit"])
+
+# ---------- seznam misí ----------
+func _campaign() -> void: _list("Kampaň", Missions.CAMPAIGN, true)
+func _race() -> void: _list("Časovka", Missions.RACES, false)
+
+func _list(title: String, arr: Array, seq: bool) -> void:
+	_shade(1250)
+	_title(title)
+	var sc := ScrollContainer.new()
+	sc.position = Vector2(88, 190)
+	sc.size = Vector2(760, 880)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.follow_focus = true
+	add_child(sc)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 2)
+	sc.add_child(v)
+	info = _col(940, 210, 780, 16)
+	var open := true
+	var pick: Button = null
+	for i in arr.size():
+		var m: Dictionary = Missions.prep(arr[i])
+		var md: int = int(Game.save.medals.get(m.id, 0))
+		var av := open or md > 0 or Game.args.has("unlock")
+		var b := _btn(v, ("%d.  " % (i + 1) if seq else "") + m.name, func() -> void: app.start(m), 36)
+		b.disabled = not av
+		b.focus_mode = Control.FOCUS_ALL
+		b.focus_entered.connect(func() -> void: _mission_info(m, av))
+		var dot := Panel.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Style.MEDAL[md]
+		sb.set_corner_radius_all(14)
+		dot.add_theme_stylebox_override("panel", sb)
+		b.add_child(dot)
+		dot.anchor_left = 1.0
+		dot.anchor_right = 1.0
+		dot.anchor_top = 0.5
+		dot.anchor_bottom = 0.5
+		dot.offset_left = -56
+		dot.offset_right = -28
+		dot.offset_top = -14
+		dot.offset_bottom = 14
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if av and md == 0 and pick == null: pick = b
+		if seq and md == 0: open = false
+	if pick: first = pick
+	_hint(["accept", "Vzlet", "back", "Zpět"])
+
+func _mission_info(m: Dictionary, av: bool) -> void:
+	for c in info.get_children(): c.queue_free()
+	var pic := "res://ui/%s.webp" % m.region
+	if ResourceLoader.exists(pic):
+		var t := TextureRect.new()
+		t.texture = load(pic)
+		t.custom_minimum_size = Vector2(780, 380)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		info.add_child(t)
+	info.add_child(Style.label(Missions.REGIONS[m.region].name + "   ·   " + Missions.WX.get(m.weather, m.weather), 28, Style.ACC))
+	info.add_child(Style.label(m.name, 60, Style.INK, 600))
+	var d := Style.label(m.desc, 32, Color(Style.INK, 0.86), 400)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.custom_minimum_size.x = 780
+	info.add_child(d)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 40)
+	info.add_child(h)
+	for k in [1, 2, 3]:
+		var tx: String = Style.MEDAL_N[k] + "\n"
+		if m.get("medal_by", "") == "place": tx += "%d. místo" % (4 - k)
+		elif m.get("medal_by", "score") == "time": tx += "dokončení" if k == 1 else Style.time(m.medals[k - 1])
+		else: tx += "splnění" if k == 1 else Style.num(m.medals[k - 1])
+		h.add_child(Style.label(tx, 28, Style.MEDAL[k]))
+	var b: float = Game.save.best.get(m.id, 0.0)
+	if b > 0.0: h.add_child(Style.label("Nejlepší výsledek\n" + (Style.time(b) if m.get("medal_by", "") == "time" else Style.num(int(b))), 28, Style.INK))
+	if not av: info.add_child(Style.label("Mise se otevře po splnění předchozí.", 28, Style.RED))
+
+func _endless() -> void:
+	_shade(1000)
+	_title("Vlny protivníků")
+	var d := Style.label("Počet i síla protivníků postupně roste. Každá pátá vlna obsahuje bombardéry. Mezi vlnami se doplní rakety a část stavu letounu.", 32, Color(Style.INK, 0.85), 400)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.position = Vector2(110, 190)
+	d.size = Vector2(700, 200)
+	add_child(d)
+	var v := _col(88, 400, 620)
+	for r: String in Missions.REGIONS:
+		var k := "vlny_" + r
+		var b: float = Game.save.best.get(k, 0.0)
+		_btn(v, Missions.REGIONS[r].name + ("   –   rekord " + Style.num(int(b)) if b > 0 else ""), func() -> void: app.start(Missions.endless(r)), 38)
+	_hint(["accept", "Vzlet", "back", "Zpět"])
+
+# ---------- přepínač hodnot ----------
+func _opt(p: Container, name_: String, get_: Callable, step_: Callable, w := 860) -> Button:
+	var b := Style.button(name_, 33)
+	b.custom_minimum_size.x = w
+	p.add_child(b)
+	var l := Style.label("", 33, Style.INK)
+	b.add_child(l)
+	l.anchor_left = 1.0
+	l.anchor_right = 1.0
+	l.anchor_bottom = 1.0
+	l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.offset_right = -24
+	l.offset_left = -24
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ref := func() -> void:
+		l.text = ("‹   %s   ›" % get_.call()) if b.has_focus() else str(get_.call())
+		l.add_theme_color_override("font_color", Color(0.05, 0.06, 0.07) if b.has_focus() else Style.INK)
+	var ch := func(d: int) -> void:
+		step_.call(d)
+		Sfx.play("ui_move")
+		ref.call()
+	b.gui_input.connect(func(e: InputEvent) -> void:
+		if e.is_action_pressed("ui_left", true):
+			ch.call(-1)
+			b.accept_event()
+		elif e.is_action_pressed("ui_right", true):
+			ch.call(1)
+			b.accept_event())
+	b.pressed.connect(func() -> void: ch.call(1))
+	b.focus_entered.connect(ref)
+	b.focus_exited.connect(ref)
+	ref.call()
+	if first == null: first = b
+	return b
+
+func _free() -> void:
+	_shade(1050)
+	_title("Volný let")
+	var v := _col(88, 230, 860)
+	var regs: Array = Missions.REGIONS.keys()
+	var wx: Array = Missions.WX.keys()
+	var tms := [["Ráno", 9.0, 95.0], ["Dopoledne", 32.0, 140.0], ["Poledne", 52.0, 185.0], ["Odpoledne", 30.0, 235.0], ["Západ slunce", 6.0, 278.0]]
+	var st := {r = 0, w = 1, t = 3, e = 0, win = 0}
+	_opt(v, "Oblast", func() -> String: return Missions.REGIONS[regs[st.r]].name, func(d: int) -> void: st.r = posmod(st.r + d, regs.size()))
+	_opt(v, "Počasí", func() -> String: return Missions.WX[wx[st.w]], func(d: int) -> void: st.w = posmod(st.w + d, wx.size()))
+	_opt(v, "Denní doba", func() -> String: return tms[st.t][0], func(d: int) -> void: st.t = posmod(st.t + d, tms.size()))
+	_opt(v, "Roční období", func() -> String: return ["Podle oblasti", "Léto", "Zima"][st.win], func(d: int) -> void: st.win = posmod(st.win + d, 3))
+	_opt(v, "Protivníci", func() -> String: return ["Žádní", "Několik", "Mnoho"][st.e], func(d: int) -> void: st.e = posmod(st.e + d, 3))
+	var sp := Control.new()
+	sp.custom_minimum_size.y = 30
+	v.add_child(sp)
+	_btn(v, "Vzlet", func() -> void:
+		var r: String = regs[st.r]
+		var m := Missions.free_flight(r, wx[st.w], tms[st.t][1], tms[st.t][2], st.e)
+		if st.win > 0: m.winter = float(st.win - 1)
+		app.start(m), 42)
+	_hint(["accept", "Potvrdit", "back", "Zpět"])
+
+# ---------- hangár ----------
+var _pi := 0
+func _hangar() -> void:
+	_shade(820)
+	_title("Hangár")
+	_credits_badge()
+	for i in Planes.PLAYER.size(): if Planes.PLAYER[i].id == Game.save.plane: _pi = i
+	info = _col(88, 180, 660, 4)
+	_hangar_fill()
+	_hint(["accept", "Potvrdit", "tabs", "Další letoun", "look", "Otáčení", "back", "Zpět"])
+
+func _unhandled_input(e: InputEvent) -> void:
+	if id == "hangar" and (e.is_action_pressed("tab_l") or e.is_action_pressed("tab_r")):
+		_pi = posmod(_pi + (1 if e.is_action_pressed("tab_r") else -1), Planes.PLAYER.size())
+		Sfx.play("ui_move")
+		_hangar_fill()
+		get_viewport().set_input_as_handled()
+
+func _hangar_fill(keep := -1) -> void:
+	for c in info.get_children():
+		info.remove_child(c)
+		c.queue_free()
+	first = null
+	var p: Dictionary = Planes.PLAYER[_pi]
+	var pid: String = p.id
+	app.hangar.show_plane(pid)
+	var own: bool = pid in Game.save.owned
+	var up := Game.upgrades(pid) if own else {}
+	var s := Planes.stats(pid, up)
+	info.add_child(Style.label(s.name, 58, Style.INK, 600))
+	info.add_child(Style.label("%d / %d%s" % [_pi + 1, Planes.PLAYER.size(), "   ·   vybraný letoun" if pid == Game.save.plane else ""], 26, Style.DIM))
+	for r: Array in [["Rychlost", s.vmax / 260.0, "%d km/h" % int(s.vmax * 3.6)], ["Obratnost", (s.roll * 0.13 + s.pitch * 0.25) , ""], ["Zrychlení", s.accel / 19.0, ""], ["Odolnost", s.hp / 310.0, ""], ["Palebná síla", s.dmg * s.rof / 330.0, ""], ["Rakety", s.missiles / 14.0, str(s.missiles)]]:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 18)
+		var l := Style.label(r[0], 28, Style.DIM)
+		l.custom_minimum_size.x = 170
+		h.add_child(l)
+		var bg := ColorRect.new()
+		bg.color = Color(1, 1, 1, 0.13)
+		bg.custom_minimum_size = Vector2(300, 8)
+		bg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var fg := ColorRect.new()
+		fg.color = Style.INK
+		fg.size = Vector2(300.0 * clampf(r[1], 0.03, 1.0), 8)
+		bg.add_child(fg)
+		h.add_child(bg)
+		h.add_child(Style.label(r[2], 26))
+		info.add_child(h)
+	var sp := Control.new()
+	sp.custom_minimum_size.y = 14
+	info.add_child(sp)
+	var btns: Array[Button] = []
+	if not own:
+		var b := _btn(info, "Koupit za %s" % Style.num(p.price), func() -> void:
+			if Game.save.credits >= p.price:
+				Game.save.credits -= p.price
+				Game.save.owned.append(pid)
+				Game.save.plane = pid
+				Game.store()
+				Sfx.play("unlock")
+				_hangar_fill()
+			else: Sfx.play("ui_error"), 38)
+		b.disabled = Game.save.credits < p.price
+		b.focus_mode = Control.FOCUS_ALL
+		btns.append(b)
+	else:
+		if pid != Game.save.plane:
+			btns.append(_btn(info, "Vybrat letoun", func() -> void:
+				Game.save.plane = pid
+				Game.store()
+				_hangar_fill(), 38))
+		for k: String in Planes.UPG:
+			var u: Array = Planes.UPG[k]
+			var lv: int = int(up.get(k, 0))
+			var cost: int = u[2][lv] if lv < 3 else 0
+			var b := _btn(info, "%s  %s%s" % [u[0], "■".repeat(lv) + "□".repeat(3 - lv), "" if lv >= 3 else "      %s" % Style.num(cost)], func() -> void: pass, 34)
+			var bi := btns.size()
+			b.pressed.connect(func() -> void:
+				if lv < 3 and Game.save.credits >= cost:
+					Game.save.credits -= cost
+					Game.upgrades(pid)[k] = lv + 1
+					Game.store()
+					Sfx.play("unlock")
+					_hangar_fill(bi)
+				else: Sfx.play("ui_error"))
+			b.tooltip_text = u[1]
+			btns.append(b)
+		var pb := _opt(info, "Zbarvení", func() -> String: return Planes.PAINTS[int(Game.save.paint.get(pid, 0))][0], func(d: int) -> void:
+			Game.save.paint[pid] = posmod(int(Game.save.paint.get(pid, 0)) + d, Planes.PAINTS.size())
+			Planes.paint_mats(app.hangar.mats, Game.save.paint[pid])
+			Game.store(), 640)
+		btns.append(pb)
+	var cl := find_child("Kredity", true, false) as Label
+	if cl: cl.text = "%s kreditů" % Style.num(Game.save.credits)
+	var f: Button = btns[clampi(keep, 0, btns.size() - 1)] if keep >= 0 else btns[0]
+	first = f
+	f.grab_focus.call_deferred()
+
+# ---------- nastavení ----------
+func _options() -> void:
+	_shade(1300)
+	_title("Nastavení")
+	var o: Dictionary = Game.opt
+	var sc := ScrollContainer.new()
+	sc.position = Vector2(88, 180)
+	sc.size = Vector2(900, 900)
+	sc.follow_focus = true
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(sc)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 1)
+	sc.add_child(v)
+	var head := func(t: String) -> void:
+		var l := Style.label(t, 28, Style.ACC)
+		var m := MarginContainer.new()
+		m.add_theme_constant_override("margin_top", 16)
+		m.add_theme_constant_override("margin_left", 22)
+		m.add_child(l)
+		v.add_child(m)
+	var pick := func(k: String, name_: String, vals: Array, names: Array) -> void:
+		_opt(v, name_, func() -> String: return names[maxi(vals.find(o[k]), 0)], func(d: int) -> void:
+			o[k] = vals[posmod(maxi(vals.find(o[k]), 0) + d, vals.size())]
+			Game.apply_options(), 860)
+	var rng := func(k: String, name_: String, lo: float, hi: float, st: float, fmt: Callable) -> void:
+		_opt(v, name_, func() -> String: return fmt.call(o[k]), func(d: int) -> void:
+			o[k] = clampf(snappedf(o[k] + d * st, st), lo, hi)
+			Game.apply_options(), 860)
+	var pc := func(x: float) -> String: return "%d %%" % roundi(x * 100.0)
+	head.call("Obraz")
+	pick.call("quality", "Kvalita grafiky", [0, 1, 2, 3], ["Nízká", "Střední", "Vysoká", "Velmi vysoká"])
+	pick.call("auto_quality", "Automatické přizpůsobení rozlišení", [true, false], ["Zapnuto", "Vypnuto"])
+	pick.call("fps", "Omezení snímků", [40, 60, 90, 0], ["40", "60", "90", "Bez omezení"])
+	rng.call("fov", "Zorný úhel", 50.0, 85.0, 1.0, func(x: float) -> String: return "%d°" % int(x))
+	rng.call("shake", "Otřesy kamery", 0.0, 1.5, 0.1, pc)
+	pick.call("units", "Jednotky", [0, 1], ["km/h a metry", "uzly a stopy"])
+	pick.call("fullscreen", "Celá obrazovka", [true, false], ["Zapnuto", "Vypnuto"])
+	head.call("Let")
+	pick.call("assist", "Řízení", [2, 1, 0], ["Zjednodušené", "Standardní", "Bez asistence"])
+	pick.call("difficulty", "Obtížnost protivníků", [0, 1, 2], ["Nízká", "Střední", "Vysoká"])
+	pick.call("aim", "Pomoc při míření", [0, 1, 2], ["Vypnuto", "Mírná", "Silná"])
+	pick.call("gforce", "Účinky přetížení", [true, false], ["Zapnuto", "Vypnuto"])
+	head.call("Ovládání")
+	pick.call("invert", "Podélné řízení", [false, true], ["Přitažení = nos nahoru", "Přitažení = nos dolů"])
+	rng.call("sens", "Citlivost", 0.5, 1.6, 0.05, pc)
+	rng.call("deadzone", "Mrtvá zóna páček", 0.02, 0.3, 0.01, pc)
+	pick.call("rumble", "Vibrace", [true, false], ["Zapnuto", "Vypnuto"])
+	head.call("Zvuk")
+	rng.call("vol_master", "Celková hlasitost", 0.0, 1.0, 0.05, pc)
+	rng.call("vol_music", "Hudba", 0.0, 1.0, 0.05, pc)
+	rng.call("vol_sfx", "Efekty", 0.0, 1.0, 0.05, pc)
+	rng.call("vol_voice", "Rádio", 0.0, 1.0, 0.05, pc)
+	pick.call("subtitles", "Titulky rádia", [true, false], ["Zapnuto", "Vypnuto"])
+	_controls(Vector2(1110, 200))
+	_hint(["accept", "Změnit", "back", "Zpět"])
+	tree_exiting.connect(Game.store)
+
+func _controls(at: Vector2) -> void:
+	var v := _col(at.x, at.y, 640, 7)
+	v.add_child(Style.label("Ovládání letu", 34, Style.ACC))
+	for r: Array in [["stick", "Klopení a klonění"], ["yaw", "Směrovka"], ["throttle", "Tah motoru"], ["boost", "Posílení výkonu"], ["brake", "Vzdušné brzdy"], ["fire", "Palba"], ["missile", "Raketa"], ["flare", "Světlice"], ["target", "Další cíl"], ["smoke", "Kouřová stopa"], ["look", "Rozhlížení"], ["camera", "Změna pohledu"], ["photo", "Fotorežim"], ["pause", "Pauza"]]:
+		var h := HBoxContainer.new()
+		var a := Style.label(Game.glyph(r[0]), 29, Style.INK, 600)
+		a.custom_minimum_size.x = 270
+		h.add_child(a)
+		h.add_child(Style.label(r[1], 29, Style.DIM))
+		v.add_child(h)
+
+func _credits() -> void:
+	_shade(1700)
+	_title("Autoři a zdroje")
+	var sc := ScrollContainer.new()
+	sc.position = Vector2(110, 190)
+	sc.size = Vector2(1500, 890)
+	sc.focus_mode = Control.FOCUS_ALL
+	add_child(sc)
+	var l := Style.label(FileAccess.get_file_as_string("res://credits.txt"), 26, Color(Style.INK, 0.88), 400)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 1460
+	sc.add_child(l)
+	first = sc
+	_scroll = sc
+	_hint(["stick", "Posun", "back", "Zpět"])
+var _scroll: ScrollContainer
+func _process(dt: float) -> void:
+	if _scroll: _scroll.scroll_vertical += int(Game._curve(Input.get_axis("pitch_down", "pitch_up")) * dt * 1200.0)
+
+# ---------- pauza a výsledek ----------
+func _pause() -> void:
+	var bg := ColorRect.new()
+	bg.color = Color(0.02, 0.03, 0.04, 0.55)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	_title("Pauza")
+	var v := _col(88, 220, 560)
+	_btn(v, "Pokračovat", func() -> void: app.resume(), 42)
+	_btn(v, "Začít znovu", func() -> void: app.restart(), 42)
+	_btn(v, "Nastavení", func() -> void: app.go("options"), 42)
+	_btn(v, "Ukončit let", func() -> void: app.quit_flight(), 42)
+	_controls(Vector2(1110, 200))
+	_hint(["accept", "Potvrdit", "back", "Zpět do letu"])
+
+func _result() -> void:
+	var r: Dictionary = app.cur.result
+	var m: Dictionary = app.cur
+	var bg := ColorRect.new()
+	bg.color = Color(0.02, 0.03, 0.04, 0.62)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var end: bool = m.get("mode", "") == "endless"
+	var v := _col(110, 130, 800, 8)
+	v.add_child(Style.label(m.name, 34, Style.ACC))
+	v.add_child(Style.label("Splněno" if r.win else ("Dosažená vlna: %d" % r.wave if end else "Nesplněno"), 104, Style.INK, 600))
+	if not r.win and not end: v.add_child(Style.label(r.get("reason", ""), 34, Style.RED))
+	if r.win:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 20)
+		var dot := Panel.new()
+		dot.custom_minimum_size = Vector2(64, 64)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Style.MEDAL[r.medal]
+		sb.set_corner_radius_all(32)
+		dot.add_theme_stylebox_override("panel", sb)
+		h.add_child(dot)
+		h.add_child(Style.label(Style.MEDAL_N[r.medal], 54, Style.MEDAL[r.medal], 600))
+		v.add_child(h)
+	if r.get("record", false): v.add_child(Style.label("Nový nejlepší výsledek", 32, Style.GRN))
+	var sp := Control.new()
+	sp.custom_minimum_size.y = 14
+	v.add_child(sp)
+	var rows := [["Body", Style.num(r.score)], ["Čas", Style.time(r.time)]]
+	if r.has("place"): rows.append(["Umístění", "%d. místo" % r.place])
+	if r.has("rings"): rows.append(["Kruhy", "%d / %d" % [r.rings, r.rings_total]])
+	if r.kills > 0: rows.append(["Zničené cíle", str(r.kills)])
+	if r.shots > 0: rows.append(["Přesnost", "%d %%" % int(100.0 * r.hits / r.shots)])
+	if r.tricks > 0: rows.append(["Akrobacie", Style.num(r.tricks)])
+	rows.append(["Získané kredity", "+" + Style.num(r.credits)])
+	for q: Array in rows:
+		var h := HBoxContainer.new()
+		var a := Style.label(q[0], 34, Style.DIM)
+		a.custom_minimum_size.x = 320
+		h.add_child(a)
+		h.add_child(Style.label(q[1], 34))
+		v.add_child(h)
+	var b := _col(88, 860, 560)
+	var nx := Missions.after(m.get("id", ""))
+	if r.win and not nx.is_empty(): _btn(b, "Další mise:  " + nx.name, func() -> void: app.start(nx), 40)
+	_btn(b, "Opakovat", func() -> void: app.restart(), 40)
+	_btn(b, "Do nabídky", func() -> void: app.quit_flight(), 40)

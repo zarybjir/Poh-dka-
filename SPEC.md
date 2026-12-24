@@ -1,0 +1,52 @@
+# Nad hřebeny
+
+## Účel
+Letecká hra s fotorealistickou krajinou pro Lenovo Legion Go S (jen Linux / SteamOS). Let nad skutečnými horami,
+průlety kruhy, akrobacie a vzdušné souboje.
+
+## Prostředí
+- Godot 4.7.1, Forward+ (Vulkan), GDScript. Nativní běh na Linuxu x86_64 bez Protonu, bez závislostí.
+- Cílové zařízení: 1920×1200 (16:10), AMD RDNA2/RDNA3 iGPU, sdílená paměť. Cíl 60 fps na výchozí předvolbě s FSR2.
+- Ovládání: vestavěný gamepad (Xbox rozložení). Klávesnice je druhá možnost.
+
+## Data
+- Výšky: AWS Terrain Tiles (Mapzen terrarium). Satelitní barvy: Sentinel-2 L2A. Krytí: ESA WorldCover. Budovy a cesty: Overture Maps.
+- Modely: vlastní (Blender skripty v `tools/`), Poly Haven (CC0), Objaverse (jen CC0 / CC-BY s uvedením autora).
+- Všechny zdroje a licence jsou v `CREDITS.md`. NC a ND licence se nepoužívají.
+- Postup hráče: `user://`.
+
+## První verze
+- 3 oblasti: Hallstatt a Dachstein (léto), Großglockner (zima), Geirangerfjord (večer, fjordy).
+- Kampaň s misemi: kruhy, závod, boj, akrobacie, doprovod, útok na pozemní cíle, závěrečný souboj.
+- Výcvik, volný let, časovka s duchem nejlepší jízdy, vlny nepřátel.
+- Rozpoznávání akrobatických prvků (přemet, výkrut, Immelmann, půlvýkrut s půlpřemetem, nožový let, let na zádech, souvrat, nízký průlet) a násobič.
+- Hangár: více letadel, vylepšení, zbarvení.
+- Počasí, denní doba, objemové mraky, turbulence, stoupavé proudy, přetížení, pád, poškození.
+- Fotorežim, nastavení grafiky a ovládání, automatické přizpůsobení kvality.
+
+## Mimo rozsah
+- Hra více hráčů, Windows a Android.
+
+## Hotovo znamená
+- [ ] Exportovaná hra pro Linux x86_64 se spustí a projde automatickým testem všech misí.
+- [ ] Každou misi lze dokončit (ověřeno autopilotem) a prohrát.
+- [ ] Hru lze celou ovládat gamepadem.
+- [ ] Snímky ze všech oblastí a menu bez viditelných chyb.
+- [ ] Instalace na SteamOS jedním skriptem.
+
+## Technické dohody
+- Souřadnice: metry, Y nahoru, +X východ, +Z jih. Střed oblasti je (0,0). Rozměr oblasti je 24576 m.
+- Letadla: nos míří do -Z, vršek +Y, počátek v těžišti, měřítko 1:1.
+- `game/regions/<id>/` (`hallstatt`, `glockner`, `geiranger`):
+  - `height.zst`: zstd, 4096×4096 uint16 LE, řádky od severu, sloupce od západu, vzorek (i,j) leží na
+    x=(i+0.5)*6-12288, z=(j+0.5)*6-12288. Výška = h_min + v/65535*(h_max-h_min).
+  - `far_height.zst`: totéž 2048×2048 pro čtverec 98304 m (48 m/px), stejný střed a stejné h_min/h_max.
+  - `albedo.png/webp` (4096², sRGB, odstíněné stíny), `far_albedo` (2048²), pokrývají stejné čtverce.
+  - `masks.png` 4096² RGBA: R hustota lesa, G ledovec/trvalý sníh, B voda jako SDF, A cesty jako SDF.
+    SDF: 0.5 = hranice, větší = uvnitř, rozsah ±48 m (voda), ±24 m (cesty).
+  - `buildings.bin`: int32 počet, pak float32 ×7 na budovu: x, z, délka, šířka, otočení rad (kolem Y), výška, typ.
+  - `meta.json`: h_min, h_max, seznam jezer/hladin, názvy vrcholů a míst se souřadnicemi, zdroje.
+
+## Rozhodnutí
+- 2026-12-24: Nativní Godot místo webu kvůli výkonu a Vulkanu na SteamOS.
+- 2026-12-24: Skutečný terén místo generovaného, protože je nejvěrnější.

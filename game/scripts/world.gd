@@ -1,0 +1,292 @@
+class_name World
+extends Node3D
+## Krajina, obloha, světlo a počasí jedné oblasti.
+
+const SUN_E := 11.0
+
+static var tex_dir := "res://textures"
+
+var region: Region
+var terrain: Terrain
+var env: Environment
+var we: WorldEnvironment
+var sun: DirectionalLight3D
+var clouds: CloudEffect
+var sky_mat: ShaderMaterial
+var mats: Array[ShaderMaterial] = []
+var sun_dir := Vector3(0.4, 0.7, 0.3).normalized()
+var weather := {}
+var winter := 0.0
+var wind := Vector3(4, 0, 2)
+var wtime := 0.0
+var cover := 0.4
+var cloud_off := Vector2.ZERO
+var t_weather: Texture2D
+var weather_img: Image
+var t_blue: Texture2D
+var sun_col := Vector3.ONE
+var amb := Vector3.ONE
+var quality := 2
+var forest: Forest
+var buildings: Node3D
+var common := {}
+var cam: Camera3D
+var precip: Node3D
+
+const WEATHER := {
+	"jasno": {cover = 0.22, base = 3300.0, thick = 700.0, dens = 0.045, mie = 1.4e-5, fog = Vector3(0, 0, 100), over = 0.0, rain = 0.0, wind = 3.0, turb = 0.15},
+	"polojasno": {cover = 0.42, base = 2900.0, thick = 1100.0, dens = 0.05, mie = 2.4e-5, fog = Vector3(0, 0, 100), over = 0.0, rain = 0.0, wind = 5.0, turb = 0.3},
+	"inverze": {cover = 0.25, base = 3600.0, thick = 600.0, dens = 0.04, mie = 3e-5, fog = Vector3(0.0016, 100, 90), over = 0.0, rain = 0.0, wind = 1.0, turb = 0.05},
+	"opar": {cover = 0.35, base = 2700.0, thick = 900.0, dens = 0.05, mie = 8.5e-5, fog = Vector3(0.00012, 150, 260), over = 0.0, rain = 0.0, wind = 2.0, turb = 0.15},
+	"zataženo": {cover = 0.78, base = 2500.0, thick = 1000.0, dens = 0.05, mie = 5e-5, fog = Vector3(0.00008, 100, 300), over = 0.6, rain = 0.0, wind = 7.0, turb = 0.45},
+	"bouře": {cover = 0.86, base = 2150.0, thick = 1700.0, dens = 0.07, mie = 8e-5, fog = Vector3(0.00022, 100, 350), over = 0.85, rain = 1.0, wind = 13.0, turb = 1.0},
+	"sněžení": {cover = 0.80, base = 2900.0, thick = 1100.0, dens = 0.05, mie = 9e-5, fog = Vector3(0.00030, 200, 500), over = 0.75, rain = 1.0, wind = 10.0, turb = 0.7},
+}
+
+static func sun_from(elev_deg: float, az_deg: float) -> Vector3:
+	var e := deg_to_rad(elev_deg)
+	var a := deg_to_rad(az_deg) # 0 sever, 90 východ
+	return Vector3(sin(a) * cos(e), sin(e), -cos(a) * cos(e)).normalized()
+
+func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
+	var step := func(p: float, s: String) -> void:
+		if progress.is_valid(): await progress.call(p, s)
+	weather = WEATHER[cfg.get("weather", "polojasno")].duplicate()
+	winter = cfg.get("winter", 0.0)
+	sun_dir = sun_from(cfg.get("sun_elev", 38.0), cfg.get("sun_az", 200.0))
+	cover = weather.cover
+	quality = cfg.get("quality", 2)
+	await step.call(0.05, "Načítání výškových dat")
+	region = Region.new()
+	region.load_region(cfg.region)
+	await step.call(0.3, "Výpočet stínů hor")
+	region.precompute(sun_dir)
+	await step.call(0.55, "Příprava povrchu")
+	_common()
+	_sky(cfg)
+	_terrain(cfg)
+	await step.call(0.7, "Rozmístění lesů a staveb")
+	forest = Forest.new()
+	add_child(forest)
+	forest.setup(self)
+	buildings = Buildings.new()
+	add_child(buildings)
+	buildings.setup(self)
+	await step.call(0.85, "Počasí")
+	_clouds()
+	if weather.rain > 0.0:
+		precip = Precip.new()
+		add_child(precip)
+		precip.setup(self)
+
+func _load_tex(n: String) -> Texture2D:
+	for e in ["webp", "png"]:
+		var p := "res://textures/%s.%s" % [n, e]
+		if ResourceLoader.exists(p): return load(p)
+	var fp := tex_dir + "/" + n + ".png"
+	if not FileAccess.file_exists(fp):
+		if not Game.args.has("fresh"): push_warning("Chybí textura " + n)
+		var e0 := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+		e0.fill(Color(0.5, 0.5, 1.0))
+		return ImageTexture.create_from_image(e0)
+	var im := Image.load_from_file(fp)
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+
+static func bin_file(n: String) -> PackedByteArray:
+	var p := "res://textures/" + n
+	if not FileAccess.file_exists(p): p = tex_dir + "/" + n
+	return FileAccess.get_file_as_bytes(p)
+
+func _common() -> void:
+	t_weather = _load_tex("weather")
+	weather_img = t_weather.get_image()
+	if weather_img.is_compressed(): weather_img.decompress()
+	t_blue = _load_tex("blue_noise_128")
+	var h := region.h_min + 700.0
+	var tr := Atmo.sun_trans(h, sun_dir.y, weather.mie)
+	sun_col = tr * SUN_E * (1.0 - weather.over * 0.85)
+	amb = Vector3.ZERO
+	var dirs := [Vector3(0, 1, 0), Vector3(1, 0.7, 0), Vector3(-1, 0.7, 0), Vector3(0, 0.7, 1), Vector3(0, 0.7, -1), Vector3(1, .25, 1), Vector3(-1, .25, -1)]
+	for d: Vector3 in dirs: amb += Atmo.radiance(h, d.normalized(), sun_dir, weather.mie) * SUN_E / dirs.size()
+	var cl: Vector3 = (tr * SUN_E * maxf(sun_dir.y, 0.05) * 0.16 + amb * 1.1)
+	amb = amb.lerp(cl, clampf(cover * 0.6 + weather.over * 0.5, 0.0, 1.0)) * lerpf(1.0, 0.55, weather.over)
+	common = {
+		t_height = region.t_height, t_far_height = region.t_far_height, t_shadow = region.t_shadow, t_far_shadow = region.t_far_shadow,
+		t_masks = region.t_masks, t_weather = t_weather, h_range = Vector2(region.h_min, region.h_rng), sun_dir = sun_dir,
+		cloud_a = Vector4(weather.base, weather.thick, cover, 0.82 * (1.0 - weather.over)), cloud_off = cloud_off,
+	}
+
+## Materiál dostane společné textury a bude se mu obnovovat posun mraků.
+func register(m: ShaderMaterial) -> ShaderMaterial:
+	for k in common: m.set_shader_parameter(k, common[k])
+	mats.append(m)
+	return m
+
+func _sky(cfg: Dictionary) -> void:
+	sky_mat = ShaderMaterial.new()
+	sky_mat.shader = load("res://shaders/sky.gdshader")
+	sky_mat.set_shader_parameter("sun_d", sun_dir)
+	sky_mat.set_shader_parameter("sun_e", Vector3.ONE * SUN_E)
+	sky_mat.set_shader_parameter("mie", weather.mie)
+	sky_mat.set_shader_parameter("alt", region.h_min + 900.0)
+	sky_mat.set_shader_parameter("cover", cover)
+	sky_mat.set_shader_parameter("overcast", weather.over)
+	sky_mat.set_shader_parameter("stars", clampf(1.0 - sun_dir.y * 12.0, 0.0, 1.0) * 0.5)
+	sky_mat.set_shader_parameter("ground", Vector3(0.6, 0.63, 0.68) if winter > 0.5 else Vector3(0.10, 0.12, 0.08))
+	var sky := Sky.new()
+	sky.sky_material = sky_mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_128
+	sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	env = Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 1.0
+	env.ambient_light_energy = 1.0
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	var ex: float = cfg.get("exposure", 1.0)
+	# kompenzace nízkého slunce a zatažené oblohy
+	var lum := sun_col.dot(Vector3(0.3, 0.6, 0.1)) / PI * maxf(sun_dir.y, 0.15) + amb.dot(Vector3(0.3, 0.6, 0.1))
+	env.tonemap_exposure = clampf(1.4 / pow(maxf(lum, 0.02), 0.72), 0.3, 3.0) * ex * lerpf(1.0, 0.72, winter)
+	env.tonemap_white = 12.0
+	env.glow_enabled = true
+	env.glow_normalized = false
+	env.glow_intensity = 0.35
+	env.glow_strength = 1.0
+	env.glow_bloom = 0.02
+	env.glow_hdr_threshold = 2.2 / env.tonemap_exposure
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 1.10
+	we = WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	sun = DirectionalLight3D.new()
+	add_child(sun)
+	sun.look_at_from_position(sun_dir * 100.0, Vector3.ZERO, Vector3.UP if absf(sun_dir.y) < 0.98 else Vector3.RIGHT)
+	var e := sun_col / PI
+	var m := maxf(e.x, maxf(e.y, e.z))
+	sun.light_color = Color(e.x / m, e.y / m, e.z / m).linear_to_srgb()
+	sun.light_energy = m
+	sun.light_angular_distance = 0.5
+	sun.shadow_enabled = quality > 0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if quality < 3 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = 420.0 if quality < 3 else 700.0
+	sun.directional_shadow_split_1 = 0.09
+	sun.directional_shadow_fade_start = 0.8
+	sun.shadow_bias = 0.06
+	sun.shadow_normal_bias = 1.2
+	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+
+static var _det_a: Texture2DArray
+static var _det_n: Texture2DArray
+static var _det_mean := PackedVector3Array()
+static var _det_size := PackedFloat32Array()
+const LAYERS := ["rock_cliff", "rock_scree", "grass_alpine", "forest_floor", "snow", "ice", "asphalt"]
+
+static func _load_layers() -> void:
+	if _det_a: return
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textures/terrain.json"))
+	var a: Array[Image] = []
+	var n: Array[Image] = []
+	for l in LAYERS:
+		for k in 2:
+			var im: Image = (load("res://textures/%s_%s.webp" % [l, ["ah", "nr"][k]]) as Texture2D).get_image()
+			if not im.has_mipmaps(): im.generate_mipmaps()
+			(a if k == 0 else n).append(im)
+		var e: Dictionary = info.layers[l]
+		var m: Array = e.mean_linear
+		_det_mean.append(Vector3(m[0], m[1], m[2]))
+		_det_size.append(e.tile_m)
+	_det_mean.append(Vector3.ONE)
+	_det_size.append(1.0)
+	_det_a = Texture2DArray.new()
+	_det_a.create_from_images(a)
+	_det_n = Texture2DArray.new()
+	_det_n.create_from_images(n)
+
+func _terrain(cfg: Dictionary) -> void:
+	_load_layers()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/terrain.gdshader")
+	register(m)
+	m.set_shader_parameter("t_albedo", region.t_albedo)
+	m.set_shader_parameter("t_far_albedo", region.t_far_albedo)
+	m.set_shader_parameter("t_normal", region.t_normal)
+	m.set_shader_parameter("t_far_normal", region.t_far_normal)
+	m.set_shader_parameter("t_water", region.t_water)
+	m.set_shader_parameter("t_det_a", _det_a)
+	m.set_shader_parameter("t_det_n", _det_n)
+	m.set_shader_parameter("det_mean", _det_mean)
+	m.set_shader_parameter("det_size", _det_size)
+	m.set_shader_parameter("t_wn_a", _load_tex("water_normal_a"))
+	m.set_shader_parameter("t_wn_b", _load_tex("water_normal_b"))
+	m.set_shader_parameter("t_foam", _load_tex("foam"))
+	m.set_shader_parameter("winter", winter)
+	m.set_shader_parameter("snow_line", cfg.get("snow_line", 2700.0))
+	m.set_shader_parameter("wet", weather.rain * (1.0 - winter))
+	m.set_shader_parameter("wind", clampf(weather.wind / 6.0, 0.4, 1.9))
+	m.set_shader_parameter("sea_level", region.meta.get("sea_level", -1000.0))
+	m.set_shader_parameter("sun_col", sun_col)
+	m.set_shader_parameter("sky_amb", amb)
+	m.set_shader_parameter("quality", quality)
+	terrain = Terrain.new()
+	add_child(terrain)
+	terrain.setup(region, m, [1.7, 2.1, 2.6, 3.4][quality])
+
+func _clouds() -> void:
+	clouds = CloudEffect.new()
+	clouds.shape_data = bin_file("cloud_shape_128.bin")
+	clouds.detail_data = bin_file("cloud_detail_32.bin")
+	clouds.sun_dir = sun_dir
+	clouds.cover = cover
+	clouds.sun_e = Vector3.ONE * SUN_E * (1.0 - weather.over * 0.7)
+	clouds.mie = weather.mie
+	clouds.amb = amb
+	clouds.base = weather.base
+	clouds.thick = weather.thick
+	clouds.dens = weather.dens
+	clouds.h_min = region.h_min
+	clouds.h_rng = region.h_rng
+	clouds.overcast = weather.over
+	clouds.fog = Vector4(weather.fog.x, region.h_min + weather.fog.y, weather.fog.z, 0)
+	clouds.steps = [20, 28, 40, 56][quality]
+	clouds.div = 3 if quality == 0 else 2
+	clouds.shadow_rid = region.t_shadow.get_rid()
+	clouds.far_shadow_rid = region.t_far_shadow.get_rid()
+	clouds.weather_rid = t_weather.get_rid()
+	clouds.blue_rid = t_blue.get_rid()
+	var c := Compositor.new()
+	c.compositor_effects = [clouds]
+	we.compositor = c
+
+func update(c: Vector3, dt: float) -> void:
+	wtime += dt
+	cloud_off += Vector2(-wind.x, -wind.z) * dt * 1.5
+	if DisplayServer.get_name() == "headless": return
+	terrain.update_cam(c)
+	forest.update_cam(c)
+	(terrain.mat as ShaderMaterial).set_shader_parameter("wtime", fmod(wtime, 3600.0))
+	for m in mats: m.set_shader_parameter("cloud_off", cloud_off)
+	clouds.off = cloud_off
+	clouds.time = wtime
+
+func weather_cov(x: float, z: float) -> float:
+	var s := weather_img.get_width()
+	var u := fposmod((x + cloud_off.x) / 21000.0, 1.0)
+	var v := fposmod((z + cloud_off.y) / 21000.0, 1.0)
+	var a := weather_img.get_pixel(int(u * s) % s, int(v * s) % s).r
+	var u2 := fposmod((x + cloud_off.x) / 21000.0 * 3.7 + 0.31, 1.0)
+	var v2 := fposmod((z + cloud_off.y) / 21000.0 * 3.7 + 0.31, 1.0)
+	return a * 0.72 + weather_img.get_pixel(int(u2 * s) % s, int(v2 * s) % s).g * 0.28
+
+## 0..1 jak hluboko je bod v mraku (přibližně)
+func in_cloud(p: Vector3) -> float:
+	var h: float = (p.y - weather.base) / weather.thick
+	if h <= 0.0 or h >= 1.0: return 0.0
+	var t := 1.0 - cover
+	var k := smoothstep(t - 0.05, t + 0.22, weather_cov(p.x, p.z))
+	return clampf((k * smoothstep(0.0, 0.09, h) * (1.0 - smoothstep(lerpf(0.3, 1.0, k) * 0.55, lerpf(0.3, 1.0, k), h)) - 0.45) * 2.5, 0.0, 1.0)

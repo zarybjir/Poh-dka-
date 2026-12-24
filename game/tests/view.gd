@@ -1,0 +1,84 @@
+extends Node3D
+## Snímky krajiny: --region --weather --elev --az --winter --shots="x,z,agl,yaw,pitch;..." --out=dir
+func _ready() -> void:
+	var a: Dictionary = Game.args
+	var w := World.new()
+	add_child(w)
+	var t0 := Time.get_ticks_msec()
+	await w.build({region = a.get("region", "hallstatt"), weather = a.get("weather", "polojasno"), sun_elev = float(a.get("elev", "35")), sun_az = float(a.get("az", "215")), winter = float(a.get("winter", "0")), quality = int(a.get("q", "2")), snow_line = float(a.get("snow", "2700"))})
+	print("build ms ", Time.get_ticks_msec() - t0, " sun_col ", w.sun_col, " amb ", w.amb, " exp ", w.env.tonemap_exposure)
+	var cam := Camera3D.new()
+	cam.far = 70000.0
+	cam.near = 0.5
+	cam.fov = float(a.get("fov", "60"))
+	add_child(cam)
+	cam.make_current()
+	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if a.has("fsr") else Viewport.SCALING_3D_MODE_BILINEAR
+	if a.has("fsr"): get_viewport().scaling_3d_scale = float(a.fsr)
+	if a.has("live"):
+		await _live(w, cam)
+		return
+	var i := 0
+	for s: String in String(a.get("shots", "0,0,400,0,-10")).split(";"):
+		var v := s.split_floats(",")
+		var y := w.region.surface(v[0], v[1]) + v[2]
+		cam.position = Vector3(v[0], y, v[1])
+		cam.rotation = Vector3(deg_to_rad(v[4]), deg_to_rad(-v[3]), 0)
+		for k in int(a.get("frames", "6")):
+			w.update(cam.position, 0.016)
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/v%d.png" % [a.get("out", "/tmp"), i])
+		print("shot ", i, " y=", y, " tiles ", w.terrain._keys.size(), " t=", Time.get_ticks_msec())
+		i += 1
+	get_tree().quit()
+
+## Živý režim: čte příkazy ze souboru, aby se svět nemusel stavět znovu.
+func _live(w: World, cam: Camera3D) -> void:
+	var f: String = Game.args.live
+	var out: String = Game.args.get("out", "/tmp")
+	print("live")
+	while true:
+		await get_tree().process_frame
+		if not FileAccess.file_exists(f):
+			OS.delay_msec(100)
+			continue
+		var txt := FileAccess.get_file_as_string(f)
+		DirAccess.remove_absolute(f)
+		for line in txt.split("\n", false):
+			var c := line.split(" ", false)
+			match c[0]:
+				"quit":
+					get_tree().quit()
+					return
+				"shader":
+					for m: ShaderMaterial in w.mats + [w.sky_mat]:
+						var p := ProjectSettings.globalize_path(m.shader.resource_path)
+						m.shader.code = _inc(FileAccess.get_file_as_string(p), p.get_base_dir())
+				"clouds":
+					RenderingServer.call_on_render_thread(w.clouds.reload_source.bind(ProjectSettings.globalize_path("res://shaders")))
+				"set":
+					w.clouds.set(c[1], str_to_var(c[2]))
+				"env":
+					w.env.set(c[1], str_to_var(c[2]))
+				"mat":
+					for m: ShaderMaterial in w.mats: m.set_shader_parameter(c[1], str_to_var(c[2]))
+				"fov":
+					cam.fov = float(c[1])
+				"shot":
+					var v := c[2].split_floats(",")
+					var y := w.region.surface(v[0], v[1]) + v[2]
+					cam.position = Vector3(v[0], y, v[1])
+					cam.rotation = Vector3(deg_to_rad(v[4]), deg_to_rad(-v[3]), 0)
+					for k in int(c[3]) if c.size() > 3 else 5:
+						w.update(cam.position, 0.016)
+						await get_tree().process_frame
+					await RenderingServer.frame_post_draw
+					get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, c[1]])
+		FileAccess.open(f + ".done", FileAccess.WRITE).store_string("ok")
+
+func _inc(src: String, dir: String) -> String:
+	for n in ["terrain_common", "atmo", "lit"]:
+		var t := '#include "%s.gdshaderinc"' % n
+		if src.contains(t): src = src.replace(t, _inc(FileAccess.get_file_as_string("%s/%s.gdshaderinc" % [dir, n]), dir))
+	return src

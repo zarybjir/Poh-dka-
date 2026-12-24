@@ -1,0 +1,288 @@
+extends Node
+## Zvuky, hudba a rádiová hlášení podle audio/index.json.
+
+var idx := {}
+var streams := {}
+var pool: Array[AudioStreamPlayer] = []
+var pool3: Array[AudioStreamPlayer3D] = []
+var _pi := 0
+var _p3 := 0
+var music_a: AudioStreamPlayer
+var music_b: AudioStreamPlayer
+var cur_music := ""
+var voice: AudioStreamPlayer
+var voice_q: Array[Dictionary] = []
+var _say_cd := {}
+var subtitle := ""
+var speaker := ""
+var sub_t := 0.0
+var loops := {}
+var _gun_on := false
+var _guns3d := {}
+var _last3 := {}
+var time := 0.0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for b: String in ["Hudba", "Efekty", "Hlas", "Motor"]:
+		AudioServer.add_bus()
+		var i := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, b)
+		AudioServer.set_bus_send(i, "Master" if b != "Motor" else "Efekty")
+	var lim := AudioEffectHardLimiter.new()
+	lim.ceiling_db = -0.5
+	AudioServer.add_bus_effect(0, lim)
+	if FileAccess.file_exists("res://audio/index.json"):
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://audio/index.json"))
+		if j is Dictionary: idx = j.get("sounds", j)
+	for i in 14:
+		var p := AudioStreamPlayer.new()
+		p.bus = "Efekty"
+		add_child(p)
+		pool.append(p)
+	for i in 20:
+		var p := AudioStreamPlayer3D.new()
+		p.bus = "Efekty"
+		p.unit_size = 55.0
+		p.max_distance = 6000.0
+		p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+		p.attenuation_filter_cutoff_hz = 9000.0
+		p.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
+		add_child(p)
+		pool3.append(p)
+	voice = AudioStreamPlayer.new()
+	voice.bus = "Hlas"
+	add_child(voice)
+	voice.finished.connect(_voice_done)
+	music_a = AudioStreamPlayer.new()
+	music_b = AudioStreamPlayer.new()
+	for m: AudioStreamPlayer in [music_a, music_b]:
+		m.bus = "Hudba"
+		add_child(m)
+	Game.apply_options()
+
+func files(k: String) -> Array:
+	if not idx.has(k): return []
+	var e: Variant = idx[k]
+	var f: Variant = e.get("files", e.get("file", [])) if e is Dictionary else e
+	return f if f is Array else [f]
+
+func stream(k: String, i := -1) -> AudioStream:
+	var fs := files(k)
+	if fs.is_empty(): return null
+	var f: Variant = fs[randi() % fs.size() if i < 0 else i % fs.size()]
+	if f is Dictionary: f = f.file
+	var p := String(f)
+	if not p.begins_with("res://"): p = "res://audio/" + p
+	if not streams.has(p): streams[p] = load(p) if ResourceLoader.exists(p) else null
+	return streams[p]
+
+func vol(k: String) -> float:
+	var e: Variant = idx.get(k, {})
+	return float(e.get("volume_db", 0.0)) if e is Dictionary else 0.0
+
+func play(k: String, db := 0.0, pitch := 1.0) -> void:
+	var s := stream(k)
+	if s == null: return
+	var p := pool[_pi]
+	_pi = (_pi + 1) % pool.size()
+	p.stream = s
+	p.volume_db = vol(k) + db
+	p.pitch_scale = pitch
+	p.play()
+
+func play3d(k: String, at: Vector3, db := 0.0) -> void:
+	var s := stream(k)
+	if s == null: return
+	if time - float(_last3.get(k, -9.0)) < 0.045: return
+	_last3[k] = time
+	var p := pool3[_p3]
+	_p3 = (_p3 + 1) % pool3.size()
+	p.stream = s
+	p.volume_db = vol(k) + db + (6.0 if k.begins_with("explosion") else 0.0)
+	p.unit_size = 160.0 if k.begins_with("explosion") else 55.0
+	p.pitch_scale = randf_range(0.92, 1.08)
+	p.global_position = at
+	p.play()
+
+func loop(k: String, bus := "Efekty") -> AudioStreamPlayer:
+	if loops.has(k): return loops[k]
+	var p := AudioStreamPlayer.new()
+	p.bus = bus
+	var s := stream(k)
+	if s is AudioStreamOggVorbis: (s as AudioStreamOggVorbis).loop = true
+	elif s is AudioStreamWAV:
+		var w := s as AudioStreamWAV
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_begin = 0
+		w.loop_end = int(w.get_length() * w.mix_rate)
+	p.stream = s
+	p.volume_db = -80.0
+	add_child(p)
+	loops[k] = p
+	if s: p.play()
+	return p
+
+func _loop_vol(k: String, lin: float, pitch := 1.0, bus := "Efekty") -> void:
+	var p := loop(k, bus)
+	if p.stream == null: return
+	if not p.playing and lin > 0.001: p.play()
+	p.volume_db = lerpf(p.volume_db, vol(k) + linear_to_db(maxf(lin, 0.0001)), 0.25)
+	p.pitch_scale = clampf(pitch, 0.3, 3.0)
+
+func engine(a: Aircraft, _dt: float, sim: Sim) -> void:
+	var on := 0.0 if a.gone or a.dead else 1.0
+	var sp: float = a.speed / float(a.stats.vmax)
+	var load_ := a.throttle * 0.75 + sp * 0.25 + (0.28 if a.in_boost and a.boost > 0.0 else 0.0)
+	var cab := 0.75 if sim.cam_mode == 1 else 1.0
+	if a.stats.get("jet", false):
+		_loop_vol("engine_jet", on * (0.35 + 0.6 * load_) * cab, 0.75 + 0.45 * load_, "Motor")
+	elif a.stats.id == "p1":
+		_loop_vol("engine_small", on * (0.4 + 0.5 * load_) * cab, 0.7 + 0.5 * load_, "Motor")
+	else:
+		var x := clampf(load_, 0.0, 1.25) / 1.1
+		_loop_vol("engine_radial_low", on * clampf(1.0 - x * 2.2, 0.0, 1.0) * 0.8 * cab, 0.85 + x * 0.6, "Motor")
+		_loop_vol("engine_radial_mid", on * clampf(1.0 - absf(x - 0.5) * 2.2, 0.0, 1.0) * 0.85 * cab, 0.8 + x * 0.4, "Motor")
+		_loop_vol("engine_radial_high", on * clampf(x * 2.0 - 0.9, 0.0, 1.0) * 0.9 * cab, 0.65 + x * 0.4, "Motor")
+	_loop_vol("wind_cabin", clampf(sp * 0.5, 0.0, 0.8), 0.7 + sp * 0.5)
+	_loop_vol("wind_whistle", clampf((sp - 0.85) * 1.6, 0.0, 0.8), 0.6 + sp * 0.4)
+	_loop_vol("stall_buffet", on * (0.7 if a.stalled else 0.0))
+	_loop_vol("stall_warning", on * (0.35 if a.stalled else 0.0))
+	_loop_vol("fire_loop", 0.6 if a.on_fire and not a.gone else 0.0)
+	_loop_vol("damage_rattle", on * clampf(0.6 - a.hp / a.max_hp, 0.0, 0.6))
+	if sim.world.weather.rain > 0.0 and sim.world.winter < 0.5: _loop_vol("rain_loop", 0.5)
+	_loop_vol("missile_warn", 0.0)
+	var th := sim.combat.threat_to(a)
+	if th < 2500.0 and on > 0.0:
+		_beep_t -= _dt
+		if _beep_t <= 0.0:
+			_beep_t = clampf(th / 2600.0, 0.12, 0.8)
+			play("warning_missile", -4.0)
+	if a.updraft > 1.5 and on > 0.0:
+		_vario_t -= _dt
+		if _vario_t <= 0.0:
+			_vario_t = clampf(0.9 - a.updraft * 0.09, 0.15, 0.9)
+			play("vario", -12.0, 0.8 + a.updraft * 0.08)
+	# nejbližší protivník a průlety
+	for e in _guns3d.keys():
+		if not is_instance_valid(e) or time - _guns3d[e][1] > 0.18:
+			(_guns3d[e][0] as Node).queue_free()
+			_guns3d.erase(e)
+	for e in sim.enemies:
+		if e is Aircraft and not e.dead:
+			var d := e.global_position.distance_to(a.global_position)
+			var was: float = e.get_meta("pd", 1e9)
+			e.set_meta("pd", d)
+			if was < 110.0 and d > was and not e.get_meta("fly", false):
+				e.set_meta("fly", true)
+				play3d("flyby", e.global_position, 2.0)
+			elif d > 400.0: e.set_meta("fly", false)
+var _beep_t := 0.0
+var _vario_t := 0.0
+
+func gun3d(a: Node3D) -> void:
+	if _guns3d.has(a):
+		_guns3d[a][1] = time
+		return
+	if _guns3d.size() > 5: return
+	var s := stream("gun_loop_mg")
+	if s == null: return
+	var p := AudioStreamPlayer3D.new()
+	p.stream = s
+	p.bus = "Efekty"
+	p.unit_size = 50.0
+	p.max_distance = 2500.0
+	p.volume_db = vol("gun_loop_mg") - 2.0
+	p.pitch_scale = randf_range(0.85, 0.95)
+	a.add_child(p)
+	p.play()
+	_guns3d[a] = [p, time]
+
+func player_gun(on: bool, cannon: bool) -> void:
+	var k := "gun_loop_cannon" if cannon else "gun_loop_mg"
+	var p := loop(k)
+	if on != _gun_on:
+		_gun_on = on
+		if on:
+			p.volume_db = vol(k) - 2.0
+			p.play()
+		else:
+			p.volume_db = -80.0
+			play("gun_tail_cannon" if cannon else "gun_tail_mg", -3.0)
+
+func lock_tone(st: int) -> void:
+	_loop_vol("lock_beep", 0.30 if st == 1 else 0.0)
+	_loop_vol("lock_tone", 0.30 if st == 2 else 0.0)
+
+func ambience(k: String) -> void:
+	for a in ["alpine_valley", "winter_wind", "fjord", "hangar_room"]:
+		if a != k and loops.has(a): (loops[a] as AudioStreamPlayer).volume_db = -80.0
+	if k != "": loop(k).volume_db = vol(k) - 6.0
+
+func stop_flight() -> void:
+	for k: String in loops:
+		var p: AudioStreamPlayer = loops[k]
+		p.volume_db = -80.0
+		p.stop()
+	_gun_on = false
+	for e in _guns3d.values(): if is_instance_valid(e[0]): (e[0] as Node).queue_free()
+	_guns3d.clear()
+	voice_q.clear()
+	voice.stop()
+	subtitle = ""
+
+func music(k: String, fade := 1.6) -> void:
+	if k == cur_music: return
+	cur_music = k
+	var old := music_a if music_a.playing else music_b
+	var nw := music_b if old == music_a else music_a
+	if old.playing:
+		var t := create_tween()
+		t.tween_property(old, "volume_db", -60.0, fade)
+		t.tween_callback(old.stop)
+	var s := stream(k)
+	if s == null: return
+	if s is AudioStreamOggVorbis: (s as AudioStreamOggVorbis).loop = not k in ["victory", "defeat"]
+	nw.stream = s
+	nw.volume_db = -40.0
+	nw.play()
+	create_tween().tween_property(nw, "volume_db", vol(k), fade * 0.6)
+
+## Rádio: klíč skupiny hlášek, volitelně konkrétní index
+func say(k: String, force := false, i := -1) -> void:
+	var key := "vo_" + k
+	if not idx.has(key): return
+	if not force:
+		if time - float(_say_cd.get(key, -99.0)) < 14.0: return
+		if voice.playing or voice_q.size() > 0: return
+	_say_cd[key] = time
+	voice_q.append({k = key, i = i})
+	if not voice.playing: _voice_done()
+
+func _voice_done() -> void:
+	if voice_q.is_empty():
+		sub_t = 0.4
+		return
+	var q: Dictionary = voice_q.pop_front()
+	var fs := files(q.k)
+	var i: int = q.i if q.i >= 0 else randi() % fs.size()
+	var e: Variant = fs[i % fs.size()]
+	var d: Dictionary = idx[q.k] if idx[q.k] is Dictionary else {}
+	subtitle = str(e.get("text", "")) if e is Dictionary else str(d.get("text", ""))
+	speaker = str(e.get("speaker", d.get("speaker", ""))) if e is Dictionary else str(d.get("speaker", ""))
+	voice.stream = stream(q.k, i)
+	voice.volume_db = vol(q.k)
+	sub_t = 99.0
+	voice.play()
+	if voice.stream == null: sub_t = 3.5
+
+func _process(dt: float) -> void:
+	time += dt
+	if sub_t > 0.0:
+		sub_t -= dt
+		if sub_t <= 0.0: subtitle = ""
+	# hudba ustoupí hlasu
+	var b := AudioServer.get_bus_index("Hudba")
+	if b >= 0:
+		var tgt := linear_to_db(maxf(Game.opt.vol_music, 0.0001)) - (5.0 if voice.playing else 0.0)
+		AudioServer.set_bus_volume_db(b, lerpf(AudioServer.get_bus_volume_db(b), tgt, 0.1))

@@ -1,0 +1,312 @@
+shader_type spatial;
+render_mode cull_back, diffuse_lambert, specular_schlick_ggx;
+#include "terrain_common.gdshaderinc"
+
+uniform sampler2D t_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2D t_far_albedo : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D t_normal : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2D t_far_normal : filter_linear_mipmap, repeat_disable;
+uniform sampler2D t_water : filter_linear, repeat_disable;
+uniform sampler2DArray t_det_a : filter_linear_mipmap_anisotropic, repeat_enable; // rgb lineární albedo/2 (sRGB), a výška
+uniform sampler2DArray t_det_n : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D t_wn_a : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D t_wn_b : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D t_foam : filter_linear_mipmap, repeat_enable;
+uniform vec3 det_mean[8];
+uniform float det_size[8];
+uniform vec3 cam_pos;
+uniform float lod_k = 2.6;
+uniform float winter = 0.0;      // 0 léto, 1 zima
+uniform float snow_line = 2700.0;
+uniform float wet = 0.0;
+uniform float wind = 1.0;
+uniform float wtime = 0.0;
+uniform float sea_level = -1000.0;
+uniform vec3 water_deep : source_color = vec3(0.012, 0.045, 0.05);
+uniform vec3 sky_amb = vec3(0.3, 0.4, 0.55);
+uniform vec3 sun_col = vec3(1.0);
+uniform int quality = 2;
+
+varying vec3 wp;
+varying float v_sun;
+
+const int L_ROCK = 0;
+const int L_SCREE = 1;
+const int L_GRASS = 2;
+const int L_FOREST = 3;
+const int L_SNOW = 4;
+const int L_ICE = 5;
+const int L_ROAD = 6;
+
+float water_h(vec2 p) { return h_range.x + textureLod(t_water, p / NEAR_SIZE + 0.5, 0.0).r * h_range.y; }
+
+float surf_h(vec2 p) {
+	float h = height_smooth(p);
+	vec2 a = abs(p);
+	if (max(a.x, a.y) < 12000.0) {
+		float s = textureLod(t_masks, p / NEAR_SIZE + 0.5, 0.0).b;
+		if (s > 0.5) h = max(h, water_h(p));
+	}
+	return max(h, sea_level);
+}
+
+void vertex() {
+	float cell = MODEL_MATRIX[0].x;
+	vec2 g = VERTEX.xz; // 0..64
+	vec2 base = MODEL_MATRIX[3].xz;
+	vec2 p = base + g * cell;
+	float size = cell * 64.0;
+	float h0 = height_lin(p);
+	float d = distance(cam_pos, vec3(p.x, h0, p.y));
+	float r = size * lod_k;
+	float k = clamp((d - r * 0.66) / (r * 0.28), 0.0, 1.0);
+	vec2 odd = fract(g * 0.5) * 2.0;
+	p = base + (g - odd * k) * cell;
+	float h = surf_h(p);
+	wp = vec3(p.x, h, p.y);
+	VERTEX = vec3(g.x - odd.x * k, h, g.y - odd.y * k);
+	NORMAL = vec3(0.0, 1.0, 0.0);
+}
+
+void layer(int l, vec3 p, vec3 n, float fade, out vec3 c, out vec3 nr, out float h) {
+	// cliffy promítá svisle, ostatní shora
+	vec2 uv = p.xz / det_size[l];
+	vec2 uv2 = uv * 0.093 + 0.13;
+	if (l == L_ROCK) {
+		vec3 w = pow(abs(n), vec3(4.0));
+		w /= w.x + w.y + w.z;
+		vec2 a = vec2(p.z, -p.y) / det_size[l], b = vec2(p.x, -p.y) / det_size[l];
+		vec4 ca = vec4(0.0), cn = vec4(0.0), cb = vec4(0.0);
+		if (w.x > 0.12) { ca += w.x * texture(t_det_a, vec3(a, 0.0)); cn += w.x * texture(t_det_n, vec3(a, 0.0)); cb += w.x * texture(t_det_a, vec3(a * 0.071 + 0.2, 0.0)); }
+		if (w.y > 0.12) { ca += w.y * texture(t_det_a, vec3(uv, 0.0)); cn += w.y * texture(t_det_n, vec3(uv, 0.0)); cb += w.y * texture(t_det_a, vec3(uv * 0.071 + 0.2, 0.0)); }
+		if (w.z > 0.12) { ca += w.z * texture(t_det_a, vec3(b, 0.0)); cn += w.z * texture(t_det_n, vec3(b, 0.0)); cb += w.z * texture(t_det_a, vec3(b * 0.071 + 0.2, 0.0)); }
+		float s = max(ca.a + 0.0001, 0.0);
+		float tot = (w.x > 0.12 ? w.x : 0.0) + (w.y > 0.12 ? w.y : 0.0) + (w.z > 0.12 ? w.z : 0.0);
+		ca /= tot; cn /= tot; cb /= tot;
+		vec3 m = det_mean[l];
+		c = mix(cb.rgb / m, ca.rgb / m * sqrt(cb.rgb / m), fade);
+		h = mix(cb.a, ca.a, fade);
+		nr = vec3((cn.rg * 2.0 - 1.0) * fade, mix(0.85, cn.b, fade));
+		return;
+	}
+	vec4 cb = texture(t_det_a, vec3(uv2, float(l)));
+	vec3 m = det_mean[l];
+	if (fade > 0.01) {
+		vec4 ca = texture(t_det_a, vec3(uv, float(l)));
+		vec4 cn = texture(t_det_n, vec3(uv, float(l)));
+		c = mix(cb.rgb / m, ca.rgb / m * sqrt(cb.rgb / m), fade);
+		h = mix(cb.a, ca.a, fade);
+		nr = vec3((cn.rg * 2.0 - 1.0) * fade, mix(0.85, cn.b, fade));
+	} else { c = cb.rgb / m; h = cb.a; nr = vec3(0.0, 0.0, 0.88); }
+}
+
+vec3 macro_albedo(vec2 p) {
+	float w = near_w(p);
+	vec3 c = vec3(0.0);
+	if (w > 0.0) c += w * textureLod(t_albedo, p / NEAR_SIZE + 0.5, 1.0).rgb;
+	if (w < 1.0) c += (1.0 - w) * textureLod(t_far_albedo, p / FAR_SIZE + 0.5, 0.0).rgb;
+	return c;
+}
+
+float snow_cover(vec3 p, vec3 n, float glacier) {
+	float ns = vnoise(p.xz / 90.0) * 0.6 + vnoise(p.xz / 23.0) * 0.3 + vnoise(p.xz / 6.0) * 0.1;
+	float byh = smoothstep(-160.0, 160.0, p.y - snow_line + (ns - 0.5) * 420.0 - (1.0 - n.y) * 300.0);
+	float hold = smoothstep(0.52, 0.76, n.y + (ns - 0.5) * 0.34);
+	float s = max(byh * hold, glacier * smoothstep(0.35, 0.6, n.y));
+	return clamp(max(s, winter * hold), 0.0, 1.0);
+}
+
+void fragment() {
+	vec2 p = wp.xz;
+	float w = near_w(p);
+	vec3 alb = vec3(0.0);
+	vec2 nn = vec2(0.0);
+	float ao = 0.0, curv = 0.0;
+	vec4 mk = vec4(0.0);
+	vec2 uvn = p / NEAR_SIZE + 0.5;
+	vec2 uvf = p / FAR_SIZE + 0.5;
+	if (w > 0.0) {
+		alb += w * texture(t_albedo, uvn).rgb;
+		vec4 t = texture(t_normal, uvn);
+		nn += w * (t.rg * 2.0 - 1.0); ao += w * t.b; curv += w * t.a;
+		mk = texture(t_masks, uvn) * vec4(w, w, 1.0, w);
+	}
+	if (w < 1.0) {
+		alb += (1.0 - w) * texture(t_far_albedo, uvf).rgb;
+		vec4 t = texture(t_far_normal, uvf);
+		nn += (1.0 - w) * (t.rg * 2.0 - 1.0); ao += (1.0 - w) * t.b; curv += (1.0 - w) * t.a;
+	}
+	vec3 n = normalize(vec3(nn.x, sqrt(max(0.02, 1.0 - dot(nn, nn))), nn.y));
+	float wl = -9999.0;
+	bool water = false;
+	float sd = 0.0;
+	if (w > 0.5 && mk.b > 0.02) { wl = water_h(p); sd = (textureLod(t_masks, uvn, 0.0).b - 0.5) * 96.0; water = sd > 0.0; }
+	else if (sea_level > -900.0 && wp.y <= sea_level + 0.6 && w <= 0.5) { wl = sea_level; water = true; sd = 48.0; }
+
+	vec3 view_w = normalize(wp - CAMERA_POSITION_WORLD);
+	float vdist = distance(wp, CAMERA_POSITION_WORLD);
+
+	if (water) {
+		// ---- Voda ----
+		float bed = height_lin(p);
+		float depth = max(wl - bed, 0.0) + clamp(sd * 0.25, 0.0, 6.0);
+		float f1 = 1.0 - smoothstep(150.0, 1800.0, vdist);
+		vec2 q = p + vec2(wtime * 1.3, wtime * 0.7);
+		vec2 nA = texture(t_wn_a, q / 37.0).rg * 2.0 - 1.0;
+		vec2 nB = texture(t_wn_b, (p.yx - vec2(wtime * 1.1, -wtime * 0.6)) / 11.0).rg * 2.0 - 1.0;
+		vec2 nC = texture(t_wn_a, (p + vec2(-wtime * 2.6, wtime * 1.9)) / 211.0).rg * 2.0 - 1.0;
+		vec2 nD = texture(t_wn_b, (p * 0.83 + vec2(wtime * 3.0, wtime)) / 1130.0).rg * 2.0 - 1.0;
+		float gust = 0.35 + 1.1 * smoothstep(0.25, 0.8, vnoise(p / 520.0 + wtime * 0.012) * 0.6 + vnoise(p / 170.0 - wtime * 0.02) * 0.4);
+		vec2 wv = (nA * 0.45 * f1 + nB * 0.35 * f1 * f1 + nC * 0.45 + nD * 0.3) * 0.16 * wind * gust;
+		vec3 wn = normalize(vec3(wv.x, 1.0, wv.y));
+		float rough = mix(0.05, 0.16, 1.0 - f1) * (0.7 + 0.5 * gust);
+		vec3 trans = exp(-depth * vec3(0.42, 0.13, 0.11));
+		vec3 bedc = alb * vec3(0.9, 0.95, 0.85);
+		vec3 col = mix(water_deep, bedc * 0.55, trans);
+		// odraz hor paprskem nad výškovou mapou
+		vec3 r = reflect(view_w, normalize(vec3(wv.x * 0.45, 1.0, wv.y * 0.45)));
+		r.y = max(r.y, 0.015);
+		vec4 refl = vec4(0.0);
+		if (quality > 0) {
+			float t = 12.0 + 30.0 * hash12(FRAGCOORD.xy);
+			int steps = quality > 1 ? 40 : 22;
+			float gr = quality > 1 ? 1.13 : 1.26;
+			float add = quality > 1 ? 22.0 : 34.0;
+			float pt = 0.0;
+			for (int i = 0; i < steps; i++) {
+				vec3 s = vec3(p.x, wl, p.y) + r * t;
+				float h = height_lin(s.xz);
+				if (h > s.y) {
+					float a = pt, b = t;
+					for (int j = 0; j < 4; j++) { float m = (a + b) * 0.5; vec3 x = vec3(p.x, wl, p.y) + r * m; if (height_lin(x.xz) > x.y) b = m; else a = m; }
+					vec3 x = vec3(p.x, wl, p.y) + r * b;
+					vec3 c = macro_albedo(x.xz);
+					vec2 rn = textureLod(t_normal, x.xz / NEAR_SIZE + 0.5, 1.0).rg * 2.0 - 1.0;
+					vec3 hn = normalize(vec3(rn.x, 0.7, rn.y));
+					c = mix(c, vec3(0.8, 0.84, 0.9), snow_cover(x, hn, 0.0));
+					float vis = sun_vis(x) * cloud_shadow(x);
+					vec3 lit = c * (sky_amb * 0.9 + sun_col * vis * max(dot(hn, sun_dir), 0.0) / PI);
+					float haze = 1.0 - exp(-b / 26000.0);
+					refl = vec4(mix(lit, sky_amb * 0.8, haze), 1.0);
+					break;
+				}
+				if (s.y > h_range.x + h_range.y) break;
+				pt = t; t = t * gr + add * 0.25;
+			}
+		}
+		RADIANCE = refl;
+		// pěna u břehu a na hřebenech
+		float foam = texture(t_foam, p / 13.0 + wv).r;
+		float shore = (1.0 - smoothstep(0.0, 2.6 + foam * 3.0, sd)) * 0.7;
+		float caps = smoothstep(1.35, 1.9, wind * gust) * smoothstep(0.55, 0.8, foam) * 0.5 * f1;
+		float fm = clamp(shore * smoothstep(0.35, 0.7, foam) + caps, 0.0, 1.0) * (1.0 - winter * 0.5);
+		ALBEDO = mix(col, vec3(0.75), fm);
+		ROUGHNESS = mix(rough, 0.7, fm);
+		SPECULAR = 0.35;
+		METALLIC = 0.0;
+		NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
+		AO = mix(1.0, ao, 0.4);
+	} else {
+		// ---- Souš ----
+		float fade = 1.0 - smoothstep(180.0, 900.0, vdist);
+		float mid = 1.0 - smoothstep(2500.0, 7000.0, vdist);
+		float green = alb.g * 2.0 - alb.r - alb.b * 0.9;
+		float lum = dot(alb, vec3(0.3, 0.6, 0.1));
+		float veg = smoothstep(0.0, 0.035, green) * smoothstep(0.62, 0.78, n.y);
+		float steep = 1.0 - smoothstep(0.62, 0.80, n.y);
+		float forest = mk.r;
+		float snow = snow_cover(wp, n, mk.g);
+		float winterg = winter;
+		float wr = max(steep, (1.0 - veg) * smoothstep(0.93, 0.72, n.y));
+		float ws = (1.0 - veg) * (1.0 - wr);
+		float wg = veg * (1.0 - forest) * (1.0 - steep);
+		float wf = forest * (1.0 - steep * 0.7);
+		float sum = wr + ws + wg + wf + 1e-4;
+		wr /= sum; ws /= sum; wg /= sum; wf /= sum;
+		vec3 c = vec3(1.0); vec3 nr = vec3(0.0, 0.0, 0.9);
+		if (mid > 0.01) {
+			vec3 cc[4]; vec3 cn[4]; float hh[4]; float ww[4] = {wr, ws, wg, wf};
+			float mx = 0.0;
+			for (int i = 0; i < 4; i++) {
+				if (ww[i] > 0.04) { layer(i, wp, n, fade, cc[i], cn[i], hh[i]); hh[i] = hh[i] * 0.5 + ww[i]; mx = max(mx, hh[i]); }
+				else { hh[i] = -1.0; }
+			}
+			float t = 0.0; c = vec3(0.0); nr = vec3(0.0);
+			for (int i = 0; i < 4; i++) {
+				if (hh[i] < 0.0) continue;
+				float b = max(hh[i] - mx + 0.22, 0.0);
+				c += b * cc[i]; nr += b * cn[i]; t += b;
+			}
+			c /= t; nr /= t;
+			c = mix(vec3(1.0), clamp(c, 0.25, 2.6), mix(0.55, 1.0, fade) * mid);
+			nr.xy *= mid;
+		}
+		// hrubší modulace, aby satelit nebyl rozmazaný
+		float mn = vnoise(p / 17.0) * 0.5 + vnoise(p / 41.0) * 0.5;
+		alb *= mix(1.0, 0.8 + 0.4 * mn, 0.6 * (1.0 - w * 0.0));
+		alb *= mix(0.82, 1.18, curv);
+		vec3 a = alb * c;
+		// zem pod lesem je tmavá
+		a = mix(a, a * 0.62, forest * mid);
+		float rough = nr.z;
+		// cesty
+		float rd = (mk.a - 0.5) * 48.0;
+		if (mk.a > 0.05) {
+			float rm = smoothstep(-0.9, 0.5, rd) * (1.0 - smoothstep(4000.0, 9000.0, vdist) * 0.5);
+			vec3 rc = vec3(0.15, 0.147, 0.14) * (0.85 + 0.3 * vnoise(p * 1.7));
+			float edge = smoothstep(-3.0, -0.6, rd) * (1.0 - rm);
+			a = mix(a, a * 0.8 + vec3(0.03, 0.028, 0.02), edge * 0.6);
+			a = mix(a, rc, rm);
+			nr.xy *= 1.0 - rm;
+			rough = mix(rough, 0.75, rm);
+			snow *= 1.0 - rm * 0.85;
+		}
+		// sníh
+		if (snow > 0.01) {
+			vec3 sc, sn; float sh;
+			layer(mk.g > 0.5 && winter < 0.5 && vnoise(p / 60.0) > 0.62 ? L_ICE : L_SNOW, wp, n, fade, sc, sn, sh);
+			float sm = smoothstep(0.35, 0.65, snow + (sh - 0.5) * 0.25);
+			vec3 snowc = vec3(0.80, 0.835, 0.88) * mix(vec3(1.0), sc, 0.35);
+			// zimní les zůstává prosvítat tmavý
+			sm *= 1.0 - forest * 0.35 * winter;
+			// glaciální satelitní barva
+			snowc = mix(snowc, clamp(alb * 1.15, 0.0, 0.9), (1.0 - winter) * mk.g * 0.55);
+			a = mix(a, snowc, sm);
+			nr = mix(nr, vec3(sn.xy * 0.8, 0.55), sm);
+			rough = nr.z;
+		}
+		// mokro u vody a v dešti
+		float shorew = (1.0 - smoothstep(0.0, 5.0, -sd)) * (wl > -900.0 ? 1.0 : 0.0) * smoothstep(3.0, 0.0, wp.y - wl);
+		float wt = max(shorew, wet * (0.6 + 0.4 * n.y));
+		a *= mix(1.0, 0.55, wt * (1.0 - snow));
+		rough = mix(rough, 0.35, wt * 0.7);
+		ALBEDO = clamp(a, 0.0, 0.95);
+		// detailní normála v rovině terénu
+		vec3 tx = normalize(vec3(n.y, -n.x, 0.0));
+		vec3 tz = normalize(vec3(0.0, -n.z, n.y));
+		vec3 dn = normalize(n + (tx * nr.x + tz * nr.y) * 0.9);
+		NORMAL = normalize((VIEW_MATRIX * vec4(dn, 0.0)).xyz);
+		ROUGHNESS = clamp(rough, 0.3, 1.0);
+		SPECULAR = 0.25;
+		AO = ao * mix(1.0, 0.8, forest * mid);
+	}
+	AO_LIGHT_AFFECT = 0.0;
+	v_sun = sun_vis(wp) * cloud_shadow(wp);
+}
+
+void light() {
+	float att = ATTENUATION;
+	if (LIGHT_IS_DIRECTIONAL) att *= v_sun;
+	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	DIFFUSE_LIGHT += ndl * att * LIGHT_COLOR / PI;
+	vec3 hv = normalize(LIGHT + VIEW);
+	float ndh = clamp(dot(NORMAL, hv), 0.0, 1.0);
+	float ndv = max(dot(NORMAL, VIEW), 0.02);
+	float a = ROUGHNESS * ROUGHNESS;
+	float a2 = a * a;
+	float dd = ndh * ndh * (a2 - 1.0) + 1.0;
+	float D = a2 / (PI * dd * dd);
+	float V = 0.5 / max(mix(2.0 * ndl * ndv, ndl + ndv, a), 0.05);
+	float F = 0.025 + 0.975 * pow(1.0 - clamp(dot(LIGHT, hv), 0.0, 1.0), 5.0);
+	SPECULAR_LIGHT += min(D * V * F, 60.0) * ndl * att * LIGHT_COLOR;
+}
