@@ -19,6 +19,7 @@ void light() {
 	float D = a2 / (PI * dd * dd);
 	float V = 0.5 / max(mix(2.0 * ndl * ndv, ndl + ndv, a), 0.02);
 	vec3 f0 = mix(vec3(0.04), ALBEDO, METALLIC);
-	vec3 F = f0 + (1.0 - f0) * pow(1.0 - clamp(dot(LIGHT, hv), 0.0, 1.0), 5.0);
+	vec3 F = f0 + (1.0 - f0) * (1.0 - ROUGHNESS) * pow(1.0 - clamp(dot(LIGHT, hv), 0.0, 1.0), 5.0);
+	F *= mix(clamp(SPECULAR_AMOUNT * 1.2, 0.0, 1.0), 1.0, METALLIC);
 	SPECULAR_LIGHT += min(D * V, 80.0) * F * ndl * att * LIGHT_COLOR;
 }

@@ -7,7 +7,7 @@ uniform sampler2D t_far_albedo : source_color, filter_linear_mipmap, repeat_disa
 uniform sampler2D t_normal : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D t_far_normal : filter_linear_mipmap, repeat_disable;
 uniform sampler2D t_water : filter_linear, repeat_disable;
-uniform sampler2DArray t_det_a : filter_linear_mipmap_anisotropic, repeat_enable; // rgb lineární albedo/2 (sRGB), a výška
+uniform sampler2DArray t_det_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable; // rgb lineární albedo/2 (sRGB), a výška
 uniform sampler2DArray t_det_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_wn_a : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_wn_b : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -127,7 +127,12 @@ vec3 rock_macro(vec3 p, vec3 n, int l, float tile, float gain) {
 vec3 macro_albedo(vec2 p) {
 	float w = near_w(p);
 	vec3 c = vec3(0.0);
-	if (w > 0.0) c += w * textureLod(t_albedo, p / NEAR_SIZE + 0.5, 1.0).rgb;
+	if (w > 0.0) {
+		vec2 u = p / NEAR_SIZE + 0.5;
+		vec3 a = textureLod(t_albedo, u, 1.0).rgb;
+		float f = textureLod(t_masks, u, 1.0).r;
+		c += w * mix(a, vec3(0.026, 0.037, 0.016) * (0.7 + 0.6 * vnoise(p / 9.0)), smoothstep(0.1, 0.6, f) * 0.85);
+	}
 	if (w < 1.0) c += (1.0 - w) * textureLod(t_far_albedo, p / FAR_SIZE + 0.5, 0.0).rgb;
 	return c;
 }
@@ -231,6 +236,7 @@ void fragment() {
 		METALLIC = 0.0;
 		NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 		AO = mix(1.0, ao, 0.4);
+
 	} else {
 		// ---- Souš ----
 		float fade = 1.0 - smoothstep(300.0, 1500.0, vdist);
@@ -275,9 +281,9 @@ void fragment() {
 		vec2 mnr = vec2(0.0);
 		if (rk > 0.03) {
 			vec3 wq = wp + vec3(vnoise(p / 160.0), vnoise(p / 130.0 + 7.0), vnoise(p / 145.0 + 3.0)) * 38.0;
-			vec3 m1 = rock_macro(wq, n, L_ROCK, 330.0, 1.9);
-			vec3 m2 = quality > 0 ? rock_macro(wp + 11.0, n, L_ROCK, 58.0, 1.7) : vec3(1.0, 0.0, 0.0);
-			alb *= mix(1.0, clamp(m1.x * m2.x, 0.12, 1.45) * 0.62, rk);
+			vec3 m1 = rock_macro(wq, n, L_ROCK, 330.0, 1.0);
+			vec3 m2 = quality > 0 ? rock_macro(wp + 11.0, n, L_ROCK, 58.0, 0.85) : vec3(1.0, 0.0, 0.0);
+			alb *= mix(1.0, clamp(m1.x * m2.x, 0.16, 2.0) * 1.3, rk);
 			mnr = (m1.yz * 0.85 + m2.yz * 0.8) * rk;
 		}
 		// horská louka: trsy, kameny a prošlapaná místa
@@ -285,8 +291,19 @@ void fragment() {
 		if (gk > 0.05) {
 			vec4 g1 = texture(t_det_a, vec3(p / 43.0, 7.0)), g2 = texture(t_det_a, vec3(p.yx / 171.0, 7.0));
 			vec3 gm = det_mean[7];
-			alb *= mix(vec3(1.0), clamp(pow(g1.rgb / gm, vec3(1.3)) * pow(g2.rgb / gm, vec3(1.2)), 0.35, 1.8), gk * 0.85);
-			mnr += (texture(t_det_n, vec3(p / 43.0, 7.0)).rg * 2.0 - 1.0) * gk * 1.2;
+			alb *= mix(vec3(1.0), clamp(pow(g1.rgb / gm, vec3(0.8)) * pow(g2.rgb / gm, vec3(0.75)), 0.3, 1.9), gk * 0.85);
+			mnr += (texture(t_det_n, vec3(p / 43.0, 7.0)).rg * 2.0 - 1.0) * gk * 0.5;
+		}
+		// louka v údolí: trsy, pruhy po seči a omezení přepalů satelitního snímku
+		if (wg > 0.05) {
+			vec3 gm = det_mean[2];
+			float g1 = dot(texture(t_det_a, vec3(p / 19.0, 2.0)).rgb, vec3(0.3, 0.6, 0.1)) / dot(gm, vec3(0.3, 0.6, 0.1));
+			float g2 = dot(texture(t_det_a, vec3(p.yx / 83.0, 2.0)).rgb, vec3(0.3, 0.6, 0.1)) / dot(gm, vec3(0.3, 0.6, 0.1));
+			float gf = wg * (1.0 - smoothstep(2500.0, 5500.0, vdist));
+			alb *= mix(1.0, clamp(pow(g1, 0.7) * pow(g2, 0.8), 0.35, 1.8), gf * 0.8);
+			float gl = dot(alb, vec3(0.3, 0.6, 0.1));
+			vec3 gc = mix(vec3(gl), alb, 0.96) * mix(1.0, pow(min(0.085 / max(gl, 0.01), 1.0), 0.6), 0.9);
+			alb = mix(alb, max(gc, vec3(0.004)) * vec3(1.08, 1.0, 0.88), wg);
 		}
 		vec3 a = alb * c;
 		// zem pod lesem je tmavá
@@ -333,8 +350,8 @@ void fragment() {
 		vec3 dn = normalize(n + (tx * nr.x + tz * nr.y) * 0.9 + tx * mnr.x + tz * mnr.y);
 		NORMAL = normalize((VIEW_MATRIX * vec4(dn, 0.0)).xyz);
 		ROUGHNESS = clamp(rough, 0.3, 1.0);
-		SPECULAR = 0.25;
-		AO = ao * mix(1.0, 0.8, forest * mid);
+		SPECULAR = mix(0.25, 0.07, max(wg, wf) * (1.0 - snowk));
+		AO = mix(0.35, 1.0, ao) * mix(1.0, 0.85, forest * mid);
 	}
 	AO_LIGHT_AFFECT = 0.0;
 	v_sun = sun_vis(wp) * cloud_shadow(wp);
@@ -353,6 +370,7 @@ void light() {
 	float dd = ndh * ndh * (a2 - 1.0) + 1.0;
 	float D = a2 / (PI * dd * dd);
 	float V = 0.5 / max(mix(2.0 * ndl * ndv, ndl + ndv, a), 0.05);
-	float F = 0.025 + 0.975 * pow(1.0 - clamp(dot(LIGHT, hv), 0.0, 1.0), 5.0);
+	float F = 0.025 + 0.975 * (1.0 - ROUGHNESS) * pow(1.0 - clamp(dot(LIGHT, hv), 0.0, 1.0), 5.0);
+	F *= ROUGHNESS < 0.3 ? 1.0 : SPECULAR_AMOUNT;
 	SPECULAR_LIGHT += min(D * V * F, 60.0) * ndl * att * LIGHT_COLOR;
 }

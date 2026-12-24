@@ -50,6 +50,10 @@ class Paint:
         q=~filled
         if q.any(): out[q]=im[mask>0].mean(0)
         return out
+    def rim(s,width):
+        """1 at UV island borders (hard edges of box-like parts) falling to 0 at `width` metres"""
+        mk=np.zeros(s.res*s.res,np.uint8); mk[s.m]=1; d=cv2.distanceTransform(np.pad(mk.reshape(s.res,s.res),1),cv2.DIST_L2,5)[1:-1,1:-1].ravel()[s.m]*s.px
+        return np.clip(1-d/width,0,1).astype(F)
     def normal(s,strength=1.):
         h=s.fill(s.image(s.h))[...,0]
         dx=cv2.Sobel(h,cv2.CV_32F,1,0,ksize=3)/8/s.px; dy=cv2.Sobel(h,cv2.CV_32F,0,1,ksize=3)/8/s.px

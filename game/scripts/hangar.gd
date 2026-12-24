@@ -2,6 +2,9 @@ class_name Hangar
 extends Node3D
 ## Pozadí nabídky: letoun v hangáru.
 
+# letouny s pevným podvozkem: sklon a výška těžiště nad podlahou
+const GEAR := {"zlin": [0.1385, 1.011]}
+
 var cam: Camera3D
 var spot := Vector3.ZERO
 var spot_basis := Basis.IDENTITY
@@ -80,7 +83,7 @@ func setup() -> void:
 	sun.rotation_degrees = Vector3(-24, 205, 0)
 	# měkké světlo od vrat
 	var fill := OmniLight3D.new()
-	fill.light_energy = 2.2
+	fill.light_energy = 4.0
 	fill.light_color = Color(0.75, 0.86, 1.0)
 	fill.omni_range = 30.0
 	add_child(fill)
@@ -102,8 +105,8 @@ func _set_views() -> void:
 		return Transform3D(Basis.looking_at(spot + spot_basis * look - o, Vector3.UP), o)
 	_views = {
 		main = mk.call(Vector3(L * 0.75, 1.7, -L * 1.45), Vector3(L * 0.33, 1.15, 0.0)),
-		campaign = mk.call(Vector3(-L * 1.15, 3.0, -L * 1.25), Vector3(-L * 0.1, 1.2, 0)),
-		hangar = mk.call(Vector3(L * 0.55, 2.1, -L * 1.75), Vector3(L * 0.28, 0.9, 0)),
+		campaign = mk.call(Vector3(-L * 1.15, 3.0, -L * 1.25), Vector3(L * 0.32, 1.1, -L * 0.40)),
+		hangar = mk.call(Vector3(L * 0.5, 1.9, -L * 1.3), Vector3(L * 0.24, 1.0, 0)),
 		options = mk.call(Vector3(L * 0.28, 1.6, -L * 0.72), Vector3(L * 0.1, 1.45, 0)),
 	}
 
@@ -132,15 +135,18 @@ func show_plane(id: String) -> void:
 			mm.set_shader_parameter("t_far_shadow", _black())
 			mm.set_shader_parameter("cloud_a", Vector4(0, 1, 0, 0))
 		Planes.paint_mats(mats, Game.save.paint.get(id, 0))
-		# postavit na podlahu
-		var lo := 1e9
-		for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
-			if String(mi.name).begins_with("Prop") or String(mi.get_parent().name).begins_with("Prop"): continue
-			var ab: AABB = mi.global_transform * mi.get_aabb()
-			lo = minf(lo, ab.position.y)
-		var tail: float = 0.0
-		plane.global_transform = Transform3D(spot_basis * Basis(Vector3.RIGHT, tail), spot + Vector3(0, -lo + 0.62, 0))
-		_stand(-lo + 0.62)
+		# postavit na podlahu: na vlastní kola, nebo na podstavce při zasunutém podvozku
+		if GEAR.has(st.m):
+			var g: Array = GEAR[st.m]
+			plane.global_transform = Transform3D(spot_basis * Basis(Vector3.RIGHT, g[0]), spot + Vector3(0, g[1], 0))
+		else:
+			var lo := 1e9
+			for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+				if String(mi.name).begins_with("Prop") or String(mi.get_parent().name).begins_with("Prop"): continue
+				var ab: AABB = mi.global_transform * mi.get_aabb()
+				lo = minf(lo, ab.position.y)
+			plane.global_transform = Transform3D(spot_basis, spot + Vector3(0, -lo + 0.62, 0))
+			_stand(-lo + 0.62)
 	_set_views()
 	if _screen != "": _want = _views.get(_screen, _want)
 

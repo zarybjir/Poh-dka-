@@ -46,6 +46,12 @@ def T(x=0,y=0,z=0): return Matrix.Translation((x,y,z))
 def R(a,ax): return Matrix.Rotation(math.radians(a),4,ax)
 def bake_all(o,id,res,ao=.6,samples=24,weights=None,smooth_=34,angle=60,cols=False):
     o.name='hull'; smooth(o,smooth_)
+    if (getattr_(o,'part')==BAG).any():
+        bm=bmesh.new(); bm.from_mesh(o.data); L=bm.faces.layers.int['part']
+        for f in bm.faces:
+            if f[L]==BAG:
+                for e in f.edges: e.smooth=True
+        bm.to_mesh(o.data); bm.free()
     if not o.data.materials: o.data.materials.append(simple_mat('m0',(.5,.5,.5)))
     bk.AO_DIST=ao; unwrap(o,res,4,angle=angle,weights=weights); log('uv',id); bpy.context.view_layer.update(); mp={}
     for kd,sm in(('pos',1),('nrm',1),('part',1),('mat',1),('color',4),('point',1))+((('normal',1),('rough',1),('metal',1)) if cols else ()): mp[kd]=bake(o,kd,res,sm)[...,:4 if kd=='pos' else 3 if kd in('nrm','color','normal') else 1].astype(F)
@@ -60,9 +66,9 @@ def weather(p,cls,scale=1.,dirt=.6,steel=None,down=True):
         q=k==c
         if q.any(): col[q]=(np.asarray(colr,F) if np.ndim(colr)==1 else colr[q])*(1+nz*(n[q]-.5)*2+nz*.5*(fi[q]-.5))[:,None]; ro[q]=r+.12*(n[q]-.5)+.06*(fi[q]-.5); me[q]=m
     put(STEEL,steel if steel is not None else hexc('3f463a'),.55); put(METAL,(.21,.215,.22),.38,.85); put(RUBBER,(.045,.045,.045),.9); put(CONC,(.46,.45,.42),.92,0,.22); put(BAG,(.44,.385,.28),.97,0,.2); put(MISS,hexc('b9b8ae'),.42,0,.07); put(WOOD,(.36,.27,.17),.85,0,.25); put(LENS,(.02,.03,.035),.05,0,.0); put(RED_,hexc(RED),.45,0,.1); put(DARK,(.05,.05,.052),.7,0,.1); put(EARTH,(.27,.225,.165),.98,0,.35)
-    p.alb[:]=col; p.rough[:]=ro; p.metal[:]=me; pt=np.isin(k,(STEEL,MISS,RED_)); ed=edges(p,pt,sc=22/scale); p.mix(V(.50,.50,.49),ed*.85); p.metal+=(.8-p.metal)*ed*.8; p.rough+=(.4-p.rough)*ed; rust=pt*ss(.62,.74,gr)*ss(.75,.35,p.ao)*.5; p.mix(V(.27,.13,.06),rust)
+    p.alb[:]=col; p.rough[:]=ro; p.metal[:]=me; pt=np.isin(k,(STEEL,MISS,RED_)); rm=p.rim(max(.030*scale,p.px*3)); ed=pt*ss(.72,1.0,rm*.75+.55*fbm(P,9.,3,91)*ss(.0,.3,rm)+.10*(fi-.5)); p.mix(V(.50,.50,.49),ed*.85); p.metal+=(.8-p.metal)*ed*.8; p.rough+=(.4-p.rough)*ed; rust=pt*ss(.62,.74,gr)*ss(.75,.35,p.ao)*.5; p.mix(V(.27,.13,.06),rust)
     g=np.clip(dirt*((1-p.ao)*.9*ss(.15,.6,gr)+.35*ss(.55,.8,st)*(np.abs(p.N[:,2])<.6)+.30*(p.N[:,2]>.6)*ss(.45,.7,gr)),0,.8)*~np.isin(k,(LENS,EARTH)); p.mix(D+V(.05,.04,.025)*(p.N[:,2]>.6)[:,None],g); p.rough+=(.88-p.rough)*g*.7; p.metal*=1-g*.6
-    p.h+=scale*.0012*(gr-.5)*np.isin(k,(CONC,BAG,EARTH,WOOD))+.0006*scale*(fi-.5)*np.isin(k,(CONC,EARTH)); q=k==BAG; p.h[q]+=.004*scale*(noise(P[q],14,12)-.5)+.0008*np.sin(P[q][:,2]*900)*0; q=k==WOOD; p.h[q]+=.002*fbm(P[q]*V(1,.08,1),60,2,14)
+    p.h+=scale*.0012*(gr-.5)*np.isin(k,(CONC,BAG,EARTH,WOOD))+.0006*scale*(fi-.5)*np.isin(k,(CONC,EARTH)); q=k==BAG; p.h[q]+=.010*scale*(fbm(P[q],9,3,12)-.5); q=k==WOOD; p.h[q]+=.002*fbm(P[q]*V(1,.08,1),60,2,14)
     return n,fi,gr
 # ================================================================= ground targets
 def sandbags(k,R0,layers=3,gap=(75,105),seg=30,bl=.62,seed=2):
@@ -72,7 +78,8 @@ def sandbags(k,R0,layers=3,gap=(75,105),seg=30,bl=.62,seed=2):
         for i in range(seg):
             a=360*(i+.5*(L%2))/seg
             if gap[0]<a<gap[1]: continue
-            b=sphere((0,0,0),.5,10,6,(bl*1.06*(2*math.pi*rad/seg)/bl/1.0,.40,.22)); b.data.transform(Matrix.Scale(1,4)); ro=math.radians(a); 
+            b=sphere((0,0,0),1,12,8); v=arr(b); x,rr,th=v[:,2],np.hypot(v[:,0],v[:,1]),np.arctan2(v[:,1],v[:,0]); ph=np.arctan2(x,rr); lx=np.sign(x)*np.abs(np.sin(ph))**.62; rr=np.abs(np.cos(ph))**.42
+            q=np.stack([lx,rr*np.sign(np.cos(th))*np.abs(np.cos(th))**.78,rr*np.sign(np.sin(th))*np.abs(np.sin(th))**.85],1); q*=np.array([math.pi*rad/seg*1.04,.21,.112]); q[:,2]*=1-.10*np.abs(lx)**2; b.data.vertices.foreach_set('co',q.astype(np.float32).ravel()); ro=math.radians(a); 
             xf(b,T(math.cos(ro)*rad,math.sin(ro)*rad,.12+.185*L+r.uniform(-.012,.012))@R(a+90+r.uniform(-5,5),'Z')@R(r.uniform(-5,5),'X')); k.add(b,BAG)
 def crate(k,c,s,rot=0,cls=WOOD):
     M=T(*c)@R(rot,'Z'); k.add(xf(box((0,0,s[2]/2),s,.012,1),M),cls)
@@ -150,7 +157,7 @@ def geo_sam():
 def paint_sam(p):
     P=p.P; cam=splinter(P,[hexc('343a33'),hexc('4b5246'),hexc('2a2e2b'),hexc('59604f')],.95,8); n,fi,gr=weather(p,None,1.,steel=cam); st=p.part==STEEL
     b=badge(); p.decal(b,(.0,-2.1,1.98),(1,0,0),(0,0,1),(.42,.42),st&(p.N[:,1]<-.7)&(P[:,1]<-1.9)&(P[:,2]>1.2)); 
-    for s in(-1,1): p.decal(b,(s*.8,-.05,2.3),(0,s,0),(0,0,1),(.5,.5),st&(p.N[:,0]*s>.7)&(np.abs(P[:,0])>.6)&(np.abs(P[:,0])<.8)); p.decal(text('S-125/4',hexc(BONE),160),(s*.5,.9,2.96),(0,s,0),(0,0,1),(.95,.17),st&(p.N[:,0]*s>.7)&(np.abs(P[:,0])<.5)&(P[:,2]>2.7)); p.decal(text('POZOR',hexc(RED),160),(s*1.33,-.6,0),(0,s,0),(0,0,1),(.5,.1),(p.part==99))
+    for s in(-1,1): p.decal(b,(s*.8,-.05,2.3),(0,s,0),(0,0,1),(.5,.5),st&(p.N[:,0]*s>.7)&(np.abs(P[:,0])>.6)&(np.abs(P[:,0])<.8)); p.decal(text('K-4',hexc(BONE),160),(s*.5,.72,2.96),(0,s,0),(0,0,1),(.36,.16),st&(p.N[:,0]*s>.7)&(np.abs(P[:,0])<.5)&(P[:,2]>2.7)); p.decal(text('POZOR',hexc(RED),160),(s*1.33,-.6,0),(0,s,0),(0,0,1),(.5,.1),(p.part==99))
     m=p.part==MISS; ly=np.minimum.reduce([np.abs(P[:,1]-.25-v) for v in(-1.5,-.7,.35,.9,1.35,1.72)]); p.mix(V(.12,.12,.12),m*np.exp(-(ly/.006)**2)*.7*(np.hypot(np.abs(P[:,0])-1.15,np.abs(P[:,2]-2.95)-.72)<.25)); p.mix(V(.09,.085,.08),m*ss(-1.75,-2.1,P[:,1])*.55*ss(.3,.6,gr))
     q=st&(np.abs(np.mod(P[:,2]*9,1)-.5)<.03)&(P[:,1]<-1.9)*False; k=p.part==EARTH; r=np.hypot(P[:,0],P[:,1]); p.mix(V(.20,.23,.11)*(.7+.6*fi)[:,None],ss(3.9,4.45,r)*k*.8*ss(.35,.6,gr))
 def export_sam():

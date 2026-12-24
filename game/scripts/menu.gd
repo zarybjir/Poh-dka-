@@ -45,6 +45,16 @@ func _shade(w: float, right := false) -> void:
 		t.offset_left = -w
 	else: t.offset_right = w
 
+func _panel(x: float, y: float, w: float, h: float) -> void:
+	var p := Panel.new()
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(0.02, 0.03, 0.04, 0.72)
+	p.add_theme_stylebox_override("panel", s)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.position = Vector2(x, y)
+	p.size = Vector2(w, h)
+	add_child(p)
+
 func _col(x: float, y: float, w: float, sep := 6) -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.position = Vector2(x, y)
@@ -63,6 +73,21 @@ func _btn(p: Container, t: String, f: Callable, size := 36) -> Button:
 	return b
 
 func _hint(parts: Array) -> void:
+	var bt := TextureRect.new()
+	var g := GradientTexture2D.new()
+	var gr := Gradient.new()
+	gr.colors = PackedColorArray([Color(0.02, 0.03, 0.04, 0.0), Color(0.02, 0.03, 0.04, 0.85)])
+	g.gradient = gr
+	g.fill_from = Vector2(0, 0)
+	g.fill_to = Vector2(0, 1)
+	bt.texture = g
+	bt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bt)
+	bt.anchor_top = 1.0
+	bt.anchor_bottom = 1.0
+	bt.anchor_right = 1.0
+	bt.offset_top = -170
 	var s := ""
 	for i in range(0, parts.size(), 2): s += "[%s]  %s        " % [Game.glyph(parts[i]), parts[i + 1]]
 	var l := Style.label(s, 26, Style.DIM)
@@ -132,6 +157,7 @@ func _list(title: String, arr: Array, seq: bool) -> void:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 2)
 	sc.add_child(v)
+	_panel(900, 180, 860, 440)
 	info = _col(940, 210, 780, 16)
 	var open := true
 	var pick: Button = null
@@ -429,6 +455,7 @@ func _options() -> void:
 	tree_exiting.connect(Game.store)
 
 func _controls(at: Vector2) -> void:
+	_panel(at.x - 36, at.y - 24, 690, 720)
 	var v := _col(at.x, at.y, 640, 7)
 	v.add_child(Style.label("Ovládání letu", 34, Style.ACC))
 	for r: Array in [["stick", "Klopení a klonění"], ["yaw", "Směrovka"], ["throttle", "Tah motoru"], ["boost", "Posílení výkonu"], ["brake", "Vzdušné brzdy"], ["fire", "Palba"], ["missile", "Raketa"], ["flare", "Světlice"], ["target", "Další cíl"], ["smoke", "Kouřová stopa"], ["look", "Rozhlížení"], ["camera", "Změna pohledu"], ["photo", "Fotorežim"], ["pause", "Pauza"]]:

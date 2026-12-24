@@ -70,11 +70,15 @@ def cover(o,shapes,step=.045,off=.003,zmax=None):
     for x,y in zip(X[ring],Y[ring]):
         h=T.ray_cast(Vector((x,y,-6)),Vector((0,0,1)))
         if h[0] and h[1].z<-.2 and (zmax is None or h[0].z<zmax): P.append((x,y)); Z.append(h[0].z)
-    P=np.array(P); Z=np.array(Z); f=RBFInterpolator(P,Z,smoothing=1e-3,kernel='thin_plate_spline',neighbors=60)
+    P=np.array(P); Z=np.array(Z)
+    for _ in range(5):   # rays that slipped through gaps in the skin are outliers
+        B=np.stack([np.ones(len(P)),P[:,0],P[:,1],P[:,0]**2,P[:,0]*P[:,1],P[:,1]**2],1); q=np.abs(B@np.linalg.lstsq(B,Z,rcond=None)[0]-Z); g_=q<=max(3*np.median(q),.05); P,Z=P[g_],Z[g_]
+    f=RBFInterpolator(P,Z,smoothing=1e-3,kernel='thin_plate_spline',neighbors=60)
     # clip the grid to the outline by projecting border vertices onto it
     g=.012; e=1e-3; gx=(sdf(X+e,Y,shapes)-sdf(X-e,Y,shapes))/(2*e); gy=(sdf(X,Y+e,shapes)-sdf(X,Y-e,shapes))/(2*e)
     out=(D>g); near=out&(D<step*1.5); X=np.where(near,X-gx*(D-g),X); Y=np.where(near,Y-gy*(D-g),Y); ok=(~out)|near
     zz=np.zeros_like(X); zz[ok]=f(np.stack([X[ok],Y[ok]],1))-off
+    zz[ok]=np.clip(zz[ok],Z.min()-.02,Z.max()+.02)
     m=bpy.data.meshes.new('cover'); idx=-np.ones(X.shape,int); idx[ok]=np.arange(ok.sum()); v=np.stack([X[ok],Y[ok],zz[ok]],1); F=[]
     ny,nx=X.shape; ins=~out
     for j in range(ny-1):

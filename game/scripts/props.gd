@@ -162,7 +162,7 @@ func _cable(a: Vector2, b: Vector2, n: int) -> void:
 			for k in 12:
 				var p := _sag(pts, i + k / 12.0) + side * s
 				var q := _sag(pts, i + (k + 1) / 12.0) + side * s
-				for o: Vector3 in [Vector3(0, 0.05, 0), side.normalized() * 0.05]:
+				for o: Vector3 in [Vector3(0, 0.1, 0), side.normalized() * 0.1]:
 					for v: Vector3 in [p - o, p + o, q + o, p - o, q + o, q - o, p - o, q + o, p + o, p - o, q - o, q + o]: im.surface_add_vertex(v)
 	im.surface_end()
 	var mi := MeshInstance3D.new()

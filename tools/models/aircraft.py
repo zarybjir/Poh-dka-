@@ -22,16 +22,16 @@ CFG=dict(
    surf=[('AileronR',(3.18,.26,-.4),(5.2,.61,-.3)),('AileronL',(-5.2,.61,-.3),(-3.18,.26,-.4)),('ElevatorR',(.16,-4.13,.48),(2.4,-4.13,.48)),('ElevatorL',(-2.4,-4.13,.48),(-.16,-4.13,.48))],
    elev_comp=lambda c: c['hi'][1]<-2.9 and c['hi'][0]>2 , rudder=None, rud_cut=((0,-4.95,-.6),(0,-4.95,2.4)), tris=60000),
  trojan=dict(uid='aea092',cg=(0,1.35,-.25),eye=(0,1.62,1.13),res=2048,
-   drop=lambda c: (c['lo'][2]<-1.1 and c['hi'][2]<-.55) or (c['lo'][2]<-.95 and c['hi'][2]<-.6 and abs(c['lo'][0]+c['hi'][0])<.8) or (c['hi'][1]<-1.9 and c['hi'][2]<-.75) ,
+   drop=lambda c: (c['lo'][2]<-1.1 and c['hi'][2]<-.55) or (c['lo'][2]<-.95 and c['hi'][2]<-.6 and abs(c['lo'][0]+c['hi'][0])<.8) or (c['hi'][1]<-1.9 and c['hi'][2]<-.75) or (c['lo'][2]<-1.15 and .4<c['lo'][1] and c['hi'][1]<1.95 and c['size']<1.5 and abs(c['lo'][0]+c['hi'][0])>2) ,
    blades=lambda c:'Propeller' if c['lo'][1]>4.46 else None, spinner=[],
    delbox=[((-2.6,.7,-3),(2.6,1.8,-1.005),lambda n:True),((2.02,.7,-3),(2.6,1.8,-.92),lambda n:True),((-2.6,.7,-3),(-2.02,1.8,-.92),lambda n:True)],
    covers=[[('b',-.21,1.97,.21,3.62)]]+[[('b',min(s*.1,s*1.45),.84,max(s*.1,s*1.45),1.66),('b',min(s*1.3,s*2.05),.9,max(s*1.3,s*2.05),1.55)] for s in(-1,1)],
    surf=[('AileronR',(3.73,.83,-.3),(5.91,.955,-.2)),('AileronL',(-5.91,.955,-.2),(-3.73,.83,-.3)),('ElevatorR',(.27,-3.6,.2),(2.5,-3.66,.2)),('ElevatorL',(-2.5,-3.66,.2),(-.27,-3.6,.2))],
-   rudder=None, rud_cut=((0,-4.2,-.63),(0,-4.44,2.2)), tris=58000),
+   rudder=None, rud_cut=((0,-4.2,-.63),(0,-4.44,2.2)), delz=[(1.95,2.7,.6,1.7,-1.0)], tris=52000),
  viper=dict(uid='ab6694',cg=(0,.05,-.55),eye=(0,2.86,-.03),res=2048,
    drop=lambda c: (c['lo'][2]<-1.25 and c['hi'][2]<-1.) or (c['hi'][2]<-1.0 and c['lo'][1]>3.9) or (c['lo'][2]<-1.07 and 1.0<min(abs(c['lo'][0]),abs(c['hi'][0]))<1.4 and c['size']<.8) ,
    blades=lambda c:None, spinner=[], delbox=[],
-   covers=[[('b',min(s*.95,s*1.62),-.35,max(s*.95,s*1.62),.4)] for s in(-1,1)]+[[('b',-.18,4.34,.18,4.70)]],
+   covers=[[('b',min(s*.95,s*1.62),-.35,max(s*.95,s*1.62),.4)] for s in(-1,1)]+[[('b',-.20,4.16,.20,4.78)]],
    surf=[('AileronR',(3.3,-.685,-.8),(4.985,-.775,-.7)),('AileronL',(-4.985,-.775,-.7),(-3.3,-.685,-.8)),('ElevatorR',(.47,-4.745,-.3),(2.1,-4.87,-.3)),('ElevatorL',(-2.1,-4.87,-.3),(-.47,-4.745,-.3))],
    rudder=None, rud_cut=((0,-3.95,.09),(0,-4.28,1.41)), tris=70000, jet=True),
 )
@@ -80,6 +80,9 @@ def geo(id):
     for lo,hi,fn in c.get('delbox',[]):
         ce=centroid(o); N=np.empty(len(o.data.polygons)*3,np.float32); o.data.polygons.foreach_get('normal',N); N=N.reshape(-1,3)
         m=(ce>A(lo)).all(1)&(ce<A(hi)).all(1)&A([bool(fn(x)) for x in N]); m&=getattr_(o,'cid')==hull; print('delbox',m.sum())
+        if m.any(): split_faces(o,m,'x'); bpy.data.objects.remove(bpy.data.objects['x'])
+    for x0,x1,y0,y1,zl in c.get('delz',[]):   # faces of open gear doors that reach below the skin
+        v=arr(o); ls,lt,mi,lv,fid=faces(o); ax=np.abs(v[:,0]); b=(ax>x0)&(ax<x1)&(v[:,1]>y0)&(v[:,1]<y1)&(v[:,2]<zl); m=np.zeros(len(ls),bool); np.logical_or.at(m,fid,b[lv]); print('delz',b.sum(),m.sum())
         if m.any(): split_faces(o,m,'x'); bpy.data.objects.remove(bpy.data.objects['x'])
     log('split',tris(o)); subdivide(o,1); log('subd',tris(o)); decimate(o,c['tris']-22000); 
     if g: subdivide(g,1); smooth(g,50)
@@ -134,7 +137,7 @@ def final(id):
         v=arr(q); m=np.abs(v[:,1]-pt[1])<tol; return float((v[m,2].min()+v[m,2].max())/2) if m.any() else pt[2]
     for nm in('Propeller','Propeller2'):
         if nm in out:
-            v=arr(out[nm]); r=v[:,0].max(); z=(v[:,2][np.abs(v[:,0])<.06]); sp=c.get('shaft'); vv=v[v[:,1]>v[:,1].max()-.25]; cz=float((vv[:,2].min()+vv[:,2].max())/2); pivot(out[nm],(0,float(np.median(v[np.abs(v[:,0])>r*.7][:,1])),cz)); out[nm]['shaftz']=cz
+            v=arr(out[nm]); r=v[:,0].max(); z=(v[:,2][np.abs(v[:,0])<.06]); sp=c.get('shaft'); vv=v[v[:,1]>v[:,1].max()-.25]; cz=float((vv[:,2].min()+vv[:,2].max())/2); pivot(out[nm],(0,float((lambda f:np.median(f[np.hypot(f[:,0],f[:,2]-cz)>r*.45][:,1]))(centroid(out[nm]))),cz)); out[nm]['shaftz']=cz
     if 'Propeller2' in out:
         a,b=out['Propeller'],out['Propeller2']; z=a.location.z; M=b.matrix_world.copy(); d=z-M.translation.z; b.data.transform(Matrix.Translation((0,0,-d))); M.translation.z=z; b.matrix_world=M
     def hinge(nm,p0,p1,q):
@@ -163,17 +166,17 @@ def final(id):
     v=arr(b)
     for im in bpy.data.images:
         if im.name.startswith(id): im.scale(512,512) if im.name.endswith('_col') else im.scale(256,256)
-    lod(b,2700); lod(gl,220)
+    lod(b,2700 if pr else 3500,.6 if id in('trojan','viper') else .25); lod(gl,220)
     ks=[b,gl]
     for q in(pr,p2):
         if q: lod(q,420 if p2 else 700); ks.append(q)
     path=f'{OUT}/aircraft/{id}_lod1.glb'; export(path,ks,85); t1=report(path)
     json.dump(dict(tris=T,length=round(float(dim[1]),2),span=round(float(dim[0]),2),height=round(float(dim[2]),2),lodtris=t1),open(f'{WK}/{id}.json','w'))
-def lod(o,t):
-    fc,tb=comps(o); size=(tb['hi']-tb['lo']).max(1); small=size<.25
+def lod(o,t,mn=.25):
+    fc,tb=comps(o); size=(tb['hi']-tb['lo']).max(1); small=size<mn
     bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm,faces=bm.faces); bm.to_mesh(o.data); bm.free()
-    if small.any() and not small.all(): fc,tb=comps(o); size=(tb['hi']-tb['lo']).max(1); split_faces(o,(size<.25)[fc],'x'); x=bpy.data.objects.get('x'); x and bpy.data.objects.remove(x)
-    weldkeep(o); decimate(o,t); smooth(o,60)
+    if small.any() and not small.all(): fc,tb=comps(o); size=(tb['hi']-tb['lo']).max(1); split_faces(o,(size<mn)[fc],'x'); x=bpy.data.objects.get('x'); x and bpy.data.objects.remove(x)
+    weldkeep(o); decimate(o,t); (tris(o)>t*1.1) and decimate(o,t); smooth(o,60)
 def weldkeep(o):
     bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-4); bm.to_mesh(o.data); bm.free()
 EMP=dict(

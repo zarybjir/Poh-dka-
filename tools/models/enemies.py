@@ -73,7 +73,7 @@ CFG=dict(
    dec={('Body','hull'):22500,('Body','exhaust'):900,('Propeller','prop'):3200,('Elevator','hull'):1500,('Body','interior'):900},glass='Glass',glasstris=700,pil=1500,
    covers=[[('c',s*1.33,.90,s*1.331,.90,.29),('c',s*1.1,.94,s*.52,1.10,.085)] for s in S2],
    surf=[('AileronR',(2.75,.33,0),(4.25,.52,.2)),('AileronL',(-4.25,.52,.2),(-2.75,.33,0))],
-   piv=dict(Propeller=dict(shaft=(0,2.99)),Elevator=dict(loc=(0,-3.95,.50),x=(1,0,0))),
+   piv=dict(Propeller=dict(shaft=(0,2.99)),Elevator=dict(loc=(0,-3.63,.50),x=(1,0,0))),
    emp=dict(Gun=[(s*x,y,z) for x,y,z in((.16,2.4,.33),(1.98,1.66,-.28)) for s in S2],Exhaust=[(s*.40,1.6,-.29) for s in S2])),
  e2=dict(uid='gIvHC',load=dict(rotz=-90),post=1.,cg=(0,1.45,.12),eye=(0,1.95,.78),res=2048,tris=35000,assign=a_p38,sub=1,
    dec={('Body','hull'):23000,('Body','exhaust'):1500,('Propeller_1','prop'):700,('Propeller_2','prop'):700,('Elevator','hull'):600,('Body','interior'):1800,('Body','detail'):1100},glass='trans|glass',glasstris=900,pil=1500,
@@ -90,7 +90,7 @@ CFG=dict(
  drone=dict(uid='c1f0b',load=dict(rotz=90,scale=.01),post=1.75,cg=(0,-.35,-.05),res=2048,tris=30000,assign=a_drone,sub=0,nrm=True,dec={},ao=.25,
    piv=dict(AileronR=dict(loc=(1.94,-1.255,.0),x=(1.69,.975,0)),AileronL=dict(loc=(-1.94,-1.255,.0),x=(1.69,-.975,0))),
    emp=dict(Gun=[(s*.42,.9,-.34) for s in S2],Exhaust=[(s*.45,-2.25,.03) for s in S2])),
- bomber=dict(uid='68660b',load=dict(rotz=133.9,scale=.635,pitch=7.2,off=(-.95,-5,-1.5)),post=1.,cg=(.03,-3.1,.35),res=2048,tris=35000,assign=a_b17,sub=0,nrm=False,ao=1.2,
+ bomber=dict(uid='68660b',load=dict(rotz=133.9,scale=.635,pitch=7.2,off=(-.95,-5,-1.5)),post=1.,cg=(.03,-3.1,.35),res=2048,tris=35000,assign=a_b17,sub=0,nrm=False,ao=1.2,covers=[[('b',3.53,1.96,4.10,4.22)],[('b',-4.03,1.96,-3.46,4.22)]],lodmin=1.0,
    dec={('Body','hull'):17500,('Body','detail'):1900,**{('Propeller_%d'%i,'prop'):750 for i in(1,2,3,4)},**{('Turret_%d'%i,'hull'):1000 for i in(1,2,3,4)},**{('Turret_%d'%i,'detail'):500 for i in(1,2,3,4,5,6)}},
    piv={**{'Propeller_%d'%(i+1):dict(shaft=(x,y)) for i,(x,y) in enumerate(((-6.845,4.92),(-3.74,5.19),(3.81,5.20),(6.90,4.94)))},
         'Turret_1':dict(loc=(.02,3.54,1.75)),'Turret_2':dict(loc=(.04,-3.13,-.70)),'Turret_3':dict(loc=(.05,-13.1,.62),back=True),'Turret_4':dict(loc=(.02,6.34,-.95)),'Turret_5':dict(loc=(1.05,-4.9,.68)),'Turret_6':dict(loc=(-1.0,-4.9,.68))},
@@ -120,7 +120,7 @@ def geo(id):
         t=c['dec'].get(k)
         if t and k!=('Body','hull') and k[1]!='hull' or t and k[0]!='Body': decimate(q,t)
     decimate(h,c['dec'].get(('Body','hull'),99999))
-    if g: subdivide(g,1); decimate(g,c['glasstris']); smooth(g,50)
+    if g: (id!='e2') and subdivide(g,1); decimate(g,c['glasstris']); smooth(g,50)
     add=[]
     for sh in c.get('covers',[]): add.append(cover(h,sh))
     for a in c.get('lofts',[]): add.append(loft(h,*a))
@@ -174,7 +174,11 @@ def final(id):
     pr={k:q for k,q in out.items() if k.startswith('Prop')}; b=join([out['Body']]+[q for k,q in out.items() if k not in pr and k not in('Body','Glass')],'Body')
     for im in bpy.data.images:
         if im.name.startswith(id): im.scale(512,512) if im.name.endswith('_col') else im.scale(256,256)
-    lod(b,3000-(250 if g else 0)); ks=[b]
+    if c.get('lodmin'):
+        fc,tb=comps(b); sz=(tb['hi']-tb['lo']).max(1); x=split_faces(b,(sz<c['lodmin'])[fc],'x'); x and bpy.data.objects.remove(x)
+    lod(b,3000-(250 if g else 0)); 
+    if tris(b)>3100: decimate(b,3000); smooth(b,60)
+    ks=[b]
     if g: lod(g,220); ks.append(g)
     for q in pr.values(): lod(q,560//max(len(pr),1)); ks.append(q)
     path=f'{OUT}/enemies/{id}_lod1.glb'; export(path,ks,85); t1=report(path)

@@ -43,6 +43,8 @@ void sky() {
 			float s = h31(f);
 			c += stars * step(0.9965, s) * smoothstep(0.5, 0.1, length(fract(q) - 0.5)) * 0.35 * fract(s * 7919.0);
 		}
+		// pod obzorem barva země: skryje jemné spáry mezi díly terénu
+		c = mix(c, ground * 0.35 * (st * max(sun_d.y, 0.0) / PI + 0.4), smoothstep(-0.10, -0.17, EYEDIR.y));
 		COLOR = c;
 	}
 }
