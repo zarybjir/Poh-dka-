@@ -112,7 +112,7 @@ func step(dt: float) -> void:
 		var e := lerpf(75.0, 28.0, skill) * (0.5 + dist / 2500.0)
 		aim += Vector3(randfn(0.0, e), randfn(0.0, e * 0.7), randfn(0.0, e))
 		sim.combat.fire_flak(aim, eta, 11.0, 42.0)
-		Sfx.play3d("flak_fire", o)
+		Sfx.play3d("gun_tail_cannon", o, 4.0)
 		sim.fx.flash(o + d.normalized() * 4.0, 3.0)
 		_burst += 1
 		_cd = 0.35 if _burst % 5 != 0 else randf_range(1.6, 3.0) * lerpf(1.3, 0.8, skill)

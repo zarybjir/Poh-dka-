@@ -124,7 +124,11 @@ func step(dt: float) -> void:
 
 func _bullets(dt: float) -> void:
 	var tg0 := sim.team_targets(0)
-	var tg1 := sim.team_targets(1)
+	var tg1: Array[Node3D] = []
+	for e in sim.team_targets(1):
+		if e is Capital:
+			for q in (e as Capital).parts: if not q.dead: tg1.append(q)
+		tg1.append(e)
 	var i := bp.size() - 1
 	var reg := sim.world.region
 	while i >= 0:
@@ -142,6 +146,7 @@ func _bullets(dt: float) -> void:
 				var a := p - (c - tv)
 				var d := (q - c) - a
 				var u := clampf(-a.dot(d) / maxf(d.length_squared(), 1e-6), 0.0, 1.0)
+				if bt[i] == 1 and t == sim.player and (a + d * u).length_squared() < 200.0: Sfx.play3d("bullet_whiz", c + a + d * u, -4.0)
 				if (a + d * u).length_squared() < r * r and (not t.has_method("test_hit") or t.test_hit(c + a + d * u)):
 					var o: Node = bo[i] if is_instance_valid(bo[i]) else null
 					t.hit(bd[i], c + a + d * u, o)

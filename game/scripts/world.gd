@@ -31,7 +31,8 @@ var forest: Forest
 var buildings: Node3D
 var common := {}
 var cam: Camera3D
-var precip: Node3D
+var precip: Precip
+var base_exposure := 1.0
 
 const WEATHER := {
 	"jasno": {cover = 0.22, base = 3300.0, thick = 700.0, dens = 0.045, mie = 1.4e-5, fog = Vector3(0, 0, 100), over = 0.0, rain = 0.0, wind = 3.0, turb = 0.15},
@@ -150,6 +151,7 @@ func _sky(cfg: Dictionary) -> void:
 	# kompenzace nízkého slunce a zatažené oblohy
 	var lum := sun_col.dot(Vector3(0.3, 0.6, 0.1)) / PI * maxf(sun_dir.y, 0.15) + amb.dot(Vector3(0.3, 0.6, 0.1))
 	env.tonemap_exposure = clampf(1.4 / pow(maxf(lum, 0.02), 0.72), 0.3, 3.0) * ex * lerpf(1.0, 0.72, winter)
+	base_exposure = env.tonemap_exposure
 	env.tonemap_white = 12.0
 	env.glow_enabled = true
 	env.glow_normalized = false
@@ -228,6 +230,9 @@ func _terrain(cfg: Dictionary) -> void:
 	m.set_shader_parameter("winter", winter)
 	m.set_shader_parameter("snow_line", cfg.get("snow_line", 2700.0))
 	m.set_shader_parameter("wet", weather.rain * (1.0 - winter))
+	if region.t_far_water:
+		m.set_shader_parameter("t_far_water", region.t_far_water)
+		m.set_shader_parameter("far_water", 1.0)
 	m.set_shader_parameter("wind", clampf(weather.wind / 6.0, 0.4, 1.9))
 	m.set_shader_parameter("sea_level", region.meta.get("sea_level", -1000.0))
 	m.set_shader_parameter("sun_col", sun_col)
@@ -269,6 +274,7 @@ func update(c: Vector3, dt: float) -> void:
 	if DisplayServer.get_name() == "headless": return
 	terrain.update_cam(c)
 	forest.update_cam(c)
+	if precip: precip.update_cam(c, dt)
 	(terrain.mat as ShaderMaterial).set_shader_parameter("wtime", fmod(wtime, 3600.0))
 	for m in mats: m.set_shader_parameter("cloud_off", cloud_off)
 	clouds.off = cloud_off

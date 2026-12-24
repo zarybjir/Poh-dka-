@@ -31,6 +31,12 @@ func control(dt: float) -> void:
 		var ap: Vector3 = d.pos - d.dir * clampf(along * 0.42, 0.0, 700.0)
 		if along < 60.0: ap = d.pos + d.dir * 60.0
 		var dir := (ap - a.global_position).normalized()
+		# spojnice vede svahem: let podél osy trati
+		if along > 150.0 and sim.world.region.raycast(a.global_position, dir, (ap - a.global_position).length()) > 0.0:
+			var off := sim.rings.curve.get_closest_offset(a.global_position)
+			var f := sim.rings.path_at(off + a.speed * 2.6)
+			f.y = maxf(f.y, sim.world.region.surface(f.x, f.z) + 60.0)
+			dir = (f - a.global_position).normalized()
 		# korekce boční rychlosti
 		dir = (dir - (a.vel.normalized() - dir) * 0.6).normalized()
 		var hz := sim.world.region.raycast(a.global_position, a.vel.normalized(), a.speed * 3.2)
@@ -45,6 +51,7 @@ func control(dt: float) -> void:
 		var best := 1e9
 		for e in sim.all_targets():
 			var dd: float = e.global_position.distance_to(a.global_position)
+			if m.ph.has("guard") and e is Capital: dd *= 0.2
 			if dd < best:
 				best = dd
 				tg = e

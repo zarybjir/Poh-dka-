@@ -22,6 +22,8 @@ uniform float wet = 0.0;
 uniform float wind = 1.0;
 uniform float wtime = 0.0;
 uniform float sea_level = -1000.0;
+uniform sampler2D t_far_water : filter_nearest, repeat_disable;
+uniform float far_water = 0.0;
 uniform vec3 water_deep : source_color = vec3(0.012, 0.045, 0.05);
 uniform vec3 sky_amb = vec3(0.3, 0.4, 0.55);
 uniform vec3 sun_col = vec3(1.0);
@@ -40,6 +42,12 @@ const int L_ROAD = 6;
 
 float water_h(vec2 p) { return h_range.x + textureLod(t_water, p / NEAR_SIZE + 0.5, 0.0).r * h_range.y; }
 
+// Hladina ve vzdálené oblasti, -9999 = souš
+float far_wl(vec2 p) {
+	if (far_water < 0.5) return -9999.0;
+	float v = textureLod(t_far_water, p / FAR_SIZE + 0.5, 0.0).r;
+	return v < 0.00002 ? -9999.0 : h_range.x + v * h_range.y;
+}
 float surf_h(vec2 p) {
 	float h = height_smooth(p);
 	vec2 a = abs(p);
@@ -47,6 +55,7 @@ float surf_h(vec2 p) {
 		float s = textureLod(t_masks, p / NEAR_SIZE + 0.5, 0.0).b;
 		if (s > 0.5) h = max(h, water_h(p));
 	}
+	else h = max(h, far_wl(p));
 	return max(h, sea_level);
 }
 
@@ -141,6 +150,7 @@ void fragment() {
 	bool water = false;
 	float sd = 0.0;
 	if (w > 0.5 && mk.b > 0.02) { wl = water_h(p); sd = (textureLod(t_masks, uvn, 0.0).b - 0.5) * 96.0; water = sd > 0.0; }
+	else if (w <= 0.5 && far_wl(p) > -9000.0 && wp.y <= far_wl(p) + 0.6) { wl = far_wl(p); water = true; sd = 48.0; }
 	else if (sea_level > -900.0 && wp.y <= sea_level + 0.6 && w <= 0.5) { wl = sea_level; water = true; sd = 48.0; }
 
 	vec3 view_w = normalize(wp - CAMERA_POSITION_WORLD);

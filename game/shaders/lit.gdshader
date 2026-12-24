@@ -17,6 +17,7 @@ uniform float paint_mix = 0.0;
 uniform float soot = 0.0;
 uniform float snowy = 0.0;
 uniform float wetness = 0.0;
+uniform float vc = 0.0;
 varying vec3 wpos;
 varying vec3 wnor;
 varying vec3 lpos;
@@ -27,6 +28,7 @@ void vertex() {
 }
 void fragment() {
 	vec4 a = texture(t_a, UV) * col;
+	a.rgb *= mix(vec3(1.0), COLOR.rgb, vc);
 	vec4 mr = texture(t_mr, UV);
 	float l = dot(a.rgb, vec3(0.3, 0.6, 0.1));
 	// přebarvení laku: zachová kresbu a opotřebení

@@ -81,8 +81,8 @@ func vol(k: String) -> float:
 	var e: Variant = idx.get(k, {})
 	return float(e.get("volume_db", 0.0)) if e is Dictionary else 0.0
 
-func play(k: String, db := 0.0, pitch := 1.0) -> void:
-	var s := stream(k)
+func play(k: String, db := 0.0, pitch := 1.0, i := -1) -> void:
+	var s := stream(k, i)
 	if s == null: return
 	var p := pool[_pi]
 	_pi = (_pi + 1) % pool.size()
@@ -151,7 +151,11 @@ func engine(a: Aircraft, _dt: float, sim: Sim) -> void:
 	_loop_vol("fire_loop", 0.6 if a.on_fire and not a.gone else 0.0)
 	_loop_vol("damage_rattle", on * clampf(0.6 - a.hp / a.max_hp, 0.0, 0.6))
 	if sim.world.weather.rain > 0.0 and sim.world.winter < 0.5: _loop_vol("rain_loop", 0.5)
-	_loop_vol("missile_warn", 0.0)
+	_enemy_loops(a)
+	var bo := a.in_boost and a.boost > 0.0 and on > 0.0
+	if bo != _boost_was:
+		_boost_was = bo
+		play("boost_on" if bo else "boost_off", -5.0)
 	var th := sim.combat.threat_to(a)
 	if th < 2500.0 and on > 0.0:
 		_beep_t -= _dt
@@ -162,7 +166,7 @@ func engine(a: Aircraft, _dt: float, sim: Sim) -> void:
 		_vario_t -= _dt
 		if _vario_t <= 0.0:
 			_vario_t = clampf(0.9 - a.updraft * 0.09, 0.15, 0.9)
-			play("vario", -12.0, 0.8 + a.updraft * 0.08)
+			play("thermal_vario", -12.0, 0.8 + a.updraft * 0.08)
 	# nejbližší protivník a průlety
 	for e in _guns3d.keys():
 		if not is_instance_valid(e) or time - _guns3d[e][1] > 0.18:
@@ -177,6 +181,45 @@ func engine(a: Aircraft, _dt: float, sim: Sim) -> void:
 				e.set_meta("fly", true)
 				play3d("flyby", e.global_position, 2.0)
 			elif d > 400.0: e.set_meta("fly", false)
+var _boost_was := false
+var _eng3 := {}
+## Motory protivníků: nejvýš pět nejbližších
+func _enemy_loops(p: Aircraft) -> void:
+	var l: Array = []
+	for arr: Array in [p.sim.enemies, p.sim.allies, p.sim.rivals]:
+		for e: Node3D in arr:
+			if e == p or e.gone or not (e is Aircraft or e is Capital) or e in l: continue
+			if e.global_position.distance_squared_to(p.global_position) < 2.2e6: l.append(e)
+	l.sort_custom(func(x: Node3D, y: Node3D) -> bool: return x.global_position.distance_squared_to(p.global_position) < y.global_position.distance_squared_to(p.global_position))
+	l.resize(mini(l.size(), 5))
+	for e in _eng3.keys():
+		if not is_instance_valid(e) or not e in l:
+			if is_instance_valid(_eng3[e]): (_eng3[e] as Node).queue_free()
+			_eng3.erase(e)
+	for e: Node3D in l:
+		if not _eng3.has(e):
+			var k := "enemy_prop_loop"
+			if e is Capital and (e as Capital).kind == "airship": k = "airship_drone"
+			elif e is Aircraft and str((e as Aircraft).stats.get("id", "")) == "drone": k = "drone_loop"
+			var s := stream(k)
+			if s == null: return
+			if s is AudioStreamWAV:
+				var w := s as AudioStreamWAV
+				w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+				w.loop_end = int(w.get_length() * w.mix_rate)
+			var q := AudioStreamPlayer3D.new()
+			q.stream = s
+			q.bus = "Motor"
+			q.unit_size = 260.0 if k == "airship_drone" else (90.0 if e is Capital else 42.0)
+			q.max_distance = 1700.0
+			q.volume_db = vol(k)
+			e.add_child(q)
+			q.play(randf() * s.get_length())
+			_eng3[e] = q
+		# Dopplerův posun počítaný ze vzájemné rychlosti
+		var d: Vector3 = e.global_position - p.global_position
+		var vr: float = (e.vel - p.vel).dot(d.normalized())
+		(_eng3[e] as AudioStreamPlayer3D).pitch_scale = clampf(340.0 / (340.0 + vr), 0.6, 1.7) * (0.8 if e is Capital else 1.0)
 var _beep_t := 0.0
 var _vario_t := 0.0
 
@@ -227,6 +270,9 @@ func stop_flight() -> void:
 	_gun_on = false
 	for e in _guns3d.values(): if is_instance_valid(e[0]): (e[0] as Node).queue_free()
 	_guns3d.clear()
+	for e in _eng3.values(): if is_instance_valid(e): (e as Node).queue_free()
+	_eng3.clear()
+	_boost_was = false
 	voice_q.clear()
 	voice.stop()
 	subtitle = ""

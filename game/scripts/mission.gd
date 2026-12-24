@@ -69,6 +69,8 @@ func setup(s: Sim, c: Dictionary) -> void:
 	sim.weapons = c.get("weapons", true)
 
 func begin() -> void:
+	sim.hud.count = -1
+	if not rivals.is_empty() or cfg.get("time_attack", false): Sfx.play("countdown_go")
 	sim.state = "play"
 	_next()
 
@@ -86,13 +88,13 @@ func _next() -> void:
 	ph = phases[pi]
 	objective = ph.get("text", "")
 	sim.hud.objective(objective)
-	if ph.has("say"): Sfx.say(ph.say, true)
+	if ph.has("say"): Sfx.say(ph.say, true, 0 if ph.say == "boss" else -1)
 	if ph.has("music"): Sfx.music(ph.music)
 	match ph.t:
 		"rings":
 			sim.rings.active = true
 			limit = ph.get("limit", 0.0)
-			for i in rivals.size(): sim.hud.message("Start")
+			if not rivals.is_empty(): sim.hud.message("Start")
 		"kill":
 			spawned.clear()
 			queue = (ph.get("waves", [ph.get("spawn", [])]) as Array).duplicate(true)
@@ -314,11 +316,12 @@ func _ring(i: int, gold: bool) -> void:
 	streak += 1
 	best_streak = maxi(best_streak, streak)
 	sim.add_score((300 if gold else 100) * mini(1 + streak / 5, 5))
-	Sfx.play("ring_gold" if gold else "ring_pass", 0.0, 1.0 + 0.035 * mini(streak, 12))
+	Sfx.play("ring_gold" if gold else "ring_pass", 0.0, 1.0, 0 if gold else mini(streak - 1, 4))
 	Game.rumble(0.25, 0.1, 0.12)
 	sim.hud.ring_flash = 1.0
 	sim.player.boost = minf(sim.player.boost + (0.45 if gold else 0.16), 1.0)
 	if gold: sim.player.hp = minf(sim.player.hp + sim.player.max_hp * 0.08, sim.player.max_hp)
+	if streak % 5 == 0: Sfx.play("combo_up", -3.0)
 	if streak == 5 or streak == 12: Sfx.say("ring_streak")
 	var d := sim.rings.data[i]
 	sim.checkpoint = {pos = d.pos, dir = d.dir}
@@ -390,6 +393,19 @@ func _do_respawn() -> void:
 		p.y = 0.0
 		# nad okolní terén
 		for k in 12: p.y = maxf(p.y, reg.surface(p.x + d.x * k * 200.0, p.z + d.z * k * 200.0) + 350.0)
+	else:
+		# volný prostor před letounem i po obnovení uprostřed trati
+		var tp := p
+		if sim.rings and sim.rings.next < sim.rings.data.size(): tp = sim.rings.data[sim.rings.next].pos
+		var lift := 0.0
+		var fw := (tp - p) if tp.distance_to(p) > 50.0 else d * 600.0
+		var n := maxi(6, int(fw.length() / 60.0))
+		for k in n:
+			var q := p + fw * (float(k) / n)
+			var h := reg.surface(q.x, q.z) + 45.0 - q.y
+			lift = maxf(lift, h if k < 6 else h * 0.6)
+		p.y += minf(lift, 400.0)
+		d = (tp - p).normalized() if tp.distance_to(p) > 50.0 else d
 	sim.respawn(p, d)
 	if cfg.get("time_attack", false): pt += 5.0
 

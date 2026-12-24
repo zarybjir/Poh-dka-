@@ -23,6 +23,7 @@ var _split_t := 0.0
 var _shown_score := 0.0
 var t := 0.0
 var post: ColorRect
+var count := -1
 var post_mat: ShaderMaterial
 var hidden_ := false
 var _spd := 0.0
@@ -101,7 +102,7 @@ func _process(dt: float) -> void:
 	var cloud := sim.world.in_cloud(sim.cam.global_position) if sim.cam else 0.0
 	post_mat.set_shader_parameter("rain", maxf(wet, cloud * 0.6) * (1.0 - sim.world.winter))
 	post_mat.set_shader_parameter("frost", clampf(maxf(wet, cloud) * sim.world.winter * 0.75, 0.0, 1.0))
-	c.visible = not hidden_ and sim.state in ["play", "end"]
+	c.visible = not hidden_ and (sim.state in ["play", "end"] or count > 0)
 	c.queue_redraw()
 
 func _tx(p: Vector2, s: String, size: int, col: Color, al := 0, w := 500) -> void:
@@ -128,6 +129,9 @@ func _draw() -> void:
 	var C := S * 0.5
 	var p := sim.player
 	if sim.state == "end": return
+	if sim.state == "intro":
+		if count > 0: _tx(C + Vector2(0, -160), str(count), 190, Style.INK, 1, 600)
+		return
 	var K := 1.0 if Game.opt.units == 0 else 0.54
 	if not p.gone:
 		_flight(S, C, p, K)

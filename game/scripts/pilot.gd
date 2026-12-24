@@ -150,9 +150,23 @@ func _attack(dt: float) -> Array:
 	# po přeletu se vzdálí, aby se mohl vrátit
 	if _ext > 0.0:
 		_ext -= dt
-		if dist > 1300.0: _ext = 0.0
+		if dist > (1300.0 if target is Aircraft else 2100.0): _ext = 0.0
+		if not target is Aircraft: return [_evdir, 1.0]
 		return [(a.fwd() * Vector3(1, 0.2, 1) + Vector3(0, 0.12, 0)).normalized(), 1.0]
-	if dist < 170.0 and tb > 0.0: _ext = randf_range(1.5, 3.5)
+	if target is Aircraft:
+		if dist < 170.0 and tb > 0.0: _ext = randf_range(1.5, 3.5)
+	else:
+		# velký nebo pozemní cíl: přelet a návrat z odstupu
+		var big := target is Capital or target is Capital.Part
+		var rr: float = 240.0
+		if target is Capital.Part: rr = (target as Capital.Part).host.radius * 0.8 + 260.0
+		elif target is Capital: rr = (target as Capital).radius + 260.0
+		else: rr = clampf(a.speed * 3.2, 300.0, 560.0)
+		if dist < rr:
+			_ext = randf_range(9.0, 13.0)
+			var away := a.global_transform.basis.x * (1.0 if to.dot(a.global_transform.basis.x) < 0.0 else -1.0)
+			_evdir = (Vector3(a.fwd().x, 0, a.fwd().z).normalized() + Vector3(away.x, 0, away.z) * (0.8 if big else 0.35) + Vector3(0, 0.55, 0)).normalized()
+			return [_evdir, 1.0]
 	var bs: float = a.stats.get("bullet_v", 850.0)
 	var eta := dist / bs
 	var aim := tp + (tv - a.vel * 0.0) * eta + Vector3(0, 4.9 * eta * eta, 0)

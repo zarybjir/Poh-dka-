@@ -95,8 +95,51 @@ func setup(s: Sim, pts: Array, count: int, opts := {}) -> void:
 			var a: Vector3 = data[maxi(i - 1, 0)].pos
 			var b: Vector3 = data[mini(i + 1, data.size() - 1)].pos
 			data[i].dir = (b - a).normalized()
+	_clear_lines(per)
 	for i in per: _spawn(data[i])
 	_mark()
+
+## Přímá spojnice sousedních kruhů nesmí vést svahem; menší přesahy se řeší zvýšením kruhů.
+func _clear_lines(per: int) -> void:
+	var reg := sim.world.region
+	var up := PackedFloat32Array()
+	up.resize(per)
+	for it in 10:
+		var any := false
+		for i in (per if closed else per - 1):
+			var a: Vector3 = data[i].pos
+			var b: Vector3 = data[(i + 1) % per].pos
+			var n := maxi(4, int(a.distance_to(b) / 50.0))
+			var ra := 0.0
+			var rb := 0.0
+			for k in range(1, n):
+				var f := float(k) / n
+				var q := a.lerp(b, f)
+				var need := reg.surface(q.x, q.z) + 26.0 - q.y
+				if need > 0.0:
+					ra = maxf(ra, need * (1.0 - f) * 1.5)
+					rb = maxf(rb, need * f * 1.5)
+			if ra + rb < 0.5: continue
+			any = true
+			for c: Array in [[i, ra], [(i + 1) % per, rb]]:
+				var add := minf(c[1], 150.0 - up[c[0]])
+				up[c[0]] += add
+				data[c[0]].pos.y += add
+		if not any: break
+	for i in data.size():
+		if i >= per: data[i].pos.y = data[i % per].pos.y
+	for i in data.size():
+		if closed or (i > 0 and i < data.size() - 1):
+			var a: Vector3 = data[posmod(i - 1, data.size())].pos
+			var b: Vector3 = data[(i + 1) % data.size()].pos
+			var h := Vector2(data[i].dir.x, data[i].dir.z).length()
+			var sl := (b.y - a.y) / maxf(Vector2(b.x - a.x, b.z - a.z).length(), 1.0)
+			if up[i % per] > 1.0: data[i].dir = Vector3(data[i].dir.x, h * sl, data[i].dir.z).normalized()
+
+## Bod trati ve vzdálenosti s od začátku, zvednutý nad terén
+func path_at(s: float) -> Vector3:
+	var L := curve.get_baked_length()
+	return curve.sample_baked(fposmod(s, L) if closed else clampf(s, 0.0, L), true)
 
 static var _scene: PackedScene
 func _spawn(d: Dictionary) -> void:

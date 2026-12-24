@@ -21,6 +21,7 @@ var mask_n := 4096
 var t_height: ImageTexture
 var t_far_height: ImageTexture
 var t_water: ImageTexture
+var t_far_water: ImageTexture
 var t_albedo: Texture2D
 var t_far_albedo: Texture2D
 var t_masks: Texture2D
@@ -63,6 +64,8 @@ func load_region(rid: String) -> void:
 	t_height = ImageTexture.create_from_image(Image.create_from_data(N, N, false, Image.FORMAT_R16, raw))
 	t_far_height = ImageTexture.create_from_image(Image.create_from_data(FN, FN, false, Image.FORMAT_R16, far_raw))
 	t_water = ImageTexture.create_from_image(Image.create_from_data(1024, 1024, false, Image.FORMAT_R16, wl_raw))
+	if FileAccess.file_exists(d + "far_water_level.zst"):
+		t_far_water = ImageTexture.create_from_image(Image.create_from_data(1024, 1024, false, Image.FORMAT_R16, _zst(d + "far_water_level.zst", 1024 * 1024 * 2)))
 	t_albedo = _tex(d + "albedo")
 	t_far_albedo = _tex(d + "far_albedo")
 	t_masks = _tex(d + "masks")

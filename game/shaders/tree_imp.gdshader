@@ -1,0 +1,113 @@
+shader_type spatial;
+render_mode cull_disabled, depth_draw_opaque;
+#define TRANSLUCENCY 0.35
+#include "terrain_common.gdshaderinc"
+#include "tree_common.gdshaderinc"
+#include "lit_light.gdshaderinc"
+uniform sampler2D t_a : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D t_n : filter_linear_mipmap, repeat_disable;
+uniform vec3 cam_pos;
+uniform vec4 dist = vec4(200.0, 1200.0, 3200.0, 0.0); // síť, plná hustota, konec
+uniform int stride = 1;
+uniform vec4 view_xy[18];   // x0, y0, šířka, výška výřezu v uv
+uniform vec4 view_sz[18];   // šířka m, výška m, pivot v
+uniform vec4 species[6];    // relativní zastoupení po výšce: podíl, výška m, min. nadm. výška, max. nadm. výška
+uniform float tree_line = 1750.0;
+uniform float bright = 1.0;
+varying flat vec4 uv_a;
+varying flat vec4 uv_b;
+varying vec2 q;
+varying flat float mixk;
+varying flat vec2 rot;
+varying flat float tint;
+varying float hgt;
+varying flat float vdist;
+varying vec3 wpos;
+void vertex() {
+	ivec2 cell = ivec2(round(VERTEX.xz)) * stride + ivec2(round((MODEL_MATRIX[3].xz + NEAR_SIZE * 0.5) / CELL));
+	uint h = th(uint(cell.x), uint(cell.y));
+	uint h2 = th(uint(cell.y) + 9176u, uint(cell.x) + 311u);
+	vec2 p = (vec2(cell) + 0.5 + (vec2(tf(h, 0u), tf(h, 8u)) - 0.5) * 0.9) * CELL - NEAR_SIZE * 0.5;
+	float d = texelFetch(t_masks, ivec2((p / NEAR_SIZE + 0.5) * vec2(textureSize(t_masks, 0))), 0).r;
+	bool ok = tf(h, 16u) < d * 1.05 - 0.02;
+	vec3 base = vec3(p.x, 0.0, p.y);
+	vec3 wp = vec3(0.0);
+	if (ok) {
+		base.y = height_lin(p);
+		vdist = distance(base, cam_pos);
+		float hs = tf(h2, 0u);
+		bool keep = ((cell.x | cell.y) & 1) == 0;
+		float thr = dist.x * (0.9 + 0.2 * hs);
+		float s = 1.0;
+		if (stride == 1) {
+			// řídnutí s odstupem: zbylé stromy se zvětší
+			float k = smoothstep(dist.y * 0.72, dist.y * 0.97, vdist + (hs - 0.5) * dist.y * 0.12);
+			s = keep ? mix(1.0, 1.55, k) : 1.0 - k;
+		} else s = 1.55;
+		s *= 1.0 - smoothstep(dist.z * 0.80, dist.z * 0.98, vdist + (hs - 0.5) * dist.z * 0.15);
+		if (vdist < thr && !IN_SHADOW_PASS) s = 0.0;
+		if (s > 0.05) {
+			// druh podle nadmořské výšky
+			float r = tf(h2, 8u), acc = 0.0; int sp = 0;
+			float al = base.y + (tf(h2, 16u) - 0.5) * 160.0;
+			float tot = 0.0;
+			for (int i = 0; i < 6; i++) tot += (al > species[i].z && al < species[i].w) ? species[i].x : 0.0;
+			for (int i = 0; i < 6; i++) {
+				float w = (al > species[i].z && al < species[i].w) ? species[i].x : 0.0;
+				acc += w; sp = w > 0.0 ? i : sp;
+				if (r * tot <= acc && w > 0.0) break;
+			}
+			float grow = (0.62 + 0.5 * tf(h, 24u)) * mix(1.0, 0.5, smoothstep(tree_line - 350.0, tree_line + 50.0, base.y)) * mix(0.75, 1.0, d);
+			vec3 v = IN_SHADOW_PASS ? sun_dir : normalize(cam_pos - (base + vec3(0.0, 10.0, 0.0)));
+			float el = asin(clamp(v.y, -1.0, 1.0)) + (hs - 0.5) * 0.14;
+			int e = el < 0.43 ? 0 : (el < 1.05 ? 1 : 2);
+			float ee = e == 0 ? 0.1745 : (e == 1 ? 0.698 : 1.396);
+			float az = atan(v.x, v.z);
+			float yaw = tf(h2, 24u) * TAU;
+			float f = fract((az - yaw) / TAU) * 8.0;
+			int k0 = int(floor(f)); float fr = f - float(k0);
+			mixk = smoothstep(0.4, 0.6, fr);
+			int id = sp * 3 + e;
+			vec4 a = view_xy[id];
+			int kb = (k0 + 1) % 8;
+			uv_a = vec4(a.x + a.z * float(k0), a.y, a.zw);
+			uv_b = vec4(a.x + a.z * float(kb), a.y, a.zw);
+			vec3 n = vec3(sin(az) * cos(ee), sin(ee), cos(az) * cos(ee));
+			vec3 rt = vec3(cos(az), 0.0, -sin(az));
+			vec3 up = cross(n, rt);
+			q = UV;
+			vec4 z = view_sz[id];
+			float S = grow * s;
+			float wide = stride == 1 ? 1.0 : 1.0;
+			wp = base + (rt * (UV.x - 0.5) * z.x * wide + up * ((1.0 - UV.y) - z.z) * z.y) * S;
+			wp.y -= 0.35 + vdist * 0.0006;
+			hgt = clamp((wp.y - base.y) / (z.y * S * 0.9), 0.0, 1.0);
+			rot = vec2(cos(yaw), sin(yaw));
+			tint = tf(h2, 4u);
+		} else ok = false;
+	}
+	wpos = wp;
+	VERTEX = ok ? (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz : vec3(0.0);
+	NORMAL = vec3(0.0, 1.0, 0.0);
+}
+void fragment() {
+	float ign = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+	vec4 r = ign < mixk ? uv_b : uv_a;
+	vec2 uv = r.xy + clamp(q, 0.004, 0.996) * r.zw;
+	vec2 gx = dFdx(q) * r.zw * 0.7, gy = dFdy(q) * r.zw * 0.7;
+	vec4 a = textureGrad(t_a, uv, gx, gy);
+	float mip = max(0.5 * log2(max(dot(gx, gx), dot(gy, gy)) * 4096.0 * 4096.0 + 1e-6), 0.0);
+	float al = a.a * (1.0 + mip * 0.22);
+	if (al < 0.5) discard;
+	vec4 n = textureGrad(t_n, uv, gx, gy);
+	vec3 t = normalize(n.rgb * 2.0 - 1.0);
+	t = vec3(t.x * rot.x + t.z * rot.y, t.y, -t.x * rot.y + t.z * rot.x);
+	if (!FRONT_FACING) {}
+	NORMAL = normalize((VIEW_MATRIX * vec4(t, 0.0)).xyz);
+	float self_ = mix(0.42, 1.0, smoothstep(0.05, 0.75, hgt));
+	ALBEDO = a.rgb * bright * mix(0.5, 1.15, n.a) * mix(vec3(0.80, 0.86, 0.85), vec3(1.16, 1.08, 0.92), tint);
+	ROUGHNESS = 0.92;
+	SPECULAR = 0.1;
+	AO = n.a * self_;
+	v_sun = sun_vis(wpos) * cloud_shadow(wpos) * mix(0.55, 1.0, n.a) * self_;
+}

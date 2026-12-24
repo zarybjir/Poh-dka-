@@ -1,4 +1,272 @@
 class_name Forest
 extends Node3D
-func setup(_w: World) -> void: pass
-func update_cam(_c: Vector3) -> void: pass
+## Les: vzdálené stromy jako natočené snímky rozmístěné na GPU, blízké jako sítě.
+
+const CH := 384.0
+const CELL := 8.0
+const NC := 48 # buněk na dlaždici
+const MC := 96.0 # dlaždice sítí
+var world: World
+var ok := false
+var m1: ShaderMaterial
+var m2: ShaderMaterial
+var mm_mat: ShaderMaterial
+var mesh1: ArrayMesh
+var mesh2: ArrayMesh
+var has_: PackedByteArray # dlaždice s lesem
+var _inst := {} # klíč -> [rid, lod, stín]
+var _pool: Array[RID] = []
+var _last := Vector3(1e9, 0, 0)
+var dist := Vector4(170, 1200, 3200, 0)
+var spec: Array[Vector4] = []
+var tree_line := 1750.0
+var tri_mesh: Array[Mesh] = []
+var base_h: Array[float] = []
+var _cells := {} # Vector2i -> Array[MultiMeshInstance3D]
+var tint_mul := 1.0
+
+func setup(w: World) -> void:
+	world = w
+	if DisplayServer.get_name() == "headless" or not FileAccess.file_exists("res://textures/trees.json"): return
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textures/trees.json"))
+	if not info.has("impostor"): return
+	var q := w.quality
+	dist = [Vector4(90, 800, 2200, 0), Vector4(130, 1100, 3000, 0), Vector4(180, 1500, 4200, 0), Vector4(260, 2200, 6000, 0)][q]
+	var im: Dictionary = info.impostor
+	var A := Vector2(im.atlas_size[0], im.atlas_size[1])
+	var xy: Array[Vector4] = []
+	var sz: Array[Vector4] = []
+	var names: Array[String] = []
+	for v: Dictionary in im.variants:
+		names.append(v.name)
+		base_h.append(v.height_m)
+		for e: Dictionary in v.views:
+			xy.append(Vector4(e.x0 / A.x, e.y0 / A.y, e.cell_w / A.x, e.cell_h / A.y))
+			sz.append(Vector4(e.width_m, e.height_m, e.pivot_v_from_bottom, 0))
+	# zastoupení druhů: podíl, výška, od, do (nadmořská výška)
+	var mix_: Dictionary = {
+		"hallstatt": {spruce_a = [3.0, 0, 9000], spruce_b = [2.4, 0, 9000], spruce_c = [2.0, 0, 1500], beech_a = [2.2, 0, 1050], birch_a = [0.4, 0, 1100], pine_a = [0.7, 0, 9000]},
+		"glockner": {spruce_a = [3.0, 0, 9000], spruce_b = [3.0, 0, 9000], spruce_c = [2.0, 0, 1800], beech_a = [0.0, 0, 1], birch_a = [0.3, 0, 1300], pine_a = [1.3, 1300, 9000]},
+		"geiranger": {spruce_a = [0.8, 0, 350], spruce_b = [0.7, 0, 450], spruce_c = [0.3, 0, 300], beech_a = [0.0, 0, 1], birch_a = [4.0, 0, 9000], pine_a = [2.0, 0, 600]},
+	}[w.region.id]
+	tree_line = {"hallstatt": 1800.0, "glockner": 2050.0, "geiranger": 850.0}[w.region.id]
+	for i in names.size():
+		var s: Array = mix_.get(names[i], [0.0, 0, 9000])
+		if w.winter > 0.5 and names[i] in ["beech_a", "birch_a"]: s = [0.0, 0, 1]
+		spec.append(Vector4(s[0], base_h[i], s[1], s[2]))
+	var snowy := w.winter > 0.5
+	for k in 2:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/tree_imp.gdshader")
+		w.register(m)
+		m.set_shader_parameter("t_a", w._load_tex("tree_imp_snow_albedo" if snowy else "tree_imp_albedo"))
+		m.set_shader_parameter("t_n", w._load_tex("tree_imp_normal"))
+		m.set_shader_parameter("view_xy", xy)
+		m.set_shader_parameter("view_sz", sz)
+		m.set_shader_parameter("species", spec)
+		m.set_shader_parameter("dist", dist)
+		m.set_shader_parameter("stride", 1 + k)
+		m.set_shader_parameter("tree_line", tree_line)
+		if k == 0: m1 = m
+		else: m2 = m
+	mesh1 = _quads(NC)
+	mesh2 = _quads(NC / 2)
+	# dlaždice, které obsahují les
+	var mi := w.region.masks_img
+	if not mi.has_mipmaps():
+		mi = mi.duplicate()
+		mi.generate_mipmaps()
+	var lv := int(round(log(mi.get_width() / 64.0) / log(2.0)))
+	var off := mi.get_mipmap_offset(lv)
+	var dat := mi.get_data()
+	has_.resize(64 * 64)
+	var bpp := 4 if mi.get_format() == Image.FORMAT_RGBA8 else 3
+	for i in 64 * 64: has_[i] = 1 if dat[off + i * bpp] > 1 else 0
+	if info.has("mid") and ResourceLoader.exists("res://models/env/trees_mid.glb"):
+		var r := (load("res://models/env/trees_mid.glb") as PackedScene).instantiate()
+		for n in names:
+			var x := r.find_child(n, true, false) as MeshInstance3D
+			tri_mesh.append(x.mesh if x else null)
+		r.free()
+		mm_mat = ShaderMaterial.new()
+		mm_mat.shader = load("res://shaders/tree_mesh.gdshader")
+		w.register(mm_mat)
+		mm_mat.set_shader_parameter("t_a", w._load_tex("tree_mid_snow_albedo" if snowy else "tree_mid_albedo"))
+		mm_mat.set_shader_parameter("t_n", w._load_tex("tree_mid_normal"))
+		mm_mat.set_shader_parameter("thr", dist.x)
+		mm_mat.set_shader_parameter("wind", clampf(w.weather.wind / 5.0, 0.3, 2.0))
+	else:
+		dist.x = 0.0
+		for m in [m1, m2]: m.set_shader_parameter("dist", dist)
+	ok = true
+
+func _quads(n: int) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for z in n:
+		for x in n:
+			var k := v.size()
+			for c: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+				v.append(Vector3(x, 0, z))
+				uv.append(c)
+			idx.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return m
+
+func update_cam(c: Vector3) -> void:
+	if not ok: return
+	for m in [m1, m2, mm_mat]:
+		if m: (m as ShaderMaterial).set_shader_parameter("cam_pos", c)
+	if mm_mat: mm_mat.set_shader_parameter("wtime", fmod(world.wtime, 3600.0))
+	_mesh_cells(c)
+	if c.distance_squared_to(_last) < 900.0: return
+	_last = c
+	var seen := {}
+	var r := int(ceil(dist.z / CH)) + 1
+	var cx := int(floor((c.x + Region.NEAR * 0.5) / CH))
+	var cz := int(floor((c.z + Region.NEAR * 0.5) / CH))
+	for z in range(maxi(cz - r, 0), mini(cz + r, 63) + 1):
+		for x in range(maxi(cx - r, 0), mini(cx + r, 63) + 1):
+			if has_[z * 64 + x] == 0: continue
+			var x0 := x * CH - Region.NEAR * 0.5
+			var z0 := z * CH - Region.NEAR * 0.5
+			var dx := maxf(maxf(x0 - c.x, c.x - x0 - CH), 0.0)
+			var dz := maxf(maxf(z0 - c.z, c.z - z0 - CH), 0.0)
+			# minmax: listy 192 m
+			var lo := 1e9
+			var hi := -1e9
+			for j in 2:
+				for i in 2:
+					var q := world.terrain._mm(0, 192 + x * 2 + i, 192 + z * 2 + j)
+					lo = minf(lo, q.x)
+					hi = maxf(hi, q.y)
+			var dy := maxf(maxf(lo - c.y, c.y - hi - 25.0), 0.0)
+			var d := sqrt(dx * dx + dz * dz + dy * dy)
+			if d > dist.z: continue
+			var lod := 1 if d < dist.y else 2
+			var sh := d < 460.0 and world.sun.shadow_enabled
+			var key := Vector3i(x, z, lod)
+			seen[key] = true
+			if _inst.has(key):
+				if _inst[key][1] != sh:
+					_inst[key][1] = sh
+					RenderingServer.instance_geometry_set_cast_shadows_setting(_inst[key][0], RenderingServer.SHADOW_CASTING_SETTING_ON if sh else RenderingServer.SHADOW_CASTING_SETTING_OFF)
+				continue
+			var rid: RID = _pool.pop_back() if not _pool.is_empty() else RenderingServer.instance_create()
+			RenderingServer.instance_set_base(rid, (mesh1 if lod == 1 else mesh2).get_rid())
+			RenderingServer.instance_set_scenario(rid, get_world_3d().scenario)
+			RenderingServer.instance_geometry_set_material_override(rid, (m1 if lod == 1 else m2).get_rid())
+			RenderingServer.instance_set_transform(rid, Transform3D(Basis.IDENTITY, Vector3(x0, 0, z0)))
+			RenderingServer.instance_set_custom_aabb(rid, AABB(Vector3(-8, lo - 4.0, -8), Vector3(CH + 16, hi - lo + 44.0, CH + 16)))
+			RenderingServer.instance_geometry_set_cast_shadows_setting(rid, RenderingServer.SHADOW_CASTING_SETTING_ON if sh else RenderingServer.SHADOW_CASTING_SETTING_OFF)
+			RenderingServer.instance_set_visible(rid, true)
+			RenderingServer.instance_teleport(rid)
+			_inst[key] = [rid, sh]
+	for k in _inst.keys():
+		if not seen.has(k):
+			RenderingServer.instance_set_visible(_inst[k][0], false)
+			_pool.append(_inst[k][0])
+			_inst.erase(k)
+
+static func _h(x: int, z: int) -> int:
+	var u := (x * 1664525 + z * 1013904223 + 77) & 0xffffffff
+	u ^= u >> 16
+	u = (u * 0x7feb352d) & 0xffffffff
+	u ^= u >> 15
+	u = (u * 0x846ca68b) & 0xffffffff
+	return u ^ (u >> 16)
+
+## Strom v buňce: {} když tam není, jinak pozice, druh, měřítko
+func tree_at(x: int, z: int) -> Dictionary:
+	var h := _h(x, z)
+	var h2 := _h(z + 9176, x + 311)
+	var f := func(v: int, s: int) -> float: return ((v >> s) & 255) / 255.0
+	var px: float = (x + 0.5 + (f.call(h, 0) - 0.5) * 0.9) * CELL - Region.NEAR * 0.5
+	var pz: float = (z + 0.5 + (f.call(h, 8) - 0.5) * 0.9) * CELL - Region.NEAR * 0.5
+	var reg := world.region
+	var d := reg.mask(px, pz).r
+	if f.call(h, 16) >= d * 1.05 - 0.02: return {}
+	var y := reg.ground(px, pz)
+	var al: float = y + (f.call(h2, 16) - 0.5) * 160.0
+	var tot := 0.0
+	for s in spec: if al > s.z and al < s.w: tot += s.x
+	var r: float = f.call(h2, 8) * tot
+	var acc := 0.0
+	var sp := 0
+	for i in spec.size():
+		var s := spec[i]
+		if not (al > s.z and al < s.w) or s.x <= 0.0: continue
+		acc += s.x
+		sp = i
+		if r <= acc: break
+	var grow: float = (0.62 + 0.5 * f.call(h, 24)) * lerpf(1.0, 0.5, smoothstep(tree_line - 350.0, tree_line + 50.0, y)) * lerpf(0.75, 1.0, d)
+	return {p = Vector3(px, y - 0.35, pz), sp = sp, s = grow, yaw = f.call(h2, 24) * TAU, r = f.call(h2, 0), tint = f.call(h2, 4)}
+
+func _mesh_cells(c: Vector3) -> void:
+	if tri_mesh.is_empty(): return
+	var R := dist.x * 1.1 + 40.0
+	var r := int(ceil(R / MC)) + 1
+	var cx := int(floor((c.x + Region.NEAR * 0.5) / MC))
+	var cz := int(floor((c.z + Region.NEAR * 0.5) / MC))
+	var budget := 3 if not _cells.is_empty() else 999
+	var g := world.region.ground(c.x, c.z)
+	if c.y - g > R + 60.0: r = -1
+	for z in range(cz - r, cz + r + 1):
+		for x in range(cx - r, cx + r + 1):
+			var k := Vector2i(x, z)
+			if _cells.has(k) or x < 0 or z < 0 or x > 255 or z > 255: continue
+			var mx := (x + 0.5) * MC - Region.NEAR * 0.5 - c.x
+			var mz := (z + 0.5) * MC - Region.NEAR * 0.5 - c.z
+			if mx * mx + mz * mz > (R + MC) * (R + MC): continue
+			if budget <= 0: return
+			budget -= 1
+			_cells[k] = _build_cell(x, z)
+	if _cells.size() > 70:
+		for k: Vector2i in _cells.keys():
+			if maxi(absi(k.x - cx), absi(k.y - cz)) > int(ceil(R / MC)) + 2:
+				for n in _cells[k]: n.queue_free()
+				_cells.erase(k)
+
+func _build_cell(x: int, z: int) -> Array:
+	var out := []
+	if has_[int(z * MC / CH) * 64 + int(x * MC / CH)] == 0: return out
+	var by := {}
+	var n := int(MC / CELL)
+	for j in n:
+		for i in n:
+			var t := tree_at(x * n + i, z * n + j)
+			if t.is_empty(): continue
+			if not by.has(t.sp): by[t.sp] = []
+			by[t.sp].append(t)
+	for sp: int in by:
+		if tri_mesh[sp] == null: continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = tri_mesh[sp]
+		var l: Array = by[sp]
+		mm.instance_count = l.size()
+		for i in l.size():
+			var t: Dictionary = l[i]
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, t.yaw).scaled(Vector3.ONE * t.s), t.p))
+			mm.set_instance_custom_data(i, Color(t.r, t.tint, 0, 0))
+		var m := MultiMeshInstance3D.new()
+		m.multimesh = mm
+		m.material_override = mm_mat
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(m)
+		out.append(m)
+	return out
+
+func _exit_tree() -> void:
+	for k in _inst: RenderingServer.free_rid(_inst[k][0])
+	for r in _pool: RenderingServer.free_rid(r)
+	_inst.clear()
+	_pool.clear()

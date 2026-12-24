@@ -211,7 +211,9 @@ func on_kill(t: Node3D, by: Node) -> void:
 
 func on_part_down(c: Capital, alive: int) -> void:
 	hud.message("Slabé místo zničeno. Zbývá: %d" % alive if alive > 0 else c.label + " padá")
-	if alive == 2 or alive == 1: Sfx.say("boss")
+	if c.kind == "airship":
+		if alive == 2: Sfx.say("boss", true, 3)
+		elif alive == 0: Sfx.say("boss", true, 4)
 
 func _on_damage(_a: Aircraft, d: float) -> void:
 	hud.hurt = minf(hud.hurt + d * 0.03, 1.0)
@@ -232,7 +234,12 @@ func _process(dt: float) -> void:
 func advance(dt: float) -> void:
 	var sdt := dt * slow
 	if state == "intro":
+		var t0 := intro_t
 		intro_t += dt
+		if not mission.rivals.is_empty() or cfg.get("time_attack", false):
+			for k in 3:
+				if t0 < 0.3 + k and intro_t >= 0.3 + k: Sfx.play("countdown_beep")
+			hud.count = 3 - int(clampf(intro_t - 0.3, 0.0, 2.99))
 	if state in ["play", "end", "intro"]:
 		if state == "play":
 			time += sdt
