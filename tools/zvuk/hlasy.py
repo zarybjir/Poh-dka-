@@ -18,7 +18,6 @@ if not os.path.exists(PY): sys.exit("Nejdřív spusťte: bash tools/zvuk/priprav
 from dsp import *
 from postavy import CASTI, otisk, postava, vyslov
 import mluvci, prednes
-from starec import zestarni
 from vyslovnost import rozbor, skore, znamka
 import librosa
 VL = int(os.environ.get("ZVUK_VLAKNA", "2")); ZDE = os.path.dirname(os.path.abspath(__file__)); POKUSU = int(os.environ.get("ZVUK_POKUSU", "6")); VEN = f"{AUDIO}/hlasy"; T = f"{TMP}/tts"
@@ -111,7 +110,6 @@ if __name__ == "__main__":
         t0_ = vyslov(H[i]["text"]); x = prednes.zkrat_mezery(x, SR, t0_); x = prednes.natahni(x, SR, prednes.dlouhe_samohlasky(rozbor(x, SR, t0_), SR, len(x))); sk = skore(x, SR, vyslov(H[i]["text"]), m, cer)
         if ids and ma(i) and stary.get("znamka", 99) <= sk["znamka"]:
             O = json.load(open(C)); O[i].update(posun); json.dump(O, open(C + f".{os.getpid()}", "w"), ensure_ascii=False, indent=0, sort_keys=True); os.replace(C + f".{os.getpid()}", C); print(f"{c+1}/{len(prace)} {i:20} zůstává původní ({stary['znamka']} proti {sk['znamka']})", flush=True); continue
-        if postava(H[i]["kdo"], i).get("stari"): x = zestarni(x, SR, *postava(H[i]["kdo"], i)["stari"])
         x = bubliny(x, len(H[i]["text"])) if postava(H[i]["kdo"], i).get("bubliny") else x; x = hlasitost(nabeh(x) - x.mean(), -18, -1.5); uloz(x, f"hlasy/{i}.ogg", 4)
         O = json.load(open(C)) if os.path.exists(C) else {}; O[i] = dict(hash=otisk_vety(i, H[i]), delka=round(len(x)/SR, 2), cer=round(cer, 3), **{k: round(v, 2) for k, v in m.items()}, **posun); O[i].update(sk)
         json.dump(O, open(C + f".{os.getpid()}", "w"), ensure_ascii=False, indent=0, sort_keys=True); os.replace(C + f".{os.getpid()}", C)
