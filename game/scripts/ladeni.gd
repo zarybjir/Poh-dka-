@@ -17,7 +17,8 @@ static func run(m: Main) -> void:
 		await m.get_tree().create_timer(float(Game.args.get("cas", ".7"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_%d.png" % n if n > 0 else ".png")); print("KRESLENI ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " volání, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, " tis. trojúhelníků, paměť ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576, " MB"); n += 1
 	# --volej=funkce --serie=počet --krok=s : spustí funkci úrovně a snímá její průběh
 	if Game.args.has("volej"):
-		l.call(Game.args.volej)
+		var kdo: Object = l.get("boss_") if Game.args.has("boss") else l
+		kdo.call(Game.args.volej)
 		for i in int(Game.args.get("serie", "8")): RenderingServer.render_loop_enabled = false; await m.get_tree().create_timer(float(Game.args.get("krok", "1.5"))).timeout; RenderingServer.render_loop_enabled = true; await m.get_tree().process_frame; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_v%02d.png" % i))
 	if Game.args.has("mereni"): print("res://mereni %s objekty=%d volani=%d trojuhelniky=%d" % [l.id, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	m.get_tree().quit()
@@ -60,6 +61,7 @@ static func screen(m: Main) -> void:
 		"kniha": k = Kniha.new(); k.w = int(Game.args.get("svet", "0"))
 		"satna": k = Kniha.new(); k.start_ = "satna"
 		"album": k = Kniha.new(); k.start_ = "album"; Game.save.stranky = ["u11", "u12", "u21", "u23", "u31"]; Game.save.kapky = 340; Game.save.zapnuto = ["duha"]
+		"vyber": k = Vyber.new()
 		"uvod": k = Kniha.new(); k.start_ = "uvod"
 		_: Game.save.zaver = Game.args.has("zaver_po"); k = Titul.new()
 	m.swap(k); await m.get_tree().create_timer(float(Game.args.get("cas", "1.5"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek); m.get_tree().quit()

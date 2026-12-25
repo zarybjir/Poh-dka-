@@ -252,5 +252,6 @@ func _rects(s: Dictionary) -> Array:
 		o.append(Rect2i(c.x, c.y, w, d))
 	return o
 func _box(b: Node, r: Rect2i, y0: float, y1: float) -> void:
+	y0 = minf(y0, y1 - 1.0)
 	var s := CollisionShape3D.new(); var q := BoxShape3D.new(); q.size = Vector3(r.size.x, y1 - y0, r.size.y); s.shape = q
 	s.position = Vector3(r.position.x + r.size.x * .5, (y0 + y1) * .5, r.position.y + r.size.y * .5); b.add_child(s)
