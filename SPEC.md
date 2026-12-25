@@ -48,6 +48,12 @@ průlety kruhy, akrobacie a vzdušné souboje.
   - `buildings.bin`: int32 počet, pak float32 ×7 na budovu: x, z, délka, šířka, otočení rad (kolem Y), výška, typ.
   - `meta.json`: h_min, h_max, seznam jezer/hladin, názvy vrcholů a míst se souřadnicemi, zdroje.
 
+  - Volitelně `vscale` (převýšení kolem hladiny údolí) a `routes` (tratě v kaňonech: x, z, výška nad zemí).
+- `game/textures/relief_*.png`: normála (RG), prohloubení (B) a výška (A) skutečných stěn ze swissALTI3D 0,5 m.
+- `t_gi`: předpočítané odražené světlo a zakrytí oblohy horami, počítá se při načtení oblasti.
+
 ## Rozhodnutí
 - 2026-12-24: Nativní Godot místo webu kvůli výkonu a Vulkanu na SteamOS.
 - 2026-12-24: Skutečný terén místo generovaného, protože je nejvěrnější.
+- 2026-12-25: Hory v původních oblastech jsou převýšené a doplněné o reliéf skutečných stěn kvůli členitosti. Výškoměr ukazuje původní nadmořskou výšku.
+- 2026-12-25: Vzducholoď má slabší věže a čtyři pokusy, protože ji autopilot předtím neporazil.

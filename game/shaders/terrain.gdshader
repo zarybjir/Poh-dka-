@@ -444,7 +444,7 @@ void fragment() {
 		}
 		float rough = nr.z;
 		// cesty
-		float rd = (mk.a - 0.5) * 48.0;
+		float rd = (mk.a - 0.5) * 48.0 - 1.1 * (1.0 - smoothstep(250.0, 900.0, vdist)); // zblízka skutečná šířka, zdálky širší kvůli viditelnosti
 		if (mk.a > 0.05) {
 			float rm = smoothstep(-0.9, 0.5, rd) * (1.0 - smoothstep(4000.0, 9000.0, vdist) * 0.5);
 			vec3 rc = vec3(0.15, 0.147, 0.14) * (0.85 + 0.3 * vnoise(p * 1.7));
