@@ -27,12 +27,12 @@ provází je světluška Jiskra. Barvy se vracejí stránku po stránce. Na konc
 - Hra více hráčů, Windows, Android.
 
 ## Hotovo znamená
-- [ ] 15 úrovní s 5 bossy, každou projde automatický hráč skutečným vstupem na všech obtížnostech.
-- [ ] Menu, výběr stránky, šatna, nastavení, ukládání, závěr. Vše ovladatelné gamepadem.
-- [ ] Snímky ze všech úrovní bez viditelných chyb.
-- [ ] Hra pro dva a tři hráče na jedné obrazovce projde všemi úrovněmi.
-- [ ] Každá úroveň má vlastní nápad, napínavou pasáž a vytrženou stránku. Stránky a kapky odemykají bonusy v albu.
-- [ ] Exportovaná hra pro Linux x86_64 se spustí. Instalace jedním skriptem.
+- [x] 15 úrovní s 5 bossy, každou projde automatický hráč skutečným vstupem na všech obtížnostech.
+- [x] Menu, výběr stránky, šatna, nastavení, ukládání, závěr. Vše ovladatelné gamepadem.
+- [x] Snímky ze všech úrovní bez viditelných chyb.
+- [x] Hra pro dva a tři hráče na jedné obrazovce projde všemi úrovněmi.
+- [x] Každá úroveň má vlastní nápad, napínavou pasáž a vytrženou stránku. Stránky a kapky odemykají bonusy v albu.
+- [x] Exportovaná hra pro Linux x86_64 se spustí. Instalace jedním skriptem.
 
 ## Technické dohody
 - 1 jednotka = 1 m. Y nahoru. Hrdina je vysoký 1,0 m, skočí 1,35 m vysoko a asi 3,5 m daleko. Průchod pro plazení je 0,6 m.
