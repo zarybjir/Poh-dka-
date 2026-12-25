@@ -85,11 +85,12 @@ func _gumuj(c: Vector3) -> void:
 func _dokresli() -> void:
 	for k in _pryc: if is_instance_valid(k): L.kresli(k.m, 1.4, 0.0, 1.0, k == _pryc[0])
 	_pryc.clear()
+	if p.druh == "guma": var x := 0.0; while x <= s + 3.0: L.malba.obnov(bod(minf(x, cel)), 6.0); x += 4.0
 func _dostal(h: Hrac) -> void:
 	# ve více hráčích odnese chyceného bublina k tomu, kdo ještě běží; konec je, až když neběží nikdo
 	if p.has("chycen") and L.parak(h): h.za(L.parak(h), true); _st = .8; L.cam.shake = .6; Zvuk.play("au"); return
 	if p.has("chycen"): bezi = false; hotovo = true; p.chycen.call(h); return
-	_cd = 1.2; _st = Hra.diff(1.5, 1.0, .7); var d := bod(s + 3.0) - bod(s); h.velocity = d.normalized() * 7.5 + Vector3.UP * 6.5; h._busy = .45; h._vy = 0; h.rig.play("au", .4); Zvuk.play("au"); L.cam.shake = .6
+	_cd = 1.2; _st = Hra.diff(1.5, 1.0, .7); var d := bod(s + 3.0) - bod(s); h.velocity = d.normalized() * 7.5 + Vector3.UP * 6.5; h._busy = .45; h._vy = 0; h.inv = maxf(h.inv, 1.6); h.rig.play("au", .4); Zvuk.play("au"); L.cam.shake = .6
 	if Game.diff > 0: h.hearts -= 1; h.hits += 1; L.hud.refresh(); if h.hearts <= 0: h.konec()
 func _konec() -> void:
 	hotovo = true; bezi = false; _dokresli(); L.cam.shake = .8; var c := m.global_position; Zvuk.play("bedna_dopad", .5); flag(); Zvuk.music(Game.WORLDS[L.world])

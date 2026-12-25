@@ -114,7 +114,7 @@ func _physics_process(dt: float) -> void:
 		if vst.ted("stetec"): swing()
 		if vst.ted("pouzit"): use()
 	_swing_upd(dt); _stomp(pv); _anim(iv.length(), dt); _safety(dt)
-	if por == 0: RenderingServer.global_shader_parameter_set("g_hrac", Vector4(global_position.x, global_position.y, global_position.z, 4.2))
+	if por < 3: RenderingServer.global_shader_parameter_set(["g_hrac", "g_hrac2", "g_hrac3"][por], Vector4(global_position.x, global_position.y, global_position.z, 4.2))
 	L.malba.walk(global_position)
 	if held: held.global_position = global_position + Vector3(0, 1.12 + rig._y, 0); held.rotation.y = rig.rotation.y
 
@@ -240,7 +240,7 @@ func hurt(from: Vector3, dmg := 1) -> void:
 	if hearts <= 0: konec()
 func fell() -> void:
 	falls += 1; Zvuk.play("pad")
-	if Game.diff > 0: hearts -= 1; L.hud.refresh()
+	if Game.diff > 0 and inv <= 0.0: hearts -= 1; L.hud.refresh()     # hned po zásahu nebo po návratu pád srdíčko nestojí
 	if hearts <= 0: konec()
 	elif L.parak(self) and not L.vidno(safe) and L.postup(safe) < L.postup(L.parak(self).global_position): za(L.parak(self), false)
 	else: bubble(safe, false)
@@ -258,7 +258,7 @@ func _let(dt: float) -> void:
 		if n: _za = n; _za_a = global_position; _za_t = minf(_za_t, .4)
 		else: return            # ostatní se právě vracejí, bublina na ně počká
 	_za_t += dt; var doba := 3.0 if _za_plne else 1.1; var k := smoothstep(0, 1, minf(1.0, _za_t / (doba * .8))); global_position = _za_a.lerp(_za.global_position + Vector3(-.5 + por * .35, 1.5 + sin(_za_t * 3.0) * .1, .35), k) + Vector3.UP * sin(k * PI) * 1.2
-	if _za_t > doba and (_za.is_on_floor() or _za_t > doba + 4.0): var s := _za.global_position; _za = null; _z_bubliny(_za_plne); global_position = s + Vector3.UP * .35; safe = s; reset_physics_interpolation()
+	if _za_t > doba and (_za.is_on_floor() or _za_t > doba + 4.0): var s := _za.global_position; var s2 := _za.safe; _za = null; _z_bubliny(_za_plne); global_position = s + Vector3.UP * .35; safe = s if L.safe_at(s) else s2; reset_physics_interpolation()
 func _do_bubliny(kam := safe) -> void:
 	dead = true; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.enabled = true; h.global_position = kam
 	_bub.visible = true; rig.pose = "bublina"; rig.visible = true; _col.disabled = true; Zvuk.play("navrat")

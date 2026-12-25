@@ -18,11 +18,12 @@ func _init() -> void:
 	var s := ShaderMaterial.new(); s.shader = preload("res://shaders/tus.gdshader"); s.render_priority = -100; q.material_override = s; q.layers = Odraz.BEZ; add_child(q)
 func jump_to(p: Vector3) -> void: target = p; _p = p; _vyhled(0.0, true); _place()
 var _vy := 0.0
+var rusi := Callable()        # true = teď výhled ne (souboj)
 func _vyhled(dt: float, hned := false) -> void:
 	if vyhledy.is_empty(): return
 	var b: Array = vyhledy[0]; var w := 0.0
 	for v in vyhledy: var d := Vector2(target.x - v[0].x, target.z - v[0].z).length(); var k := smoothstep(v[1], v[1] * .45, d); if k > w: w = k; b = v
-	if focus != null: w = 0.0
+	if focus != null or (w > 0.0 and rusi.is_valid() and rusi.call()): w = 0.0
 	_vy = w if hned else lerpf(_vy, w, 1.0 - exp(-dt * 1.8)); var e := smoothstep(0.0, 1.0, _vy); pitch = lerpf(38.0, b[2], e); zdvih = b[4] * e; _od = lerpf(1.0, b[3] / 24.5, e)
 var _od := 1.0
 func _process(dt: float) -> void:

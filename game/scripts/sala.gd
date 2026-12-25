@@ -31,7 +31,7 @@ func krok(dt: float) -> void:
 			var h := b[i] - os; h.y = 0.0; var r := .135 * m; if h.length() < r and b[i].y > zem and b[i].y < o.y + .1 * m: b[i] += h.normalized() * (r - h.length()) * .5
 			b[i].y = maxf(b[i].y, zem)
 	for i in range(1, N): v[i] = ((b[i] - st[i]) / dt).limit_length(14.0)
-	_sit(m, bok)
+	if is_visible_in_tree(): _sit(m, bok)
 func _sit(m: float, bok: Vector3) -> void:
 	var V := PackedVector3Array(); var NO := PackedVector3Array(); var C := PackedColorArray(); var U := PackedVector2Array(); var I := PackedInt32Array(); var w0 := bok
 	var pr := [Vector2(-1, -.3), Vector2(-1, .3), Vector2(-.55, 1), Vector2(.55, 1), Vector2(1, .3), Vector2(1, -.3), Vector2(.55, -1), Vector2(-.55, -1)]

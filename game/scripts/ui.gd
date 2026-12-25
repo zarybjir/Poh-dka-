@@ -52,7 +52,7 @@ static func settings(done: Callable) -> Control:
 		var b := button("", func(): pass, 36); var up := func(): b.text = "%s:  %s" % [tx, opts[int(S[k])]]
 		b.pressed.connect(func():
 			S[k] = (int(S[k]) + 1) % opts.size()
-			if k in ["pomoc_smer", "titulky", "vibrace", "cela_obrazovka"]: S[k] = bool(S[k])
+			if k in ["pomoc_smer", "titulky", "vibrace", "cela_obrazovka", "aktualizace"]: S[k] = bool(S[k])
 			up.call(); Game.apply_settings())
 		up.call(); b.custom_minimum_size = Vector2(860, 78); v.add_child(b)
 	var vol := func(tx: String, k: String):
@@ -64,4 +64,5 @@ static func settings(done: Callable) -> Control:
 		up.call(); b.custom_minimum_size = Vector2(860, 78); v.add_child(b)
 	ch.call("Obtížnost", "obtiznost", ["Pohádka (od 6 let)", "Dobrodružství", "Hrdina"]); vol.call("Hudba", "hudba"); vol.call("Zvuky", "zvuky"); vol.call("Hlas", "hlas")
 	ch.call("Obraz", "kvalita", ["úsporný", "krásný", "nejkrásnější"]); ch.call("Pomoc se směrem chůze", "pomoc_smer", ["vypnuto", "zapnuto"]); ch.call("Titulky", "titulky", ["vypnuto", "zapnuto"]); ch.call("Vibrace", "vibrace", ["vypnuto", "zapnuto"]); ch.call("Celá obrazovka", "cela_obrazovka", ["vypnuto", "zapnuto"])
-	v.add_child(button("Hotovo", func(): Game.store(); done.call())); return p
+	if Aktualizace.slozka() != "" or Game.args.has("obrazovka"): ch.call("Automatické aktualizace", "aktualizace", ["vypnuto", "zapnuto"])
+	v.add_child(button("Hotovo", func(): Game.store(); Aktualizace.zjisti(); done.call())); return p

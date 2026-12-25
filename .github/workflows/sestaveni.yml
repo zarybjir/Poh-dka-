@@ -57,6 +57,7 @@ jobs:
           name: ztracene-barvy-linux
           path: |
             dist/ztracene-barvy-linux.tar.gz
+            dist/verze.txt
             balicek/instalace.sh
           compression-level: 0
           retention-days: 90
@@ -68,8 +69,9 @@ jobs:
         run: |
           if gh release view ztracene-barvy >/dev/null 2>&1; then
             gh release upload ztracene-barvy dist/ztracene-barvy-linux.tar.gz balicek/instalace.sh --clobber
+            gh release upload ztracene-barvy dist/verze.txt --clobber      # až po balíčku, podle něj se hry aktualizují
             gh release edit ztracene-barvy --notes-file balicek/vydani.md --prerelease
           else
-            gh release create ztracene-barvy dist/ztracene-barvy-linux.tar.gz balicek/instalace.sh --target "$GITHUB_SHA" \
+            gh release create ztracene-barvy dist/ztracene-barvy-linux.tar.gz balicek/instalace.sh dist/verze.txt --target "$GITHUB_SHA" \
               --title "Ztracené barvy" --notes-file balicek/vydani.md --prerelease
           fi

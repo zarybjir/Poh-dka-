@@ -18,4 +18,5 @@ func ring(by: bool) -> void:
 	if by and mel: mel.rung(p.ton)
 func tick(dt: float) -> void:
 	_cd -= dt; _l = maxf(0, _l - dt * 2.5); Mats.flash(m, Color(1, 1, .9, _l * .6));
-	for h in L.hraci: var d := h.global_position - global_position; if Vector2(d.x, d.z).length() < .65 and d.y > .35 and d.y < 1.0 and h.velocity.y < -.5: h.bounce(6.5); ring(true)
+	for h in L.hraci: var d := h.global_position - global_position; if Vector2(d.x, d.z).length() < .65 and d.y > .35 and d.y < 1.0 and h.velocity.y < -.5: h.bounce(5.0); h.velocity += _stranou(d) * 4.5; h._busy = maxf(h._busy, .3); ring(true)     # odrazí stranou, aby na zvonku nikdo neposkakoval a nekazil melodii
+func _stranou(d: Vector3) -> Vector3: return Vector3(d.x * .3, 0, 1.0 if d.z >= -.1 else -1.0).normalized()

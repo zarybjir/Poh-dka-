@@ -58,7 +58,7 @@ func _nekonec(r: Array) -> void:
 	if is_instance_valid(k): k.set_meta("nitky", false); await dojdi(k, 62.4, 2.0, .7, .6); cam.focus = Vector3(60, 1.5, 0); zoom = 27.0; await rekni("kankal_4"); k.pose = "jasa"
 	for g in r: if is_instance_valid(g): g.pose = "jasa"
 	for i in 3: fountain(Vector3(56 + i * 3, 1.5, 1)); await cekej(.3)
-	_usvit(); set_flag("konec", true); konec_sceny()
+	_usvit(); set_flag("konec", true); konec_sceny(); get_tree().create_timer(22.0, false).timeout.connect(func(): if not finished: finish())      # k cíli se dá dojít, ale není to nutné
 ## Po závěru kamera klesne: NEKONEC proti rozsvícenému stolu, inkoust se rozpíjí do barev.
 func _usvit() -> void:
 	ps.zaver(58, .5); var v := {"x": 58.0, "y": 0.0, "z": .5, "hory": 0}; add_child(Obzor.new(self, v)); cam.vyhledy.append([Vector3(58, 0, .5), 15.0, 3.0, 40.0, 4.8])

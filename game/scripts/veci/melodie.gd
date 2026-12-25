@@ -24,6 +24,7 @@ func show_seq() -> void:
 	playing = false; _wait = 0
 func rung(n: int) -> void:
 	if done or playing: return
+	if i == 0 and n != seq()[0]: return            # dokud melodie nezačala, může si na zvonky zahrát kdokoli
 	if n == seq()[i]:
 		i += 1
 		if i == seq().size(): done = true; await get_tree().create_timer(.4, false).timeout; Zvuk.play("vyreseno"); flag(); L.fountain(global_position + Vector3.UP)

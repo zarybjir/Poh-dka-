@@ -31,7 +31,7 @@ func build() -> void:
 	dej(Pismeno, 54.6, 4.4, {"cislo": 1}); tr = dej(Truhla, 139.6, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Cil, 137.6, .4)
 ## Mlýn na knihy: vyhlídka z ostrova před vorem. Dál po cestě schnou stránky a po náhonu plují písmena.
 func _mlyn() -> void:
-	vyhled(44.2, 0, 8.6, {"sklon": 5.5, "odstup": 31.0, "zdvih": 4.4, "volno": 17.0, "od": 2, "dno": -4.0, "amp": .7, "luna": Vector4(.10, .16, .05, .9), "luna_barva": Color(1, .86, .5)}); dej(Dokresli, 44.2, 0, {"dosah": 7.4}); dej(MlynZKnih, 44.2, 0, {"y": -.6})
+	vyhled(44.2, 0, 8.0, {"kam_x": 40.0, "sklon": 5.5, "odstup": 31.0, "zdvih": 4.4, "volno": 17.0, "od": 2, "dno": -4.0, "amp": .7, "luna": Vector4(.10, .16, .05, .9), "luna_barva": Color(1, .86, .5)}); dej(Dokresli, 44.2, 0, {"dosah": 7.4}); dej(MlynZKnih, 44.2, 0, {"y": -.6})
 	kulisa("snura_stranek", 23.2, -5.6, {"plocha": 2.4, "h": .1, "rot": 0, "vzdy": true}, Pradlo); kulisa("snura_stranek", 118.6, 5.4, {"plocha": 2.4, "h": .1, "rot": 0}, Pradlo); kulisa("kniha_hromada", 3.4, -5.0, {"plocha": 2.0, "h": .1})
 	dej(Lodicky, 45, 0, {"y": -.55, "meritko": .8, "mista": [[34.4, -2.6, .5, "pismeno_M"], [34.6, 2.9, .4, "pismeno_L"], [48.6, 2.8, .7, "pismeno_Y"], [50.6, -3.6, .8, "pismeno_N"], [47.4, -4.8, .6]]})
 func _zed(x: float, z0: float, z1: float) -> void: for i in maxi(1, roundi((z1 - z0) / 1.2)): dej(Kulisa, x, z0 + (i + .5) * (z1 - z0) / maxi(1, roundi((z1 - z0) / 1.2)), {"model": "sud", "kol": [.9, 1.6, (z1 - z0) / maxi(1, roundi((z1 - z0) / 1.2))]})

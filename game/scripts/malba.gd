@@ -19,7 +19,7 @@ func setup(b: Rect2) -> void:
 	_c = Control.new(); _c.size = b.size * _k; _vp.add_child(_c); _c.draw.connect(_draw)
 	RenderingServer.global_shader_parameter_set("g_malba", _vp.get_texture())
 	RenderingServer.global_shader_parameter_set("g_malba_rect", Vector4(b.position.x, b.position.y, 1.0 / b.size.x, 1.0 / b.size.y))
-	RenderingServer.global_shader_parameter_set("g_malba_vse", 0.0)
+	RenderingServer.global_shader_parameter_set("g_malba_vse", 0.0); for k in ["g_hrac2", "g_hrac3"]: RenderingServer.global_shader_parameter_set(k, Vector4.ZERO)
 ## Zelená = obtažená linka (běží napřed), červená = barva.
 func _draw() -> void:
 	for w in linky: _kruh(w[0], w[1], Color(0, 1, 0))

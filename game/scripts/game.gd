@@ -9,7 +9,7 @@ const WORLDS := ["les", "mlyn", "jeskyne", "led", "zamek"]
 const WORLD_NAMES := ["Perníkový les", "Vodníkův mlýn", "Dračí jeskyně", "Ledové království", "Inkoustový zámek"]
 const HATS := ["", "cep_papirova", "cep_kvetiny", "cep_muchomurka", "cep_kuchar", "cep_zajic", "cep_namornik", "cep_carodej", "cep_rytir", "cep_ledova", "cep_drak", "cep_koruna", "cep_duha"]
 const HAT_COST := [0, 2, 5, 8, 11, 15, 19, 23, 27, 31, 35, 40, 45]
-var set_ := {"obtiznost": 0, "hudba": .7, "zvuky": .9, "hlas": 1.0, "kvalita": 1, "pomoc_smer": true, "titulky": true, "vibrace": true, "cela_obrazovka": true}
+var set_ := {"obtiznost": 0, "hudba": .7, "zvuky": .9, "hlas": 1.0, "kvalita": 1, "pomoc_smer": true, "titulky": true, "vibrace": true, "cela_obrazovka": true, "aktualizace": true}
 var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "stranky": [], "bonusy": [], "zapnuto": [], "honicka": 0, "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false}
 var diff: int:
 	get: return set_.obtiznost
@@ -39,10 +39,12 @@ var _sc := 1.0
 var _gt := 0.0
 var _gn := 0
 var _gs := 0.0
+var zrcadlo := RID()
 func _process(dt: float) -> void:
 	if test: return
 	var g := RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
 	if g <= 0.0: return
+	if zrcadlo.is_valid(): g += RenderingServer.viewport_get_measured_render_time_gpu(zrcadlo)      # odraz se kreslí zvlášť
 	_gt += dt; _gs += minf(g, 60.0); _gn += 1
 	if _gt < 1.5: return
 	var a := _gs / _gn; _gt = 0; _gs = 0; _gn = 0; var top: float = [.67, 1.0, 1.0][int(set_.kvalita)]; var n := _sc
@@ -137,3 +139,4 @@ func unlocked(id: String) -> bool:   # u11..u53
 	if args.has("vse"): return true
 	var i := ORDER.find(id); return i <= 0 or save.hotovo.has(ORDER[i - 1])
 const ORDER := ["u11", "u12", "u13", "u21", "u22", "u23", "u31", "u32", "u33", "u41", "u42", "u43", "u51", "u52", "u53"]
+func _exit_tree() -> void: Aktualizace.konec()

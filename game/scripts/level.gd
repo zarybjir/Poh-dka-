@@ -178,7 +178,8 @@ func _ready() -> void:
 	for t in things: if t is Melodie: t.link()
 	for e in enemies: add_child(e); e.setup()
 	_make_drops(); add_child(cam); add_child(Odraz.new(self))
-	for v: Dictionary in _vyhledy: v.y = v.get("y", base_y(v.x, v.z)); add_child(Obzor.new(self, v)); cam.vyhledy.append([Vector3(v.x, v.y, v.z), v.r, v.get("sklon", 7.0), v.get("odstup", 34.0), v.get("zdvih", 3.6)])
+	for v: Dictionary in _vyhledy: v.y = v.get("y", base_y(v.x, v.z)); add_child(Obzor.new(self, v)); cam.vyhledy.append([Vector3(v.get("kam_x", v.x), v.y, v.z), v.r, v.get("sklon", 7.0), v.get("odstup", 34.0), v.get("zdvih", 3.6)])
+	cam.rusi = func() -> bool: return enemies.any(func(e): return is_instance_valid(e) and not e.dead and e.visible and e.global_position.distance_to(cam.target) < 5.5)
 	cam.jump_to(start_p); cam.current = true
 	malba.splash(start_p, 12.0, 14.0, 1.0)
 	if styl.get("tma", false): var l := OmniLight3D.new(); l.light_color = Color(1, .85, .6); l.light_energy = 1.3; l.omni_range = 6.5; l.position = Vector3(0, 1.6, 0); player.add_child(l)

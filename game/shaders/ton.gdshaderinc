@@ -7,13 +7,16 @@ global uniform sampler2D g_srafa : filter_linear_mipmap, repeat_enable;
 global uniform vec3 g_stin;
 global uniform vec4 g_mlha;         // barva, výška hladiny mlhy
 global uniform vec4 g_hrac;
+global uniform vec4 g_hrac2;
+global uniform vec4 g_hrac3;
+float od_hrace(vec2 p) { return min(distance(p, g_hrac.xz) / max(g_hrac.w, .01), min(distance(p, g_hrac2.xz) / max(g_hrac2.w, .0001), distance(p, g_hrac3.xz) / max(g_hrac3.w, .0001))); }
 
 global uniform vec4 g_zrc;          // výška zrcadlené hladiny, 1 = zapnuto
 
 // Živý inkoust: x = barva, y = obtažená linka (0 = prázdná stránka), z = mokrý okraj linky, w = mokrý okraj barvy
 vec4 inkoust(vec3 wp) {
 	if (g_malba_vse > .5) return vec4(1., 1., 0., 0.);
-	vec2 uv = (wp.xz - g_malba_rect.xy) * g_malba_rect.zw; vec2 q = texture(g_malba, uv).rg; float d = distance(wp.xz, g_hrac.xz) / max(g_hrac.w, .01); q = max(q, vec2(1.3 - d, 1.3 - d * .45));
+	vec2 uv = (wp.xz - g_malba_rect.xy) * g_malba_rect.zw; vec2 q = texture(g_malba, uv).rg; float d = od_hrace(wp.xz); q = max(q, vec2(1.3 - d, 1.3 - d * .45));
 	vec3 s = texture(g_sum, wp.xz * .11 + wp.y * .07).rgb; 
 	float a = q.x + (s.g - .5) * .35, b = q.y + (s.r - .5) * .50;
 	return vec4(smoothstep(.40, .47, a), smoothstep(.45, .465, b), smoothstep(.445, .46, b) * smoothstep(.56, .475, b), smoothstep(.40, .47, a) * smoothstep(.64, .47, a));
@@ -29,7 +32,7 @@ vec4 poloha(mat4 proj, mat4 view, mat4 iview, vec3 w) { vec4 p = proj * (view * 
 // Rozkládací kniha: věc se zvedne ze stránky, až k ní doběhne linka.
 float zdvih(vec3 o) {
 	if (g_malba_vse > .5) return 1.;
-	vec2 uv = (o.xz - g_malba_rect.xy) * g_malba_rect.zw; float g = max(textureLod(g_malba, uv, 0.).g, 1.3 - distance(o.xz, g_hrac.xz) / max(g_hrac.w, .01) * .45); float k = clamp((g - .42) / .42, 0., 1.);
+	vec2 uv = (o.xz - g_malba_rect.xy) * g_malba_rect.zw; float g = max(textureLod(g_malba, uv, 0.).g, 1.3 - od_hrace(o.xz) * .45); float k = clamp((g - .42) / .42, 0., 1.);
 	return max(.02, 1. + pow(2., -9. * k) * sin((k * 9. - .75) * 2.0944) * step(.001, k) - step(k, .001));
 }
 vec2 rovina(vec3 p, vec3 n) { vec3 a = abs(n); return a.y > .6 ? p.xz : (a.x > a.z ? p.zy : p.xy); }

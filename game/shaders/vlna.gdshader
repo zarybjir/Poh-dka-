@@ -17,6 +17,7 @@ void vertex() {
 	vec3 sc = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz)); lp = VERTEX * sc; ln = NORMAL;
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL / (sc * sc), 0.)).xyz);
 	dl = COLOR.a; if (vrstva > 0.) { w += (wn + vec3(.10 * sin(TIME * 2.1 + w.x * 3.), -.28, .08 * cos(TIME * 1.7 + w.z * 3.)) * vrstva) * delka * vrstva * dl; VERTEX = (inverse(MODEL_MATRIX) * vec4(w, 1.)).xyz; }
+	if (vrstva > 0. && (CAMERA_VISIBLE_LAYERS & 1024u) == 0u) w = vec3(0.);      // v zrcadle bez chlupu
 	wp = w; POSITION = poloha(PROJECTION_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, w);
 }
 void fragment() {

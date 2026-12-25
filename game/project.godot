@@ -107,3 +107,11 @@ g_hrac={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+g_hrac2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+g_hrac3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

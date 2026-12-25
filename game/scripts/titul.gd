@@ -6,12 +6,13 @@ var _ui: CanvasLayer
 var _root: Control
 var cam := Kamera.new()
 var _wait := 0.0
+var _vt := 2.0
 var _scr: ScrollContainer
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var l := Dekorace.new(); add_child(l); l.les(true); add_child(cam); cam.pitch = SKLON; cam.dist = 31; cam.odst = 31; cam.jump_to(Vector3(2.4, 2.7, .4)); cam.current = true; _obraz(l)
 	_ui = CanvasLayer.new(); add_child(_ui); var cr := ColorRect.new(); Ui.full(cr); var cm := ShaderMaterial.new(); cm.shader = preload("res://shaders/papir.gdshader"); cm.set_shader_parameter("papir", Mats.tex("papir")); cr.material = cm; cr.mouse_filter = Control.MOUSE_FILTER_IGNORE; _ui.add_child(cr)
-	_root = Control.new(); Ui.full(_root); _root.theme = Ui.theme(); _ui.add_child(_root); main(); Zvuk.music("menu"); Zvuk.ambient("les")
+	_root = Control.new(); Ui.full(_root); _root.theme = Ui.theme(); _ui.add_child(_root); main(); Aktualizace.start(); Zvuk.music("menu"); Zvuk.ambient("les")
 const SKLON := 9.0
 var malba := Malba.new()
 ## Obří brk s kalamářem na obzoru. Svět se po spuštění sám nakreslí: běží linky a za nimi barva.
@@ -32,6 +33,7 @@ func main() -> void:
 	var h := Ui.hbox(26); v.add_child(h); var has: bool = Game.save.hotovo.size() > 0 or Game.save.uvod
 	h.add_child(Ui.button("Pokračovat" if has else "Hrát", func(): _go(has), 54)); if has: h.add_child(Ui.button("Od začátku", _ask_new))
 	h.add_child(Ui.button("Nastavení", func(): _swap(Ui.settings(main)))); h.add_child(Ui.button("Zdroje", _credits)); h.add_child(Ui.button("Konec", func(): Game.store(); get_tree().quit()))
+	var ve := Ui.label("", 24, Color(1, 1, 1, .85), Ui.font("baloo-2", 600)); ve.name = "verze"; ve.add_theme_color_override("font_outline_color", Ui.INK); ve.add_theme_constant_override("outline_size", 8); ve.add_theme_constant_override("line_spacing", -8); _root.add_child(ve); ve.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT); ve.grow_vertical = Control.GROW_DIRECTION_BEGIN; ve.offset_left = 30; ve.offset_bottom = -20; ve.text = Aktualizace.radek()
 	await get_tree().process_frame; Ui.focus_first(h)
 func _go(has: bool) -> void:
 	if not await Vyber.otevri(_ui): main(); return
@@ -56,6 +58,8 @@ func _swap(c: Control) -> void:
 	Ui.fade(_root, .25); Ui.center(_root, c); await get_tree().process_frame; if is_instance_valid(c) and not get_viewport().gui_get_focus_owner(): Ui.focus_first(c)
 func _process(dt: float) -> void:
 	if is_instance_valid(_scr): _scr.scroll_vertical += int(Input.get_axis("nahoru", "dolu") * 1100.0 * dt)
+	_vt -= dt
+	if _vt < 0: _vt = 2.0; var ve := _root.find_child("verze", false, false) as Label; if ve: ve.text = Aktualizace.radek()
 	_t += dt; var lg := _root.find_child("logo", true, false)
 	if lg: for c in lg.get_children(): c.position.y = sin(_t * 1.6 + c.get_meta("i") * .5) * 9.0
 	cam.target = Vector3(2.4 + sin(_t * .16) * .8, 2.7, .1 + cos(_t * .13) * .5)

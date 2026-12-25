@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# Export hry do dist/ztracene-barvy-linux.tar.gz. Vyžaduje Godot 4.7.1 s exportními šablonami a hotový import.
+# Export hry do dist/ztracene-barvy-linux.tar.gz a dist/verze.txt. Vyžaduje Godot 4.7.1 s exportními šablonami a hotový import.
+# Balíček: ztracene-barvy.x86_64 je spouštěč (spustit.sh), hra je ve složce hra/, tu vyměňují automatické aktualizace.
 set -euo pipefail
 K="$(cd "$(dirname "$0")/.." && pwd)"
-D="$K/dist/ztracene-barvy"
-rm -rf "$D"; mkdir -p "$D"
-godot --headless --path "$K/game" --export-release Linux "$D/ztracene-barvy.x86_64" 2>&1 | grep -v -E '^$|savepack' | tail -20
-[ -s "$D/ztracene-barvy.x86_64" ] && [ -s "$D/ztracene-barvy.pck" ] || { echo "Export selhal" >&2; exit 1; }
-cp "$K/CREDITS.md" "$K/balicek/instalace.sh" "$D/"
-cp "$K/game/ui/ikona.png" "$D/ikona.png"
-chmod +x "$D/ztracene-barvy.x86_64"
-tar -czf "$K/dist/ztracene-barvy-linux.tar.gz" -C "$K/dist" ztracene-barvy
-ls -la "$K/dist"
+D="$K/dist/ztracene-barvy"; B=ztracene-barvy.x86_64; V="${VERZE:-$(date -u +%Y%m%d%H%M)}"
+rm -rf "$D"; mkdir -p "$D/hra"
+godot --headless --path "$K/game" --export-release Linux "$D/hra/$B" 2>&1 | grep -v -E '^$|savepack' | tail -20
+[ -s "$D/hra/$B" ] && [ -s "$D/hra/ztracene-barvy.pck" ] || { echo "Export selhal" >&2; exit 1; }
+echo "$V" > "$D/hra/verze.txt"
+cp "$K/balicek/spustit.sh" "$K/balicek/aktualizace.sh" "$D/hra/"; cp "$K/balicek/spustit.sh" "$D/$B"
+cp "$K/CREDITS.md" "$K/balicek/instalace.sh" "$K/game/ui/ikona.png" "$D/"
+chmod +x "$D/$B" "$D/hra/$B" "$D/hra/"*.sh
+T="$K/dist/ztracene-barvy-linux.tar.gz"; tar -czf "$T" -C "$K/dist" ztracene-barvy
+printf '%s\n%s\n%s\n' "$V" "$(sha256sum "$T" | cut -d' ' -f1)" "$(stat -c %s "$T")" > "$K/dist/verze.txt"
+cat "$K/dist/verze.txt"; ls -la "$K/dist"
