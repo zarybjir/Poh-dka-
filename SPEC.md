@@ -51,4 +51,4 @@ provází je světluška Jiskra. Barvy se vracejí stránku po stránce. Zvrat: 
 - 2026-12-24: Vlastní modely a textury generované skripty. Placené služby se nepoužívají.
 - 2026-12-25: Hra pro 1 až 3 hráče na jedné obrazovce (přání uživatele).
 - 2026-12-25: Proměna vzhledu: vlna, papír, inkoust jako živel, jedna dominanta v každé úrovni.
-- 2026-12-25: Hlasy znovu od začátku modelem MOSS-TTS (Apache 2.0). OmniVoice zamítnut, má licenci s podmínkou NC.
+- 2026-12-25: Hlasy modelem Supertonic 3 (váhy OpenRAIL-M, zdarma, ve hře jsou jen nahrávky). MOSS-TTS zamítnut: krátké í, useknutá slova. OmniVoice zamítnut: podmínka NC. Každá věta se mluví zvlášť, vybírá a dolaďuje podle měření: délka samohlásek, konce slov, pauzy jen u interpunkce, rovné tempo, melodie konce věty.
