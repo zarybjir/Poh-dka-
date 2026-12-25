@@ -370,6 +370,22 @@
 "mos": 3.0,
 "pokusu": 1
 },
+"kalamar": {
+"body": -0.171,
+"cer": 0.019,
+"delka": 3.81,
+"hash": "ef012dd0f50a4163",
+"mos": 3.33,
+"pokusu": 1
+},
+"kalamar_dosel": {
+"body": -0.159,
+"cer": 0.03,
+"delka": 2.56,
+"hash": "fbab3550271e329b",
+"mos": 3.4,
+"pokusu": 1
+},
 "kankal_1": {
 "body": -0.199,
 "cer": 0.0,

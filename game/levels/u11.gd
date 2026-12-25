@@ -12,7 +12,7 @@ func build() -> void:
 	pole(54, -29, 14, 10, 1.5); pole(64, -29, 4, 4, 2.5); pole(68, -25, 1, 3, 1.5); pole(69, -28, 8, 8, 1.5)
 	dira(77, -28, 6, 8); pole(83, -28, 12, 8, 1.5)
 	cesta([[-3, 0], [53, .5], [59, .5], [59.5, -12]], 2.0); cesta([[59, -19], [60, -24], [77, -24]], 2.0); cesta([[83, -24], [90, -24]], 2.0)
-	start(-1, 0); vyhled(22, 0, 8.5, {"luna": Vector4(-.075, .085, .040, 1.0)}); obr("brk_velky", 22, 0, -1.5, 23.0, -5.0, 7.0, 25)
+	start(-1, 0); vyhled(22, 0, 8.5, {"luna": Vector4(-.155, .098, .036, 1.0)}); obr("brk_velky", 22, 0, -3.2, 24.0, -3.4, 4.9, 25)
 	kulisa("chalupa", 1, -7.5, {"plocha": 4, "h": 0.5, "rot": 0}); kulisa("plot", 5.5, -2.6); kulisa("plot", 7.5, -2.6); kulisa("lampa", 9, -2.4); kulisa("studna", 42, -6.5, {"plocha": 2.5}); kulisa("domek_houba", 48, -7, {"plocha": 3.5, "rot": -10}); kulisa("strom_sova", 62, -33, {"plocha": 3.5}); kulisa("cedule", 28, -2.2, {"rot": -45}); kulisa("lavicka", 55.5, -2.2)
 	dej(Napoveda, 9.5, 0, {"veta": "u11_skok"}); dej(Napoveda, 28.5, 0, {"veta": "u11_drep", "r": 2}); dej(Napoveda, 36, 0, {"veta": "u11_kanka", "vzdy": true})
 	dej(Napoveda, 44.5, 0, {"veta": "u11_bedna", "nez": "d1"}); dej(Napoveda, 43, 1.6, {"veta": "kalamar", "r": 1.6, "nez": "kalam"}); dej(Napoveda, 59, -10.5, {"veta": "u11_kameny"}); dej(Napoveda, 62, -22, {"veta": "u11_zajic", "nez": "zajic"}); dej(Napoveda, 73, -24, {"veta": "u11_kost", "nez": "most", "vzdy": true})
