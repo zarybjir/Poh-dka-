@@ -76,6 +76,8 @@ func tick(dt: float) -> void:
 		var q: Vector3 = h.global_position - c; if Vector2(q.x, q.z).length() < 1.7 and q.y > -.8 and q.y < 2.6 and _cd <= 0.0 and kde(h.global_position) - s < 1.6: _dostal(h)
 	if zadni >= cel - .6 or s >= cel - .3: _konec()
 func _dostal(h: Hrac) -> void:
+	# ve více hráčích odnese chyceného bublina k tomu, kdo ještě běží; konec je, až když neběží nikdo
+	if p.has("chycen") and L.parak(h): h.za(L.parak(h), true); _st = .8; L.cam.shake = .6; Zvuk.play("au"); return
 	if p.has("chycen"): bezi = false; hotovo = true; p.chycen.call(h); return
 	_cd = 1.2; _st = Hra.diff(1.5, 1.0, .7); var d := bod(s + 3.0) - bod(s); h.velocity = d.normalized() * 7.5 + Vector3.UP * 6.5; h._busy = .45; h._vy = 0; h.rig.play("au", .4); Zvuk.play("au"); L.cam.shake = .6
 	if Game.diff > 0: h.hearts -= 1; h.hits += 1; L.hud.refresh(); if h.hearts <= 0: h.konec()
