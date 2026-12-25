@@ -34,7 +34,7 @@ for li,t in enumerate(L):
         g=[np.c_[s[:,0]+x,s[:,1]+y0] for s in g]
         if ch in "ABt." : konec() if ch!="t" else None
         for j,q_ in enumerate(g):
-            if np.ptp(q_,0).max()<.25: c=q_.mean(0); zn.append([(c[0]-.09,c[1]),(c[0]+.09,c[1]+.02)]); continue
+            if np.ptp(q_,0).max()<.25: c=q_.mean(0); zn.append([(c[0]+.13*np.cos(a),c[1]+.13*np.sin(a)) for a in np.linspace(0,6.8,14)])   # tečka je malé kolečko, krátká čárka by zanikla; continue
             if ch in ".AB" or (ch=="t" and j==len(g)-1) or (ch in "ij" and j==len(g)-1 and len(q_)<8 and len(g)>1): zn.append(q_); continue
             if j>0:
                 if spoj and abs(spoj[-1][0]-q_[0][0])+abs(spoj[-1][1]-q_[0][1])>.12: tah(spoj); spoj=[]
