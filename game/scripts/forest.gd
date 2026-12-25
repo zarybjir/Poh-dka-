@@ -3,11 +3,11 @@ extends Node3D
 ## Les: vzdálené stromy jako natočené snímky rozmístěné na GPU, blízké jako sítě.
 
 const CH := 384.0
-const CELL := 8.0
-const NC := 48 # buněk na dlaždici
 const MC := 96.0 # dlaždice sítí
 var world: World
 var ok := false
+var CELL := 8.0 # rozestup stromů; vyšší kvalita má hustší les
+var NC := 48 # buněk na dlaždici
 var m1: ShaderMaterial
 var m2: ShaderMaterial
 var mm_mat: ShaderMaterial
@@ -31,6 +31,8 @@ func setup(w: World) -> void:
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textures/trees.json"))
 	if not info.has("impostor"): return
 	var q := w.quality
+	CELL = 6.0 if q >= 2 else 8.0
+	NC = int(CH / CELL)
 	dist = [Vector4(90, 800, 2200, 0), Vector4(130, 1100, 3000, 0), Vector4(180, 1500, 4200, 0), Vector4(260, 2200, 6000, 0)][q]
 	var im: Dictionary = info.impostor
 	var A := Vector2(im.atlas_size[0], im.atlas_size[1])
@@ -48,12 +50,15 @@ func setup(w: World) -> void:
 		"hallstatt": {spruce_a = [3.0, 0, 9000], spruce_b = [2.4, 0, 9000], spruce_c = [2.0, 0, 1500], beech_a = [2.2, 0, 1050], birch_a = [0.4, 0, 1100], pine_a = [0.7, 0, 9000]},
 		"glockner": {spruce_a = [3.0, 0, 9000], spruce_b = [3.0, 0, 9000], spruce_c = [2.0, 0, 1800], beech_a = [0.0, 0, 1], birch_a = [0.3, 0, 1300], pine_a = [1.3, 1300, 9000]},
 		"geiranger": {spruce_a = [0.8, 0, 350], spruce_b = [0.7, 0, 450], spruce_c = [0.3, 0, 300], beech_a = [0.0, 0, 1], birch_a = [4.0, 0, 9000], pine_a = [2.0, 0, 600]},
+		"eiger": {spruce_a = [3.2, 0, 9000], spruce_b = [2.8, 0, 9000], spruce_c = [1.8, 0, 1600], beech_a = [1.6, 0, 1150], birch_a = [0.4, 0, 1200], pine_a = [0.6, 1200, 9000]},
+		"zion": {spruce_a = [0.3, 2100, 9000], spruce_b = [0.4, 2000, 9000], spruce_c = [0.0, 0, 1], beech_a = [1.2, 0, 1400], birch_a = [0.6, 0, 1450], pine_a = [3.4, 0, 9000]},
 	}[w.region.id]
-	tree_line = {"hallstatt": 1800.0, "glockner": 2050.0, "geiranger": 850.0}[w.region.id]
+	tree_line = {"hallstatt": 1800.0, "glockner": 2050.0, "geiranger": 850.0, "eiger": 1900.0, "zion": 3200.0}[w.region.id]
+	tree_line = w.region.up(tree_line)
 	for i in names.size():
 		var s: Array = mix_.get(names[i], [0.0, 0, 9000])
 		if w.winter > 0.5 and names[i] in ["beech_a", "birch_a"]: s = [0.0, 0, 1]
-		spec.append(Vector4(s[0], base_h[i], s[1], s[2]))
+		spec.append(Vector4(s[0], base_h[i], w.region.up(s[1]), w.region.up(s[2])))
 	var snowy := w.winter > 0.5
 	for k in 2:
 		var m := ShaderMaterial.new()
@@ -66,6 +71,8 @@ func setup(w: World) -> void:
 		m.set_shader_parameter("species", spec)
 		m.set_shader_parameter("dist", dist)
 		m.set_shader_parameter("stride", 1 + k)
+		m.set_shader_parameter("CELL", CELL)
+		m.set_shader_parameter("vscale", w.region.vscale)
 		m.set_shader_parameter("tree_line", tree_line)
 		if k == 0: m1 = m
 		else: m2 = m
@@ -192,8 +199,9 @@ func tree_at(x: int, z: int) -> Dictionary:
 	var pz: float = (z + 0.5 + (f.call(h, 8) - 0.5) * 0.9) * CELL - Region.NEAR * 0.5
 	var reg := world.region
 	var d := reg.mask(px, pz).r
-	if f.call(h, 16) >= d * (2.0 - d) * 1.05 - 0.03: return {}
+	if f.call(h, 16) >= d * (2.0 - d) * 1.22 - 0.03: return {}
 	var y := reg.ground(px, pz)
+	if Vector2(reg.ground(px + 7.0, pz) - y, reg.ground(px, pz + 7.0) - y).length() / (7.0 * reg.vscale) > 0.80 + 0.40 * f.call(h2, 16): return {}
 	var al: float = y + (f.call(h2, 16) - 0.5) * 160.0
 	var tot := 0.0
 	for s in spec: if al > s.z and al < s.w: tot += s.x
@@ -206,7 +214,7 @@ func tree_at(x: int, z: int) -> Dictionary:
 		acc += s.x
 		sp = i
 		if r <= acc: break
-	var grow: float = (0.62 + 0.5 * f.call(h, 24)) * lerpf(1.0, 0.5, smoothstep(tree_line - 350.0, tree_line + 50.0, y)) * lerpf(0.75, 1.0, d)
+	var grow: float = (0.50 + 0.62 * f.call(h, 24)) * lerpf(1.0, 0.5, smoothstep(tree_line - 350.0, tree_line + 50.0, y)) * lerpf(0.75, 1.0, d)
 	return {p = Vector3(px, y - 0.35, pz), sp = sp, s = grow, yaw = f.call(h2, 24) * TAU, r = f.call(h2, 0), tint = f.call(h2, 4)}
 
 func _mesh_cells(c: Vector3) -> void:
@@ -215,7 +223,7 @@ func _mesh_cells(c: Vector3) -> void:
 	var r := int(ceil(R / MC)) + 1
 	var cx := int(floor((c.x + Region.NEAR * 0.5) / MC))
 	var cz := int(floor((c.z + Region.NEAR * 0.5) / MC))
-	var budget := 3 if not _cells.is_empty() else 999
+	var budget := 1 if world.wtime > 0.5 else 999 # za letu jedna dlaždice na snímek
 	var g := world.region.ground(c.x, c.z)
 	if c.y - g > R + 60.0: r = -1
 	for z in range(cz - r, cz + r + 1):

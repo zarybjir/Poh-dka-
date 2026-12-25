@@ -14,6 +14,7 @@ uniform vec4 view_sz[18];   // šířka m, výška m, pivot v
 uniform vec4 species[6];    // relativní zastoupení po výšce: podíl, výška m, min. nadm. výška, max. nadm. výška
 uniform float tree_line = 1750.0;
 uniform float bright = 1.0;
+uniform float vscale = 1.0; // převýšení terénu
 varying flat vec4 uv_a;
 varying flat vec4 uv_b;
 varying vec2 q;
@@ -23,17 +24,23 @@ varying flat float tint;
 varying float hgt;
 varying flat float vdist;
 varying vec3 wpos;
+varying vec4 ml;
 void vertex() {
 	ivec2 cell = ivec2(round(VERTEX.xz)) * stride + ivec2(round((MODEL_MATRIX[3].xz + NEAR_SIZE * 0.5) / CELL));
 	uint h = th(uint(cell.x), uint(cell.y));
 	uint h2 = th(uint(cell.y) + 9176u, uint(cell.x) + 311u);
 	vec2 p = (vec2(cell) + 0.5 + (vec2(tf(h, 0u), tf(h, 8u)) - 0.5) * 0.9) * CELL - NEAR_SIZE * 0.5;
 	float d = texelFetch(t_masks, ivec2((p / NEAR_SIZE + 0.5) * vec2(textureSize(t_masks, 0))), 0).r;
-	bool ok = tf(h, 16u) < d * (2.0 - d) * 1.05 - 0.03;
+	bool ok = tf(h, 16u) < d * (2.0 - d) * 1.22 - 0.03;
 	vec3 base = vec3(p.x, 0.0, p.y);
 	vec3 wp = vec3(0.0);
 	if (ok) {
 		base.y = height_lin(p);
+		// sklon svahu: od 40° les řídne, nad 50° neroste
+		float sl = length(vec2(height_lin(p + vec2(7.0, 0.0)), height_lin(p + vec2(0.0, 7.0))) - base.y) / (7.0 * vscale);
+		if (sl > 0.80 + 0.40 * tf(h2, 16u)) ok = false;
+	}
+	if (ok) {
 		vdist = distance(base, cam_pos);
 		float hs = tf(h2, 0u);
 		bool keep = ((cell.x | cell.y) & 1) == 0;
@@ -57,7 +64,7 @@ void vertex() {
 				acc += w; sp = w > 0.0 ? i : sp;
 				if (r * tot <= acc && w > 0.0) break;
 			}
-			float grow = (0.62 + 0.5 * tf(h, 24u)) * mix(1.0, 0.5, smoothstep(tree_line - 350.0, tree_line + 50.0, base.y)) * mix(0.75, 1.0, d);
+			float grow = (0.50 + 0.62 * tf(h, 24u)) * mix(1.0, 0.5, smoothstep(tree_line - 350.0, tree_line + 50.0, base.y)) * mix(0.75, 1.0, d);
 			vec3 v = IN_SHADOW_PASS ? sun_dir : normalize(cam_pos - (base + vec3(0.0, 10.0, 0.0)));
 			float el = asin(clamp(v.y, -1.0, 1.0)) + (hs - 0.5) * 0.14;
 			int e = el < 0.43 ? 0 : (el < 1.05 ? 1 : 2);
@@ -87,6 +94,7 @@ void vertex() {
 		} else ok = false;
 	}
 	wpos = wp;
+	ml = ok ? mountain_light(wp, vec3(0.0, 1.0, 0.0)) : vec4(0.0);
 	VERTEX = ok ? (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz : vec3(0.0);
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
@@ -108,6 +116,7 @@ void fragment() {
 	ALBEDO = a.rgb * bright * mix(0.5, 1.15, n.a) * mix(vec3(0.80, 0.86, 0.85), vec3(1.16, 1.08, 0.92), tint);
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.1;
-	AO = n.a * self_;
+	AO = n.a * self_ * mix(0.2, 1.0, ml.w);
+	EMISSION = ALBEDO * ml.rgb * n.a * self_;
 	v_sun = sun_vis(wpos) * cloud_shadow(wpos) * mix(0.55, 1.0, n.a) * self_;
 }

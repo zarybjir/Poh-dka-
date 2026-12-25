@@ -29,6 +29,11 @@ uniform vec3 water_deep : source_color = vec3(0.012, 0.045, 0.05);
 uniform vec3 sky_amb = vec3(0.3, 0.4, 0.55);
 uniform vec3 sun_col = vec3(1.0);
 uniform int quality = 2;
+uniform float vscale = 1.0;      // převýšení terénu; pokryv se řídí skutečným sklonem
+uniform float strata = 0.6;      // vrstvení skály
+uniform float stain = 0.6;       // svislé stékance
+uniform vec3 rock_tint = vec3(1.03, 1.0, 0.95);
+uniform float rock_own = 0.0;    // 1 = skála si drží teplý odstín ze snímku (pískovec)
 
 varying vec3 wp;
 varying float v_sun;
@@ -95,6 +100,7 @@ void layer(int l, vec3 p, vec3 n, float fade, out vec3 c, out vec3 nr, out float
 		ca /= tot; cn /= tot; cb /= tot;
 		vec3 m = det_mean[l];
 		c = mix(cb.rgb / m, ca.rgb / m * sqrt(cb.rgb / m), fade);
+		c = mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 0.12);
 		h = mix(cb.a, ca.a, fade);
 		nr = vec3((cn.rg * 2.0 - 1.0) * fade, mix(0.85, cn.b, fade));
 		return;
@@ -121,7 +127,31 @@ vec3 rock_macro(vec3 p, vec3 n, int l, float tile, float gain) {
 	if (w.z > 0.15) { vec2 u = vec2(q.x, -q.y); a += w.z * texture(t_det_a, vec3(u, float(l))); b += w.z * texture(t_det_n, vec3(u, float(l))); t += w.z; }
 	a /= t; b /= t;
 	float g = dot(a.rgb, vec3(0.3, 0.6, 0.1)) / dot(det_mean[l], vec3(0.3, 0.6, 0.1));
-	return vec3(pow(max(g, 0.05), gain) * mix(1.0, b.a, 0.7), (b.rg * 2.0 - 1.0));
+	g = g < 1.0 ? 1.0 - (1.0 - g) * 0.5 : g; // tmavé spáry by ve velkém měřítku tvořily síť
+	return vec3(pow(max(g, 0.05), gain) * mix(1.0, b.a, 0.35), (b.rg * 2.0 - 1.0));
+}
+
+// Lavice (vodorovné vrstvy) a svislé tmavé stékance na stěnách: x = jas vrstev, y = stékance, z = sklon římsy
+vec3 cliff(vec3 p, vec3 n, float vd) {
+	float wa = vnoise(p.xz / 74.0) * 16.0 + vnoise(p.xz / 21.0) * 4.5;
+	float al = dot(p.xz, vec2(0.62, 0.78));
+	float y = p.y + wa + al * 0.06;
+	float fd = 1.0 - smoothstep(700.0, 2600.0, vd);
+	float b0 = vnoise(vec2(y / 11.0, al / 170.0));
+	float b1 = vnoise(vec2((y + 2.2) / 11.0, al / 170.0));
+	float c0 = vnoise(vec2(y / 2.9 + 9.0, al / 38.0)), c1 = vnoise(vec2((y + 0.7) / 2.9 + 9.0, al / 38.0));
+	vec2 aw = abs(n.xz) / max(abs(n.x) + abs(n.z), 1e-3);
+	float u = mix(p.x, p.z, smoothstep(0.35, 0.65, aw.x)) + wa * 0.35;
+	float s = vnoise(vec2(u / 13.0, p.y / 210.0)) * 0.6 + mix(0.5, vnoise(vec2(u / 3.4, p.y / 85.0)), fd) * 0.4;
+	return vec3(b0 * 0.62 + mix(0.5, c0, fd) * 0.38, smoothstep(0.50, 0.78, s), (b0 - b1) * 1.6 + (c0 - c1) * fd);
+}
+
+// Barva skály bez zelené: šedá podle jasu, u pískovce teplý odstín ze snímku
+vec3 rock_col(vec3 a) {
+	float l = dot(a, vec3(0.3, 0.6, 0.1));
+	vec3 g = l * rock_tint;
+	if (rock_own < 0.5) return g;
+	return mix(g, vec3(a.r, min(a.g, a.r * 0.86), min(a.b, a.r * 0.76)), smoothstep(-0.02, 0.10, (a.r - a.g) / max(l, 0.01)));
 }
 
 vec3 macro_albedo(vec2 p) {
@@ -131,6 +161,11 @@ vec3 macro_albedo(vec2 p) {
 		vec2 u = p / NEAR_SIZE + 0.5;
 		vec3 a = textureLod(t_albedo, u, 1.0).rgb;
 		float f = textureLod(t_masks, u, 1.0).r;
+		vec2 sn = textureLod(t_normal, u, 1.0).rg * 2.0 - 1.0;
+		float ny = sqrt(max(0.02, 1.0 - dot(sn, sn)));
+		ny = ny * vscale / sqrt(dot(sn, sn) + ny * ny * vscale * vscale);
+		f *= smoothstep(0.62, 0.77, ny);
+		a = mix(a, rock_col(a), smoothstep(0.80, 0.62, ny));
 		c += w * mix(a, vec3(0.026, 0.037, 0.016) * (0.7 + 0.6 * vnoise(p / 9.0)), smoothstep(0.1, 0.6, f) * 0.85);
 	}
 	if (w < 1.0) c += (1.0 - w) * textureLod(t_far_albedo, p / FAR_SIZE + 0.5, 0.0).rgb;
@@ -198,10 +233,11 @@ void fragment() {
 		r.y = max(r.y, 0.015);
 		vec4 refl = vec4(0.0);
 		if (quality > 0) {
-			float t = 12.0 + 30.0 * hash12(FRAGCOORD.xy);
-			int steps = quality > 1 ? 40 : 22;
-			float gr = quality > 1 ? 1.13 : 1.26;
-			float add = quality > 1 ? 22.0 : 34.0;
+			// krok podle výšky nad terénem, aby paprsek nepřeskočil hřebeny
+			float dith = hash12(FRAGCOORD.xy + fract(TIME * 13.7) * 97.0);
+			float t = 6.0 + 14.0 * dith;
+			int steps = quality > 1 ? 52 : 26;
+			float kst = quality > 1 ? 0.045 : 0.10;
 			float pt = 0.0;
 			for (int i = 0; i < steps; i++) {
 				vec3 s = vec3(p.x, wl, p.y) + r * t;
@@ -221,7 +257,7 @@ void fragment() {
 					break;
 				}
 				if (s.y > h_range.x + h_range.y) break;
-				pt = t; t = t * gr + add * 0.25;
+				pt = t; t += max((s.y - h) * 0.7, 9.0 + t * kst) * (0.85 + 0.3 * dith);
 			}
 		}
 		RADIANCE = refl;
@@ -239,21 +275,25 @@ void fragment() {
 
 	} else {
 		// ---- Souš ----
+		vec3 nc = normalize(vec3(n.x, n.y * vscale, n.z));
 		float fade = 1.0 - smoothstep(300.0, 1500.0, vdist);
 		float mid = 1.0 - smoothstep(2500.0, 7000.0, vdist);
 		float lum = dot(alb, vec3(0.3, 0.6, 0.1));
 		float green = ((alb.g - alb.r) + (alb.g - alb.b) * 0.25) / max(lum, 0.01);
-		float veg = smoothstep(0.08, 0.30, green) * smoothstep(0.62, 0.78, n.y);
-		float steep = 1.0 - smoothstep(0.62, 0.80, n.y);
-		float forest = mk.r;
-		float snow = snow_cover(wp, n, mk.g);
+		float veg = smoothstep(0.08, 0.30, green) * smoothstep(0.62, 0.78, nc.y);
+		float steep = 1.0 - smoothstep(0.62, 0.80, nc.y);
+		float forest = mk.r * smoothstep(0.62, 0.77, nc.y); // na stěnách les neroste
+		float snow = snow_cover(wp, nc, mk.g);
 		float winterg = winter;
-		float wr = max(steep, (1.0 - veg) * smoothstep(0.93, 0.72, n.y));
+		float wr = max(steep, (1.0 - veg) * smoothstep(0.93, 0.72, nc.y));
+		// satelitní snímek je na stěnách roztažený a zelený: barvu tam určuje hornina
+		alb = mix(alb, mix(vec3(lum), alb, 0.62), smoothstep(0.22, 0.60, green));
 		float ws = (1.0 - veg) * (1.0 - wr);
 		float wg = veg * (1.0 - forest) * (1.0 - steep);
 		float wf = forest * (1.0 - steep * 0.7);
 		float sum = wr + ws + wg + wf + 1e-4;
 		wr /= sum; ws /= sum; wg /= sum; wf /= sum;
+		alb = mix(alb, rock_col(alb), clamp((wr + ws) * 1.15, 0.0, 1.0)); // skála a suť bez zelené
 		vec3 c = vec3(1.0); vec3 nr = vec3(0.0, 0.0, 0.9);
 		if (mid > 0.01) {
 			vec3 cc[4]; vec3 cn[4]; float hh[4]; float ww[4] = {wr, ws, wg, wf};
@@ -279,15 +319,25 @@ void fragment() {
 		// hrubá struktura skal, suti a strží viditelná i z dálky
 		float rk = clamp(wr + ws + wg * 0.22, 0.0, 1.0) * (1.0 - smoothstep(9000.0, 16000.0, vdist)) * (1.0 - forest * 0.6);
 		vec2 mnr = vec2(0.0);
+		float rl = 0.85, ledge = 0.0;
 		if (rk > 0.03) {
 			vec3 wq = wp + vec3(vnoise(p / 160.0), vnoise(p / 130.0 + 7.0), vnoise(p / 145.0 + 3.0)) * 38.0;
-			vec3 m1 = rock_macro(wq, n, L_ROCK, 330.0, 1.0);
-			vec3 m2 = quality > 0 ? rock_macro(wp + 11.0, n, L_ROCK, 58.0, 0.75) : vec3(1.0, 0.0, 0.0);
-			alb *= mix(1.0, clamp(m1.x * m2.x, 0.30, 1.9) * 1.22, rk);
+			vec3 m1 = rock_macro(wq, n, L_ROCK, 330.0, 0.6);
+			vec3 m2 = quality > 0 ? rock_macro(wp + 11.0, n, L_ROCK, 58.0, 0.5) : vec3(1.0, 0.0, 0.0);
+			rl = clamp(m1.x * m2.x, 0.0, 1.8);
+			float rgh = rk * smoothstep(0.93, 0.70, nc.y);
+			vec3 cl = rgh > 0.02 ? cliff(wp, n, vdist) : vec3(0.5, 0.0, 0.0);
+			alb *= mix(1.0, clamp(rl, 0.36, 1.8) * 1.28, rk);
+			alb *= mix(1.0, mix(0.62, 1.38, cl.x), rgh * strata);
+			alb *= mix(vec3(1.0), mix(vec3(0.50, 0.49, 0.50), vec3(0.42, 0.34, 0.32), rock_own), cl.y * rgh * steep * stain);
+			ledge = cl.z * rgh * strata;
+			rl += (cl.x - 0.5) * 0.9 * rgh * strata;
 			mnr = (m1.yz * 0.85 + m2.yz * 0.8) * rk;
 		}
+		// sníh drží ve spárách, žlabech a na římsách, z hran je sfoukaný
+		snow = clamp(snow + 4.0 * snow * (1.0 - snow) * ((0.80 - rl) * 0.75 * rk + (0.5 - curv) * 0.7 - ledge * 0.5), 0.0, 1.0);
 		// horská louka: trsy, kameny a prošlapaná místa
-		float gk = wg * smoothstep(0.985, 0.90, n.y) * (1.0 - smoothstep(5000.0, 9000.0, vdist));
+		float gk = wg * smoothstep(0.985, 0.90, nc.y) * (1.0 - smoothstep(5000.0, 9000.0, vdist));
 		if (gk > 0.05) {
 			vec4 g1 = texture(t_det_a, vec3(p / 43.0, 7.0)), g2 = texture(t_det_a, vec3(p.yx / 171.0, 7.0));
 			vec3 gm = det_mean[7];
@@ -308,6 +358,16 @@ void fragment() {
 		vec3 a = alb * c;
 		// zem pod lesem je tmavá
 		a = mix(a, vec3(0.022, 0.026, 0.013) + a * 0.22, smoothstep(0.08, 0.6, forest) * (1.0 - smoothstep(3500.0, 6500.0, vdist) * 0.5));
+		// koruny stromů tam, kde už nejsou jednotlivé stromy
+		float fc = forest * smoothstep(900.0, 3200.0, vdist) * (1.0 - smoothstep(9000.0, 15000.0, vdist));
+		if (fc > 0.02) {
+			vec2 q0 = p + vec2(vnoise(p / 31.0), vnoise(p / 27.0 + 5.0)) * 9.0;
+			float k0 = vnoise(q0 / 8.5) * 0.6 + vnoise(q0 / 21.0) * 0.4;
+			float k1 = vnoise((q0 + vec2(3.0, 0.0)) / 8.5) * 0.6 + vnoise((q0 + vec2(3.0, 0.0)) / 21.0) * 0.4;
+			float k2 = vnoise((q0 + vec2(0.0, 3.0)) / 8.5) * 0.6 + vnoise((q0 + vec2(0.0, 3.0)) / 21.0) * 0.4;
+			a *= mix(1.0, 0.35 + 1.3 * smoothstep(0.2, 0.8, k0), fc);
+			mnr += vec2(k0 - k1, k0 - k2) * 2.6 * fc;
+		}
 		float rough = nr.z;
 		// cesty
 		float rd = (mk.a - 0.5) * 48.0;
@@ -339,7 +399,7 @@ void fragment() {
 		}
 		// mokro u vody a v dešti
 		float shorew = (1.0 - smoothstep(0.0, 5.0, -sd)) * (wl > -900.0 ? 1.0 : 0.0) * smoothstep(3.0, 0.0, wp.y - wl);
-		float wt = max(shorew, wet * (0.6 + 0.4 * n.y));
+		float wt = max(shorew, wet * (0.6 + 0.4 * nc.y));
 		a *= mix(1.0, 0.55, wt * (1.0 - snow));
 		rough = mix(rough, 0.35, wt * 0.7);
 		ALBEDO = dbg < 0.5 ? clamp(a, 0.0, 0.95) : vec3(0.0); if (dbg > 0.5) { EMISSION = (dbg < 1.5 ? a : (dbg < 2.5 ? vec3(rk, snowk, veg) * 0.5 : n * 0.5 + 0.5)); }
@@ -347,11 +407,13 @@ void fragment() {
 		vec3 tx = normalize(vec3(n.y, -n.x, 0.0));
 		vec3 tz = normalize(vec3(0.0, -n.z, n.y));
 		mnr *= 1.0 - 0.75 * snowk;
-		vec3 dn = normalize(n + (tx * nr.x + tz * nr.y) * 0.9 + tx * mnr.x + tz * mnr.y);
+		vec3 dn = normalize(n + (tx * nr.x + tz * nr.y) * 0.9 + tx * mnr.x + tz * mnr.y + vec3(0.0, ledge * 0.8, 0.0) * (1.0 - snowk));
 		NORMAL = normalize((VIEW_MATRIX * vec4(dn, 0.0)).xyz);
 		ROUGHNESS = clamp(rough, 0.3, 1.0);
 		SPECULAR = mix(0.25, 0.07, max(wg, wf) * (1.0 - snowk));
-		AO = mix(0.35, 1.0, ao) * mix(1.0, 0.85, forest * mid);
+		vec4 ml = mountain_light(wp, dn);
+		if (dbg < 0.5) EMISSION += ALBEDO * ml.rgb * mix(1.0, curv + 0.5, 0.5) * mix(1.0, 0.6, forest);
+		AO = mix(0.10, 1.0, ao * sqrt(ao)) * mix(0.6, 1.2, curv) * mix(1.0, 0.8, forest * mid);
 	}
 	AO_LIGHT_AFFECT = 0.0;
 	v_sun = sun_vis(wp) * cloud_shadow(wp);

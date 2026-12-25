@@ -17,7 +17,7 @@ func setup(w: World) -> void:
 	var n := raw.decode_s32(0)
 	var a := raw.slice(4).to_float32_array()
 	var kit: Array = JSON.parse_string(FileAccess.get_file_as_string(jp)).buildings
-	var style := "norwegian" if w.region.id == "geiranger" else "alpine"
+	var style := "norwegian" if w.region.id in ["geiranger", "zion"] else "alpine"
 	var by := {"house": [], "barn": [], "large": [], "church": []}
 	for k: Dictionary in kit: if k.region == style: by[k.category].append(k)
 	if by.large.is_empty(): by.large = by.house.filter(func(k: Dictionary) -> bool: return k.id.contains("white"))

@@ -14,6 +14,7 @@ var sun: DirectionalLight3D
 var clouds: CloudEffect
 var sky_mat: ShaderMaterial
 var mats: Array[ShaderMaterial] = []
+var _prune := 8.0
 var sun_dir := Vector3(0.4, 0.7, 0.3).normalized()
 var weather := {}
 var winter := 0.0
@@ -61,6 +62,7 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	await step.call(0.05, "Načítání výškových dat")
 	region = Region.new()
 	region.load_region(cfg.region)
+	weather.base = region.up(weather.base) # mraky zůstávají u stejných štítů
 	await step.call(0.3, "Výpočet stínů hor")
 	region.precompute(sun_dir)
 	await step.call(0.55, "Příprava povrchu")
@@ -118,7 +120,8 @@ func _common() -> void:
 	amb = amb.lerp(cl, clampf(cover * 0.6 + weather.over * 0.5, 0.0, 1.0)) * lerpf(1.0, 0.55, weather.over)
 	common = {
 		t_height = region.t_height, t_far_height = region.t_far_height, t_shadow = region.t_shadow, t_far_shadow = region.t_far_shadow,
-		t_masks = region.t_masks, t_weather = t_weather, h_range = Vector2(region.h_min, region.h_rng), sun_dir = sun_dir,
+		t_masks = region.t_masks, t_gi = region.t_gi,
+		gi_sun = Vector3(sun_col.x, sun_col.y * 0.93, sun_col.z * 0.82) / PI * lerpf(0.30, 0.72, winter) * (1.0 - cover * 0.35), t_weather = t_weather, h_range = Vector2(region.h_min, region.h_rng), sun_dir = sun_dir,
 		cloud_a = Vector4(weather.base, weather.thick, cover, 0.82 * (1.0 - weather.over)), cloud_off = cloud_off,
 	}
 
@@ -165,7 +168,7 @@ func _sky(cfg: Dictionary) -> void:
 	env.glow_hdr_threshold = 2.2 / env.tonemap_exposure
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.06
+	env.adjustment_contrast = 1.10
 	env.adjustment_saturation = 1.10
 	we = WorldEnvironment.new()
 	we.environment = env
@@ -230,7 +233,8 @@ func _terrain(cfg: Dictionary) -> void:
 	m.set_shader_parameter("t_wn_b", _load_tex("water_normal_b"))
 	m.set_shader_parameter("t_foam", _load_tex("foam"))
 	m.set_shader_parameter("winter", winter)
-	m.set_shader_parameter("snow_line", cfg.get("snow_line", 2700.0))
+	m.set_shader_parameter("snow_line", region.up(cfg.get("snow_line", 2700.0)))
+	m.set_shader_parameter("vscale", region.vscale)
 	m.set_shader_parameter("wet", weather.rain * (1.0 - winter))
 	if region.t_far_water:
 		m.set_shader_parameter("t_far_water", region.t_far_water)
@@ -240,6 +244,13 @@ func _terrain(cfg: Dictionary) -> void:
 	m.set_shader_parameter("sun_col", sun_col)
 	m.set_shader_parameter("sky_amb", amb)
 	m.set_shader_parameter("quality", quality)
+	# vápenec má lavice, norská rula svislé stékance
+	var rk: Array = {"hallstatt": [0.95, 0.55, Vector3(1.03, 1.0, 0.95)], "glockner": [0.6, 0.5, Vector3(1.02, 1.0, 0.95)], "geiranger": [0.3, 1.0, Vector3(1.0, 0.99, 0.97)],
+		"eiger": [0.8, 0.8, Vector3(1.02, 1.0, 0.96)], "zion": [1.0, 0.9, Vector3(1.55, 0.92, 0.62), 1.0]}[region.id]
+	m.set_shader_parameter("strata", rk[0])
+	m.set_shader_parameter("stain", rk[1])
+	m.set_shader_parameter("rock_tint", rk[2])
+	m.set_shader_parameter("rock_own", rk[3] if rk.size() > 3 else 0.0) # pískovec si nechává barvu ze snímku
 	terrain = Terrain.new()
 	add_child(terrain)
 	terrain.setup(region, m, [1.7, 2.1, 2.6, 3.4][quality])
@@ -280,6 +291,14 @@ func update(c: Vector3, dt: float) -> void:
 	props.step(dt)
 	(terrain.mat as ShaderMaterial).set_shader_parameter("wtime", fmod(wtime, 3600.0))
 	for m in mats: m.set_shader_parameter("cloud_off", cloud_off)
+	# materiály zničených letadel, které už nikdo jiný nedrží
+	_prune -= dt
+	if _prune < 0.0:
+		_prune = 8.0
+		var i := mats.size() - 1
+		while i >= 0:
+			if mats[i].get_reference_count() <= 1: mats.remove_at(i)
+			i -= 1
 	clouds.off = cloud_off
 	clouds.time = wtime
 

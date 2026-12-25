@@ -9,6 +9,8 @@ uniform vec2 h_range = vec2(0.0, 3000.0); // min, rozsah
 uniform vec3 sun_dir = vec3(0.0, 1.0, 0.0); // ke slunci
 uniform vec4 cloud_a = vec4(2600.0, 900.0, 0.4, 1.0); // základna, tloušťka, pokrytí, síla stínu
 uniform vec2 cloud_off = vec2(0.0);
+uniform sampler2D t_gi : filter_linear, repeat_disable; // otevřenost oblohy, odražené světlo, jeho směr
+uniform vec3 gi_sun = vec3(0.0); // záře osluněných svahů
 const float NEAR_SIZE = 24576.0;
 const float FAR_SIZE = 98304.0;
 
@@ -50,9 +52,19 @@ float height_smooth(vec2 p) {
 float sun_vis(vec3 wp) {
 	vec2 a = abs(wp.xz);
 	float sh, soft;
-	if (max(a.x, a.y) < 12200.0) { sh = textureLod(t_shadow, wp.xz / NEAR_SIZE + 0.5, 0.0).r; soft = 14.0; }
+	if (max(a.x, a.y) < 12200.0) { sh = textureLod(t_shadow, wp.xz / NEAR_SIZE + 0.5, 0.0).r; soft = 9.0; }
 	else { sh = textureLod(t_far_shadow, wp.xz / FAR_SIZE + 0.5, 0.0).r; soft = 60.0; }
 	return smoothstep(-soft, soft * 0.4, wp.y - sh);
+}
+// Nepřímé světlo hor: xyz = odraz od osluněných svahů, w = viditelný podíl oblohy (s výškou nad zemí roste)
+vec4 mountain_light(vec3 wp, vec3 n) {
+	float w = near_w(wp.xz);
+	if (w <= 0.0) return vec4(0.0, 0.0, 0.0, 1.0);
+	vec4 g = textureLod(t_gi, wp.xz / NEAR_SIZE + 0.5, 0.0);
+	float up = clamp((wp.y - height_lin(wp.xz)) / 900.0, 0.0, 1.0);
+	vec2 d = g.ba * 2.0 - 1.0;
+	float b = g.g * g.g * (0.55 + 0.75 * dot(n.xz, d)) * (1.0 - 0.7 * up);
+	return vec4(gi_sun * max(b, 0.0) * w, mix(1.0, mix(g.r, 1.0, up), w));
 }
 float weather_cov(vec2 xz) {
 	vec2 uv = (xz + cloud_off) / 21000.0;

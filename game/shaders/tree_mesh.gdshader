@@ -14,6 +14,7 @@ varying vec3 wpos;
 varying flat float tint;
 varying float hgt;
 varying float occ;
+varying vec4 ml;
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
 	tint = INSTANCE_CUSTOM.y;
@@ -27,6 +28,7 @@ void vertex() {
 	wpos = w;
 	occ = COLOR.b;
 	hgt = clamp((w.y - o.y) / 22.0, 0.0, 1.0);
+	ml = mountain_light(w, vec3(0.0, 1.0, 0.0));
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(w, 1.0)).xyz;
 }
 void fragment() {
@@ -41,6 +43,7 @@ void fragment() {
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.12;
 	float self_ = mix(0.45, 1.0, smoothstep(0.05, 0.75, hgt));
-	AO = n.a * occ * self_;
+	AO = n.a * occ * self_ * mix(0.2, 1.0, ml.w);
+	EMISSION = ALBEDO * ml.rgb * occ * self_;
 	v_sun = sun_vis(wpos) * cloud_shadow(wpos) * mix(0.5, 1.0, occ) * self_;
 }

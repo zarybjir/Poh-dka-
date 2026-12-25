@@ -258,7 +258,7 @@ func _flight(S: Vector2, C: Vector2, p: Aircraft, K: float) -> void:
 	var agl := p.global_position.y - reg.surface(p.global_position.x, p.global_position.z)
 	var xr := C.x + 520
 	var FT := 1.0 if K == 1.0 else 3.281
-	_tx(Vector2(xr, yl), "%d" % int(p.global_position.y * FT), 62, col, 0, 600)
+	_tx(Vector2(xr, yl), "%d" % int(reg.real(p.global_position.y) * FT), 62, col, 0, 600)
 	_tx(Vector2(xr, yl + 30), "m n. m." if FT == 1.0 else "ft", 24, Style.HUD2)
 	_tx(Vector2(xr, yl + 62), "nad zemí %d" % int(maxf(agl, 0.0) * FT), 26, Style.RED if agl < 60 else Style.HUD2)
 	var vs := p.vel.y

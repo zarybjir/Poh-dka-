@@ -6837,5 +6837,6 @@
   "Terrain Tiles: Mapzen / Tilezen Joerd, AWS Open Data.",
   "Norway terrain: © Kartverket (CC BY 4.0).",
   "Global fallback terrain: SRTM / GMTED2010 / ETOPO1 – courtesy of the U.S. Geological Survey and NOAA; EU-DEM produced using Copernicus data and information funded by the European Union."
- ]
+ ],
+ "vscale": 1.35
 }

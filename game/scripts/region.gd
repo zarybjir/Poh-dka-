@@ -13,6 +13,8 @@ var id := ""
 var meta := {}
 var h_min := 0.0
 var h_rng := 1.0
+var vscale := 1.0
+var vbase := 0.0
 var raw: PackedByteArray
 var far_raw: PackedByteArray
 var wl_raw: PackedByteArray
@@ -29,6 +31,7 @@ var t_normal: ImageTexture
 var t_far_normal: ImageTexture
 var t_shadow: ImageTexture
 var t_far_shadow: ImageTexture
+var t_gi: ImageTexture
 var minmax: Image # 512², listy 192 m přes FAR
 var mm_levels: Array[PackedFloat32Array] = []
 var _rd: RenderingDevice
@@ -36,6 +39,10 @@ var _near_tex: RID
 var _far_tex: RID
 var _samp: RID
 var _shader := {}
+
+## Skutečná nadmořská výška -> výška ve hře a zpět
+func up(h: float) -> float: return vbase + (h - vbase) * vscale
+func real(y: float) -> float: return vbase + (y - vbase) / vscale
 
 static func _zst(path: String, size: int) -> PackedByteArray:
 	return FileAccess.get_file_as_bytes(path).decompress(size, FileAccess.COMPRESSION_ZSTD)
@@ -57,8 +64,12 @@ func load_region(rid: String) -> void:
 	var d := base_dir + "/" + rid + "/"
 	meta = JSON.parse_string(FileAccess.get_file_as_string(d + "meta.json"))
 	if meta.get("sea_level") == null: meta.erase("sea_level")
-	h_min = meta.h_min
-	h_rng = meta.h_max - meta.h_min
+	# převýšení: skutečné výšky se kolem vztažné hladiny násobí, aby hory z letadla působily jako ve skutečnosti
+	vscale = float(meta.get("vscale", 1.0))
+	if Game.args.has("vscale"): vscale = float(Game.args.vscale)
+	vbase = float(meta.get("vbase", meta.sea_level if meta.has("sea_level") else meta.h_min))
+	h_min = up(meta.h_min)
+	h_rng = up(meta.h_max) - h_min
 	raw = _zst(d + "height.zst", N * N * 2)
 	far_raw = _zst(d + "far_height.zst", FN * FN * 2)
 	wl_raw = _zst(d + "water_level.zst", 1024 * 1024 * 2)
@@ -83,6 +94,7 @@ func precompute(sun: Vector3) -> void:
 		t_far_normal = t_normal
 		t_shadow = t_normal
 		t_far_shadow = t_normal
+		t_gi = t_normal
 		return
 	var ss := RDSamplerState.new()
 	ss.min_filter = RenderingDevice.SAMPLER_FILTER_LINEAR
@@ -99,7 +111,10 @@ func precompute(sun: Vector3) -> void:
 	im = _run("u8", 1, FAR, 2048, sun, Image.FORMAT_RGBA8)
 	im.generate_mipmaps()
 	t_far_normal = ImageTexture.create_from_image(im)
-	t_shadow = ImageTexture.create_from_image(_run("r32", 0, NEAR, 2048, sun, Image.FORMAT_RF))
+	var sh_im := _run("r32", 0, NEAR, 4096 if Game.opt.quality >= 2 else 2048, sun, Image.FORMAT_RF)
+	sh_im.convert(Image.FORMAT_RH)
+	t_shadow = ImageTexture.create_from_image(sh_im)
+	t_gi = ImageTexture.create_from_image(_run("u8", 3, NEAR, 1024, sun, Image.FORMAT_RGBA8))
 	t_far_shadow = ImageTexture.create_from_image(_run("r32", 0, FAR, 1024, sun, Image.FORMAT_RF))
 	minmax = _run("f32", 2, FAR, 512, sun, Image.FORMAT_RGBAF)
 	_build_pyramid()

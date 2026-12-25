@@ -47,24 +47,25 @@ float cov_at(vec2 xz) {
 float density(vec3 p, bool fine) {
 	float h = (p.y - u.layer.x) / u.layer.y;
 	if (h <= 0.0 || h >= 1.0) return 0.0;
-	float c = cov_at(p.xz);
-	float t = 1.0 - u.sun.w;
-	float k = smoothstep(t - 0.05, t + 0.22, c);
-	if (k <= 0.001) return 0.0;
-	// kupa: rovná základna, zaoblený vršek podle síly pokrytí
-	float top = mix(0.30, 1.0, k);
-	float prof = smoothstep(0.0, 0.09, h) * (1.0 - smoothstep(top * 0.55, top, h));
 	vec3 q = p + vec3(u.off.x, 0.0, u.off.y);
+	// kupa: rovná základna, půdorys se s výškou zužuje a vlní, silná místa rostou výš
+	float w0 = textureLod(shape_tex, q / vec3(1900.0, 1700.0, 1900.0) + vec3(0.21, 0.0, 0.63), 0.0).g - 0.5;
+	float w1 = textureLod(shape_tex, q / vec3(1900.0, 1700.0, 1900.0) + vec3(0.71, 0.4, 0.13), 0.0).g - 0.5;
+	float c = cov_at(p.xz + vec2(w0, w1) * 900.0 * sqrt(h));
+	float t = 1.0 - u.sun.w;
+	float k = smoothstep(t - 0.10, t + 0.24, c - 0.24 * pow(h, 1.3));
+	if (k <= 0.001) return 0.0;
+	float prof = smoothstep(0.0, 0.07, h) * (1.0 - smoothstep(0.75, 1.0, h));
 	vec4 s = textureLod(shape_tex, q / vec3(3600.0, 3000.0, 3600.0), 0.0);
-	float base = s.r * 0.62 + (s.g * 0.6 + s.b * 0.28 + s.a * 0.12) * 0.38;
-	float d = clamp((base - (1.0 - k * prof * 0.92)) / max(k * prof * 0.92, 0.01), 0.0, 1.0) ;
-	d = clamp((base * prof - (0.62 - 0.44 * k)) * 2.6, 0.0, 1.0);
+	float s2 = textureLod(shape_tex, q / vec3(1150.0, 1000.0, 1150.0) + 0.37, 0.0).g * 0.62 + textureLod(shape_tex, q / vec3(610.0, 560.0, 610.0) + vec3(0.11, 0.0, 0.7), 0.0).b * 0.38;
+	float base = k * 1.35 - (1.0 - s.r) * 0.45 - (1.0 - dot(s.gba, vec3(0.6, 0.28, 0.12))) * 0.28 - (1.0 - s2) * (0.34 + 0.34 * h);
+	float d = clamp(base * prof * 2.4, 0.0, 1.0);
 	if (d <= 0.0) return 0.0;
 	if (fine) {
 		vec3 dt = textureLod(detail_tex, q / 420.0 + vec3(0.0, -u.layer.w * 0.004, 0.0), 0.0).rgb;
 		float e = dt.r * 0.6 + dt.g * 0.27 + dt.b * 0.13;
 		e = mix(1.0 - e, e, clamp(h * 4.0, 0.0, 1.0));
-		d = clamp((d - e * 0.42) / (1.0 - e * 0.42), 0.0, 1.0);
+		d = clamp((d - e * 0.48) / (1.0 - e * 0.48), 0.0, 1.0);
 	}
 	return d * u.layer.z;
 }

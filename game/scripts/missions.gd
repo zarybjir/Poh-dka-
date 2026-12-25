@@ -115,7 +115,7 @@ static func after(id: String) -> Dictionary:
 	return {}
 
 static func endless(r: String) -> Dictionary:
-	var w: Array = {"hallstatt": ["polojasno", 26.0, 230.0], "glockner": ["jasno", 18.0, 215.0], "geiranger": ["zataženo", 22.0, 250.0]}[r]
+	var w: Array = {"hallstatt": ["polojasno", 26.0, 230.0], "glockner": ["jasno", 18.0, 215.0], "geiranger": ["zataženo", 22.0, 250.0], "eiger": ["polojasno", 32.0, 205.0], "zion": ["jasno", 28.0, 235.0]}[r]
 	var s: Array = (REGIONS[r].start as Array).duplicate()
 	s[2] = 900
 	return {id = "vlny_" + r, name = "Vlny protivníků", region = r, weather = w[0], sun_elev = w[1], sun_az = w[2], winter = REGIONS[r].winter, music = "combat_1", mode = "endless", lives = 1, start = s, medals = [0, 0, 0],

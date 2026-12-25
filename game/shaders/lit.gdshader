@@ -49,6 +49,8 @@ void fragment() {
 	NORMAL_MAP = texture(t_n, UV).rgb;
 	NORMAL_MAP_DEPTH = nscale;
 	AO = mix(1.0, mr.r, ao_strength);
-	EMISSION = emission * texture(t_e, UV).rgb;
+	vec4 ml = mountain_light(wpos, wnor);
+	AO *= mix(0.25, 1.0, ml.w);
+	EMISSION = emission * texture(t_e, UV).rgb + a.rgb * ml.rgb * (1.0 - METALLIC * 0.6);
 	v_sun = sun_vis(wpos) * cloud_shadow(wpos);
 }

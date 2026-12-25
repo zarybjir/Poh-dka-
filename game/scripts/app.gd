@@ -244,7 +244,7 @@ func start(m: Dictionary) -> void:
 	Game.apply_viewport()
 	_aq_t = 0.0; _aq_bad = 1.0; _aq_good = 0.0; _aq_down = false
 	busy = false
-	Sfx.ambience({"glockner": "winter_wind", "geiranger": "fjord"}.get(cfg.region, "alpine_valley"))
+	Sfx.ambience({"glockner": "winter_wind", "geiranger": "fjord", "zion": "fjord"}.get(cfg.region, "alpine_valley"))
 	_fade(0.0, 0.5)
 	if Game.args.has("mission"): sim.intro_t = 3.0
 	while sim and sim.intro_t < 3.3: await get_tree().process_frame

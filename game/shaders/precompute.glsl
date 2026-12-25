@@ -15,7 +15,7 @@ layout(push_constant, std430) uniform P {
 	vec2 range;   // min, rozsah
 	float size;   // rozměr čtverce [m]
 	float n;      // rozlišení výstupu
-	int mode;     // 0 stín, 1 normála+AO, 2 min/max
+	int mode;     // 0 stín, 1 normála+AO, 2 min/max, 3 nepřímé světlo
 	float row0;
 	float pad1; float pad2;
 } p;
@@ -27,6 +27,13 @@ float H(vec2 q) {
 	if (w > 0.0) h += w * textureLod(near_h, q / 24576.0 + 0.5, 0.0).r;
 	if (w < 1.0) h += (1.0 - w) * textureLod(far_h, q / 98304.0 + 0.5, 0.0).r;
 	return p.range.x + h * p.range.y;
+}
+vec3 nor(vec2 q, float e) { return normalize(vec3(H(q - vec2(e, 0)) - H(q + vec2(e, 0)), 2.0 * e, H(q - vec2(0, e)) - H(q + vec2(0, e)))); }
+bool lit(vec2 q, float h) {
+	vec2 d = normalize(p.sun.xz);
+	float slope = p.sun.y / length(p.sun.xz), t = 60.0;
+	for (int i = 0; i < 14; i++) { if (H(q + d * t) > h + 6.0 + slope * t) return false; t *= 1.42; }
+	return true;
 }
 void main() {
 	ivec2 id = ivec2(gl_GlobalInvocationID.xy) + ivec2(0, int(p.row0));
@@ -71,6 +78,31 @@ void main() {
 		float r = px * 4.0;
 		cv = (H(q + vec2(r, 0)) + H(q - vec2(r, 0)) + H(q + vec2(0, r)) + H(q - vec2(0, r))) * 0.25 - c;
 		o = vec4(n.x * 0.5 + 0.5, n.z * 0.5 + 0.5, ao, clamp(0.5 - cv / (r * 0.8), 0.0, 1.0));
+	} else if (p.mode == 3) {
+		// otevřenost oblohy a světlo odražené od osluněných svahů, které jsou z bodu vidět
+		float c = H(q) + 4.0, op = 0.0, bo = 0.0;
+		vec2 bd = vec2(0.0);
+		const int DIRS = 12;
+		for (int k = 0; k < DIRS; k++) {
+			float a = float(k) / float(DIRS) * 6.28318;
+			vec2 d = vec2(cos(a), sin(a));
+			float mt = 0.0, mh = 0.0, t = px;
+			for (int i = 0; i < 16; i++) { float s = (H(q + d * t) - c) / t; if (s > mt) { mt = s; mh = t; } t *= 1.42; }
+			float s2 = mt * mt / (1.0 + mt * mt); // podíl polokoule zakrytý horou
+			op += 1.0 - s2;
+			if (s2 > 0.01) {
+				// svah mezi patou a horizontem: dva vzorky
+				for (int j = 0; j < 2; j++) {
+					vec2 x = q + d * mh * (j == 0 ? 0.92 : 0.6);
+					vec3 n = nor(x, px);
+					float e = max(dot(n, p.sun.xyz), 0.0) * clamp(0.35 - dot(n.xz, d), 0.0, 1.0);
+					if (e > 0.02 && lit(x, H(x))) { bo += s2 * e * 0.5; bd += d * s2 * e * 0.5; }
+				}
+			}
+		}
+		op /= float(DIRS); bo /= float(DIRS);
+		bd = length(bd) > 1e-4 ? normalize(bd) * min(length(bd) / float(DIRS) / max(bo, 1e-4), 1.0) : vec2(0.0);
+		o = vec4(op, sqrt(clamp(bo, 0.0, 1.0)), bd * 0.5 + 0.5);
 	} else {
 		float lo = 1e9, hi = -1e9;
 		for (int y = 0; y <= 16; y++) for (int x = 0; x <= 16; x++) {

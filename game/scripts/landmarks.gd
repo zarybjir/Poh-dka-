@@ -13,7 +13,7 @@ static func collect(reg: Region) -> Array[Dictionary]:
 		if n == "" or used.has(n) or maxf(absf(x), absf(z)) > 11400.0: return
 		used[n] = true
 		o.append({name = n, kind = k, p = Vector3(x, y if y > 0.0 else reg.surface(x, z), z), r = r, elev = int(d.get("elevation", 0))})
-	for d: Dictionary in reg.meta.get("peaks", []): add.call(d, "peak", 650.0, float(d.get("y", 0.0)))
+	for d: Dictionary in reg.meta.get("peaks", []): add.call(d, "peak", 650.0, reg.up(float(d.y)) if float(d.get("y", 0.0)) > 0.0 else 0.0)
 	for d: Dictionary in reg.meta.get("waterfalls", []): add.call(d, "fall", 500.0, 0.0)
 	var pl: Array = reg.meta.get("places", []).filter(func(d: Dictionary) -> bool: return d.get("kind", "") in ["town", "village"])
 	for d: Dictionary in pl.slice(0, 12): add.call(d, "place", 700.0, 0.0)
