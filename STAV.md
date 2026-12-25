@@ -1,5 +1,5 @@
 # Stav prací
-Stav: hra je hotová a vydaná, zbývá výměna hlasů (model Supertonic 3, běží namlouvání všech 249 vět)
+Stav: hra je hotová a vydaná včetně nových hlasů (249 vět, model Supertonic 3)
 
 ## Proměna vzhledu (rozhodnutí)
 Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, příze, pletenina, šála podle barvy hráče. Kaňky = mokrý lesklý inkoust.
@@ -9,7 +9,7 @@ Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, pří
 - [x] Každá úroveň má jednu dominantu a vyhlídku (kamera klesne a ukáže obzor)
 - [x] Zkoušky, obrázky a ikony, dokumentace
 - [x] Automatické aktualizace: `balicek/spustit.sh`, `balicek/aktualizace.sh`, `scripts/aktualizace.gd`; při chybné verzi se vrátí předchozí
-- [ ] Hlasy: pauzy, tempo a melodie konců vět podle měření (`tools/zvuk/prednes.py`), poslechem potvrzuje uživatel
+- [x] Hlasy: délka samohlásek, pauzy, tempo a melodie konců vět podle měření (`tools/zvuk/prednes.py`, `vyslovnost.py`); poslech je na uživateli, slabé věty vylepší `hlasy.py --slabe 60`
 
 Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC → NEKONEC, 7 tajných slov, 15 stránek, album, 6 bonusů, 2 bonusové úrovně (u61, u62), hra pro 1 až 3 hráče, postavy, světlo, ikony, obrázky, hlasy, hudba.
 

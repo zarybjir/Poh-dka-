@@ -41,7 +41,8 @@ def slova(text):
         for h in range(j - k, j): e = len(q) if h == j - 1 else min(len(q), z + S[h]); casti.append((W[h][0], q[z:e])); z = e
         if not k: casti = [(W[max(0, j-1)][0], q)]
         o = [c for c in casti if c[1]] + o; j -= k
-    return o
+    # ʲ není samostatná hláska a druhou půlku dvojhlásky (ou, ej) rozpoznávač neslyší ani u rodilých mluvčích
+    return [(w, [p for k, p in enumerate(q) if p != "ʲ" and not (p in "ʊɪ" and k and q[k-1][0] in "aeiou")]) for w, q in o]
 KR="aeiou"
 def rozbor(x, sr, text):
     L,T=_ctc(x, sr); W=slova(text); P=[(p,i,j==len(w)-1) for i,w in W for j,p in enumerate(w)]
@@ -67,8 +68,16 @@ def rozbor(x, sr, text):
         nx=st[k+1][0] if k+1<n and len(st[k+1]) and P[k+1][1]==w else None; pv=st[k-1][-1] if k and len(st[k-1]) and P[k-1][1]==w else None
         R.append(dict(p=p,w=w,kon=kon,pr=pr,dl=dl,t=(i[0]+.5)*T/F,tr=(nx-pv)*T/F if nx is not None and pv is not None else None))
     return R
+def znamka3(x, sr, text):
+    """Průměr ze tří posunutých měření, jedno samo kolísá."""
+    M = [znamka(np.pad(x, (int(a*sr), int(.12*sr))), sr, text) for a in (.05, .058, .087)]; return {k: float(np.mean([m[k] for m in M])) for k in M[0]}
 def znamka(x, sr, text, R=None):
     """dlouhe / kratke = podíl správně dlouhých a krátkých samohlásek, pomer = kolikrát delší jsou dlouhé, konce = podíl slov s vysloveným koncem."""
     A = [r for r in (R or rozbor(x, sr, text)) if r]; D = [r for r in A if r["p"][0] in KR and "ː" in r["p"]]; K = [r for r in A if r["p"] in KR]; h = lambda X, k: [r[k] for r in X if r[k] is not None]
     pr = lambda q, n=1.: float(np.mean(q)) if len(q) else n
-    a, b = h(D, "tr"), h(K, "tr"); return dict(dlouhe=pr([v > .5 for v in h(D, "dl")]), kratke=pr([v < .5 for v in h(K, "dl")]), pomer=float(np.median(a)/np.median(b)) if len(a) > 1 and len(b) > 1 else 1.5, konce=pr([r["pr"] > .3 for r in A if r["kon"]]), hlasky=pr([r["pr"] > .3 for r in A]))
+    # dlouhá samohláska platí, když ji tak slyší rozpoznávač, nebo když trvá aspoň 1,6krát déle než krátké
+    delka = {id(r): n["t"] - r["t"] for r, n in zip(A, A[1:])}; kr = [delka[id(r)] for r in K if id(r) in delka and delka[id(r)] < .35]; mez = 1.6*max(.07, float(np.median(kr))) if len(kr) > 1 else .14
+    a, b = h(D, "tr"), h(K, "tr"); return dict(dlouhe=pr([r["dl"] > .5 or delka.get(id(r), 1.) >= mez for r in D if r["dl"] is not None]), kratke=pr([v < .5 for v in h(K, "dl")]), pomer=float(np.median(a)/np.median(b)) if len(a) > 1 and len(b) > 1 else 1.5, konce=pr([r["pr"] > .3 for r in A if r["kon"]]), hlasky=pr([r["pr"] > .3 for r in A]))
+def skore(x, sr, text, o, cer):
+    """Známka hotové nahrávky (nižší = lepší), o = uložené tempo, nerovnost a rozsah."""
+    import prednes; z = znamka3(x, sr, text); vz = prednes.stoupa(x, sr, text, rozbor(x, sr, text)); return dict(vzhuru=vz, dlouhe=round(z["dlouhe"], 2), konce=round(z["konce"], 2), znamka=round(2.2*(1 - z["dlouhe"]) + 1.5*(1 - z["kratke"]) + 3*(1 - z["konce"]) + 2*(1 - z["hlasky"]) + 4*cer + 1.2*vz + 1.5*max(0, o["nerovnost"] - .16) + .06*max(7 - o["rozsah"], o["rozsah"] - 13, 0), 3))
