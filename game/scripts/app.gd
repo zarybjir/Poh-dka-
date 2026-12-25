@@ -132,6 +132,7 @@ func pause() -> void:
 	if sim == null or sim.state != "play": return
 	sim.state = "pause"
 	get_tree().paused = true
+	sim.hud.visible = false
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), true)
 	Sfx.voice.stream_paused = true
 	stack = ["pause"]
@@ -145,6 +146,7 @@ func resume() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), false)
 	Sfx.voice.stream_paused = false
 	get_tree().paused = false
+	sim.hud.visible = true
 	sim.state = "play"
 
 func open_photo() -> void:

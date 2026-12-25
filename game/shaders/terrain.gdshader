@@ -363,7 +363,7 @@ void fragment() {
 		// hrubší modulace, aby satelit nebyl rozmazaný
 		float mn = vnoise(p / 17.0) * 0.5 + vnoise(p / 41.0) * 0.5;
 		alb *= mix(1.0, 0.8 + 0.4 * mn, 0.6 * (1.0 - w * 0.0));
-		alb *= mix(0.72, 1.2, curv);
+		alb *= mix(0.86, 1.10, curv);
 		// hrubá struktura skal, suti a strží viditelná i z dálky
 		float rk = clamp(wr + ws + wg * 0.22, 0.0, 1.0) * (1.0 - smoothstep(9000.0, 16000.0, vdist)) * (1.0 - forest * 0.6);
 		vec2 mnr = vec2(0.0);
@@ -436,7 +436,7 @@ void fragment() {
 		bd *= rock_own > 0.5 ? smoothstep(0.66, 0.80, nc.y) * (0.25 + 0.6 * vnoise(p / 95.0)) : wg * smoothstep(0.50, 0.72, vnoise(p / 120.0) * 0.7 + vnoise(p / 37.0) * 0.3) * 0.6;
 		if (bd > 0.02) {
 			vec4 bu = bushes(p, bd, vdist * 0.0013);
-			vec3 bc = (rock_own > 0.5 ? vec3(0.062, 0.070, 0.036) : vec3(0.026, 0.040, 0.017)) * (0.65 + 0.8 * vnoise(p * 0.9));
+			vec3 bc = (rock_own > 0.5 ? vec3(0.074, 0.070, 0.030) : vec3(0.026, 0.040, 0.017)) * (0.65 + 0.8 * vnoise(p * 0.9));
 			float bf = 1.0 - smoothstep(1300.0, 3400.0, vdist);
 			a = mix(a, bc, bu.x * bf);
 			a *= 1.0 - 0.6 * bu.w * bf * smoothstep(0.0, 0.25, dot(n, sun_dir));
@@ -486,8 +486,10 @@ void fragment() {
 		ROUGHNESS = clamp(rough, 0.3, 1.0);
 		SPECULAR = mix(0.25, 0.07, max(wg, wf) * (1.0 - snowk));
 		vec4 ml = mountain_light(wp, dn);
-		if (dbg < 0.5) EMISSION += ALBEDO * ml.rgb * mix(1.0, curv + 0.5, 0.5) * mix(1.0, 0.6, forest);
-		AO = mix(0.28, 1.0, ao * sqrt(ao)) * mix(0.6, 1.2, curv) * mix(1.0, 0.8, forest * mid) * mix(1.0, clamp(rl * rl * 1.25, 0.38, 1.15), rk * (1.0 - 0.5 * snowk));
+		// ve stínu kreslí povrch jen světlo oblohy: plošky odkloněné vzhůru zesvětlí, převisy ztmavnou
+		float tilt = mix(1.0, clamp(1.0 + 1.25 * dot(dn - n, vec3(0.25 * sun_dir.x, 0.95, 0.25 * sun_dir.z)), 0.45, 1.55), rk);
+		if (dbg < 0.5) EMISSION += ALBEDO * ml.rgb * mix(1.0, curv + 0.5, 0.25) * tilt * mix(1.0, 0.6, forest);
+		AO = mix(0.28, 1.0, ao * sqrt(ao)) * mix(0.80, 1.12, curv) * tilt * mix(1.0, 0.8, forest * mid) * mix(1.0, clamp(rl * rl * 1.25, 0.38, 1.15), rk * (1.0 - 0.5 * snowk));
 		sun_k = mix(relv, 1.0, 0.75 * snowk);
 	}
 	AO_LIGHT_AFFECT = 0.0;
