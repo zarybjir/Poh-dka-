@@ -10,6 +10,7 @@ var sun_e := Vector3(12, 12, 12)
 var mie := 4e-6
 var amb := Vector3(0.3, 0.4, 0.6)
 var flash := 0.0
+var bolt := Vector4.ZERO
 var base := 2600.0
 var thick := 900.0
 var dens := 0.05
@@ -88,7 +89,7 @@ func _setup() -> void:
 	_s_rep = _rd.sampler_create(ss)
 	_shape = _tex3(shape_data, 128)
 	_detail = _tex3(detail_data, 32)
-	_ubo = _rd.uniform_buffer_create(128 + 16 * 9)
+	_ubo = _rd.uniform_buffer_create(128 + 16 * 10)
 
 func _tex3(data: PackedByteArray, n: int) -> RID:
 	var tf := RDTextureFormat.new()
@@ -167,7 +168,8 @@ func _render_callback(_type: int, data: RenderData) -> void:
 	_pack_proj(a, _prev_vp)
 	a.append_array([p00, p11, near, far, sun_dir.x, sun_dir.y, sun_dir.z, cover, sun_e.x, sun_e.y, sun_e.z, mie,
 		amb.x, amb.y, amb.z, flash, base, thick, dens, time, off.x, off.y, h_min, h_rng, fog.x, fog.y, fog.z, fog.w,
-		float(low.x), float(low.y), float(full.x), float(full.y), float(_frame), float(steps), 1.0 if _hist_ok else 0.0, overcast])
+		float(low.x), float(low.y), float(full.x), float(full.y), float(_frame), float(steps), 1.0 if _hist_ok else 0.0, overcast,
+		bolt.x, bolt.y, bolt.z, bolt.w])
 	_prev_vp = vp
 	var bytes := a.to_byte_array()
 	_rd.buffer_update(_ubo, 0, bytes.size(), bytes)

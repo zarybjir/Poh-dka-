@@ -35,10 +35,17 @@ void fragment() {
 	vec2 q = UV * 2.0 - 1.0; q.y = -q.y;
 	vec3 n = normalize(vec3(q * 0.9, sqrt(max(0.05, 1.0 - dot(q, q) * 0.8))));
 	if (emissive > 0.0) {
-		ALBEDO = t.rgb * t.rgb * emissive * vc.rgb + t.rgb * sky_amb * 0.3;
+		// žhavost: jádro žlutobílé, okraje rudé a pak začouzené
+		float i = clamp(max((t.r - t.b) * 1.5, smoothstep(0.55, 1.0, t.b)), 0.0, 1.0);
+		vec3 hot = mix(vec3(1.0, 0.13, 0.012), vec3(1.0, 0.42, 0.07), smoothstep(0.25, 0.65, i));
+		hot = mix(hot, vec3(1.0, 0.80, 0.45), smoothstep(0.65, 1.0, i));
+		ALBEDO = hot * pow(i, 1.8) * emissive + t.rgb * (sky_amb * 0.7 + sun_col * 0.08);
 	} else {
 		float l = clamp(dot(n, sv) * 0.5 + 0.55, 0.1, 1.0);
+		// atlas nese osvětlení shora (G) a zdola (R)
 		float dens = dot(t.rgb, vec3(0.333));
+		dens = clamp(mix(dens, sv.y > 0.0 ? t.g : t.r, abs(sv.y) * 0.85), 0.0, 1.0);
+		dens = mix(0.12, 1.25, smoothstep(0.08, 0.75, dens));
 		vec3 lit = sky_amb * (0.6 + 0.4 * n.y) + sun_col * sun_vis(wp) * l * 0.17;
 		ALBEDO = tint * vc.rgb * lit * (0.55 + 0.75 * dens);
 	}

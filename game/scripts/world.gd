@@ -44,7 +44,7 @@ const WEATHER := {
 	"opar": {cover = 0.35, base = 2700.0, thick = 900.0, dens = 0.05, mie = 8.5e-5, fog = Vector3(0.00012, 150, 260), over = 0.0, rain = 0.0, wind = 2.0, turb = 0.15},
 	"zataženo": {cover = 0.78, base = 2500.0, thick = 1000.0, dens = 0.05, mie = 5e-5, fog = Vector3(0.00008, 100, 300), over = 0.6, rain = 0.0, wind = 7.0, turb = 0.45},
 	"bouře": {cover = 0.86, base = 2150.0, thick = 1700.0, dens = 0.07, mie = 8e-5, fog = Vector3(0.00022, 100, 350), over = 0.85, rain = 1.0, wind = 13.0, turb = 1.0},
-	"sněžení": {cover = 0.80, base = 2900.0, thick = 1100.0, dens = 0.05, mie = 9e-5, fog = Vector3(0.00030, 200, 500), over = 0.75, rain = 1.0, wind = 10.0, turb = 0.7},
+	"sněžení": {cover = 0.80, base = 2900.0, thick = 1100.0, dens = 0.05, mie = 9e-5, fog = Vector3(0.00052, 400, 900), over = 0.75, rain = 1.0, wind = 10.0, turb = 0.7},
 }
 
 static func sun_from(elev_deg: float, az_deg: float) -> Vector3:
@@ -117,14 +117,16 @@ func _common() -> void:
 	t_blue = _load_tex("blue_noise_128")
 	var h := region.h_min + 700.0
 	var tr := Atmo.sun_trans(h, sun_dir.y, weather.mie)
-	sun_col = tr * SUN_E * (1.0 - weather.over * 0.85)
+	# světlo prošlé hustou oblačností je studenější
+	var cool := Vector3.ONE.lerp(Vector3(0.82, 0.97, 1.16), smoothstep(0.4, 0.85, float(weather.over)))
+	sun_col = tr * SUN_E * (1.0 - weather.over * 0.85) * cool
 	amb = Vector3.ZERO
 	var dirs := [Vector3(0, 1, 0), Vector3(1, 0.7, 0), Vector3(-1, 0.7, 0), Vector3(0, 0.7, 1), Vector3(0, 0.7, -1), Vector3(1, .25, 1), Vector3(-1, .25, -1)]
 	for d: Vector3 in dirs: amb += Atmo.radiance(h, d.normalized(), sun_dir, weather.mie) * SUN_E / dirs.size()
 	var cl: Vector3 = (tr * SUN_E * maxf(sun_dir.y, 0.05) * 0.16 + amb * 1.1)
 	amb = amb.lerp(cl, clampf(cover * 0.6 + weather.over * 0.5, 0.0, 1.0)) * lerpf(1.0, 0.55, weather.over)
 	common = {
-		amb_col = amb,
+		amb_col = amb * lerpf(1.0, 0.35, winter),
 		t_height = region.t_height, t_far_height = region.t_far_height, t_shadow = region.t_shadow, t_far_shadow = region.t_far_shadow,
 		t_masks = region.t_masks, t_gi = region.t_gi,
 		gi_sun = Vector3(sun_col.x, sun_col.y * 0.93, sun_col.z * 0.82) / PI * lerpf(0.30, 0.72, winter) * (1.0 - cover * 0.35), t_weather = t_weather, h_range = Vector2(region.h_min, region.h_rng), sun_dir = sun_dir,
@@ -166,7 +168,7 @@ func _sky(cfg: Dictionary) -> void:
 	var ex: float = cfg.get("exposure", 1.0)
 	# kompenzace nízkého slunce a zatažené oblohy
 	var lum := sun_col.dot(Vector3(0.3, 0.6, 0.1)) / PI * maxf(sun_dir.y, 0.15) + amb.dot(Vector3(0.3, 0.6, 0.1))
-	env.tonemap_exposure = clampf(1.4 / pow(maxf(lum, 0.02), 0.72), 0.3, 3.0) * ex * lerpf(1.0, 0.63, winter)
+	env.tonemap_exposure = clampf(1.4 / pow(maxf(lum, 0.02), 0.72), 0.3, 3.0) * ex * lerpf(1.0, 0.63, winter) * lerpf(1.0, 0.56, smoothstep(0.6, 0.85, float(weather.over)) * (1.0 - winter))
 	base_exposure = env.tonemap_exposure
 	env.tonemap_white = 12.0
 	env.glow_enabled = true
@@ -276,7 +278,7 @@ func _clouds() -> void:
 	clouds.detail_data = bin_file("cloud_detail_32.bin")
 	clouds.sun_dir = sun_dir
 	clouds.cover = cover
-	clouds.sun_e = Vector3.ONE * SUN_E * (1.0 - weather.over * 0.7)
+	clouds.sun_e = Vector3.ONE.lerp(Vector3(0.82, 0.97, 1.16), smoothstep(0.4, 0.85, float(weather.over))) * SUN_E * (1.0 - weather.over * 0.7)
 	clouds.mie = weather.mie
 	clouds.amb = amb
 	clouds.base = weather.base

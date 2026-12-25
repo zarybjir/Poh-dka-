@@ -10,7 +10,13 @@ var _vel := Vector3.ZERO
 var fall := Vector3.ZERO
 var flash := 0.0
 var _next := 6.0
-var _light: OmniLight3D
+var _bolt: MeshInstance3D
+var _bmat: ShaderMaterial
+var _top := Vector3.ZERO
+var _t := 9.0
+var _near := 1.0
+var _strokes: Array[float] = []
+var _n := 0
 
 func setup(w: World) -> void:
 	world = w
@@ -38,7 +44,7 @@ func setup(w: World) -> void:
 	mat = ShaderMaterial.new()
 	mat.shader = load("res://shaders/precip.gdshader")
 	mat.set_shader_parameter("snow", 1.0 if snow else 0.0)
-	mat.set_shader_parameter("light", w.amb * (1.1 if snow else 1.3))
+	mat.set_shader_parameter("light", w.amb * (2.4 if snow else 1.6))
 	var mi := MeshInstance3D.new()
 	mi.mesh = m
 	mi.material_override = mat
@@ -56,13 +62,84 @@ func update_cam(c: Vector3, dt: float) -> void:
 	mat.set_shader_parameter("cam_pos", c)
 	mat.set_shader_parameter("fall_off", _off)
 	mat.set_shader_parameter("rel", fall - _vel)
-	# blesky v bouři
-	if world.weather.get("over", 0.0) > 0.8 and world.winter < 0.5 and dt > 0.0:
-		_next -= dt
-		if _next < 0.0:
-			_next = randf_range(5.0, 16.0)
-			flash = 1.0
-			var d := randf_range(1500.0, 6000.0)
-			get_tree().create_timer(d / 340.0).timeout.connect(func() -> void: Sfx.play("thunder", -d / 600.0))
-		flash = maxf(flash - dt * (3.5 if randf() > 0.2 else -2.0), 0.0)
-		world.env.tonemap_exposure = world.base_exposure * (1.0 + flash * 1.6)
+	if world.weather.get("over", 0.0) > 0.8 and world.winter < 0.5 and dt > 0.0: _storm(c, dt)
+
+## Bouřka: každý blesk má kanál od mraku k zemi, rozsvítí mrak kolem sebe a hrom dorazí podle vzdálenosti
+func _storm(c: Vector3, dt: float) -> void:
+	_next -= dt
+	if _next < 0.0:
+		_next = randf_range(5.0, 16.0)
+		strike(c)
+	_t += dt
+	flash = 0.0
+	for s: float in _strokes:
+		if _t >= s: flash = maxf(flash, exp(-(_t - s) * 13.0))
+	if flash < 0.01: flash = 0.0
+	if _bolt:
+		_bolt.visible = flash > 0.0
+		_bmat.set_shader_parameter("power", flash)
+	world.clouds.flash = flash
+	world.clouds.bolt = Vector4(_top.x, _top.y, _top.z, flash)
+	world.env.tonemap_exposure = world.base_exposure * (1.0 + flash * _near * 0.4)
+
+func strike(c: Vector3, dist := 0.0) -> void:
+	var d := dist if dist > 0.0 else randf_range(1300.0, 5500.0)
+	# většinou před letadlem, aby byl blesk vidět
+	var h := atan2(_vel.x, _vel.z) if _vel.length() > 5.0 else randf() * TAU
+	h += randf_range(-0.55, 0.55) if randf() < 0.7 or dist > 0.0 else randf_range(-PI, PI)
+	var g := c + Vector3(sin(h), 0, cos(h)) * d
+	g.x = clampf(g.x, -11800.0, 11800.0)
+	g.z = clampf(g.z, -11800.0, 11800.0)
+	g.y = world.region.surface(g.x, g.z)
+	_top = Vector3(g.x + randf_range(-250, 250), maxf(world.weather.base + 220.0, g.y + 500.0), g.z + randf_range(-250, 250))
+	_t = 0.0
+	_near = clampf(1.0 - d / 7000.0, 0.15, 1.0)
+	_strokes = [0.0, randf_range(0.07, 0.13)]
+	if randf() < 0.6: _strokes.append(randf_range(0.20, 0.34))
+	_build(_top, g)
+	get_tree().create_timer(d / 340.0).timeout.connect(func() -> void: Sfx.play("thunder", -d / 600.0))
+
+func _build(a: Vector3, b: Vector3) -> void:
+	if _bolt == null:
+		_bmat = ShaderMaterial.new()
+		_bmat.shader = load("res://shaders/bolt.gdshader")
+		_bolt = MeshInstance3D.new()
+		_bolt.material_override = _bmat
+		_bolt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_bolt.custom_aabb = AABB(Vector3(-1e5, -1e4, -1e5), Vector3(2e5, 3e4, 2e5))
+		add_child(_bolt)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_n = 0
+	_channel(st, a, b, 1.0, 1.3, 0)
+	_bolt.mesh = st.commit()
+
+func _channel(st: SurfaceTool, a: Vector3, b: Vector3, br: float, wd: float, depth: int) -> void:
+	# lomená čára půlením úseků
+	var pts: Array[Vector3] = [a, b]
+	var amp := a.distance_to(b) * 0.13
+	for k in (7 if depth == 0 else 5):
+		var q: Array[Vector3] = []
+		for i in pts.size() - 1:
+			q.append(pts[i])
+			q.append((pts[i] + pts[i + 1]) * 0.5 + Vector3(randfn(0, amp), randfn(0, amp * 0.35), randfn(0, amp)))
+		q.append(pts[-1])
+		pts = q
+		amp *= 0.52
+	for i in pts.size():
+		var tn := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		var f := br * (1.0 if depth == 0 else 1.0 - 0.8 * i / float(pts.size()))
+		for s in 2:
+			st.set_normal(tn)
+			st.set_uv(Vector2(s, f))
+			st.set_uv2(Vector2(wd, 0))
+			st.add_vertex(pts[i])
+		if i > 0:
+			for o: int in [-2, -1, 0, -1, 1, 0]: st.add_index(_n + i * 2 + o)
+	_n += pts.size() * 2
+	if depth >= 2: return
+	var l := a.distance_to(b)
+	for k in (7 if depth == 0 else 2):
+		var i := randi_range(int(pts.size() * 0.12), int(pts.size() * 0.8))
+		var dir := ((b - a).normalized() + Vector3(randfn(0, 0.75), randf_range(-0.1, 0.35), randfn(0, 0.75))).normalized()
+		_channel(st, pts[i], pts[i] + dir * l * randf_range(0.10, 0.32), br * randf_range(0.22, 0.5), wd * 0.5, depth + 1)

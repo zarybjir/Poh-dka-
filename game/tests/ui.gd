@@ -61,6 +61,12 @@ func _ready() -> void:
 				for i in int(c[3]): await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
+			"blesk":
+				# vzdálenost, počet snímků po úderu
+				app.sim.world.precip.strike(app.sim.cam.global_position, float(c[1]))
+				for i in int(c[2]): await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
 			"photo":
 				app.open_photo()
 				for i in int(c[1]) if c.size() > 1 else 6: await get_tree().process_frame

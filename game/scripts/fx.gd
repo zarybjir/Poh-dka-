@@ -25,7 +25,7 @@ func setup(s: Sim) -> void:
 	m_dark = _puff("smoke_atlas", Vector3(0.10, 0.09, 0.085), 0.0)
 	m_water = _puff("smoke_atlas", Vector3(1.0, 1.0, 1.0), 0.0)
 	m_snow = _puff("smoke_atlas", Vector3(1.0, 1.0, 1.0) if w.winter > 0.5 else Vector3(0.45, 0.40, 0.33), 0.0)
-	m_fire = _puff("explosion_atlas", Vector3.ONE, 16.0)
+	m_fire = _puff("explosion_atlas", Vector3.ONE, 11.0)
 	spark_mat = StandardMaterial3D.new()
 	spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	spark_mat.albedo_color = Color(9, 5, 1.6)
@@ -121,12 +121,16 @@ func _far(at: Vector3) -> bool:
 
 func explosion(at: Vector3, s: float, ground: bool) -> void:
 	if _far(at): return
-	var f := puffs(m_fire, 9, 1.1 + s * 0.25, 3.0 * s, 10.0 * s, 13.0 * s, {er = 1.6 * s, aspeed = 1.0, damp = 9.0, alpha = 1.0, fin = 0.01})
+	var f := puffs(m_fire, 16, 1.1 + s * 0.25, 3.4 * s, 10.5 * s, 14.0 * s, {er = 1.9 * s, aspeed = 1.0, damp = 9.0, alpha = 1.0, fin = 0.01})
 	f.global_position = at
 	f.emitting = true
-	var k := puffs(m_dark, 14, 3.2 + s, 4.0 * s, 17.0 * s, 11.0 * s, {er = 2.0 * s, damp = 6.0, alpha = 0.8, fin = 0.12})
+	var k := puffs(m_dark, 24, 4.0 + s, 3.6 * s, 17.0 * s, 11.0 * s, {er = 2.0 * s, damp = 6.0, alpha = 0.85, fin = 0.16})
 	k.global_position = at
 	k.emitting = true
+	# trosky s krátkou kouřovou stopou
+	var tr := puffs(m_dark, 26, 2.2, 0.5 * s, 3.2 * s, 46.0 * sqrt(s), {er = 1.0 * s, damp = 7.0, grav = Vector3(0, -14, 0), alpha = 0.7, fin = 0.04, box = 140.0})
+	tr.global_position = at
+	tr.emitting = true
 	sparks(at, int(22 * minf(s, 2.0)), 45.0 * sqrt(s))
 	if ground:
 		var wa := w.region.is_water(at.x, at.z) if absf(at.x) < 12000 and absf(at.z) < 12000 else false
