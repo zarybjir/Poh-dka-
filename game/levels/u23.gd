@@ -3,12 +3,12 @@ extends Level
 var zv: Vec; var pk := []; var zb: Vec; var boss_: Boss; var ky: Vec; var mo: Vec; var ba: Vec; var tr: Vec; var vis: Visici
 func build() -> void:
 	title = "Vodníkův dvůr"
-	pole(-4, -3, 14, 6, 0); pole(10, -5, 10, 10, 0); pole(20, -1, 2, 3, 0); pole(22, -5, 12, 10, 0)
+	voda(34, -30, 40, 19, -.6); voda(34, -11, 21, 6, -.6); voda(50, -11, 23, 4, -.6); voda(66, -8, 7, 4, -.6); pole(-4, -3, 14, 6, 0); pole(10, -5, 10, 10, 0); pole(20, -1, 2, 3, 0); pole(22, -5, 12, 10, 0)
 	voda(34, -5, 6, 10, -.6); pole(40, -5, 10, 10, 0); pole(41, 5, 4, 4, 0); pole(50, -1, 2, 3, 0)
 	for i in range(50, 73): for j in range(-11, 12): if Vector2(i + .5 - 62, j + .5).length() < 10.4 and not ter.cells.has(Vector2i(i, j)): dira(i, j, 1, 1, -.6)
 	kruh(62, 0, 5.4, 0); pole(50, -1, 7, 3, 0); pole(67, -1, 6, 3, 0); pole(73, -4, 10, 8, 0)
 	cesta([[-3, 0], [33.5, .5]], 2); cesta([[40, 0], [57, .5]], 2); cesta([[67, .5], [80, .5]], 2); kruh_t(62, 0, 2.2); start(-1, 0)
-	kulisa("mlyn", 28, -10, {"plocha": 5, "h": .5, "toci": "kolo", "osa_toc": Vector3.BACK, "rychlost": .5}); kulisa("lod_papirova", 37, 3.6, {"y": -.55, "rot": 30}); kulisa("lampa", 41, -4.4); kulisa("lampa", 49, -4.4); kulisa("studna", 14.5, -8.5, {"plocha": 2.5}); kulisa("chalupa", 78, -9, {"plocha": 4, "h": .5})
+	kulisa("mlyn", 28, -10, {"plocha": 5, "h": .5, "toci": "kolo", "osa_toc": Vector3.BACK, "rychlost": .5}); _hrnicky(); kulisa("lampa", 41, -4.4); kulisa("lampa", 49, -4.4); kulisa("studna", 14.5, -8.5, {"plocha": 2.5}); kulisa("chalupa", 78, -9, {"plocha": 4, "h": .5})
 	dej(Napoveda, 8, 0, {"veta": "u23_zvonky", "nez": "mel"}); dej(Napoveda, 24, 0, {"veta": "u23_paky", "nez": "a&!b&c" if Game.diff > 0 else "a&c"}); dej(Napoveda, 42, 0, {"veta": "u23_zluta", "nez": "mo"}); dej(Napoveda, 52, .5, {"veta": "u23_boss", "vzdy": true, "nez": "boss"})
 	zv = dej(Melodie, 15, -3.6, {"model": "zaba", "skupina": "z", "id": "mel", "tony": [[0, 1, 2], [0, 2, 1, 3], [3, 1, 0, 2, 1]]})
 	for i in Hra.diff(3, 4, 4): dej(Zvonek, 12.4 + i * 1.8, 1.8, {"ton": i, "skupina": "z", "model": "zvonek"})
@@ -24,6 +24,12 @@ func build() -> void:
 	ba = dej(Kasna, 53.6, -.0 + 0.0, {"dosah": 2.0}) if false else null; dej(Srdicko, 62, 4.4); dej(Srdicko, 62, -4.4)
 	boss_ = BossVodnik.new(); boss_.L = self; boss_.p = {"r": 9.6, "stred": [62, 0], "mista": [[69, 4.2], [69, -4.2], [62, -8], [55.4, -5], [55.4, 5.6], [62, 8]]}; boss_.position = Vector3(69, -.55, -4.2); enemies.append(boss_)
 	dej(Brana, 68.4, .5, {"kdyz": "boss"}); dej(Cil, 80.6, .5, {"kdyz": "kam1"}); vis = dej(Visici, 76, .5, {"kolikaty": 0, "kdyz": "boss", "id": "kam1", "vety": ["d1_*", "d1_jiskra", "d1_vypr"]}); dej(Napoveda, 73.6, .5, {"veta": "visi_jiskra", "nez": "kam1", "kdyz": "boss", "vzdy": true}); dej(Plosina, 37, 2.7, {"model": "lekin"}); dej(Stranka, 37, 2.7)
+## Vodníkovy hrnečky: vyhlídka z mostu. Pod pokličkami blikají dušičky, po souboji vyletí ven.
+func _hrnicky() -> void:
+	vyhled(37, 0, 6.4, {"sklon": 10.0, "odstup": 30.0, "zdvih": 2.6, "volno": 17.0, "od": 2, "dno": -4.0, "amp": .6, "luna": Vector4(.12, .15, .06, 1.0)})
+	dej(Dokresli, 37, 0, {"dosah": 5.0})
+	for q in [[37.4, -6.2, .85, -30, 1], [50.6, -8.7, 1.1, -60, 1], [42.4, -19.8, 1.45, -20, 0], [52.2, -18.9, 1.3, -65, 0], [61.9, -13.8, 1.15, -35, 1], [70.6, -7.2, .95, -30, 1]]: dej(HrnicekDusicka, q[0], q[1], {"y": -.6, "meritko": q[2], "rot": q[3], "svetlo": q[4] == 1, "kdy": "boss"})
+	kulisa("snura_vodnika", 5.0, -4.9, {"plocha": 2.8, "h": .1, "rot": 0, "kape": 1, "vzdy": true}, Pradlo); dej(Lodicky, 37, 3, {"y": -.6, "mista": [[36.2, 3.8, .5], [39.0, -3.8, .4]]})
 func kruh_t(cx: float, cz: float, r: float) -> void: for c in ter.cells: if Vector2(c.x + .5 - cx, c.y + .5 - cz).length() < r: ter.cells[c][1] = 1
 func _process(dt: float) -> void:
 	super(dt)

@@ -3,11 +3,11 @@ extends Level
 var kb: Vec; var ky: Vec; var gz: Vec; var st: Vec; var k := []; var h := []; var ryb: Vec; var zab: Vec; var hv: Vec; var lek := []; var zd: ZabiDest; var _sk := false
 const G := "k1&k2&k3"
 func build() -> void:
-	title = "Leknínová tůň"
+	title = "Leknínová tůň"; styl.vlneni = .3
 	pole(-4, -3, 12, 6, 0); voda(8, -4, 14, 8, -.6); pole(22, -4, 10, 8, 0); pole(32, -4, 8, 8, 3); pole(40, -4, 6, 8, 6); pole(46, -4, 1, 8, 5.0); pole(47, -4, 2, 8, 4.0); pole(49, -4, 12, 8, 3)
 	voda(51, 4, 10, 4, 2.4); pole(56, 8, 4, 3, 3); voda(61, -4, 6, 8, 2.2); pole(67, -4, 11, 8, 3)
 	cesta([[-3, 0], [7.5, 0]], 2); cesta([[22, 0], [31, .5]], 2); cesta([[33, 0], [59, 0]], 2); cesta([[67, 0], [75, 0]], 2); start(-1, 0)
-	kulisa("mlyn", 56, -9.5, {"plocha": 5, "h": 3.25, "toci": "kolo", "kdyz": G, "osa_toc": Vector3.BACK}); kulisa("lampa", 4, -2.4); kulisa("cedule", 6.4, -2.2, {"rot": -45}); kulisa("lavicka", 27.5, -3.4); kulisa("plot", 70, -3.5); kulisa("plot", 72, -3.5); kulisa("sud", 50, 3.2); kulisa("sud", 50.9, 3.4)
+	kulisa("mlyn", 56, -9.5, {"plocha": 5, "h": 3.25, "toci": "kolo", "kdyz": G, "osa_toc": Vector3.BACK}); kulisa("lampa", 4, -2.4); _hrad(); kulisa("lavicka", 27.5, -3.4); kulisa("plot", 70, -3.5); kulisa("plot", 72, -3.5); kulisa("sud", 50, 3.2); kulisa("sud", 50.9, 3.4)
 	dej(Napoveda, 5, 0, {"veta": "u21_lekniny"}); dej(Napoveda, 27, 0, {"veta": "u21_gejzir", "nez": "gz"}); dej(Napoveda, 35, 0, {"veta": "u21_zelena", "nez": "st"}); dej(Napoveda, 53, 0, {"veta": "u21_kola", "nez": G})
 	for q in [[9.7, 0], [12.3, .9], [17.6, .7], [20.2, 0]]: lek.append(dej(Plosina, q[0], q[1], {"model": "lekin"}))
 	lek.append(dej(Plosina, 15, 1.6, {"model": "lekin", "body": [[15, 0, -1.4]], "rychlost": 1.1, "cekani": 1.0})); dej(Plosina, 13.4, -2.4, {"model": "lekin"})
@@ -23,6 +23,11 @@ func build() -> void:
 	nepritel("kanka", 26, 2, {"od": 1}); nepritel("letavka", 29, -1, {"od": 1}); nepritel("kanka", 43, 1); nepritel("plivnik", 45, -3, {"od": 1}); nepritel("letavka", 55, 1.5); nepritel("pichlous", 58, 2, {"od": 2, "trasa": [[53, 2.4], [60, 2.4]]}); nepritel("kanka", 70, 1.5); nepritel("kanka", 72, -1.5, {"od": 1})
 	rada_kapek(1, 0, 6, 0, 4); kap([[9.7, 0], [12.3, .9], [17.6, .7], [20.2, 0], [13.4, -2.4]]); rada_kapek(23, 0, 28, 0, 4); kap([[30.6, 0, 1.4], [30.6, 0, 2.6]]); rada_kapek(33, 1.8, 36, 1.8, 3); kap([[36.9, 0, 3.7], [38.5, 1, 4.9], [39.1, 0, 5.5]]); rada_kapek(41, 0, 45, 0, 4); rada_kapek(57, 8.6, 59, 8.6, 3); rada_kapek(62, 0, 66, 0, 4); rada_kapek(69, 0, 73, 0, 3)
 	dej(Pismeno, 13.4, -2.4, {"cislo": 1}); hv = dej(Truhla, 76.8, -2.4, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 59.2, 10, {}); dej(Cil, 75, .6)
+## Hrad je jen ve vodě: nejdřív v tůni u leknínů, potom v jezeře pod vyhlídkou při západu slunce.
+func _hrad() -> void:
+	dej(Dokresli, 15, 0, {"dosah": 9.5, "body": [[0, 0, 8.5], [6, 1, 6.0]]}); dej(Dokresli, 44, 0, {"dosah": 5.0}); dej(HradVeVode, 17.4, -2.4, {"y": -.6, "meritko": .84}); kulisa("cedule_dolu", 7.1, -2.3, {"y": 0.0, "rot": -45, "vzdy": true}); dej(Lodicky, 15, 0, {"y": -.6, "mista": [[10.6, 2.7, .5], [20.4, -2.4, .7], [19.4, 2.9, .5], [16.6, 3.1, .3]]})
+	var lu := Vector4(-.150, .012, .052, 1.0); _keep_r.append([Vector2(36, -7), 5.0]); vyhled(44, 0, 5.6, {"sklon": 6.5, "odstup": 30.0, "zdvih": 3.6, "volno": 15.0, "od": 3, "dno": -5.0, "amp": .35, "luna": lu, "luna_barva": Color(1, .78, .42)}); HradVeVode.jezero(self, 44, 0, -12.6, 50.0, 1.6, 1.28, lu)
+func began() -> void: for q in things: if q is Plosina and q.p.model == "lekin": for n: MeshInstance3D in q.find_children("*", "MeshInstance3D", true, false): n.layers = Odraz.BEZ   # ať nezakrývají hrad
 func _process(dt: float) -> void:
 	super(dt)
 	if not _sk and player and u(Vector3(5.6, 0, 0), 1.5) and not talking: _sk = true; Pribeh.prepis(self, Vector3(10, .5, 0), Vector3(7.0, 0, 1.6), "sk21_1", "sk21_2", _dest, ["sk21_3"])
@@ -30,7 +35,7 @@ func _dest() -> void: set_flag("zaby", true); Zvuk.play("promena"); for i in 7: 
 func _zaba(q: Vector3, c: float) -> void:
 	var z := Rig.new("zaba"); add_child(z); z.pose = "pad"; z.global_position = q + Vector3.UP * 12.0; z.rotation.y = randf() * TAU; var tw := z.create_tween(); tw.tween_interval(dl(c)); tw.tween_property(z, "global_position:y", 0.0, dl(.6)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(func(): z.squash(-.45); Zvuk.play("skok_houba", randf_range(1.1, 1.5)); z.pose = "stoj"); tw.tween_property(z, "global_position:y", 1.6, dl(.3)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_property(z, "global_position:y", 0.0, dl(.3)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_interval(1.2); tw.tween_property(z, "scale", Vector3.ONE * .03, .2); tw.tween_callback(z.queue_free)
 func solve(b: Bot) -> void:
-	await b.go(5.6, 0); await b.wait(.3); await b.until(func(): return not talking, 60.0); await b.go(7.4, 0); await b.jump(9.7, 0, .3); await b.jump(12.3, .9, .3); await b.jump(13.4, -2.4, .4); await b.jump(12.3, .9, .3); await b.hop_on(lek[4], 15, .6, 15, .6, 17.6, .7); await b.jump(20.2, 0, .3); await b.jump(23.2, 0)
+	await b.go(5.6, 0); await b.wait(.3); await b.until(func(): return not talking, 60.0); await b.go(7.4, 0); await _tun(b)
 	await b.carry(ryb, [[25, 1]], zab, .1, 1.2); await b.flag("zaba", 20); await b.go(28.6, 1.7); await b.at(kb, 0, -1.1, true); await b.go(28.6, 0); await b.brush(30.6, 0); await b.wait(.6); await b.lift(gz, 33.4, 0)
 	await b.at(ky, 0, 1.1, true); await b.go(35.6, 0); await b.go(36.2, 0); await b.brush(38, 0); await b.wait(1.2); await b.climb(st, 41, -.9)
 	await b.carry(k[0], [[45, -1], [47.5, -1], [49.6, -1]], h[0]); await b.go(50, -.5); await b.go(49.5, .8); await b.jump(47.8, 1.0)
@@ -38,6 +43,17 @@ func solve(b: Bot) -> void:
 	for i in 6: if not get_flag("k2"): await _ostrov(b)
 	await b.flag("k1&k2&k3"); await b.wait(1.5)
 	await b.go(60, 0); await b.go(68, 0); await b.at(hv, -.4, 1.2); await b.wait(1); await b.go(74, .4, .8)
+## Přes tůň: když ho žába shodí zpátky na břeh, zkusí to celé znovu.
+func _tun(b: Bot) -> void:
+	b.vzdej = true
+	for i in 8: if b.fail == "" and player.global_position.x < 21.5: await _lekniny(b)
+	b.vzdej = false
+func _lekniny(b: Bot) -> void:
+	await b.go(7.4, 0); var v: Vec = lek[4]
+	for q in [[9.7, 0], [12.3, .9], [13.4, -2.4], [12.3, .9], [], [17.6, .7], [20.2, 0], [23.2, 0]]:
+		if q.is_empty(): await b.until(func(): return absf(v.global_position.z - .6) < .35, 40.0, "leknín"); await b.jump(15, v.global_position.z, .5, 3.0, v); await b.until(func(): return absf(v.global_position.z - .6) < .35 or player.global_position.x < 8.5, 40.0, "leknín 2")
+		else: await b.jump(q[0], q[1], .4)
+		if b.fail != "" or player.global_position.x < 8.5: return
 func _ostrov(b: Bot) -> void:
 	b.vzdej = true; await _cesta_tam(b); b.vzdej = false
 func _cesta_tam(b: Bot) -> void:

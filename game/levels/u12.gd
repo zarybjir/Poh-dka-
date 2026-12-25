@@ -10,8 +10,9 @@ func build() -> void:
 	pole(63, 3, 1, 3, 5.0); pole(64, 0, 9, 9, 5.0); pole(66, -4, 4, 4, 5.0); pole(66, -9, 4, 5, 7.5); dira(70, -9, 7, 5); pole(77, -11, 7, 9, 7.5); pole(84, -8, 1, 3, 7.5); pole(85, -11, 8, 9, 7.5); pole(79, -13, 4, 2, 9.35); pole(93, -11, 21, 9, 7.5); pole(114, -10, 7, 7, 7.5)
 	cesta([[-3, 0], [15, 0]], 2); cesta([[16, 0], [22, 0], [22, -8]], 2); cesta([[22, -10], [32, -9.5]], 2); cesta([[40, -9], [46.5, -8], [46.5, 5], [51, 5]], 2); cesta([[54, 4.5], [68, 4.5], [68, -9]], 2); cesta([[77, -6.5], [119, -6.5]], 2)
 	start(-1, 0)
-	for h in [[3, -6], [11, -8], [30, -16], [58, -4], [84, -15]]: kulisa("houba_velka", h[0], h[1], {"plocha": 1.5, "meritko": 1.3})
-	kulisa("domek_houba", 13, -8.5, {"plocha": 3, "h": .5}); kulisa("strom_sova", 45, -17.5, {"plocha": 3.5, "h": 5.5}); kulisa("studna", 74, -4, {"plocha": 2}); kulisa("lampa", 44, -3.5); kulisa("cedule", 6, -2.4, {"rot": -45})
+	_les()
+	for h in [[30, -16], [84, -15]]: kulisa("houba_velka", h[0], h[1], {"plocha": 1.5, "meritko": 1.3})
+	kulisa("domek_houba", 13, -8.5, {"plocha": 3, "h": .5}); kulisa("strom_sova", 45, -17.5, {"plocha": 3.5, "h": 5.5}); kulisa("studna", 74, -4, {"plocha": 2}); kulisa("lampa", 44, -3.5); kulisa("cedule", 12.6, -3.3, {"rot": -45})
 	dej(Napoveda, 5, 0, {"veta": "u12_kalisek", "vzdy": true, "nez": "n1"}); dej(Napoveda, 20, -2, {"veta": "u12_houba", "nez": "n2"}); dej(Napoveda, 44, -9, {"veta": "u12_melodie", "nez": "mel"}); dej(Napoveda, 49, 4.5, {"veta": "u12_voda"}); dej(Napoveda, 58, 4, {"veta": "u12_hadanka", "nez": "had"})
 	k1 = dej(Kalisek, 10, -2.6, {"barva": "r"}); n1 = dej(Nacrt, 14.4, 0, {"barva": "r", "id": "n1", "v": 12.2}); dej(Kalisek, 18, 2.6, {"barva": "r"}); n2 = dej(Nacrt, 22, -6, {"barva": "r", "id": "n2", "v": 12.2})
 	rada_kapek(1, 0, 8, 0, 5); kap([[14.4, 0, 2], [14.4, 0, 3], [15.4, 0, 3.4]]); rada_kapek(18, 0, 22, 0, 3); kap([[22, -6, 4.6], [22, -7, 5.8]]); rada_kapek(24, -9.5, 31, -9.5, 4); rada_kapek(46.5, -3, 46.5, 0, 3); rada_kapek(56, 7.5, 62, 7.5, 4); rada_kapek(66, 7, 71, 7, 3); rada_kapek(79, -6.5, 83, -6.5, 3)
@@ -27,8 +28,20 @@ func build() -> void:
 	dej(Nosit, 78.2, -9.6, {"model": "pismeno_B", "odstin": "ff7a4d"})
 	tr = dej(Truhla, 91.4, -9.5, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 86, -10)
 	for h in UKRYT: dej(Kulisa, h[0], h[1], {"model": "houba_velka", "meritko": 1.35, "kol": [.8, 2.0, .8], "rot": h[0] * 40.0})
-	hl = dej(Hledac, 103, -6.5, {"zona": [93.4, -11, 113.6, -2], "zpet": [91.6, -6.5], "ukryty": UKRYT, "trasa": [[95, -8], [103, -5], [112.4, -8], [104, -8.4], [95, -4.6]] if Game.diff > 0 else [[95, -6.5], [112.4, -6.5]], "rychlost": 3.4}); rada_kapek(94.5, -6.5, 112, -6.5, 8); kulisa("domek_houba", 118, -14, {"plocha": 3}); dej(Napoveda, 92, -6.5, {"veta": "ruka_1"})
+	hl = dej(Hledac, 103, -6.5, {"zona": [93.4, -11, 113.6, -2], "zpet": [91.6, -6.5], "ukryty": UKRYT, "trasa": [[95, -8], [103, -5], [112.4, -8], [104, -8.4], [95, -4.6]] if Game.diff > 0 else [[95, -6.5], [112.4, -6.5]], "rychlost": 3.4}); rada_kapek(94.5, -6.5, 112, -6.5, 8); dej(Napoveda, 92, -6.5, {"veta": "ruka_1"})
 	dej(Kasna, 87, -3.4); dej(Cil, 117.6, -6)
+## Les obřích muchomůrek: vyhlídka hned na začátku, pak rostou podél celé stezky, u kamery jen hluboko pod ní.
+func _les() -> void:
+	vyhled(2.0, 0, 7.5, {"sklon": -6.0, "odstup": 27.0, "zdvih": 3.0, "volno": 12.0, "luna": Vector4(.20, .13, .035, 1.0)})
+	dej(Dokresli, 2.0, 0); kulisa("muchomurka_obri", 4, -6.4, {"plocha": 2.6, "h": .5}, Muchomurka)
+	for o in [["muchomurka_vysoka", 8.4, 17.0, -4.0, 1.25, 30], ["muchomurka_obri", -12.5, 22.0, -5.0, 1.0, -20], ["muchomurka_vysoka", -7.5, 30.0, -4.0, 1.35, 90], ["muchomurka_obri", 6.0, 34.0, -4.0, 1.5, 60], ["muchomurka_vysoka", -19.0, 36.0, -5.0, 1.8, 10]]:
+		var n := obr(o[0], 2, 0, o[1], o[2], o[3], o[4], o[5]); var lu: Node3D = n.find_child("lupeny", true, false); Mats.flash(n, Color(.42, .60, .74, clampf(o[2] / 60.0 - .10, 0, .5))); Mats.flash(lu, Color(1, .74, .42, clampf(o[2] / 60.0 - .2, 0, .4))); Mats.glow(lu, .35)
+	kulisa("muchomurka_vysoka", 17.4, -8.2, {"plocha": 2.0, "h": 2.5, "vys": 9.0, "okruh": 3.6, "rot": 20}, Muchomurka)
+	kulisa("muchomurka_obri", 39.5, -19.5, {"plocha": 5.8, "h": -2.0, "rot": 40, "dosah": 13.0}, Muchomurka)
+	kulisa("muchomurka_obri", 59.2, -3.4, {"plocha": 2.4, "h": 5.5, "rot": -45}, Muchomurka); kulisa("muchomurka_vysoka", 66, 13.5, {"plocha": 4.4, "h": -5.0, "vys": 9.0, "okruh": 3.6, "rot": 60, "dosah": 12.0, "svetlo": false}, Muchomurka)
+	for h in [[99, 3.4, -4.5], [108.5, 4.4, -5.5]]: kulisa("muchomurka_vysoka", h[0], h[1], {"plocha": 4.4, "h": h[2], "vys": 9.0, "okruh": 3.6, "rot": h[0] * 30.0, "dosah": 12.0, "svetlo": false}, Muchomurka)
+	kulisa("muchomurka_obri", 121, -13.4, {"plocha": 2.6, "h": 8.0}, Muchomurka)
+	dej(Houbicky, 0, 0, {"mista": [[42.6, -12.3], [44.2, -12.5], [47.8, -12.5]], "ton": 0}); dej(Houbicky, 0, 0, {"mista": [[114.6, -9.3], [115.8, -9.5], [117.0, -9.4], [118.2, -9.5], [119.4, -9.3], [120.3, -8.4]], "ton": 0})
 const UKRYT := [[97, -8.4, 1.5], [101.6, -4.4, 1.5], [106.2, -8.4, 1.5], [110.6, -4.4, 1.5]]
 ## Kosa vyletí, dvakrát sekne do trní a zapíchne se do země.
 func _kosa() -> void:
