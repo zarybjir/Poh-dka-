@@ -33,6 +33,8 @@ def run(r):
     w = r.load('w_sdf')[PAD:-PAD, PAD:-PAD]; rd = r.load('road_sdf')[PAD:-PAD, PAD:-PAD]; c = r.load('c_near', 'r'); sn = r.load('c_near_snow'); B = r.load('buildings')
     ax = axis(NEAR_N, NEAR_SIZE); X, Z = np.meshgrid(ax, ax)
     f = forest(r, True, np.array(c), sn); g = glacier(r, True, sn, np.array(c)); f *= smooth(-w, 3, 12) * smooth(-rd, 2, 7) * (1 - np.clip(g * 1.5, 0, 1))
+    if r.id == 'zion':      # pinyon-juniper on ledges, nothing on the walls
+        gy, gx = np.gradient(blur(r.load('h_final')[PAD:-PAD, PAD:-PAD], .8), 6); f *= 1 - smooth(np.hypot(gx, gy), .70, 1.0); g[:] = 0
     occ = np.ones((NEAR_N, NEAR_N), np.uint8)
     for b in B:
         t = b[4]; u = np.array([math.cos(t), -math.sin(t)]); v = np.array([u[1], -u[0]]); p = np.array([[b[0], b[1]] + sx * u * (b[2] / 2 + 4) + sz * v * (b[3] / 2 + 4) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))])

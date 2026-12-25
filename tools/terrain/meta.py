@@ -10,6 +10,7 @@ ATTRIB = [
  "Terrain Tiles: Mapzen / Tilezen Joerd, AWS Open Data.",
  "Austria terrain: © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich (CC BY 3.0 AT / CC BY 4.0).",
  "Norway terrain: © Kartverket (CC BY 4.0).",
+ "Utah terrain: U.S. Geological Survey, 3D Elevation Program (3DEP) 1-meter DEM, projects UT_ZionNP_QL1_2016, UT_ZionNP_QL2_2016, UT_WashingtonCo_2016, UT_StatewideKane_2020_A20, and 1/3 arc-second DEM (public domain). Data courtesy of the U.S. Geological Survey, https://www.usgs.gov/3d-elevation-program",
  "Global fallback terrain: SRTM / GMTED2010 / ETOPO1 – courtesy of the U.S. Geological Survey and NOAA; EU-DEM produced using Copernicus data and information funded by the European Union.",
 ]
 SCENIC = {
@@ -41,6 +42,21 @@ SCENIC = {
   ('Dalsnibba', 'summit', 11578, 9135, None, 'Vyhlídkový vrchol s převýšením 1400 m nad Geirangerem.'),
   ('Oaldsvatnet – sedlo', 'saddle', 2600, -5000, None, 'Horské jezero mezi hřebeny Tretindane a Oaldsegga.')],
 }
+SCENIC['zion'] = [
+  ('Angels Landing – ohyb řeky', 'gorge', 2480, -330, None, 'Velký oblouk řeky Virgin kolem skály The Organ, stěny kolem 600 m na obou stranách.'),
+  ('The Great White Throne', 'cliff', 1950, 550, None, 'Průlet pod bílou stěnou vysokou přes 700 m, dno kaňonu u řeky.'),
+  ('Temple of Sinawava', 'gorge', 2190, -2300, None, 'Místo, kde se široký kaňon svírá do The Narrows.'),
+  ('The Narrows – ústí Orderville Canyon', 'gorge', 2010, -4250, None, 'Nejužší část kaňonu; nad 200 m nade dnem se stěny rozestupují.'),
+  ('Dvůr patriarchů', 'cliff', 350, 2550, None, 'Tři vrcholy Abraham, Isaac a Jacob nad západním břehem.'),
+  ('The Watchman', 'cliff', -1750, 8450, None, 'Vstup do kaňonu nad Springdale mezi Watchmanem a Mount Kinesava.'),
+  ('Pine Creek – Great Arch', 'gorge', 2050, 5480, None, 'Boční kaňon pod silnicí Zion–Mount Carmel, na konci prudké stoupání k tunelu.'),
+  ('Checkerboard Mesa', 'cliff', 7950, 4550, None, 'Bílý pískovec s křížovým zvrstvením u východního vjezdu do parku.'),
+  ('Parunuweap Canyon', 'gorge', 5500, 9250, None, 'Rovný kaňon východní Virgin, dlouhý průlet se stěnami 300 až 600 m.'),
+  ('Levá větev North Creek – k Subway', 'gorge', -7300, -5000, None, 'Kaňon pod Severním a Jižním strážným andělem.')]
+
+DROP = {'geiranger': ('Austria', 'Utah'), 'zion': ('Austria', 'Norway', 'Terrain Tiles', 'Global fallback')}      # source lines that do not apply
+
+EXTRA = {}      # further peaks per region, filled by regional scripts
 
 def run(r):
     h = r.load('h_final'); H = lambda x, z: float(h[int(np.clip((z + 12288) / 6 + PAD, 0, h.shape[0] - 1)), int(np.clip((x + 12288) / 6 + PAD, 0, h.shape[0] - 1))])
@@ -63,7 +79,7 @@ def run(r):
         i, j = int((p['x'] + 12288) / 6 + PAD), int((p['z'] + 12288) / 6 + PAD); q = 14; w = h[j - q:j + q + 1, i - q:i + q + 1]; k = np.unravel_index(w.argmax(), w.shape)
         p['x'], p['z'], p['y'] = round(float((i - q + k[1] - PAD + .5) * 6 - 12288), 1), round(float((j - q + k[0] - PAD + .5) * 6 - 12288), 1), round(float(w.max()), 1); return p
     F = lambda x, z: float(ff[int(np.clip((z + 49152) / 48, 0, 2047)), int(np.clip((x + 49152) / 48, 0, 2047))])
-    pk = [local_peak(p) for p in peaks(12100, 22, 1500, H)]; extra = {'hallstatt': ['Große Bischofsmütze', 'Hoher Krippenstein', 'Hoher Sarstein', 'Plassen', 'Zwölferkogel'], 'glockner': ['Kitzsteinhorn', 'Johannisberg', 'Hoher Tenn'], 'geiranger': ['Dalsnibba', 'Kvitegga']}[r.id]
+    pk = [local_peak(p) for p in peaks(12100, 22, 1500, H)]; extra = {'hallstatt': ['Große Bischofsmütze', 'Hoher Krippenstein', 'Hoher Sarstein', 'Plassen', 'Zwölferkogel'], 'glockner': ['Kitzsteinhorn', 'Johannisberg', 'Hoher Tenn'], 'geiranger': ['Dalsnibba', 'Kvitegga'], 'zion': ['The West Temple', 'Angels Landing', 'The Great White Throne', 'The Watchman', 'Checkerboard Mesa', 'Mount Kinesava', 'Observation Point', 'Abraham Peak', 'North Guardian Angel', 'Bridge Mountain', 'The East Temple', 'Cathedral Mountain', 'The Sentinel']}.get(r.id, EXTRA.get(r.id, []))
     for x in land:
         if x['class'] == 'peak' and x['name'] in extra and all(p['name'] != x['name'] for p in pk) and inside(x['geom'].centroid.x, x['geom'].centroid.y): c = x['geom'].centroid; pk.append(local_peak(dict(name=x['name'], x=c.x, z=c.y, elevation=x['elevation'] or round(H(c.x, c.y)))))
     pts = lambda src, cl: [dict(name=x['name'], x=round(x['geom'].centroid.x, 1), z=round(x['geom'].centroid.y, 1), y=round(H(x['geom'].centroid.x, x['geom'].centroid.y), 1)) for x in src if x['class'] in cl and x['name'] and inside(x['geom'].centroid.x, x['geom'].centroid.y)]
@@ -79,6 +95,9 @@ def run(r):
             d = (math.sin(math.radians(a)), -math.cos(math.radians(a))); m = sum(H(x + d[0] * t, z + d[1] * t) for t in (-1000, -700, -450, -250, 250, 450, 700, 1000)) / 8
             if best is None or m < best[0]: best = (m, a)
         return best[1]
+    if r.id == 'zion':      # spots on the canyon floor: lowest cell within 200 m
+        for q, s in enumerate(SCENIC[r.id]):
+            i, j = int((s[2] + 12288) / 6 + PAD), int((s[3] + 12288) / 6 + PAD); k = np.unravel_index(h[j - 33:j + 34, i - 33:i + 34].argmin(), (67, 67)); SCENIC[r.id][q] = (*s[:2], round(float(s[2] + (k[1] - 33) * 6)), round(float(s[3] + (k[0] - 33) * 6)), *s[4:])
     sc = [dict(name=n, kind=k, x=x, z=z, ground=round(H(x, z), 1), heading=axis_of(x, z) if a is None else a, note=t) for n, k, x, z, a, t in SCENIC[r.id]]
     lv0, sd0 = r.load('w_level', 'r'), r.load('w_sdf', 'r')
     for q in sc:      # surface = what one flies over: the water level where the spot lies on a lake or fjord
@@ -99,7 +118,9 @@ def run(r):
     m = dict(id=r.id, name=r.name, lat=r.lat, lon=r.lon, projection=f'+proj=tmerc +lat_0={r.lat} +lon_0={r.lon} +k=1 +datum=WGS84', size=NEAR_SIZE, far_size=FAR_SIZE, h_min=rng['h_min'], h_max=rng['h_max'],
              grids=dict(height=[4096, 4096], far_height=[2048, 2048], water_level=[1024, 1024], far_water_level=[1024, 1024]),
              sdf_range=dict(water=48, road=24, far_water=384), sea_level=0.0 if r.id == 'geiranger' else None, buildings=int(len(B)), airfield=air, scenic=sc, peaks=pk, peaks_far=peaks(49000, 14, 7000, F, 13500), places=towns,
-             water=wb, water_far=fwb, waterfalls=pts(wat, {'waterfall'}), bays=pts(wat, {'bay', 'fjord', 'strait'}), saddles=pts(land, {'saddle'}), glaciers=pts(land, {'glacier'}), valleys=pts(land, {'valley'}), sources=[a for a in ATTRIB if not a.startswith('Norway' if r.id != 'geiranger' else 'Austria')])
+             water=wb, water_far=fwb, waterfalls=pts(wat, {'waterfall'}), bays=pts(wat, {'bay', 'fjord', 'strait'}), saddles=pts(land, {'saddle'}), glaciers=pts(land, {'glacier'}), valleys=pts(land, {'valley'}), sources=[a for a in ATTRIB if not a.startswith(DROP.get(r.id, ('Norway', 'Utah')))])
+    if r.id == 'zion': m['waterfalls'] = []      # desert falls: dry or a trickle, the names are pools and rappels
+    if os.path.exists(r.work + '/routes.json'): m['routes'] = json.load(open(r.work + '/routes.json'))
     json.dump(m, open(r.out + '/meta.json', 'w'), ensure_ascii=False, indent=1); print(r.id, 'buildings', len(B), 'peaks', len(pk), 'places', len(towns), 'water', len(wb), 'airfield', air['elevation'], 'meta kB', os.path.getsize(r.out + '/meta.json') // 1000)
     for s in sc: print('   ', s['name'], s['kind'], s['ground'], s['heading'])
 

@@ -16,6 +16,8 @@ REGIONS = {
     'hallstatt': dict(lat=47.530, lon=13.630, name='Hallstatt a Dachstein', utm=33),
     'glockner':  dict(lat=47.090, lon=12.720, name='Großglockner', utm=33),
     'geiranger': dict(lat=62.130, lon=7.050,  name='Geirangerfjord', utm=32),
+    'eiger':     dict(lat=46.588, lon=7.970,  name='Eiger a Lauterbrunnen', utm=32),
+    'zion':      dict(lat=37.265, lon=-112.970, name='Kaňon Zion', utm=12),
 }
 
 # centre x, z, heading [deg, 0 = north, clockwise], length, width
@@ -23,6 +25,8 @@ AIRFIELD = {
     'hallstatt': dict(x=4150., z=-2785., heading=108., length=850., width=40., name='Obertraun'),
     'glockner':  dict(x=5580., z=-5040., heading=12., length=850., width=40., name='Ferleiten'),
     'geiranger': dict(x=6335., z=-4405., heading=164., length=850., width=40., name='Eidsvatnet'),
+    'zion':      dict(x=-7300., z=9900., heading=4., length=850., width=40., name='Rockville Bench'),
+    'eiger':     dict(x=-7041., z=-9772., heading=226.5, length=850., width=40., name='Interlaken', paved=True),
 }
 def airfield_dist(rid, X, Z, grow_l=0., grow_w=0.):
     """Distance outside the (grown) runway rectangle in metres, 0 inside."""

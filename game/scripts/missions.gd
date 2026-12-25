@@ -5,6 +5,8 @@ const REGIONS := {
 	"hallstatt": {name = "Hallstatt a Dachstein", winter = 0.0, music = "flight_alps", start = [1900, -7400, 420, 175]},
 	"glockner": {name = "Großglockner", winter = 1.0, music = "flight_winter", start = [2600, 1900, 700, 305]},
 	"geiranger": {name = "Geirangerfjord", winter = 0.0, music = "flight_fjord", start = [-1300, -9500, 450, 178]},
+	"eiger": {name = "Eiger a Lauterbrunnen", winter = 0.0, music = "flight_alps", start = [-5200, -5000, 480, 176]},
+	"zion": {name = "Kaňon Zion", winter = 0.0, music = "flight_fjord", start = [-1900, 8000, 330, 25]},
 }
 const WX := {"jasno": "Jasno", "polojasno": "Polojasno", "inverze": "Inverze", "opar": "Opar", "zataženo": "Zataženo", "bouře": "Bouře", "sněžení": "Sněžení"}
 
@@ -29,6 +31,9 @@ const CAMPAIGN := [
 	{id = "prejezd", name = "Přes Dachstein", region = "hallstatt", brief = "crossing", weather = "polojasno", sun_elev = 28.0, sun_az = 215.0, music = "flight_alps", weapons = false,
 		desc = "Trasa stoupá od jezera přes ledovec a sedlo Hunerscharte na jižní stranu a vrací se průsmykem ke Gosauským jezerům. Osluněné svahy vytvářejí stoupavé proudy.", medals = [0, 7600, 11500],
 		phases = [{t = "rings", text = "Přelet hlavního hřebene", count = 24, route = DACHSTEIN, limit = 480.0, max_miss = 7}]},
+	{id = "zion", name = "Kaňon Zion", region = "zion", weather = "jasno", sun_elev = 27.0, sun_az = 118.0, music = "flight_fjord", weapons = false,
+		desc = "Trať sleduje řeku Virgin mezi pískovcovými stěnami vysokými přes 800 metrů a končí u skalního amfiteátru Temple of Sinawava.", medals = [0, 7000, 10500],
+		phases = [{t = "rings", text = "Průlet kaňonem", count = 24, route = "zion_canyon", agl = 85.0, limit = 330.0, max_miss = 7}]},
 	{id = "show", name = "Letecký den", region = "hallstatt", brief = "aerobatics", weather = "jasno", sun_elev = 38.0, sun_az = 235.0, music = "flight_alps", weapons = false, start = [2300, -7800, 800, 175],
 		desc = "Diváci sledují program z břehu a z lodí. Za různé prvky roste násobek bodů, opakování ho nezvyšuje.", medals = [0, 7000, 13000],
 		phases = [{t = "tricks", text = "Předvedení povinných prvků", need = {loop = 1, roll = 1, immel = 1}, limit = 150.0}, {t = "tricks", text = "Volná sestava", points = 5000, limit = 170.0}]},
@@ -39,6 +44,9 @@ const CAMPAIGN := [
 		desc = "Dopravní letoun míří z Fuschského údolí přes Hochtor na jih. Protivník se ho pokusí zastavit.", medals = [0, 3800, 6200],
 		phases = [{t = "escort", text = "Ochrana dopravního letounu", route = [[7400, -10600, 700], [5800, -5600, 750], [5200, -1000, 520], [6900, 3400, 600], [9900, 6900, 800]],
 			waves = [[{type = "scout", n = 2, time = 14.0, target = "escort"}], [{type = "fighter", n = 2, time = 75.0, target = "escort"}], [{type = "scout", n = 2, time = 140.0, target = "escort"}, {type = "fighter", n = 1, time = 140.0}], [{type = "fighter", n = 2, time = 205.0, target = "escort"}]]}]},
+	{id = "lauterbrunnen", name = "Údolí vodopádů", region = "eiger", weather = "polojasno", sun_elev = 24.0, sun_az = 122.0, music = "flight_alps", weapons = false,
+		desc = "Let údolím Lauterbrunnen mezi svislými stěnami a kolem vodopádu Staubbach až do závěru pod Jungfrau.", medals = [0, 7600, 11500],
+		phases = [{t = "rings", text = "Průlet údolím Lauterbrunnen", count = 26, route = "lauterbrunnen", agl = 95.0, weave = 90.0, limit = 360.0, max_miss = 7}]},
 	{id = "ledovec", name = "Nad ledovcem Pasterze", region = "glockner", brief = "glacier_rings", weather = "jasno", sun_elev = 17.0, sun_az = 140.0, music = "flight_winter", weapons = false, 
 		desc = "Trať stoupá údolím k největšímu rakouskému ledovci, překračuje Riffltor a klesá k přehradám nad Kaprunem.", medals = [0, 6800, 10500],
 		phases = [{t = "rings", text = "Průlet kruhy nad ledovcem", count = 22, route = PASTERZE, limit = 330.0, max_miss = 6}]},
@@ -52,12 +60,19 @@ const CAMPAIGN := [
 	{id = "bombardery", name = "Ochrana přehrady", region = "glockner", brief = "bombers", weather = "polojasno", sun_elev = 30.0, sun_az = 195.0, music = "combat_1", skill = 0.5, start = [-1500, -6600, 1500, 200],
 		desc = "Svaz bombardérů letí od jihu k přehradě Mooserboden. Úkolem je zastavit ho dřív, než k ní doletí.", medals = [0, 4800, 6800],
 		phases = [{t = "kill", text = "Zastavení bombardérů před přehradou", guard = [200, -8700, "Bombardéry dosáhly přehrady"], waves = [[{type = "bomber", n = 3, route = [[-7000, 11000, 1700], [-6600, 3000, 1500], [-5600, -3500, 1000], [200, -8700, 900], [2000, -11500, 1200]]}, {type = "fighter", n = 2, at = [-6000, 5500, 1900]}, {type = "scout", n = 2, at = [-5200, 2500, 1700]}]]}]},
+	{id = "eiger", name = "Severní stěna", region = "eiger", weather = "polojasno", sun_elev = 20.0, sun_az = 292.0, music = "combat_1", skill = 0.42,
+		desc = "Trať vede pod severní stěnou Eigeru do Grindelwaldu. U Kleine Scheidegg čekají stíhací letouny protivníka.", medals = [0, 7800, 11500],
+		phases = [{t = "rings", text = "Přelet pod severní stěnou", count = 22, route = "eiger_nordwand", agl = 130.0, limit = 400.0, max_miss = 7, ambush = {ring = 9, type = "fighter", n = 2, dist = 1700.0}},
+			{t = "kill", text = "Obrana Grindelwaldu", waves = [[{type = "fighter", n = 2, dist = 2600.0}, {type = "scout", n = 2, dist = 2600.0}]]}]},
 	{id = "vanice", name = "Vánice", region = "glockner", brief = "blizzard", weather = "sněžení", sun_elev = 20.0, sun_az = 180.0, music = "flight_winter", skill = 0.45,
 		desc = "Trasa vede od přehrad přes Kalser Tauern do údolí. Viditelnost je nízká a u sedla čekají protivníci.", medals = [0, 7500, 11000],
 		phases = [{t = "rings", text = "Průlet sedlem Kalser Tauern", count = 22, route = TAUERN, limit = 400.0, max_miss = 7, say = "weather", ambush = {ring = 11, type = "fighter", n = 2, dist = 1500.0}}]},
 	{id = "kanon", name = "Závod kaňonem", region = "geiranger", brief = "canyon_race", weather = "polojasno", sun_elev = 16.0, sun_az = 255.0, music = "race", weapons = false, medal_by = "place", medals = [3, 2, 1],
 		desc = "Závod začíná v Eidsdalu, vede úzkým údolím a prudce klesá mezi stěny Geirangerfjordu.",
 		phases = [{t = "rings", text = "Závod do Hellesyltu", count = 26, route = EIDSDAL, rivals = 3, pace = 0.86}]},
+	{id = "narrows", name = "The Narrows", region = "zion", weather = "jasno", sun_elev = 38.0, sun_az = 200.0, music = "race", weapons = false, medal_by = "place", medals = [3, 2, 1],
+		desc = "Závod nejužší částí kaňonu Zion. Mezi stěnami je místy méně než dvě stě metrů.",
+		phases = [{t = "rings", text = "Závod soutěskou", count = 20, route = "narrows", agl = 150.0, rivals = 3, pace = 0.80}]},
 	{id = "roj", name = "Roj", region = "geiranger", brief = "drones", weather = "bouře", sun_elev = 22.0, sun_az = 230.0, music = "combat_2", skill = 0.55, start = [-1300, -9500, 500, 178],
 		desc = "Bezpilotní letouny přilétají ve skupinách a snaží se cíl obklíčit. Bouře zhoršuje viditelnost a způsobuje turbulence.", medals = [0, 6000, 9000],
 		phases = [{t = "kill", text = "Zničení roje", waves = [[{type = "drone", n = 4}], [{type = "drone", n = 5, dist = 2600.0}], [{type = "drone", n = 3}, {type = "ace", n = 1, dist = 3000.0}]]}]},
@@ -75,9 +90,12 @@ const RACES := [
 	{id = "cas_hochtor", name = "Hochtor", region = "glockner", weather = "polojasno", sun_elev = 12.0, sun_az = 230.0, route = FUSCHER, count = 26, desc = "Podél vysokohorské silnice z Fuschského údolí do Heiligenblutu."},
 	{id = "cas_fjord", name = "Fjord", region = "geiranger", weather = "jasno", sun_elev = 18.0, sun_az = 270.0, route = FJORD, count = 28, weave = 120.0, desc = "Celá délka fjordu od severu až do Geirangeru."},
 	{id = "cas_eidsdal", name = "Eidsdal", region = "geiranger", weather = "zataženo", sun_elev = 30.0, sun_az = 180.0, route = EIDSDAL, count = 28, desc = "Údolím k útesům a prudce dolů na hladinu fjordu."},
+	{id = "cas_zion", name = "Zion", region = "zion", weather = "jasno", sun_elev = 20.0, sun_az = 250.0, route = "zion_canyon", agl = 75.0, count = 26, desc = "Celý kaňon Zion od Springdale k Temple of Sinawava."},
+	{id = "cas_lauterbrunnen", name = "Lauterbrunnen", region = "eiger", weather = "jasno", sun_elev = 30.0, sun_az = 200.0, route = "lauterbrunnen", agl = 80.0, count = 28, desc = "Celé údolí mezi stěnami od Zweilütschinen pod Schmadribach."},
+	{id = "cas_jungfrau", name = "Jungfraujoch", region = "eiger", weather = "jasno", sun_elev = 17.0, sun_az = 255.0, route = "jungfraujoch", agl = 110.0, count = 26, desc = "Po Velkém Aletschském ledovci do sedla a prudce dolů přes severní stěny."},
 ]
 # časy pro stříbro a zlato (sekundy); nastaveno podle průletů autopilota
-const RACE_T := {"cas_jezero": [300, 236, 198], "cas_gosau": [248, 195, 163], "cas_pasterze": [196, 155, 130], "cas_hochtor": [228, 179, 150], "cas_fjord": [314, 247, 207], "cas_eidsdal": [278, 218, 183]}
+const RACE_T := {"cas_jezero": [300, 236, 198], "cas_gosau": [248, 195, 163], "cas_pasterze": [196, 155, 130], "cas_hochtor": [228, 179, 150], "cas_fjord": [314, 247, 207], "cas_eidsdal": [278, 218, 183], "cas_zion": [121, 95, 80], "cas_lauterbrunnen": [135, 106, 89], "cas_jungfrau": [126, 99, 83]}
 
 const TUTORIAL := {id = "vycvik", name = "Výcvik", region = "hallstatt", weather = "jasno", sun_elev = 40.0, sun_az = 160.0, music = "flight_alps", start = [2300, -7600, 550, 175], medals = [0, 0, 0],
 	desc = "Základy řízení, průlety kruhy, střelba a akrobacie. Letoun lze ztratit bez omezení počtu pokusů.", phases = [{t = "tutorial", text = ""}]}
@@ -85,7 +103,7 @@ const TUTORIAL := {id = "vycvik", name = "Výcvik", region = "hallstatt", weathe
 static func race(m: Dictionary) -> Dictionary:
 	var d := m.duplicate(true)
 	var ph := {t = "rings", text = "Průlet tratí v nejkratším čase", count = d.count, route = d.route}
-	for k: String in ["laps", "closed", "weave"]: if d.has(k): ph[k] = d[k]
+	for k: String in ["laps", "closed", "weave", "agl"]: if d.has(k): ph[k] = d[k]
 	if d.has("start_o"): ph.start = d.start_o
 	d.merge({music = "race", weapons = false, time_attack = true, medal_by = "time", phases = [ph]})
 	d.medals = RACE_T[d.id]
@@ -95,7 +113,19 @@ static func prep(m: Dictionary) -> Dictionary:
 	if m.is_empty(): return m
 	var d := race(m) if m.has("route") else m.duplicate(true)
 	if not d.has("winter"): d.winter = REGIONS[d.region].winter
+	for ph: Dictionary in d.get("phases", []):
+		if ph.get("route") is String: ph.route = _region_route(d.region, ph.route, ph.get("agl", 90.0))
 	return d
+
+## Trasa dnem kaňonu uložená v datech oblasti
+static func _region_route(r: String, id: String, agl: float) -> Array:
+	var m: Variant = JSON.parse_string(FileAccess.get_file_as_string(Region.base_dir + "/" + r + "/meta.json"))
+	var o := []
+	if m is Dictionary:
+		for q: Dictionary in m.get("routes", []):
+			if q.id == id:
+				for i in range(0, q.points.size(), 2): o.append([q.points[i][0], q.points[i][1], agl])
+	return o
 
 static func by_id(id: String) -> Dictionary:
 	if id == "vycvik": return prep(TUTORIAL)

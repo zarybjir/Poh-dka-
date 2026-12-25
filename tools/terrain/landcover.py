@@ -7,7 +7,7 @@ os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', CURL_CA_BUNDLE='/roo
 def grid_classes(r, n, size, pad, ovr):
     step = size / n; half = size / 2 + (pad + 4) * step
     w, s, e, nn = r.bbox_ll(half)
-    name = f'N{int(s // 3 * 3):02d}E{int(w // 3 * 3):03d}'
+    name = f'N{int(s // 3 * 3):02d}{"E" if w >= 0 else "W"}{abs(int(w // 3 * 3)):03d}'
     kw = {} if ovr is None else dict(overview_level=ovr)
     with rasterio.open(f'/vsicurl/https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{name}_Map.tif', **kw) as d:
         win = from_bounds(w, s, e, nn, d.transform).round_offsets().round_lengths()

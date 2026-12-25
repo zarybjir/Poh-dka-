@@ -15,6 +15,7 @@ var h_min := 0.0
 var h_rng := 1.0
 var vscale := 1.0
 var vbase := 0.0
+var valley := 0.0 # výška údolních den, u které leží opar
 var raw: PackedByteArray
 var far_raw: PackedByteArray
 var wl_raw: PackedByteArray
@@ -71,6 +72,11 @@ func load_region(rid: String) -> void:
 	h_min = up(meta.h_min)
 	h_rng = up(meta.h_max) - h_min
 	raw = _zst(d + "height.zst", N * N * 2)
+	var hs := PackedInt32Array()
+	for j in range(40, N, 64):
+		for i in range(40, N, 64): hs.append(raw.decode_u16((j * N + i) * 2))
+	hs.sort()
+	valley = h_min + hs[int(hs.size() * 0.07)] / 65535.0 * h_rng
 	far_raw = _zst(d + "far_height.zst", FN * FN * 2)
 	wl_raw = _zst(d + "water_level.zst", 1024 * 1024 * 2)
 	t_height = ImageTexture.create_from_image(Image.create_from_data(N, N, false, Image.FORMAT_R16, raw))

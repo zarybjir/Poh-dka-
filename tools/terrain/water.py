@@ -51,6 +51,7 @@ def level_of(h, m, kind):
 def run(r, name, h, n, size, pad, min_area, ss, known={}):
     """h: DEM (n+2pad)². Returns dict with sdf, level map, per-body info; h modified: flattened + carved."""
     step = size / n; N = n + 2 * pad; org = -N * step / 2; B = bodies(r, N * step / 2, min_area)
+    if r.id == 'zion': import zion_water; B = zion_water.adjust(r, h, name, B)
     still = np.zeros((N * ss, N * ss), np.uint8); info = []; lev = np.full((N, N), np.nan, np.float32)
     raw = h.copy(); cuts = []
     for b in B:

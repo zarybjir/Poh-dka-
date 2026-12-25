@@ -24,7 +24,7 @@ def base(r, near):
     w = r.load('w_sdf')[PAD:-PAD, PAD:-PAD] if near else r.load('far_w_sdf'); n = a.shape[0]; step = 6. if near else 48.
     h = r.load('h_final')[PAD:-PAD, PAD:-PAD] if near else r.load('far_final')
     # blue shadow light on a cliff looks like snow: real summer snow is on a glacier, high up, or seen lit by the sun
-    hi = {'hallstatt': 2250., 'glockner': 2450., 'geiranger': 1150.}[r.id]; sn = sn * np.maximum(np.maximum(smooth(best, .12, .3), smooth(g, .1, .4)), smooth(h, hi - 150, hi + 100))
+    hi = {'hallstatt': 2250., 'glockner': 2450., 'geiranger': 1150., 'eiger': 2750.}[r.id]; sn = sn * np.maximum(np.maximum(smooth(best, .12, .3), smooth(g, .1, .4)), smooth(h, hi - 150, hi + 100))
     # hard switch snow / no snow between dates leaves speckled rims: median there
     hs = (sn > .5).astype(np.uint8); rim = cv2.dilate(hs, np.ones((5, 5), np.uint8)) - cv2.erode(hs, np.ones((5, 5), np.uint8)); k = blur(rim.astype(np.float32), 1)[..., None]
     if k.max() > 0: a = a + (np.dstack([cv2.medianBlur(a[..., q], 5) for q in range(3)]) - a) * np.clip(k * 1.5, 0, 1)
@@ -46,7 +46,7 @@ def base(r, near):
     m = f > .8; fm = np.median(a[m], axis=0) if m.sum() > 1000 else np.array([.02, .035, .015], np.float32); off = max(fm[2] - .62 * fm[1], 0); a[..., 2] = np.maximum(a[..., 2] - off * np.exp(-L / .12), .25 * a[..., 2]); a[..., 1] = np.maximum(a[..., 1] - off * .3 * np.exp(-L / .12), .3 * a[..., 1])
     a *= GAIN[r.id]; L = lum(a)
     # deconvolution of the 10 m sensor blur in the log domain
-    lg = np.log(np.maximum(L, .004)); hp = lg - blur(lg, 1.5 if near else 1.0); hp2 = lg - blur(lg, 5 if near else 2.0); amt = (.85 * hp + .18 * hp2) * (1 - .5 * np.clip(g, 0, 1)) if near else .45 * hp; del hp, hp2, lg
+    lg = np.log(np.maximum(L, .004)); hp = lg - blur(lg, 1.5 if near else 1.0); hp2 = lg - blur(lg, 5 if near else 2.0); amt = (.85 * hp + .18 * hp2) * (1 - .5 * np.clip(g, 0, 1)) * (.2 if r.has('si_detail') else 1) if near else .45 * hp; del hp, hp2, lg
     a *= np.exp(np.clip(amt, -.45, .4))[..., None]
     sl = np.hypot(*np.gradient(h, step))
     if near:   # sub-pixel texture: crevices darker / ribs lighter on rock, crown mottling in forest, fine grain elsewhere
@@ -75,7 +75,7 @@ def run(r):
     X, Z = np.meshgrid(*[axis(NEAR_N, NEAR_SIZE).astype(np.float32)] * 2); d = airfield_dist(r.id, X, Z, 25, 12)
     wc = r.load('wc_near')[PAD:-PAD, PAD:-PAD]; m = (d < 700) & (wc == 30) & (r.load('m_forest') < .05) & (r.load('road_sdf')[PAD:-PAD, PAD:-PAD] < -15) & (r.load('w_sdf')[PAD:-PAD, PAD:-PAD] < -20)
     grass = np.median(a[m], 0) if m.sum() > 200 else np.array([.075, .10, .045], np.float32); z = noise(NEAR_N, NEAR_N, 40, 6, 13, False)[..., None]
-    k = ((1 - smooth(d, 0, 22)) * (r.load('w_sdf')[PAD:-PAD, PAD:-PAD] < -4))[..., None]; a = a + (grass * (1 + .12 * z) - a) * k * .85
+    k = ((1 - smooth(d, 0, 22)) * (r.load('w_sdf')[PAD:-PAD, PAD:-PAD] < -4))[..., None]; a = a + (grass * (1 + .12 * z) - a) * k * (0 if AIRFIELD[r.id].get('paved') else .85)
     # far tone follows the near map at the seam: smooth log-ratio field, fading out over ~6 km
     na = cv2.resize(a, (512, 512), interpolation=cv2.INTER_AREA); o = (FAR_N - 512) // 2; s = slice(o, o + 512); lr = np.log(np.maximum(na, .003)) - np.log(np.maximum(b[s, s], .003)); ok = np.abs(lr).max(2) < 1.2
     lr = np.dstack([blur((lr[..., q] * ok).astype(np.float32), 24) for q in range(3)]) / np.maximum(blur(ok.astype(np.float32), 24), .05)[..., None]; E = np.dstack([np.pad(lr[..., q], o, 'edge') for q in range(3)])

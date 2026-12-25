@@ -8,6 +8,7 @@ var reg: Region
 var boats: Array[Dictionary] = []
 var cabins: Array[Dictionary] = []
 var falls: Array[ShaderMaterial] = []
+var _mist: ShaderMaterial
 var sock: Node3D
 var cable: Array[Vector3] = []
 var t := 0.0
@@ -255,6 +256,7 @@ func _fall(c: Vector2, off: float, foam: Texture2D, wid: float) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var L := 0.0
 	for i in range(1, pts.size()): L += pts[i].distance_to(pts[i - 1])
+	wid *= clampf(L / 190.0, 0.8, 1.7)
 	var acc := 0.0
 	for i in pts.size():
 		if i > 0: acc += pts[i].distance_to(pts[i - 1])
@@ -264,6 +266,7 @@ func _fall(c: Vector2, off: float, foam: Texture2D, wid: float) -> void:
 		var ww := wid * (0.45 + 0.75 * acc / L)
 		for s in 2:
 			st.set_uv(Vector2(s, acc / L))
+			st.set_color(Color(smoothstep(0.86, 0.62, nn.y), 0, 0))
 			st.set_normal(nn)
 			st.add_vertex(pts[i] + sd * ww * (s - 0.5) * 2.0)
 	for i in pts.size() - 1:
@@ -282,6 +285,32 @@ func _fall(c: Vector2, off: float, foam: Texture2D, wid: float) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 12000.0
 	add_child(mi)
+	# tříšť tam, kde končí svislý pád
+	var foot := pts.size() - 1
+	for i in range(8, pts.size()):
+		if reg.normal(pts[i].x, pts[i].z).y > 0.80 and pts[0].y - pts[i].y > 40.0:
+			foot = i
+			break
+	if _mist == null:
+		_mist = ShaderMaterial.new()
+		_mist.shader = load("res://shaders/mist.gdshader")
+		w.register(_mist)
+		_mist.set_shader_parameter("t_f", foam)
+		_mist.set_shader_parameter("sky_amb", w.amb)
+		_mist.set_shader_parameter("sun_col", w.sun_col)
+		falls.append(_mist)
+	if w.winter < 0.5:
+		for i in 4:
+			var q := MeshInstance3D.new()
+			q.mesh = QuadMesh.new()
+			q.material_override = _mist
+			var sz := clampf(L * 0.20, 26.0, 75.0) * (1.0 - 0.13 * i)
+			q.scale = Vector3(sz * 1.5, sz, 1.0)
+			var pp := pts[maxi(foot - i * 3, 0)]
+			q.position = pp + Vector3(_rng.randf_range(-10, 10), sz * 0.22, _rng.randf_range(-10, 10)) + reg.normal(pp.x, pp.z) * 9.0
+			q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			q.visibility_range_end = 6000.0
+			add_child(q)
 
 func step(dt: float) -> void:
 	t += dt

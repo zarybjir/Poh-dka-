@@ -63,6 +63,12 @@ func _live(w: World, cam: Camera3D) -> void:
 					w.env.set(c[1], str_to_var(c[2]))
 				"mat":
 					for m: ShaderMaterial in w.mats: m.set_shader_parameter(c[1], str_to_var(c[2]))
+				"ptaci": # ptaci DRUH ahead side up
+					var q := c[2].split_floats(",") if c.size() > 2 else PackedFloat64Array([120.0, 0.0, 0.0])
+					w.birds.spawn(cam.position, -cam.basis.z * 80.0, c[1])
+					var fl: Dictionary = w.birds.flocks[-1]
+					var bz := cam.basis
+					fl.c = cam.position - bz.z * q[0] + bz.x * q[1] + bz.y * q[2]
 				"fov":
 					cam.fov = float(c[1])
 				"shot":

@@ -43,7 +43,7 @@ void fragment() {
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.12;
 	float self_ = mix(0.45, 1.0, smoothstep(0.05, 0.75, hgt));
-	AO = n.a * occ * self_ * mix(0.2, 1.0, ml.w);
-	EMISSION = ALBEDO * ml.rgb * occ * self_;
+	AO = mix(0.4, 1.0, n.a * occ) * mix(0.75, 1.0, self_) * mix(0.35, 1.0, ml.w) * 1.15;
+	EMISSION = ALBEDO * ml.rgb * mix(0.5, 1.0, occ);
 	v_sun = sun_vis(wpos) * cloud_shadow(wpos) * mix(0.5, 1.0, occ) * self_;
 }

@@ -9,6 +9,7 @@ def it(t):
 sec('Krajina')
 for m in sorted(glob.glob(G + 'regions/*/meta.json')):
     for s in json.load(open(m)).get('sources', []): it(s)
+it('Rock relief textures (game/textures/relief_*.png) and cliff detail in all Alpine and Norwegian areas (tools/terrain/rock_tiles.npy): derived from swissALTI3D 0.5 m, © swisstopo (Open Government Data).')
 it('Soubory game/regions/*/buildings.bin a kanál cest v masks.png jsou odvozené z dat OpenStreetMap a Overture Maps a šíří se pod licencí ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/')
 sec('Letadla a protivníci')
 for d in ('aircraft', 'enemies'):

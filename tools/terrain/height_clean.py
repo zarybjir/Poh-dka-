@@ -26,9 +26,12 @@ def repair(r, h):
 
 if __name__ == '__main__':
     for rid in sys.argv[1:] or REGIONS:
-        r = Region(rid); h = repair(r, r.load('raw_near').copy())
+        r = Region(rid); h = r.load('raw_near').copy(); lidar = r.has('raw_near_lo')
+        if lidar:      # 6 m block means of 1 m lidar: no filtering; hollows take the lower quantile so that slot canyon floors stay open
+            lo = r.load('raw_near_lo'); q = cv2.GaussianBlur(h, (0, 0), 1.6) - h; k = np.clip((q - 1.) / 4, 0, 1); h += (lo - h) * k * k * (3 - 2 * k); del lo, q, k
+        else: h = repair(r, h)
         # slight low-pass: removes the grid pattern left by the 10 m -> tile resampling of the source
-        h = cv2.GaussianBlur(h, (0, 0), .75 if rid != 'geiranger' else 1.0)
+        if not lidar: h = cv2.GaussianBlur(h, (0, 0), .75 if rid != 'geiranger' else 1.0)
         if rid == 'geiranger':     # lumpy interpolation blobs on the fjord walls: smooth them, detail.py rebuilds the relief
             q = cv2.GaussianBlur(h, (0, 0), 5); gy, gx = np.gradient(q, 6); k = np.clip((np.hypot(gx, gy) - .8) / .5, 0, 1); k = cv2.GaussianBlur(k, (0, 0), 4)
             h = h + (cv2.GaussianBlur(h, (0, 0), 4) - h) * k * .85

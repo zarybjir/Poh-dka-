@@ -5,16 +5,18 @@ from pyproj import Transformer
 from common import *
 S2 = 'https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/'
 TILES = {'hallstatt': ['33/T/UN', '33/T/VN', '33/U/UP', '33/U/VP'], 'glockner': ['33/T/UN', '33/T/UM', '32/T/QT', '32/T/QS'],
-         'geiranger': ['32/V/LP', '32/V/MP', '32/V/LQ', '32/V/MQ']}
-MONTHS = {'hallstatt': (7, 8, 9), 'glockner': (7, 8, 9), 'geiranger': (7, 8, 9)}
+         'geiranger': ['32/V/LP', '32/V/MP', '32/V/LQ', '32/V/MQ'],
+         'eiger': ['32/T/MS', '32/T/LS', '32/T/MT', '32/T/LT'],
+         'zion': ['12/S/TG', '12/S/UG', '12/S/TF', '12/S/UF']}
+MONTHS = {'hallstatt': (7, 8, 9), 'glockner': (7, 8, 9), 'geiranger': (7, 8, 9), 'eiger': (7, 8, 9), 'zion': (5, 6, 7)}      # zion: sun 65-73 deg, before/around the solstice
 YEARS = range(2019, 2027)
 os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif', GDAL_HTTP_MAX_RETRY='5', GDAL_HTTP_RETRY_DELAY='2',
                   CURL_CA_BUNDLE='/root/.ccr/ca-bundle.crt', AWS_NO_SIGN_REQUEST='YES', GDAL_CACHEMAX='256', VSI_CACHE='TRUE')
 
-def scenes(tile):
+def scenes(tile, months=(7, 8, 9)):
     out = []
     for y in YEARS:
-        for m in (7, 8, 9):
+        for m in months:
             t = requests.get(S2, params={'list-type': 2, 'prefix': f'sentinel-2-c1-l2a/{tile}/{y}/{m}/', 'delimiter': '/'}, timeout=60).text
             out += [p for p in re.findall(r'<Prefix>([^<]+_L2A/)</Prefix>', t)]
     return out
@@ -42,7 +44,7 @@ if __name__ == '__main__':
     for rid in sys.argv[1:] or REGIONS:
         r = Region(rid); p = os.path.join(r.work, 's2_scenes.pkl'); al = []
         for t in TILES[rid]:
-            s = scenes(t)
+            s = scenes(t, MONTHS[rid])
             with ThreadPoolExecutor(6) as ex: got = [x for x in ex.map(lambda q: score(r, q), s) if x]
             for g in got: g['tile'] = t
             al += got; print(rid, t, len(s), len(got), flush=True)

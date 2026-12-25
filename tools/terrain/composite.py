@@ -36,7 +36,7 @@ def illum(h, step, az, el):
 GROUP = np.zeros(256, np.uint8); GROUP[[10, 95]] = 1; GROUP[[20, 30, 40, 90, 100]] = 2; GROUP[[50, 60]] = 3; GROUP[70] = 4    # 0 water/other
 EB = np.linspace(0, 1, 26)
 
-def curves(refl, e, g, ok, el):
+def curves(refl, e, g, ok, el, hue=False):
     """Median reflectance per illumination bin for each group & band -> multiplicative correction curves normalised to flat ground."""
     out = np.ones((5, 5, len(EB)), np.float32); ref = math.sin(math.radians(el))
     for k in (1, 2, 3, 4):
@@ -53,6 +53,7 @@ def curves(refl, e, g, ok, el):
             med = np.interp(EB, EB[v], med[v]); med = np.convolve(np.pad(med, 1, 'edge'), [.25, .5, .25], 'valid')
             med = np.convolve(np.pad(med, 1, 'edge'), [.25, .5, .25], 'valid')      # not forced monotonic: sen2cor over-corrects steep slopes
             out[k, b] = np.clip(np.interp(ref, EB, med) / med, .6, 6)
+        if hue: out[k] = np.exp(np.log(out[k, :3]).mean(0))      # red walls below cream tops: brightness only, a per-band fit would bleach the walls
     return out
 
 @nb.njit(parallel=True, cache=True)
@@ -108,7 +109,7 @@ def run(r, near):
         x = info[k][0]; e = illum(h, step, x['az'], x['el']); p = os.path.join(r.work, f'_e{k}.npy'); np.save(p, e)
         scl = S[k, 5][sub]; refl = S[k, :5][(slice(None),) + sub].astype(np.float32) / 4e4; ndsi = (refl[1] - refl[4]) / (refl[1] + refl[4] + 1e-4)
         sn = (ndsi > .4) & (refl[1] > .12); ok = (refl[0] > 0) & ~np.isin(scl, (0, 1, 8, 9, 10)) & (sn == (g[sub] == 4))
-        c = curves(refl, e[sub], g[sub], ok, x['el'])
+        c = curves(refl, e[sub], g[sub], ok, x['el'], r.id == 'zion')
         E.append(p); CU.append(c)
         for q in (1, 2, 3, 4):
             m = ok & (g[sub] == q) & (e[sub] > .45)

@@ -9,8 +9,8 @@ from PIL import Image
 from scipy import ndimage as nd
 Image.MAX_IMAGE_PIXELS = None
 A = argparse.ArgumentParser(); A.add_argument('id'); A.add_argument('--src', required=True)
-A.add_argument('--vscale', type=float, default=1.4); A.add_argument('--gully', type=float, default=1.0)
-A.add_argument('--strata', type=float, default=1.0); A.add_argument('--out'); A.add_argument('--win', help='náhled výřezu: x,z,velikost v bodech')
+A.add_argument('--vscale', type=float, default=1.4); A.add_argument('--gully', type=float, default=0.35)
+A.add_argument('--strata', type=float, default=0.25); A.add_argument('--scan', type=float, default=1.0, help='podíl reliéfu naměřených stěn'); A.add_argument('--out'); A.add_argument('--win', help='náhled výřezu: x,z,velikost v bodech')
 a = A.parse_args()
 R = os.path.join(os.path.dirname(__file__), '../../game/regions', a.id); OUT = a.out or R
 N, PX = 4096, 6.0
@@ -96,10 +96,34 @@ def ledges(h, cl, cx, cz, st, am):
             f = q - np.floor(q); t = min(max((f - .18) / .64, 0.), 1.); t = t * t * (3 - 2 * t)
             h[y, x] += cl[y, x] * (t - f) * st * am
 
+@nb.njit(parallel=True, fastmath=True)
+def scan(h, hs, W, gx, gz, cx, cz, T, L, am):
+    """Reliéf skutečných stěn promítnutý na svah: odchylka kolmo ke stěně převedená na výšku."""
+    n = T.shape[1]
+    for y in nb.prange(h.shape[0]):
+        for x in range(h.shape[1]):
+            if W[y, x] < 1e-3: continue
+            g = np.sqrt(gx[y, x] ** 2 + gz[y, x] ** 2) + 1e-3; ax = (gx[y, x] / g) ** 2
+            k = min(max((ax - .3) / .4, 0.), 1.); k = k * k * (3 - 2 * k)
+            v = -hs[y, x] * 1.05 / L; r = 0.
+            m = min(max((vn(cx[x] / 900, cz[y] / 900, 91) - .35) / .3, 0.), 1.)
+            for a, wa in ((0, 1 - k), (1, k)):
+                if wa <= 0: continue
+                u = (cz[y] if a else cx[x]) / L + .37 * a
+                for t, wt in ((a, 1 - m), (2, m)):
+                    if wt <= 0: continue
+                    p = (u % 1.) * n; q = (v % 1.) * n; i = int(p); j = int(q); f = p - i; e = q - j; i %= n; j %= n; i1 = (i + 1) % n; j1 = (j + 1) % n
+                    r += wa * wt * ((T[t, j, i] * (1 - f) + T[t, j, i1] * f) * (1 - e) + (T[t, j1, i] * (1 - f) + T[t, j1, i1] * f) * e)
+            h[y, x] += W[y, x] * r * am * np.sqrt(1 + min(g, 2.2) ** 2)
+
 rough = np.clip(sl / .9, 0, 1.25) * ss(.20, .60, sl)
 amp = (W * (1 - .35 * forest) * rough * a.gully).astype(np.float32)
 for o, (L, am) in enumerate([(300., .062), (150., .060), (75., .055), (38., .050)]):
     gx, gz = grad(h, [6, 4, 2.2, 1.5][o]); erode(h, amp, gx, gz, cx, cz, L, am, o)
+tiles = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rock_tiles.npy')).astype(np.float32)
+tiles = nd.gaussian_filter(tiles, (0, 2.6, 1.0), mode='wrap')  # svisle jen to, co unese mřížka 6 m
+hs = nd.gaussian_filter(h, 3.0); gx, gz = grad(h, 4); w = (W * ss(.55, 1.05, np.hypot(gx, gz)) * (1 - .5 * forest) * a.scan).astype(np.float32)
+scan(h, hs, w, gx, gz, cx, cz, tiles, 860., 1.5)
 gx, gz = grad(h, 1.6); cl = (W * ss(.75, 1.35, np.hypot(gx, gz)) * (1 - .5 * forest) * a.strata).astype(np.float32)
 for st, am in ((46., .62), (19., .45)): ledges(h, cl, cx, cz, st, am)
 h = nd.gaussian_filter(h, .45) * (W > .02) + h * (W <= .02)

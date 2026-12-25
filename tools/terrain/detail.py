@@ -92,4 +92,5 @@ def run(r):
 if __name__ == '__main__':
     nb.set_num_threads(2)
     for rid in sys.argv[1:] or REGIONS:
-        r = Region(rid); t = time.time(); o = run(r); r.save('h_detail', o); d = o - r.load('h_clean'); print(rid, 'detail rms', float(d.std()), 'max', float(np.abs(d).max()), round(time.time() - t), 's', flush=True)
+        r = Region(rid); t = time.time(); o = run(r) if rid in CFG else r.load('h_clean');      # no entry in CFG = lidar relief, nothing invented
+        r.save('h_detail', o); d = o - r.load('h_clean'); print(rid, 'detail rms', float(d.std()), 'max', float(np.abs(d).max()), round(time.time() - t), 's', flush=True)

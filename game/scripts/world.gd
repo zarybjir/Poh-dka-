@@ -34,6 +34,7 @@ var common := {}
 var cam: Camera3D
 var precip: Precip
 var props: Props
+var birds: Birds
 var base_exposure := 1.0
 
 const WEATHER := {
@@ -62,7 +63,7 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	await step.call(0.05, "Načítání výškových dat")
 	region = Region.new()
 	region.load_region(cfg.region)
-	weather.base = region.up(weather.base) # mraky zůstávají u stejných štítů
+	weather.base = region.up(weather.base) + float({"eiger": 1150.0, "zion": 500.0}.get(region.id, 0.0)) # mraky zůstávají u stejných štítů
 	await step.call(0.3, "Výpočet stínů hor")
 	region.precompute(sun_dir)
 	await step.call(0.55, "Příprava povrchu")
@@ -79,6 +80,10 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	props = Props.new()
 	add_child(props)
 	props.setup(self)
+	if DisplayServer.get_name() != "headless":
+		birds = Birds.new()
+		add_child(birds)
+		birds.setup(self, cfg.get("start", Missions.REGIONS[region.id].start if Missions.REGIONS.has(region.id) else [0, 0]))
 	await step.call(0.85, "Počasí")
 	_clouds()
 	if weather.rain > 0.0:
@@ -150,7 +155,10 @@ func _sky(cfg: Dictionary) -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 1.0
+	# stíny nejsou čistě modré: část světla se odráží od okolní krajiny
+	env.ambient_light_sky_contribution = 0.72
+	var al := amb.dot(Vector3(0.3, 0.6, 0.1))
+	env.ambient_light_color = Color(al * 1.10, al, al * 0.86).linear_to_srgb()
 	env.ambient_light_energy = 1.3
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
@@ -192,6 +200,7 @@ func _sky(cfg: Dictionary) -> void:
 
 static var _det_a: Texture2DArray
 static var _det_n: Texture2DArray
+static var _relief: Texture2DArray
 static var _det_mean := PackedVector3Array()
 static var _det_size := PackedFloat32Array()
 const LAYERS := ["rock_cliff", "rock_slab", "grass_alpine", "forest_floor", "snow", "ice", "asphalt", "grass_rocky"]
@@ -210,6 +219,10 @@ static func _load_layers() -> void:
 		var m: Array = e.mean_linear
 		_det_mean.append(Vector3(m[0], m[1], m[2]))
 		_det_size.append(e.tile_m)
+	var rl: Array[Image] = []
+	for f in ["stena_a", "stena_b", "skala_c"]: rl.append((load("res://textures/relief_%s.png" % f) as Texture2D).get_image())
+	_relief = Texture2DArray.new()
+	_relief.create_from_images(rl)
 	_det_a = Texture2DArray.new()
 	_det_a.create_from_images(a)
 	_det_n = Texture2DArray.new()
@@ -228,6 +241,7 @@ func _terrain(cfg: Dictionary) -> void:
 	m.set_shader_parameter("t_det_a", _det_a)
 	m.set_shader_parameter("t_det_n", _det_n)
 	m.set_shader_parameter("det_mean", _det_mean)
+	m.set_shader_parameter("t_relief", _relief)
 	m.set_shader_parameter("det_size", _det_size)
 	m.set_shader_parameter("t_wn_a", _load_tex("water_normal_a"))
 	m.set_shader_parameter("t_wn_b", _load_tex("water_normal_b"))
@@ -245,8 +259,8 @@ func _terrain(cfg: Dictionary) -> void:
 	m.set_shader_parameter("sky_amb", amb)
 	m.set_shader_parameter("quality", quality)
 	# vápenec má lavice, norská rula svislé stékance
-	var rk: Array = {"hallstatt": [0.95, 0.55, Vector3(1.03, 1.0, 0.95)], "glockner": [0.6, 0.5, Vector3(1.02, 1.0, 0.95)], "geiranger": [0.3, 1.0, Vector3(1.0, 0.99, 0.97)],
-		"eiger": [0.8, 0.8, Vector3(1.02, 1.0, 0.96)], "zion": [1.0, 0.9, Vector3(1.55, 0.92, 0.62), 1.0]}[region.id]
+	var rk: Array = {"hallstatt": [0.5, 0.55, Vector3(1.05, 1.0, 0.92)], "glockner": [0.4, 0.5, Vector3(1.02, 1.0, 0.95)], "geiranger": [0.3, 1.0, Vector3(1.0, 0.99, 0.97)],
+		"eiger": [0.35, 0.6, Vector3(1.02, 1.0, 0.96)], "zion": [0.35, 0.35, Vector3(1.55, 0.92, 0.62), 1.0]}[region.id]
 	m.set_shader_parameter("strata", rk[0])
 	m.set_shader_parameter("stain", rk[1])
 	m.set_shader_parameter("rock_tint", rk[2])
@@ -270,7 +284,10 @@ func _clouds() -> void:
 	clouds.h_min = region.h_min
 	clouds.h_rng = region.h_rng
 	clouds.overcast = weather.over
-	clouds.fog = Vector4(weather.fog.x, region.h_min + weather.fog.y, weather.fog.z, 0)
+	var fg: Vector3 = weather.fog
+	# za jasna leží v údolích ranní a podvečerní opar, v němž jsou vidět sluneční paprsky
+	if fg.x <= 0.0: fg = Vector3(0.00011 * clampf(1.35 - sun_dir.y * 2.0, 0.2, 1.0), 60.0, 260.0)
+	clouds.fog = Vector4(fg.x, maxf(region.h_min + 0.0, region.valley) + fg.y, fg.z, 0)
 	clouds.steps = [20, 28, 40, 56][quality]
 	clouds.div = 3 if quality == 0 else 2
 	clouds.shadow_rid = region.t_shadow.get_rid()
@@ -289,6 +306,7 @@ func update(c: Vector3, dt: float) -> void:
 	forest.update_cam(c)
 	if precip: precip.update_cam(c, dt)
 	props.step(dt)
+	birds.step(c, dt)
 	(terrain.mat as ShaderMaterial).set_shader_parameter("wtime", fmod(wtime, 3600.0))
 	for m in mats: m.set_shader_parameter("cloud_off", cloud_off)
 	# materiály zničených letadel, které už nikdo jiný nedrží
