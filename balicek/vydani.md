@@ -21,9 +21,11 @@ Hratelná verze, která se ještě ladí. Na skutečném Legion Go S zatím neby
 - Ostřejší obraz: rozmazání při rychlosti je vypnuté a dá se zapnout v nastavení.
 - Rychlost u země: keře a balvany kolem trati, širší záběr, svist při minutí skal, tříšť nad hladinou. Tratě v kaňonech vedou níž.
 - Čitelnější nabídky, popisky cílů a obrazovka s výsledkem. Vzducholoď s viditelným opláštěním.
-- Pohled z kabiny a opravené ovládání nabídek gamepadem.
+- Budíky v kabině všech pěti letadel ukazují skutečné hodnoty: rychlost, výšku, umělý horizont, kurz, stoupání, otáčky, přetížení, stav letounu a další. Řídí se zvolenými jednotkami. Pohled z kabiny přepíná kříž vpravo.
+- Automatické aktualizace: další verze si hra stáhne sama.
+- Opravené ovládání nabídek gamepadem.
 
-## Instalace nebo aktualizace
+## Instalace
 
 V režimu plochy otevřít Konsole a vložit:
 
@@ -31,7 +33,11 @@ V režimu plochy otevřít Konsole a vložit:
 curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/instalace.sh | bash
 ```
 
-Stahuje se přibližně 800 MB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a přidá ji do knihovny Steamu, pokud to systém umožňuje. Jinak se přidá ve Steamu přes **Hry > Přidat hru mimo Steam**. Opětovné spuštění hru aktualizuje, uložený postup zůstává.
+Stahuje se přibližně 800 MB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a přidá ji do knihovny Steamu, pokud to systém umožňuje. Jinak se přidá ve Steamu přes **Hry > Přidat hru mimo Steam**. Uložený postup zůstává.
+
+## Aktualizace
+
+**Verze nainstalované před 25. 12. 2026 je potřeba naposledy aktualizovat stejným příkazem.** Potom hra po spuštění sama ověří, zda je k dispozici nová verze, stáhne na pozadí jen změněné části a použije je při příštím spuštění. Průběh je vidět vpravo dole v hlavní nabídce. Bez připojení se nic neděje. Pokud by se nová verze dvakrát nespustila, vrátí se předchozí. Aktualizace lze vypnout v nastavení. Během aktualizace je potřeba přibližně 1,5 GB volného místa.
 
 ## Ovládání
 

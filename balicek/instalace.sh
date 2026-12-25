@@ -2,7 +2,8 @@
 # Instalace hry Nad hřebeny na SteamOS (Lenovo Legion Go S, Steam Deck) a jiný Linux x86_64.
 #   curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/instalace.sh | bash
 # Pokud leží archiv nad-hrebeny-linux.tar.gz vedle skriptu, instaluje se z něj bez stahování.
-# Nepotřebuje práva správce. Opětovné spuštění hru aktualizuje, uložený postup zůstává.
+# Nepotřebuje práva správce. Další verze si hra stahuje sama. Opětovné spuštění skriptu nainstaluje
+# poslední verzi, uložený postup zůstává.
 set -euo pipefail
 # místní archiv se použije jen při spuštění ze souboru, ne přes curl | bash
 SKRIPT="${BASH_SOURCE[0]:-}"
@@ -27,7 +28,8 @@ else
 	echo "Stahování hry"
 	curl -fL --retry 3 --progress-bar "$ZDROJ" | tar -xz -C "$TMP" --strip-components=1
 fi
-[ -x "$TMP/nad-hrebeny.x86_64" ] && [ -s "$TMP/nad-hrebeny.pck" ] || { echo "Archiv není úplný, instalace byla zastavena." >&2; exit 1; }
+N="$(cat "$TMP/data/verze" 2>/dev/null || true)"
+[ -x "$TMP/nad-hrebeny.x86_64" ] && [ -n "$N" ] && [ -s "$TMP/data/$N/hra.pck" ] && [ -s "$TMP/data/$N/hra.x86_64" ] || { echo "Archiv není úplný, instalace byla zastavena." >&2; exit 1; }
 
 # starší verze se vymění až po úplném stažení
 if [ -d "$CIL" ]; then

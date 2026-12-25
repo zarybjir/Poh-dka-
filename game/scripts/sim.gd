@@ -36,6 +36,7 @@ var rush := 0.0 # 0..1, rychlý let blízko země nebo stěny
 var _clr := 999.0
 var _pass_cd := 0.0
 var cam_mode := 0
+var gauges: Gauges
 var cam_dist := 1.0
 var bot: Bot
 var missiles_max := 4
@@ -82,6 +83,9 @@ func setup(w: World, c: Dictionary) -> void:
 	player.setup(self, st)
 	player.assist = Game.opt.assist
 	Planes.apply_paint(player, cfg.get("plane", Game.save.plane))
+	gauges = Gauges.new()
+	player.model.add_child(gauges)
+	gauges.setup(self, player)
 	missiles_max = st.get("missiles", 4)
 	missiles_left = missiles_max
 	flares_left = st.get("flares", 6)
@@ -111,6 +115,7 @@ func setup(w: World, c: Dictionary) -> void:
 	_cam_rot = player.global_transform.basis.get_rotation_quaternion()
 	_cam_pos = player.global_position
 	world.update(player.global_position, 0.0)
+	gauges.update(0.0) # ciferníky se vykreslí už při načítání
 
 func team_targets(t: int) -> Array[Node3D]:
 	return allies if t == 0 else enemies
@@ -644,7 +649,9 @@ func _camera(dt: float) -> void:
 		var cp := t.origin + t.basis * Vector3(0, 1.1, -0.4)
 		var cc := player.model.find_child("CockpitCam", true, false) as Node3D
 		if cc: cp = cc.global_position
-		cam.global_transform = Transform3D(t.basis.orthonormalized() * look, cp + t.basis * nz * 0.4)
+		# pohled mírně dolů, aby byla vidět palubní deska
+		cam.global_transform = Transform3D(t.basis.orthonormalized() * look * Basis(Vector3.RIGHT, -deg_to_rad(float(player.stats.get("tilt", 4.0)))), cp + t.basis * nz * 0.4)
+		gauges.update(dt)
 	else:
 		var dist := L * (1.62 if cam_mode == 0 else 2.5) * (1.0 + 0.10 * sp) * (1.0 - 0.12 * rush)
 		var o := b * look * Vector3(0, L * 0.30, dist)

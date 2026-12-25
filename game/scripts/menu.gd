@@ -146,6 +146,19 @@ func _main() -> void:
 		get_tree().quit(), 36)
 	_credits_badge()
 	_hint(["accept", "Potvrdit"])
+	_version_label()
+
+func _version_label() -> void:
+	_ver = Style.label("", 24, Style.DIM)
+	add_child(_ver)
+	_ver.anchor_left = 1.0
+	_ver.anchor_right = 1.0
+	_ver.anchor_top = 1.0
+	_ver.anchor_bottom = 1.0
+	_ver.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_ver.offset_right = -90
+	_ver.offset_left = -90
+	_ver.offset_top = -64
 
 # ---------- seznam misí ----------
 func _campaign() -> void: _list("Kampaň", Missions.CAMPAIGN, true)
@@ -470,6 +483,7 @@ func _options() -> void:
 	pick.call("blur", "Rozmazání při rychlosti", [false, true], ["Vypnuto", "Zapnuto"])
 	pick.call("units", "Jednotky", [0, 1], ["km/h a metry", "uzly a stopy"])
 	pick.call("fullscreen", "Celá obrazovka", [true, false], ["Zapnuto", "Vypnuto"])
+	pick.call("update", "Automatické aktualizace", [true, false], ["Zapnuto", "Vypnuto"])
 	head.call("Let")
 	pick.call("assist", "Řízení", [2, 1, 0], ["Zjednodušené", "Standardní", "Bez asistence"])
 	pick.call("difficulty", "Obtížnost protivníků", [0, 1, 2], ["Nízká", "Střední", "Vysoká"])
@@ -518,8 +532,10 @@ func _credits() -> void:
 	first = sc
 	_scroll = sc
 	_hint(["stick", "Posun", "back", "Zpět"])
+var _ver: Label
 var _scroll: ScrollContainer
 func _process(dt: float) -> void:
+	if _ver: _ver.text = app.updater.text()
 	if _scroll: _scroll.scroll_vertical += int(Game._curve(Input.get_axis("pitch_down", "pitch_up")) * dt * 1200.0)
 
 # ---------- pauza a výsledek ----------

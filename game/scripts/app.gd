@@ -15,6 +15,7 @@ var _bar_l: Label
 var _aq_t := 0.0
 var _aq_bad := 0.0
 var photo: Photo
+var updater: Updater
 var fade: ColorRect
 var busy := false # probíhá přechod mezi obrazovkami
 var _wall := 0.0
@@ -40,6 +41,8 @@ func _ready() -> void:
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fl.add_child(fade)
+	updater = Updater.new()
+	add_child(updater)
 	get_viewport().get_window().focus_exited.connect(func() -> void:
 		_unfocused = true
 		if sim and sim.state == "play" and not Game.args.has("bot"): pause())
@@ -70,6 +73,7 @@ func open_menu() -> void:
 	_show()
 	for i in 3: await get_tree().process_frame
 	_fade(0.0, 0.6)
+	updater.confirm()
 
 func _clear_flight() -> void:
 	if sim:
@@ -102,6 +106,10 @@ func _show() -> void:
 	screen = null
 	if stack.is_empty(): return
 	var s := stack[-1]
+	updater.flying = world != null
+	if s == "main":
+		if Game.opt.update: updater.check()
+		else: updater.cancel()
 	screen = Menu.build(s, self)
 	root.add_child(screen)
 	if hangar: hangar.focus(s)
@@ -206,6 +214,7 @@ func start(m: Dictionary) -> void:
 	cfg.plane = Game.save.plane if not Game.args.has("plane") else Game.args.plane
 	cfg.upgrades = Game.upgrades(cfg.plane)
 	world = World.new()
+	updater.flying = true
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(world)
 	var t0 := Time.get_ticks_msec()

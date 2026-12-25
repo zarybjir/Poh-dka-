@@ -75,6 +75,14 @@ func _ready() -> void:
 				for i in 8: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
+			"verze":
+				# popisek aktualizace v nabídce: číslo verze, stav (viz Updater.S), stažený podíl
+				app.updater.version = int(c[1])
+				app.updater.new_version = int(c[1]) + 1
+				app.updater.state = int(c[2])
+				app.updater.total = 100
+				app.updater.done = int(c[3])
+				for i in 4: await get_tree().process_frame
 			"snap":
 				await _shot(a, n)
 				n += 1

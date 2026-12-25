@@ -64,7 +64,14 @@ jobs:
           done
 
       - name: Export
+        env:
+          CISLO: ${{ github.run_number }}
         run: balicek/sestavit.sh
+
+      - name: Zkouška exportu a spouštěče
+        run: |
+          timeout 40 dist/nad-hrebeny/nad-hrebeny.x86_64 --headless -- --fresh --aktualizace=http://127.0.0.1:9/ > start.log 2>&1 || [ $? -eq 124 ]
+          ! grep -E "SCRIPT ERROR|Parse Error" start.log
 
       - uses: actions/upload-artifact@v4
         with:
@@ -88,3 +95,10 @@ jobs:
           else
             gh release create "$V" $F --target "$GITHUB_SHA" --prerelease --title "Nad hřebeny" --notes-file balicek/vydani.md
           fi
+          # soubory pro aktualizace mají v názvu číslo verze; verze.json se mění až po nich
+          gh release upload "$V" $(ls dist/aktualizace/* | grep -v verze.json) --clobber
+          gh release upload "$V" dist/aktualizace/verze.json --clobber
+          # předchozí verze zůstává pro rozpracovaná stahování, starší se mažou
+          gh release view "$V" --json assets -q '.assets[].name' | grep -E '^(hra|spoustec|CREDITS)-[0-9]+' | sort -t- -k2 -n > s.txt
+          D=$(sed -E 's/^[a-zA-Z]+-([0-9]+).*/\1/' s.txt | sort -nu | head -n -2)
+          for n in $D; do grep -E -- "-$n(\.|$)" s.txt | while read -r a; do gh release delete-asset "$V" "$a" -y; done; done
