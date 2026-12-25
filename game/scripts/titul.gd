@@ -9,9 +9,18 @@ var _wait := 0.0
 var _scr: ScrollContainer
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	var l := Dekorace.new(); add_child(l); l.les(); add_child(cam); cam.pitch = 24; cam.dist = 25; cam.odst = 25; cam.jump_to(Vector3(2.4, 1.1, .4)); cam.current = true
+	var l := Dekorace.new(); add_child(l); l.les(true); add_child(cam); cam.pitch = SKLON; cam.dist = 31; cam.odst = 31; cam.jump_to(Vector3(2.4, 2.7, .4)); cam.current = true; _obraz(l)
 	_ui = CanvasLayer.new(); add_child(_ui); var cr := ColorRect.new(); Ui.full(cr); var cm := ShaderMaterial.new(); cm.shader = preload("res://shaders/papir.gdshader"); cm.set_shader_parameter("papir", Mats.tex("papir")); cr.material = cm; cr.mouse_filter = Control.MOUSE_FILTER_IGNORE; _ui.add_child(cr)
 	_root = Control.new(); Ui.full(_root); _root.theme = Ui.theme(); _ui.add_child(_root); main(); Zvuk.music("menu"); Zvuk.ambient("les")
+const SKLON := 9.0
+var malba := Malba.new()
+## Obří brk s kalamářem na obzoru. Svět se po spuštění sám nakreslí: běží linky a za nimi barva.
+func _obraz(l: Dekorace) -> void:
+	l.L.cam = cam; add_child(Obzor.new(l.L, {"x": 2.4, "y": 0.0, "z": .4, "luna": Vector4(-.19, .13, .034, 1.0)}))
+	var b := Mats.model("brk_velky", true); add_child(b); b.position = Vector3(2.4, -3.4, .4) + Kamera.right() * 9.6 + Kamera.up_dir() * 27.0; b.rotation.y = deg_to_rad(-20); b.scale = Vector3.ONE * 4.6
+	add_child(malba); malba.setup(Rect2(-45, -45, 90, 90)); var s := Vector3(3.4, 0, .9)
+	if Game.has_meta("titul_videt"): malba.splash(s, 60, 400, 50); return
+	Game.set_meta("titul_videt", true); malba.linka(s, 60, 9, .5); await get_tree().create_timer(1.3).timeout; malba.splash(s, 60, 8, .5)
 func _logo(v: Control) -> void:
 	var w := Ui.hbox(0); v.add_child(w); var i := 0
 	for ch in "Ztracené barvy":
@@ -49,5 +58,5 @@ func _process(dt: float) -> void:
 	if is_instance_valid(_scr): _scr.scroll_vertical += int(Input.get_axis("nahoru", "dolu") * 1100.0 * dt)
 	_t += dt; var lg := _root.find_child("logo", true, false)
 	if lg: for c in lg.get_children(): c.position.y = sin(_t * 1.6 + c.get_meta("i") * .5) * 9.0
-	cam.target = Vector3(2.0 + sin(_t * .16) * 1.0, 1.2, -.6 + cos(_t * .13) * .6)
+	cam.target = Vector3(2.4 + sin(_t * .16) * .8, 2.7, .1 + cos(_t * .13) * .5)
 	if Input.is_action_just_pressed("ui_cancel") and lg == null and _ui.get_children().all(func(q): return not q is Vyber): main()

@@ -2,8 +2,9 @@ class_name Dekorace
 extends Node3D
 ## Malá scéna pro titulní obrazovku a závěr (používá stejný terén jako úrovně).
 var L := Level.new()
-func les() -> void:
-	L.world = 0; L.id = "titul"; L.styl = Styly.S.les.duplicate(true); L.pole(-12, -5, 30, 9, 0); L.cesta([[-12, 1], [18, 1]], 2.2); L.voda(9, -5, 3, 9)
+func les(vyhled := false) -> void:
+	L.world = 0; L.id = "titul"; L.styl = Styly.S.les.duplicate(true); L.styl.svet = "les"; if vyhled: L.ter.vyhledy.append([Vector2(4.4, -1.6), 11.0, 34.0])
+	L.pole(-12, -5, 30, 9, 0); L.cesta([[-12, 1], [18, 1]], 2.2); L.voda(9, -5, 3, 9)
 	for k in [[2, 0], [-3, -3], [5, -3.4], [8, -2], [-6, 0], [0, -1], [4, 0], [-1, 1], [6, 1]]: L._keep.append(Vector2(k[0], k[1]))
 	L._keep.append(Vector2(-3, -3)); L.ter.styl = L.styl; L.ter.build(); L._scatter(); L._water(); add_child(L.ter)
 	var e := WorldEnvironment.new(); e.environment = Styly.environment(L.styl); add_child(e); add_child(Styly.sun(L.styl)); RenderingServer.global_shader_parameter_set("g_malba_vse", 1.0)
