@@ -11,6 +11,7 @@ func build() -> void:
 	styl.mlha_y = -8.0; styl.okoli_blizko = 2; VelrybiOcas.more(self, -2.7)
 	# dominanta: velryba pod ledem; ocas se vynoří ze zamrzlého moře hned na začátku
 	vyhled(-.5, .5, 5.6, {"sklon": 7, "odstup": 34, "zdvih": 4.4, "volno": 12, "klin": 32, "amp": .7, "hory_od": 1}); VelrybiOcas.new(self, obr("ocas_velryby", -.5, .5, 1.0, 20.0, -2.8, 1.25), obr("ledove_kry", -.5, .5, 1.0, 20.0, -2.7, 1.3)); Svetla.polarni(self, Svetla.bod(-.5, 2.0, .5, 8, 80), 90.0, 20.0, Color(.15, .9, .8), Color(.35, .3, 1.0), .7)
+	var lo := Mats.model("lod_papirova", true); ter.add_child(lo); lo.position = Vector3(9.6, -2.75, -10.4); lo.rotation = Vector3(.10, .5, -.20); lo.scale = Vector3.ONE * 1.5; var lk := Mats.model("ledove_kry", true); ter.add_child(lk); lk.position = Vector3(9.6, -2.8, -10.4); lk.scale = Vector3(.62, .4, .62)   # papírová loď zamrzlá v moři
 	kulisa("rybar_kout", 4.0, 2.4, {"rot": 160}); kulisa("rybar_kout", 34.4, -3.0, {"rot": 0})
 	kulisa("vezicka_led", 25, -9.5, {"plocha": 3}); kulisa("lampa", 33, -3.4); kulisa("lampa", 57, -3.4); kulisa("palac_led", 70, -10, {"plocha": 5, "h": 3.25})
 	dej(Napoveda, 5, .5, {"veta": "u42_bedna", "nez": "d1"}); dej(Napoveda, 19, .5, {"veta": "u42_bedna2", "nez": "d2"}); dej(Napoveda, 37, .5, {"veta": "u42_kluziste"}); dej(Napoveda, 59, .5, {"veta": "u42_stonek", "nez": "st"}); dej(Napoveda, 67, .5, {"veta": "u42_zvonky", "nez": "mel"})
