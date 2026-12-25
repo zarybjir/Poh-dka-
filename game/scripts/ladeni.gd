@@ -60,5 +60,5 @@ static func screen(m: Main) -> void:
 		"satna": k = Kniha.new(); k.start_ = "satna"
 		"album": k = Kniha.new(); k.start_ = "album"; Game.save.stranky = ["u11", "u12", "u21", "u23", "u31"]; Game.save.kapky = 340; Game.save.zapnuto = ["duha"]
 		"uvod": k = Kniha.new(); k.start_ = "uvod"
-		_: k = Titul.new()
+		_: Game.save.zaver = Game.args.has("zaver_po"); k = Titul.new()
 	m.swap(k); await m.get_tree().create_timer(float(Game.args.get("cas", "1.5"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek); m.get_tree().quit()

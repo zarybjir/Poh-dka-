@@ -9,7 +9,7 @@ var _wait := 0.0
 var _scr: ScrollContainer
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	var l := Dekorace.new(); add_child(l); l.les(); add_child(cam); cam.pitch = 24; cam.dist = 30; cam.odst = 30; cam.jump_to(Vector3(2.0, 1.2, -.6)); cam.current = true
+	var l := Dekorace.new(); add_child(l); l.les(); add_child(cam); cam.pitch = 24; cam.dist = 25; cam.odst = 25; cam.jump_to(Vector3(2.4, 1.1, .4)); cam.current = true
 	_ui = CanvasLayer.new(); add_child(_ui); var cr := ColorRect.new(); Ui.full(cr); var cm := ShaderMaterial.new(); cm.shader = preload("res://shaders/papir.gdshader"); cm.set_shader_parameter("papir", Mats.tex("papir")); cr.material = cm; cr.mouse_filter = Control.MOUSE_FILTER_IGNORE; _ui.add_child(cr)
 	_root = Control.new(); Ui.full(_root); _root.theme = Ui.theme(); _ui.add_child(_root); main(); Zvuk.music("menu"); Zvuk.ambient("les")
 func _logo(v: Control) -> void:

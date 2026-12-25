@@ -23,4 +23,4 @@ func hurt_react() -> void:
 func outro() -> void:
 	rig.squash(.5); var tw := create_tween(); tw.tween_property(rig, "scale", Vector3.ONE * .05, 1.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); await tw.finished; rig.visible = false
 	for i in 9: var m := Motyl.new(); L.add_child(m); m.global_position = global_position + Vector3(randf_range(-1, 1), randf_range(.3, 1.6), randf_range(-1, 1)); m.go(Color.from_hsv(i / 9.0, .6, 1))
-	await get_tree().create_timer(.8).timeout
+	await get_tree().create_timer(.8, false).timeout

@@ -257,7 +257,7 @@ func _let(dt: float) -> void:
 	_za_t += dt; var doba := 3.0 if _za_plne else 1.1; var k := smoothstep(0, 1, minf(1.0, _za_t / (doba * .8))); global_position = _za_a.lerp(_za.global_position + Vector3(-.5 + por * .35, 1.5 + sin(_za_t * 3.0) * .1, .35), k) + Vector3.UP * sin(k * PI) * 1.2
 	if _za_t > doba and (_za.is_on_floor() or _za_t > doba + 4.0): var s := _za.global_position; _za = null; _z_bubliny(_za_plne); global_position = s + Vector3.UP * .35; safe = s; reset_physics_interpolation()
 func _do_bubliny() -> void:
-	dead = true; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.go_home()
+	dead = true; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.enabled = true; h.global_position = safe
 	_bub.visible = true; rig.pose = "bublina"; rig.visible = true; _col.disabled = true; Zvuk.play("navrat")
 func _z_bubliny(plne: bool) -> void:
 	_bub.visible = false; dead = false; _col.disabled = false; inv = 1.5; velocity = Vector3.ZERO; _vy = 0; Zvuk.play("prasknuti"); if plne: hearts = max_hearts

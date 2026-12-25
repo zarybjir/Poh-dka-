@@ -20,7 +20,7 @@ var pad := true
 ## Kdo hraje: h = postava, d = ovládání (Vstup). Jeden hráč smí použít cokoli.
 var hraci: Array = [{"h": "kubik", "d": "vse"}]
 const DETI := ["kubik", "anicka", "lucinka"]
-const JMENA := {"kubik": "Kubík", "anicka": "Anička", "lucinka": "Lucka"}
+const JMENA := {"kubik": "Kubík", "anicka": "Anička", "lucinka": "Lucinka"}
 const HRAC_C := [Color("ff8f2e"), Color("3a8fe0"), Color("e05fa8")]
 
 func _enter_tree() -> void:

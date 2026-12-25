@@ -310,6 +310,14 @@ def _():
 def _():
     m = Mix(.1); m.pridej(bici("Percussion/LogDrumHi_MedM_v3_rr1*"), 0, .4); m.pridej(spicka(orez(fs(882274), -35), 0), .02, .7); m.pridej(skrtnuti(.2, 250, 1400, .8), 0, .3); m.pridej(bum(180, 65, .15), .13, .9); m.pridej(bp(nahodny(.09), 200, 1400)*np.exp(-np.linspace(0, 6, int(.09*SR))), .13, .4); T = .35; m.pridej(sweep(300, 900, T, harm=((1, 1), (2, .2)))*obal(int(T*SR), (0, 0), (.1, 1), (1, 0)), .16, .22); return delka(dozvuk(m.x, .5, .12), 1.3, .4)
 
+@ef("rev", -14)
+def _():
+    """Lev: hluboký, ale přátelský řev (hlas na řasených vlnách, klouzavé formanty, chrapot)."""
+    T = 1.5; k = int(T*SR); t = np.arange(k)/SR; u = t/T; f = np.interp(u, [0, .15, .45, .8, 1], [88, 138, 128, 92, 68])*(1+.03*np.sin(2*np.pi*23*t)); ph = np.cumsum(f)/SR
+    z = S.sawtooth(2*np.pi*ph, .1)*(1+.5*np.sin(2*np.pi*ph/2)) + .5*bp(nahodny(T), 150, 3500)*(1+.6*np.sin(2*np.pi*ph)); out = np.zeros(k); B = 1024; w = np.hanning(2*B); fr = np.maximum(np.fft.rfftfreq(2*B, 1/SR), 1)
+    for i in range(0, k-2*B, B):
+        c = i/k; F = [np.interp(c, [0, .3, .7, 1], v) for v in ((280, 640, 560, 260), (650, 1080, 900, 560), (1900, 2300, 2100, 1700))]; Hf = sum(a*np.exp(-((fr-q)/b)**2) for q, b, a in zip(F, (120, 180, 350), (1, .65, .25))) + .03; out[i:i+2*B] += np.fft.irfft(np.fft.rfft(z[i:i+2*B]*w**.5)*Hf)*w**.5
+    m = Mix(.1); m.pridej(spicka(out*obal(k, (0, 0), (.12, .8), (.4, 1), (.8, .6), (1, 0)), 0), 0, .9); m.pridej(sweep(75, 48, T)*obal(k, (0, 0), (.3, 1), (1, 0)), 0, .3); return delka(dozvuk(m.x, 1.1, .2, 4000), 2.2, .6)
 # --- nabídky a knížka ---
 @ef("menu_pohyb", -26)
 def _(): return delka(n("marimba", 79, .1, .8, .08) + .0, .18, .06)

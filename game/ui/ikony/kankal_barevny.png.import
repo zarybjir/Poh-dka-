@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6mp47jbbvfm1"
-path="res://.godot/imported/matysek.png-8358819ceee71e01d36db497d8568b2d.ctex"
+uid="uid://n3enu82glusw"
+path="res://.godot/imported/kankal_barevny.png-d77d9ee3f9745c2d93d4d74e2a9423fc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/ikony/matysek.png"
-dest_files=["res://.godot/imported/matysek.png-8358819ceee71e01d36db497d8568b2d.ctex"]
+source_file="res://ui/ikony/kankal_barevny.png"
+dest_files=["res://.godot/imported/kankal_barevny.png-d77d9ee3f9745c2d93d4d74e2a9423fc.ctex"]
 
 [params]
 

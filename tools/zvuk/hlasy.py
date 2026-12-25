@@ -85,6 +85,9 @@ def uprav(x, P):
     x = eq(x, (60, -3), (130, 0), (300, -.5), (1000, 0), (3000, 1.5), (6000, 1), (9000, -1), (16000, -4))
     s = np.abs(S.sosfilt(S.butter(1, 12/(SR/2), output="sos"), np.abs(x))) + 1e-5; s0 = np.percentile(s, 85); x = x*np.minimum(1, (s0/s)**.35)   # lehké srovnání hlasitosti slov
     return okraje(np.pad(x, (int(.015*SR), int(.06*SR))), .008, .05)
+def nabeh(x):
+    """Zkrátí tichý nádech před první slabikou na 60 ms."""
+    r = np.sqrt(np.convolve(x*x, np.ones(882)/882, "same")); i = np.flatnonzero(r > r.max()*db(-35)); return okraje(x[max(0, i[0]-int(.06*SR)):], .015, .0) if len(i) else x
 def bubliny(x, seed):
     r = np.random.default_rng(seed); y = np.pad(x, (0, int(.25*SR))); a = np.abs(x).max()
     for i in range(3): n = int(.07*SR); t = np.linspace(0, 1, n); f = r.uniform(260, 520)*(1+.9*t); b = np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-5*t)*np.minimum(1, t*30); j = min(len(y)-n, len(x)-int(.05*SR)+int(i*.085*SR)); y[j:j+n] += b*a*.16
@@ -111,6 +114,7 @@ def vytvor(i, h, posun=0, kontrola=True, stare=None):
     s, c, t, m, x = min(kand, key=lambda q: q[0])
     if stare and s >= stare.get("body", stare["cer"] - .06*stare["mos"] + .02): return stare   # nové pokusy nejsou lepší, zůstává původní zvuk
     if P.get("bubliny"): x = bubliny(x, len(mluv))
+    x = nabeh(x)
     x = hlasitost(x - x.mean(), -18, -1.5); uloz(x, f"hlasy/{i}.ogg", 3)
     return dict(hash=otisk_vety(i, h), body=round(s, 3), cer=round(c, 3), mos=round(m, 2), delka=round(len(x)/SR, 2), pokusu=len(kand), **({"slyset": t} if c > .05 else {}))
 

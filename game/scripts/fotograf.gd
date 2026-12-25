@@ -12,7 +12,7 @@ static func ikony(m: Main) -> void:
 		var k := f.trim_suffix(".glb")
 		if jen.size() > 0 and k not in jen: continue
 		var hold := Node3D.new(); sv.add_child(hold); var n: Node3D
-		if k in ["kubik", "anicka", "kankal", "kankal_barevny", "sova", "zajic", "jezibaba", "brcal", "skvarek", "rampouch", "kral", "princezna", "pernicek", "jezek", "zaba", "permonik", "snehulak", "mysak", "jiskra"]: n = Rig.new(k)
+		if k in ["kubik", "anicka", "lucinka", "medved", "kosa", "rak", "kankal", "kankal_barevny", "sova", "zajic", "jezibaba", "brcal", "skvarek", "rampouch", "kral", "princezna", "pernicek", "jezek", "zaba", "permonik", "snehulak", "mysak", "jiskra"]: n = Rig.new(k)
 		else: n = Mats.model(k, true)
 		hold.add_child(n); await m.get_tree().process_frame; await m.get_tree().process_frame; var a := AABB(); var first := true
 		for q in hold.find_children("*", "MeshInstance3D", true, false):
@@ -52,21 +52,30 @@ func scena(id: String) -> void:
 		var d := Dekorace.new(); add_child(d); d.les(); for c in d.get_children(): if c is Rig or (c is Node3D and (c as Node3D).position.is_equal_approx(Vector3(-3.4, 0, 3.0))) or (id != "zaver_3" and c is Node3D and (c as Node3D).position.is_equal_approx(Vector3(.6, 0, -1.6))): c.queue_free()
 	match id:
 		"uvod_1":
-			_put("kniha_velka", .9, 0, -.9, -45, 1.7); _light(Vector3(-.6, 2.4, 1.0), Color(1, .86, .5), 2.2, 6); var j := _who("jiskra", -1.1, 2.0, .2); j.wings(30, .6)
-			_who("princezna", -1.6, 0, -.7); _who("zajic", -1.5, 0, .5); _who("jezibaba", 1.6, 0, 1.6); _who("snehulak", .7, 0, 1.0); _who("jezek", -.6, 0, 1.6); _who("zaba", .5, 0, 2.3); _who("sova", -.5, 0, .5); _who("permonik", 2.6, 0, 2.2); _cam.dist = 21; _cam.odst = 21; _cam.jump_to(Vector3(.2, .8, .4))
+			_put("kniha_velka", .9, 0, -.9, -45, 1.7); _light(Vector3(-.6, 2.4, 1.0), Color(1, .86, .5), 2.6, 6); var i := 0
+			for k in ["anicka", "kubik", "lucinka"]: var g := _who(k, -1.7 + i * 1.0, .12, .1 + i * 1.0, -45, "nitky", 1.15); Nitky.na(self, g, 3, 9.0, .6); i += 1
+			_cam.dist = 17; _cam.odst = 17; _cam.jump_to(Vector3(-.3, .75, .5))
 		"uvod_2":
-			_put("kniha_velka", .9, 0, -.9, -45, 1.7); _light(Vector3(-1.2, 2.4, 1.4), Color(.75, .8, 1), 2.0, 6); _who("kankal", -.3, 0, .6, -45, "jasa", 1.25); for q in [[-1.6, 1.4, "kanka"], [1.7, 1.9, "kanka"], [-1.9, -.7, "letavka"]]: _who(q[2], q[0], 0 if q[2] == "kanka" else 1.2, q[1], -45, "stoj")
-			for i in 9:
-				var a := i * 2.4; var k := MeshInstance3D.new(); var pm := SphereMesh.new(); pm.radius = .35 + .3 * fmod(i * .37, 1.0); pm.height = .12; k.mesh = pm; k.material_override = Mats.get_mat("hladka.ciste", true); add_child(k); k.set_instance_shader_parameter("odstin", Color(.13, .09, .24)); k.position = Vector3(cos(a) * (1.0 + i * .2), .02, sin(a) * (1.0 + i * .2))
-			_cam.dist = 21; _cam.odst = 21; _cam.jump_to(Vector3(.2, .8, .2))
+			_light(Vector3(-.4, 2.8, 1.6), Color(1, .84, .55), 2.8, 7); _box(Vector3(7.5, .3, 3.2), Vector3(.2, .0, .6), "drevo", Color(.86, .42, .36)); var i := 0
+			for k in ["kral", "anicka", "kubik", "lucinka", "princezna"]: var g := _who(k, -2.0 + i * 1.0, .2, -1.4 + i * 1.0, -45, "nitky" if i in [1, 2, 3] else "stoj", 1.0); Nitky.na(self, g, 3, 9.0, .6); i += 1
+			_cam.dist = 20; _cam.odst = 20; _cam.jump_to(Vector3(.1, .9, .5))
 		"uvod_3":
-			_who("jezibaba", 1.2, 0, -1.0, -30, "smutny"); _who("zajic", 3.4, 0, -.2, -50, "smutny"); _who("princezna", 2.6, 0, -1.8, -45, "smutny"); _who("snehulak", 5.0, 0, -.8, -60, "smutny"); _who("jezek", 2.0, 0, .9, -40, "smutny"); _who("zaba", 4.4, 0, 1.2, -60, "smutny"); _cam.dist = 23; _cam.odst = 23; _cam.jump_to(Vector3(3.2, .5, -.4))
+			var kk := _who("kankal", 3.0, 0, .2, 5, "beh", 1.35); kk.speed = 1.0; for q in [[1.4, 1.0, "kanka"], [1.0, -.9, "kanka"], [4.6, -1.0, "letavka"]]: _who(q[2], q[0], 0 if q[2] == "kanka" else 1.3, q[1], -45, "stoj")
+			for i in 14: var a := i * 2.4; var k := MeshInstance3D.new(); var pm := SphereMesh.new(); pm.radius = .3 + .4 * fmod(i * .37, 1.0); pm.height = .12; k.mesh = pm; k.material_override = Mats.get_mat("hladka.ciste", true); add_child(k); k.set_instance_shader_parameter("odstin", Color(.22, .14, .42)); k.position = Vector3(1.6 + cos(a) * (.5 + i * .17), .02, .2 + sin(a) * (.5 + i * .12))
+			_cam.dist = 19; _cam.odst = 19; _cam.jump_to(Vector3(2.8, .7, .1))
 		"uvod_4":
-			_put("kniha_velka", .9, 0, -.9, -45, 1.7); var h := _who("kubik", -.7, .8, .6, 110, "skok"); _brush(h, Color("ff5a4d")); var g := _who("anicka", -2.0, 0, 2.2, 120, "beh"); g.speed = .8; _brush(g, Color("4aa8ff")); _light(Vector3(.8, 1.8, -.4), Color(1, .9, .6), 5.0, 6); var j := _who("jiskra", .7, 2.2, -.2, -100); j.wings(30, .6); _cam.dist = 21; _cam.odst = 21; _cam.jump_to(Vector3(-.1, .8, .3))
+			_put("kniha_velka", .9, 0, -.9, -45, 1.7); var h := _who("kubik", -.7, .8, .6, 110, "skok"); _brush(h, Color("ff5a4d")); var g := _who("anicka", -2.0, 0, 2.2, 120, "beh"); g.speed = .8; _brush(g, Color("4aa8ff")); var l := _who("lucinka", -2.6, 0, .2, 100, "beh"); l.speed = .9; _brush(l, Color("ffcf3f")); _light(Vector3(.8, 1.8, -.4), Color(1, .9, .6), 5.0, 6); var j := _who("jiskra", .7, 2.2, -.2, -100); j.wings(30, .6); _cam.dist = 21; _cam.odst = 21; _cam.jump_to(Vector3(-.1, .8, .3))
 		"zaver_1":
-			var h := _who("kubik", 1.6, 0, .2, 40, "stoj"); h.play("mavnuti", 9.0); _brush(h, Color("ffcf3f")); _who("kankal_barevny", 3.2, 0, -.5, -70, "stoj", 1.0); var j := _who("jiskra", 2.3, 1.7, -.6, -45); j.wings(30, .6); _who("anicka", 2.4, 0, 1.4, 60, "jasa"); _cam.dist = 16; _cam.odst = 16; _cam.jump_to(Vector3(2.5, .5, .2))
+			var i := 0
+			for k in ["kubik", "lucinka", "anicka", "kankal_barevny"]: var a := i * TAU / 4 + .4; var g := _who(k, 2.6 + cos(a) * 1.15, 0, .1 + sin(a) * 1.15, -45 + [20, -20, 30, -30][i], "jasa"); g.speed = 0.0; i += 1
+			for q in 7: var n := MeshInstance3D.new(); var t := TorusMesh.new(); t.inner_radius = .30 + q * .02; t.outer_radius = t.inner_radius + .03; n.mesh = t; n.material_override = Mats.get_mat("hladka", true); add_child(n); n.position = Vector3(1.0 + q * .55, .05 + .015 * (q % 2), 1.6 + sin(q * 2.0) * .5); n.rotation = Vector3(.06, q, 0)
+			_cam.dist = 17; _cam.odst = 17; _cam.jump_to(Vector3(2.6, .6, .2))
 		"zaver_2":
-			_who("kankal_barevny", 3.4, 0, -.7, -45, "stoj", 1.0); _who("sova", 5.5, 0, -1.4, -70); _who("mysak", 2.2, 0, .4, 10); _who("permonik", 5.2, 0, .6, -80); _who("jezek", 2.6, 0, -1.6, -20); _put("knizka", 3.4, 0, .5, -45, 1.2); _put("kniha_hromada", 6.6, 0, -.6, 0, .9); _cam.dist = 19; _cam.odst = 19; _cam.jump_to(Vector3(3.8, .5, -.5))
+			var i := 0
+			for k in "NEKONEC": var q := _put("pismeno_" + k, 1.35 + i * .58, .1, -2.6 + i * .58, -45, 1.2); Mats.tint(q, Konec._ink(Color.from_hsv(i / 7.0, .65, 1))); Konec._latka(q); i += 1
+			var o := _put("oci_konec", 3.09, .5, -.86, -45, .75); o.translate(Vector3(0, .05, .25)); var j := 0
+			for k in ["kubik", "sova", "anicka", "kankal_barevny", "lucinka"]: _who(k, 1.0 + j * .8, 0, -.6 + j * .8, 135 - 20 + j * 10, "sedi"); j += 1
+			_cam.dist = 20; _cam.odst = 20; _cam.jump_to(Vector3(2.9, .8, .1))
 		"pozy":      # kontrola pohybů hrdiny a dlouhých sukní
 			var q := 0
 			for ps in ["stoj", "beh", "skok", "pad", "drep", "tlaci", "nese"]:
@@ -76,7 +85,7 @@ func scena(id: String) -> void:
 			_cam.dist = 17; _cam.odst = 17; _cam.jump_to(Vector3(1.6, .5, .2))
 		"zaver_3":
 			var i := 0
-			for k in ["princezna", "snehulak", "permonik", "kubik", "kankal_barevny", "anicka", "zajic", "jezibaba", "brcal", "rampouch", "skvarek", "zaba"]:
+			for k in ["princezna", "snehulak", "permonik", "kubik", "kankal_barevny", "anicka", "lucinka", "jezibaba", "brcal", "rampouch", "skvarek", "zajic"]:
 				var a := i * TAU / 12.0; _who(k, 3.0 + cos(a) * 2.6, 0, .1 + sin(a) * 2.4, -45, "jasa"); i += 1
 			_cam.dist = 27; _cam.odst = 27; _cam.jump_to(Vector3(2.8, .7, 0))
 static func sceny(m: Main) -> void:

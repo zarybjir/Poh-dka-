@@ -65,6 +65,7 @@
 "hash": "56b888cc17ecab57",
 "mos": 4.01,
 "pokusu": 4,
+"posun": 1,
 "slyset": "O moje nitka počkat, já se teď můžu hýbať sám."
 },
 "brcal_2": {
@@ -325,6 +326,14 @@
 "mos": 3.75,
 "pokusu": 1
 },
+"honicka_1": {
+"body": -0.145,
+"cer": 0.0,
+"delka": 2.31,
+"hash": "6a357380aab2ce8f",
+"mos": 2.76,
+"pokusu": 3
+},
 "jezek_1": {
 "cer": 0.0,
 "delka": 4.74,
@@ -485,12 +494,13 @@
 "pokusu": 1
 },
 "noc_1": {
-"body": -0.099,
-"cer": 0.0,
-"delka": 6.09,
+"body": -0.141,
+"cer": 0.027,
+"delka": 6.49,
 "hash": "040fb1ec472eb8d5",
-"mos": 1.78,
-"pokusu": 1
+"mos": 2.9,
+"pokusu": 3,
+"posun": 1
 },
 "obrys_1": {
 "body": -0.137,
@@ -545,6 +555,7 @@
 "hash": "bcc5df0554673953",
 "mos": 3.68,
 "pokusu": 1,
+"posun": 1,
 "slyset": "Hej, pusti mě, já chci dolů."
 },
 "pomoc_kubik": {
@@ -601,13 +612,13 @@
 "pokusu": 2
 },
 "ramp_3": {
-"body": -0.113,
-"cer": 0.067,
-"delka": 2.42,
+"body": -0.153,
+"cer": 0.033,
+"delka": 2.63,
 "hash": "6c702583314f8cd8",
-"mos": 3.32,
+"mos": 3.37,
 "pokusu": 4,
-"slyset": "Konec tvrté kapitoly. Zavří to pono."
+"posun": 1
 },
 "ramp_4": {
 "body": -0.168,
@@ -644,7 +655,7 @@
 "ruka_v": {
 "body": -0.244,
 "cer": 0.0,
-"delka": 4.99,
+"delka": 4.73,
 "hash": "559aaea46082819b",
 "mos": 4.19,
 "pokusu": 2
@@ -707,12 +718,13 @@
 "pokusu": 1
 },
 "s13_1": {
-"body": -0.105,
+"body": -0.23,
 "cer": 0.0,
-"delka": 7.24,
+"delka": 6.48,
 "hash": "2a8bdd082a762e10",
-"mos": 1.92,
-"pokusu": 1
+"mos": 4.05,
+"pokusu": 3,
+"posun": 1
 },
 "s13_2": {
 "body": -0.217,
@@ -855,7 +867,7 @@
 "s53_9": {
 "body": -0.131,
 "cer": 0.067,
-"delka": 4.56,
+"delka": 4.02,
 "hash": "bbd2bc5b476a8053",
 "mos": 3.68,
 "pokusu": 4,
@@ -864,7 +876,7 @@
 "sk12_1": {
 "body": -0.236,
 "cer": 0.0,
-"delka": 4.06,
+"delka": 3.64,
 "hash": "8eee83d687f86c64",
 "mos": 4.18,
 "pokusu": 2
@@ -944,13 +956,13 @@
 "pokusu": 2
 },
 "skvarek_1": {
-"body": 0.033,
-"cer": 0.222,
-"delka": 4.83,
-"hash": "51bb1b7cd12d30d4",
-"mos": 3.9,
-"pokusu": 6,
-"slyset": "Nekoušu. Já se bojím, zapusuj mi ta hajšhora. Já to nezapravím."
+"body": -0.084,
+"cer": 0.089,
+"delka": 5.01,
+"hash": "426f1ec372bd1e4c",
+"mos": 3.54,
+"pokusu": 4,
+"slyset": "Ne koušu, já se boj. Zapusu mi ta hajíšora. Já to nejsem."
 },
 "skvarek_2": {
 "body": -0.094,
@@ -1132,6 +1144,7 @@
 "hash": "e4b13dfac290f440",
 "mos": 2.4,
 "pokusu": 4,
+"posun": 1,
 "slyset": "Kóra, ora se oloupala jako pomeranč."
 },
 "taj_lev": {
@@ -1158,6 +1171,55 @@
 "mos": 2.97,
 "pokusu": 4,
 "posun": 1
+},
+"tecky_1": {
+"body": -0.13,
+"cer": 0.0,
+"delka": 6.49,
+"hash": "df8a9defc5cf60ec",
+"mos": 2.29,
+"pokusu": 1
+},
+"tecky_2": {
+"body": -0.153,
+"cer": 0.0,
+"delka": 2.26,
+"hash": "f90b7686e64f6aeb",
+"mos": 2.88,
+"pokusu": 2
+},
+"tecky_3": {
+"body": -0.129,
+"cer": 0.018,
+"delka": 4.25,
+"hash": "784d3dae62e5eac4",
+"mos": 2.64,
+"pokusu": 1
+},
+"tecky_4": {
+"body": -0.04,
+"cer": 0.071,
+"delka": 1.18,
+"hash": "e2dc6ccaf0346906",
+"mos": 2.57,
+"pokusu": 6,
+"slyset": "Jedna, dvě a já Tří"
+},
+"tecky_5": {
+"body": -0.232,
+"cer": 0.0,
+"delka": 4.72,
+"hash": "76df3c796aaa4ab4",
+"mos": 3.97,
+"pokusu": 2
+},
+"tecky_6": {
+"body": -0.209,
+"cer": 0.0,
+"delka": 3.62,
+"hash": "b12bb3c679f01609",
+"mos": 3.55,
+"pokusu": 2
 },
 "u11_bedna": {
 "cer": 0.043,
@@ -1853,7 +1915,7 @@
 "zaver_2": {
 "body": -0.225,
 "cer": 0.0,
-"delka": 4.94,
+"delka": 4.43,
 "hash": "5ac32060a8e5753e",
 "mos": 4.0,
 "pokusu": 2

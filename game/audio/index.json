@@ -486,6 +486,13 @@
    "smycka": true,
    "db": 0
   },
+  "rev": {
+   "varianty": [
+    "efekty/rev.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
   "guma": {
    "varianty": [
     "efekty/guma.ogg"

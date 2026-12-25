@@ -46,7 +46,8 @@ KRATCE = dict(tempo=9.5, rizeni={"mood.arousal": .5})   # samotná krátká slov
 # Věty složené z částí: (text, změny hlasu, zesílení v dB, pauza po části v s). Vypravěč odříkává líně, „bum!“ přijde ostře.
 CASTI = {"cukr_1": [("Cukr, káva, limonáda,", dict(tempo=8.6, rizeni={S: 1, R: 2.5}), -2, .10), ("čaj, rum…", dict(tempo=8.0, rizeni={S: 1, R: 2}), -1, .28), ("Bum!", dict(tempo=None, rizeni={S: 0, Z: 5, "delivery.loud": 1}), 3, 0)],
  "s11_2": [("Dneska ne!", KRATCE, 0, .12), ("Šmik!", KRATCE, 1, 0)], "sk12_2": [("Nuda!", KRATCE, 0, .15), ("Škrt!", KRATCE, 1, 0)], "sk21_2": [("Škrt!", KRATCE, 1, .2), ("A vtom začaly pršet žáby!", {"rizeni": {}}, 0, 0)],
- "sk42_2": [("Škrt!", KRATCE, 1, .2), ("A přiletěla vánice!", {"rizeni": {}}, 0, 0)], "guma_2": [("Větev!", dict(tempo=10.5, rizeni={}), 0, .12), ("Dřepni si!", dict(tempo=10.5, rizeni={}), 0, 0)]}
+ "sk42_2": [("Škrt!", KRATCE, 1, .2), ("A přiletěla vánice!", {"rizeni": {}}, 0, 0)], "skvarek_1": [("Nekoušu! Já se bojím!", dict(tempo=12.5, rizeni={}), 0, .2), ("Za pusu mi tahají shora.", dict(tempo=12, rizeni={}), 0, .2), ("Já to nejsem!", dict(tempo=12, rizeni={}), 0, 0)],
+ "guma_2": [("Větev!", dict(tempo=10.5, rizeni={}), 0, .12), ("Dřepni si!", dict(tempo=10.5, rizeni={}), 0, 0)]}
 # Písmena samotná a slova psaná verzálkami přečte model špatně, proto se pro řeč přepíší.
 VYSLOVNOST = [(r"\bN\b", "en"), (r"\bE\b", "é"), (r"\bR\b", "er"), (r"\bA(?=\.)", "á"), (r"\b[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]{3,}\b", lambda m: m[0].capitalize())]
 def vyslov(t):

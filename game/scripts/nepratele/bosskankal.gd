@@ -47,5 +47,5 @@ func hurt_react() -> void: rig.pose = "stoj"; rig.play("au", .6); _next(); go("z
 func outro() -> void:
 	rig.scale = Vector3.ONE; _sh.visible = false
 	if _ic: _ic.queue_free()
-	rig.pose = "smutny"; await get_tree().create_timer(1.0).timeout
+	rig.pose = "smutny"; await get_tree().create_timer(1.0, false).timeout
 func colorize() -> void: rig.queue_free(); rig = Rig.new("kankal_barevny"); add_child(rig); rig.pose = "jasa"; rig.rotation.y = -.785; L.fountain(global_position + Vector3.UP); L.fountain(global_position + Vector3.UP * 2)

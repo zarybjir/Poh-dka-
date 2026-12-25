@@ -63,7 +63,7 @@ func defeat() -> void:
 	dead = true; active = false; L.hud.boss(0.0); Zvuk.play("boss_konec"); _chran(99.0); for e in L.enemies: if is_instance_valid(e) and e != self and e.has_method("die") and not e.dead: e.die()
 	for s in L.get_children(): if s is Strela or s is Vlna: s.queue_free()
 	L.fountain(global_position + Vector3.UP * 2); L.malba.splash(global_position, 40.0, 14.0); await outro(); L.set_flag("boss", true); _chran(1.0); Zvuk.music(Game.WORLDS[L.world])
-func outro() -> void: rig.pose = "smutny"; await get_tree().create_timer(1.0).timeout
+func outro() -> void: rig.pose = "smutny"; await get_tree().create_timer(1.0, false).timeout
 func clampa(q: Vector3, m := .8) -> Vector3: var v := q - c; v.y = 0; return c + v.limit_length(ar - m)
 func spawn(d: String, q: Vector3) -> void: var e := Nepritel.new(); e.L = L; e.druh = d; e.p = {"dosah": 20.0}; q = clampa(q); e.position = Vector3(q.x, c.y, q.z); L.enemies.append(e); L.add_child(e); e.setup(); e.stun = 1.0; L.burst(e.global_position + Vector3.UP * .4, Color("4a3b86"), 12)
 func shot(q: Vector3, d := 1.2) -> void: var s := Strela.new(); s.L = L; L.add_child(s); q = clampa(q, .2); s.arc(global_position + Vector3.UP * height * .8, Vector3(q.x, c.y, q.z), d)

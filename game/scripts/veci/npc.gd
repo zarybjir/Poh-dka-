@@ -17,7 +17,7 @@ func _want() -> void:
 func accepts(h: Vec) -> bool: return p.has("chce") and not done and h is Nosit
 func place(h: Vec) -> void:
 	if h.key == p.chce:
-		h.lock(global_position + Vector3.UP * .6); Zvuk.play("spravne"); await get_tree().create_timer(.3).timeout; h.visible = false; _finish()
+		h.lock(global_position + Vector3.UP * .6); Zvuk.play("spravne"); await get_tree().create_timer(.3, false).timeout; h.visible = false; _finish()
 	else: Zvuk.play("spatna_barva"); h.global_position = global_position + Vector3.UP; var d := pl().global_position - global_position; h.dropped(d.normalized() * .1, false); L.wrong(self)
 func _finish() -> void:
 	done = true; if _wi: _wi.visible = false
@@ -26,7 +26,7 @@ func _finish() -> void:
 	if p.has("po"): await L.talk(p.po, self)
 	if p.get("da", "") == "klic": pl().keys += 1; Zvuk.play("klic"); L.fly_to_hud(global_position + Vector3.UP, "klic"); L.hud.refresh()
 	if p.get("da", "") == "pismeno": L.got_letter(p.get("cislo", 0), global_position + Vector3.UP)
-	flag(); await get_tree().create_timer(2.0).timeout; if is_instance_valid(rig): rig.pose = p.get("poza", "stoj")
+	flag(); await get_tree().create_timer(2.0, false).timeout; if is_instance_valid(rig): rig.pose = p.get("poza", "stoj")
 func can_use(q: Hrac) -> bool: return not _busy and q.held == null and (p.has("reci") or p.has("hadanka")) and visible
 func use(_q: Hrac) -> void:
 	_busy = true

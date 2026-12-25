@@ -20,7 +20,7 @@ func setup() -> void:
 	for k in ["vicko_l", "vicko_p", "zornice_l", "zornice_p"]: _w[k] = oci.find_child(k, true, false)
 ## Písmena mají zlaté vrcholy, odstín se proto přepočítá na výslednou barvu.
 static func _ink(c: Color) -> Color: return Color(c.r, c.g / .68, minf(c.b / .2, 5.0))
-func _latka(q: Node) -> void: for g in q.find_children("*", "MeshInstance3D", true, false): g.material_override = Mats.get_mat("hladka", true)
+static func _latka(q: Node) -> void: for g in q.find_children("*", "MeshInstance3D", true, false): g.material_override = Mats.get_mat("hladka", true)
 ## Slovo se vynoří z podlahy.
 func vstan() -> void:
 	visible = true; L.herci.erase("vypravec"); m.position.y = -4.0; L.cam.shake = 1.0; Zvuk.play("balvan", .6); var tw := create_tween(); tw.tween_property(m, "position:y", 0.0, L.dl(2.0)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); await tw.finished; Zvuk.play("razitko"); L.cam.shake = .7

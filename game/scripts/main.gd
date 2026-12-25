@@ -11,6 +11,11 @@ func _ready() -> void:
 	if Game.args.has("uroven") or Game.args.has("bot"): Ladeni.run(self); return
 	if Game.args.has("obrazovka"): Ladeni.screen(self); return
 	menu()
+var _bezi := false
+## Přechod smí běžet jen jeden, druhé stisknutí se zahodí.
+func _smi() -> bool:
+	if _bezi: return false
+	_bezi = true; return true
 func swap(n: Node) -> void:
 	get_tree().paused = false
 	if cur: cur.queue_free()
@@ -30,11 +35,12 @@ func _kapka(i: int) -> Control:
 static func make(id: String) -> Level:
 	var l: Level = load("res://levels/%s.gd" % id).new(); l.id = id; l.world = {"u61": 0, "u62": 4}.get(id, int(id[1]) - 1); return l
 func play(id: String) -> void:
+	if not _smi(): return
 	await cover(true, id); var l := make(id); var th := WorkerThreadPool.add_task(l.prepare)
 	while not WorkerThreadPool.is_task_completed(th): await get_tree().process_frame
 	WorkerThreadPool.wait_for_task_completion(th); Game.last_level = id; swap(l); for i in 6: await get_tree().process_frame
-	await cover(false)
-func ending() -> void: await cover(true); var k := Kniha.new(); k.start_ = "zaver"; swap(k); await cover(false)
-func menu() -> void: await cover(true); swap(Titul.new()); await cover(false)
-func album() -> void: await cover(true); var k := Kniha.new(); k.start_ = "album"; swap(k); await cover(false)
-func book(w := 0) -> void: await cover(true); var k := Kniha.new(); k.w = w; swap(k); await cover(false)
+	await cover(false); _bezi = false
+func ending() -> void: if _smi(): await cover(true); var k := Kniha.new(); k.start_ = "zaver"; swap(k); await cover(false); _bezi = false
+func menu() -> void: if _smi(): await cover(true); swap(Titul.new()); await cover(false); _bezi = false
+func album() -> void: if _smi(): await cover(true); var k := Kniha.new(); k.start_ = "album"; swap(k); await cover(false); _bezi = false
+func book(w := 0) -> void: if _smi(): await cover(true); var k := Kniha.new(); k.w = w; swap(k); await cover(false); _bezi = false

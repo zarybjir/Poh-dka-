@@ -152,13 +152,25 @@ func boss(v: float) -> void:
 		_boss = ProgressBar.new(); _boss.show_percentage = false; _boss.custom_minimum_size = Vector2(760, 54); _boss.max_value = 1.0; var bg := Ui.box("tlac_v", 30, 0); var fg := Ui.box("tlac_f", 30, 0); _boss.add_theme_stylebox_override("background", bg); _boss.add_theme_stylebox_override("fill", fg); _boss.set_anchors_preset(Control.PRESET_CENTER_TOP); _boss.grow_horizontal = Control.GROW_DIRECTION_BOTH; _boss.offset_top = 30; _boss.offset_bottom = 84; _top.add_child(_boss)
 	_boss.visible = v > 0.0; create_tween().tween_property(_boss, "value", v, .4)
 func pause() -> void:
-	get_tree().paused = true; Zvuk.play("stranka"); _pause = Control.new(); Ui.full(_pause); _pause.theme = Ui.theme(); add_child(_pause); _pause_menu()
+	if Time.get_ticks_msec() - _od < 250: return
+	_od = Time.get_ticks_msec(); get_tree().paused = true; Zvuk.play("stranka"); _pause = Control.new(); Ui.full(_pause); _pause.theme = Ui.theme(); add_child(_pause); _pause_menu()
+## Start nebo B pauzu zavře, v podnabídce vrátí o krok zpět.
+var _od := 0
+func _input(e: InputEvent) -> void:
+	if _pause == null or e.is_echo() or Time.get_ticks_msec() - _od < 250 or _pause.get_children().any(func(q): return q is Vyber): return
+	if e.is_action_pressed("pauza") or e.is_action_pressed("ui_cancel"):
+		_od = Time.get_ticks_msec(); get_viewport().set_input_as_handled()
+		if _pod: Zvuk.play("menu_zpet"); _pause_menu()
+		else: resume()
+var _pod := false
 func _pause_menu() -> void:
+	_pod = false
 	for c in _pause.get_children(): c.queue_free()
 	Ui.fade(_pause); var p := PanelContainer.new(); Ui.center(_pause, p); var v := Ui.vbox(14); p.add_child(v); var h := Ui.label("Přestávka", 72, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h); var n := Ui.label(L.title, 40, Color(.72, .25, .16)); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(n)
 	var f := Ui.button("Pokračovat", resume); v.add_child(f); v.add_child(Ui.button("Vrátit bedny a jít ke kašně", func(): resume(); L.to_checkpoint(); L.do_kasny()))
 	v.add_child(Ui.button("Hráči", _hraci)); v.add_child(Ui.button("Ovládání", _controls)); v.add_child(Ui.button("Nastavení", func(): _swap(Ui.settings(_pause_menu)))); v.add_child(Ui.button("Zpět do knihy", func(): resume(); Main.I.book(L.world))); f.grab_focus()
 func _swap(c: Control) -> void:
+	_pod = true
 	for q in _pause.get_children(): q.queue_free()
 	Ui.fade(_pause); Ui.center(_pause, c); Ui.focus_first(c)
 ## Změna hráčů začne stránku znovu.

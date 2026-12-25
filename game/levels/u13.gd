@@ -10,7 +10,7 @@ func build() -> void:
 	cesta([[-3, 0], [24, .5], [46, .5]], 2); cesta([[43, 0], [43, -9]], 2); cesta([[43, -17], [44, -23.5], [52, -23.5]], 2); cesta([[68, -23.5], [77, -23.5]], 2)
 	start(-1, 0)
 	kulisa("chaloupka_pernik", 44.5, -34, {"plocha": 5, "h": .25, "rot": 0}); kulisa("lampa", 41, -28.5); kulisa("lampa", 48.6, -28.5); kulisa("lavicka", 40.2, -26, {"rot": 90}); kulisa("domek_houba", 31, -9.5, {"plocha": 3.4, "h": 0.5}); kulisa("stan_trh", 4, -6.5, {"plocha": 3, "h": .5})
-	dej(Napoveda, 8, 0, {"veta": "u13_tvary", "vzdy": true, "nez": "s1&s2"}); dej(Napoveda, 27, .5, {"veta": "u13_dlazdice", "nez": "dl"}); dej(Napoveda, 43, -8, {"veta": "u11_kameny"}); dej(Napoveda, 53.2, -23.5, {"veta": "u13_boss", "r": 2.5, "nez": "boss", "vzdy": true})
+	dej(Napoveda, 8, 0, {"veta": "u13_tvary", "vzdy": true, "nez": "s1&s2"}); dej(Napoveda, 27, .5, {"veta": "u13_dlazdice" if Game.diff == 0 else "u13_tah", "nez": "dl"}); dej(Napoveda, 48.6, -23.5, {"veta": "u13_brana", "nez": "jezi"}); dej(Napoveda, 43, -8, {"veta": "u11_kameny"}); dej(Napoveda, 53.2, -23.5, {"veta": "u13_boss", "r": 2.5, "nez": "boss", "vzdy": true})
 	# tvary
 	var S := [["tvar_hvezda", 14, -9, "s1"], ["tvar_srdce", 22, 7.6, "s2"], ["tvar_mesic", 18, -3.6, "s3"]]
 	for i in Hra.diff(2, 3, 3): t.append(dej(Nosit, S[i][1], S[i][2], {"model": S[i][0]})); so.append(dej(Sokl, 23, [-2.6, 3.4, -4.2][i] if i < 2 else -4.4, {"chce": S[i][0], "id": S[i][3]}))

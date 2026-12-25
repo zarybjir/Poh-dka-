@@ -71,7 +71,7 @@ func story(ids: Array, done: Callable) -> void:
 func wardrobe() -> void:
 	_clear(); _mode = "satna"; var st := Game.stars(); _lab("Šatna", Rect2(80, 80, 760, 100), 80, Ui.title(), Color(.55, .16, .14)); var vp := SubViewportContainer.new(); vp.stretch = true; vp.position = Vector2(150, 190); vp.size = Vector2(620, 640); vp.mouse_filter = Control.MOUSE_FILTER_IGNORE; _bk.add_child(vp)
 	var sv := SubViewport.new(); sv.own_world_3d = true; sv.transparent_bg = true; sv.msaa_3d = Viewport.MSAA_4X; vp.add_child(sv); var env := WorldEnvironment.new(); env.environment = Styly.environment(Styly.S.les); env.environment.background_mode = Environment.BG_COLOR; env.environment.background_color = Color(.99, .95, .86); sv.add_child(env); var sun := Styly.sun(Styly.S.les); sv.add_child(sun); RenderingServer.global_shader_parameter_set("g_malba_vse", 1.0)
-	var cam := Camera3D.new(); cam.fov = 22; sv.add_child(cam); cam.look_at_from_position(Vector3(0, 1.1, 4.6), Vector3(0, .68, 0)); var hold := Node3D.new(); sv.add_child(hold); var rg := [null]; var kdo := [Game.save.hrdina]; var kar := {}
+	var cam := Camera3D.new(); cam.fov = 22; sv.add_child(cam); cam.look_at_from_position(Vector3(0, .95, 3.75), Vector3(0, .62, 0)); var hold := Node3D.new(); sv.add_child(hold); var rg := [null]; var kdo := [Game.save.hrdina]; var kar := {}
 	var show := func():
 		if rg[0]: rg[0].queue_free()
 		rg[0] = Rig.new(kdo[0]); hold.add_child(rg[0]); rg[0].hat(Game.cepice(kdo[0])); for q in kar: kar[q].modulate = Color(1, .93, .72) if q == Game.cepice(kdo[0]) else Color.WHITE

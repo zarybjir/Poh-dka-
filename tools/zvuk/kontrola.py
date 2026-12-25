@@ -5,7 +5,7 @@ HUDBA = "menu les mlyn jeskyne led zamek boss kankal zaver konec honicka ticho v
 VAR = dict(krok_trava=4, krok_kamen=4, krok_drevo=4, krok_snih=4, skok=2, stetec=3, kapka=3, kanka_skok=3, kanka_zahnana=3)
 EFEKTY = ("krok_trava krok_kamen krok_drevo krok_snih skok dopad drep stetec namoceni vymyti spatna_barva rozliti kapka pismeno srdicko au pad navrat kontrolni_bod paka deska_dolu deska_nahoru bedna_tlaceni bedna_dopad brana most skok_houba gejzir "
  "stonek_roste ohen led_taje oblacek klic odemknuti zvednuti hod zvonek_1 zvonek_2 zvonek_3 zvonek_4 zvonek_5 zvonek_6 spravne vyreseno kanka_skok kanka_zahnana netopyr plivnuti plac_inkoust stit boss_dopad boss_au boss_konec drak_rev led_klouzani "
- "guma balvan lavina oci obrys den_noc vytrzena_stranka vlak pist hop_dvere nitka razitko promena skrt ruka pismeno_rana potlesk kolo zrcadlo paprsek lucerna menu_pohyb menu_ok menu_zpet stranka truhla prasknuti mluvi okoli_les okoli_mlyn okoli_jeskyne okoli_led okoli_zamek").split()
+ "rev guma balvan lavina oci obrys den_noc vytrzena_stranka vlak pist hop_dvere nitka razitko promena skrt ruka pismeno_rana potlesk kolo zrcadlo paprsek lucerna menu_pohyb menu_ok menu_zpet stranka truhla prasknuti mluvi okoli_les okoli_mlyn okoli_jeskyne okoli_led okoli_zamek").split()
 SMYCKY = "guma balvan lavina vlak bedna_tlaceni gejzir ohen led_klouzani kolo paprsek okoli_les okoli_mlyn okoli_jeskyne okoli_led okoli_zamek".split()
 chyby, varovani = [], []
 def spoj(x):

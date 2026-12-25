@@ -11,7 +11,7 @@ func build() -> void:
 	kulisa("vezicka_led", 12, -9.5, {"plocha": 3}); kulisa("vezicka_led", 25, -9.5, {"plocha": 3}); kulisa("lampa", 33, -3.4); kulisa("lampa", 57, -3.4); kulisa("sane", 35.6, -3.0, {"rot": -30}); kulisa("palac_led", 70, -10, {"plocha": 5, "h": 3.25})
 	dej(Napoveda, 5, .5, {"veta": "u42_bedna", "nez": "d1"}); dej(Napoveda, 19, .5, {"veta": "u42_bedna2", "nez": "d2"}); dej(Napoveda, 37, .5, {"veta": "u42_kluziste"}); dej(Napoveda, 59, .5, {"veta": "u42_stonek", "nez": "st"}); dej(Napoveda, 67, .5, {"veta": "u42_zvonky", "nez": "mel"})
 	# 1. místnost: jeden náraz do kamene
-	bd.append(dej(Bedna, 8.5, -1.5, {"druh": "led"})); _kamen(14.5, -1.5); dej(Deska, 13.5, -1.5, {"id": "d1", "jen_bedna": true}); dej(Paka, 7, 4.3, {"reset": true, "dosah": 10.0}); dej(Brana, 17.6, .5, {"kdyz": "d1"})
+	bd.append(dej(Bedna, 8.5, -1.5, {"druh": "led"})); _kamen(14.5, -1.5); dej(Deska, 13.5, -1.5, {"id": "d1", "jen_bedna": true}); dej(Paka, 7, 4.3, {"reset": true, "dosah": 10.0}); dej(Brana, 17.6, .5, {"kdyz": "d1" if Game.diff == 0 else "d1&d1b"})
 	if Game.diff > 0: bd.append(dej(Bedna, 15.5, 2.5, {"druh": "led"})); _kamen(8.5, 2.5); dej(Deska, 9.5, 2.5, {"id": "d1b", "jen_bedna": true})
 	# 2. místnost: dva nárazy, okraj místnosti bednu zastaví
 	bd.append(dej(Bedna, 21.5, -2.5, {"druh": "led", "id": "b2"})); _kamen(27.5, -2.5); _kamen(26.5, 3.5); dej(Deska, 26.5, 2.5, {"id": "d2", "jen_bedna": true}); dej(Paka, 20, 4.3, {"reset": true, "dosah": 10.0}); dej(Brana, 30.6, .5, {"kdyz": "d2"})

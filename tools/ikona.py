@@ -11,6 +11,6 @@ def put(n, h, cx, cy, rot=0):
     q = Image.open(f"{S}/{n}.png").convert("RGBA"); q = q.crop(q.getbbox()); q = q.resize((int(q.width*h/q.height), h), Image.LANCZOS).rotate(rot, expand=True, resample=Image.BICUBIC)
     ex = Image.new("L", (q.width+60, q.height+60)); ex.paste(q.getchannel("A"), (30, 30)); ink = ex.filter(ImageFilter.MaxFilter(23)).filter(ImageFilter.GaussianBlur(1.5)); px, py = int(cx-ex.width/2), int(cy-ex.height/2)
     t = Image.new("RGBA", (W, W)); t.paste(Image.new("RGBA", ex.size, (58, 38, 58, 255)), (px, py), ink); o.alpha_composite(t); t = Image.new("RGBA", (W, W)); t.paste(q, (px+30, py+30)); o.alpha_composite(t)
-put("kniha_velka", 780, 600, 480); put("stetec", 640, 820, 560, -28); put("matysek", 660, 370, 610)
+put("kniha_velka", 700, 512, 400); put("lucinka", 610, 300, 590); put("anicka", 590, 730, 600); put("kubik", 610, 515, 655)
 o.putalpha(Image.fromarray(np.minimum(np.asarray(o.getchannel("A")), np.asarray(m)))); ImageDraw.Draw(o).rounded_rectangle((24, 24, W-24, W-24), 200, outline=(58, 38, 58, 255), width=26)
 o.resize((512, 512), Image.LANCZOS).save(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "game", "ui", "ikona.png"))

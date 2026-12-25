@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "game", "ui"); INK = np.array([58, 38, 58])/255.
-KTERE = ("cep_ pismeno_ tvar_ matysek anicka kankal sova zajic jezibaba brcal skvarek rampouch kral princezna pernicek jezek zaba permonik snehulak mysak jiskra kapka stetec zamek srdicko klic krystal_maly mrkev rohlik rybicka jablko "
+KTERE = ("cep_ pismeno_ tvar_ kubik anicka lucinka kankal_barevny medved rak pes kankal sova zajic jezibaba brcal skvarek rampouch kral princezna pernicek jezek zaba permonik snehulak mysak jiskra kapka stetec zamek srdicko klic krystal_maly mrkev rohlik rybicka jablko "
          "knizka bedna zvonek syr klubko koruna houba_jedla lucerna truhla sud ozubene_kolo_ vedro").split()
 def samolepka(im, n):
     im = im.convert("RGBA"); im = im.crop(im.getbbox()); W = 1024; s = (W-128)/max(im.size); im = im.resize((max(1, round(im.width*s)), max(1, round(im.height*s))), Image.LANCZOS)

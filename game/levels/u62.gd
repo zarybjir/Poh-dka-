@@ -19,7 +19,7 @@ func _chycen(h: Hrac) -> void:
 	if finished: return
 	finished = true; mraz(true); var m := int(maxf(0.0, h.global_position.x)); var novy: bool = m > int(Game.save.honicka); Game.save.honicka = maxi(m, int(Game.save.honicka)); Zvuk.play("guma"); cam.shake = .8; burst(h.global_position + Vector3.UP * .5, Color("ff9db0"), 24, "prach"); h.rig.visible = false; Game.store()
 	if Game.test: return
-	await get_tree().create_timer(1.1).timeout; hud.honicka(m, int(Game.save.honicka), novy)
+	await get_tree().create_timer(1.1, false).timeout; hud.honicka(m, int(Game.save.honicka), novy)
 func solve(b: Bot) -> void:
 	await b.go(5, 0)
 	for i in range(1, us.size()):

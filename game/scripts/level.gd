@@ -296,7 +296,7 @@ func fly_to_hud(p: Vector3, what: String) -> void: hud.fly(cam.unproject_positio
 ## Hádanka vyřešená: rozlije barvu; když je cíl daleko, kamera ho ukáže.
 func solved(v: Vec, r: float, far: bool) -> void:
 	malba.splash(v.global_position, r); Zvuk.play("rozliti", 1.0, -3); _stuck = 0
-	if far and not Game.test and not player.dead and not talking: cam.focus = v.global_position; mraz(true); await get_tree().create_timer(1.9).timeout; cam.focus = null; if not talking: mraz(false)
+	if far and not Game.test and not player.dead and not talking: cam.focus = v.global_position; mraz(true); await get_tree().create_timer(1.9, false).timeout; cam.focus = null; if not talking: mraz(false)
 func wrong(_v: Vec) -> void:
 	_wrong += 1
 	if _wrong >= Hra.diff(2, 4, 99): _wrong = 0; ask_hint()
@@ -366,7 +366,7 @@ func finish() -> void:
 	malba.splash(player.global_position, 120.0, 40.0); fountain(player.global_position + Vector3.UP * 2); Zvuk.music("vitezstvi"); Zvuk.play("rozliti")
 	var h: Dictionary = Game.save.hotovo.get(id, {}); Game.save.hotovo[id] = {"cas": minf(h.get("cas", 1e9), time), "kapky": maxi(int(h.get("kapky", 0)), drops_n), "z": drops_all, "obt": maxi(int(h.get("obt", 0)), Game.diff)}; Game.store()
 	if Game.test: return
-	await ended(); await get_tree().create_timer(1.6).timeout; hud.results()
+	await ended(); await get_tree().create_timer(1.6, false).timeout; hud.results()
 func ended() -> void: pass
 
 # ---------------------------------------------------------------- porost a voda
