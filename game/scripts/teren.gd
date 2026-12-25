@@ -8,7 +8,7 @@ var cells := {}
 var holes := {}
 var out := {}            # okolí: Vector2i -> výška
 var styl := {}
-var vyhledy: Array = []   # [střed Vector2, poloměr]: okolí tu ustoupí, ať je vidět do dálky
+var vyhledy: Array = []   # [střed Vector2, poloměr, délka klínu]: okolí tu ustoupí, ať je vidět do dálky
 var flats: Array = []     # [x, z, poloměr] srovnaná místa v okolí pro stavby
 var bounds := Rect2i()
 var mapa_img: Image
@@ -46,7 +46,7 @@ func surroundings(far := 9, near := 6) -> void:
 		var a: Vector2i = src[c]; var v := Vector2(c - a); var h0: float = cells[a][0] if cells.has(a) else _hole_ref(a)
 		var side := (v.x * -.707 + v.y * .707) / maxf(v.length(), .01)   # + = ke kameře
 		var d := v.length(); var n := _n.get_noise_2d(c.x * 6.0, c.y * 6.0)
-		var vy := false; for vh in vyhledy: if Vector2(c).distance_to(vh[0]) < vh[1]: vy = true
+		var vy := ve_vyhledu(c)
 		if vy:
 			if d > (1.5 if side > .25 else 3.5) + n * 1.5: continue
 			out[c] = snappedf(h0 - .6 - d * .7 + n * .5, .5)
@@ -56,6 +56,12 @@ func surroundings(far := 9, near := 6) -> void:
 		else:
 			if d > far + n * 5.0: continue
 			out[c] = snappedf(h0 + up * (fw + d * .36 + n * 2.2), 1.0) + .25 if up > 0.0 else snappedf(h0 - .7 - d * .3 + n, .5)
+## Leží buňka v kruhu vyhlídky nebo v klínu, kterým je vidět dominanta za ní?
+func ve_vyhledu(c: Vector2i, jen_klin := false) -> bool:
+	for v in vyhledy:
+		var q: Vector2 = Vector2(c) - v[0]; var dal := (q.x - q.y) * .707
+		if not jen_klin and q.length() < v[1] or dal > 0.0 and dal < v[2] and absf(q.x + q.y) * .707 < 8.0 + dal * .3: return true
+	return false
 ## Terasy užší než dvě buňky se slijí se sousedy; břehy vody musí být nad hladinou.
 func _smooth() -> void:
 	for pass_ in 3:

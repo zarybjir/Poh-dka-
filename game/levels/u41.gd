@@ -9,7 +9,11 @@ func build() -> void:
 	for q in SV: pole(q[0], q[1], q[2], q[3], q[4])
 	pole(97, -4, 2, 7, -1.8) if Game.diff == 0 else dira(97, -5, 2, 9); pole(118, -3, 2, 6, -3.6) if Game.diff == 0 else dira(118, -5, 2, 10); dira(133, -5, 2, 10); pole(135, -4, 11, 8, -4.2)
 	cesta([[-3, .5], [8, .5]], 2, 2); cesta([[23, .5], [36, .5]], 2, 2); cesta([[52, .5], [63, .5]], 2, 2); cesta([[70, .5], [82, .5], [94, 1], [104, -.5], [122, 0], [132, .5]], 2, 2); cesta([[135, .5], [144, .5]], 2, 2); start(-1, .5)
-	kulisa("sane", 6.4, -2.2, {"rot": 25}); kulisa("vezicka_led", 27, -9, {"plocha": 3}); kulisa("vezicka_led", 68, -9.5, {"plocha": 3}); kulisa("lampa", 24, -3.4); kulisa("lampa", 53, -3.4); kulisa("lampa", 71.5, -4); kulisa("chalupa", 1, -8, {"plocha": 4, "h": .25})
+	# dominanta: kopec za větrným mostem je spící medvěd, nad ním polární záře
+	vyhled(32.2, .3, 4.8, {"sklon": 5.5, "odstup": 34, "zdvih": 4.4, "volno": 10, "klin": 36, "amp": .55, "nebe": {"nahore": Color(.02, .04, .18), "dole": Color(.10, .20, .50)}}); SpiciMedved.new(self, obr("medved_kopec", 32.2, .3, 4.0, 25.0, -2.1, 1.5, 12)); Svetla.polarni(self, Svetla.bod(32.2, 2.5, .3, 0, 80), 100.0, 26.0, Color(.10, 1.0, .55), Color(.62, .25, 1.0), .7)
+	for q in [[24.6, -1.6, 100], [26.0, -.6, 70], [27.5, -1.5, 95], [29.0, -.4, 75], [33.2, 1.9, 80], [34.6, 1.2, 100]]: kulisa("stopa_medved", q[0], q[1], {"rot": q[2] + 90})
+	kulisa("snura_ponozky", 27.2, -3.4, {"rot": -8}); kulisa("snura_ponozky", 56.6, -5.6, {"plocha": 3, "h": 0.0, "rot": 0})
+	kulisa("sane", 6.4, -2.2, {"rot": 25}); kulisa("vezicka_led", 68, -9.5, {"plocha": 3}); kulisa("lampa", 24, -3.4); kulisa("lampa", 53, -3.4); kulisa("lampa", 71.5, -4); kulisa("chalupa", 1, -8, {"plocha": 4, "h": .25})
 	dej(Napoveda, 4, .5, {"veta": "u41_snehulak", "nez": "sn", "r": 2}); dej(Napoveda, 8.6, .5, {"veta": "u41_led", "r": 1.6}); dej(Napoveda, 34, .5, {"veta": "u41_vitr"}); dej(Napoveda, 56, .5, {"veta": "u41_ohen", "nez": "o1"})
 	sn = dej(Npc, 3.6, -1.9, {"model": "snehulak", "vyska": 1.3, "chce": "mrkev", "reci": ["snehulak_1", "snehulak_2"], "po": ["snehulak_3"], "da": "klic", "id": "sn"}); mr = dej(Nosit, 20.6, -4.6, {"model": "mrkev"}); dej(Brana, 31.5, .5, {"klic": true})
 	dej(Koule, 11.5, 5, {"model": "koule_snih", "trasa": [[12.4, -1.4], [12.4, 5]], "rychlost": 2.8, "od": 1}); ku = dej(Koule, 18.4, -5, {"model": "koule_snih", "trasa": [[18.4, 1.2], [18.4, -5]], "rychlost": 2.6})

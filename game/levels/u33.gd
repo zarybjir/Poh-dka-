@@ -7,7 +7,14 @@ func build() -> void:
 	kruh(56, .5, 10.4, 0); for i in range(44, 69): for j in range(-13, 15): if Vector2(i + .5 - 56, j).length() < 13 and not ter.cells.has(Vector2i(i, j)): dira(i, j, 1, 1, -.8)
 	pole(44, -1, 3, 3, 0); pole(66, -1, 4, 3, 0); pole(70, -4, 10, 8, 0)
 	cesta([[-3, .5], [46, .5]], 2); cesta([[66, .5], [78, .5]], 2); start(-1, .5)
-	kulisa("draci_hnizdo", 75, -7.5, {"plocha": 3.4, "h": .5}); kulisa("draci_brana", 25.5, -9, {"plocha": 4, "h": .5}); kulisa("lampa", 43, -3.4); kulisa("lampa", 71, -3.4); kulisa("krystal_velky", 10, -9, {"plocha": 2, "meritko": 1.3})
+	# dominanta: hrudník z obřích žeber, uvnitř poklad z knoflíků a za ním lávopád
+	vyhled(75, .3, 8.6, {"sklon": 7, "odstup": 34, "zdvih": 4.2, "volno": 16, "klin": 30, "amp": .8, "hory_od": 1, "nebe": {"nahore": Color(.10, .03, .16), "dole": Color(.50, .11, .20), "mrak": Color(.75, .20, .18), "druh": 2}})
+	for i in 6: obr("zebro_oblouk", 75, .3, 0, 9.0 + i * 5.0, -3.6, 1.25 - i * .02)
+	var zl := obr("poklad", 75, .3, 0, 15.5, -2.6, 1.15); Svetla.lesk(zl, 1.25); Mats.glow(zl, .22); Svetla.trpyt(self, Svetla.bod(75, .8, .3, 0, 12.0), Vector3(6, 1.8, .5), Color(1, .95, .7), 26, .55); Svetla.zare(self, Svetla.bod(75, 4.5, .3, 0, 37.0), 15.0, Color(1.0, .50, .14), .9, .25)
+	Svetla.lavopad(self, Svetla.bod(75, 19, .3, 0, 38.0), 7.0, 25.0); Svetla.lavopad(self, Svetla.bod(75, 19, .3, -17, 50), 4.0, 24.0, .25, Color(.5, .11, .2)); Svetla.lavopad(self, Svetla.bod(75, 19, .3, 16, 50), 5.5, 24.0, .25, Color(.5, .11, .2))
+	for s in [-1, 1]: Svetla.proud(self, Svetla.bod(75, -3.2, .3, 4.0 * s, 38), Svetla.bod(75, -3.2, .3, 8.0 * s, 8), 5.0)
+	for x in [1.6, 4.4, 24.6, 27.0, 67.2, 69.2]: kulisa("zebro_pul", x, .5, {"y": 0.0})
+	kulisa("lampa", 43, -3.4); kulisa("lampa", 71, -3.4); kulisa("krystal_velky", 10, -9, {"plocha": 2, "meritko": 1.3})
 	dej(Napoveda, 7, .5, {"veta": "u33_ohen", "nez": "o1&o2"}); dej(Napoveda, 26, .5, {"veta": "u33_tunel"}); dej(Napoveda, 47, .5, {"veta": "u33_boss", "vzdy": true, "r": 2.6, "nez": "boss"})
 	kr = dej(Kalisek, 8.4, -4.6, {"barva": "r"}); ky = dej(Kalisek, 8.4, 4.6, {"barva": "y"}); dej(Vedro, 6.8, -2.6)
 	var O := [[13, -4], [19, 3.6], [19.6, -4.4]]

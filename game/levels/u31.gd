@@ -7,6 +7,9 @@ func build() -> void:
 	dira(43, -8, 24, 14); pole(67, -5, 13, 10, 0); pole(80, -1, 1, 3, 0); pole(81, -4, 12, 8, 0); pole(71, 5, 3, 2, 0); pole(87, -4, 4, 2, 2.0)
 	pole(93, -1, 3, 3, 0); pole(96, -1, 14, 3, 0); dira(110, -3, 2, 7); pole(112, -1, 9, 3, 0); pole(118, 2, 3, 7, 0); pole(121, 6, 10, 3, 0); dira(131, 3, 2, 9); pole(133, 4, 12, 7, 0)
 	cesta([[-3, 0], [9.5, 0]], 2); cesta([[24, .5], [42.5, .5]], 2); cesta([[67, .5], [119.5, .5], [119.5, 7.5], [143, 7.5]], 2); start(-1, 0)
+	# dominanta: jízda vozíkem kolem hlavy spícího draka
+	vyhled(54, -2.4, 11.5, {"sklon": 8.5, "odstup": 36, "zdvih": 4.2, "volno": 17, "klin": 34, "amp": .7, "nebe": {"nahore": Color(.06, .05, .22), "dole": Color(.34, .40, .86), "mrak": Color(.40, .46, .95), "druh": 2}}); SpiciDrak.new(self, obr("drak_hlava", 54, -2.4, -3.0, 29.0, -4.2, 1.85, -50), 54, -2.4, 9.5)
+	kulisa("drak_zavit", 17.5, -1.4, {"y": -3.1, "rot": -6}); kulisa("cedule_zzz", 26.4, 2.6, {"rot": -45}); kulisa("lestena_supina", 38.2, -3.3, {"rot": -30})
 	kulisa("draci_brana", 1.5, -7.5, {"plocha": 4.5, "h": .25}); kulisa("lampa", 25, -3.4); kulisa("lampa", 41.6, -3.4); kulisa("lampa", 82, -3.4); kulisa("sud", 35, -3.4); kulisa("sud", 36, -3.5); kulisa("cedule", 40.6, 2.8, {"rot": -45})
 	pm = dej(Npc, 3.4, -2, {"model": "permonik", "vyska": 1.0, "reci": ["permonik_1", "permonik_2"], "samo": true, "id": "pm"}); luc = dej(Nosit, 6.6, -1.4, {"model": "lucerna", "svetlo": true})
 	dej(Napoveda, 8, 0, {"veta": "u31_lucerna", "nez": "so"}); dej(Napoveda, 28, 0, {"veta": "u31_podstavec", "nez": "so"}); dej(Napoveda, 38, 0, {"veta": "u31_vozik"}); dej(Napoveda, 70, 0, {"veta": "u31_bedny", "nez": "d1&d2"})

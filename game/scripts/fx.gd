@@ -10,7 +10,7 @@ static func glow_mat(c: Color, e := 1.5, add := true) -> StandardMaterial3D:
 	return _g[k]
 static var _pm := {}
 static func pmat(kind: String) -> ShaderMaterial:
-	if not _pm.has(kind): var s := ShaderMaterial.new(); s.shader = preload("res://shaders/kapicka.gdshader"); s.set_shader_parameter("druh", {"kapka": 0, "hvezda": 1, "prach": 2, "snih": 3, "list": 4}[kind]); _pm[kind] = s
+	if not _pm.has(kind): var s := ShaderMaterial.new(); s.shader = preload("res://shaders/kapicka.gdshader"); s.set_shader_parameter("druh", {"kapka": 0, "hvezda": 1, "prach": 2, "snih": 3, "list": 4, "para": 5}[kind]); _pm[kind] = s
 	return _pm[kind]
 static func burst(par: Node, pos: Vector3, c: Color, n := 12, kind := "kapka", v := 4.0, sz := .22) -> void:
 	if Game.args.has("bot"): return

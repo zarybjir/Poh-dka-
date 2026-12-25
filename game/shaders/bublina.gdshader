@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode blend_mix, unshaded, depth_draw_never, cull_back;
-instance uniform vec4 odstin : source_color = vec4(.7, .9, 1., 1.);
-instance uniform float plna = 0.;   // 1 = sytá jednobarevná bublina (ukazuje potřebnou barvu)
+instance uniform vec4 odstin : source_color, instance_index(0) = vec4(.7, .9, 1., 1.);
+instance uniform float plna : instance_index(5) = 0.;   // 1 = sytá jednobarevná bublina (ukazuje potřebnou barvu)
 void vertex() { VERTEX += NORMAL * sin(TIME * 5. + VERTEX.y * 4. + VERTEX.x * 3.) * .02; }
 void fragment() {
 	float r = 1. - abs(dot(NORMAL, VIEW)); vec3 h = .6 + .4 * cos(6.28 * (r * 1.5 + UV.y + vec3(0., .33, .67)));

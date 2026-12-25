@@ -7,9 +7,9 @@ var _nebe: MeshInstance3D
 var _mn := ShaderMaterial.new()
 func _init(l: Level, q: Dictionary) -> void: L = l; p = q
 func _ready() -> void:
-	var v: Dictionary = Styly.SV[L.styl.svet]; var o: Dictionary = v.get("obloha", {}); var dole: Color = o.get("opar", o.get("dole", v.obzor)); var ml: Color = L.styl.mlha; var r := RandomNumberGenerator.new(); r.seed = hash(L.id) + 5
+	var v: Dictionary = Styly.SV[L.styl.svet]; var o: Dictionary = v.get("obloha", {}).merged(p.get("nebe", {}), true); var dole: Color = o.get("opar", o.get("dole", v.obzor)); var ml: Color = L.styl.mlha; var r := RandomNumberGenerator.new(); r.seed = hash(L.id) + 5
 	global_transform = Transform3D(Basis(Vector3(.707, 0, .707), Vector3.UP, Vector3(-.707, 0, .707)), Vector3(p.x, p.y, p.z)); var vrs: Array = L.styl.vrstvy
-	for i in int(p.get("hory", 5)):
+	for i in range(p.get("hory_od", 0), int(p.get("hory", 5))):
 		var k := float(i) / 4.0; var m := ShaderMaterial.new(); m.shader = preload("res://shaders/obzor.gdshader"); var b: Color = (vrs[mini(1 + i / 2, 4)] as Color).lerp(dole, .10 + k * .62); m.set_shader_parameter("barva", b); m.set_shader_parameter("mlhy", ml.lerp(dole, .20 + k * .7)); m.set_shader_parameter("svit", (o.get("mrak", Color.WHITE) as Color))
 		var mi := MeshInstance3D.new(); mi.mesh = _hory(r, i, float(p.get("amp", 1.0)) * (5.0 + i * 3.2), .2 + i * 1.0); mi.material_override = m; mi.position = Vector3(0, -3.0, -(17.0 + i * 12.0)); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.layers = Odraz.BEZ; add_child(mi)
 	_mn.shader = preload("res://shaders/obzor_nebe.gdshader"); for q in [["nahore", o.get("nahore", v.nebe)], ["dole", o.get("dole", v.obzor)], ["mrak", o.get("mrak", Color.WHITE)], ["druh", float(o.get("druh", 0))], ["mlhy", ml], ["luna", p.get("luna", Vector4.ZERO)]]: _mn.set_shader_parameter(q[0], q[1])
