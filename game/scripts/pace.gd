@@ -34,7 +34,7 @@ var text := ""
 static func top() -> float: return [0.50, 0.59, 0.67, 0.77][Game.opt.quality]
 static func full() -> int: return [20, 28, 40, 56][Game.opt.quality]
 static func want() -> int: return Game.opt.fps if Game.opt.fps > 0 else 60
-static func sig() -> String: return "%d_%d" % [Game.opt.quality, Game.opt.fps]
+static func sig() -> String: return "%d_%d_%d" % [Game.opt.quality, Game.opt.fps, Game.opt.view]
 
 ## 40 snímků je pravidelných jen na displeji, kde se dělí beze zbytku (120 Hz)
 static func can40() -> bool:
@@ -176,7 +176,7 @@ func finish() -> void:
 		"Grafika: %s, %s" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()],
 		"Ovladač: %s" % " ".join(OS.get_video_adapter_driver_info()),
 		"Procesor: %s, %d vláken" % [OS.get_processor_name(), OS.get_processor_count()],
-		"Obraz: %d x %d, %.0f Hz, kvalita %d, rozlišení %.2f, mraky %d, limit %d" % [sz.x, sz.y, DisplayServer.screen_get_refresh_rate(), Game.opt.quality, s, steps, fps],
+		"Obraz: %d x %d, %.0f Hz, kvalita %d, podrobnosti %d, rozlišení %.2f, mraky %d, limit %d" % [sz.x, sz.y, DisplayServer.screen_get_refresh_rate(), Game.opt.quality, Game.opt.view, s, steps, fps],
 		"Snímků: %d za %d s, průměr %.1f sn./s, nejhorší setina %.1f ms, nejdelší %.0f ms" % [n, int(_time), n / maxf(_time, 0.01), a[int(n * 0.99)] * 1000.0, a[n - 1] * 1000.0],
 		"Průměr: grafika %.1f ms, logika %.1f ms" % [g * 1000.0, _csum / n * 1000.0],
 		"Změny nastavení: %d" % _changes.size()])

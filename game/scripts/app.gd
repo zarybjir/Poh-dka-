@@ -15,6 +15,7 @@ var _bar_l: Label
 var pace := Pace.new()
 var perf: Label
 var _perf_t := 0.0
+var _view_t := 0.0
 var _pace_sig := ""
 var photo: Photo
 var updater: Updater
@@ -224,6 +225,7 @@ func start(m: Dictionary) -> void:
 	if m.has("brief"): Sfx.say("brief_" + str(m.brief), true)
 	var cfg: Dictionary = m.duplicate(true)
 	cfg.quality = Game.opt.quality
+	cfg.view = Game.opt.view
 	cfg.plane = Game.save.plane if not Game.args.has("plane") else Game.args.plane
 	cfg.upgrades = Game.upgrades(cfg.plane)
 	world = World.new()
@@ -256,13 +258,18 @@ func start(m: Dictionary) -> void:
 	print("načteno za ", Time.get_ticks_msec() - t0, " ms")
 	# briefing zůstane viditelný aspoň chvíli
 	var minimum := 1500 if Game.args.has("mission") else 4200
-	var tip := loading.find_child("Pokracovat", true, false) as Label
-	if tip: tip.text = "[%s]  Vzlet" % Game.glyph("accept")
+	var mn := loading.find_child("Vzlet", true, false) as Menu
+	var go_ := [false]
+	mn.takeoff.connect(func() -> void: go_[0] = true)
+	mn.fly_btn.disabled = false
 	_bar_l.text = "Připraveno"
 	_bar.size.x = 720.0
-	while not Game.args.has("mission") and not Input.is_action_just_pressed("accept") and Time.get_ticks_msec() - t0 < 60000:
+	var t1 := maxi(t0 + minimum, Time.get_ticks_msec()) + 14000
+	while not Game.args.has("mission") and not go_[0]:
 		await get_tree().process_frame
-		if Time.get_ticks_msec() - t0 > minimum + 14000: break
+		# sám vzlétne jen tehdy, když se nikdo nevěnuje volbám
+		if not mn.fly_btn.has_focus() or Time.get_ticks_msec() - mn.touched < 14000: continue
+		if Time.get_ticks_msec() > t1: break
 	await _fade(1.0, 0.25)
 	loading.queue_free()
 	loading = null
@@ -373,9 +380,8 @@ func _loading(m: Dictionary) -> void:
 	_bar_l = Style.label("Načítání", 26, Style.DIM)
 	_bar_l.position = Vector2(110, 1112)
 	loading.add_child(_bar_l)
-	var k := Style.label("", 34, Style.INK, 600)
-	k.name = "Pokracovat"
-	k.position = Vector2(870, 1082)
+	var k := Menu.build("takeoff", self)
+	k.name = "Vzlet"
 	loading.add_child(k)
 
 func _progress(p: float, s: String) -> void:
@@ -436,6 +442,13 @@ func _process(dt: float) -> void:
 	_wall = now
 	var live := sim != null and sim.state in ["play", "intro"] and loading == null and not get_tree().paused
 	if live: pace.frame(dt)
+	# vzdálenost podrobností se dá změnit i v pauze; krajina se přestaví, až se volba ustálí
+	if sim and world and world.view != Game.opt.view:
+		_view_t += dt
+		if _view_t > 0.4:
+			world.set_view(Game.opt.view)
+			world.update(sim.cam.global_position, 0.0)
+	else: _view_t = 0.0
 	perf.visible = live and (Game.opt.perf or Game.args.has("perf"))
 	if perf.visible:
 		_perf_t -= dt

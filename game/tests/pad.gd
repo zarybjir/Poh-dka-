@@ -46,9 +46,35 @@ func _ready() -> void:
 		tap(JOY_BUTTON_A); await wait(0.12); tap(JOY_BUTTON_A); await wait(0.12)
 	ok("start mise", app.cur.has("id"))
 	await until(func() -> bool: return app.loading != null, 20.0)
-	for i in 400:
-		if app.sim and app.sim.state == "play": break
-		await btn(JOY_BUTTON_A)
+	# volby před vzletem: vzdálenost, osa Y, rozložení tlačítek; potom vzlet tlačítkem s nápisem A na ovladači Nintendo
+	await until(func() -> bool: return app._bar_l.text == "Připraveno", 60.0)
+	var v0: int = Game.opt.view
+	for r: Array in [["view", v0], ["invert", false], ["nintendo", false]]:
+		await btn(JOY_BUTTON_DPAD_DOWN)
+		await btn(JOY_BUTTON_DPAD_RIGHT)
+		ok("před vzletem " + r[0], Game.opt[r[0]] != r[1])
+	ok("svět změnil vzdálenost", app.world.view == Game.opt.view or await _soon(func() -> bool: return app.world.view == Game.opt.view))
+	for i in 3: await btn(JOY_BUTTON_DPAD_UP)
+	await btn(JOY_BUTTON_A)
+	ok("spodní tlačítko u Nintenda nepotvrzuje", app.loading != null and app.sim.state != "play")
+	ok("popisek Nintendo", Game.glyph("fire") == "ZR")
+	await btn(JOY_BUTTON_B)
+	await until(func() -> bool: return app.sim.state == "play", 20.0)
+	ok("vzlet pravým tlačítkem", app.sim.state == "play")
+	Input.action_press("pitch_up", 1.0)
+	ok("osa Y obrácená", Game.read_flight().pitch < 0.0)
+	Input.action_release("pitch_up")
+	await wait(0.3)
+	await btn(JOY_BUTTON_START)
+	for i in 5: await btn(JOY_BUTTON_DPAD_DOWN)
+	await btn(JOY_BUTTON_DPAD_RIGHT)
+	ok("pauza: osa Y zpět", Game.opt.invert == false)
+	await btn(JOY_BUTTON_DPAD_DOWN)
+	await btn(JOY_BUTTON_DPAD_RIGHT)
+	ok("pauza: Xbox zpět", Game.opt.nintendo == false)
+	await btn(JOY_BUTTON_B)
+	ok("B pokračuje po změně", app.sim.state == "play")
+	await wait(0.2)
 	ok("let", app.sim != null and app.sim.state == "play")
 	ok("bez zbytku načítání", app.root.get_child_count() == 0)
 	await wait(0.5)
@@ -76,6 +102,9 @@ func _ready() -> void:
 func ok(n: String, c: bool) -> void:
 	if not c: bad += 1
 	print("OK    " if c else "CHYBA ", n, "" if c else "  stav %s sim %s" % [app.stack, app.sim.state if app.sim else "-"])
+func _soon(f: Callable) -> bool:
+	await until(f, 5.0)
+	return f.call()
 func wait(t: float) -> void: await get_tree().create_timer(t).timeout
 func until(f: Callable, t: float) -> void:
 	var e := Time.get_ticks_msec() + int(t * 1000)

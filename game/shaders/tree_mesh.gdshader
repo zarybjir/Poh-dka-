@@ -5,6 +5,8 @@ render_mode cull_disabled;
 #include "lit_light.gdshaderinc"
 uniform sampler2D t_a : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D t_n : filter_linear_mipmap_anisotropic, hint_normal;
+uniform sampler2D t_s : source_color, filter_linear_mipmap_anisotropic; // zasněžená podoba
+uniform float snowy = 0.0;
 uniform vec3 cam_pos;
 uniform float thr = 200.0;
 uniform float wtime = 0.0;
@@ -16,10 +18,16 @@ varying flat float tint;
 varying float hgt;
 varying float occ;
 varying vec4 ml;
+varying vec3 crown; // směr od kmene ven: koruna je nasvícená jako celek, ne po jednotlivých větvích
+varying float cdist;
+varying flat float seam; // vzdálenost, kde se strom prolne do ploché podoby
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
 	tint = INSTANCE_CUSTOM.y;
-	if (distance(o, cam_pos) > thr * (0.9 + 0.2 * INSTANCE_CUSTOM.x)) {
+	cdist = distance(o, cam_pos);
+	seam = thr * (0.9 + 0.2 * INSTANCE_CUSTOM.x);
+	crown = vec3(0.0, 1.0, 0.0);
+	if (cdist > seam * 1.08) {
 		// dál stojí plochá podoba stromu, zbytek výpočtu se přeskočí
 		VERTEX = vec3(0.0);
 		wpos = o; occ = 0.0; hgt = 0.0; ml = vec4(0.0);
@@ -33,6 +41,8 @@ void vertex() {
 	w.y += sin(wtime * 2.9 + ph * 3.0) * sw * 0.35;
 	wpos = w;
 	occ = COLOR.b;
+	vec2 cr = w0.xz - o.xz;
+	crown = normalize(vec3(cr.x, length(cr) * 0.40 + 0.15, cr.y));
 	hgt = clamp((w.y - o.y) / 22.0, 0.0, 1.0);
 	ml = mountain_light(w, vec3(0.0, 1.0, 0.0));
 	// posun větrem v souřadnicích stromu; stromy jsou jen otočené a stejnoměrně zvětšené
@@ -40,18 +50,32 @@ void vertex() {
 	}
 }
 void fragment() {
-	vec4 a = texture(t_a, UV, -0.5);
-	vec2 g = max(abs(dFdx(UV)), abs(dFdy(UV))) * 2048.0;
+	// prolnutí s plochou podobou: každá kreslí opačnou část bodů
+	float ign = fract(52.9829189 * fract(dot(FRAGCOORD.xy + 17.0, vec2(0.06711056, 0.00583715))));
+	if (ign < smoothstep(0.92, 1.08, cdist / seam)) discard;
+	vec2 gx = dFdx(UV) * 0.7, gy = dFdy(UV) * 0.7;
+	vec2 g = max(abs(gx), abs(gy)) * 2048.0 * 1.41;
+	// hrubší úrovně textury už míchají sousední obrázky, hlavně bílou březovou kůru do smrkové
+	float cap = min(1.0, (UV.x > 0.75 && UV.y > 0.75 ? 5.0 : 14.0) / max(max(g.x, g.y), 1e-4));
+	gx *= cap; gy *= cap;
+	vec4 a = textureGrad(t_a, UV, gx, gy);
 	if (a.a * (1.0 + max(log2(max(g.x, g.y) + 1e-5), 0.0) * 0.25) < 0.5) discard;
+	if (snowy > 0.0) {
+		// sníh leží na větvích obrácených vzhůru, spodní strany a kmen zůstávají tmavé
+		float up = abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
+		a.rgb = mix(a.rgb, textureGrad(t_s, UV, gx, gy).rgb, mix(0.10, 0.62, smoothstep(0.10, 0.75, up)));
+	}
 	ALBEDO = a.rgb * bright * mix(vec3(0.80, 0.86, 0.85), vec3(1.16, 1.08, 0.92), tint);
-	vec4 n = texture(t_n, UV);
+	vec4 n = textureGrad(t_n, UV, gx, gy);
+	float far_k = smoothstep(30.0, 170.0, cdist);
+	NORMAL = normalize(mix(NORMAL, normalize((VIEW_MATRIX * vec4(crown, 0.0)).xyz), mix(0.45, 0.85, far_k)));
 	ALBEDO *= mix(0.5, 1.15, occ * n.a);
 	NORMAL_MAP = n.rgb;
-	NORMAL_MAP_DEPTH = 1.2;
+	NORMAL_MAP_DEPTH = mix(1.2, 0.5, far_k);
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.12;
 	float self_ = mix(0.45, 1.0, smoothstep(0.05, 0.75, hgt));
-	AO = mix(0.4, 1.0, n.a * occ) * mix(0.85, 1.0, self_) * mix(0.50, 1.0, ml.w) * 1.15;
-	EMISSION = ALBEDO * (ml.rgb * mix(0.5, 1.0, occ) + amb_col * 0.75 * n.a * occ * mix(0.5, 1.0, ml.w));
+	AO = mix(0.4, 1.0, n.a * occ) * mix(0.85, 1.0, self_) * mix(0.50, 1.0, ml.w) * 1.15 * 0.77; // vnitřek koruny je hustší, než ukazuje síť
+	EMISSION = 0.77 * ALBEDO * (ml.rgb * mix(0.5, 1.0, occ) + amb_col * 0.75 * n.a * occ * mix(0.5, 1.0, ml.w));
 	v_sun = sun_vis(wpos) * cloud_shadow(wpos) * mix(0.5, 1.0, occ) * self_;
 }

@@ -23,6 +23,11 @@ func setup(r: Region, m: ShaderMaterial, k: float) -> void:
 	mat.set_shader_parameter("lod_k", k)
 	mesh = _grid_mesh(64)
 
+func set_lod(k: float) -> void:
+	lod_k = k
+	mat.set_shader_parameter("lod_k", k)
+	_last_cam = Vector3(1e9, 0, 0)
+
 func _grid_mesh(n: int) -> ArrayMesh:
 	var v := PackedVector3Array()
 	var idx := PackedInt32Array()

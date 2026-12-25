@@ -5,11 +5,25 @@ extends Node3D
 const TOP := 520.0 # nad touto výškou nad zemí se nic nekreslí
 var world: World
 var mats: Array[ShaderMaterial] = []
+var view := 1.0
 var _parts: Array = [] # díly sítě: [instance, střed v buňkách, poloměr v buňkách, velikost buňky, poslední buňka]
 const PART := 12 # buněk na stranu dílu
 
 func setup(w: World) -> void:
 	world = w
+	_build()
+
+## Změna vzdálenosti podrobností postaví síť znovu
+func set_view(k: float) -> void:
+	if is_equal_approx(k, view): return
+	view = k
+	_build()
+
+func _build() -> void:
+	var w := world
+	for c in get_children(): c.queue_free()
+	_parts.clear()
+	mats.clear()
 	if DisplayServer.get_name() == "headless": return
 	var q := w.quality
 	var tm: ShaderMaterial = w.terrain.mat
@@ -17,6 +31,7 @@ func setup(w: World) -> void:
 		if shrub and w.winter > 0.5: continue
 		var cell := 10.5 if shrub else 9.0
 		var n: int = [48, 72, 100, 120][q] if shrub else [30, 44, 60, 72][q]
+		n = int(n * (1.0 + (view - 1.0) * (0.6 if shrub else 0.7)) / 4.0) * 4
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/ground.gdshader")
 		w.register(m)

@@ -11,6 +11,9 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- Vzdálenost podrobností: nová volba určuje, jak daleko před letounem je vidět kresba skal a trávy, keře, balvany, stíny a stavby. Výchozí hodnota je vyšší než dřív.
+- Stromy se před letounem už viditelně nepřepínají. Vzdálená a blízká podoba mají stejné nasvícení i sníh a plynule se prolnou. Z lesa zmizely bílé tečky.
+- Invertovaná osa Y a rozložení tlačítek Xbox nebo Nintendo. Tyto volby i vzdálenost podrobností jsou v nastavení, na obrazovce před vzletem a v pauze.
 - Plynulejší let při stejné kvalitě obrazu: zvuky, písmo a efekty se připraví už při načítání, takže první výstřel, výbuch ani přílet protivníka hru nezastaví.
 - Díly krajiny a lesa schované za hřebeny se nekreslí, stromy v okolí se počítají na jiném jádru procesoru.
 - Rozlišení se už nemění po malých krocích. Hra jednou změří výkon, nastaví se a volbu si pro danou oblast zapamatuje. Když 60 snímků nejde udržet, drží na displeji 120 Hz pravidelných 40 snímků v ostřejším obraze.

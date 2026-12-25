@@ -83,6 +83,23 @@ func _ready() -> void:
 				app.updater.total = 100
 				app.updater.done = int(c[3])
 				for i in 4: await get_tree().process_frame
+			"vzlet":
+				# obrazovka před vzletem s volbami, bez načítání mise
+				app._loading(Missions.by_id(c[1]))
+				app._bar_l.text = "Připraveno"
+				app._bar.size.x = 720.0
+				app.loading.find_child("Vzlet", true, false).fly_btn.disabled = false
+				for i in 14: await get_tree().process_frame
+				await _shot(a, n)
+				app.loading.queue_free()
+				app.loading = null
+				n += 1
+			"obr":
+				app.stack.assign([c[1]])
+				app._show()
+				for i in 14: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
 			"snap":
 				await _shot(a, n)
 				n += 1

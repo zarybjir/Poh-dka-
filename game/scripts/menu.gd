@@ -6,6 +6,7 @@ var app: Node
 var id := ""
 var first: Control
 var info: VBoxContainer
+var _reglyph: Array[Callable] = [] # popisky tlačítek, které se mění s rozložením ovladače
 var _reg := 0
 var _wx := 1
 var _tm := 1
@@ -103,6 +104,10 @@ func _hint(parts: Array) -> void:
 	l.anchor_bottom = 1.0
 	l.offset_left = 110
 	l.offset_top = -66
+	_reglyph.append(func() -> void:
+		var q := ""
+		for i in range(0, parts.size(), 2): q += "[%s]  %s        " % [Game.glyph(parts[i]), parts[i + 1]]
+		l.text = q)
 
 func _title(t: String) -> void:
 	var l := Style.label(t, 76, Style.INK, 600)
@@ -287,6 +292,7 @@ func _opt(p: Container, name_: String, get_: Callable, step_: Callable, w := 860
 		l.add_theme_color_override("font_color", Color(0.05, 0.06, 0.07) if b.has_focus() else Style.INK)
 	var ch := func(d: int) -> void:
 		step_.call(d)
+		for f in _reglyph: f.call()
 		Sfx.play("ui_move")
 		ref.call()
 	var held := [0]
@@ -476,6 +482,7 @@ func _options() -> void:
 	var pc := func(x: float) -> String: return "%d %%" % roundi(x * 100.0)
 	head.call("Obraz")
 	pick.call("quality", "Kvalita grafiky", [0, 1, 2, 3], ["Nízká", "Střední", "Vysoká", "Velmi vysoká"])
+	pick.call("view", "Vzdálenost podrobností", [0, 1, 2, 3], VIEW)
 	pick.call("auto_quality", "Automatické přizpůsobení výkonu", [true, false], ["Zapnuto", "Vypnuto"])
 	pick.call("fps", "Omezení snímků", [40, 60, 90, 0], ["40", "60", "90", "Bez omezení"])
 	rng.call("fov", "Zorný úhel", 50.0, 85.0, 1.0, func(x: float) -> String: return "%d°" % int(x))
@@ -490,7 +497,8 @@ func _options() -> void:
 	pick.call("aim", "Pomoc při míření", [0, 1, 2], ["Vypnuto", "Mírná", "Silná"])
 	pick.call("gforce", "Účinky přetížení", [true, false], ["Zapnuto", "Vypnuto"])
 	head.call("Ovládání")
-	pick.call("invert", "Podélné řízení", [false, true], ["Přitažení = nos nahoru", "Přitažení = nos dolů"])
+	pick.call("nintendo", "Tlačítka ovladače", [false, true], ["Xbox", "Nintendo"])
+	pick.call("invert", "Invertovat osu Y", [false, true], ["Vypnuto", "Zapnuto"])
 	rng.call("sens", "Citlivost", 0.5, 1.6, 0.05, pc)
 	rng.call("deadzone", "Mrtvá zóna páček", 0.02, 0.3, 0.01, pc)
 	pick.call("rumble", "Vibrace", [true, false], ["Zapnuto", "Vypnuto"])
@@ -514,6 +522,7 @@ func _controls(at: Vector2) -> void:
 		var h := HBoxContainer.new()
 		var a := Style.label(Game.glyph(r[0]), 29, Style.INK, 600)
 		a.custom_minimum_size.x = 270
+		_reglyph.append(func() -> void: a.text = Game.glyph(r[0]))
 		h.add_child(a)
 		h.add_child(Style.label(r[1], 29, Style.DIM))
 		v.add_child(h)
@@ -540,6 +549,26 @@ func _process(dt: float) -> void:
 	if _ver: _ver.text = app.updater.text()
 	if _scroll: _scroll.scroll_vertical += int(Game._curve(Input.get_axis("pitch_down", "pitch_up")) * dt * 1200.0)
 
+# ---------- rychlé volby před vzletem a v pauze ----------
+const VIEW := ["Základní", "Větší", "Velká", "Největší"]
+func _quick(v: Container, w: int) -> void:
+	for r: Array in [["view", "Vzdálenost podrobností", [0, 1, 2, 3], VIEW], ["invert", "Invertovat osu Y", [false, true], ["Vypnuto", "Zapnuto"]], ["nintendo", "Tlačítka ovladače", [false, true], ["Xbox", "Nintendo"]]]:
+		_opt(v, r[1], func() -> String: return r[3][maxi((r[2] as Array).find(Game.opt[r[0]]), 0)], func(d: int) -> void:
+			Game.opt[r[0]] = r[2][posmod(maxi((r[2] as Array).find(Game.opt[r[0]]), 0) + d, r[2].size())]
+			touched = Time.get_ticks_msec()
+			Game.apply_options(), w)
+	tree_exiting.connect(Game.store)
+
+signal takeoff
+var touched := 0
+var fly_btn: Button
+func _takeoff() -> void:
+	_panel(1090, 730, 740, 330)
+	var v := _col(1110, 748, 700)
+	fly_btn = _btn(v, "Vzlet", func() -> void: takeoff.emit(), 40)
+	fly_btn.disabled = true
+	_quick(v, 700)
+
 # ---------- pauza a výsledek ----------
 func _pause() -> void:
 	var bg := ColorRect.new()
@@ -547,11 +576,15 @@ func _pause() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	_title("Pauza")
-	var v := _col(88, 220, 560)
+	var v := _col(88, 220, 760)
 	_btn(v, "Pokračovat", func() -> void: app.resume(), 42)
 	_btn(v, "Začít znovu", func() -> void: app.restart(), 42)
 	_btn(v, "Nastavení", func() -> void: app.go("options"), 42)
 	_btn(v, "Ukončit let", func() -> void: app.quit_flight(), 42)
+	var sp := Control.new()
+	sp.custom_minimum_size.y = 34
+	v.add_child(sp)
+	_quick(v, 760)
 	_controls(Vector2(1110, 200))
 	_hint(["accept", "Potvrdit", "back", "Zpět do letu"])
 

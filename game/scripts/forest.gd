@@ -18,6 +18,8 @@ var _inst := {} # klíč -> [rid, lod, stín]
 var _pool: Array[RID] = []
 var _last := Vector3(1e9, 0, 0)
 var dist := Vector4(170, 1200, 3200, 0)
+var _dist0 := dist
+var sh_dist := 420.0
 var spec: Array[Vector4] = []
 var tree_line := 1750.0
 var tri_mesh: Array[Mesh] = []
@@ -36,7 +38,8 @@ func setup(w: World) -> void:
 	var q := w.quality
 	CELL = 6.0 if q >= 2 else 8.0
 	NC = int(CH / CELL)
-	dist = [Vector4(90, 800, 2200, 0), Vector4(130, 1100, 3000, 0), Vector4(180, 1500, 4200, 0), Vector4(260, 2200, 6000, 0)][q]
+	_dist0 = [Vector4(90, 800, 2200, 0), Vector4(130, 1100, 3000, 0), Vector4(180, 1500, 4200, 0), Vector4(260, 2200, 6000, 0)][q]
+	dist = _dist0
 	var im: Dictionary = info.impostor
 	var A := Vector2(im.atlas_size[0], im.atlas_size[1])
 	var xy: Array[Vector4] = []
@@ -68,6 +71,7 @@ func setup(w: World) -> void:
 		m.shader = load("res://shaders/tree_imp.gdshader")
 		w.register(m)
 		m.set_shader_parameter("t_a", w._load_tex("tree_imp_snow_albedo" if snowy else "tree_imp_albedo"))
+		m.set_shader_parameter("snowy", 1.0 if snowy else 0.0)
 		m.set_shader_parameter("t_n", w._load_tex("tree_imp_normal"))
 		m.set_shader_parameter("view_xy", xy)
 		m.set_shader_parameter("view_sz", sz)
@@ -101,7 +105,9 @@ func setup(w: World) -> void:
 		mm_mat = ShaderMaterial.new()
 		mm_mat.shader = load("res://shaders/tree_mesh.gdshader")
 		w.register(mm_mat)
-		mm_mat.set_shader_parameter("t_a", w._load_tex("tree_mid_snow_albedo" if snowy else "tree_mid_albedo"))
+		mm_mat.set_shader_parameter("t_a", w._load_tex("tree_mid_albedo"))
+		if snowy: mm_mat.set_shader_parameter("t_s", w._load_tex("tree_mid_snow_albedo"))
+		mm_mat.set_shader_parameter("snowy", 1.0 if snowy else 0.0)
 		mm_mat.set_shader_parameter("t_n", w._load_tex("tree_mid_normal"))
 		mm_mat.set_shader_parameter("thr", dist.x)
 		mm_mat.set_shader_parameter("wind", clampf(w.weather.wind / 5.0, 0.3, 2.0))
@@ -161,7 +167,7 @@ func update_cam(c: Vector3) -> void:
 			var d := sqrt(dx * dx + dz * dz + dy * dy)
 			if d > dist.z: continue
 			var lod := 1 if d < dist.y else 2
-			var sh := d < 460.0 and world.sun.shadow_enabled
+			var sh := d < sh_dist + 40.0 and world.sun.shadow_enabled
 			var key := Vector3i(x, z, lod)
 			seen[key] = true
 			if _inst.has(key):
@@ -184,6 +190,18 @@ func update_cam(c: Vector3) -> void:
 			RenderingServer.instance_set_visible(_inst[k][0], false)
 			_pool.append(_inst[k][0])
 			_inst.erase(k)
+
+## Vzdálenost podrobností: jak daleko stojí stromy v plném tvaru, v plné hustotě a jak daleko sahají stíny
+func set_view(k: float, shadow: float) -> void:
+	sh_dist = shadow
+	if not ok: return
+	var x := _dist0.x * (1.0 + (k - 1.0) * 0.15) if mm_mat else 0.0
+	dist = Vector4(x, _dist0.y * (1.0 + (k - 1.0) * 0.3), _dist0.z * (1.0 + (k - 1.0) * 0.4), 0)
+	for m in [m1, m2]:
+		m.set_shader_parameter("dist", dist)
+		m.set_shader_parameter("sh_dist", shadow)
+	if mm_mat: mm_mat.set_shader_parameter("thr", dist.x)
+	_last = Vector3(1e9, 0, 0)
 
 func apply_hidden() -> void:
 	hidden_n = 0
@@ -230,7 +248,7 @@ func tree_at(x: int, z: int) -> Dictionary:
 
 func _mesh_cells(c: Vector3) -> void:
 	if tri_mesh.is_empty(): return
-	var R := dist.x * 1.1 + 40.0
+	var R := dist.x * 1.19 + 40.0
 	var r := int(ceil(R / MC)) + 1
 	var cx := int(floor((c.x + Region.NEAR * 0.5) / MC))
 	var cz := int(floor((c.z + Region.NEAR * 0.5) / MC))
@@ -247,7 +265,7 @@ func _mesh_cells(c: Vector3) -> void:
 	for k: Vector2i in _cells:
 		var ex := maxf(absf((k.x + 0.5) * MC - Region.NEAR * 0.5 - c.x) - MC * 0.5 - 1.0, 0.0)
 		var ez := maxf(absf((k.y + 0.5) * MC - Region.NEAR * 0.5 - c.z) - MC * 0.5 - 1.0, 0.0)
-		var on := ex * ex + ez * ez < dist.x * dist.x * 1.21
+		var on := ex * ex + ez * ez < dist.x * dist.x * 1.42
 		for n: MultiMeshInstance3D in _cells[k]: if n.visible != on: n.visible = on
 	for z in range(cz - r, cz + r + 1):
 		for x in range(cx - r, cx + r + 1):
@@ -262,7 +280,7 @@ func _mesh_cells(c: Vector3) -> void:
 			if _jobs.size() >= 3: return
 			var res := []
 			_jobs[k] = [WorkerThreadPool.add_task(_job.bind(x, z, res)), res]
-	if _cells.size() > 70:
+	if _cells.size() > 70 + int(R * R * 0.0004):
 		for k: Vector2i in _cells.keys():
 			if maxi(absi(k.x - cx), absi(k.y - cz)) > int(ceil(R / MC)) + 2:
 				for n in _cells[k]: n.queue_free()

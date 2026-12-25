@@ -5,7 +5,7 @@ func _ready() -> void:
 	var a: Dictionary = Game.args
 	var w := World.new()
 	add_child(w)
-	await w.build({region = a.get("region", "eiger"), weather = a.get("weather", "polojasno"), sun_elev = 24.0, sun_az = 122.0, quality = int(a.get("q", "2"))})
+	await w.build({region = a.get("region", "eiger"), weather = a.get("weather", "polojasno"), sun_elev = 24.0, sun_az = 122.0, winter = float(a.get("winter", "0")), quality = int(a.get("q", "2")), view = int(a.get("view", "2"))})
 	var cam := Camera3D.new()
 	add_child(cam)
 	cam.make_current()
@@ -18,6 +18,43 @@ func _ready() -> void:
 	cam.rotation.y = -yaw
 	w.update(p, 0.0)
 	for i in 90: w.update(p, 0.016)
+	if a.has("stromy"):
+		# týž pohled s plochými a s plnými stromy, pro porovnání jejich barvy
+		var c1 := Vector3(float(a.get("x", "0")), 0, float(a.get("z", "0")))
+		if a.has("hledej"):
+			# první okraj lesa na slunci
+			seed(int(a.hledej))
+			for i in 200000:
+				c1 = Vector3(randf_range(-9000, 9000), 0, randf_range(-9000, 9000))
+				var e := c1 + Vector3(0, 0, -160)
+				if w.region.mask(c1.x, c1.z).r < 0.1 and w.region.mask(e.x, e.z).r > 0.7 and w.region.sun_at(e + Vector3(0, w.region.ground(e.x, e.z) + 5.0, 0)) > 0.9: break
+		c1.y = w.region.surface(c1.x, c1.z) + float(a.get("agl", "40"))
+		cam.far = 70000.0
+		cam.position = c1
+		for v in [3, 0, 2]:
+			var t0 := Time.get_ticks_usec()
+			w.set_view(v)
+			w.update(c1, 0.0)
+			print("VYKON změna vzdálenosti na ", v, " ms ", (Time.get_ticks_usec() - t0) / 1000.0, " dílů porostu ", w.cover_._parts.size())
+			await get_tree().process_frame
+		w.cover_.visible = false
+		for yw: String in String(a.stromy).split(","):
+			cam.rotation = Vector3(deg_to_rad(float(a.get("pitch", "-8"))), -deg_to_rad(float(yw)), 0)
+			for k in 2:
+				w.forest.dist.x = [1.0, 420.0][k]
+				for m in [w.forest.m1, w.forest.m2]: m.set_shader_parameter("dist", w.forest.dist)
+				w.forest.mm_mat.set_shader_parameter("thr", w.forest.dist.x)
+				w.wtime = 0.0
+				for i in 2:
+					w.update(c1, 0.001)
+					await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("%s_%s_%d.png" % [a.get("out", "/tmp/stromy"), yw, k])
+		get_tree().quit()
+		return
+	if a.has("prelet"):
+		await _prelet(w, cam, a)
+		return
 	if a.has("tempo"):
 		_tempo(w)
 		return
@@ -79,6 +116,28 @@ func _ready() -> void:
 			w.birds.step(p, dt))
 		add.call("celé", func() -> void: w.update(p, dt))
 	_vypis(t)
+	get_tree().quit()
+
+## Nízký přelet: snímky po sekundě letu ze skutečné rychlosti, svět se mezitím posouvá po snímcích
+func _prelet(w: World, cam: Camera3D, a: Dictionary) -> void:
+	cam.far = 70000.0
+	var yaw := deg_to_rad(float(a.get("yaw", "0")))
+	var d := Vector3(sin(yaw), 0, -cos(yaw))
+	var c := Vector3(float(a.get("x", "0")), 0, float(a.get("z", "0")))
+	var v := float(a.get("v", "100"))
+	c.y = w.region.surface(c.x, c.z) + float(a.get("agl", "40"))
+	for s in int(a.get("n", "4")):
+		for i in 60 if s > 0 else 20:
+			c += d * v / 60.0
+			c.y = lerpf(c.y, w.region.surface(c.x + d.x * 60.0, c.z + d.z * 60.0) + float(a.get("agl", "40")), 0.05)
+			w.update(c, 1.0 / 60.0)
+			OS.delay_msec(12)
+		cam.position = c
+		cam.rotation = Vector3(deg_to_rad(float(a.get("pitch", "-8"))), -yaw, 0)
+		for f in 2: await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s_%d.png" % [a.get("out", "/tmp/prelet"), s])
+	print("VYKON přelet hotov")
 	get_tree().quit()
 
 ## Řízení plynulosti na vymyšlených kartách: g = doba grafiky při plném rozlišení

@@ -6,7 +6,9 @@ render_mode cull_disabled, depth_draw_opaque;
 #include "lit_light.gdshaderinc"
 uniform sampler2D t_a : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D t_n : filter_linear_mipmap, repeat_disable;
+uniform float snowy = 0.0;
 uniform vec3 cam_pos;
+uniform float sh_dist = 420.0;
 uniform vec4 dist = vec4(200.0, 1200.0, 3200.0, 0.0); // síť, plná hustota, konec
 uniform int stride = 1;
 uniform vec4 view_xy[18];   // x0, y0, šířka, výška výřezu v uv
@@ -26,6 +28,7 @@ varying float hgt;
 varying flat float vdist;
 varying vec3 wpos;
 varying vec4 ml;
+varying flat float seam;
 varying float csh; // stín mraků je proti stromu obrovský, stačí ve vrcholech
 void vertex() {
 	ivec2 cell = ivec2(round(VERTEX.xz)) * stride + ivec2(round((MODEL_MATRIX[3].xz + NEAR_SIZE * 0.5) / CELL));
@@ -54,9 +57,10 @@ void vertex() {
 			s = keep ? mix(1.0, 1.55, k) : 1.0 - k;
 		} else s = 1.55;
 		s *= 1.0 - smoothstep(dist.z * 0.80, dist.z * 0.98, vdist + (hs - 0.5) * dist.z * 0.15);
-		if (vdist < thr && !IN_SHADOW_PASS) s = 0.0;
-		// stíny se kreslí do 420 m; vzdálenější strom do nich dosáhne jen délkou svého stínu
-		if (IN_SHADOW_PASS && vdist > 440.0 + 32.0 * length(sun_dir.xz) / max(sun_dir.y, 0.08)) s = 0.0;
+		seam = IN_SHADOW_PASS ? 0.0 : thr;
+		if (vdist < thr * 0.92 && !IN_SHADOW_PASS) s = 0.0;
+		// stíny se kreslí do sh_dist; vzdálenější strom do nich dosáhne jen délkou svého stínu
+		if (IN_SHADOW_PASS && vdist > sh_dist + 20.0 + 32.0 * length(sun_dir.xz) / max(sun_dir.y, 0.08)) s = 0.0;
 		if (s > 0.05) {
 			// druh podle nadmořské výšky
 			float r = tf(h2, 8u), acc = 0.0; int sp = 0;
@@ -105,6 +109,7 @@ void vertex() {
 }
 void fragment() {
 	float ign = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+	if (vdist < seam * 1.08 && fract(52.9829189 * fract(dot(FRAGCOORD.xy + 17.0, vec2(0.06711056, 0.00583715)))) >= smoothstep(0.92, 1.08, vdist / seam)) discard;
 	vec4 r = ign < mixk ? uv_b : uv_a;
 	vec2 uv = r.xy + clamp(q, 0.004, 0.996) * r.zw;
 	vec2 gx = dFdx(q) * r.zw * 0.7, gy = dFdy(q) * r.zw * 0.7;
@@ -116,6 +121,7 @@ void fragment() {
 	vec3 t = normalize(n.rgb * 2.0 - 1.0);
 	t = vec3(t.x * rot.x + t.z * rot.y, t.y, -t.x * rot.y + t.z * rot.x);
 	if (!FRONT_FACING) {}
+	a.rgb = mix(a.rgb, vec3(0.60, 0.65, 0.71), snowy * 0.38 * smoothstep(0.10, 0.65, t.y) * n.a);
 	NORMAL = normalize((VIEW_MATRIX * vec4(t, 0.0)).xyz);
 	float self_ = mix(0.42, 1.0, smoothstep(0.05, 0.75, hgt));
 	ALBEDO = a.rgb * bright * mix(0.5, 1.15, n.a) * mix(vec3(0.80, 0.86, 0.85), vec3(1.16, 1.08, 0.92), tint);

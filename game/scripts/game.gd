@@ -7,7 +7,7 @@ const OPTS := "user://nastaveni.json"
 var args := {}
 var save := {credits = 0, plane = "p1", owned = ["p1"], upgrades = {}, paint = {}, medals = {}, best = {}, tutorial = false, found = {}, stats = {flights = 0, kills = 0, rings = 0, tricks = 0, time = 0.0}}
 var opt := {quality = 2, auto_quality = true, fps = 60, assist = 1, aim = 1, invert = false, sens = 1.0, fov = 62.0, shake = 1.0, blur = false, gforce = true, rumble = true, deadzone = 0.12,
-	vol_master = 0.9, vol_music = 0.65, vol_sfx = 0.9, vol_voice = 1.0, subtitles = true, fullscreen = true, perf = false, pace = {}, difficulty = 1, units = 0, update = true}
+	vol_master = 0.9, vol_music = 0.65, vol_sfx = 0.9, vol_voice = 1.0, subtitles = true, fullscreen = true, perf = false, view = 2, nintendo = false, pace = {}, difficulty = 1, units = 0, update = true}
 var using_pad := true
 var pad_kind := "xbox"
 var _pend := {}
@@ -65,6 +65,7 @@ func apply_options() -> void:
 	if DisplayServer.get_name() != "headless" and not args.has("windowed") and not args.has("shot") and OS.has_feature("template"):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if opt.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 	apply_viewport()
+	apply_pad()
 
 ## Kvalita: 0 nízká, 1 střední, 2 vysoká, 3 velmi vysoká
 func apply_viewport() -> void:
@@ -79,7 +80,8 @@ func apply_viewport() -> void:
 	v.use_debanding = true
 	v.mesh_lod_threshold = [3.0, 2.0, 1.0, 1.0][q]
 	v.positional_shadow_atlas_size = 1024
-	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 2048, 4096][q], true)
+	# větší dosah stínů potřebuje větší mapu, jinak by byly hrubší
+	RenderingServer.directional_shadow_atlas_set_size(maxi([1024, 2048, 2048, 4096][q], 4096 if q >= 2 and opt.view >= 1 else 1024), true)
 
 # ---------- ovládání ----------
 func _key(k: Key) -> InputEventKey:
@@ -119,6 +121,22 @@ func _actions() -> void:
 	InputMap.action_add_event("ui_cancel", _btn(JOY_BUTTON_B))
 	for p: Array in [["ui_left", _axis(JOY_AXIS_LEFT_X, -1.0)], ["ui_right", _axis(JOY_AXIS_LEFT_X, 1.0)], ["ui_up", _axis(JOY_AXIS_LEFT_Y, -1.0)], ["ui_down", _axis(JOY_AXIS_LEFT_Y, 1.0)]]:
 		InputMap.action_set_deadzone(p[0], 0.5)
+	apply_pad()
+
+## Rozložení tlačítek: Xbox má A dole a B vpravo, Nintendo naopak, stejně tak X a Y. Platí nápis na tlačítku.
+func apply_pad() -> void:
+	var n: bool = opt.nintendo
+	var a := JOY_BUTTON_B if n else JOY_BUTTON_A
+	var b := JOY_BUTTON_A if n else JOY_BUTTON_B
+	var x := JOY_BUTTON_Y if n else JOY_BUTTON_X
+	var y := JOY_BUTTON_X if n else JOY_BUTTON_Y
+	for p: Array in [["missile", a], ["accept", a], ["ui_accept", a], ["flare", b], ["back", b], ["ui_cancel", b], ["target", x], ["smoke", y]]:
+		for e in InputMap.action_get_events(p[0]):
+			if not (e is InputEventJoypadButton): continue
+			if (e as InputEventJoypadButton).button_index == p[1]: break
+			InputMap.action_erase_event(p[0], e)
+			InputMap.action_add_event(p[0], _btn(p[1]))
+			Input.action_release(p[0])
 
 func _input(e: InputEvent) -> void:
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4): using_pad = true
@@ -156,6 +174,7 @@ func read_flight() -> Dictionary:
 func glyph(a: String) -> String:
 	var pad := {fire = "RT", boost = "LT", missile = "A", flare = "B", target = "X", smoke = "Y", yaw = "LB / RB", throttle = "kříž nahoru / dolů", brake = "stisk levé páčky", stick = "levá páčka", look = "pravá páčka", pause = "Menu", camera = "kříž vpravo", photo = "kříž vlevo", accept = "A", back = "B", tabs = "LB / RB"}
 	var kb := {fire = "mezerník", boost = "Shift", missile = "F", flare = "C", target = "T", smoke = "G", yaw = "Q / E", throttle = "R / V", brake = "X", stick = "W A S D", look = "I J K L", pause = "Esc", camera = "B", photo = "P", accept = "Enter", back = "Esc", tabs = "Q / E"}
+	if using_pad and opt.nintendo: pad.merge({fire = "ZR", boost = "ZL", yaw = "L / R", tabs = "L / R", pause = "+"}, true)
 	return (pad if using_pad else kb).get(a, a)
 
 func rumble(weak: float, strong: float, t: float) -> void:

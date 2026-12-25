@@ -28,6 +28,7 @@ var t_blue: Texture2D
 var sun_col := Vector3.ONE
 var amb := Vector3.ONE
 var quality := 2
+var view := 0
 var forest: Forest
 var buildings: Node3D
 var common := {}
@@ -68,6 +69,7 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	sun_dir = sun_from(cfg.get("sun_elev", 38.0), cfg.get("sun_az", 200.0))
 	cover = weather.cover
 	quality = cfg.get("quality", 2)
+	view = clampi(int(cfg.get("view", 1)), 0, 3)
 	await step.call(0.05, "Načítání výškových dat")
 	region = Region.new()
 	region.load_region(cfg.region)
@@ -84,6 +86,7 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	forest.setup(self)
 	cover_ = GroundCover.new()
 	add_child(cover_)
+	cover_.view = VIEW_K[view]
 	cover_.setup(self)
 	buildings = Buildings.new()
 	add_child(buildings)
@@ -101,6 +104,7 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	precip = Precip.new()
 	add_child(precip)
 	precip.setup(self)
+	set_view(view)
 
 func _load_tex(n: String) -> Texture2D:
 	for e in ["webp", "png"]:
@@ -234,9 +238,7 @@ func _sky(cfg: Dictionary) -> void:
 	sun.light_energy = m
 	sun.light_angular_distance = 0.5
 	sun.shadow_enabled = quality > 0
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if quality < 3 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.directional_shadow_max_distance = 420.0 if quality < 3 else 700.0
-	sun.directional_shadow_split_1 = 0.09
+	_shadows()
 	sun.directional_shadow_fade_start = 0.8
 	sun.shadow_bias = 0.06
 	sun.shadow_normal_bias = 1.2
@@ -342,6 +344,43 @@ func _clouds() -> void:
 	var c := Compositor.new()
 	c.compositor_effects = [clouds]
 	we.compositor = c
+
+## Dosah stínů podle vzdálenosti podrobností; první díl zůstává stejně jemný
+func _shadows() -> void:
+	var d: float = [420.0, 600.0, 780.0, 1000.0][view]
+	if quality >= 3: d *= 1.4
+	sun.directional_shadow_max_distance = d
+	if quality < 3:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sun.directional_shadow_split_1 = 38.0 / d
+	else:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		sun.directional_shadow_split_1 = 38.0 / d
+		sun.directional_shadow_split_2 = 130.0 / d
+		sun.directional_shadow_split_3 = 380.0 / d
+
+const VIEW_K := [1.0, 1.5, 2.2, 3.2]
+
+## Vzdálenost podrobností 0 až 3. Dá se měnit i za letu.
+func set_view(v: int) -> void:
+	view = clampi(v, 0, 3)
+	if DisplayServer.get_name() == "headless": return
+	var k: float = VIEW_K[view]
+	_shadows()
+	(terrain.mat as ShaderMaterial).set_shader_parameter("view_k", k)
+	terrain.set_lod([1.7, 2.1, 2.6, 3.4][quality] * (1.0 + (k - 1.0) * 0.12))
+	forest.set_view(k, sun.directional_shadow_max_distance)
+	cover_.set_view(k)
+	for root: Node3D in [buildings, props]:
+		for g: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false):
+			if g.visibility_range_end <= 0.0: continue
+			if not g.has_meta("vis"): g.set_meta("vis", Vector2(g.visibility_range_begin, g.visibility_range_end))
+			var b: Vector2 = g.get_meta("vis")
+			var near := 1.0 + (k - 1.0) * 0.6
+			var full := 1.0 + (k - 1.0) * 0.8
+			g.visibility_range_begin = b.x * near
+			# podrobná stavba končí přesně tam, kde začíná zjednodušená
+			g.visibility_range_end = b.y * (near if root == buildings and b.x <= 0.0 else full)
 
 func update(c: Vector3, dt: float) -> void:
 	wtime += dt
