@@ -6,7 +6,8 @@ func build() -> void:
 	title = "Zakletá knihovna"; sl = ["LES", "DUB", "DRAK"][Game.diff]
 	pole(-4, -4, 14, 8, 0); dira(10, -6, 15, 12); pole(25, -5, 15, 10, 2); pole(40, -1, 1, 3, 2); pole(41, -5, 8, 10, 2); pole(49, -1, 1, 3, 2); pole(50, -4, 6, 8, 2); pole(56, -1, 1, 3, 2); pole(57, -5, 12, 10, 2); pole(60, 5, 3, 2, 2); pole(69, -3, 21, 7, 2); pole(90, -4, 22, 9, 2); pole(112, -3, 3, 7, 2); pole(107, 5, 4, 3, 2); dira(115, -4, 9, 9); pole(124, -4, 12, 9, 2)
 	cesta([[-3, .5], [9.5, .5]], 2); cesta([[25, .5], [114.5, .5]], 2); cesta([[124, 1.1], [134, 1]], 2); start(-1, .5)
-	for q in [[1, -5.6], [4, -5.6], [7, -5.6], [28, -6.6], [31.4, -6.6], [35, -6.6], [43, -6.6], [46.4, -6.6], [60, -6.6], [64, -6.6]]: kulisa("regal_knih", q[0], q[1], {"plocha": 2.4, "h": 0.0 if q[0] < 20 else 2.0})
+	_kanon()
+	for q in [[28, -6.6], [31.4, -6.6], [35, -6.6], [43, -6.6], [46.4, -6.6], [60, -6.6], [64, -6.6]]: kulisa("regal_knih", q[0], q[1], {"plocha": 2.4, "h": 2.0})
 	kulisa("okno_vitraz", 38.4, -5.9, {"plocha": 1.2, "h": 2.0}); kulisa("okno_vitraz", 53, -5.0, {"plocha": 1.2, "h": 2.0}); kulisa("okno_vitraz", 67, -5.9, {"plocha": 1.2, "h": 2.0}); kulisa("kniha_velka", -2.8, -3.0, {"rot": 25}); kulisa("svicen", 26, -4.2); kulisa("svicen", 39, -4.2); kulisa("svicen", 58, -4.2); kulisa("brk_velky", 48, -8.6, {"plocha": 2, "h": 2.0})
 	dej(Napoveda, 3, .5, {"veta": "u51_louze", "r": 2}); dej(Napoveda, 8.6, .5, {"veta": "u51_knihy", "r": 2}); dej(Napoveda, 28, .5, {"veta": "u51_slovo", "nez": "slovo"}); dej(Napoveda, 44, .5, {"veta": "u51_dvere", "nez": "v1&v2"})
 	for q in [[4.6, .5], [5.4, -1.2], [5, 2.2]]: dej(Louze, q[0], q[1], {"w": 1.8})
@@ -34,6 +35,19 @@ func build() -> void:
 	for q in [[91.6, -5.4], [95.4, -5.4], [100, -5.4], [105.6, -5.4], [110, -5.4]]: kulisa("regal_knih", q[0], q[1], {"plocha": 2.4, "h": 2.0})
 	had = dej(Slovo, 113.6, -.9, {"slovo": "HAD", "cil": "HRAD", "id": "hrad", "model_z": "had_velky", "model_do": "hrad", "vec": [5.9, 0, 1.3], "vec_z": [5.6, -.2, 1.4], "mer_z": 1.0, "mer": 1.0, "pis": [.6, 3.4, -.6], "kol_do": _schody(), "po": func(): await rekni("u51_hrad"), "tajne": {"L": ["HLAD", Taj.hlad.bind(self, 112.6, 2.2)]}}); dej(Stranka, 108.4, 6.6, {"kdyz": "taj"}); dej(Napoveda, 113, 1.4, {"veta": "u51_had", "nez": "hrad", "vzdy": true})
 	pr = dej(Nosit, 109.4, 6.0, {"model": "pismeno_R", "odstin": "ff7a4d"}); dej(Nosit, 111.2, -3.2, {"model": "pismeno_L", "odstin": "ff7a4d"})
+## Vyhlídka na začátku: kaňon z regálů, věže z knih do oblak a na konci okno, ze kterého přilétají knihy.
+func _kanon() -> void:
+	const X := -1.0; const Z := .5; var op := Color(.98, .58, .46)
+	vyhled(X, Z, 7.0, {"sklon": 3.0, "zdvih": 4.2, "hory": 0, "volno": 23.0})
+	for q in [[14, -5.6, 1.2, Color(.30, .10, .34)], [21, -5.2, 2.0, Color(.44, .15, .38)], [31.5, -5.0, 3.0, Color(.62, .24, .42)], [44, -5.2, 3.6, Color(.82, .38, .44)], [54, -5.0, 3.0, Color(.98, .58, .46)]]: Zar.mraky(self, X, Z, q[0], q[1], q[2], q[3], Color(.40, .16, .40).lerp(Color(.90, .46, .42), q[0] / 60.0), Color(1.0, .74, .56), int(q[0]), [-6, 7])
+	for q in [["regal_velky", -11.8, 15, -4.5, 1.0, 36, .0], ["regal_velky", 12.6, 24, -5.0, 1.15, -36, .0], ["regal_velky", -12.2, 29, -6, 1.45, 34, .10], ["knizni_vez_2", 9.6, 34, -8, 1.25, -14, .14], ["knizni_vez_1", -8.4, 41, -8, 1.45, 14, .24], ["knizni_vez_3", 13.0, 46, -8, 1.9, -10, .30]]:
+		var n := obr(q[0], X, Z, q[1], q[2], q[3], q[4], q[5]); if q[6] > 0.0: Mats.flash(n, Color(op, q[6]))
+	Mats.glow(obr("okno_vitraz", X, Z, 0.4, 56.0, -7.5, 7.0), .35); Zar.obr(self, Zar.halo(24.0, Color(1.0, .66, .36), .75), Zar.bod(X, Z, .4, 57.5, 6.0))
+	for q in [[-11.0, 8.0, .45], [-3.5, 11.0, .6], [5.0, 10.0, .5]]: Zar.obr(self, Zar.paprsek(Zar.bod(X, Z, .4 + q[0] * .10, 53, 9.0), Zar.bod(X, Z, q[0], 27, -7.0), q[1], Color(1.0, .74, .46), q[2]))
+	for q in [[26, 1.15, 5.0, 2.6, [[-7, 20, 6.5], [-1, 46, 9], [8, 32, 7.5], [4, 15, 6.0]]], [18, 1.5, 6.0, 3.0, [[10, 44, 11], [-2, 54, 5], [-9, 36, 10], [1, 30, 7]]]]: Zar.obr(self, Hejno.new(self, q[0], q[1], q[2], q[3], q[4].map(func(b): return Zar.bod(X, Z, b[0], b[1], b[2]))))
+	var h := Hejno.new(self, 13, .9, 6.5, .9); h.klid = [[88.0, 114.0]]; add_child(h)
+	kulisa("hnizdo", 67.6, -4.0, {"meritko": 1.5}); add_child(Hejno.new(self, 3, .42, .9, .06, [Vector3(68.5, 3.5, -4.0), Vector3(67.6, 3.7, -4.8), Vector3(66.7, 3.4, -4.0), Vector3(67.6, 3.9, -3.2)]))
+	for q in [["knizni_vez_3", 3.5, -8.0, -12.6, .9, 0], ["knizni_vez_1", 17.5, -9.5, -9.0, 1.0, 20], ["knizni_vez_2", 21.5, 3.0, -14.6, .8, -20], ["knizni_vez_1", 11.0, 6.5, -13.8, .85, 200]]: kulisa(q[0], q[1], q[2], {"y": q[3], "meritko": q[4], "rot": q[5] - 45})
 ## Kolize hradu: schody nahoru, ochoz a schody dolů.
 func _schody() -> Array:
 	var r := [[4.3, .3, 2.2, 5.9, 1.85, 1.3 + .72]]
@@ -42,7 +56,7 @@ func _schody() -> Array:
 func _process(dt: float) -> void:
 	super(dt)
 	if not _s2 and player and u(Vector3(127, 2, 1), 2.0) and not talking: _s2 = true; _setkani()
-func began() -> void: hud.pas("s51_1", Zvuk.say("s51_1"))
+func began() -> void: hud.pas("s51_1", Zvuk.say("s51_1")); Zar.nalad(self, 0, {"mlhy": Color(.62, .26, .42), "nahore": Color(.07, .03, .22), "dole": Color(.86, .36, .34), "mrak": Color(.46, .17, .38), "druh": 1.0})
 ## Kaňkal poprvé mluví přímo s hrdinou.
 func _setkani() -> void:
 	scena(Vector3(128.6, 2.6, 1)); zoom = 22.0; var k := objev("kankal", 129.6, .4, VOID, "kankal"); k.rotation.y = -PI / 2; await cekej(.5); await rekni("s51_2"); k.play("mavnuti", .5); await cekej(.4); await dojdi(k, 131.4, .0, .5); zmiz(k); herci.erase("kankal"); konec_sceny()

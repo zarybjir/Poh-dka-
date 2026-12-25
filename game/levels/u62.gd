@@ -4,16 +4,18 @@ var us := []            # [x0, šířka, z středu, výška]
 var ho: Hon
 func build() -> void:
 	title = "Velká honička"; var r := RandomNumberGenerator.new(); r.seed = 7 if Game.test else randi()
-	pole(-4, -4, 12, 8, 0); start(-1, 0); us.append([-4.0, 12.0, 0.0, 0.0]); var x := 8; var z := 0; var y := 0.0; var tr_ := [[-3, 0], [6, 0]]
+	pole(-4, -4, 12, 8, 0); start(-1, 0); us.append([-4.0, 12.0, 0.0, 0.0, 8.0]); var x := 8; var z := 0; var y := 0.0; var tr_ := [[-3, 0], [6, 0]]
 	while x < 330:
 		var me := r.randi_range(0, 3) if x > 20 else 0; var d := r.randi_range(7, 12); var nz := clampi(z + r.randi_range(-2, 2), -4, 4); var s := 6 if x < 120 else 5
 		if me > 1: var m := 1 if Game.diff == 0 else 2; dira(x, mini(z, nz) - 4, m, 9); x += m
 		elif me == 1 and x > 40: y += 1.0 if y < 2.5 else -1.0
-		pole(x, nz - s / 2, d, s, y); us.append([float(x), float(d), nz + (0.0 if s % 2 == 0 else .5), y]); var zc: float = us[-1][2]; tr_.append([x + 1, zc]); tr_.append([x + d - 1, zc]); rada_kapek(x + 1.5, zc, x + d - 2, zc, 3)
+		pole(x, nz - s / 2, d, s, y); us.append([float(x), float(d), nz + (0.0 if s % 2 == 0 else .5), y, float(s)]); var zc: float = us[-1][2]; tr_.append([x + 1, zc]); tr_.append([x + d - 1, zc]); rada_kapek(x + 1.5, zc, x + d - 2, zc, 3)
 		if x > 70 and r.randf() < .35: nepritel(["kanka", "letavka", "pichlous"][r.randi() % 3], x + d * .5, zc + r.randf_range(-1.5, 1.5), {"trasa": [[x + 2, zc - 1.2], [x + d - 2, zc + 1.2]]})
 		if x > 30 and r.randf() < .3: dej(Srdicko, x + d * .5, zc - 1.6)
 		x += d; z = nz
 	ho = dej(Hon, 0, 0, {"druh": "guma", "trasa": tr_, "start": [5.0, 0.0, 2.6], "rychlost": 3.6, "zrychl": Hra.diff(.004, .008, .012), "id": "guma", "chycen": _chycen, "po": func(): _chycen(player)}); dej(Cil, x - 2, z, {"kdyz": "nikdy"})
+	kr = Kresleni.new(self); kr.ho = ho; kr.vyjev(-1.6, 0); kr.trat(us); vyhled(-1.6, 0, 4.4, {"sklon": 3.0, "zdvih": 4.2, "hory": 0, "volno": 36.0})
+var kr: Kresleni
 func began() -> void: jiskra_say("honicka_1")
 ## Došla srdíčka všem: běh končí a počítá se.
 func ke_kasne() -> void:
