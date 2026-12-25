@@ -270,6 +270,9 @@ void fragment() {
 		vec2 nD = texture(t_wn_b, (p * 0.83 + vec2(wtime * 3.0, wtime)) / 1130.0).rg * 2.0 - 1.0;
 		float gust = 0.35 + 1.1 * smoothstep(0.25, 0.8, vnoise(p / 520.0 + wtime * 0.012) * 0.6 + vnoise(p / 170.0 - wtime * 0.02) * 0.4);
 		vec2 wv = (nA * 0.45 * f1 + nB * 0.35 * f1 * f1 + nC * 0.45 + nD * 0.3) * 0.16 * wind * gust;
+		// zblízka drobné vlnky, podle kterých je při nízkém letu poznat rychlost
+		float nearw = 1.0 - smoothstep(40.0, 420.0, vdist);
+		wv += ((texture(t_wn_b, (p + vec2(wtime * 0.9, -wtime * 0.5)) / 6.3).rg * 2.0 - 1.0) * 0.6 + nB) * 0.075 * nearw;
 		vec3 wn = normalize(vec3(wv.x, 1.0, wv.y));
 		float rough = mix(0.05, 0.16, 1.0 - f1) * (0.7 + 0.5 * gust);
 		vec3 trans = exp(-depth * vec3(0.42, 0.13, 0.11));
@@ -312,6 +315,9 @@ void fragment() {
 		float foam = texture(t_foam, p / 13.0 + wv).r;
 		float shore = (1.0 - smoothstep(0.0, 2.6 + foam * 3.0, sd)) * 0.7;
 		float caps = smoothstep(1.35, 1.9, wind * gust) * smoothstep(0.55, 0.8, foam) * 0.5 * f1;
+		// řídké chomáče pěny unášené větrem v pruzích
+		float fl = texture(t_foam, vec2(p.x + p.y * 0.35, p.y * 0.42) / 23.0 + wv * 0.6).r * smoothstep(0.42, 0.75, vnoise(p / vec2(46.0, 17.0)));
+		caps += smoothstep(0.42, 0.72, fl) * 0.42 * (1.0 - smoothstep(180.0, 900.0, vdist));
 		float fm = clamp(shore * smoothstep(0.35, 0.7, foam) + caps, 0.0, 1.0) * (1.0 - winter * 0.5);
 		ALBEDO = mix(col, vec3(0.75), fm);
 		ROUGHNESS = mix(rough, 0.7, fm);

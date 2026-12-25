@@ -32,6 +32,9 @@ var _firing := false
 var _cam_rot := Quaternion.IDENTITY
 var _cam_pos := Vector3.ZERO
 var _look := Vector2.ZERO
+var rush := 0.0 # 0..1, rychlý let blízko země nebo stěny
+var _clr := 999.0
+var _pass_cd := 0.0
 var cam_mode := 0
 var cam_dist := 1.0
 var bot: Bot
@@ -574,7 +577,32 @@ func render(dt: float) -> void:
 	_camera(dt)
 	world.update(cam.global_position, dt)
 	shake = maxf(shake - dt * 1.7, 0.0)
+	_near_ground(dt)
 	Sfx.engine(player, dt, self)
+
+## Blízkost země a stěn: řídí záběr kamery, zvuk větru, prach a tříšť
+func _near_ground(dt: float) -> void:
+	var reg := world.region
+	var p := player.global_position
+	var side := player.vel.cross(Vector3.UP).normalized() * 55.0
+	var agl := p.y - reg.surface(p.x, p.z)
+	var c := agl
+	for s: float in [-1.0, 1.0]:
+		# stěna po straně: čím výš nad letadlo sahá, tím je blíž
+		var over_ := reg.surface(p.x + side.x * s, p.z + side.z * s) - p.y
+		c = minf(c, 55.0 + clampf(-over_, 0.0, 400.0) * 0.8)
+	var on := not player.gone and state in ["play", "end"]
+	var sp := smoothstep(0.42, 0.95, player.speed / float(player.stats.vmax))
+	var tgt := (1.0 - smoothstep(20.0, 230.0, c)) * sp if on else 0.0
+	rush = lerpf(rush, tgt, 1.0 - exp(-dt * 2.6))
+	if world.precip: world.precip.rush = rush
+	# svist při minutí hřebene, stěny nebo stromu v nejbližším bodě
+	_pass_cd -= dt
+	if on and _pass_cd <= 0.0 and c > _clr + 0.2 and _clr < 48.0 and sp > 0.3:
+		_pass_cd = 0.7
+		Sfx.play("near_pass", lerpf(-3.0, -15.0, clampf(_clr / 48.0, 0.0, 1.0)), randf_range(0.85, 1.2))
+	_clr = c
+	fx.wash(player, agl, reg.is_water(p.x, p.z), on)
 
 func _camera(dt: float) -> void:
 	var t := player.global_transform
@@ -589,11 +617,15 @@ func _camera(dt: float) -> void:
 	var b := Basis(_cam_rot)
 	var L: float = player.stats.get("length", 9.0)
 	var sp := clampf(player.speed / float(player.stats.vmax), 0.0, 1.6)
-	var fov: float = Game.opt.fov + 10.0 * smoothstep(0.5, 1.3, sp) + (6.0 if player.in_boost and player.boost > 0.0 else 0.0)
+	var fov: float = Game.opt.fov + 10.0 * smoothstep(0.5, 1.3, sp) + (6.0 if player.in_boost and player.boost > 0.0 else 0.0) + 12.0 * rush
 	cam.fov = lerpf(cam.fov, fov, 1.0 - exp(-dt * 4.0))
 	var sh := shake * shake
-	var turb := smoothstep(0.7, 1.35, sp) * 0.012 + (0.03 if player.stalled else 0.0)
+	var turb := smoothstep(0.8, 1.4, sp) * 0.006 + (0.03 if player.stalled else 0.0)
 	var nz := Vector3(sin(time * 61.0) + sin(time * 37.0), sin(time * 53.0) + sin(time * 71.0), sin(time * 47.0)) * (sh * 0.13 + turb) * float(Game.opt.shake)
+	# turbulence u země: pomalé pohupování, ne chvění obrazu
+	var bf := rush * float(Game.opt.shake)
+	nz += Vector3(sin(time * 8.3) + sin(time * 5.1 + 1.0), sin(time * 9.7 + 2.0) + sin(time * 6.4), 0.0) * 0.022 * bf
+	b = b * Basis(Vector3.FORWARD, (sin(time * 6.9) + sin(time * 4.3 + 0.7)) * 0.0035 * bf)
 	var look := Basis(Vector3.UP, -_look.x * 2.6) * Basis(Vector3.RIGHT, -_look.y * 1.2)
 	if state == "intro":
 		# nájezd kamery kolem letadla
@@ -614,7 +646,7 @@ func _camera(dt: float) -> void:
 		if cc: cp = cc.global_position
 		cam.global_transform = Transform3D(t.basis.orthonormalized() * look, cp + t.basis * nz * 0.4)
 	else:
-		var dist := L * (1.62 if cam_mode == 0 else 2.5) * (1.0 + 0.10 * sp)
+		var dist := L * (1.62 if cam_mode == 0 else 2.5) * (1.0 + 0.10 * sp) * (1.0 - 0.12 * rush)
 		var o := b * look * Vector3(0, L * 0.30, dist)
 		cam.global_position = t.origin + o + b * nz
 		cam.global_transform.basis = b * look * Basis(Vector3.RIGHT, -0.055)

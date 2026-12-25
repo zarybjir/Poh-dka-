@@ -33,7 +33,7 @@ const CAMPAIGN := [
 		phases = [{t = "rings", text = "Přelet hlavního hřebene", count = 24, route = DACHSTEIN, limit = 480.0, max_miss = 7}]},
 	{id = "zion", name = "Kaňon Zion", region = "zion", weather = "jasno", sun_elev = 27.0, sun_az = 118.0, music = "flight_fjord", weapons = false,
 		desc = "Trať sleduje řeku Virgin mezi pískovcovými stěnami vysokými přes 800 metrů a končí u skalního amfiteátru Temple of Sinawava.", medals = [0, 7000, 10500],
-		phases = [{t = "rings", text = "Průlet kaňonem", count = 24, route = "zion_canyon", agl = 85.0, limit = 330.0, max_miss = 7}]},
+		phases = [{t = "rings", text = "Průlet kaňonem", count = 24, route = "zion_canyon", agl = 55.0, limit = 330.0, max_miss = 7}]},
 	{id = "show", name = "Letecký den", region = "hallstatt", brief = "aerobatics", weather = "jasno", sun_elev = 38.0, sun_az = 235.0, music = "flight_alps", weapons = false, start = [2300, -7800, 800, 175],
 		desc = "Diváci sledují program z břehu a z lodí. Za různé prvky roste násobek bodů, opakování ho nezvyšuje.", medals = [0, 7000, 13000],
 		phases = [{t = "tricks", text = "Předvedení povinných prvků", need = {loop = 1, roll = 1, immel = 1}, limit = 150.0}, {t = "tricks", text = "Volná sestava", points = 5000, limit = 170.0}]},
@@ -46,7 +46,7 @@ const CAMPAIGN := [
 			waves = [[{type = "scout", n = 2, time = 14.0, target = "escort"}], [{type = "fighter", n = 2, time = 75.0, target = "escort"}], [{type = "scout", n = 2, time = 140.0, target = "escort"}, {type = "fighter", n = 1, time = 140.0}], [{type = "fighter", n = 2, time = 205.0, target = "escort"}]]}]},
 	{id = "lauterbrunnen", name = "Údolí vodopádů", region = "eiger", weather = "polojasno", sun_elev = 24.0, sun_az = 122.0, music = "flight_alps", weapons = false,
 		desc = "Let údolím Lauterbrunnen mezi svislými stěnami a kolem vodopádu Staubbach až do závěru pod Jungfrau.", medals = [0, 7600, 11500],
-		phases = [{t = "rings", text = "Průlet údolím Lauterbrunnen", count = 26, route = "lauterbrunnen", agl = 95.0, weave = 90.0, limit = 360.0, max_miss = 7}]},
+		phases = [{t = "rings", text = "Průlet údolím Lauterbrunnen", count = 26, route = "lauterbrunnen", agl = 65.0, weave = 90.0, limit = 360.0, max_miss = 7}]},
 	{id = "ledovec", name = "Nad ledovcem Pasterze", region = "glockner", brief = "glacier_rings", weather = "jasno", sun_elev = 17.0, sun_az = 140.0, music = "flight_winter", weapons = false, 
 		desc = "Trať stoupá údolím k největšímu rakouskému ledovci, překračuje Riffltor a klesá k přehradám nad Kaprunem.", medals = [0, 6800, 10500],
 		phases = [{t = "rings", text = "Průlet kruhy nad ledovcem", count = 22, route = PASTERZE, limit = 330.0, max_miss = 6}]},
@@ -90,8 +90,8 @@ const RACES := [
 	{id = "cas_hochtor", name = "Hochtor", region = "glockner", weather = "polojasno", sun_elev = 12.0, sun_az = 230.0, route = FUSCHER, count = 26, desc = "Podél vysokohorské silnice z Fuschského údolí do Heiligenblutu."},
 	{id = "cas_fjord", name = "Fjord", region = "geiranger", weather = "jasno", sun_elev = 18.0, sun_az = 270.0, route = FJORD, count = 28, weave = 120.0, desc = "Celá délka fjordu od severu až do Geirangeru."},
 	{id = "cas_eidsdal", name = "Eidsdal", region = "geiranger", weather = "zataženo", sun_elev = 30.0, sun_az = 180.0, route = EIDSDAL, count = 28, desc = "Údolím k útesům a prudce dolů na hladinu fjordu."},
-	{id = "cas_zion", name = "Zion", region = "zion", weather = "jasno", sun_elev = 20.0, sun_az = 250.0, route = "zion_canyon", agl = 75.0, count = 26, desc = "Celý kaňon Zion od Springdale k Temple of Sinawava."},
-	{id = "cas_lauterbrunnen", name = "Lauterbrunnen", region = "eiger", weather = "jasno", sun_elev = 30.0, sun_az = 200.0, route = "lauterbrunnen", agl = 80.0, count = 28, desc = "Celé údolí mezi stěnami od Zweilütschinen pod Schmadribach."},
+	{id = "cas_zion", name = "Zion", region = "zion", weather = "jasno", sun_elev = 20.0, sun_az = 250.0, route = "zion_canyon", agl = 48.0, count = 26, desc = "Celý kaňon Zion od Springdale k Temple of Sinawava."},
+	{id = "cas_lauterbrunnen", name = "Lauterbrunnen", region = "eiger", weather = "jasno", sun_elev = 30.0, sun_az = 200.0, route = "lauterbrunnen", agl = 55.0, count = 28, desc = "Celé údolí mezi stěnami od Zweilütschinen pod Schmadribach."},
 	{id = "cas_jungfrau", name = "Jungfraujoch", region = "eiger", weather = "jasno", sun_elev = 17.0, sun_az = 255.0, route = "jungfraujoch", agl = 110.0, count = 26, desc = "Po Velkém Aletschském ledovci do sedla a prudce dolů přes severní stěny."},
 ]
 # časy pro stříbro a zlato (sekundy); nastaveno podle průletů autopilota

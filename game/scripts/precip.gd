@@ -17,13 +17,16 @@ var _t := 9.0
 var _near := 1.0
 var _strokes: Array[float] = []
 var _n := 0
+var dust := false
+var rush := 0.0 # nízký rychlý let 0..1, nastavuje kamera
 
 func setup(w: World) -> void:
 	world = w
 	var snow := w.winter > 0.5
-	fall = Vector3(w.wind.x, -1.6 if snow else -9.0, w.wind.z)
+	dust = w.weather.rain <= 0.0
+	fall = Vector3(w.wind.x, (-1.6 if snow else -9.0) if not dust else -0.2, w.wind.z)
 	if DisplayServer.get_name() == "headless": return
-	var n: int = [2500, 4000, 6000, 9000][w.quality]
+	var n: int = [2500, 4000, 6000, 9000][w.quality] if not dust else 420
 	var v := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var idx := PackedInt32Array()
@@ -44,7 +47,8 @@ func setup(w: World) -> void:
 	mat = ShaderMaterial.new()
 	mat.shader = load("res://shaders/precip.gdshader")
 	mat.set_shader_parameter("snow", 1.0 if snow else 0.0)
-	mat.set_shader_parameter("light", w.amb * (2.4 if snow else 1.6))
+	mat.set_shader_parameter("light", w.amb * (2.4 if snow else 1.6) + (w.sun_col * 0.06 if dust else Vector3.ZERO))
+	if dust: mat.set_shader_parameter("snow", 0.0)
 	var mi := MeshInstance3D.new()
 	mi.mesh = m
 	mi.material_override = mat
@@ -59,6 +63,9 @@ func update_cam(c: Vector3, dt: float) -> void:
 		if v.length() < 500.0: _vel = _vel.lerp(v, 0.5)
 	_last = c
 	_off += fall * dt
+	if dust:
+		visible = rush > 0.03
+		mat.set_shader_parameter("k", rush * 0.8)
 	mat.set_shader_parameter("cam_pos", c)
 	mat.set_shader_parameter("fall_off", _off)
 	mat.set_shader_parameter("rel", fall - _vel)

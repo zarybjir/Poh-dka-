@@ -3649,5 +3649,32 @@
     "modified": true
    }
   ]
+ },
+ "near_pass": {
+  "files": [
+   "sfx/near_pass_1.wav",
+   "sfx/near_pass_2.wav",
+   "sfx/near_pass_3.wav",
+   "sfx/near_pass_4.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   0.75,
+   0.95,
+   0.6,
+   0.85
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "",
+    "modified": false
+   }
+  ]
  }
 }

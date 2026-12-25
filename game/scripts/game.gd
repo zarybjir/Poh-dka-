@@ -6,7 +6,7 @@ const OPTS := "user://nastaveni.json"
 
 var args := {}
 var save := {credits = 0, plane = "p1", owned = ["p1"], upgrades = {}, paint = {}, medals = {}, best = {}, tutorial = false, found = {}, stats = {flights = 0, kills = 0, rings = 0, tricks = 0, time = 0.0}}
-var opt := {quality = 2, auto_quality = true, fps = 60, assist = 1, aim = 1, invert = false, sens = 1.0, fov = 62.0, shake = 1.0, gforce = true, rumble = true, deadzone = 0.12,
+var opt := {quality = 2, auto_quality = true, fps = 60, assist = 1, aim = 1, invert = false, sens = 1.0, fov = 62.0, shake = 1.0, blur = false, gforce = true, rumble = true, deadzone = 0.12,
 	vol_master = 0.9, vol_music = 0.65, vol_sfx = 0.9, vol_voice = 1.0, subtitles = true, fullscreen = true, difficulty = 1, units = 0}
 var using_pad := true
 var pad_kind := "xbox"
@@ -72,7 +72,7 @@ func apply_viewport() -> void:
 	var q: int = opt.quality
 	v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
 	v.scaling_3d_scale = [0.50, 0.59, 0.67, 0.77][q]
-	v.fsr_sharpness = 0.35
+	v.fsr_sharpness = 0.12 # menší číslo = ostřejší
 	if args.has("nofsr"):
 		v.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 		v.scaling_3d_scale = 1.0

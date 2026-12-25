@@ -49,9 +49,13 @@ func _ready() -> void:
 				for x: Node3D in app.sim.enemies: if x is Capital: g = x
 				var d := float(c[1])
 				var p := g.global_position + g.global_transform.basis * Vector3(d * 0.75, d * 0.12, d * 0.65)
-				app.sim.player.global_transform = Transform3D(Basis.looking_at(g.global_position - p, Vector3.UP), p)
+				var bs := Basis.looking_at(g.global_position - p, Vector3.UP)
+				app.sim.player.global_transform = Transform3D(bs, p)
+				app.sim._cam_rot = bs.get_rotation_quaternion()
 				app.sim.set_process(true)
-				for i in 10: await get_tree().process_frame
+				for i in 3: await get_tree().process_frame
+				app.sim.set_process(false)
+				for i in 8: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
 			"boom":
@@ -61,6 +65,52 @@ func _ready() -> void:
 				for i in int(c[3]): await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
+			"vysledek":
+				# obrazovka s výsledkem bez letu: mise, výhra
+				var w_ := c[2] == "win"
+				app.cur = Missions.prep(Missions.by_id(c[1]))
+				app.cur.result = {win = w_, score = 14250, time = 143.27, kills = 12, tricks = 1850, shots = 840, hits = 231, rings = 22, rings_total = 24, place = 1, medal = 3 if w_ else 0, credits = 3310, record = w_, reason = "Letoun zničen nárazem", wave = 7}
+				app.stack.assign(["result"])
+				app._show()
+				for i in 8: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"snap":
+				await _shot(a, n)
+				n += 1
+			"nizko":
+				# rychlý let zadanou výšku nad zemí ve směru letu: výška, počet kroků
+				while app.sim == null or app.sim.state == "intro": await get_tree().process_frame
+				var a_: Aircraft = app.sim.player
+				var hd: Vector3 = a_.fwd()
+				hd.y = 0.0
+				hd = hd.normalized()
+				if c.size() > 4:
+					a_.global_position = Vector3(float(c[3]), 0, float(c[4]))
+					hd = Vector3(sin(deg_to_rad(float(c[5]))), 0, -cos(deg_to_rad(float(c[5]))))
+				app.sim.set_process(false)
+				var hh := -1e9
+				for i in int(c[2]):
+					var q: Vector3 = a_.global_position + hd * float(a_.stats.vmax) / 60.0
+					var g_ := maxf(app.sim.world.region.surface(q.x, q.z), app.sim.world.region.surface(q.x + hd.x * 60.0, q.z + hd.z * 60.0)) + float(c[1])
+					hh = g_ if hh < -1e8 else lerpf(hh, g_, 0.08)
+					q.y = hh
+					var bq := Basis.looking_at(hd, Vector3.UP)
+					a_.global_transform = Transform3D(bq, q)
+					a_.vel = hd * float(a_.stats.vmax)
+					app.sim._cam_rot = bq.get_rotation_quaternion()
+					app.sim._near_ground(1.0 / 60.0)
+					app.sim._camera(1.0 / 60.0)
+					app.sim.world.update(app.sim.cam.global_position, 1.0 / 60.0)
+					if i > int(c[2]) - 14: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"faze":
+				# přeskočí na další fázi mise
+				for e: Node3D in app.sim.enemies.duplicate(): e.queue_free()
+				app.sim.enemies.clear()
+				app.sim.mission._next()
+				for i in 6: await get_tree().process_frame
 			"blesk":
 				# vzdálenost, počet snímků po úderu
 				app.sim.world.precip.strike(app.sim.cam.global_position, float(c[1]))

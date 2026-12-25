@@ -5,6 +5,7 @@ uniform vec3 rel; // rychlost srážek vůči kameře
 uniform vec3 fall_off; // integrovaný posun srážek ve světě
 uniform float box = 34.0;
 uniform float snow = 0.0;
+uniform float k = 1.0;
 uniform vec3 light = vec3(0.5);
 varying vec2 q;
 varying float al;
@@ -23,6 +24,6 @@ void vertex() {
 }
 void fragment() {
 	ALBEDO = light;
-	float a = snow > 0.5 ? smoothstep(1.0, 0.2, length(vec2(q.x, q.y * 0.9))) * 0.95 : (1.0 - q.x * q.x) * (1.0 - q.y * q.y) * 0.32;
-	ALPHA = a * al;
+	float a = snow > 0.5 ? smoothstep(1.0, 0.2, length(vec2(q.x, q.y * 0.9))) * 0.8 : (1.0 - q.x * q.x) * (1.0 - q.y * q.y) * 0.20;
+	ALPHA = a * al * k;
 }

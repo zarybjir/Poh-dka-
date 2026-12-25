@@ -96,12 +96,14 @@ func _process(dt: float) -> void:
 	post_mat.set_shader_parameter("black", sim.black)
 	post_mat.set_shader_parameter("red", sim.red)
 	post_mat.set_shader_parameter("hurt", hurt)
-	post_mat.set_shader_parameter("rush", _spd)
+	post_mat.set_shader_parameter("rush", _spd if Game.opt.blur else 0.0)
 	var pr := sim.world.weather
 	var wet: float = pr.get("rain", 0.0)
 	var cloud := sim.world.in_cloud(sim.cam.global_position) if sim.cam else 0.0
-	post_mat.set_shader_parameter("rain", maxf(wet, cloud * 0.6) * (1.0 - sim.world.winter))
-	post_mat.set_shader_parameter("frost", clampf(maxf(wet, cloud) * sim.world.winter * 0.75, 0.0, 1.0))
+	# kapky a námraza jen na skle kabiny, vnější pohled zůstává čistý
+	var glass := 1.0 if sim.cam_mode == 1 else 0.0
+	post_mat.set_shader_parameter("rain", wet * glass * 0.7 * (1.0 - sim.world.winter))
+	post_mat.set_shader_parameter("frost", clampf(maxf(wet, cloud) * glass * sim.world.winter * 0.6, 0.0, 1.0))
 	c.visible = not hidden_ and (sim.state in ["play", "end"] or count > 0)
 	c.queue_redraw()
 
@@ -109,7 +111,7 @@ func _tx(p: Vector2, s: String, size: int, col: Color, al := 0, w := 500) -> voi
 	var f := Style.font(w)
 	var sz := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size)
 	var x := p.x - (0.0 if al == 0 else (sz.x * 0.5 if al == 1 else sz.x))
-	c.draw_string_outline(f, Vector2(x, p.y + 1.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 7, Color(0.02, 0.04, 0.06, col.a * 0.42))
+	c.draw_string_outline(f, Vector2(x, p.y + 1.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0.02, 0.04, 0.06, col.a * 0.62))
 	c.draw_string(f, Vector2(x, p.y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 
 func _ln(a: Vector2, b: Vector2, col: Color, w := 2.0) -> void:
@@ -292,7 +294,7 @@ func _targets(S: Vector2, C: Vector2, p: Aircraft) -> void:
 		if d > 9000.0: continue
 		var q: Variant = _proj(e.global_position)
 		var main: bool = e == sim.lock_target
-		var col: Color = Style.RED if main else Color(1.0, 0.45, 0.35, 0.7)
+		var col: Color = Style.RED if main else Color(1.0, 0.56, 0.45, 0.92)
 		if q != null and Rect2(Vector2.ZERO, S).grow(-20).has_point(q):
 			var v: Vector2 = q
 			var r := clampf(e.radius / d * 1500.0, 13.0, 110.0)
@@ -302,7 +304,7 @@ func _targets(S: Vector2, C: Vector2, p: Aircraft) -> void:
 					var k := v + Vector2(sx, sy) * r
 					_ln(k, k - Vector2(sx * L, 0), col)
 					_ln(k, k - Vector2(0, sy * L), col)
-			if main or d < 1200.0: _tx(v + Vector2(0, r + 26), "%s  %.1f km" % [e.label, d / 1000.0] if main else "%.1f km" % (d / 1000.0), 24, col, 1)
+			if main or (d < 1200.0 and not e is Capital.Part): _tx(v + Vector2(0, r + 26), "%s  %.1f km" % [e.label, d / 1000.0] if main else "%.1f km" % (d / 1000.0), 24, col, 1)
 			if main:
 				_bar(v + Vector2(-34, -r - 14), Vector2(68, 5), e.hp / e.max_hp, Style.RED)
 				if sim.lock_t > 0.02 and sim.weapons:

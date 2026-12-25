@@ -5,7 +5,7 @@ const INK := Color(0.93, 0.95, 0.96)
 const DIM := Color(0.93, 0.95, 0.96, 0.72)
 const HUD2 := Color(0.95, 0.97, 0.98, 0.9)
 const ACC := Color(1.0, 0.56, 0.16)
-const RED := Color(1.0, 0.27, 0.2)
+const RED := Color(1.0, 0.38, 0.29)
 const GRN := Color(0.45, 0.9, 0.55)
 const BLU := Color(0.55, 0.8, 1.0)
 const BG := Color(0.035, 0.05, 0.065, 0.80)
@@ -66,7 +66,10 @@ static func button(t: String, size := 34) -> Button:
 	b.add_theme_stylebox_override("pressed", f)
 	b.add_theme_stylebox_override("disabled", n)
 	b.mouse_entered.connect(func() -> void: if not b.disabled: b.grab_focus())
-	b.focus_entered.connect(func() -> void: Sfx.play("ui_move", -6.0))
+	b.focus_entered.connect(func() -> void:
+		Sfx.play("ui_move", -6.0)
+		b.add_theme_color_override("font_disabled_color", Color(0.05, 0.06, 0.07, 0.72)))
+	b.focus_exited.connect(func() -> void: b.add_theme_color_override("font_disabled_color", Color(INK, 0.28)))
 	return b
 
 static func time(t: float) -> String:

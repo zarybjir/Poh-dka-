@@ -45,6 +45,13 @@ func _shade(w: float, right := false) -> void:
 		t.offset_left = -w
 	else: t.offset_right = w
 
+func _dim(a: float) -> void:
+	var r := ColorRect.new()
+	r.color = Color(0.02, 0.03, 0.04, a)
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(r)
+
 func _panel(x: float, y: float, w: float, h: float) -> void:
 	var p := Panel.new()
 	var s := StyleBoxFlat.new()
@@ -157,8 +164,19 @@ func _list(title: String, arr: Array, seq: bool) -> void:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 2)
 	sc.add_child(v)
-	_panel(900, 180, 860, 440)
-	info = _col(940, 210, 780, 16)
+	# podklad sahá pod celý popis, aby text neležel přes letoun
+	var pc := PanelContainer.new()
+	var ps := StyleBoxFlat.new()
+	ps.bg_color = Color(0.02, 0.03, 0.04, 0.84)
+	ps.set_content_margin_all(40)
+	ps.content_margin_top = 34
+	pc.add_theme_stylebox_override("panel", ps)
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pc.position = Vector2(900, 180)
+	add_child(pc)
+	info = VBoxContainer.new()
+	info.add_theme_constant_override("separation", 16)
+	pc.add_child(info)
 	var open := true
 	var pick: Button = null
 	for i in arr.size():
@@ -190,7 +208,10 @@ func _list(title: String, arr: Array, seq: bool) -> void:
 	_hint(["accept", "Vzlet", "back", "Zpět"])
 
 func _mission_info(m: Dictionary, av: bool) -> void:
-	for c in info.get_children(): c.queue_free()
+	for c in info.get_children():
+		info.remove_child(c)
+		c.queue_free()
+	(info.get_parent() as Control).reset_size.call_deferred()
 	var pic := "res://ui/%s.webp" % m.region
 	if ResourceLoader.exists(pic):
 		var t := TextureRect.new()
@@ -224,7 +245,7 @@ func _endless() -> void:
 	var d := Style.label("Počet i síla protivníků postupně roste. Každá pátá vlna obsahuje bombardéry. Mezi vlnami se doplní rakety a část stavu letounu.", 32, Color(Style.INK, 0.85), 400)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	d.position = Vector2(110, 190)
-	d.size = Vector2(700, 200)
+	d.size = Vector2(600, 200)
 	add_child(d)
 	var v := _col(88, 400, 620)
 	for r: String in Missions.REGIONS:
@@ -339,6 +360,9 @@ func _hangar_fill(keep := -1) -> void:
 	info.add_child(_ind(Style.label(s.name, 58, Style.INK, 600)))
 	info.add_child(_ind(Style.label("%d / %d%s" % [_pi + 1, Planes.PLAYER.size(), "   ·   vybraný letoun" if pid == Game.save.plane else ""], 26, Style.DIM)))
 	info.add_child(_ind(Style.label(s.about, 28, Style.INK)))
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 12
+	info.add_child(gap)
 	for r: Array in [["Rychlost", s.vmax / 260.0, "%d km/h" % int(s.vmax * 3.6)], ["Obratnost", (s.roll * 0.13 + s.pitch * 0.25) , ""], ["Zrychlení", s.accel / 19.0, ""], ["Odolnost", s.hp / 310.0, ""], ["Palebná síla", s.dmg * s.rof / 330.0, ""], ["Rakety", s.missiles / 14.0, str(s.missiles)]]:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 18)
@@ -361,7 +385,7 @@ func _hangar_fill(keep := -1) -> void:
 	info.add_child(sp)
 	var btns: Array[Button] = []
 	if not own:
-		var b := _btn(info, "Koupit za %s" % Style.num(p.price), func() -> void:
+		var b := _btn(info, ("Koupit za %s" % Style.num(p.price)) + ("" if Game.save.credits >= p.price else "   ·   chybí %s" % Style.num(p.price - Game.save.credits)), func() -> void:
 			if Game.save.credits >= p.price:
 				Game.save.credits -= p.price
 				Game.save.owned.append(pid)
@@ -408,6 +432,7 @@ func _hangar_fill(keep := -1) -> void:
 
 # ---------- nastavení ----------
 func _options() -> void:
+	_dim(0.5)
 	_shade(1300)
 	_title("Nastavení")
 	var o: Dictionary = Game.opt
@@ -442,6 +467,7 @@ func _options() -> void:
 	pick.call("fps", "Omezení snímků", [40, 60, 90, 0], ["40", "60", "90", "Bez omezení"])
 	rng.call("fov", "Zorný úhel", 50.0, 85.0, 1.0, func(x: float) -> String: return "%d°" % int(x))
 	rng.call("shake", "Otřesy kamery", 0.0, 1.5, 0.1, pc)
+	pick.call("blur", "Rozmazání při rychlosti", [false, true], ["Vypnuto", "Zapnuto"])
 	pick.call("units", "Jednotky", [0, 1], ["km/h a metry", "uzly a stopy"])
 	pick.call("fullscreen", "Celá obrazovka", [true, false], ["Zapnuto", "Vypnuto"])
 	head.call("Let")
@@ -477,6 +503,7 @@ func _controls(at: Vector2) -> void:
 		v.add_child(h)
 
 func _credits() -> void:
+	_dim(0.6)
 	_shade(1700)
 	_title("Autoři a zdroje")
 	var sc := ScrollContainer.new()
@@ -484,7 +511,7 @@ func _credits() -> void:
 	sc.size = Vector2(1500, 890)
 	sc.focus_mode = Control.FOCUS_ALL
 	add_child(sc)
-	var l := Style.label(FileAccess.get_file_as_string("res://credits.txt"), 26, Color(Style.INK, 0.88), 400)
+	var l := Style.label(FileAccess.get_file_as_string("res://credits.txt").replace("# ", ""), 26, Color(Style.INK, 0.88), 400)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 1460
 	sc.add_child(l)
@@ -535,9 +562,6 @@ func _result() -> void:
 		h.add_child(Style.label(Style.MEDAL_N[r.medal], 54, Style.MEDAL[r.medal], 600))
 		v.add_child(h)
 	if r.get("record", false): v.add_child(Style.label("Nový nejlepší výsledek", 32, Style.GRN))
-	var sp := Control.new()
-	sp.custom_minimum_size.y = 14
-	v.add_child(sp)
 	var rows := [["Body", Style.num(r.score)], ["Čas", Style.time(r.time)]]
 	if r.has("place"): rows.append(["Umístění", "%d. místo" % r.place])
 	if r.has("rings"): rows.append(["Kruhy", "%d / %d" % [r.rings, r.rings_total]])
@@ -545,14 +569,17 @@ func _result() -> void:
 	if r.shots > 0: rows.append(["Přesnost", "%d %%" % int(100.0 * r.hits / r.shots)])
 	if r.tricks > 0: rows.append(["Akrobacie", Style.num(r.tricks)])
 	rows.append(["Získané kredity", "+" + Style.num(r.credits)])
+	_panel(1040, 150, 740, 60.0 + rows.size() * 66.0)
+	var t := _col(1080, 180, 660, 0)
 	for q: Array in rows:
 		var h := HBoxContainer.new()
 		var a := Style.label(q[0], 34, Style.DIM)
-		a.custom_minimum_size.x = 320
+		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.custom_minimum_size = Vector2(660, 66)
 		h.add_child(a)
-		h.add_child(Style.label(q[1], 34))
-		v.add_child(h)
-	var b := _col(88, 860, 560)
+		h.add_child(Style.label(q[1], 40, Style.INK, 600))
+		t.add_child(h)
+	var b := _col(88, 640, 700)
 	var nx := Missions.after(m.get("id", ""))
 	if r.win and not nx.is_empty(): _btn(b, "Další mise:  " + nx.name, func() -> void: app.start(nx), 40)
 	_btn(b, "Opakovat", func() -> void: app.restart(), 40)

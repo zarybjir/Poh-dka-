@@ -72,7 +72,7 @@ func _puff_mat(s0: float, s1: float, v: float, opts: Dictionary) -> ParticleProc
 	m.angular_velocity_max = 14.0
 	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	m.emission_sphere_radius = opts.get("er", s0 * 0.4)
-	m.inherit_velocity_ratio = 0.0
+	m.inherit_velocity_ratio = opts.get("inh", 0.0)
 	var c := Curve.new()
 	c.add_point(Vector2(0, s0 / s1))
 	c.add_point(Vector2(0.25, lerpf(s0 / s1, 1.0, 0.62)))
@@ -197,6 +197,24 @@ func ground_hit(at: Vector3, water: bool) -> void:
 	var p := puffs(m_water if water else m_snow, 4, 1.3, 0.8, 5.0 if water else 4.0, 12.0, {dir = Vector3.UP, spread = 18.0, grav = Vector3(0, -8, 0), alpha = 0.6, box = 20.0})
 	p.global_position = at
 	p.emitting = true
+
+## Tříšť z hladiny, prach nebo sníh zvířený velmi nízkým letem
+var _wash: Array[GPUParticles3D] = []
+func wash(a: Aircraft, agl: float, water: bool, on: bool) -> void:
+	if DisplayServer.get_name() == "headless": return
+	if _wash.is_empty():
+		for m: ShaderMaterial in [m_water, m_snow]:
+			var p := puffs(m, 130, 0.9, 0.5, 4.6, 8.0, {one = false, expl = 0.0, dir = Vector3.UP, spread = 48.0, grav = Vector3(0, -6.0, 0), alpha = 0.42, er = 4.0, inh = 0.62, damp = 1.0, fin = 0.12, box = 260.0})
+			p.emitting = false
+			_wash.append(p)
+	var k := 1.0 - smoothstep(7.0, 24.0, agl)
+	for i in 2:
+		var p := _wash[i]
+		p.emitting = on and k > 0.05 and a.speed > 35.0 and (i == 0) == water
+		if not p.emitting: continue
+		p.amount_ratio = k
+		var at := a.global_position + a.fwd() * 5.0
+		p.global_position = Vector3(at.x, w.region.surface(at.x, at.z) + 0.4, at.z)
 
 func flak(at: Vector3) -> void:
 	if _far(at): return

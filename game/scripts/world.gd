@@ -33,6 +33,7 @@ var buildings: Node3D
 var common := {}
 var cam: Camera3D
 var precip: Precip
+var cover_: GroundCover
 var props: Props
 var birds: Birds
 var base_exposure := 1.0
@@ -43,8 +44,8 @@ const WEATHER := {
 	"inverze": {cover = 0.25, base = 3600.0, thick = 600.0, dens = 0.04, mie = 3e-5, fog = Vector3(0.0016, 100, 90), over = 0.0, rain = 0.0, wind = 1.0, turb = 0.05},
 	"opar": {cover = 0.35, base = 2700.0, thick = 900.0, dens = 0.05, mie = 8.5e-5, fog = Vector3(0.00012, 150, 260), over = 0.0, rain = 0.0, wind = 2.0, turb = 0.15},
 	"zataženo": {cover = 0.78, base = 2500.0, thick = 1000.0, dens = 0.05, mie = 5e-5, fog = Vector3(0.00008, 100, 300), over = 0.6, rain = 0.0, wind = 7.0, turb = 0.45},
-	"bouře": {cover = 0.86, base = 2150.0, thick = 1700.0, dens = 0.07, mie = 8e-5, fog = Vector3(0.00022, 100, 350), over = 0.85, rain = 1.0, wind = 13.0, turb = 1.0},
-	"sněžení": {cover = 0.80, base = 2900.0, thick = 1100.0, dens = 0.05, mie = 9e-5, fog = Vector3(0.00052, 400, 900), over = 0.75, rain = 1.0, wind = 10.0, turb = 0.7},
+	"bouře": {cover = 0.86, base = 2150.0, thick = 1700.0, dens = 0.07, mie = 3.6e-5, fog = Vector3(0.00007, 100, 300), over = 0.85, rain = 1.0, wind = 13.0, turb = 1.0},
+	"sněžení": {cover = 0.80, base = 2900.0, thick = 1100.0, dens = 0.05, mie = 6e-5, fog = Vector3(0.00026, 400, 900), over = 0.75, rain = 1.0, wind = 10.0, turb = 0.7},
 }
 
 static func sun_from(elev_deg: float, az_deg: float) -> Vector3:
@@ -74,6 +75,9 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	forest = Forest.new()
 	add_child(forest)
 	forest.setup(self)
+	cover_ = GroundCover.new()
+	add_child(cover_)
+	cover_.setup(self)
 	buildings = Buildings.new()
 	add_child(buildings)
 	buildings.setup(self)
@@ -86,10 +90,10 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 		birds.setup(self, cfg.get("start", Missions.REGIONS[region.id].start if Missions.REGIONS.has(region.id) else [0, 0]))
 	await step.call(0.85, "Počasí")
 	_clouds()
-	if weather.rain > 0.0:
-		precip = Precip.new()
-		add_child(precip)
-		precip.setup(self)
+	# bez deště nese stejný systém drobný prach a pyl, viditelný jen v rychlém nízkém letu
+	precip = Precip.new()
+	add_child(precip)
+	precip.setup(self)
 
 func _load_tex(n: String) -> Texture2D:
 	for e in ["webp", "png"]:
@@ -168,7 +172,7 @@ func _sky(cfg: Dictionary) -> void:
 	var ex: float = cfg.get("exposure", 1.0)
 	# kompenzace nízkého slunce a zatažené oblohy
 	var lum := sun_col.dot(Vector3(0.3, 0.6, 0.1)) / PI * maxf(sun_dir.y, 0.15) + amb.dot(Vector3(0.3, 0.6, 0.1))
-	env.tonemap_exposure = clampf(1.4 / pow(maxf(lum, 0.02), 0.72), 0.3, 3.0) * ex * lerpf(1.0, 0.63, winter) * lerpf(1.0, 0.56, smoothstep(0.6, 0.85, float(weather.over)) * (1.0 - winter))
+	env.tonemap_exposure = clampf(1.4 / pow(maxf(lum, 0.02), 0.72), 0.3, 3.0) * ex * lerpf(1.0, 0.63, winter) * lerpf(1.0, 0.72, smoothstep(0.6, 0.85, float(weather.over)) * (1.0 - winter))
 	base_exposure = env.tonemap_exposure
 	env.tonemap_white = 12.0
 	env.glow_enabled = true
@@ -307,6 +311,7 @@ func update(c: Vector3, dt: float) -> void:
 	if DisplayServer.get_name() == "headless": return
 	terrain.update_cam(c)
 	forest.update_cam(c)
+	cover_.update_cam(c)
 	if precip: precip.update_cam(c, dt)
 	props.step(dt)
 	birds.step(c, dt)

@@ -17,6 +17,10 @@ Hratelná verze, která se ještě ladí. Na skutečném Legion Go S zatím neby
 - Hejna kavčat, racků a hus, orli, kondoři a paraglidisté.
 - Vodopády s tříští.
 - Větvené blesky v bouřce, hustší vánice, výbuchy s objemovým kouřem a troskami. Déšť už nedeformuje obraz.
+- V dešti a vánici je vidět do dálky, kapky a námraza jsou jen na skle kabiny.
+- Ostřejší obraz: rozmazání při rychlosti je vypnuté a dá se zapnout v nastavení.
+- Rychlost u země: keře a balvany kolem trati, širší záběr, svist při minutí skal, tříšť nad hladinou. Tratě v kaňonech vedou níž.
+- Čitelnější nabídky, popisky cílů a obrazovka s výsledkem. Vzducholoď s viditelným opláštěním.
 - Pohled z kabiny a opravené ovládání nabídek gamepadem.
 
 ## Instalace nebo aktualizace

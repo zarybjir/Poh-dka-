@@ -385,13 +385,18 @@ func _process(dt: float) -> void:
 	var v := get_viewport()
 	var top: float = [0.50, 0.59, 0.67, 0.77][Game.opt.quality]
 	var s := v.scaling_3d_scale
-	if _aq_bad > 1.0 and s > 0.45:
-		s = maxf(s - 0.06, 0.44)
+	var full: int = [20, 28, 40, 56][Game.opt.quality]
+	if _aq_bad > 1.0 and world and world.clouds and world.clouds.steps > 22:
+		# nejdřív levnější mraky, ostrost obrazu až potom
+		world.clouds.steps = 22
+		_aq_down = true
+	elif _aq_bad > 1.0 and s > 0.51:
+		s = maxf(s - 0.05, 0.50)
 		_aq_down = true
 	elif _aq_good > (30.0 if _aq_down else 8.0) and s < top - 0.01 and gpu > 0.0001: s = minf(s + 0.05, top)
+	elif _aq_good > 45.0 and world and world.clouds and world.clouds.steps < full: world.clouds.steps = full
 	else: return
 	v.scaling_3d_scale = s
-	if world and world.clouds: world.clouds.steps = 22 if s < 0.56 else [20, 28, 40, 56][Game.opt.quality]
 	_aq_t = 0.0
 	_aq_good = 0.0
 	_aq_bad = 0.9

@@ -43,7 +43,7 @@ void fragment() {
 	if (rush > 0.02) {
 		// rozmazání od středu při vysoké rychlosti
 		vec3 a = vec3(0.0);
-		for (int i = 0; i < 6; i++) a += texture(scr, uv - c * r2 * rush * 0.10 * (float(i) + h(uv + float(i))) / 6.0).rgb;
+		for (int i = 0; i < 6; i++) a += texture(scr, uv - c * smoothstep(0.10, 0.45, r2) * rush * 0.03 * (float(i) + h(uv + float(i))) / 6.0).rgb;
 		col = a / 6.0;
 	} else col = texture(scr, uv).rgb;
 	col *= 1.0 + drop;
