@@ -27,10 +27,10 @@ static func get_mat(nm: String, vzdy := false) -> ShaderMaterial:
 	_m[key] = m
 	return m
 
-## Vlna (plst, plet, plocha, prize) s chlupem ve vrstvách a lesklé hmoty (inkoust, oko, kov, krystal, glazura). Příznak "hladke" = bez chlupu.
+## Vlna (plst, plet, plocha, prize) s chlupem ve vrstvách a lesklé hmoty (inkoust, oko, kov, krystal, glazura, louze). Příznak "hladke" = bez chlupu.
 static func _hmota(p: PackedStringArray, vzdy: bool) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); var d: String = p[1] if p.size() > 1 else "plst"; m.set_shader_parameter("vzdy", 1.0 if vzdy else 0.0)
-	if p[0] == "lesk": m.shader = preload("res://shaders/lesk.gdshader"); m.set_shader_parameter("druh", float(maxi(0, ["inkoust", "oko", "kov", "krystal", "glazura"].find(d)))); return m
+	if p[0] == "lesk": m.shader = preload("res://shaders/lesk.gdshader"); m.set_shader_parameter("druh", float(maxi(0, ["inkoust", "oko", "kov", "krystal", "glazura", "louze"].find(d)))); return m
 	m.shader = preload("res://shaders/vlna.gdshader"); m.set_shader_parameter("druh", float(maxi(0, ["plst", "plet", "prize", "plocha"].find(d))))
 	if "hladke" in p: return m
 	var o: ShaderMaterial = m

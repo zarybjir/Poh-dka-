@@ -312,6 +312,12 @@ func sketchify(n: Node, c: Color) -> void:
 	for q in n.get_children(): sketchify(q, c)
 func icon(v: Vec, c: String, y: float, small := false) -> Node3D:
 	var n := Ikona.new(); v.add_child(n); n.position.y = y; n.setup(Game.SHAPE[c], .55 if small else .75); return n
+## Věc se dokreslí (od 0 do 1), nebo ji pero zase odkreslí (od 1 do 0): prázdno, inkoustová linka, náčrt, barva.
+func kresli(n: Node3D, dur := .9, od := 0.0, do_ := 1.0, zvuk := true) -> Tween:
+	n.visible = true; var g: Array = n.find_children("*", "GeometryInstance3D", true, false); if n is GeometryInstance3D: g.append(n)
+	var f := func(k: float) -> void: for q in g: if is_instance_valid(q): q.set_instance_shader_parameter("vznik", k)
+	f.call(od); if zvuk: Zvuk.play("kresleni" if do_ > od else "vysati", randf_range(.95, 1.05), -2)
+	var t := n.create_tween(); t.tween_method(f, od, do_, dl(dur)); return t
 func bubble_icon(v: Vec, tx: String, y: float) -> void:
 	var l := Label3D.new(); l.text = tx; l.font = Hud.font(); l.font_size = 150; l.outline_size = 40; l.pixel_size = .004; l.modulate = Color(1, .85, .3); l.outline_modulate = Color(.25, .15, .25); l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.position.y = y; l.set_meta("bublina", true); v.add_child(l)
 func fly_to_hud(p: Vector3, what: String) -> void: hud.fly(cam.unproject_position(p), what)

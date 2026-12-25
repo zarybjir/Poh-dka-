@@ -78,10 +78,10 @@ func _tajne(h: Vec, c: String) -> void:
 func _promen() -> void:
 	var c := global_position + _v("vec") + Vector3.UP * .6; for k in 3: L.burst(c + Vector3((k - 1) * 1.1, 0, 0), [Color("4a3b86"), Color(1, .95, .8), Color(1, .75, .3)][k], 14, "hvezda" if k == 1 else "kapka")
 	Zvuk.play("promena"); var ma := _me("mer_z"); var me := _me("mer")
-	if _a: var a := _a; var tw := a.create_tween(); tw.tween_property(a, "scale", Vector3(1.25, .08, 1.25) * ma, L.dl(.16)).set_ease(Tween.EASE_IN); await tw.finished; a.visible = false
+	if _a: var a := _a; await L.kresli(a, .75, 1.0, 0.0).finished; a.visible = false      # stará věc se odkreslí
 	for s in _ka: s.collision_layer = 0
 	for s in _kb: s.collision_layer = 1
-	if _b: _b.visible = true; _b.scale = Vector3(1.3, .05, 1.3) * me; _b.create_tween().tween_property(_b, "scale", me, L.dl(.7)).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	if _b: L.kresli(_b, 1.3); _b.scale = Vector3(1.0, .9, 1.0) * me; _b.create_tween().tween_property(_b, "scale", me, L.dl(1.2)).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 func tick(_dt: float) -> void:
 	if p.has("kdyz") and not done and enabled != on(): _ukaz(on())
 	if done or not _n.visible: return

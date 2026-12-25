@@ -39,7 +39,7 @@ func obnov(p: Vector3, r: float) -> void: _maz = _maz.filter(func(m): return m[0
 func walk(p: Vector3) -> void:
 	var q := Vector2(p.x, p.z)
 	if q.distance_to(_ll) > 2.2:
-		_ll = q; if not linky.any(func(w): return w[0].distance_to(q) + NAPRED - 1.5 < w[2]): linka(p, NAPRED, 7.5, 5.0)
+		_ll = q; if not linky.any(func(w): return w[0].distance_to(q) + NAPRED - 1.5 < w[2]): linka(p, NAPRED, 7.5, 5.0); if not Game.test: Zvuk.play("kresleni", randf_range(.8, 1.0), -15)
 	if q.distance_to(_last) > 1.5:
 		_last = q
 		for w in waves:

@@ -1,6 +1,6 @@
 class_name Most
 extends Vec
-## Dřevěný most, který se sestaví, když platí podmínka. Počátek = začátek mostu, smer x nebo z, delka v metrech (násobky 3).
+## Dřevěný most, který se dokreslí, když platí podmínka. Počátek = začátek mostu, smer x nebo z, delka v metrech (násobky 3).
 var v := false
 var _seg := []
 var _b: AnimatableBody3D
@@ -13,7 +13,7 @@ func _show(o: bool, now := false) -> void:
 	for i in _seg.size():
 		var s: Node3D = _seg[i]; s.visible = true; var tw := create_tween()
 		if now: s.position.y = 0.0 if o else -6.0; s.visible = o
-		else: tw.tween_interval(i * .18); tw.tween_property(s, "position:y", 0.0 if o else -6.0, .6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT if o else Tween.EASE_IN)
+		else: s.position.y = 0.0; tw.tween_interval(i * .28 + .01); tw.tween_callback(func(): L.kresli(s, .8, 0.0 if o else 1.0, 1.0 if o else 0.0, i % 2 == 0)); s.visible = not o
 	_b.collision_layer = 1 if o else 0
 	if not now: Zvuk.play("most")
 func tick(_dt: float) -> void:

@@ -12,6 +12,7 @@ var hearts := 5
 var max_hearts := 5
 var color := ""            # barva na štětci
 var held: Vec = null       # nesená věc
+var nakres: Vec = null     # kalamář, ze kterého hráč právě kreslí cestu
 var keys: int:            # klíče mají hráči společné
 	get: return L.klice
 	set(v): L.klice = v

@@ -235,6 +235,18 @@ def _():
 @ef("skrt", -17)
 def _():
     m = Mix(.1); p = spicka(orez(fs(428338), -30), 0); m.pridej(delka(vyska(p, len(p)/SR/.36), .38, .06), 0, .8); m.pridej(spicka(orez(fs(632471), -30), 0)[:int(.4*SR)], .02, .45); m.pridej(skrtnuti(.36, 900, 4200, .75), 0, .45); m.pridej(n("marimba", 52, .1, .4, .06), .36); m.pridej(bum(170, 80, .08), .36, .45); return delka(m.x, .52, .08)
+@ef("kresleni", -20)
+def _k(d):
+    """Pero po papíru: několik krátkých tahů různé délky, zrnitý šum a drobné škrábnutí na konci."""
+    def f():
+        m = Mix(.1); t = 0.
+        for T, lo, hi in d: x = skrtnuti(T, lo, hi, .6, 1.6); z = .55 + .45*np.abs(np.interp(np.linspace(0, T*70, len(x)), np.arange(int(T*70)+2), rng.uniform(-1, 1, int(T*70)+2))); m.pridej(x*z, t, r_(.55, .9)); t += T*r_(.75, .95)
+        return dozvuk(m.x, .4, .08)
+    return f
+E["kresleni"] = ([_k([(.16, 1500, 3600), (.13, 1300, 3000), (.28, 1200, 4200)]), _k([(.34, 1100, 3900), (.12, 1500, 3300)]), _k([(.10, 1700, 3600), (.10, 1500, 3200), (.12, 1600, 3800), (.24, 1200, 3500)])], -21, False)
+@ef("vysati", -18)
+def _():
+    m = Mix(.1); T = .55; m.pridej(sweep(520, 130, T, harm=((1, 1), (2, .4)))*obal(int(T*SR), (0, 0), (.5, .5), (.92, 1), (1, 0)), 0, .4); m.pridej(skrtnuti(T, 300, 1600, .9, 1.), 0, .6); m.pridej(bum(210, 90, .1), T-.03, .6); return dozvuk(m.x, .4, .1)
 @ef("ruka", -16)
 def _():
     m = Mix(.1); m.pridej(skrtnuti(.85, 90, 420, .6, .9), 0, 1.); m.pridej(skrtnuti(.8, 260, 900, .7), .03, .16); T = .8; m.pridej(sweep(120, 58, T, harm=((1, 1), (2, .3)))*obal(int(T*SR), (0, 0), (.4, .8), (.8, 1), (1, 0)), 0, .38)

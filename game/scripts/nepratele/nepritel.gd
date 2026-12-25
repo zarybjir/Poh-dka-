@@ -33,9 +33,14 @@ var _y := 0.0
 var _dive := -1.0
 var _warn := 0.0
 var _sm := 1.0
+var _louze := false        # čeká jako louže inkoustu, vynoří se před hráčem
 func setup() -> void:
 	d = T[druh]; hp = d.hp + (1 if Game.diff == 2 and druh in ["tlustokanka", "plivnik"] else 0); radius = d.r; height = d.h; stompable = d.stomp; home = global_position; rig = Rig.new(druh); add_child(rig); _sm = Hra.diff(.68, 1.0, 1.28); _cd = randf_range(.6, 1.6)
 	if druh == "letavka": rig.wings(14, .7); _y = 1.25
+	elif druh in ["kanka", "tlustokanka", "plivnik"] and not p.get("hned", false) and L.ready_ == false: _louze = true; stompable = false; rig.scale = Vector3(1.55, .035, 1.55)
+func _vynor() -> void:
+	_louze = false; stun = .55; Zvuk.play("kanka_skok", .7, -5, global_position); L.burst(global_position + Vector3.UP * .2, Color("3a2a8c"), 14)
+	var tw := rig.create_tween(); tw.tween_property(rig, "scale", Vector3(.55, 1.75, .55), .16).set_ease(Tween.EASE_OUT); tw.tween_property(rig, "scale", Vector3(1.25, .75, 1.25), .12); tw.tween_property(rig, "scale", Vector3.ONE, .3).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); tw.tween_callback(func(): stompable = d.stomp)
 func pl() -> Hrac: return L.hrac(global_position)
 func _ok(q: Vector3) -> bool: return absf(L.floor_at(q.x, q.z) - home.y) < .2 and L.is_floor(q.x, q.z) and _clear(q)
 func _clear(q: Vector3) -> bool:
@@ -46,6 +51,10 @@ func _physics_process(dt: float) -> void:
 	t += dt; _cd -= dt; stun = maxf(0, stun - dt)
 	var v := pl().global_position - global_position; var dy := v.y; v.y = 0; var dist := v.length(); var far := dist > 26.0
 	if far: return
+	if _louze:
+		if dist < Hra.diff(5.2, 4.6, 3.8) and absf(dy) < 2.5: _vynor()
+		else: rig.scale.x = 1.55 + sin(t * 2.2) * .08; rig.scale.z = 1.55 + cos(t * 1.9) * .08
+		return
 	if _kn.length() > .1:
 		var q := global_position + _kn * dt
 		if _ok(q) or druh == "letavka": global_position = q
@@ -128,6 +137,7 @@ func shielded(h: Hrac) -> bool:
 	var v := h.global_position - global_position; v.y = 0; return v.normalized().dot(face) > .1
 func brushed(h: Hrac) -> void:
 	if dead: return
+	if _louze: _vynor()
 	if shielded(h): Zvuk.play("stit"); h.velocity -= h.dir * 4.0; rig.squash(.2); return
 	_kn = (global_position - h.global_position).normalized() * Vector3(1, 0, 1) * 6.0; damage(h.color)
 func stomped(h: Hrac) -> void:

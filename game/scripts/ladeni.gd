@@ -15,15 +15,23 @@ static func run(m: Main) -> void:
 	for s: String in Game.args.get("mista", "%s:%s" % [Game.args.get("x", str(l.start_p.x)), Game.args.get("z", str(l.start_p.z))]).split(","):
 		var q := s.split(":"); var x := float(q[0]); var z := float(q[1]); l.player.global_position = Vector3(x, maxf(l.floor_at(x, z), -3.0), z); l.player.inv = 99; l.player.frozen = true; l.player.set_physics_process(false); l.player.rig.visible = true; l.cam.jump_to(l.player.global_position); l.cam.target = l.player.global_position
 		await m.get_tree().create_timer(float(Game.args.get("cas", ".7"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_%d.png" % n if n > 0 else ".png")); print("KRESLENI ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " volání, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, " tis. trojúhelníků, paměť ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576, " MB"); n += 1
+	# --chuze=x:z,x:z [--pouzij=x:z] --serie=počet --krok=s : hráč projde body a snímá se to
+	if Game.args.has("chuze"):
+		RenderingServer.render_loop_enabled = false; l.player.frozen = false; l.player.set_physics_process(true); var b := Bot.new(); b.L = l; l.add_child(b); _projdi(b); Game.args.volej = "began" if Game.args.has("serie") else ""
 	# --volej=funkce --serie=počet --krok=s : spustí funkci úrovně a snímá její průběh
 	if Game.args.has("volej"):
 		var kdo: Object = l.get("boss_") if Game.args.has("boss") else l
-		kdo.call(Game.args.volej)
+		var fc: PackedStringArray = Game.args.volej.split("."); if fc.size() > 1: kdo = l.get(fc[0])
+		if not Game.args.has("chuze"): kdo.callv(fc[-1], [null] if fc.size() > 1 else [])
 		for i in int(Game.args.get("serie", "8")): RenderingServer.render_loop_enabled = false; await m.get_tree().create_timer(float(Game.args.get("krok", "1.5"))).timeout; RenderingServer.render_loop_enabled = true; await m.get_tree().process_frame; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_v%02d.png" % i))
 	if Game.args.has("mereni"): print("res://mereni %s objekty=%d volani=%d trojuhelniky=%d" % [l.id, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	m.get_tree().quit()
+static func _projdi(b: Bot) -> void:
+	await b.wait(.2); if Game.args.has("pouzij"): var u: PackedStringArray = Game.args.pouzij.split(":"); await b.use(float(u[0]), float(u[1]))
+	for s: String in Game.args.chuze.split(","): var q := s.split(":"); await b.go(float(q[0]), float(q[1]))
 static func _bot(m: Main, l: Level) -> void:
-	var b := Bot.new(); b.L = l; l.add_child(b); await m.get_tree().create_timer(.3).timeout
+	var b := Bot.new(); b.L = l; l.add_child(b); if float(Game.args.get("od", "0")) > 1.0: RenderingServer.render_loop_enabled = false
+	await m.get_tree().create_timer(.3).timeout
 	if Game.args.has("snimky"): _shots(m, l)
 	l.solve(b); var t0 := Time.get_ticks_msec(); var lim := float(Game.args.get("limit", "900"))
 	while not l.finished and b.fail == "" and l.time < lim: await m.get_tree().physics_frame
@@ -32,6 +40,7 @@ static func _bot(m: Main, l: Level) -> void:
 static func _shots(m: Main, l: Level) -> void:
 	var i := 0; var od := float(Game.args.get("od", "0")); var do_ := float(Game.args.get("do", "9999"))
 	while is_instance_valid(l):
+		RenderingServer.render_loop_enabled = l.time >= od - .6      # do začátku focení se nekreslí
 		await m.get_tree().create_timer(float(Game.args.get("krok", "8")) if l.time >= od else .05).timeout
 		if not is_instance_valid(l) or l.time < od: continue
 		if l.time > do_: m.get_tree().quit(); return

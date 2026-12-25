@@ -1,12 +1,13 @@
 extends Level
 ## 1-1: chůze, skok, plazení, štětec, bedna na desku, prosba zajíce, slovo KOST → MOST.
-var b1: Vec; var mrkev: Vec; var zajic: Vec; var kost: Vec; var pm: Vec
+var b1: Vec; var mrkev: Vec; var zajic: Vec; var kost: Vec; var pm: Vec; var kalam: Vec
 func build() -> void:
 	title = "Na kraji lesa"
 	pole(-4, -3, 16, 6, 0); voda(12, -3, 2, 6)
 	pole(14, -3, 6, 6, 0); pole(20, -3, 3, 6, .5); pole(23, -3, 3, 6, 1); pole(26, -3, 5, 6, 1.5)
 	pole(31, -1, 3, 3, 1.5); pole(34, -3, 19, 6, 1.5); pole(37, -6, 2, 3, 1.5); pole(53, -1, 1, 3, 1.5)
 	pole(54, -3, 8, 8, 1.5); pole(57, -12, 5, 9, 1.5)
+	dira(43, 3, 9, 5); pole(44, 8, 6, 4, 1.5)      # ostrůvek, kam vede jen nakreslená cesta
 	voda(57, -19, 5, 7, .8); pole(58, -15, 2, 2, 1.5); pole(60, -18, 2, 2, 1.5)
 	pole(54, -29, 14, 10, 1.5); pole(64, -29, 4, 4, 2.5); pole(68, -25, 1, 3, 1.5); pole(69, -28, 8, 8, 1.5)
 	dira(77, -28, 6, 8); pole(83, -28, 12, 8, 1.5)
@@ -18,6 +19,7 @@ func build() -> void:
 	rada_kapek(3, 0, 10, 0, 5); rada_kapek(12, 0, 14, 0, 3, 1.3); rada_kapek(16, 1, 28, 1, 7); rada_kapek(38, -5.5, 38, -3.5, 3); rada_kapek(40, 1, 46, 2, 4); rada_kapek(59.5, -4, 59.5, -11, 5); kap([[59, -14], [61, -17]]); rada_kapek(70, -25.5, 76, -25.5, 4); rada_kapek(84, -24, 87, -24, 3)
 	dej(Tunel, 32.5, .5, {"delka": 2.6, "sirka": 3.0})
 	nepritel("kanka", 40, 0, {"id": "k1"}); nepritel("kanka", 48, -2, {"od": 1}); nepritel("kanka", 58, -21.5); nepritel("kanka", 65, -21, {"od": 1}); nepritel("kanka", 86, -26); nepritel("pichlous", 72, -22, {"od": 2, "trasa": [[70, -21.5], [76, -21.5]]})
+	kalam = dej(Kalamar, 42.6, 2.2, {"naznak": [[44.6, 3.2], [46.6, 8.2]], "metry": 7.0}); kap([[45.2, 4.6, 1.5], [45.8, 6.2, 1.5], [45, 9.3], [46.5, 10], [48, 9.3], [48.6, 10.8]])
 	b1 = dej(Bedna, 46.5, .5, {}); dej(Deska, 50.5, .5, {"id": "d1"}); dej(Brana, 53.5, .5, {"kdyz": "d1"})
 	dej(Kasna, 60.5, 2.8, {}); dej(Kasna, 36, 3.0, {"dosah": 3.6})
 	mrkev = dej(Nosit, 66.5, -27.5, {"model": "mrkev"}); zajic = dej(Npc, 58, -26.5, {"model": "zajic", "vyska": .9, "chce": "mrkev", "reci": ["zajic_1", "zajic_2"], "po": ["zajic_3"], "da": "klic", "id": "zajic"})
@@ -29,6 +31,6 @@ func began() -> void: Pribeh.zacatek(self)
 func solve(b: Bot) -> void:
 	await b.until(func(): return not talking and time > .5, 90.0, "úvod")
 	await b.go(11.3, 0); await b.jump(14.8, 0); await b.go(19, 0); await b.jump(20.9, 0); await b.jump(23.9, 0); await b.jump(26.9, 0); await b.go(30, .5); await b.crouch(true); await b.go(34.6, .5, .25, 20); await b.crouch(false)
-	await b.go(38, -3); await b.go(38, -5.3); await b.go(38, -2); await b.go(44, 2); await b.push(b1, 1, 0, 4); await b.flag("d1"); await b.go(50.5, 2); await b.go(52.4, 1.6); await b.go(55, .5); await b.go(59, 1)
+	await b.go(38, -3); await b.go(38, -5.3); await b.go(38, -2); await b.go(44, 2); await b.push(b1, 1, 0, 4); await b.flag("d1"); await b.go(43.6, 2.2); await b.use(42.6, 2.2); await b.go(45, 2.6); await b.go(46.4, 9); await b.go(48, 9.6); await b.go(45.2, 9.4); await b.go(45, 2.4); await b.go(50.5, 2); await b.go(52.4, 1.6); await b.go(55, .5); await b.go(59, 1)
 	await b.go(59, -11.2); await b.jump(59, -14); await b.go(59.4, -14.5); await b.jump(61, -17); await b.jump(60.5, -20); await b.go(63.2, -25); await b.go(63.2, -27.5); await b.jump(65, -27.5); await b.at(mrkev, -1, 0); await b.go(62, -26.5); await b.go(59.3, -26.5); await b.use(58, -26.5); await b.flag("zajic")
 	await b.go(66, -23.5); await b.wait(1); await b.go(70, -23.5); await b.carry(pm, [[73.6, -23.4]], kost, -.9, .8); await b.flag("most"); await b.until(func(): return not talking); await b.wait(.3); await b.go(76, -24); await b.go(84, -24); await b.go(92, -23); await b.use(92.5, -21.4); await b.wait(1); await b.go(90, -24, .8)
