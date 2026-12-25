@@ -9,6 +9,7 @@ def reset(): bpy.ops.wm.read_factory_settings(use_empty=True)
 def lin(c):
     if isinstance(c, str): c = c.lstrip("#"); c = [int(c[i:i+2], 16)/255 for i in (0, 2, 4)]
     return [x/12.92 if x <= .04045 else ((x+.055)/1.055)**2.4 for x in c[:3]] + [1.]
+TED = ""        # který model se právě staví
 def mat(n):
     return bpy.data.materials.get(n) or bpy.data.materials.new(n)
 def empty(name, loc=(0, 0, 0), parent=None):
@@ -99,7 +100,7 @@ def join(root, keep=()):
     pass
 def export(name):
     os.makedirs(OUT, exist_ok=True); p = os.path.join(OUT, name + ".glb")
-    bpy.ops.export_scene.gltf(filepath=p, export_format="GLB", export_yup=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True, export_texcoords=False, export_animations=False, export_materials="EXPORT", export_apply=False)
+    bpy.ops.export_scene.gltf(filepath=p, export_format="GLB", export_yup=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True, export_texcoords=True, export_animations=False, export_materials="EXPORT", export_apply=False)
     print("ok", name, os.path.getsize(p)//1024, "kB", flush=True)
 def main(reg):
     for n in sys.argv[1:] or list(reg): reset(); reg[n](); export(n)

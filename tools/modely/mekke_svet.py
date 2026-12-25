@@ -1,8 +1,12 @@
 """Měkké postavy světa: jiskra, sova, jezibaba, zajic, jezek, zaba, permonik, snehulak, princezna, kral, mysak, pernicek, vlk, medved, rak, motyl, kankal, kankal_barevny.
 Vzor a uzly viz mekke.py, pohyb game/scripts/mekky.gd. Tělo se modeluje svisle, sklon k uzlu hlava dělá hra. Uzly dar_* jsou vidět, až postava dostane od hráče, co chtěla."""
 from postavy_lib import *
+import lib
 M = "hladka.ciste"; SV = "hladka.ciste.svit"; TMA = "#2b2030"; STR = ((1, "l"), (-1, "p")); PI = math.pi
-def hl(p, uz, f, lo, hi, c, res=.016, dec=.35, stin=.35, m=M): p.dej(uz, sit(f, lo, hi, res, dec), c if callable(c) else mal(c, sum_=0), m, stin)
+HM = {"kankal": "lesk.inkoust", "kankal_barevny": "lesk.inkoust", "zaba": "lesk.glazura", "rak": "lesk.glazura", "snehulak": "vlna.plst", "jiskra": M}
+def hl(p, uz, f, lo, hi, c, res=.016, dec=.35, stin=.35, m=None):
+    """m neuvedeno = hmota postavy: plst, inkoust nebo glazura."""
+    p.dej(uz, sit(f, lo, hi, res, dec), c if callable(c) else mal(c, sum_=0), m or HM.get(lib.TED, "vlna.plst"), stin)
 def kostra(pan, krk=None, vrch=None, ruka=None, noha=None, kl=True):
     """pan, krk = z nebo (x, y, z); vrch = z temene; ruka = zápěstí vlevo; noha = (x, y, z) kotníku vlevo."""
     b = lambda q: v3((0, 0, q)) if isinstance(q, (int, float)) else v3(q); p = Postava(); p.uzel("telo", b(pan))
@@ -95,12 +99,11 @@ def jiskra():
         for a, L, w in ((38, .245, .062), (-6, .165, .044)): d = (s*math.cos(math.radians(a)), .42, math.sin(math.radians(a))); listek("kridlo_"+n, p, (s*.018, .045, .125), d, w, L, mal("#e8fbff", "#c4ecff", "#ffffff", sum_=0), (0, -1, .35), .005, .22, .66, .010)
     hotovo(p, .2, .05)
 
-INKO = "#4a3486"
+INKO = "#1d1346"
 def _kankal(bar):
-    p = kostra(.50, .715, 1.33, ruka=(.285, -.02, .47), noha=(.10, 0, .05), kl=False); IN = mal(INKO, "#2f2060", "#6a50b4", sum_=0); C = v3((0, 0, 1.005)); R = .300; f = ell(C, R)
-    p.dej("hlava", koule(4).pos(C, m=R), mal(INKO, "#2c1d5a", "#6048aa", sum_=0, z=(.70, 1.30)), M, .15)
-    # lesk na inkoustu
-    p.dej("hlava", nalep(f, kruh(0, 0, .058, .030, 16, 28), .003, 3, smer=(-.62, -.62, .62), stred=C), ploch("#b9a6f0"), M, 0); p.dej("hlava", nalep(f, kruh(-.085, -.045, .018, .014, 10, 28), .003, 2, smer=(-.62, -.62, .62), stred=C), ploch("#b9a6f0"), M, 0)
+    p = kostra(.50, .715, 1.33, ruka=(.285, -.02, .47), noha=(.10, 0, .05), kl=False); IN = mal(INKO, "#0d0820", "#33237a", sum_=0); C = v3((0, 0, 1.005)); R = .300; f = ell(C, R)
+    kap_ = [cara([C+v3((math.sin(a)*R*.80, -math.cos(a)*R*.80, -R*.50)), C+v3((math.sin(a)*R*.86, -math.cos(a)*R*.86, -R*.50-d*.6)), C+v3((math.sin(a)*R*.80, -math.cos(a)*R*.80, -R*.50-d))], [.030, .022, .030], .02) for a, d in ((1.15, .15), (1.75, .08), (2.4, .19), (3.1, .10), (-2.5, .16), (-1.8, .07), (-1.2, .13))]
+    hl(p, "hlava", un(.05, ell(C, (R, R*.98, R)), *kap_), (-.36, -.36, .55), (.36, .36, 1.36), mal(INKO, "#0d0820", "#33237a", sum_=0, z=(.70, 1.30)), .017, .5, .15)
     if bar: oci(p, f, .100, 1.060, .068, .098, belmo="#fffdf2", zor=.56, kouk=(-.12, .02), radc="#fffdf2", c="#20143c"); tvare(p, f, .215, .965, "#ff7fb0", (.036, .024))
     else: oci(p, f, .100, 1.060, .072, .100, belmo="#fffdf2", zor=.42, kouk=(-.30, -.12), vicko=(.50, .85), radc="#fffdf2", c="#20143c", lesk=1.1)
     # úsměv plný zubů, jeden koutek výš
@@ -126,7 +129,7 @@ def _kankal(bar):
     # tělíčko, motýlek, pláštík
     t = un(.03, ell((0, 0, .555), (.082, .074, .082)), kap((0, 0, .58), (0, 0, .70), .062, .050)); hl(p, "telo", t, (-.12, -.11, .45), (.12, .11, .77), IN, .013, .6)
     p.uzel("v_motylek", (0, -.082, .690), "telo"); MO = mal("#ff3d4a", "#c81f3a", sum_=0)
-    for s in (1, -1): hl(p, "v_motylek", un(.02, cara([(s*.012, -.088, .690), (s*.060, -.098, .692), (s*.090, -.096, .694)], [.016, .034, .044], .02)), (s*.07-.09, -.16, .62), (s*.07+.09, -.03, .77), MO, .012, .5, 0)
+    for s in (1, -1): hl(p, "v_motylek", un(.02, cara([(s*.012, -.088, .690), (s*.060, -.098, .692), (s*.090, -.096, .694)], [.016, .034, .044], .02)), (s*.07-.09, -.16, .62), (s*.07+.09, -.03, .77), MO, .012, .5, 0, "vlna.plst")
     p.dej("v_motylek", elip((0, -.100, .690), (.022, .018, .024), sub=2), mal("#ff7078", sum_=0), M, 0); p.uzel("v_plast", (0, .030, .715), "telo")
     def pl(u, v): a = np.radians(42+276*u); cik = np.abs(((u*9) % 1)-.5)*2; r = .078+.165*v**.75+.012*np.sin(a*5)*v; return np.stack([np.sin(a)*r*1.05, -np.cos(a)*r, .728-.245*v-.060*cik*np.clip((v-.8)*5, 0, 1)-.02*v*np.sin(PI*u)], 1)
     if bar:

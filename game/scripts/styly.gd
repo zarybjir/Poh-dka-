@@ -37,11 +37,12 @@ static func environment(s: Dictionary) -> Environment:
 	e.glow_enabled = true; e.glow_intensity = .7; e.glow_bloom = .04; e.glow_hdr_threshold = .95; e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	e.adjustment_enabled = true; e.adjustment_saturation = 1.05; e.adjustment_contrast = 1.06
 	var m: Color = s.mlha.srgb_to_linear(); RenderingServer.global_shader_parameter_set("g_mlha", Vector4(m.r, m.g, m.b, s.mlha_y))
+	for q in [["g_nebe", v.nebe, 0.0], ["g_obzor", v.obzor, v.get("odlesk", 1.0)], ["g_zem", v.zem, 0.0]]: var c: Color = q[1].srgb_to_linear(); RenderingServer.global_shader_parameter_set(q[0], Vector4(c.r, c.g, c.b, q[2]))
 	var t: Color = s.stin.srgb_to_linear(); RenderingServer.global_shader_parameter_set("g_stin", Vector3(t.r, t.g, t.b))
 	return e
 static func sun(s: Dictionary) -> DirectionalLight3D:
 	var v: Dictionary = SV[s.get("svet", "les")]; var o: Dictionary = DOBA[s.get("doba", 0)]; var h := tan(deg_to_rad(o.vyska)); var od := Vector3(o.smer.x, h, o.smer.y)
 	var d := DirectionalLight3D.new(); d.light_color = s.slunce * o.barva if not s.get("tma", false) else s.slunce; d.light_energy = v.e; d.look_at_from_position(Vector3.ZERO, -od)
 	d.shadow_enabled = true; d.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; d.directional_shadow_max_distance = 60.0; d.shadow_blur = 1.1; d.shadow_bias = .05; d.shadow_normal_bias = 1.2; d.light_angular_distance = 0.0
-	RenderingServer.global_shader_parameter_set("g_slunce", Vector4(o.smer.x / h, o.smer.y / h, v.sila, v.vzor))
+	var sm := od.normalized(); RenderingServer.global_shader_parameter_set("g_slsmer", Vector4(sm.x, sm.y, sm.z, 1.0)); RenderingServer.global_shader_parameter_set("g_slunce", Vector4(o.smer.x / h, o.smer.y / h, v.sila, v.vzor))
 	return d

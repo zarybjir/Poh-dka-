@@ -5,6 +5,7 @@ import numpy as np
 import bpy, bmesh
 from mathutils import Vector, Matrix, Euler
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 import lib
 from lib import lin, mat, export, reset
 A = np.array
@@ -207,6 +208,16 @@ def hadice(p, rad, seg=8, n=6, hlad_=True, splost=1., nor=None, konec=True):
     F = [(i*seg+j, i*seg+(j+1) % seg, (i+1)*seg+(j+1) % seg, (i+1)*seg+j) for i in range(m-1) for j in range(seg)]; V = np.vstack(V)
     if konec: V = np.vstack([V, C[0], C[-1]]); k = m*seg; F += [(k, (j+1) % seg, j) for j in range(seg)]+[(k+1, k-seg+j, k-seg+(j+1) % seg) for j in range(seg)]
     return Sit(V, F).ven()
+def prize(p, r, seg=7, krok=.016):
+    """Pramen příze: trubice s UV (obvod, délka v metrech), konce zakulacené. r = číslo nebo seznam podél délky."""
+    C = krivka(p, 10); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; m = max(4, int(d[-1]/krok)+1); t = np.linspace(0, d[-1], m); C = np.stack([np.interp(t, d, C[:, i]) for i in range(3)], 1)
+    R = np.interp(t/d[-1], np.linspace(0, 1, len(r)), r) if hasattr(r, "__len__") else np.full(m, float(r)); T = norm(np.gradient(C, axis=0)); up = norm(np.cross(T[0], [0, 0, 1] if abs(T[0][2]) < .9 else [0, 1, 0])); V = []; UV = []; j0 = np.random.default_rng(int(abs(C[0] @ [917, 531, 277])*1e4)).random()
+    for i in range(m):
+        up = norm(up-T[i]*(up @ T[i])); s = np.cross(T[i], up); a = np.linspace(0, 2*np.pi, seg+1); k = R[i]*(.45 if i in (0, m-1) else 1); V.append(C[i]+(np.cos(a)[:, None]*s+np.sin(a)[:, None]*up)*k); UV.append(np.stack([a/2/np.pi, np.full(seg+1, t[i]+j0+1e-4)], 1))
+    g = seg+1; F = [(i*g+j, i*g+j+1, (i+1)*g+j+1, (i+1)*g+j) for i in range(m-1) for j in range(seg)]; k = m*g; V = np.vstack(V+[C[:1]-T[:1]*R[0]*.4, C[-1:]+T[-1:]*R[-1]*.4]); UV = np.vstack(UV+[[[.5, j0]], [[.5, t[-1]+j0]]])
+    F += [(k, j+1, j) for j in range(seg)]+[(k+1, k-g+j, k-g+j+1) for j in range(seg)]; S = Sit(V, F).ven(); N = S.normaly()
+    for i in range(m): q = norm(N[i*g]+N[i*g+seg]); N[i*g] = N[i*g+seg] = q
+    S.uv = UV; S.nor = N; return S
 def pramen(p, w, tl=.45, od=None, seg=6, n=3, profil=(.55, .95, 1., .85, .55, .03), smer=None):
     """Pramen vlasů: plochá zašpičatělá trubice, od = střed hlavy (tloušťka míří ven)."""
     C = krivka(p, n); m = len(C); r = w*np.interp(np.linspace(0, 1, m), np.linspace(0, 1, len(profil)), profil); T = norm(np.gradient(C, axis=0)); V = []; st = v3(od if od is not None else C.mean(0)+[0, 0, -1])
@@ -272,7 +283,7 @@ class Postava:
     def _dieta(s, strop):
         """Nad stropem trojúhelníků zjednoduší větší části (obličej, oči a nálepky nechá)."""
         poc = lambda S: sum(len(f)-2 for f in S.F); L = [(u, i) for u in s.d for i in range(len(s.d[u]))]; celk = sum(poc(s.d[u][i][0]) for u, i in L)
-        L = [(u, i) for u, i in L if poc(s.d[u][i][0]) >= 100 and not hasattr(s.d[u][i][0], "barvit") and ".ciste" not in s.d[u][i][2] and not u.startswith("oko") and (u, i) != ("hlava", 0)]; k = sum(poc(s.d[u][i][0]) for u, i in L)
+        L = [(u, i) for u, i in L if poc(s.d[u][i][0]) >= 100 and not hasattr(s.d[u][i][0], "barvit") and ".ciste" not in s.d[u][i][2] and "prize" not in s.d[u][i][2] and "oko" not in s.d[u][i][2] and not u.startswith("oko") and (u, i) != ("hlava", 0)]; k = sum(poc(s.d[u][i][0]) for u, i in L)
         if celk <= strop or not L: return
         r = max(.45, 1-(celk-strop*.995)/k); print("dieta %d na %.2f" % (celk, r))
         for u, i in L:
@@ -290,10 +301,13 @@ class Postava:
         for u in s.d:
             if skryte and not u.startswith("oko"): _skryte([x for x in s.d[u] if ".sklo" not in x[2]])
         s._dieta(strop)
+        hl_v = [S.V[np.unique([i for f in S.F for i in f])] for u in s.d for S, C, m, st, h in s.d[u] if S.F and (not m.startswith("vlna") or "hladke" in m)]; KD = None
+        if hl_v:
+            Q = np.vstack(hl_v); KD = KDTree(len(Q)); [KD.insert(Vector(q), i) for i, q in enumerate(Q)]; KD.balance()
         rng = np.random.default_rng(1); D = norm(rng.normal(size=(paprsku, 3))); obj = {}; tri = 0
         for n, (r, loc) in s.u.items():
             if n not in s.d: obj[n] = lib.empty(n); continue
-            V = []; F = []; C = []; M = []; H = []; o = 0; ms = []
+            V = []; F = []; C = []; M = []; H = []; W = []; L_ = []; o = 0; ms = []
             for S, c, m, st, h in s.d[n]:
                 if not S.F: continue
                 NO = S.nor if hasattr(S, "nor") else S.normaly()
@@ -305,14 +319,15 @@ class Postava:
                             d = Vector(d); d = d if d.dot(nn) > 0 else -d; hit = T.ray_cast(p, (d+nn*.4).normalized(), dosah)
                             if hit[0] is not None: k[i] += 1-hit[3]/dosah
                     k = np.clip(k/paprsku*1.7*ao*st, 0, .75)[:, None]; c = c*(1-k*A([.86, 1.0, .74]))
-                V.append(S.V-loc); F += [tuple(i+o for i in f) for f in S.F]; C.append(c); o += len(S.V)
+                V.append(S.V-loc); F += [tuple(i+o for i in f) for f in S.F]; L_.append(np.array([hlad(.012, .026, KD.find(Vector(v))[2]) for v in S.V]) if KD and m.startswith("vlna") and "hladke" not in m else np.ones(len(S.V))); C.append(c); W.append(getattr(S, "uv", np.zeros((len(S.V), 2)))); o += len(S.V)
                 if m not in ms: ms.append(m)
                 M += [ms.index(m)]*len(S.F); H += [h]*len(S.F)
-            V = np.vstack(V); C = np.vstack(C); uz = np.unique([i for f in F for i in f]); pre = np.zeros(len(V), int); pre[uz] = np.arange(len(uz)); V = V[uz]; C = C[uz]; F = [tuple(int(pre[i]) for i in f) for f in F]
+            V = np.vstack(V); C = np.vstack(C); W = np.vstack(W); L_ = np.concatenate(L_); uz = np.unique([i for f in F for i in f]); pre = np.zeros(len(V), int); pre[uz] = np.arange(len(uz)); V = V[uz]; C = C[uz]; W = W[uz]; L_ = L_[uz]; F = [tuple(int(pre[i]) for i in f) for f in F]
             me = bpy.data.meshes.new(n); me.from_pydata(V.tolist(), [], F)
             for m in ms: me.materials.append(mat(m))
             me.polygons.foreach_set("material_index", M); me.polygons.foreach_set("use_smooth", [True]*len(F))
-            li = np.zeros(len(me.loops), int); me.loops.foreach_get("vertex_index", li); at = me.color_attributes.new("Col", "FLOAT_COLOR", "CORNER"); at.data.foreach_set("color", np.hstack([C[li], np.ones((len(li), 1))]).ravel())
+            li = np.zeros(len(me.loops), int); me.loops.foreach_get("vertex_index", li); at = me.color_attributes.new("Col", "FLOAT_COLOR", "CORNER"); at.data.foreach_set("color", np.hstack([C[li], L_[li][:, None]]).ravel())
+            if W.any(): me.uv_layers.new(name="UV").data.foreach_set("uv", W[li].ravel())
             me.color_attributes.active_color_name = "Col"; me.color_attributes.render_color_index = 0
             if any(H):
                 bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table()
@@ -362,4 +377,4 @@ def bezi(reg):
     """Jako lib.main: spustí vybrané (nebo všechny) modely."""
     for n in sys.argv[1:] or list(reg):
         if n not in reg: print("neznám", n); continue
-        reset(); reg[n](); export(n)
+        reset(); lib.TED = n; reg[n](); export(n)

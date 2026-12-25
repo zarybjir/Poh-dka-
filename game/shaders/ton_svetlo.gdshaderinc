@@ -3,6 +3,12 @@ global uniform vec4 g_slunce;   // posun stínu na metr výšky (x, z), síla vz
 #ifndef DOSVIT
 #define DOSVIT 0.
 #endif
+#ifndef NN
+#define NN NORMAL
+#endif
+#ifndef TEPLO
+#define TEPLO 0.
+#endif
 float prosvit(vec3 p) {
 	vec2 q = p.xz - g_slunce.xy * p.y; float v = 1.;
 	if (g_slunce.w < .5) {
@@ -18,13 +24,13 @@ float prosvit(vec3 p) {
 	return mix(1., v, g_slunce.z);
 }
 void light() {
-	float n = dot(NORMAL, LIGHT);
+	float n = dot(NN, LIGHT);
 	if (LIGHT_IS_DIRECTIONAL) {
 		float a = smoothstep(.25, .70, ATTENUATION) * prosvit(wp); float s = smoothstep(-.04, .16, n) * a;
 		float k = s * (.60 + .40 * smoothstep(.38, .72, n)); float pr = s * (1. - s) * 4.;
-		vec3 c = LIGHT_COLOR * (k + pr * vec3(.16, .02, -.04));
+		vec3 c = LIGHT_COLOR * (k + pr * vec3(.16, .02, -.04)); if (TEPLO > 0.) c += LIGHT_COLOR * vec3(.34, .10, .05) * TEPLO * smoothstep(-.65, .1, n) * (1. - s) * mix(.4, 1., a);
 		c = mix(c, max(c, LIGHT_COLOR * vec3(.40, .37, .40) * (.62 + .38 * smoothstep(-.7, .5, n))), DOSVIT);
-		float rim = smoothstep(.52, .80, 1. - max(dot(NORMAL, VIEW), 0.)) * smoothstep(-.25, .35, n) * mix(.35, 1., a); c += LIGHT_COLOR * rim * mix(.10, .85, DOSVIT);
+		float rim = smoothstep(.52, .80, 1. - max(dot(NN, VIEW), 0.)) * smoothstep(-.25, .35, n) * mix(.35, 1., a); c += LIGHT_COLOR * rim * mix(.10, .85, DOSVIT);
 		DIFFUSE_LIGHT += c / PI;
 	} else {
 		float a = ATTENUATION; a = mix(a, smoothstep(.03, .16, a) * .16 + smoothstep(.22, .36, a) * .28 + smoothstep(.5, .7, a) * .5, .6);

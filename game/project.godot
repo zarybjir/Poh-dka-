@@ -47,6 +47,22 @@ environment/defaults/default_clear_color=Color(0.93, 0.88, 0.78, 1)
 occlusion_culling/use_occlusion_culling=false
 
 [shader_globals]
+g_nebe={
+"type": "vec4",
+"value": Vector4(0.2, 0.35, 0.8, 0)
+}
+g_obzor={
+"type": "vec4",
+"value": Vector4(0.7, 0.75, 0.9, 1)
+}
+g_zem={
+"type": "vec4",
+"value": Vector4(0.25, 0.3, 0.15, 0)
+}
+g_slsmer={
+"type": "vec4",
+"value": Vector4(-0.4, 0.75, -0.5, 1)
+}
 g_slunce={
 "type": "vec4",
 "value": Vector4(0, 1, 0.6, 0)

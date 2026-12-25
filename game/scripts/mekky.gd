@@ -11,8 +11,8 @@ const B := {
 	"anicka": ["a9cdf6", "fbd0ae", .34, .043, .031, "d62f6c", "fbd0ae", .34, .048, .033],
 	"lucinka": ["f58fc0", "fcd2b2", .10, .038, .030, "3b3444", "fcd2b2", .46, .046, .032],
 	"jiskra": ["fff0a6", "ffe489", .5, .013, .010, "ffffff", "ffffff", .5, .01, .01],
-	"kankal": ["4a3486", "4a3486", .5, .030, .024, "4a3486", "4a3486", .5, .032, .024],
-	"kankal_barevny": ["4a3486", "4a3486", .5, .030, .024, "4a3486", "4a3486", .5, .032, .024],
+	"kankal": ["1d1346", "1d1346", .5, .030, .024, "1d1346", "1d1346", .5, .032, .024],
+	"kankal_barevny": ["1d1346", "1d1346", .5, .030, .024, "1d1346", "1d1346", .5, .032, .024],
 	"sova": ["b9713f", "8a4c2e", .55, .060, .048, "ff9430", "ff9430", .5, .026, .022],
 	"jezibaba": ["7d52b0", "eccf9c", .42, .062, .036, "eccf9c", "40304f", .5, .036, .034],
 	"zajic": ["d2a377", "d2a377", .5, .042, .036, "d2a377", "d2a377", .5, .060, .044],
@@ -96,15 +96,28 @@ var maruce := true
 var manohy := true
 var pud := false
 var kyv := 1.0
+const INKOUST := ["kankal", "kanka", "letavka", "pichlous", "plivnik", "tlustokanka", "kalamarnik", "velka_kanka"]
+const SATY := ["jezibaba", "princezna", "kral", "mysak", "permonik", "brcal", "rampouch"]
+const SALA := {"kubik": Color("ff9a2e"), "anicka": Color("e23b6d"), "lucinka": Color("1fbfae")}     # podle šály se děti poznají zdálky
+static var _gm := {}
+static func guma(d: float) -> ShaderMaterial:
+	if _gm.has(d): return _gm[d]
+	var o: ShaderMaterial = null
+	for i in (Mats.VRSTEV + 1 if d != 1.0 else 1):
+		var q := ShaderMaterial.new(); q.shader = preload("res://shaders/guma.gdshader"); q.set_shader_parameter("druh", d); q.set_shader_parameter("vrstva", float(i) / Mats.VRSTEV)
+		if o: o.next_pass = q
+		else: _gm[d] = q
+		o = q
+	return _gm[d]
 static var _val: ArrayMesh
 static func valec() -> ArrayMesh:
 	if _val: return _val
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 14; var m := 12
-	for j in n + 1: for i in m + 1: var a := TAU * i / m; st.set_normal(Vector3(cos(a), 0, sin(a))); st.add_vertex(Vector3(cos(a), float(j) / n, sin(a)))
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 22; var m := 14
+	for j in n + 1: for i in m + 1: var a := TAU * i / m; st.set_normal(Vector3(cos(a), 0, sin(a))); st.set_uv(Vector2(cos(a), sin(a))); st.add_vertex(Vector3(cos(a), float(j) / n, sin(a)))
 	for j in n: for i in m: var q := j * (m + 1) + i; for w in [q, q + 1, q + m + 1, q + 1, q + m + 2, q + m + 1]: st.add_index(w)
 	_val = st.commit(); _val.custom_aabb = AABB(Vector3(-2, -2, -2), Vector3(4, 4, 4)); return _val
 func _init(rig: Rig, nm: String) -> void:
-	r = rig; jmeno = nm; r.m.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; var mat := ShaderMaterial.new(); mat.shader = preload("res://shaders/guma.gdshader"); var b: Array = B.get(nm, B.kubik)
+	r = rig; jmeno = nm; r.m.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; var mat := guma(1.0 if nm in INKOUST else 0.0 if nm in SALA or nm in SATY else 2.0); var b: Array = B.get(nm, B.kubik)
 	for k in ["telo", "hlava", "dlan_l", "dlan_p", "bota_l", "bota_p", "oko_l", "oko_p", "usta", "rad_l", "rad_p", "kridlo_l", "kridlo_p", "usmev"]: u[k] = r.m.find_child(k, true, false)
 	for q in r.m.find_children("v_*", "", true, false): vis[q] = [P3.new(Vector3.ZERO, 90, 7), q.transform]
 	dar = r.m.find_children("dar_*", "", true, false); cfg = R.get(nm, {}); ve = cfg.get("vel", 1.0); maruce = u.dlan_l != null; manohy = u.bota_l != null; p0 = u.telo.position; k0 = u.hlava.position - Vector3(0, .02, 0) if u.hlava else p0 + Vector3(0, cfg.get("vys", .23 * ve), 0); pud = cfg.get("pud", false); kyv = cfg.get("kyv", 1.0)
@@ -115,15 +128,18 @@ func _init(rig: Rig, nm: String) -> void:
 	var tu: float = cfg.get("tuh", 1.0); for q in [pan, krkp, nak, rl, rp]: q.k *= tu; q.c *= sqrt(tu)
 	for q in [krkp, nak]: q.c *= cfg.get("tlum", 1.0)
 	if cfg.has("vitr"): for q in vis: var o := float(hash(q.name) % 100) / 100.0; vis[q][0].k = 45.0 + 50.0 * o; vis[q][0].c = 4.5 + 2.5 * o
+	if nm in SALA: var kd: Node3D = r.m.find_child("sala", true, false); if kd: sala = Sala.new(); sala.kde = kd; sala.barva = SALA[nm]; r.add_child(sala)
 	for k in (["rl", "rp"] if maruce else []) + (["nl", "np"] if manohy else []):
 		var q := MeshInstance3D.new(); q.mesh = valec(); q.material_override = mat; r.m.add_child(q); tr[k] = q; var o := 0 if k[0] == "r" else 5
 		q.set_instance_shader_parameter("b0", Color(b[o])); q.set_instance_shader_parameter("b1", Color(b[o + 1])); q.set_instance_shader_parameter("pol", Vector3(b[o + 3], b[o + 4], b[o + 2]))
+var sala: Sala
 func _tube(k: String, a: Vector3, b: Vector3, c: Vector3) -> void: var q: MeshInstance3D = tr[k]; q.set_instance_shader_parameter("ka", a); q.set_instance_shader_parameter("kb", b); q.set_instance_shader_parameter("kc", c)
 ## Ohyb gumy: délka zůstává, přebytek se vyboulí směrem w.
 func _ohyb(a: Vector3, c: Vector3, l: float, w: Vector3) -> Vector3: var d := a.distance_to(c); return (a + c) * .5 + w.normalized() * sqrt(maxf(0.0, l * l - d * d)) * .62
 func tick(dt: float) -> void:
-	dt = minf(dt, .05); var kr := maxi(1, ceili(dt / .009)); for i in kr: _krok(dt / kr)
+	var dt0 := dt; dt = minf(dt, .05); var kr := maxi(1, ceili(dt / .009)); for i in kr: _krok(dt / kr)
 	_kresli()
+	if sala: sala.krok(dt0)
 func _krok(dt: float) -> void:
 	_t += dt; var sp := clampf(r.speed, 0.0, 1.0); var ps := r.pose; var gp := r.global_position; var inv := r.global_basis.orthonormalized().inverse()
 	var vel := (gp - _pp) / maxf(dt, .0001) if _pp != Vector3.ZERO else Vector3.ZERO; if vel.length() > 30.0: vel = Vector3.ZERO

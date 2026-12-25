@@ -1,7 +1,7 @@
 """Měkcí bossové, inkoustové kaňky a loutkářovy věci. Pohyb dělá scripts/mekky.gd (tabulka R: pud = pudink na zemi, vys, kyv, vitr...).
 Bossové mají prázdné uzly nit_hlava, nit_l, nit_p pro nitky."""
 from mekke import *
-I1, I2, I3, PAP, ZOR = "#271d52", "#43338c", "#6a57bd", "#fffaf0", "#1d1638"; STR = ((1, "l"), (-1, "p"))
+I1, I2, I3, PAP, ZOR = "#0d0820", "#1d1346", "#3a2a86", "#fffaf0", "#1d1638"; STR = ((1, "l"), (-1, "p"))
 def ink(z): return mal(I2, I1, I3, sum_=0, z=z)
 def zem(k, f): return pru(k, f, rov((0, 0, 0), (0, 0, -1)))
 def bod(f, x, z): return paprsek(f, A([[x, -4., z]]), A([[0, 1., 0]]), 5.)[0]

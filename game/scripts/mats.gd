@@ -11,6 +11,7 @@ static func get_mat(nm: String, vzdy := false) -> ShaderMaterial:
 	if _m.has(key): return _m[key]
 	var p := nm.split("."); var m := ShaderMaterial.new(); m.shader = _sh
 	var t: String = p[0]
+	if t in ["vlna", "lesk"]: m = _hmota(p, vzdy); _m[key] = m; return m
 	if not MER.has(t): t = "hladka"
 	m.set_shader_parameter("tex", tex(t)); m.set_shader_parameter("meritko", MER[t])
 	for f in p.slice(1):
@@ -25,13 +26,24 @@ static func get_mat(nm: String, vzdy := false) -> ShaderMaterial:
 	_m[key] = m
 	return m
 
+## Vlna (plst, plet, plocha, prize) s chlupem ve vrstvách a lesklé hmoty (inkoust, oko, kov, krystal, glazura). Příznak "hladke" = bez chlupu.
+static func _hmota(p: PackedStringArray, vzdy: bool) -> ShaderMaterial:
+	var m := ShaderMaterial.new(); var d: String = p[1] if p.size() > 1 else "plst"; m.set_shader_parameter("vzdy", 1.0 if vzdy else 0.0)
+	if p[0] == "lesk": m.shader = preload("res://shaders/lesk.gdshader"); m.set_shader_parameter("druh", float(maxi(0, ["inkoust", "oko", "kov", "krystal", "glazura"].find(d)))); return m
+	m.shader = preload("res://shaders/vlna.gdshader"); m.set_shader_parameter("druh", float(maxi(0, ["plst", "plet", "prize", "plocha"].find(d))))
+	if "hladke" in p: return m
+	var o: ShaderMaterial = m
+	for i in VRSTEV: var q: ShaderMaterial = m.duplicate(); q.set_shader_parameter("vrstva", (i + 1.0) / VRSTEV); q.set_shader_parameter("delka", {"plst": .013, "plet": .009, "prize": .010}.get(d, .010)); q.next_pass = null; o.next_pass = q; o = q
+	return m
+const VRSTEV := 4
+
 ## Nahradí materiály z glb. vzdy = postava, nepodléhá vybarvování světa.
 static func apply(n: Node, vzdy := false) -> void:
 	if n is MeshInstance3D and n.mesh:
 		for i in n.mesh.get_surface_count():
 			var o: Material = n.mesh.surface_get_material(i)
 			var nm: String = o.resource_name if o else "hladka"
-			if o is ShaderMaterial and o.shader == _sh: continue
+			if o is ShaderMaterial: continue
 			n.set_surface_override_material(i, get_mat(nm, vzdy))
 	for c in n.get_children(): apply(c, vzdy)
 
