@@ -4,7 +4,7 @@
   moss.py rozbal a.npy b.npy ...   kódy -> a.wav, b.wav (48 kHz)
   moss.py zakoduj a.wav b.wav ...  nahrávka vzoru -> a.npy, b.npy"""
 import json, os, sys, time, warnings
-warnings.filterwarnings("ignore"); os.environ["HF_HUB_OFFLINE"] = "1"; os.environ["TQDM_DISABLE"] = "1"
+warnings.filterwarnings("ignore"); os.environ["HF_HUB_OFFLINE"] = "1"; os.environ["TRANSFORMERS_VERBOSITY"] = "error"; os.environ["TQDM_DISABLE"] = "1"
 import numpy as np
 TMP = os.environ.get("ZVUK_TMP", os.path.expanduser("~/.cache/ztracene-barvy-zvuk")); M = f"{TMP}/moss-model"; K = f"{TMP}/moss-kodek"; VL = int(os.environ.get("ZVUK_VLAKNA", "2")); DAVKA = int(os.environ.get("ZVUK_DAVKA", "6"))
 import torch; torch.set_num_threads(VL); torch.set_grad_enabled(False)

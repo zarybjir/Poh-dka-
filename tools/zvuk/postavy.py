@@ -1,4 +1,4 @@
-"""Hlasy postav. Každá mluví podle vzoru z hlasy/<vzor>.ogg (vybral je obsazeni.py z hlasů, které si model vymyslel sám).
+"""Hlasy postav. Každá mluví podle vzoru z hlasy/<vzor>.npy (vybral je obsazeni.py z hlasů, které si model vymyslel sám).
 tempo = slabiky za sekundu i s nádechy (klidné čtení pohádky má 3,5 až 4,2), pasek = lehký posun výšky i barvy hlasu (délka věty zůstává),
 pokusy = z kolika povedených pokusů se vybírá. NALADY mění vzor nebo tempo u některých vět (podle id)."""
 import hashlib, json, os, re
@@ -34,7 +34,7 @@ NALADY = [   # (kdo, vzor id, změny proti základnímu hlasu)
  ("jiskra", r"balvan_1|lavina_1|guma_[12]", dict(tempo=4.8)),
  ("kankal", r"kankal_\d+|s5[123]_\d+", dict(tempo=4.0, pasek=1.2)),
 ]
-VERZE = 2
+VERZE = 3
 # Kde má řeč jinou interpunkci než titulek, aby věta získala správnou melodii.
 CASTI = {"cukr_1": "Cukr… káva… limonáda… čaj… rum… BUM!"}
 # Písmena samotná a slova psaná verzálkami přečte model špatně, proto se pro řeč přepíší.
@@ -48,5 +48,5 @@ def postava(kdo, i=""):
         if k == kdo and re.fullmatch(vzor, i): return {**P, **z}
     return P
 def _soubor(v):
-    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"hlasy/{v}.ogg"); return hashlib.sha1(open(f, "rb").read()).hexdigest()[:8] if os.path.exists(f) else ""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"hlasy/{v}.npy"); return hashlib.sha1(open(f, "rb").read()).hexdigest()[:8] if os.path.exists(f) else ""
 def otisk(kdo, text, i=""): P = postava(kdo, i); return hashlib.sha1(json.dumps([VERZE, {k: v for k, v in P.items() if k != "pokusy"}, _soubor(P["vzor"]), text, CASTI.get(i, "")], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]

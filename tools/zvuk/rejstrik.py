@@ -24,9 +24,7 @@ R += [f"| hudba/{k}.ogg | {OGA[HUDBA[k][0]][1]} | {OGA[HUDBA[k][0]][0]} | [CC BY
 R += ["", "## Nástroje", "", "Zvonkohra, harfa, marimba, pizzicato, flétna, žestě a bicí ve fanfáře a efektech: **VSCO 2: Community Edition**, Versilian Studios (Sam Gossner, Simon Dalzell), CC0 1.0, https://github.com/sgossner/VSCO-2-CE", "", "## Efekty a prostředí (freesound.org)", "", "Efekty, které tu nejsou uvedené, vznikly výpočtem v tools/zvuk/efekty.py.", "", "| Použito v | Název | Autor | Licence | Adresa |", "|---|---|---|---|---|"]
 for z in sorted((z for z in uziti if z.startswith("fs:")), key=lambda z: int(z[3:])):
     d = json.load(open(f"{TMP}/fs/{z[3:]}.json")); u = d["license"]; R.append(f"| {', '.join(sorted(uziti[z]))} | {d['name'].replace('|', '/')} | {d['username']} | [{licence(u)}]({u}) | https://freesound.org/s/{z[3:]}/ |")
-R += ["", "## České hlasy", "", "Všechny věty jsou syntetické. Barva hlasů vychází ze dvou volně šířených českých hlasů Piper (natrénovaných na nahrávkách, které jejich dárci dali volně k dispozici) a pro postavy je dál upravená; žádný hlas nemá napodobovat známou ani jinou konkrétní osobu. Vytváří je tools/zvuk/hlasy.py bez internetu a zdarma.", "",
- "- Model řeči **ZONOS3-Mini**, Zyphra: váhy Apache License 2.0, program MIT, https://huggingface.co/Zyphra/ZONOS3-Mini",
- "- Základ mužských hlasů (tools/zvuk/hlasy/jirka.npy): otisk syntetické řeči **Piper cs_CZ-jirka-medium**, data hlasu CC0, https://huggingface.co/rhasspy/piper-voices/tree/main/cs/cs_CZ/jirka",
- "- Základ ženských a dětských hlasů (tools/zvuk/hlasy/kasandra.npy): otisk syntetické řeči **Piper cs_CZ-kasandra-medium**, autor Ondřej Šimek, CC BY 4.0, @KAS@",
+R += ["", "## České hlasy", "", "Všechny věty jsou syntetické. Hlasy si vymyslel model sám, žádný nenapodobuje skutečného člověka. Pro postavy jsou upravené (výška, velikost, bublání).", "",
+ "- Model řeči **MOSS-TTS-Local-Transformer v1.5** a kodek MOSS-Audio-Tokenizer v2, OpenMOSS: Apache License 2.0, https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5",
  "- Kontrola srozumitelnosti (ve hře není): Whisper large-v3-turbo, OpenAI, MIT; UTMOS22, MIT"]
-open(f"{KOREN}/CREDITS_zvuk.md", "w").write("\n".join(R).replace("@KAS@", "https://huggingface.co/rhasspy/piper-voices/tree/main/cs/cs_CZ/kasandra") + "\n"); print(len(uziti), "zdrojů")
+open(f"{KOREN}/CREDITS_zvuk.md", "w").write("\n".join(R) + "\n"); print(len(uziti), "zdrojů")

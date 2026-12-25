@@ -4,40 +4,30 @@ Použití:  python3 tools/zvuk/hlasy.py            vytvoří chybějící a změ
           python3 tools/zvuk/hlasy.py ID...      zkusí uvedené věty namluvit lépe (jiný náhodný základ; horší pokus nic nepřepíše)
           --co         jen vypíše, co chybí       --kdo sova   jen věty dané postavy
           --smaz       odstraní zvuky vět, které už v hlasy.json nejsou
-Mluví model OmniVoice podle vzoru každé postavy (hlasy/<vzor>.ogg, vznikly v obsazeni.py a nepatří žádnému skutečnému člověku).
+Mluví model MOSS-TTS (moss.py) podle vzoru každé postavy (hlasy/<vzor>.npy, vznikly v obsazeni.py a nepatří žádnému skutečnému člověku).
 Délku věty určuje počet slabik, takže tempo zůstává klidné. Z více pokusů vyhraje ten srozumitelný a s nejživější melodií.
 Prostředí připraví tools/zvuk/priprava.sh. ZVUK_VLAKNA = počet vláken procesoru (2)."""
 import json, os, sys
-TMP = os.environ.setdefault("ZVUK_TMP", os.path.expanduser("~/.cache/ztracene-barvy-zvuk")); PY = f"{TMP}/omni/bin/python"
-if os.path.exists(PY) and os.path.realpath(sys.prefix) != os.path.realpath(f"{TMP}/omni"): os.execv(PY, [PY, os.path.abspath(__file__)] + sys.argv[1:])
+TMP = os.environ.setdefault("ZVUK_TMP", os.path.expanduser("~/.cache/ztracene-barvy-zvuk")); PY = f"{TMP}/moss/bin/python"
+if os.path.exists(PY) and os.path.realpath(sys.prefix) != os.path.realpath(f"{TMP}/moss"): os.execv(PY, [PY, os.path.abspath(__file__)] + sys.argv[1:])
 os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE"); os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")   # na vytíženém stroji nečekat naprázdno
-import re, time, warnings
+import re, subprocess, time, warnings
 warnings.filterwarnings("ignore"); os.environ.setdefault("HF_HUB_OFFLINE", "1"); os.environ.setdefault("TQDM_DISABLE", "1")
 if not os.path.exists(PY): sys.exit("Nejdřív spusťte: bash tools/zvuk/priprava.sh")
 from dsp import *
 from postavy import CASTI, otisk, postava, vyslov
 from melodie import mereni, slabik
 import librosa
-KROKU = 20; VL = int(os.environ.get("ZVUK_VLAKNA", "2")); ZDE = os.path.dirname(os.path.abspath(__file__)); VEN = f"{AUDIO}/hlasy"; T = f"{TMP}/tts"
+VL = int(os.environ.get("ZVUK_VLAKNA", "2")); ZDE = os.path.dirname(os.path.abspath(__file__)); VEN = f"{AUDIO}/hlasy"; T = f"{TMP}/tts"
 
 # --- model řeči ---
-_m = None; _v = {}
-def model():
-    global _m
-    if _m is None:
-        import torch; torch.set_num_threads(VL); from omnivoice import OmniVoice
-        _m = OmniVoice.from_pretrained(f"{TMP}/omni-model", device_map="cpu", dtype=torch.bfloat16)      # poloviční přesnost: procesory s AMX jsou s ní mnohem rychlejší
-    return _m
-def vzor(n):
-    if n not in _v: import torch; x, sr = sf.read(f"{ZDE}/hlasy/{n}.ogg"); _v[n] = model().create_voice_clone_prompt(ref_audio=(torch.tensor(x, dtype=torch.float32)[None], sr), ref_text=json.load(open(f"{ZDE}/hlasy/vzory.json"))[n]["text"])
-    return _v[n]
+def moss(*a):
+    """Pustí model v samostatném procesu (moss.py), aby se po práci uvolnila paměť."""
+    r = subprocess.run([PY, f"{ZDE}/moss.py", *a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL)
+    if r.returncode: sys.exit("moss.py: " + r.stdout[-1500:])
 def delka(text, tempo):
     """Kolik sekund má věta trvat: slabiky podle tempa, nádech za větou a krátká zastávka za čárkou."""
     s = slabik(text); u = len(re.findall(r"[.!?…]+ ", text)); c = len(re.findall(r"[,:;–-] ", text)); return max(.55, s/tempo*(1 + .9/max(s, 3)) + .34*u + .13*c)
-def rec(P, text, seed):
-    import torch; torch.manual_seed(seed); np.random.seed(seed)
-    x = np.asarray(model().generate(text=text, language="cs", voice_clone_prompt=vzor(P["vzor"]), duration=delka(text, P["tempo"])*P["pasek"] + .2, num_step=KROKU)[0], float)
-    return librosa.resample(x, orig_sr=24000, target_sr=SR)
 
 # --- kontrola rozpoznáním řeči ---
 _w = _u = None
@@ -90,18 +80,17 @@ def bubliny(x, seed):
     return y
 
 def otisk_vety(i, h): return otisk(h["kdo"], h["text"], i)
-def vytvor(i, h, posun=0, stare=None):
-    P = postava(h["kdo"], i); text = re.sub(r"\s+", " ", h["text"]).strip(); mluv = vyslov(CASTI.get(i, text)); kand = []; dlouha = slabik(mluv) > 12
-    for k in range(5):
-        x = uprav(rec(P, mluv, 1 + k + posun + sum(map(ord, i))), P); t, lp = slyset(x); c = min(chybovost(mluv, t), chybovost(text, t)) + .5*(np.abs(x).max() < .01); m = prirozenost(x); r = mereni(x, SR, mluv)
-        kand.append((3*c - .12*m - .035*min(r["rozsah"], 16) - .01*min(r["pohyb"], 30) - .8*max(lp, -1) + .2*max(0, r["celkem"]-4.9), c, t, m, r, x))
-        povedene = [q for q in kand if q[1] <= (.05 if dlouha else .12) and q[4]["rozsah"] > (7 if dlouha else 4.5) and q[4]["celkem"] < 5]   # srozumitelné, živé a klidné
-        if len(povedene) >= P.get("pokusy", 1) + (posun > 0): break
-    s, c, t, m, r, x = min(kand, key=lambda q: q[0])
-    if stare and s >= stare.get("body", 9): return stare   # nové pokusy nejsou lepší, zůstává původní zvuk
-    if P.get("bubliny"): x = bubliny(x, len(mluv))
-    x = nabeh(x); x = hlasitost(x - x.mean(), -18, -1.5); uloz(x, f"hlasy/{i}.ogg", 3)
-    return dict(hash=otisk_vety(i, h), body=round(s, 3), cer=round(c, 3), mos=round(m, 2), tempo=round(float(r["celkem"]), 1), rozsah=round(r["rozsah"], 1), delka=round(len(x)/SR, 2), pokusu=len(kand), **({"slyset": t} if c > .05 else {}))
+def posud(i, h, f):
+    """Upraví a oboduje jeden pokus. Nižší body = lepší."""
+    P = postava(h["kdo"], i); text = re.sub(r"\s+", " ", h["text"]).strip(); mluv = rec_text(i, h); dlouha = slabik(mluv) > 12; x, sr = sf.read(f)
+    if len(x) < .3*sr or np.abs(x).max() < .01: return None
+    x = uprav(librosa.resample(x, orig_sr=sr, target_sr=SR), P); t, lp = slyset(x); c = min(chybovost(mluv, t), chybovost(text, t)); m = prirozenost(x); r = mereni(x, SR, mluv); tempo = float(r["celkem"])
+    body = 3*c - .15*m - .035*min(r["rozsah"], 16) - .01*min(r["pohyb"], 30) - .8*max(lp, -1) + .2*max(0, tempo-4.9) + .25*max(0, 2.6-tempo)
+    dobre = c <= (.05 if dlouha else .12) and r["rozsah"] > (7 if dlouha else 4.5) and 2.4 < tempo < 5.2   # srozumitelné, živé a klidné
+    return dict(body=round(body, 3), cer=round(c, 3), mos=round(m, 2), tempo=round(tempo, 1), rozsah=round(r["rozsah"], 1), **({"slyset": t} if c > .05 else {})), dobre, x
+def rec_text(i, h): return vyslov(CASTI.get(i, re.sub(r"\s+", " ", h["text"]).strip()))
+def zadani(i, h, seed):
+    P = postava(h["kdo"], i); t = rec_text(i, h); return dict(soubor=f"{TMP}/vety/{i}__{seed}.npy", text=t, vzor=f"{ZDE}/hlasy/{P['vzor']}.npy", delka=round(delka(t, P["tempo"])*P["pasek"] + .3, 2), seed=seed)
 
 if __name__ == "__main__":
     a = sys.argv[1:]; os.makedirs(VEN, exist_ok=True); H = json.load(open(f"{AUDIO}/hlasy.json")); C = f"{VEN}/_hash.json"; O = json.load(open(C)) if os.path.exists(C) else {}
@@ -117,11 +106,22 @@ if __name__ == "__main__":
     elif navic: print("zvuky bez textu (--smaz je odstraní):", *navic)
     print(f"{len(prace)} z {len(H)} vět k vytvoření")
     if "--co" in a: print(*prace); sys.exit()
-    t0 = time.time(); D = 0
-    for n_, i in enumerate(prace, 1):
-        t1 = time.time(); r = vytvor(i, H[i], 100*(1+O.get(i, {}).get("posun", 0)) if i in ids else 0, O.get(i) if i in ids and ma(i) else None)
-        r = dict(r)
-        if i in ids: r["posun"] = O.get(i, {}).get("posun", 0) + 1
-        O = {**(json.load(open(C)) if os.path.exists(C) else {}), i: r}; json.dump(O, open(C + ".part", "w"), ensure_ascii=False, indent=0, sort_keys=True); os.replace(C + ".part", C); D += r["delka"]
-        print(f"{n_}/{len(prace)} {i:24} {H[i]['kdo']:9} {r['delka']:5.1f} s  chybovost {r['cer']:.2f}  MOS {r['mos']:.1f}  tempo {r['tempo']}  melodie {r['rozsah']}  pokusů {r['pokusu']}  {time.time()-t1:3.0f} s  {('slyšet: ' + r['slyset']) if 'slyset' in r else ''}", flush=True)
-    if prace: print(f"hotovo: {D/60:.1f} min řeči za {(time.time()-t0)/60:.1f} min")
+    t0 = time.time(); os.makedirs(f"{TMP}/vety", exist_ok=True); PO = 42; hotovo = 0
+    for z in range(0, len(prace), PO):                       # po částech, aby šlo práci kdykoli přerušit
+        cast = prace[z:z+PO]; zbyva = {i: postava(H[i]["kdo"], i).get("pokusy", 1) + (i in ids) for i in cast}; nej = {i: O[i] for i in cast if i in ids and ma(i) and "body" in O.get(i, {})}; pocet = dict.fromkeys(cast, 0)
+        for kolo in range(4):
+            Z = [zadani(i, H[i], 1 + kolo + 10*O.get(i, {}).get("posun", 0) + sum(map(ord, i))) for i in cast if zbyva[i] > 0]
+            if not Z: break
+            json.dump(Z, open(f"{TMP}/vety/_zadani.json", "w")); moss("generuj", f"{TMP}/vety/_zadani.json"); moss("rozbal", *[q["soubor"] for q in Z])
+            for q in Z:
+                i = os.path.basename(q["soubor"]).split("__")[0]; v = posud(i, H[i], q["soubor"][:-3] + "wav"); [os.remove(q["soubor"][:-3] + p) for p in ("npy", "wav")]; pocet[i] += 1
+                if v is None: continue
+                r, dobre, x = v; zbyva[i] -= dobre
+                if i in nej and nej[i]["body"] <= r["body"]: continue
+                x = bubliny(x, len(H[i]["text"])) if postava(H[i]["kdo"], i).get("bubliny") else x; x = nabeh(x); x = hlasitost(x - x.mean(), -18, -1.5); uloz(x, f"hlasy/{i}.ogg", 3); nej[i] = dict(hash=otisk_vety(i, H[i]), delka=round(len(x)/SR, 2), **r)
+        for i in cast:
+            if i not in nej: print("NEPOVEDLO SE:", i); continue
+            nej[i]["pokusu"] = pocet[i]; nej[i].update({"posun": O.get(i, {}).get("posun", 0) + 1} if i in ids else {}); r = nej[i]; hotovo += 1
+            print(f"{hotovo}/{len(prace)} {i:22} {H[i]['kdo']:9} {r['delka']:5.1f} s  tempo {r['tempo']}  melodie {r['rozsah']:4}  chybovost {r['cer']:.2f}  přirozenost {r['mos']:.1f}  pokusů {r['pokusu']}  {('slyšet: ' + r['slyset']) if 'slyset' in r else ''}", flush=True)
+        O = {**(json.load(open(C)) if os.path.exists(C) else {}), **nej}; json.dump(O, open(C + ".part", "w"), ensure_ascii=False, indent=0, sort_keys=True); os.replace(C + ".part", C)
+    if prace: print(f"hotovo za {(time.time()-t0)/60:.0f} min")
