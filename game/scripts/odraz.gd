@@ -28,7 +28,7 @@ func _rovina() -> float:
 	return b
 var _w := 0.0
 func _process(_dt: float) -> void:
-	if get_viewport() == null or L.cam == null or not Game.save.get("odrazy", true): RenderingServer.global_shader_parameter_set("g_zrc", Vector4.ZERO); render_target_update_mode = SubViewport.UPDATE_DISABLED; return
+	if get_viewport() == null or L.cam == null or int(Game.set_.kvalita) == 0: RenderingServer.global_shader_parameter_set("g_zrc", Vector4.ZERO); render_target_update_mode = SubViewport.UPDATE_DISABLED; return
 	var r := _rovina(); var je := not is_nan(r); if je: h = r
 	render_target_update_mode = SubViewport.UPDATE_ALWAYS if je else SubViewport.UPDATE_DISABLED; RenderingServer.global_shader_parameter_set("g_zrc", Vector4(h, 1.0 if je else 0.0, 0, 0))
 	if not je: return

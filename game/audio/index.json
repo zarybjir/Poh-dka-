@@ -723,6 +723,22 @@
    ],
    "smycka": true,
    "db": 0
+  },
+  "kresleni": {
+   "varianty": [
+    "efekty/kresleni_1.ogg",
+    "efekty/kresleni_2.ogg",
+    "efekty/kresleni_3.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "vysati": {
+   "varianty": [
+    "efekty/vysati.ogg"
+   ],
+   "smycka": false,
+   "db": 0
   }
  }
 }

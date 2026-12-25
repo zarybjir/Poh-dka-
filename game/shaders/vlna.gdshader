@@ -8,10 +8,10 @@ uniform float vrstva = 0.;      // 0 povrch, dál vrstvy chlupu do 1
 uniform float delka = .012;
 uniform float hustota = 95.;
 uniform float vzdy = 1.;
-instance uniform vec4 odstin : source_color = vec4(1.);
-instance uniform vec4 zablesk = vec4(1., 1., 1., 0.);
-instance uniform float sytost = 1.;
-instance uniform float zar = 0.;
+instance uniform vec4 odstin : source_color, instance_index(0) = vec4(1.);
+instance uniform vec4 zablesk : instance_index(1) = vec4(1., 1., 1., 0.);
+instance uniform float sytost : instance_index(2) = 1.;
+instance uniform float zar : instance_index(4) = 0.;
 varying float dl; varying vec3 lp; varying vec3 ln; varying vec3 wp; varying vec3 wn; varying vec3 nn;
 void vertex() {
 	vec3 sc = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz)); lp = VERTEX * sc; ln = NORMAL;

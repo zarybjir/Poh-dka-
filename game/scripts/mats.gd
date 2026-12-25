@@ -39,14 +39,16 @@ static func _hmota(p: PackedStringArray, vzdy: bool) -> ShaderMaterial:
 const VRSTEV := 4
 
 ## Nahradí materiály z glb. vzdy = postava, nepodléhá vybarvování světa.
-static func apply(n: Node, vzdy := false) -> void:
+## Věci, které mají místo malovaného povrchu odlesky. Klíč = začátek jména modelu, "*" platí pro všechny.
+const LESK := {"*": {"kov": "lesk.kov", "led": "lesk.krystal"}, "krystal_velky": {"hladka.svit": "lesk.krystal"}, "krystal_maly": {"hladka.svit": "lesk.krystal"}, "kapka": {"hladka": "lesk.glazura"}, "srdicko": {"hladka": "lesk.glazura"}}
+static func apply(n: Node, vzdy := false, jm := "") -> void:
 	if n is MeshInstance3D and n.mesh:
 		for i in n.mesh.get_surface_count():
 			var o: Material = n.mesh.surface_get_material(i)
 			var nm: String = o.resource_name if o else "hladka"
 			if o is ShaderMaterial: continue
-			n.set_surface_override_material(i, get_mat(nm, vzdy))
-	for c in n.get_children(): apply(c, vzdy)
+			nm = LESK.get(jm, {}).get(nm, LESK["*"].get(nm, nm)); n.set_surface_override_material(i, get_mat(nm, vzdy))
+	for c in n.get_children(): apply(c, vzdy, jm)
 
 static var _scn := {}
 static func model(nm: String, vzdy := false) -> Node3D:
@@ -58,7 +60,7 @@ static func model(nm: String, vzdy := false) -> Node3D:
 	if _scn[nm]: n = _scn[nm].instantiate()
 	else:
 		n = Node3D.new(); var mi := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(.6, .6, .6); mi.mesh = b; mi.position.y = .3; n.add_child(mi)
-	apply(n, vzdy)
+	apply(n, vzdy, nm)
 	return n
 static func has(nm: String) -> bool: return ResourceLoader.exists("res://models/%s.glb" % nm)
 

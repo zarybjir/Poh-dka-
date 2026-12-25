@@ -103,6 +103,14 @@
   "kdo": "jiskra",
   "text": "Vidíš bednu? Zatlač ji na desku s hvězdou. Brána se otevře."
  },
+ "kalamar": {
+  "kdo": "jiskra",
+  "text": "Namoč štětec do kalamáře a vykroč. Cesta se nakreslí pod nohama."
+ },
+ "kalamar_dosel": {
+  "kdo": "jiskra",
+  "text": "Inkoust došel. Štětec jde namočit znovu."
+ },
  "u11_kameny": {
   "kdo": "jiskra",
   "text": "Skákej z kamene na kámen. Když spadneš, bublina tě vrátí."

@@ -33,7 +33,7 @@ func _namoc(q: Hrac) -> void:
 func _dopsal(q: Hrac, zvuk := true) -> void:
 	_zb.erase(q); if _kap.has(q): _kap[q].queue_free(); _kap.erase(q)
 	if is_instance_valid(q): q.set_color(q.color); if q.nakres == self: q.nakres = null
-	if zvuk: Zvuk.play("spatna_barva", 1.3, -8)
+	if zvuk: Zvuk.play("vysati", 1.3, -6); if Game.diff < 2: L.jiskra_say("kalamar_dosel", true)
 func _pevne(q: Vector3) -> bool: return L.is_floor(q.x, q.z) and absf(L.floor_at(q.x, q.z) - _y) < .3
 func _cara(q: Vector3, r: float) -> bool:
 	for c in _cary: if c[1] >= 0.0 and Vector2(c[0].position.x - q.x, c[0].position.z - q.z).length() < r: return true

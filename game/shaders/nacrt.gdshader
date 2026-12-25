@@ -3,9 +3,9 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
 #include "ton.gdshaderinc"
 uniform vec3 barva : source_color = vec3(1.);
-instance uniform vec4 odstin : source_color = vec4(1.);
-instance uniform vec4 zablesk = vec4(1., 1., 1., 0.);
-instance uniform float sytost = 1.;
+instance uniform vec4 odstin : source_color, instance_index(0) = vec4(1.);
+instance uniform vec4 zablesk : instance_index(1) = vec4(1., 1., 1., 0.);
+instance uniform float sytost : instance_index(2) = 1.;
 varying vec3 lp; varying vec3 ln; varying vec3 wp;
 void vertex() { lp = VERTEX; ln = NORMAL; wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; }
 void fragment() {

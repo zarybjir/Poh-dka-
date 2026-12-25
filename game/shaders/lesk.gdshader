@@ -6,13 +6,15 @@ render_mode diffuse_lambert;
 uniform float druh = 0.;        // 0 inkoust, 1 oko, 2 kov, 3 krystal, 4 glazura, 5 rozlitý inkoust (vodorovná hladina)
 uniform float vzdy = 1.;
 uniform float sila = 1.;
-instance uniform vec4 odstin : source_color = vec4(1.);
-instance uniform vec4 zablesk = vec4(1., 1., 1., 0.);
-instance uniform float sytost = 1.;
-instance uniform float zar = 0.;
+instance uniform vec4 odstin : source_color, instance_index(0) = vec4(1.);
+instance uniform vec4 zablesk : instance_index(1) = vec4(1., 1., 1., 0.);
+instance uniform float sytost : instance_index(2) = 1.;
+instance uniform float vznik : instance_index(3) = 1.;
+instance uniform float zar : instance_index(4) = 0.;
 varying vec3 lp; varying vec3 wp; varying vec3 wn; varying vec3 nn;
 void vertex() { lp = VERTEX; wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; wn = normalize(MODEL_NORMAL_MATRIX * NORMAL); POSITION = poloha(PROJECTION_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, wp); }
 void fragment() {
+	if (vznik < .999 && texture(g_sum, lp.xy * .31 + lp.z * .23).g * .8 > vznik * 1.9 - .2) discard;
 	vec3 a = COLOR.rgb * odstin.rgb; float l0 = dot(a, vec3(.3, .59, .11)); a = mix(vec3(l0), a, sytost); vec3 n = normalize(NORMAL); float h = 0.;
 	if (druh < .5) h = (sin(lp.x * 21. + sin(lp.y * 9. + TIME * .8) * 1.7) * sin(lp.y * 13. + lp.z * 17. + TIME * 1.5) + .5 * sin(lp.y * 31. + TIME * 2.6 + lp.x * 13.) * sin(lp.z * 27.)) * .0042;   // stékající inkoust
 	else if (druh > 1.5 && druh < 2.5) h = sin(lp.x * 60.) * sin(lp.y * 47.) * sin(lp.z * 53.) * .0009;
