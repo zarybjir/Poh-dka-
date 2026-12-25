@@ -645,10 +645,11 @@ func _camera(dt: float) -> void:
 		_cam_rot = target
 		return
 	cam.near = 0.06 if cam_mode == 1 else 0.35
+	gauges.cockpit(cam_mode == 1)
 	if cam_mode == 1:
 		var cp := t.origin + t.basis * Vector3(0, 1.1, -0.4)
 		var cc := player.model.find_child("CockpitCam", true, false) as Node3D
-		if cc: cp = cc.global_position
+		if cc: cp = cc.global_position + t.basis * (player.stats.get("eye", Vector3.ZERO) as Vector3)
 		# pohled mírně dolů, aby byla vidět palubní deska
 		cam.global_transform = Transform3D(t.basis.orthonormalized() * look * Basis(Vector3.RIGHT, -deg_to_rad(float(player.stats.get("tilt", 4.0)))), cp + t.basis * nz * 0.4)
 		gauges.update(dt)

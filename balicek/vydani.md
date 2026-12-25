@@ -22,6 +22,7 @@ Hratelná verze, která se ještě ladí. Na skutečném Legion Go S zatím neby
 - Rychlost u země: keře a balvany kolem trati, širší záběr, svist při minutí skal, tříšť nad hladinou. Tratě v kaňonech vedou níž.
 - Čitelnější nabídky, popisky cílů a obrazovka s výsledkem. Vzducholoď s viditelným opláštěním.
 - Budíky v kabině všech pěti letadel ukazují skutečné hodnoty: rychlost, výšku, umělý horizont, kurz, stoupání, otáčky, přetížení, stav letounu a další. Řídí se zvolenými jednotkami. Pohled z kabiny přepíná kříž vpravo.
+- V letounu T-28 už rám kabiny nezakrývá směr letu a jsou vidět všechny budíky.
 - Automatické aktualizace: další verze si hra stáhne sama.
 - Opravené ovládání nabídek gamepadem.
 

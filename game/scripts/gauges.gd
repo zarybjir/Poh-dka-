@@ -20,12 +20,29 @@ var _vp: SubViewport
 var _units := -1
 var _v := {}
 var _gmax := 0.0
+var _in := false
+var _cut: Array[ShaderMaterial] = []
 
 func setup(s: Sim, pl: Aircraft) -> void:
 	sim = s
 	p = pl
 	if _pos.is_empty(): _pos = JSON.parse_string(FileAccess.get_file_as_string("res://models/aircraft/gauges.json"))
-	var list: Array = _pos.get(String(p.stats.get("model", "")).get_file().get_basename(), [])
+	var nm := String(p.stats.get("model", "")).get_file().get_basename()
+	var list: Array = _pos.get(nm, [])
+	# tělo zaměřovače, které v modelu chybí
+	for e: Dictionary in _pos.get(nm + "_drzak", []):
+		var k := MeshInstance3D.new()
+		var bx := BoxMesh.new()
+		bx.size = Vector3(e.s[0], e.s[1], e.s[2])
+		k.mesh = bx
+		k.position = Vector3(e.p[0], e.p[1], e.p[2])
+		k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var b := StandardMaterial3D.new()
+		b.albedo_color = Color(0.03, 0.03, 0.032)
+		b.roughness = 0.9
+		k.material_override = Mats.make(b, sim.world)
+		add_child(k)
+	_hide_pilot()
 	var sh: Shader = load("res://shaders/gauge.gdshader")
 	for e: Dictionary in list:
 		var q := MeshInstance3D.new()
@@ -48,6 +65,37 @@ func setup(s: Sim, pl: Aircraft) -> void:
 		q.material_override = m
 		mats[e.t] = m
 		add_child(q)
+
+## Oči jsou obvykle uvnitř pilotovy helmy, která zevnitř není vidět. Kde jsou posunuté mimo ni (stats.eye),
+## se v pohledu z kabiny hlava a ramena nevykreslují, jinak by při rozhlížení zasahovaly do obrazu.
+func _hide_pilot() -> void:
+	if not p.stats.has("eye"): return
+	var c := p.model.find_child("CockpitCam", true, false) as Node3D
+	var body := p.model.find_child("Body", true, false) as MeshInstance3D
+	if c == null or body == null: return
+	var o := (_rel(body).affine_inverse() * _rel(c)).origin
+	for i in body.mesh.get_surface_count():
+		var m := body.get_active_material(i) as ShaderMaterial
+		if m == null: continue
+		m.shader = load("res://shaders/lit_cut.gdshader")
+		m.set_shader_parameter("cut", Vector4(o.x, o.y - 0.22, o.z + 0.06, 0.0))
+		_cut.append(m)
+
+func _rel(n: Node3D) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	var q: Node = n
+	while q is Node3D and q != p.model:
+		t = (q as Node3D).transform * t
+		q = q.get_parent()
+	return t
+
+func cockpit(on: bool) -> void:
+	if on == _in: return
+	_in = on
+	for m in _cut:
+		var c: Vector4 = m.get_shader_parameter("cut")
+		c.w = 0.36 if on else 0.0
+		m.set_shader_parameter("cut", c)
 
 func update(dt: float) -> void:
 	if mats.is_empty(): return
@@ -232,6 +280,6 @@ func _rot(c: Control, o: Vector2, a: float, s: String, fs: int) -> void:
 func _mid(c: Control, o: Vector2, a: String, b: String) -> void:
 	var f := Style.font(500)
 	# procentní budíky jsou malé, název proto stojí velkým písmem v mezeře stupnice
-	for l: Array in [[a, 0.62, 34, INK]] if b == "%" else [[a, -0.25, 20, DIM], [b, 0.42, 26, INK]]:
+	for l: Array in [[a, 0.62, 34, INK]] if b == "%" else [[a, -0.25, 20, DIM], [b, 0.25 if b.begins_with("ft/min") else 0.42, 26, INK]]:
 		var w := f.get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[2]).x
 		c.draw_string(f, o + Vector2(-w * 0.5, CELL * 0.5 * float(l[1]) + 8), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[2], l[3])

@@ -1,6 +1,7 @@
 extends Node3D
 ## Kabiny všech letadel s budíky bez krajiny: --out=soubor.png
 func _ready() -> void:
+	if Game.args.has("ft"): Game.opt.units = 1
 	var cont := GridContainer.new()
 	cont.columns = 2
 	add_child(cont)
@@ -57,10 +58,24 @@ func _ready() -> void:
 		cam.near = 0.06
 		cam.fov = 62.0
 		a.add_child(cam)
-		cam.position = (a.model.find_child("CockpitCam", true, false) as Node3D).position
+		cam.position = (a.model.find_child("CockpitCam", true, false) as Node3D).position + (a.stats.get("eye", Vector3.ZERO) as Vector3)
 		cam.rotation.x = -deg_to_rad(a.stats.tilt)
+		if Game.args.has("oko"): # zkouška polohy očí: výška:vzad:sklon
+			var ok: PackedStringArray = Game.args.oko.split(":")
+			cam.position = (a.model.find_child("CockpitCam", true, false) as Node3D).position + Vector3(0, float(ok[0]), float(ok[1]))
+			cam.rotation.x = -deg_to_rad(float(ok[2]))
+		# směr letu, tedy místo záměrného kříže
+		var b := MeshInstance3D.new()
+		var bm := SphereMesh.new()
+		bm.radius = 0.12
+		bm.height = 0.24
+		b.mesh = bm
+		a.add_child(b)
+		b.position = cam.position + Vector3(0, 0, -20)
 		if Game.args.has("zblizka"): cam.fov = 26.0; cam.rotation.x -= 0.28
 		g.update(0.1)
+		g.cockpit(true)
+		if Game.args.has("vlevo"): cam.rotation.y = 1.5
 		for m: MeshInstance3D in a.model.find_children("Prop*", "MeshInstance3D", true, false): m.visible = false
 		n += 1
 	for i in 8: await get_tree().process_frame

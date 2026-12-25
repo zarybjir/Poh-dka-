@@ -163,6 +163,7 @@ func open_photo() -> void:
 	sim.state = "photo"
 	get_tree().paused = true
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), true)
+	if sim.gauges: sim.gauges.cockpit(false) # fotografie zvenku, pilot musí být celý
 	photo = Photo.new()
 	add_child(photo)
 	photo.setup(sim)
