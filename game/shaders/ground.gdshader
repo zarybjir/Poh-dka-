@@ -150,6 +150,6 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ALBEDO = a;
 	SPECULAR = 0.2;
-	AO = occ * mix(0.35, 1.0, ml.w);
+	AO = occ * mix(0.50, 1.0, ml.w);
 	v_sun = sun_vis(wpos) * cloud_shadow(wpos);
 }

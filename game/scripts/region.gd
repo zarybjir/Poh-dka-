@@ -33,6 +33,8 @@ var t_far_normal: ImageTexture
 var t_shadow: ImageTexture
 var t_far_shadow: ImageTexture
 var t_gi: ImageTexture
+var shadow_img: Image # hranice stínu hor 1024² pro výpočty na CPU
+var gi_img: Image
 var minmax: Image # 512², listy 192 m přes FAR
 var mm_levels: Array[PackedFloat32Array] = []
 var _rd: RenderingDevice
@@ -120,7 +122,10 @@ func precompute(sun: Vector3) -> void:
 	var sh_im := _run("r32", 0, NEAR, 4096 if Game.opt.quality >= 2 else 2048, sun, Image.FORMAT_RF)
 	sh_im.convert(Image.FORMAT_RH)
 	t_shadow = ImageTexture.create_from_image(sh_im)
-	t_gi = ImageTexture.create_from_image(_run("u8", 3, NEAR, 1024, sun, Image.FORMAT_RGBA8))
+	shadow_img = sh_im
+	shadow_img.resize(1024, 1024, Image.INTERPOLATE_NEAREST)
+	gi_img = _run("u8", 3, NEAR, 1024, sun, Image.FORMAT_RGBA8)
+	t_gi = ImageTexture.create_from_image(gi_img)
 	t_far_shadow = ImageTexture.create_from_image(_run("r32", 0, FAR, 1024, sun, Image.FORMAT_RF))
 	minmax = _run("f32", 2, FAR, 512, sun, Image.FORMAT_RGBAF)
 	_build_pyramid()
@@ -246,6 +251,22 @@ func surface(x: float, z: float) -> float:
 	if maxf(absf(x), absf(z)) < 12000.0 and is_water(x, z):
 		return maxf(g, water_level(x, z))
 	return g
+
+## Přímé slunce v bodě: 0 ve stínu hor, 1 na světle
+func sun_at(p: Vector3, soft := 40.0) -> float:
+	if shadow_img == null: return 1.0
+	var u := int((p.x / NEAR + 0.5) * 1024.0)
+	var v := int((p.z / NEAR + 0.5) * 1024.0)
+	if u < 0 or v < 0 or u > 1023 or v > 1023: return 1.0
+	return smoothstep(-soft, soft, p.y - shadow_img.get_pixel(u, v).r)
+
+## Podíl oblohy viditelný ze země
+func openness(x: float, z: float) -> float:
+	if gi_img == null: return 1.0
+	var u := int((x / NEAR + 0.5) * 1024.0)
+	var v := int((z / NEAR + 0.5) * 1024.0)
+	if u < 0 or v < 0 or u > 1023 or v > 1023: return 1.0
+	return gi_img.get_pixel(u, v).r
 
 func normal(x: float, z: float) -> Vector3:
 	var e := 8.0

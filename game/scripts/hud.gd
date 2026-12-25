@@ -27,6 +27,7 @@ var count := -1
 var post_mat: ShaderMaterial
 var hidden_ := false
 var _spd := 0.0
+var _glare := 0.0
 
 func setup(s: Sim) -> void:
 	sim = s
@@ -56,6 +57,19 @@ func message(m: String, col := Style.INK) -> void:
 			return
 	_msgs.append({m = m, t = 2.6, c = col})
 	if _msgs.size() > 4: _msgs.pop_front()
+
+## Oslnění: slunce v záběru, které nezakrývá hora ani mrak
+func sun_glare(cam: Camera3D, dt := 0.0) -> void:
+	var far := cam.global_position + sim.world.sun_dir * 1000.0
+	var g := 0.0
+	var at := Vector2(0.5, 0.5)
+	if not cam.is_position_behind(far):
+		at = cam.unproject_position(far) / cam.get_viewport().get_visible_rect().size
+		g = sim.world.glare * (1.0 - smoothstep(0.45, 0.85, maxf(absf(at.x - 0.5), absf(at.y - 0.5))))
+	_glare = lerpf(_glare, g, 1.0 - exp(-dt * 6.0)) if dt > 0.0 else g
+	var s := sim.world.sun_col
+	post_mat.set_shader_parameter("sun_g", Vector4(at.x, at.y, _glare, 0.0))
+	post_mat.set_shader_parameter("sun_c", s / maxf(s.x, 0.01))
 
 func kill(n: String, pts: int) -> void: message("%s   +%s" % [n, Style.num(pts)], Style.ACC)
 func objective(o: String, hold := 9.0) -> void:
@@ -93,6 +107,7 @@ func _process(dt: float) -> void:
 	var p := sim.player
 	var sp := p.speed / float(p.stats.get("vmax", 100.0))
 	_spd = lerpf(_spd, clampf((sp - 0.95) * 1.2, 0.0, 1.0) + (0.35 if p.in_boost and p.boost > 0.0 else 0.0), 1.0 - exp(-dt * 4.0))
+	sun_glare(sim.cam, dt)
 	post_mat.set_shader_parameter("black", sim.black)
 	post_mat.set_shader_parameter("red", sim.red)
 	post_mat.set_shader_parameter("hurt", hurt)

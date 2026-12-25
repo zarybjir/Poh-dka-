@@ -37,6 +37,10 @@ var cover_: GroundCover
 var props: Props
 var birds: Birds
 var base_exposure := 1.0
+var adapt := 1.0      # přizpůsobení oka: ve stínu údolí nad 1, na sněhu a slunci pod 1
+var _adapt_to := 1.0
+var _adapt_t := 0.0
+var glare := 0.0      # přímé slunce v místě kamery, 0 až 1
 
 const WEATHER := {
 	"jasno": {cover = 0.22, base = 3300.0, thick = 700.0, dens = 0.045, mie = 1.4e-5, fog = Vector3(0, 0, 100), over = 0.0, rain = 0.0, wind = 3.0, turb = 0.15},
@@ -133,7 +137,8 @@ func _common() -> void:
 		amb_col = amb * lerpf(1.0, 0.35, winter),
 		t_height = region.t_height, t_far_height = region.t_far_height, t_shadow = region.t_shadow, t_far_shadow = region.t_far_shadow,
 		t_masks = region.t_masks, t_gi = region.t_gi,
-		gi_sun = Vector3(sun_col.x, sun_col.y * 0.93, sun_col.z * 0.82) / PI * lerpf(0.30, 0.72, winter) * (1.0 - cover * 0.35), t_weather = t_weather, h_range = Vector2(region.h_min, region.h_rng), sun_dir = sun_dir,
+		gi_amb = amb * lerpf(0.26, 0.60, winter),
+		gi_sun = Vector3(sun_col.x, sun_col.y * 0.93, sun_col.z * 0.82) / PI * lerpf(0.36, 0.78, winter) * (1.0 - cover * 0.35), t_weather = t_weather, h_range = Vector2(region.h_min, region.h_rng), sun_dir = sun_dir,
 		cloud_a = Vector4(weather.base, weather.thick, cover, 0.82 * (1.0 - weather.over)), cloud_off = cloud_off,
 	}
 
@@ -142,6 +147,19 @@ func register(m: ShaderMaterial) -> ShaderMaterial:
 	for k in common: m.set_shader_parameter(k, common[k])
 	mats.append(m)
 	return m
+
+## Barevné ladění: mírná S-křivka, teplá světla a nepatrně chladné stíny. Nejtmavší místa neztmavuje.
+func _grade(k: float, warm: float) -> ImageTexture:
+	var im := Image.create(256, 1, false, Image.FORMAT_RGBAH)
+	for i in 256:
+		var c := i / 255.0
+		var y := c
+		if c > 0.36: y = 1.0 - 0.64 * pow((1.0 - c) / 0.64, 1.0 + 0.25 * k)
+		else: y = lerpf(c, 0.36 * pow(c / 0.36, 1.0 + 0.22 * k), smoothstep(0.05, 0.30, c))
+		var w := smoothstep(0.35, 0.90, c) * (1.0 - c) * 2.0 * warm
+		var s := clampf(1.0 - c / 0.45, 0.0, 1.0) * clampf(c / 0.12, 0.0, 1.0)
+		im.set_pixel(i, 0, Color(clampf(y + 0.035 * w - 0.004 * s, 0.0, 1.0), clampf(y + 0.012 * w, 0.0, 1.0), clampf(y - 0.045 * w + 0.010 * s, 0.0, 1.0)))
+	return ImageTexture.create_from_image(im)
 
 func _sky(cfg: Dictionary) -> void:
 	sky_mat = ShaderMaterial.new()
@@ -184,7 +202,8 @@ func _sky(cfg: Dictionary) -> void:
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.07 + 0.10 * smoothstep(0.6, 0.85, float(weather.over))
-	env.adjustment_saturation = 1.10
+	env.adjustment_saturation = 1.19
+	env.adjustment_color_correction = _grade(1.0 - 0.5 * float(weather.over), (1.0 - float(weather.over)) * (0.75 - 0.4 * winter))
 	we = WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -309,6 +328,7 @@ func update(c: Vector3, dt: float) -> void:
 	wtime += dt
 	cloud_off += Vector2(-wind.x, -wind.z) * dt * 1.5
 	if DisplayServer.get_name() == "headless": return
+	_adapt(c, dt)
 	terrain.update_cam(c)
 	forest.update_cam(c)
 	cover_.update_cam(c)
@@ -327,6 +347,43 @@ func update(c: Vector3, dt: float) -> void:
 			i -= 1
 	clouds.off = cloud_off
 	clouds.time = wtime
+
+## Oko se přizpůsobuje světlu krajiny před kamerou: do stínu pomaleji, na světlo rychleji.
+## Jas se odhaduje z mapy stínů hor, nečte se z obrazu, takže neblikají výbuchy ani mraky.
+func _adapt(c: Vector3, dt: float) -> void:
+	_adapt_t -= dt
+	if _adapt_t <= 0.0 or dt <= 0.0:
+		_adapt_t = 0.15
+		var cv := get_viewport().get_camera_3d()
+		_adapt_to = _measure(c, -cv.global_basis.z if cv else Vector3.FORWARD)
+		glare = region.sun_at(c, 60.0) * (1.0 - smoothstep(0.35, 0.8, in_cloud(c))) * (1.0 - float(weather.over))
+		if c.y < float(weather.base):
+			var t := (float(weather.base) + float(weather.thick) * 0.35 - c.y) / maxf(sun_dir.y, 0.12)
+			glare *= 1.0 - 0.9 * smoothstep(0.98 - cover, 1.16 - cover, weather_cov(c.x + sun_dir.x * t, c.z + sun_dir.z * t))
+	if dt <= 0.0: adapt = _adapt_to
+	else: adapt = lerpf(adapt, _adapt_to, 1.0 - exp(-dt / (1.6 if _adapt_to > adapt else 0.7)))
+	env.tonemap_exposure = base_exposure * adapt
+	env.glow_hdr_threshold = 2.2 / env.tonemap_exposure
+	clouds.expo = Vector4(adapt, base_exposure, 0.0, 0.0)
+
+func _measure(c: Vector3, f: Vector3) -> float:
+	var y := Vector3(0.3, 0.6, 0.1)
+	var ls := sun_col.dot(y) / PI * (1.0 - cover * 0.35)
+	var la := amb.dot(y)
+	var a0 := atan2(f.x, -f.z)
+	var s := 0.0
+	var n := 0.0
+	for d: float in [90.0, 300.0, 800.0, 1800.0, 3600.0]:
+		for k: float in [-0.5, -0.17, 0.17, 0.5]:
+			var p := Vector3(c.x + sin(a0 + k) * d, 0.0, c.z - cos(a0 + k) * d)
+			p.y = region.ground(p.x, p.z)
+			var e := ls * maxf(region.normal(p.x, p.z).dot(sun_dir), 0.0) * region.sun_at(p + Vector3(0, 8, 0), 12.0) + la * lerpf(0.35, 1.0, region.openness(p.x, p.z))
+			# les odráží asi polovinu světla louky
+			s += log(e * lerpf(1.0, 0.5, region.mask(p.x, p.z).r))
+			n += 1.0
+	# podíl geometrického průměru k rovné osluněné krajině, na kterou je nastavená základní expozice
+	var ref := ls * maxf(sun_dir.y, 0.15) + la
+	return clampf(pow(ref / exp(s / n), 0.50), 0.88, 2.6)
 
 func weather_cov(x: float, z: float) -> float:
 	var s := weather_img.get_width()

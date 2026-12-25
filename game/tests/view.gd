@@ -76,6 +76,7 @@ func _live(w: World, cam: Camera3D) -> void:
 					var y := w.region.surface(v[0], v[1]) + v[2]
 					cam.position = Vector3(v[0], y, v[1])
 					cam.rotation = Vector3(deg_to_rad(v[4]), deg_to_rad(-v[3]), 0)
+					w.update(cam.position, 0.0) # oko už přizpůsobené
 					for k in int(c[3]) if c.size() > 3 else 5:
 						w.update(cam.position, 0.016)
 						await get_tree().process_frame

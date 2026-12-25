@@ -117,7 +117,7 @@ void fragment() {
 	ALBEDO = a.rgb * bright * mix(0.5, 1.15, n.a) * mix(vec3(0.80, 0.86, 0.85), vec3(1.16, 1.08, 0.92), tint);
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.1;
-	AO = mix(0.45, 1.0, n.a) * mix(0.75, 1.0, self_) * mix(0.35, 1.0, ml.w) * 1.15;
-	EMISSION = ALBEDO * (ml.rgb * mix(0.5, 1.0, n.a) + amb_col * 0.75 * n.a * mix(0.4, 1.0, ml.w));
+	AO = mix(0.45, 1.0, n.a) * mix(0.85, 1.0, self_) * mix(0.50, 1.0, ml.w) * 1.15;
+	EMISSION = ALBEDO * (ml.rgb * mix(0.5, 1.0, n.a) + amb_col * 0.75 * n.a * mix(0.5, 1.0, ml.w));
 	v_sun = sun_vis(wpos) * cloud_shadow(wpos) * mix(0.55, 1.0, n.a) * self_;
 }

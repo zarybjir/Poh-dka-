@@ -301,7 +301,7 @@ void fragment() {
 					vec3 hn = normalize(vec3(rn.x, 0.7, rn.y));
 					c = mix(c, vec3(0.8, 0.84, 0.9), snow_cover(x, hn, 0.0));
 					float vis = sun_vis(x) * cloud_shadow(x);
-					vec3 lit = c * (sky_amb * 0.9 + sun_col * vis * max(dot(hn, sun_dir), 0.0) / PI);
+					vec3 lit = c * (sky_amb * 1.15 + sun_col * vis * max(dot(hn, sun_dir), 0.0) / PI);
 					float haze = 1.0 - exp(-b / 26000.0);
 					refl = vec4(mix(lit, sky_amb * 0.8, haze), 1.0);
 					break;
@@ -317,7 +317,7 @@ void fragment() {
 		float caps = smoothstep(1.35, 1.9, wind * gust) * smoothstep(0.55, 0.8, foam) * 0.5 * f1;
 		// řídké chomáče pěny unášené větrem v pruzích
 		float fl = texture(t_foam, vec2(p.x + p.y * 0.35, p.y * 0.42) / 23.0 + wv * 0.6).r * smoothstep(0.42, 0.75, vnoise(p / vec2(46.0, 17.0)));
-		caps += smoothstep(0.42, 0.72, fl) * 0.26 * (1.0 - smoothstep(180.0, 900.0, vdist));
+		caps += smoothstep(0.50, 0.85, fl) * mix(0.07, 0.26, smoothstep(0.9, 1.6, wind)) * (1.0 - smoothstep(180.0, 900.0, vdist));
 		float fm = clamp(shore * smoothstep(0.35, 0.7, foam) + caps, 0.0, 1.0) * (1.0 - winter * 0.5);
 		ALBEDO = mix(col, vec3(0.75), fm);
 		ROUGHNESS = mix(rough, 0.7, fm);
@@ -495,7 +495,7 @@ void fragment() {
 		// ve stínu kreslí povrch jen světlo oblohy: plošky odkloněné vzhůru zesvětlí, převisy ztmavnou
 		float tilt = mix(1.0, clamp(1.0 + 1.25 * dot(dn - n, vec3(0.25 * sun_dir.x, 0.95, 0.25 * sun_dir.z)), 0.45, 1.55), rk);
 		if (dbg < 0.5) EMISSION += ALBEDO * ml.rgb * mix(1.0, curv + 0.5, 0.25) * tilt * mix(1.0, 0.6, forest);
-		AO = mix(0.28, 1.0, ao * sqrt(ao)) * mix(0.80, 1.12, curv) * tilt * mix(1.0, 0.8, forest * mid) * mix(1.0, clamp(rl * rl * 1.25, 0.38, 1.15), rk * (1.0 - 0.5 * snowk));
+		AO = mix(0.36, 1.0, ao) * mix(0.80, 1.12, curv) * tilt * mix(1.0, 0.88, forest * mid) * mix(1.0, clamp(rl * rl * 1.25, 0.38, 1.15), rk * (1.0 - 0.5 * snowk));
 		sun_k = mix(relv, 1.0, 0.75 * snowk);
 	}
 	AO_LIGHT_AFFECT = 0.0;

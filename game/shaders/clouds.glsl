@@ -21,6 +21,7 @@ layout(set = 0, binding = 0, std140) uniform U {
 	vec4 res;       // malé rozlišení, plné rozlišení
 	vec4 misc;      // snímek, kroky, historie platná, zataženo
 	vec4 bolt;      // místo blesku v mraku, síla
+	vec4 expo;      // přizpůsobení oka, základní expozice
 } u;
 #include "atmo.gdshaderinc"
 
@@ -279,7 +280,12 @@ void main() {
 	}
 	s /= ws;
 	vec4 col = imageLoad(color, id);
-	col.rgb = col.rgb * s.a + s.rgb;
+	col.rgb = min(col.rgb * s.a + s.rgb, vec3(4000.0)); // kotouč slunce nesmí přetéct
+	// oko přizpůsobené stínu zesvětlí tmavá místa naplno, obloze a osluněným štítům nechá kresbu
+	if (u.expo.x > 1.001) {
+		float l = log2(max(dot(col.rgb, vec3(0.25, 0.65, 0.10)) * u.expo.y, 1e-5));
+		col.rgb *= mix(1.0, 1.0 / u.expo.x, 0.90 * smoothstep(-3.6, -0.3, l));
+	}
 	imageStore(color, id, col);
 }
 #endif

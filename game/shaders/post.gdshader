@@ -11,6 +11,8 @@ uniform float frost = 0.0;
 uniform float sat = 1.0;
 uniform float warm = 0.0;
 uniform float vig = 0.35;
+uniform vec4 sun_g = vec4(0.5, 0.5, 0.0, 0.0); // poloha slunce v obraze, síla oslnění
+uniform vec3 sun_c = vec3(1.0, 0.95, 0.85);
 float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 vec2 h2(vec2 p) { return vec2(h(p), h(p + 17.31)); }
 // Řídké kapky na objektivu: xy = lom, z = krytí. Každá kapka vznikne, sjede dolů a zmizí.
@@ -47,6 +49,14 @@ void fragment() {
 		col = a / 6.0;
 	} else col = texture(scr, uv).rgb;
 	col *= 1.0 + drop;
+	if (sun_g.z > 0.004) {
+		// závoj a jemné paprsky kolem slunce, střed obrazu zůstává čitelný
+		vec2 sd = (uv - sun_g.xy) * vec2(SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, 1.0);
+		float sr = length(sd) + 0.0005, an = atan(sd.y, sd.x + 0.00001);
+		float ray = pow(abs(cos(an * 3.0 + 0.4)), 60.0) + 0.5 * pow(abs(cos(an * 7.0 + 1.3)), 90.0);
+		vec3 g = sun_c * (0.11 * exp(-sr * 3.2) + 0.30 * exp(-sr * 16.0) + 0.16 * ray * exp(-sr * 8.5)) * sun_g.z;
+		col = col + g * (1.0 - col * 0.75);
+	}
 	float l = dot(col, vec3(0.3, 0.59, 0.11));
 	col = mix(vec3(l), col, sat * (1.0 - black * 0.9));
 	col *= vec3(1.0 + warm * 0.08, 1.0, 1.0 - warm * 0.10);

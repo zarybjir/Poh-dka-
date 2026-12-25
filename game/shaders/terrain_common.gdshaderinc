@@ -11,6 +11,7 @@ uniform vec4 cloud_a = vec4(2600.0, 900.0, 0.4, 1.0); // základna, tloušťka, 
 uniform vec2 cloud_off = vec2(0.0);
 uniform sampler2D t_gi : filter_linear, repeat_disable; // otevřenost oblohy, odražené světlo, jeho směr
 uniform vec3 gi_sun = vec3(0.0); // záře osluněných svahů
+uniform vec3 gi_amb = vec3(0.0); // světlo oblohy odražené od okolních svahů
 const float NEAR_SIZE = 24576.0;
 const float FAR_SIZE = 98304.0;
 
@@ -64,7 +65,7 @@ vec4 mountain_light(vec3 wp, vec3 n) {
 	float up = clamp((wp.y - height_lin(wp.xz)) / 900.0, 0.0, 1.0);
 	vec2 d = g.ba * 2.0 - 1.0;
 	float b = g.g * g.g * (0.55 + 0.75 * dot(n.xz, d)) * (1.0 - 0.7 * up);
-	return vec4(gi_sun * max(b, 0.0) * w, mix(1.0, mix(g.r, 1.0, up), w));
+	return vec4((gi_sun * max(b, 0.0) + gi_amb * (1.0 - g.r) * (1.0 - up)) * w, mix(1.0, mix(g.r, 1.0, up), w));
 }
 float weather_cov(vec2 xz) {
 	vec2 uv = (xz + cloud_off) / 21000.0;

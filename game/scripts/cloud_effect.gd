@@ -20,6 +20,7 @@ var h_min := 0.0
 var h_rng := 1.0
 var fog := Vector4.ZERO
 var overcast := 0.0
+var expo := Vector4(1, 1, 0, 0) # přizpůsobení oka, základní expozice
 var shadow_rid: RID
 var far_shadow_rid: RID
 var weather_rid: RID
@@ -89,7 +90,7 @@ func _setup() -> void:
 	_s_rep = _rd.sampler_create(ss)
 	_shape = _tex3(shape_data, 128)
 	_detail = _tex3(detail_data, 32)
-	_ubo = _rd.uniform_buffer_create(128 + 16 * 10)
+	_ubo = _rd.uniform_buffer_create(128 + 16 * 11)
 
 func _tex3(data: PackedByteArray, n: int) -> RID:
 	var tf := RDTextureFormat.new()
@@ -169,7 +170,7 @@ func _render_callback(_type: int, data: RenderData) -> void:
 	a.append_array([p00, p11, near, far, sun_dir.x, sun_dir.y, sun_dir.z, cover, sun_e.x, sun_e.y, sun_e.z, mie,
 		amb.x, amb.y, amb.z, flash, base, thick, dens, time, off.x, off.y, h_min, h_rng, fog.x, fog.y, fog.z, fog.w,
 		float(low.x), float(low.y), float(full.x), float(full.y), float(_frame), float(steps), 1.0 if _hist_ok else 0.0, overcast,
-		bolt.x, bolt.y, bolt.z, bolt.w])
+		bolt.x, bolt.y, bolt.z, bolt.w, expo.x, expo.y, expo.z, expo.w])
 	_prev_vp = vp
 	var bytes := a.to_byte_array()
 	_rd.buffer_update(_ubo, 0, bytes.size(), bytes)

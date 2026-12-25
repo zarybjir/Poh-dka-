@@ -161,3 +161,9 @@ func glyph(a: String) -> String:
 func rumble(weak: float, strong: float, t: float) -> void:
 	if not opt.rumble or not using_pad: return
 	for d in Input.get_connected_joypads(): Input.start_joy_vibration(d, weak, strong, t)
+
+## Engine se při ukončování výjimečně zasekne ve vlastních vláknech. Uložené už je všechno,
+## proto systém proces po 15 sekundách zavře, pokud pod stejným číslem pořád běží tahle hra.
+func _exit_tree() -> void:
+	if OS.get_name() != "Linux" or not (OS.has_feature("template") or args.has("pojistka")): return
+	OS.create_process("/bin/sh", ["-c", "sleep %d; [ \"$(readlink /proc/$1/exe)\" = \"$2\" ] && kill -9 $1" % (3 if args.has("pojistka") else 15), "sh", str(OS.get_process_id()), OS.get_executable_path()])
