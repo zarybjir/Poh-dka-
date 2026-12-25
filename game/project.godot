@@ -47,6 +47,10 @@ environment/defaults/default_clear_color=Color(0.93, 0.88, 0.78, 1)
 occlusion_culling/use_occlusion_culling=false
 
 [shader_globals]
+g_slunce={
+"type": "vec4",
+"value": Vector4(0, 1, 0.6, 0)
+}
 g_malba={
 "type": "sampler2D",
 "value": ""

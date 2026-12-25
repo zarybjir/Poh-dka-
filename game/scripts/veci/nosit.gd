@@ -9,6 +9,7 @@ func setup() -> void:
 	m = model(p.get("model", "jablko")); key = p.get("klic", p.get("model", "jablko")); home = global_position; reach = .15
 	if p.has("odstin"): Mats.tint(m, Color(p.odstin))
 	if p.get("svetlo", false): light = OmniLight3D.new(); light.light_color = Color(1, .82, .45); light.light_energy = 2.2; light.omni_range = 5.5; light.position.y = .5; light.shadow_enabled = false; add_child(light); if L.styl.get("tma", false): L.lamps.append(self)
+func pl() -> Hrac: return kdo if is_instance_valid(kdo) else super()
 func can_use(q: Hrac) -> bool: return q.held == null and not used and visible
 func use(q: Hrac) -> void: q.pick(self)
 func picked() -> void: enabled = false; flag()

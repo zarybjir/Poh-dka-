@@ -27,7 +27,7 @@ func build() -> void:
 func kruh_t(cx: float, cz: float, r: float) -> void: for c in ter.cells: if Vector2(c.x + .5 - cx, c.y + .5 - cz).length() < r: ter.cells[c][1] = 1
 func _process(dt: float) -> void:
 	super(dt)
-	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and player.global_position.distance_to(Vector3(62, 0, 0)) < 4.4: boss_.begin()
+	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(62, 0, 0), 4.4): boss_.begin()
 func solve(b: Bot) -> void:
 	await b.go(10.6, -1.4); await b.melody(zv); await b.flag("mel"); await b.go(19, .5); await b.go(24, 0)
 	await b.at(pk[0], 0, 1.1); if Game.diff > 0: await b.at(pk[1], 0, 1.1)

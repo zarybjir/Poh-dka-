@@ -219,6 +219,97 @@ def _():
 @ef("led_klouzani", -24, True)
 def _(): x = smycka(eq(bp(fs(612664, 1, 5), 300, 9000), (300, -6), (2000, 0), (8000, -6)), .8, False); T = len(x)/SR; return x + .04*kruh_sum(T, pasmo(3000, 6000))[:len(x)]*np.abs(x).max()
 
+# --- nitky, písmena a KONEC ---
+@ef("nitka", -18)
+def _():
+    m = Mix(.1); T = .34; k = int(T*SR); t = np.arange(k)/SR; f = 520*(2300/520)**(t/T); m.pridej(spicka(vyska(n("pizz", 67, .3, 1, .1), 1.12), 0), 0, .8); m.pridej(spicka(n("harfa", 79, .22, 1, .1), 0), .004, .5); m.pridej(bici("Percussion/Claves1_Hit_v1_rr1*")[:int(.05*SR)], 0, .25)
+    m.pridej((np.sin(2*np.pi*np.cumsum(f)/SR)*.6 + bp(nahodny(T), 1500, 8000)*.10)*obal(k, (0, 0), (.15, 1), (.6, .5), (1, 0)), .05, .42); return delka(dozvuk(m.x, .5, .14), .65, .2)
+@ef("razitko", -16)
+def _():
+    m = Mix(.1); m.pridej(skrtnuti(.14, 300, 900, .8), 0, .18); m.pridej(bum(150, 52, .26), .10, 1.); m.pridej(bici("Percussion/LogDrumLo_MedM_v3_rr1*"), .10, .75); m.pridej(spicka(orez(fs(743243), -35), 0), .10, .35); m.pridej(n("marimba", 48, .3, .5, .15), .10)
+    m.pridej(n("glock", 84, .5, .14, .4), .15); return delka(dozvuk(m.x, .6, .16, 3500), .95, .35)
+@ef("promena", -16)
+def _():
+    m = Mix(.1); st = [q for q in range(67, 97) if q % 12 in PENTA]; m.pridej(skrtnuti(.55, 350, 3200, .9), 0, .4); m.pridej(beh(st, .034, "harfa", .4, .6, .8), .02); T = .42; m.pridej(sweep(260, 1050, T, harm=((1, 1), (2, .25)))*obal(int(T*SR), (0, 0), (.3, .6), (.95, 1), (1, 0)), .03, .22)
+    m.pridej(spicka(orez(fs(882264), -35), 0), .46, .8); m.pridej(spicka(orez(fs(882272), -35), 0), .50, .35); m.pridej(akord([72, 76, 79, 84], "glock", .5, .8, .03), .5); m.pridej(akord([60, 67, 72, 76], "pizz", .5, .3, .0), .5); m.pridej(trpyt(.55, 10, 88, 105, .28), .55); return delka(dozvuk(m.x, .9, .22), 1.6, .5)
+@ef("skrt", -17)
+def _():
+    m = Mix(.1); p = spicka(orez(fs(428338), -30), 0); m.pridej(delka(vyska(p, len(p)/SR/.36), .38, .06), 0, .8); m.pridej(spicka(orez(fs(632471), -30), 0)[:int(.4*SR)], .02, .45); m.pridej(skrtnuti(.36, 900, 4200, .75), 0, .45); m.pridej(n("marimba", 52, .1, .4, .06), .36); m.pridej(bum(170, 80, .08), .36, .45); return delka(m.x, .52, .08)
+@ef("ruka", -16)
+def _():
+    m = Mix(.1); m.pridej(skrtnuti(.85, 90, 420, .6, .9), 0, 1.); m.pridej(skrtnuti(.8, 260, 900, .7), .03, .16); T = .8; m.pridej(sweep(120, 58, T, harm=((1, 1), (2, .3)))*obal(int(T*SR), (0, 0), (.4, .8), (.8, 1), (1, 0)), 0, .38)
+    for i in range(3): m.pridej(n("cello_pizz", 43-2*i, .12, .5, .08), .12+.2*i, .16)
+    return delka(dozvuk(m.x, .7, .16, 2500), 1.15, .3)
+@ef("pismeno_rana", -13)
+def _():
+    m = Mix(.1); m.pridej(skrtnuti(.25, 1400, 250, .5), 0, .22); c = .2; m.pridej(bum(110, 32, .7), c, 1.); m.pridej(bici("Percussion/BDrumNewhit_v3_rr1*"), c, .9); m.pridej(bici("Percussion/Timpani/Timpani2_Hit_v3_rr1*"), c, .5); m.pridej(bici("Percussion/LogDrumLo_MedM_v3_rr1*"), c, .5); m.pridej(spicka(bp(orez(fs(517126), -35), 100, 5000), 0), c, .4)
+    for i, g in enumerate((.35, .22, .14)): m.pridej(spicka(vyska(orez(fs(667284, 0, .4), -35), .8+.1*i), 0), c+.18+.13*i, g*.5)
+    m.pridej(n("roh", 48, .5, .3, .5), c); m.pridej(n("roh", 54, .5, .2, .5), c); return delka(dozvuk(m.x, 1.8, .3, 3000), 2.6, 1.1)
+@ef("potlesk", -16)
+def _():
+    m = Mix(.1)
+    for i, c in enumerate((.10, .56)): m.pridej(skrtnuti(.18, 200, 700, .8), c-.10, .25); m.pridej(bp(nahodny(.13), 180, 1100)*np.exp(-np.linspace(0, 6, int(.13*SR))), c, .5); m.pridej(bum(165-12*i, 62, .14), c, .9); m.pridej(spicka(bp(orez(fs(218214), -28), 150, 2600), 0)[:int(.2*SR)], c, .35)
+    return delka(dozvuk(m.x, .7, .2, 2500), 1.15, .35)
+
+# --- pronásledování, hodiny, vlak ---
+def do_kruhu(x, T):
+    """Přesah za konec smyčky přelije na začátek."""
+    L = int(T*SR); y = np.zeros(L); np.add.at(y, np.arange(len(x)) % L, x); return y
+@ef("guma", -21, True)
+def _():
+    T = 1.5; L = int(T*SR); m = Mix(T)
+    for i in range(6):      # tam a zpátky po papíře, zpátky slaběji a výš
+        d = .23; k = int(d*SR); x = bp(nahodny(d), 500 if i % 2 else 380, 3600 if i % 2 else 2800)*obal(k, (0, 0), (.25, 1), (.7, .9), (1, 0))*(1+.35*np.sin(2*np.pi*(62+6*(i % 3))*np.arange(k)/SR)); m.pridej(spicka(x, 0), i*.25+.01, (.8, .55)[i % 2]); m.pridej(sweep(150, 95, d)*obal(k, (0, 0), (.3, 1), (1, 0)), i*.25+.01, .22)
+    return do_kruhu(m.x, T)
+@ef("balvan", -17, True)
+def _():
+    T = 2.4; L = int(T*SR); t = np.arange(L)/SR; y = kruh_sum(T, pasmo(38, 170, -3))*(1+.35*np.sin(2*np.pi*3*t/T)+.25*np.sin(2*np.pi*5*t/T+1)); m = Mix(T); m.pridej(y, 0, .13); m.pridej(kruh_sum(T, pasmo(300, 1500, -4))*(1+.5*np.sin(2*np.pi*3*t/T)), 0, .025)
+    for c, g in ((0, 1.), (.31, .45), (.62, .7), (.8, .35), (1.05, .5), (1.38, .8), (1.7, .4), (1.9, .65), (2.2, .4)): m.pridej(bum(r_(85, 125), 40, .22), c, .8*g); m.pridej(bici("Percussion/LogDrumLo_MedM_v1_rr1*")[:int(.16*SR)], c, .22*g); m.pridej(spicka(vyska(krok(0, [517126], 120, 5000), r_(.6, .85)), 0), c+.02, .28*g)
+    return do_kruhu(m.x, T)
+@ef("lavina", -17, True)
+def _():
+    T = 6.; y = kruh_sum(T, pasmo(35, 260, -4))*(1+vlneni(T, .22)); v = kruh_sum(T, pasmo(500, 5000, -5))*(1+vlneni(T, .35, (2, 3, 5, 7))); m = Mix(T); m.pridej(y, 0, .16); m.pridej(v, 0, .06)
+    for i in range(22): m.pridej(bum(r_(70, 130), 38, .2), i*T/22+r_(0, .15), r_(.12, .4)); m.pridej(spicka(vyska(krok(i % 4, [384421, 384422, 384423, 384424], 150, 5000), r_(.55, .8)), 0), i*T/22+r_(0, .2), r_(.05, .2))
+    return do_kruhu(m.x, T)
+@ef("oci", -17)
+def _():
+    m = Mix(.1)
+    for c, g in ((0, .9), (.07, .6)): m.pridej(bici("Percussion/Claves1_Hit_v3_rr1*")[:int(.12*SR)], c, .5*g); m.pridej(bici("Percussion/LogDrumHi_MedM_v3_rr1*"), c, .7*g)
+    m.pridej(n("marimba", 51, .5, .7, .3), .09); m.pridej(n("fagot_st", 51, .3, .5, .12), .09); m.pridej(n("roh", 57, .5, .28, .4), .09); m.pridej(n("glock", 87, .5, .12, .4), .1); return delka(dozvuk(m.x, 1., .22), 1.1, .5)
+@ef("obrys", -19)
+def _():
+    m = Mix(.1); p = spicka(orez(bp(fs(428338), 250, 9000), -30), 0); q = spicka(orez(bp(fs(632471), 250, 9000), -30), 0)
+    for c, r, T in ((0, 1.1, .5), (.42, .95, .55), (.9, 1.2, .5), (1.32, 1.35, .35)): z = vyska(p, r)[:int(T*SR)]; m.pridej(okraje(z, .03, .08), c, .7)
+    m.pridej(q, .5, .25); [m.pridej(n("glock", a, .4, .13, .3), c) for a, c in ((79, .1), (84, .55), (88, 1.0), (91, 1.55))]; m.pridej(akord([72, 79], "harfa", .22, .7, .03), 1.55); return delka(dozvuk(m.x, .6, .14), 2.2, .4)
+@ef("den_noc", -16)
+def _():
+    m = Mix(.1); rat = bici("Percussion/Ratchet1-Crank_v1_rr1*")[:int(.05*SR)]
+    for i in range(7): m.pridej(okraje(rat, .0005, .03), .02+.055*i, .35+.04*i)
+    m.pridej(bici("Percussion/LogDrumLo_MedM_v3_rr1*"), .45, .8); m.pridej(bum(120, 50, .2), .45, .6); m.pridej(spicka(orez(fs(696746), -35), 0), .43, .3)
+    for i, q in enumerate((88, 84, 86, 79, 79, 86, 88, 84)): m.pridej(n("glock", q, 1., .5 if i != 7 else .65, .6), .62+.17*i); m.pridej(n("harfa", q-12, .8, .3, .4), .62+.17*i)
+    m.pridej(akord([48, 60, 67], "harfa", .4, 1.3, .03), .62+.17*7); m.pridej(bici("Percussion/BellTree_Stroke2*"), .6, .07); return delka(dozvuk(m.x, 1.3, .25), 3.0, .9)
+@ef("vytrzena_stranka", -17)
+def _():
+    m = Mix(.1); m.pridej(spicka(orez(bp(fs(353125), 300, 10000), -30), 0)[:int(.35*SR)], 0, .4); m.pridej(n("smycce", 63, .5, .2, .3), .05); m.pridej(n("smycce", 68, .5, .14, .3), .05)
+    for c, q, g in ((.12, 75, .4), (.28, 74, .4), (.44, 77, .5)): m.pridej(n("glock", q+12, .5, g*.8, .4), c); m.pridej(n("harfa", q, .6, g, .3), c)
+    m.pridej(akord([60, 67, 72, 76, 79], "harfa", .5, 1.2, .025), .68); m.pridej(akord([84, 88, 91], "glock", .45, 1., .04), .70); m.pridej(n("fletna", 79, .5, .3, .4), .68); m.pridej(trpyt(.5, 7, 88, 105, .2), .8); return delka(dozvuk(m.x, 1.1, .25), 1.9, .7)
+@ef("vlak", -20, True)
+def _():
+    T = 1.4; m = Mix(T)
+    for i in range(4):
+        c = i*T/4; d = .27; k = int(d*SR); x = bp(nahodny(d), 220, 2600 if i % 2 else 3400)*obal(k, (0, 0), (.06, 1), (.35, .45), (1, 0)); m.pridej(spicka(x, 0), c, (.85, .5, .7, .5)[i]); m.pridej(bum(105, 55, .12), c, (.6, .3, .45, .3)[i])
+        for e, g in ((.02, .22), (.10, .14)): m.pridej(bici("Percussion/Triangle3-HitM_v1_rr1*")[:int(.03*SR)], c+e, g*.4); m.pridej(bici("Percussion/Claves1_Hit_v1_rr1*")[:int(.05*SR)], c+e, g)
+    return do_kruhu(m.x, T)
+@ef("pist", -19)
+def _():
+    m = Mix(.1)
+    for c, d in ((0, .22), (.30, .75)):
+        k = int(d*SR); t = np.arange(k)/SR; w = np.minimum(1, t/.05); x = sum(a*np.sin(2*np.pi*np.cumsum(f*(.94+.06*w)*(1+.006*np.sin(2*np.pi*6*t)))/SR) for f, a in ((622, .6), (740, .5), (932, .5), (1244, .16), (1865, .08))); m.pridej((x + bp(nahodny(d), 900, 6000)*.16)*obal(k, (0, 0), (min(.4, .04/d), 1), (.8, .8), (1, 0)), c, .5)
+    return delka(dozvuk(m.x, .9, .22), 1.6, .5)
+@ef("hop_dvere", -16)
+def _():
+    m = Mix(.1); m.pridej(bici("Percussion/LogDrumHi_MedM_v3_rr1*"), 0, .4); m.pridej(spicka(orez(fs(882274), -35), 0), .02, .7); m.pridej(skrtnuti(.2, 250, 1400, .8), 0, .3); m.pridej(bum(180, 65, .15), .13, .9); m.pridej(bp(nahodny(.09), 200, 1400)*np.exp(-np.linspace(0, 6, int(.09*SR))), .13, .4); T = .35; m.pridej(sweep(300, 900, T, harm=((1, 1), (2, .2)))*obal(int(T*SR), (0, 0), (.1, 1), (1, 0)), .16, .22); return delka(dozvuk(m.x, .5, .12), 1.3, .4)
+
 # --- nabídky a knížka ---
 @ef("menu_pohyb", -26)
 def _(): return delka(n("marimba", 79, .1, .8, .08) + .0, .18, .06)

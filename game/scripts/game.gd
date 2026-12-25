@@ -10,19 +10,27 @@ const WORLD_NAMES := ["Perníkový les", "Vodníkův mlýn", "Dračí jeskyně",
 const HATS := ["", "cep_papirova", "cep_kvetiny", "cep_muchomurka", "cep_kuchar", "cep_zajic", "cep_namornik", "cep_carodej", "cep_rytir", "cep_ledova", "cep_drak", "cep_koruna", "cep_duha"]
 const HAT_COST := [0, 2, 5, 8, 11, 15, 19, 23, 27, 31, 35, 40, 45]
 var set_ := {"obtiznost": 0, "hudba": .7, "zvuky": .9, "hlas": 1.0, "kvalita": 1, "pomoc_smer": true, "titulky": true, "vibrace": true, "cela_obrazovka": true}
-var save := {"hrdina": "matysek", "cepice": "", "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false}
+var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false}
 var diff: int:
 	get: return set_.obtiznost
 var test := false            # automatický běh: neukládá, bez zdržování
 var args := {}
 var last_level := ""
 var pad := true
+## Kdo hraje: h = postava, d = ovládání (Vstup). Jeden hráč smí použít cokoli.
+var hraci: Array = [{"h": "kubik", "d": "vse"}]
+const DETI := ["kubik", "anicka", "lucinka"]
+const JMENA := {"kubik": "Kubík", "anicka": "Anička", "lucinka": "Lucka"}
+const HRAC_C := [Color("ff8f2e"), Color("3a8fe0"), Color("e05fa8")]
 
 func _enter_tree() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1); args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	test = args.has("bot") or args.has("snimek")
 	_inputs(); load_all()
+	hraci = [{"h": save.hrdina, "d": "vse"}]
+	for i in int(args.get("hraci", "1")) - 1: hraci.append({"h": DETI.filter(func(q): return not hraci.any(func(w): return w.h == q))[0], "d": "sim"})
+	Input.joy_connection_changed.connect(_ovladac)
 	if args.has("obtiznost"): set_.obtiznost = int(args.obtiznost)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 func _ready() -> void: apply_settings()
@@ -58,13 +66,34 @@ func _inputs() -> void:
 	for q in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]: var e := InputEventJoypadButton.new(); e.button_index = q[1]; InputMap.action_add_event(q[0], e)
 	for a in InputMap.get_actions():      # ovladač smí být připojený jako kterýkoli v pořadí
 		for e in InputMap.action_get_events(a): if e is InputEventJoypadButton or e is InputEventJoypadMotion: e.device = -1
+## Odpojený ovladač hru pozastaví; nově připojený převezme místo po odpojeném.
+func _ovladac(j: int, je: bool) -> void:
+	if hraci.size() < 2: return
+	if je:
+		var mam := Input.get_connected_joypads().map(func(q): return "joy%d" % q)
+		if hraci.any(func(q): return q.d == "joy%d" % j): return
+		for h in hraci: if h.d.begins_with("joy") and not h.d in mam: h.d = "joy%d" % j; settings_changed.emit(); return
+	elif hraci.any(func(q): return q.d == "joy%d" % j) and Hra.L and is_instance_valid(Hra.L) and Hra.L.hud and not get_tree().paused and not Hra.L.finished: Hra.L.hud.pause()
+var posledni := "kb1"        # naposledy použité ovládání
+func nastav_hrace(h: Array) -> void:
+	hraci = h; if h[0].h != save.hrdina: save.cepice2[save.hrdina] = save.cepice; save.hrdina = h[0].h; save.cepice = save.cepice2.get(save.hrdina, "")
+	if h.size() == 1: hraci = [{"h": h[0].h, "d": "vse"}]
+	store()
+func dej_cepici(h: String, c: String) -> void:
+	if h == save.hrdina: save.cepice = c
+	else: save.cepice2[h] = c
+	store()
 func _input(e: InputEvent) -> void:
+	if e is InputEventJoypadButton: posledni = "joy%d" % e.device
+	elif e is InputEventKey: posledni = "kb2" if Vstup.K2.values().any(func(q): return e.physical_keycode in q) else "kb1"
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > .5): pad = true
 	elif e is InputEventKey: pad = false
 ## Popisek tlačítka podle zařízení.
 func key(a: String) -> String:
 	if pad: return {"skok": "A", "drep": "B", "stetec": "X", "pouzit": "Y", "napoveda": "LB", "pauza": "☰"}.get(a, a)
 	return {"skok": "Mezerník", "drep": "Ctrl", "stetec": "F", "pouzit": "E", "napoveda": "H", "pauza": "Esc"}.get(a, a)
+## Čepice patří postavě, každý hráč může mít jinou.
+func cepice(h: String) -> String: return save.cepice if h == save.hrdina else save.cepice2.get(h, "")
 func rumble(w: float, s: float, t: float) -> void:
 	if set_.vibrace and pad and not test:
 		for j in Input.get_connected_joypads(): Input.start_joy_vibration(j, w, s, t)
@@ -76,6 +105,7 @@ func load_all() -> void:
 		if d is Dictionary:
 			for k in d.get("nastaveni", {}): if set_.has(k): set_[k] = d.nastaveni[k]
 			for k in d.get("postup", {}): if save.has(k): save[k] = d.postup[k]
+			if not save.hrdina in DETI: save.hrdina = "kubik"
 			set_.obtiznost = clampi(int(set_.obtiznost), 0, 2); set_.kvalita = clampi(int(set_.kvalita), 0, 2); save.kapky = int(save.kapky)
 func store() -> void:
 	if test: return

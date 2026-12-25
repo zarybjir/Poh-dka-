@@ -18,22 +18,34 @@ var look := Vector3.ZERO  # natočení hlavy
 var talk := 0.0
 var limp := 1.0
 const N := ["telo", "hlava", "ruka_l", "ruka_p", "predlokti_l", "predlokti_p", "noha_l", "noha_p", "oko_l", "oko_p", "usta", "klobouk", "dlan_p", "kridlo_l", "kridlo_p", "ocas", "ocas2", "celist", "usi_l", "usi_p", "stit", "barva"]
+var mek: Mekky
+var mrk := 1.0                 # mrkání 0..1
 var krok := 1.0                 # délka kroku, kratší pod dlouhou sukní
-func _init(model := "matysek") -> void:
+const VYSKA := {"kubik": .90, "lucinka": 1.10}
+func _init(model := "kubik") -> void:
 	if model in ["jezibaba", "princezna", "kral", "rampouch"]: krok = .4
-	m = Mats.model(model, true); add_child(m)
+	m = Mats.model(model, true); add_child(m); mek = null; m.scale = Vector3.ONE * float(VYSKA.get(model, 1.0))
 	for k in N:
 		var q := m.find_child(k, true, false)
 		if q: n[k] = q; rest[k] = q.transform
-	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT; if m.find_child("rad_l", true, false) or m.find_child("mekke", true, false): mek = Mekky.new(self, model)
 func play(a: String, l := .35) -> void: act = a; act_t = 0.0; act_len = l
-func squash(v: float) -> void: _sv = v
+func squash(v: float) -> void:
+	_sv = v; if mek: mek.dopad(-v * 7.0)
 func r(k: String, e: Vector3, w := 1.0) -> void:
 	if n.has(k): _tg[k] = (_tg.get(k, Vector3.ZERO) as Vector3).lerp(e, w)
 var _tg := {}
 var _cur := {}
 var _y := 0.0
 func _process(dt: float) -> void:
+	if mek:
+		_blink -= dt; mrk = 1.0
+		if pose == "spi": mrk = .10
+		elif _blink < .14: mrk = absf(_blink - .07) / .07 * .9 + .1
+		if _blink < 0: _blink = randf_range(1.6, 4.2)
+		if act != "": act_t += dt; if act_t >= act_len: act = ""
+		mek.tick(dt); if talk > 0.0: talk -= dt
+		return
 	_t += dt; _tg.clear(); var y := 0.0; var s := sin(_t * 2.0); var sp := speed
 	_ph += dt * (6.0 + 7.5 * sp) if sp > .02 else 0.0
 	var a := sin(_ph); var fast := 14.0
@@ -93,8 +105,17 @@ func _process(dt: float) -> void:
 var _flap := 5.0
 var _amp := .35
 func wings(f: float, a: float) -> void: _flap = f; _amp = a
+## Posun a měřítko čepice podle hrdiny; pod čepicí se skrývá jen Kubíkův ježek.
+const CEP := {"kubik": [Vector3(0, -.004, 0), 1.0], "anicka": [Vector3(0, .004, 0), 1.0], "lucinka": [Vector3(0, .004, 0), .985]}
 func hat(nm: String) -> void:
 	if not n.has("klobouk"): return
-	for c in n.klobouk.get_children(): c.queue_free()
-	if nm != "": n.klobouk.add_child(Mats.model(nm, true))
+	for c in n.klobouk.get_children():
+		if mek: for q in c.find_children("v_*", "", true, false): mek.vis.erase(q)
+		c.queue_free()
+	var kdo: String = mek.jmeno if mek else ""
+	if nm != "":
+		var h := Mats.model(nm, true); n.klobouk.add_child(h); var o: Array = CEP.get(kdo, [Vector3.ZERO, 1.0]); h.position = o[0]; h.scale = Vector3.ONE * float(o[1])
+		if mek: for q in h.find_children("v_*", "", true, false): mek.vis[q] = [Mekky.P3.new(Vector3.ZERO, 75, 5.0), q.transform]
+		var vr := h.find_child("vrtule", true, false); if vr: vr.create_tween().set_loops().tween_property(vr, "rotation:y", TAU, .8).from(0.0)
 	var cu := find_child("cupryna", true, false); if cu: cu.visible = nm == ""
+	if kdo == "kubik": var vl := m.find_child("v_vlasy", true, false); if vl: vl.visible = nm == ""

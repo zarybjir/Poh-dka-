@@ -4,7 +4,10 @@ extends Vec
 var tiles := {}
 var cnt := 0
 var done := false
-var _last := Vector2i(999, 999)
+const NIC := Vector2i(999, 999)
+var _last := NIC
+var _kde := {}            # hráč -> políčko, na kterém stojí
+var _ma: Hrac = null
 func setup() -> void:
 	var rows: Array = p.mapa; m = Node3D.new(); add_child(m)
 	for j in rows.size():
@@ -15,16 +18,22 @@ func one() -> bool: return p.get("jeden_tah", false) and Game.diff > 0 or p.get(
 func _col(k: Vector2i) -> Color: return Color.from_hsv(fmod((k.x + k.y) * .09, 1.0), .6, 1.0)
 func tick(_dt: float) -> void:
 	if done: return
-	var d := pl().global_position - global_position; var k := Vector2i(roundi(d.x), roundi(d.z)); var inside: bool = tiles.has(k) and absf(d.y) < .4 and pl().is_on_floor()
-	if inside and k != _last:
-		_last = k
+	for h in L.hraci:
+		if one() and is_instance_valid(_ma) and _ma != h: continue      # jeden tah patří tomu, kdo ho začal
+		_krok(h)
+		if done: return
+func _krok(h: Hrac) -> void:
+	var d := h.global_position - global_position; var k := Vector2i(roundi(d.x), roundi(d.z)); var inside: bool = tiles.has(k) and absf(d.y) < .4 and h.is_on_floor(); var l: Vector2i = _kde.get(h, NIC)
+	if inside and k != l:
+		_kde[h] = k; _last = k
+		if one(): _ma = h
 		if not tiles[k][1]:
 			tiles[k][1] = true; cnt += 1; Mats.tint(tiles[k][0], _col(k)); Zvuk.play("kapka", .8 + cnt * .04, -4); _hop(tiles[k][0])
 			if cnt == tiles.size(): done = true; Zvuk.play("vyreseno"); flag(); L.fountain(global_position + Vector3(1, 1, 1))
 		elif one(): reset()
-	elif not tiles.has(k): 
-		if one() and _last.x != 999 and cnt > 0 and pl().is_on_floor(): reset()
-		_last = Vector2i(999, 999)
+	elif not tiles.has(k):
+		if one() and l != NIC and cnt > 0 and h.is_on_floor(): _last = NIC; reset()
+		if h.is_on_floor(): _kde.erase(h); if _ma == h: _ma = null
 func _hop(q: Node3D) -> void: var tw := create_tween(); tw.tween_property(q, "position:y", .14, .08); tw.tween_property(q, "position:y", .03, .15)
 func reset() -> void:
 	if cnt <= 1: 

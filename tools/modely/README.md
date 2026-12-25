@@ -15,3 +15,11 @@ Po změně: `godot --headless --path game --import`, pak náhled skutečným st�
 `koren` > `telo` (boky) > `hlava` (krk), `ruka_l`, `ruka_p` (ramena) > `predlokti_l`, `predlokti_p` (lokty) > `dlan_p` (prázdný, úchop štětce); `koren` > `noha_l`, `noha_p` (kyčle, noha i s botou míří dolů).
 Pod `hlava`: `oko_l`, `oko_p` (počátek ve středu oka, mrká se změnou výšky), `usta` (volitelné), `klobouk` (prázdný, vršek hlavy). Dále podle postavy: `kridlo_l`, `kridlo_p`, `ocas`, `celist`, `usi_l`, `usi_p`.
 Kaňky bez končetin: `koren` > `telo` (počátek u země, hra ho mačká a natahuje) > `oko_l`, `oko_p`, `usta`.
+
+## Měkké postavy (platí pro všechny)
+Pokyn uživatele: **méně detailů, žádná strnulost.** Vzor: `mekke.py` (kubik, anicka, lucinka). Pohyb dělá `game/scripts/mekky.gd`: pánev, krk, hlava, ruce a nohy jsou na pružinách, končetiny jsou gumové trubice, které kreslí hra.
+- Málo velkých oblých dílů, čistá barva s jemným přechodem (`hladka.ciste`), žádné textury, záhyby, knoflíčky navíc. Každá postava se pozná podle siluety a jedné věci.
+- Tvary spojovat hladce (`un(.03–.06, ...)`), žádné ostré hrany.
+- Obličej: tmavé oválné oči s odleskem, smějící se oči `rad_l/p`, tváře, pusa `usta` (výška = otevření).
+- Vše, co může vlát (vlasy, uši, ocas, cíp, sukně, plášť, vousy, čepice), je vlastní uzel `v_<jméno>` s počátkem v místě uchycení. Hra ho rozhýbe sama.
+- Uzly: `telo` (počátek pánev), `hlava` (krk), `oko_*`, `rad_*`, `usta`, `klobouk`, `cupryna`, `dlan_*` (zápěstí), `bota_*` (kotník).

@@ -36,7 +36,7 @@ var _sm := 1.0
 func setup() -> void:
 	d = T[druh]; hp = d.hp + (1 if Game.diff == 2 and druh in ["tlustokanka", "plivnik"] else 0); radius = d.r; height = d.h; stompable = d.stomp; home = global_position; rig = Rig.new(druh); add_child(rig); _sm = Hra.diff(.68, 1.0, 1.28); _cd = randf_range(.6, 1.6)
 	if druh == "letavka": rig.wings(14, .7); _y = 1.25
-func pl() -> Hrac: return L.player
+func pl() -> Hrac: return L.hrac(global_position)
 func _ok(q: Vector3) -> bool: return absf(L.floor_at(q.x, q.z) - home.y) < .2 and L.is_floor(q.x, q.z) and _clear(q)
 func _clear(q: Vector3) -> bool:
 	for v in L.things: if (v is Bedna or v is Kasna or v is Kalisek or v is Sokl or v is Paka or (v is Brana and not v.open)) and Vector2(v.global_position.x - q.x, v.global_position.z - q.z).length() < radius + v.reach + .25: return false

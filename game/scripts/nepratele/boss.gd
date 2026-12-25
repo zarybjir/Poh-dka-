@@ -27,7 +27,8 @@ func setup() -> void:
 	ar = p.get("r", 7.0); rig = Rig.new(model()); add_child(rig); hpm = p.get("hp", Hra.diff(3, 4, 5)); hp = hpm; rig.rotation.y = atan2(face.x, face.z); _stars = Node3D.new(); add_child(_stars); _stars.position.y = height + .5; for i in 3: var s := Mats.model("tvar_hvezda", true); s.scale = Vector3.ONE * .45; s.position = Vector3(cos(i * TAU / 3) * .8, 0, sin(i * TAU / 3) * .8); _stars.add_child(s)
 	_stars.visible = false; init()
 func init() -> void: pass
-func pl() -> Hrac: return L.player
+func _chran(v: float) -> void: for h in L.hraci: h.inv = v
+func pl() -> Hrac: return L.hrac(global_position)
 func begin() -> void: active = true; Zvuk.music(p.get("hudba", "boss")); L.hud.boss(1.0); started()
 func started() -> void: go("cekej")
 func go(s: String) -> void: st = s; t = 0.0
@@ -56,9 +57,9 @@ func hit() -> void:
 	else: weak = 0.0; hurt_react()
 func hurt_react() -> void: go("cekej")
 func defeat() -> void:
-	dead = true; active = false; L.hud.boss(0.0); Zvuk.play("boss_konec"); pl().inv = 99.0; for e in L.enemies: if is_instance_valid(e) and e != self and e.has_method("die") and not e.dead: e.die()
+	dead = true; active = false; L.hud.boss(0.0); Zvuk.play("boss_konec"); _chran(99.0); for e in L.enemies: if is_instance_valid(e) and e != self and e.has_method("die") and not e.dead: e.die()
 	for s in L.get_children(): if s is Strela or s is Vlna: s.queue_free()
-	L.fountain(global_position + Vector3.UP * 2); L.malba.splash(global_position, 40.0, 14.0); await outro(); L.set_flag("boss", true); pl().inv = 1.0; Zvuk.music(Game.WORLDS[L.world])
+	L.fountain(global_position + Vector3.UP * 2); L.malba.splash(global_position, 40.0, 14.0); await outro(); L.set_flag("boss", true); _chran(1.0); Zvuk.music(Game.WORLDS[L.world])
 func outro() -> void: rig.pose = "smutny"; await get_tree().create_timer(1.0).timeout
 func clampa(q: Vector3, m := .8) -> Vector3: var v := q - c; v.y = 0; return c + v.limit_length(ar - m)
 func spawn(d: String, q: Vector3) -> void: var e := Nepritel.new(); e.L = L; e.druh = d; e.p = {"dosah": 20.0}; q = clampa(q); e.position = Vector3(q.x, c.y, q.z); L.enemies.append(e); L.add_child(e); e.setup(); e.stun = 1.0; L.burst(e.global_position + Vector3.UP * .4, Color("4a3b86"), 12)

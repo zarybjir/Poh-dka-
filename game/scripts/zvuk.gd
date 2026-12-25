@@ -43,7 +43,7 @@ func play(k: String, pitch := 1.0, db := 0.0, pos: Variant = null) -> void:
 	var e: Dictionary = idx.get("efekty", {}).get(k, {}); var v: Array = e.get("varianty", [k]); var s := _stream("efekty", str(v[randi() % v.size()]).get_basename().get_file())
 	if s == null: return
 	if pos != null and Hra.L and is_instance_valid(Hra.L) and Hra.L.player:
-		var d: float = Hra.L.player.global_position.distance_to(pos); db -= maxf(0, d - 5.0) * 1.8
+		var d: float = Hra.L.hrac(pos).global_position.distance_to(pos); db -= maxf(0, d - 5.0) * 1.8
 		if db < -36: return
 	var p := _pl[_pi]; _pi = (_pi + 1) % _pl.size(); p.stream = s; p.pitch_scale = pitch; p.volume_db = db + float(e.get("db", 0)); p.play()
 ## Smyčka řízená hlasitostí 0..1.

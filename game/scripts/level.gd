@@ -2,6 +2,7 @@ class_name Level
 extends Node3D
 ## Základ úrovně: stavba terénu a věcí, příznaky hádanek, rozhovory, průběh.
 signal dipped(c: String)
+signal priznak(k: String)
 const VOID := -1000.0
 var id := ""
 var world := 0
@@ -11,7 +12,10 @@ var ter := Teren.new()
 var malba := Malba.new()
 var cam := Kamera.new()
 var hud: Hud
-var player: Hrac
+var player: Hrac          # první hráč
+var hraci: Array[Hrac] = []
+var klice := 0
+var _mimo := 0.0
 var jiskra: Jiskra
 var things: Array[Vec] = []
 var enemies: Array = []
@@ -39,6 +43,10 @@ var ready_ := false
 var music := ""
 var _env: WorldEnvironment
 var solve_failed := ""
+var herci := {}           # kdo mluví -> Rig na scéně
+var zoom := 0.0           # odstup kamery při scéně, 0 = běžný
+var _sc := 0
+var _preskoc := false
 
 # ---------------------------------------------------------------- stavba
 func build() -> void: pass                       # přepíše úroveň
@@ -120,7 +128,8 @@ func nearest_enemy(p: Vector3, r: float) -> Node3D:
 	return b
 
 # ---------------------------------------------------------------- příznaky
-func set_flag(k: String, v: bool) -> void: flags[k] = v
+func set_flag(k: String, v: bool) -> void:
+	var nova: bool = v and not flags.get(k, false); flags[k] = v; if nova: priznak.emit(k)
 func get_flag(k: String) -> bool: return flags.get(k, false)
 ## "a&b", "a|b", "!a"; & má přednost.
 func cond(e: String) -> bool:
@@ -133,14 +142,19 @@ func cond(e: String) -> bool:
 
 # ---------------------------------------------------------------- spuštění
 func prepare() -> void:     # běží ve vlákně
-	styl = Styly.S[Game.WORLDS[world]].duplicate(true); build(); ter.styl = styl; ter.build()
+	styl = Styly.S[Game.WORLDS[world]].duplicate(true); styl.svet = Game.WORLDS[world]; styl.doba = clampi(int(id[2]) - 1, 0, 2); build(); ter.styl = styl; ter.build()
 	for c in ter.cells: min_y = minf(min_y, ter.cells[c][0])
-	_scatter(); _water()
+	_scatter(); _water(); if Game.hraci.size() > 1: _zmer()
 func _ready() -> void:
 	Hra.L = self
 	_env = WorldEnvironment.new(); _env.environment = Styly.environment(styl); add_child(_env); add_child(Styly.sun(styl)); add_child(ter); add_child(malba); malba.setup(Rect2(ter.bounds))
 	hud = Hud.new(); hud.L = self; add_child(hud)
-	player = Hrac.new(); player.L = self; player.position = start_p; player.safe = start_p; add_child(player)
+	for i in Game.hraci.size():
+		var h := Hrac.new(); h.L = self; h.por = i; h.kdo = Game.hraci[i].h; h.vst = Vstup.new(Game.hraci[i].d); h.position = start_p + Vector3(0, 0, [0, 1.1, -1.1][i]); if not is_floor(h.position.x, h.position.z): h.position = start_p
+		h.position.y = floor_at(h.position.x, h.position.z); h.safe = h.position; hraci.append(h)
+	player = hraci[0]; for h in hraci: add_child(h)
+	if hraci.any(func(h): return h.vst.d == "sim"): var st := Stin.new(); st.L = self; st.name = "stin"; add_child(st)
+	Game.settings_changed.connect(func(): for h in hraci: h.vst.d = Game.hraci[h.por].d)
 	jiskra = Jiskra.new(); jiskra.L = self; add_child(jiskra); jiskra.global_position = start_p + Vector3(-1, 2, 0)
 	for t in things:
 		if t is Kulisa and not t.p.has("y"): t.position.y = ter.any_height(t.position.x, t.position.z)
@@ -150,23 +164,72 @@ func _ready() -> void:
 	_make_drops(); add_child(cam); cam.jump_to(start_p); cam.current = true
 	malba.splash(start_p, 12.0, 14.0, 1.0)
 	if styl.get("tma", false): var l := OmniLight3D.new(); l.light_color = Color(1, .85, .6); l.light_energy = 1.3; l.omni_range = 6.5; l.position = Vector3(0, 1.6, 0); player.add_child(l)
-	Zvuk.music(music if music != "" else Game.WORLDS[world]); Zvuk.ambient(Game.WORLDS[world]); hud.refresh(); ready_ = true; began()
+	if styl.get("tma", false): for h in hraci.slice(1): var l2 := OmniLight3D.new(); l2.light_color = Color(1, .85, .6); l2.light_energy = .8; l2.omni_range = 5.0; l2.position = Vector3(0, 1.6, 0); h.add_child(l2)
+	Zvuk.music(music if music != "" else Game.WORLDS[world]); Zvuk.ambient(Game.WORLDS[world]); hud.refresh(); ready_ = true; Pribeh.kamaradi(self); began()
 func began() -> void: pass
 func _process(dt: float) -> void:
 	time += dt
 	if not player: return
-	if not player.dead: cam.target = cam.target.lerp(player.global_position + player.dir * (.8 if not player.frozen else 0.0), 1.0 if time < .1 else minf(1, dt * 6.0))
+	if not Game.args.has("odstup"): cam.odst = zoom if zoom > 0.0 else 33.0 if enemies.any(func(e): return is_instance_valid(e) and e is Boss and e.active and not e.dead) else 28.5
+	_sleduj(dt)
 	cam.look = Input.get_vector("pohled_l", "pohled_p", "pohled_d", "pohled_n", .25)
+	if _sc > 0 and Input.is_action_just_pressed("pauza"): _preskoc = true; hud.advance.emit()
 	if Input.is_action_just_pressed("napoveda") and not talking and not finished: ask_hint()
 	_drops_upd()
 	if Game.diff == 0 and hint != "" and not talking: _stuck += dt; if _stuck > 75: _stuck = 0; ask_hint()
+## Kamera sleduje střed mezi hráči a podle rozestupu se oddálí. Kdo zůstane mimo obraz, toho bublina odnese k ostatním.
+func _sleduj(dt: float) -> void:
+	var zivi := hraci.filter(func(h): return not h.dead)
+	if hraci.size() == 1:
+		if not player.dead: cam.target = cam.target.lerp(player.global_position + player.dir * (.8 if not player.frozen else 0.0), 1.0 if time < .1 else minf(1, dt * 6.0))
+		return
+	if zivi.is_empty(): zivi = hraci
+	var mn := Vector2(1e9, 1e9); var mx := -mn; var y := 0.0
+	for h in zivi: var q := Vector2(h.global_position.dot(Kamera.right()), h.global_position.dot(Kamera.up_dir())); mn = mn.min(q); mx = mx.max(q); y += h.global_position.y / zivi.size()
+	var c := (mn + mx) * .5; cam.target = cam.target.lerp(Kamera.right() * c.x + Kamera.up_dir() * c.y + Vector3.UP * y, 1.0 if time < .1 else minf(1, dt * 5.0))
+	var s := maxf((mx.x - mn.x) / 11.0, (mx.y - mn.y) / 8.5); if not Game.args.has("odstup") and zoom <= 0.0: cam.odst = maxf(cam.odst, 28.5 * clampf(s, 1.0, 1.35))
+	if s > 1.42 and _sc == 0 and zivi.size() > 1: _mimo += dt
+	else: _mimo = 0.0
+	if _mimo > .8:
+		_mimo = 0.0; var l: Hrac = zivi[0]; for h in zivi: if postup(h.global_position) - postup(l.global_position) < (3.0 if h.aktiv < l.aktiv else -3.0): l = h
+		l.za(parak(l), false)
+## Vzdálenost od začátku po podlaze: kdo ji má menší, ten je vzadu.
+var _dal := {}
+func _zmer() -> void:
+	var f := [Vector2i(floori(start_p.x), floori(start_p.z))]; _dal[f[0]] = 0; var i := 0
+	while i < f.size():
+		var c: Vector2i = f[i]; i += 1
+		for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: if not _dal.has(c + o) and (ter.cells.has(c + o) or ter.holes.has(c + o)): _dal[c + o] = _dal[c] + 1; f.append(c + o)
+func postup(p: Vector3) -> float: return _dal.get(Vector2i(floori(p.x), floori(p.z)), p.x)
+## Nejbližší jiný hráč, který není v bublině.
+func parak(h: Hrac) -> Hrac:
+	var b: Hrac = null
+	for q in hraci: if q != h and not q.dead and (b == null or q.global_position.distance_to(h.global_position) < b.global_position.distance_to(h.global_position)): b = q
+	return b
+func vidno(p: Vector3) -> bool: var q := p - cam.target; return absf(q.dot(Kamera.right())) < 7.0 and absf(q.dot(Kamera.up_dir())) < 6.0
+## Všichni hráči se vrátí ke kašně.
+func do_kasny() -> void: for h in hraci: h._za = null; h.dead = false; h.bubble(checkpoint + Vector3(0, 0, [0, .7, -.7][h.por]), false)
+func ke_kasne() -> void:
+	for h in hraci: h._za = null; h.dead = false; h.bubble(checkpoint + Vector3(0, 0, [0, .7, -.7][h.por]), true)
+## Nejbližší hráč k místu p.
+func hrac(p: Vector3) -> Hrac:
+	if hraci.size() == 1: return player
+	var b: Hrac = null; var bd := 1e9
+	for h in hraci: var d := h.global_position - p; var l := Vector2(d.x, d.z).length() + absf(d.y) * 2.0 + (1000.0 if h.dead else 0.0); if l < bd: bd = l; b = h
+	return b
+func u(p: Vector3, r: float) -> bool: return hraci.any(func(h): return not h.dead and h.global_position.distance_to(p) < r)
+func mraz(v: bool) -> void: for h in hraci: h.frozen = v
 func _physics_process(_dt: float) -> void:
 	if beams_dirty or (beams.size() > 0 and Engine.get_physics_frames() % 6 == 0):
 		beams_dirty = false; var hit := []; for b in beams: hit += b.trace()
 		for t in things: if t is Krystal: t.lit(t in hit)
 	things = things.filter(func(q): return is_instance_valid(q)); enemies = enemies.filter(func(q): return is_instance_valid(q) and not q.gone)
-func respawned() -> void: for t in things: t.respawn()
-func to_checkpoint() -> void: for t in things: if t is Bedna and not t.floating and not t.moving and t.global_position.distance_to(t.home) > .1 and not _on_plate(t): t.go_home()
+func respawned() -> void: _sbirej(true); for t in things: t.respawn()
+## Odložené věci, ke kterým se od kašny nedá dostat, se vrátí na své místo.
+func _sbirej(vse := false) -> void: for t in things: if t is Nosit and not t.used and not hraci.any(func(h): return h.held == t) and t.enabled and t.global_position.distance_to(t.home) > .3 and (vse or not u(t.global_position, 3.0)): t.go_home()
+func to_checkpoint() -> void:
+	_sbirej(true)
+	for t in things: if t is Bedna and not t.floating and not t.moving and t.global_position.distance_to(t.home) > .1 and not _on_plate(t): t.go_home()
 func _on_plate(b: Vec) -> bool:
 	for t in things: if t is Deska and t.v and t.global_position.distance_to(b.global_position) < .7: return true
 	return false
@@ -179,7 +242,9 @@ func _make_drops() -> void:
 	for d in _drops:
 		var q := MeshInstance3D.new(); q.mesh = me; q.position = d[0]; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(q); q.set_instance_shader_parameter("odstin", Color.from_hsv(fmod(d[0].x * .045 + d[0].z * .03 + 10.0, 1.0), .62, 1.0)); q.set_instance_shader_parameter("zar", za); d[1] = q
 func _drops_upd() -> void:
-	var p := player.global_position + Vector3(0, .5, 0); var i := 0
+	for h in hraci: _drops_h(h)
+func _drops_h(h: Hrac) -> void:
+	var p := h.global_position + Vector3(0, .5, 0); var i := 0
 	for d in _drops:
 		i += 1
 		if d[2]: continue
@@ -191,7 +256,7 @@ var _streak := 0
 var _st := 0.0
 func got_drops(n: int, pos: Vector3) -> void:
 	drops_n += n; Game.save.kapky += n; Zvuk.play("kapka", 1.0 + minf(_streak, 12) * .05, -5); burst(pos, Color.from_hsv(randf(), .6, 1), 5); hud.refresh()
-	if drops_n % 50 < n and drops_n >= 50 and player.heal(): Zvuk.play("srdicko")
+	if drops_n % 50 < n and drops_n >= 50 and hrac(pos).heal(): Zvuk.play("srdicko")
 func got_letter(n: int, pos: Vector3) -> void:
 	letters[str(n)] = true; var a: Array = Game.save.pismena.get(id, []); if not float(n) in a and not n in a: a.append(n); Game.save.pismena[id] = a; Game.store()
 	Zvuk.play("pismeno"); burst(pos, Color(1, .85, .3), 26, "hvezda"); fly_to_hud(pos, "pismeno"); hud.refresh(); Game.rumble(.3, .5, .3)
@@ -217,7 +282,7 @@ func fly_to_hud(p: Vector3, what: String) -> void: hud.fly(cam.unproject_positio
 ## Hádanka vyřešená: rozlije barvu; když je cíl daleko, kamera ho ukáže.
 func solved(v: Vec, r: float, far: bool) -> void:
 	malba.splash(v.global_position, r); Zvuk.play("rozliti", 1.0, -3); _stuck = 0
-	if far and not Game.test and not player.dead: cam.focus = v.global_position; player.frozen = true; await get_tree().create_timer(1.9).timeout; cam.focus = null; if not talking: player.frozen = false
+	if far and not Game.test and not player.dead and not talking: cam.focus = v.global_position; mraz(true); await get_tree().create_timer(1.9).timeout; cam.focus = null; if not talking: mraz(false)
 func wrong(_v: Vec) -> void:
 	_wrong += 1
 	if _wrong >= Hra.diff(2, 4, 99): _wrong = 0; ask_hint()
@@ -233,21 +298,58 @@ func jiskra_say(k: String, once := false) -> void:
 ## Rozhovor, během kterého hrdina stojí. Tlačítkem se přeskakuje.
 func talk(ids: Array, who: Node = null) -> void:
 	if talking: return
-	talking = true; player.frozen = true; player.velocity = Vector3.ZERO; if who is Vec: cam.focus = (who.global_position + player.global_position) * .5
-	for k in ids:
-		var l := Zvuk.say(k); if who is Npc and Zvuk.who(k) != "jiskra": who.rig.talk = l
-		await hud.speak(k, l, false)
-	hud.close_speech(); Zvuk.hush(); if who is Npc and is_instance_valid(who): who.rig.talk = 0
-	cam.focus = null; talking = false; player.frozen = false; player._buf = 0
+	scena((who.global_position + player.global_position) * .5 if who is Vec else null); for k in ids: await rekni(k, who)
+	konec_sceny()
+# ---------------------------------------------------------------- scény
+## Začne scénu: hrdina stojí, kamera se podívá na místo f. Scény se smějí vnořit. Tlačítko pauzy scénu přeskočí.
+func scena(f: Variant = null) -> void:
+	_sc += 1; talking = true; mraz(true); for h in hraci: h.velocity = Vector3.ZERO
+	if f != null: cam.focus = f
+	hud.pruhy(true)
+func konec_sceny() -> void:
+	_sc = maxi(0, _sc - 1); hud.close_speech(); Zvuk.hush()
+	if _sc == 0: talking = false; mraz(false); for h in hraci: h._buf = 0
+	if _sc == 0: cam.focus = null; zoom = 0.0; _preskoc = false; hud.pruhy(false)
+func rychle() -> bool: return _preskoc or (Game.test and not Game.args.has("sceny"))
+func dl(s: float) -> float: return .02 if rychle() else s
+func cekej(s: float) -> void:
+	await get_tree().physics_frame; var k := 0.0
+	while k < s and not rychle(): await get_tree().process_frame; k += get_process_delta_time()
+## Řekne větu. Vypravěč ji píše nahoru na pás papíru, ostatní mluví v bublině.
+func rekni(k: String, who: Node = null) -> void:
+	var w := Zvuk.who(k); var g: Rig = herci.get(w); if g == null and who is Npc and not w in ["jiskra", "vypravec", "kankal"]: g = who.rig
+	var l := 0.0 if rychle() else Zvuk.say(k); if is_instance_valid(g): g.talk = maxf(l, .1)
+	if w == "jiskra": jiskra.hop()
+	await hud.speak(k, l, false); if is_instance_valid(g): g.talk = 0
+## Dva unesení: děti, za které nikdo nehraje, a místo hrajících dětí Perníček a Myšák.
+func jini() -> Array: return (["anicka", "kubik", "lucinka"].filter(func(q): return not Game.hraci.any(func(h): return h.h == q)) + ["pernicek", "mysak"]).slice(0, 2)
+## Postava se zjeví v obláčku inkoustu.
+func objev(druh: String, x: float, z: float, y := VOID, kdo := "") -> Rig:
+	var r := Rig.new(druh); add_child(r); r.global_position = Vector3(x, y if y > VOID else floor_at(x, z), z); r.rotation.y = -.785; r.scale = Vector3.ONE * .05; r.create_tween().tween_property(r, "scale", Vector3.ONE, dl(.35)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); burst(r.global_position + Vector3.UP * .7, Color("4a3b86"), 18); Zvuk.play("prasknuti", .8); if kdo != "": herci[kdo] = r
+	return r
+func zmiz(r: Rig) -> void:
+	if not is_instance_valid(r): return
+	burst(r.global_position + Vector3.UP * .7, Color("4a3b86"), 18); Zvuk.play("prasknuti", 1.1); var t := r.create_tween(); t.tween_property(r, "scale", Vector3.ONE * .03, dl(.2)); t.tween_callback(r.queue_free)
+## Postava dojde nebo doskáče na místo.
+func dojdi(r: Rig, x: float, z: float, dur: float, skok := 0.0) -> void:
+	var a := r.global_position; var g := Vector3(x, floor_at(x, z) if is_floor(x, z) else a.y, z); r.rotation.y = atan2(g.x - a.x, g.z - a.z); r.speed = 1.0; r.pose = "beh" if skok <= 0.0 else "skok"
+	var t := create_tween(); t.tween_method(func(k: float): if is_instance_valid(r): r.global_position = a.lerp(g, k) + Vector3.UP * sin(k * PI) * skok, 0.0, 1.0, dl(dur)); await t.finished
+	if is_instance_valid(r): r.speed = 0.0; r.pose = "stoj"; if skok > 0.0: r.squash(-.25)
+## Věc přidaná až za hry.
+func pridej(c: GDScript, x: float, z: float, p := {}) -> Vec:
+	var v := dej(c, x, z, p)
+	if v: add_child(v); v.setup()
+	return v
 ## Slovní hádanka: tři obrázky, vrací true při správné odpovědi.
 func riddle(k: String, who: Npc) -> bool:
-	talking = true; player.frozen = true; var l := Zvuk.say(k); who.rig.talk = l; var ok: bool = await hud.ask(k, Hadanky.H[k], l); Zvuk.hush(); who.rig.talk = 0
+	scena(); var l := Zvuk.say(k); who.rig.talk = l; var ok: bool = await hud.ask(k, Hadanky.H[k], l); Zvuk.hush(); who.rig.talk = 0
 	if ok: Zvuk.play("spravne")
 	else: Zvuk.play("spatna_barva")
-	talking = false; player.frozen = false; player._buf = 0; return ok
+	konec_sceny(); return ok
 func finish() -> void:
 	if finished: return
-	finished = true; player.frozen = true; player.velocity = Vector3.ZERO; malba.splash(player.global_position, 120.0, 40.0); fountain(player.global_position + Vector3.UP * 2); Zvuk.music("vitezstvi"); Zvuk.play("rozliti")
+	finished = true; mraz(true); for h in hraci: h.velocity = Vector3.ZERO
+	malba.splash(player.global_position, 120.0, 40.0); fountain(player.global_position + Vector3.UP * 2); Zvuk.music("vitezstvi"); Zvuk.play("rozliti")
 	var h: Dictionary = Game.save.hotovo.get(id, {}); Game.save.hotovo[id] = {"cas": minf(h.get("cas", 1e9), time), "kapky": maxi(int(h.get("kapky", 0)), drops_n), "z": drops_all, "obt": maxi(int(h.get("obt", 0)), Game.diff)}; Game.store()
 	if Game.test: return
 	await ended(); await get_tree().create_timer(1.6).timeout; hud.results()

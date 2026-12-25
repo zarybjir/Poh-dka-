@@ -2,7 +2,8 @@ class_name Kamera
 extends Camera3D
 const DIR := Vector3(-.707, 0, .707)
 var target := Vector3.ZERO
-var dist := 33.0
+var dist := 28.5             # běžný odstup, při souboji s bossem se oddálí
+var odst := 28.5
 var pitch := 38.0
 var look := Vector2.ZERO
 var shake := 0.0
@@ -15,7 +16,7 @@ func _init() -> void:
 	var s := ShaderMaterial.new(); s.shader = preload("res://shaders/tus.gdshader"); s.render_priority = -100; q.material_override = s; add_child(q)
 func jump_to(p: Vector3) -> void: target = p; _p = p; _place()
 func _process(dt: float) -> void:
-	_t += dt; var g: Vector3 = focus if focus != null else target + right() * look.x * 4.0 + up_dir() * look.y * 4.0
+	_t += dt; dist = lerpf(dist, odst, 1.0 - exp(-dt * 1.5)); var g: Vector3 = focus if focus != null else target + right() * look.x * 4.0 + up_dir() * look.y * 4.0
 	_p = _p.lerp(g, 1.0 - exp(-dt * (2.6 if focus != null else 5.0))); shake = maxf(0, shake - dt * 1.6); _place()
 func _place() -> void:
 	var a := deg_to_rad(pitch); var o := DIR * cos(a) + Vector3.UP * sin(a); var sh := shake * shake * .5

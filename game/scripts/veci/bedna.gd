@@ -28,10 +28,10 @@ func _drag(q: Hrac, d: Vector3) -> void:
 func _go(g: Vector3, dur: float) -> void:
 	moving = true; var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS); tw.tween_property(self, "global_position", g, dur)
 	tw.tween_callback(func():
-		var f := L.floor_at(g.x, g.z); var hole := L.hole_at(g.x, g.z); var land := f; var top := L.crate_top(g, self)
+		var f: float = L.floor_at(g.x, g.z); var hole: bool = L.hole_at(g.x, g.z); var land := f; var top: float = L.crate_top(g, self)
 		if top > f: land = top
 		if land > g.y - .05: moving = false; return
-		var wet = hole and not is_nan(L.hole_level(g.x, g.z)) and p.get("druh", "") != "kamen"; var tw2 := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		var wet: bool = hole and not is_nan(L.hole_level(g.x, g.z)) and p.get("druh", "") != "kamen"; var tw2 := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 		if hole and top <= Level.VOID + 1: land = L.hole_level(g.x, g.z) - .55 if wet else g.y - 9.0
 		tw2.tween_property(self, "global_position:y", land, clampf(sqrt(absf(g.y - land)) * .28, .1, .8)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw2.tween_callback(func():

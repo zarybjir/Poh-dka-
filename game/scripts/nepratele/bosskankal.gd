@@ -13,7 +13,7 @@ func started() -> void: _next(); go("cekej")
 func _next() -> void:
 	want = _seq[(hpm - hp) % _seq.size()]
 	if _ic: _ic.queue_free()
-	_ic = Ikona.new(); add_child(_ic); _ic.position.y = 2.75; _ic.setup(Game.SHAPE[want], 1.0); _sh.visible = true; _sh.set_instance_shader_parameter("odstin", Hra.c(want))
+	_ic = Ikona.new(); add_child(_ic); _ic.position.y = 2.75; _ic.setup(Game.SHAPE[want], 1.0); _sh.visible = true; _sh.set_instance_shader_parameter("odstin", Hra.c(want)); _sh.set_instance_shader_parameter("plna", 1.0)
 func act(dt: float) -> void:
 	match st:
 		"cekej": turn(to_pl()); if t > Hra.diff(1.2, .8, .5): _n += 1; go(["strel", "kanky", "strel", "kruh"][_n % 4])

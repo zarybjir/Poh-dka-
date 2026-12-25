@@ -27,7 +27,7 @@ func build() -> void:
 	dej(Brana, 68.8, -23.5, {"kdyz": "boss"}); dej(Cil, 75, -23.5)
 func _process(dt: float) -> void:
 	super(dt)
-	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and player.global_position.distance_to(Vector3(60, 0, -23.5)) < 7.2: boss_.begin()
+	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(60, 0, -23.5), 7.2): boss_.begin()
 func solve(b: Bot) -> void:
 	await b.go(12.5, -3); await b.jump(13.4, -6.2); await b.go(13.1, -8.4); await b.at(t[0], -.2, 1.0); await b.go(13.6, -5.6); await b.go(14, -3.4); await b.go(21.6, -2.6); await b.use(23, -2.6); await b.flag("s1")
 	await b.go(21.5, 4); await b.go(21.5, 6.6); await b.use(22, 7.6); await b.go(21.5, 3.4); await b.use(23, 3.4); await b.flag("s2")

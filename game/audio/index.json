@@ -54,6 +54,24 @@
    "db": 0,
    "delka": 104.73
   },
+  "konec": {
+   "soubor": "hudba/konec.ogg",
+   "smycka": true,
+   "db": 0,
+   "delka": 60.0
+  },
+  "honicka": {
+   "soubor": "hudba/honicka.ogg",
+   "smycka": true,
+   "db": 0,
+   "delka": 40.0
+  },
+  "ticho": {
+   "soubor": "hudba/ticho.ogg",
+   "smycka": true,
+   "db": 0,
+   "delka": 30.0
+  },
   "vitezstvi": {
    "soubor": "hudba/vitezstvi.ogg",
    "smycka": false,
@@ -466,6 +484,125 @@
     "efekty/led_klouzani.ogg"
    ],
    "smycka": true,
+   "db": 0
+  },
+  "guma": {
+   "varianty": [
+    "efekty/guma.ogg"
+   ],
+   "smycka": true,
+   "db": 0
+  },
+  "balvan": {
+   "varianty": [
+    "efekty/balvan.ogg"
+   ],
+   "smycka": true,
+   "db": 0
+  },
+  "lavina": {
+   "varianty": [
+    "efekty/lavina.ogg"
+   ],
+   "smycka": true,
+   "db": 0
+  },
+  "oci": {
+   "varianty": [
+    "efekty/oci.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "obrys": {
+   "varianty": [
+    "efekty/obrys.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "den_noc": {
+   "varianty": [
+    "efekty/den_noc.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "vytrzena_stranka": {
+   "varianty": [
+    "efekty/vytrzena_stranka.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "vlak": {
+   "varianty": [
+    "efekty/vlak.ogg"
+   ],
+   "smycka": true,
+   "db": 0
+  },
+  "pist": {
+   "varianty": [
+    "efekty/pist.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "hop_dvere": {
+   "varianty": [
+    "efekty/hop_dvere.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "nitka": {
+   "varianty": [
+    "efekty/nitka.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "razitko": {
+   "varianty": [
+    "efekty/razitko.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "promena": {
+   "varianty": [
+    "efekty/promena.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "skrt": {
+   "varianty": [
+    "efekty/skrt.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "ruka": {
+   "varianty": [
+    "efekty/ruka.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "pismeno_rana": {
+   "varianty": [
+    "efekty/pismeno_rana.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "potlesk": {
+   "varianty": [
+    "efekty/potlesk.ogg"
+   ],
+   "smycka": false,
    "db": 0
   },
   "kolo": {

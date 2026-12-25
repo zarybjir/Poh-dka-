@@ -1,0 +1,36 @@
+class_name Pribeh
+## Scény příběhu, které se odehrávají přímo v úrovních.
+## Začátek hry: tři děti na nitkách, Kaňkal přestřihne nitky hrdinovi, zbylé dvě děti někdo vytáhne do nebe.
+static func zacatek(L: Level) -> void:
+	var h := L.player; var o := L.start_p; L.scena(o + Vector3(1.6, .4, .3)); L.zoom = 21.0; L.jiskra.visible = false; var k := L.jini(); var d := []; var nt := [Nitky.na(L, h.rig, 3)]; h.rig.set_meta("nitky", true); h.dir = Vector3(-.3, 0, .9); h.brush.visible = false
+	for i in 2: var r := Rig.new(k[i]); L.add_child(r); r.global_position = o + Vector3(1.7 * (i + 1), 0, .25 * (i + 1)); r.rotation.y = -.5; r.pose = "nitky"; d.append(r); L.herci[k[i]] = r; nt.append(Nitky.na(L, r, 3))
+	await L.cekej(.8); await L.rekni("s11_1")
+	var ka := L.objev("kankal", o.x + .3, o.z + 1.9, Level.VOID, "kankal"); await L.cekej(.5); ka.play("mavnuti", .5); await L.rekni("s11_2"); await L.hud.skrtni(); ka.play("mavnuti", .4); await L.cekej(.18)
+	nt[0].strihni(9); h.rig.set_meta("nitky", false); h.rig.squash(-.4); await L.cekej(.7); h.rig.pose = "jasa"; h.rig.set_meta("poza", "jasa"); await L.cekej(1.0); h.rig.remove_meta("poza"); await L.rekni("s11_3")
+	# stín obří ruky a dvě děti letí vzhůru
+	var ru := Ruka.new(); L.add_child(ru); ru.global_position = o + Vector3(8, 11, -5); ru.scale = Vector3.ONE * 1.6; var tw := L.create_tween(); tw.tween_property(ru, "global_position", o + Vector3(4.6, 9.4, -1.6), L.dl(1.1)).set_trans(Tween.TRANS_SINE); Zvuk.play("ruka"); await tw.finished; ru.sevreni = 1.0; L.cam.shake = .4
+	ka.pose = "pad"
+	for i in 2:
+		var r: Rig = d[i]; r.pose = "bublina"; var t := L.create_tween(); t.tween_property(r, "global_position:y", 1.6, L.dl(.5)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); Zvuk.play("nitka", .7); await L.rekni("pomoc_" + k[i])
+	L.dojdi(ka, o.x + 2.4, o.z + .6, .5, 1.6)
+	var t2 := L.create_tween().set_parallel(); for r in d: t2.tween_property(r, "global_position:y", 13.0, L.dl(.9)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	t2.tween_property(ru, "global_position:y", 19.0, L.dl(1.0)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN); await t2.finished
+	for q in d + [ru]: q.queue_free()
+	for n in nt: n.queue_free()
+	L.herci.erase(k[0]); L.herci.erase(k[1]); await L.cekej(.4)
+	if is_instance_valid(ka): ka.pose = "smutny"; await L.cekej(.9); await L.dojdi(ka, o.x + 6.0, o.z - .6, .7); L.zmiz(ka); L.herci.erase("kankal")
+	await L.rekni("s11_5"); L.jiskra.visible = true; L.cam.focus = null; await L.rekni("s11_6"); h.brush.visible = true; h.dir = Vector3(1, 0, 0); L.konec_sceny()
+## Kaňkal přepíše vypravěči větu: vypravěč čte, Kaňkal škrtne, promena() změní svět.
+static func prepis(L: Level, kam: Vector3, kde: Vector3, prvni: String, kanka: String, promena: Callable, potom := []) -> void:
+	L.scena(kam); await L.cekej(.3); await L.rekni(prvni); var ka := L.objev("kankal", kde.x, kde.z, kde.y, "kankal"); await L.cekej(.35); ka.play("mavnuti", .5)
+	if kanka != "": await L.rekni(kanka)
+	ka.play("mavnuti", .5); await L.hud.skrtni(); await promena.call(); await L.cekej(.5); ka.pose = "jasa"
+	for k in potom: await L.rekni(k)
+	L.zmiz(ka); L.herci.erase("kankal"); await L.cekej(.25); L.konec_sceny()
+## Zachráněné děti stojí na začátku dalších úrovní a mávají.
+static func kamaradi(L: Level) -> void:
+	var i := Game.ORDER.find(L.id); var k := L.jini(); var n := (1 if i > 5 else 0) + (1 if i > 11 else 0)
+	if L.id == "u53": return
+	for q in n:
+		var r := Rig.new(k[q]); L.add_child(r); var x := L.start_p.x - 1.7; var z := L.start_p.z + (-1.2 if q == 0 else 1.3); r.global_position = Vector3(x, L.floor_at(x, z), z); r.rotation.y = PI / 2 - .5; r.pose = "jasa"
+		L.get_tree().create_timer(3.0 + q, false).timeout.connect(func(): if is_instance_valid(r): r.pose = "stoj")

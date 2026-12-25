@@ -22,7 +22,7 @@ func build() -> void:
 	boss_ = BossKral.new(); boss_.L = self; boss_.p = {"r": 9.8, "stred": [55, .5]}; boss_.position = Vector3(57, 1.5, .5); enemies.append(boss_); dej(Brana, 66.4, .5, {"kdyz": "boss"}); dej(Cil, 75.4, .8)
 func _process(dt: float) -> void:
 	super(dt)
-	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and player.global_position.distance_to(Vector3(55, 1.5, .5)) < 8.4: boss_.begin()
+	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(55, 1.5, .5), 8.4): boss_.begin()
 func solve(b: Bot) -> void:
 	for q in o:
 		if player.color != "o": await b.go(10, -2.4); await b.at(kr, 0, 1.1, true); await b.go(10.4, 0); await b.at(ky, 0, -1.1, true)

@@ -23,10 +23,10 @@ func build() -> void:
 func _process(dt: float) -> void:
 	super(dt)
 	if boss_ == null or not is_instance_valid(boss_): return
-	if not boss_.active and not boss_.dead and player and player.global_position.distance_to(Vector3(58, 0, .5)) < 8.2: boss_.begin()
+	if not boss_.active and not boss_.dead and player and u(Vector3(58, 0, .5), 8.2): boss_.begin()
 	if boss_.dead and get_flag("boss") and not _konec: _konec = true; _vybarvi()
 func _vybarvi() -> void:
-	player.frozen = true; await get_tree().create_timer(.6).timeout; await talk(["kankal_1", "kankal_2"]); await talk(["jiskra_kankal"]); player.frozen = true; boss_.colorize(); malba.splash(boss_.global_position, 60.0, 20.0); Zvuk.play("rozliti"); Zvuk.music("zaver"); await get_tree().create_timer(1.6).timeout; await talk(["kankal_3", "kankal_4"]); set_flag("konec", true); fountain(Vector3(63.4, 1, .5))
+	mraz(true); await get_tree().create_timer(.6).timeout; await talk(["kankal_1", "kankal_2"]); await talk(["jiskra_kankal"]); mraz(true); boss_.colorize(); malba.splash(boss_.global_position, 60.0, 20.0); Zvuk.play("rozliti"); Zvuk.music("zaver"); await get_tree().create_timer(1.6).timeout; await talk(["kankal_3", "kankal_4"]); set_flag("konec", true); fountain(Vector3(63.4, 1, .5))
 func solve(b: Bot) -> void:
 	await b.go(9.4, -1); await b.melody(ml); await b.go(16.6, -.5); await b.go(18.2, -4.4)
 	var cs := [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1]] if Game.diff == 0 else [[0, 0], [0, 1], [0, 2]]

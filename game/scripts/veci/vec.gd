@@ -4,6 +4,7 @@ extends Node3D
 var L: Level
 var p := {}
 var id := ""
+var kdo: Hrac = null      # kdo věc naposledy zvedl
 var enabled := true
 var reach := 0.0          # poloměr věci, přičítá se k dosahu
 var m: Node3D
@@ -15,9 +16,10 @@ func solid(size: Vector3, off := Vector3.ZERO, layer := 8) -> AnimatableBody3D:
 	var b := AnimatableBody3D.new(); b.sync_to_physics = false; b.collision_layer = layer; b.collision_mask = 0; var c := CollisionShape3D.new(); var s := BoxShape3D.new(); s.size = size; c.shape = s; c.position = off; b.add_child(c); add_child(b); return b
 func on(k := "kdyz") -> bool: return L.cond(p.get(k, ""))
 func flag(v := true) -> void: if id != "": L.set_flag(id, v)
-func pl() -> Hrac: return L.player
-func near(r: float, h := 1.2) -> bool:
-	var d := pl().global_position - global_position; return absf(d.y) < h and Vector2(d.x, d.z).length() < r and not pl().dead
+## Nejbližší hráč.
+func pl() -> Hrac: return L.hrac(global_position)
+func near(r: float, h := 1.2) -> bool: return u_mne(pl(), r, h)
+func u_mne(q: Hrac, r: float, h := 1.2) -> bool: var d := q.global_position - global_position; return absf(d.y) < h and Vector2(d.x, d.z).length() < r and not q.dead
 func can_use(_pl: Hrac) -> bool: return false
 func use(_pl: Hrac) -> void: pass
 func paintable() -> bool: return false

@@ -1,0 +1,54 @@
+# Partitura: jak má každá úroveň hrát
+
+Svět je kniha, kterou někdo právě píše. Tři pravidla, ze kterých roste všechno ostatní:
+
+1. **Písmeno mění věc.** Kdo vymění písmeno ve slově, změní svět (KOST → MOST).
+2. **Vypravěč určuje, co se stane.** První tři světy mluví pravdu. Od Rampoucha lže a hráč se učí dělat opak.
+3. **Co visí na nitce, to neposlouchá samo sebe.** Nitky jde přestřihnout.
+
+Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hrozba čeká na hráče. Dobrodružství = přibude klamná možnost. Hrdina = dvě myšlenky najednou a hrozba nečeká.
+
+| Úroveň | Vlastní nápad | Napínavá pasáž | Příběh | Světlo |
+|---|---|---|---|---|
+| 1-1 Na kraji lesa | KOST → MOST | přestřižené nitky, ruka z nebe | děti jsou loutky, Kaňkal stříhá | ráno |
+| 1-2 Muchomůrková stezka | vypravěčova věta se přepíše a most zmizí; ROSA → KOSA | **Ruka hledá**: stín obří ruky přejíždí stezku, schovat se jde jen pod klobouk muchomůrky | Kaňkal vypadá jako zloděj | odpoledne |
+| 1-3 Perníková chaloupka | tvary, vybarvené dlaždice | Velká kaňka na nitkách | ježibaba chce varovat a zkamení na nitkách | podvečer |
+| 2-1 Leknínová tůň | mlýnské kolo jako výtah | déšť žab, lekníny se pod dopady potápějí | vypravěč píše nesmysly, protože spěchá | ráno |
+| 2-2 Mlýnský náhon | VLK → VLAK | **Jízda vlakem**, za ním guma maže koleje, větve a klády | poprvé je vidět, že stránku někdo maže | odpoledne |
+| 2-3 Vodníkův dvůr | odražené bubliny stříhají nitky | vodník usne uprostřed věty | záchrana prvního kamaráda | podvečer |
+| 3-1 Dračí brána | HORA → NORA | **Balvan** v úzké chodbě, výklenky | hora se brání | tma |
+| 3-2 Krystalový sál | paprsky, světlo jako klíč | tma: jen lucerna drží stíny dál | Kaňkal beze slova rozsvítí celý sál motýly | krystaly |
+| 3-3 Škvárkovo hnízdo | DRAK → RAK | souboj, kde se zlo zmenší na raka | drak se bál, že bude zapomenut | láva |
+| 4-1 Zasněžená pláň | LED → MED | **Lavina** | medvěd | ráno |
+| 4-2 Klouzavý labyrint | **Obrys**: hráč se nechá obkreslit a obrys drží desku | vypravěč přepíše slunce na vánici | vypravěč poprvé otevřeně zuří | vánice |
+| 4-3 Palác krále Rampoucha | nitky drží i lustry, ustřižený lustr spadne | souboj | **zvrat**: král prozradí, kdo drží nitky, záchrana druhého kamaráda | podvečer |
+| 5-1 Zakletá knihovna | **Vypravěč lže**: dveře, které doporučí, jsou past; HAD → HRAD | ruka hledá mezi regály | hráč poprvé neposlechne | okna |
+| 5-2 Věž s hodinami | **Den a noc**: ručička přepíná, na hvězdy se dá šlapat jen v noci; NIC → NOC | věž se pod hráčem maže | Kaňkal: „Jsem jen tečka.“ | den a noc |
+| 5-3 Inkoustový trůn | KONEC → NEKONEC | písmena jako obři, ruce loutkaře | Vypravěč je slovo KONEC | tma, pak úsvit |
+
+## Tajemství a bonusy
+
+**Druhá slova.** Klamná písmena nejsou chyba, jsou to tajemství. Místo „špatně“ se stane něco veselého, slovo se pak vrátí a hádanka jde dořešit.
+
+| Slovo | Řešení | Tajné slovo | Co se stane |
+|---|---|---|---|
+| KOST | MOST | HOST | přijde host s motýlkem, ukloní se a nechá dárek |
+| ROSA | KOSA | BOSA | hrdinovi na chvíli zmizí boty a skáče výš |
+| HORA | NORA | KORA | z hory se svlékne kůra a pod ní je truhla |
+| LED | MED | LEV | ledový lev zařve a rozhází kapky |
+| HAD | HRAD | HLAD | had dostane hlad a vyplivne, co snědl |
+| NIC | NOC | MÍČ | spadne obří míč, do kterého jde kopat |
+| VLK | VLAK | VLEK | vlk hrdinu kousek poveze |
+
+**Vytržené stránky.** V každé úrovni jedna, schovaná: za vodopádem, pod kloboukem, za tajným slovem, na místě, kam se dostanou jen dva spolu (sám hráč k němu má delší cestu). Celkem 15.
+
+**Album v knize** ukáže nalezené stránky složené do jednoho obrázku a odemyká bonusy. Kapky barvy jsou měna, stránky jsou klíč:
+
+- 3 stránky: duhový štětec (stopa za každým mávnutím)
+- 5 stránek: bonus **Honička**, nekonečný útěk před gumou, sám i ve třech
+- 7 stránek: hraje se i za Kaňkala
+- 9 stránek: bonus **Kulovačka** na zamrzlém rybníce pro dva až tři hráče
+- 12 stránek: velké hlavy
+- 15 stránek: tajná úroveň **Tečka**, příběh Kaňkala, než utekl z věty
+
+Nejlehčí obtížnost odemkne vše také, stránky na ní prozradí Jiskra cinknutím.

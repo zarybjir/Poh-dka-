@@ -17,5 +17,5 @@ func ring(by: bool) -> void:
 	_cd = .35; _l = 1.0; Zvuk.play("zvonek_%d" % (p.ton + 1)); pop(1.35); L.burst(global_position + Vector3.UP * .8, Color(HUE[p.ton]), 8)
 	if by and mel: mel.rung(p.ton)
 func tick(dt: float) -> void:
-	_cd -= dt; _l = maxf(0, _l - dt * 2.5); Mats.flash(m, Color(1, 1, .9, _l * .6)); var d := pl().global_position - global_position
-	if Vector2(d.x, d.z).length() < .65 and d.y > .35 and d.y < 1.0 and pl().velocity.y < -.5: pl().bounce(6.5); ring(true)
+	_cd -= dt; _l = maxf(0, _l - dt * 2.5); Mats.flash(m, Color(1, 1, .9, _l * .6));
+	for h in L.hraci: var d := h.global_position - global_position; if Vector2(d.x, d.z).length() < .65 and d.y > .35 and d.y < 1.0 and h.velocity.y < -.5: h.bounce(6.5); ring(true)

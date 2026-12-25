@@ -9,7 +9,7 @@ var _wait := 0.0
 var _scr: ScrollContainer
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	var l := Dekorace.new(); add_child(l); l.les(); add_child(cam); cam.pitch = 24; cam.dist = 30; cam.jump_to(Vector3(2.0, 1.2, -.6)); cam.current = true
+	var l := Dekorace.new(); add_child(l); l.les(); add_child(cam); cam.pitch = 24; cam.dist = 30; cam.odst = 30; cam.jump_to(Vector3(2.0, 1.2, -.6)); cam.current = true
 	_ui = CanvasLayer.new(); add_child(_ui); var cr := ColorRect.new(); Ui.full(cr); var cm := ShaderMaterial.new(); cm.shader = preload("res://shaders/papir.gdshader"); cm.set_shader_parameter("papir", Mats.tex("papir")); cr.material = cm; cr.mouse_filter = Control.MOUSE_FILTER_IGNORE; _ui.add_child(cr)
 	_root = Control.new(); Ui.full(_root); _root.theme = Ui.theme(); _ui.add_child(_root); main(); Zvuk.music("menu"); Zvuk.ambient("les")
 func _logo(v: Control) -> void:
@@ -25,21 +25,17 @@ func main() -> void:
 	h.add_child(Ui.button("Nastavení", func(): _swap(Ui.settings(main)))); h.add_child(Ui.button("Zdroje", _credits)); h.add_child(Ui.button("Konec", func(): Game.store(); get_tree().quit()))
 	await get_tree().process_frame; Ui.focus_first(h)
 func _go(has: bool) -> void:
+	if not await Vyber.otevri(_ui): main(); return
 	if not has: _difficulty()
 	else: Main.I.book(_world())
 func _world() -> int:
 	for i in Game.ORDER.size(): if not Game.save.hotovo.has(Game.ORDER[i]): return i / 3
 	return 0
 func _difficulty() -> void:
-	var p := PanelContainer.new(); var v := Ui.vbox(16); p.add_child(v); var h := Ui.label("Vyber hrdinu a obtížnost", 64, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h)
-	var row := Ui.hbox(30); v.add_child(row); var bs := []
-	for k in [["matysek", "Matýsek"], ["anicka", "Anička"]]:
-		var b := Button.new(); b.toggle_mode = true; b.custom_minimum_size = Vector2(300, 340); for e in [["normal", "karta"], ["focus", "karta_f"], ["hover", "karta_f"], ["pressed", "karta_f"]]: b.add_theme_stylebox_override(e[0], Ui.box(e[1], 40, 20))
-		var iv := Ui.vbox(0); Ui.full(iv); iv.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(iv); iv.add_child(Ui.icon(k[0], 230)); var n := Ui.label(k[1], 44); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; iv.add_child(n); row.add_child(b); bs.append(b)
-		b.focus_entered.connect(func(): Game.save.hrdina = k[0]; Zvuk.play("menu_pohyb"); Ui.wiggle(b); for q in bs: q.modulate = Color.WHITE if q == b else Color(.75, .72, .75)); b.pressed.connect(func(): Zvuk.play("menu_ok"); v.get_child(2).grab_focus())
+	var p := PanelContainer.new(); var v := Ui.vbox(16); p.add_child(v); var h := Ui.label("Jak těžká má hra být?", 64, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h)
 	var o := [["Pohádka – pro nejmenší hráče", 0], ["Dobrodružství – pro zkušenější", 1], ["Hrdina – pro odvážné", 2]]
 	for q in o: v.add_child(Ui.button(q[0], func(): Game.set_.obtiznost = q[1]; Game.store(); Main.I.book(0), 40))
-	v.add_child(Ui.button("Zpět", main, 36)); _swap(p); bs[0].grab_focus()
+	v.add_child(Ui.button("Zpět", main, 36)); _swap(p)
 func _ask_new() -> void:
 	var p := PanelContainer.new(); var v := Ui.vbox(20); p.add_child(v); v.add_child(Ui.label("Uložený postup se smaže.", 48)); var n := Ui.button("Ponechat postup", main); v.add_child(n)
 	v.add_child(Ui.button("Smazat a začít znovu", func(): Game.save.hotovo = {}; Game.save.pismena = {}; Game.save.kapky = 0; Game.save.uvod = false; Game.save.zaver = false; Game.save.cepice = ""; Game.store(); _difficulty())); _swap(p)
@@ -54,4 +50,4 @@ func _process(dt: float) -> void:
 	_t += dt; var lg := _root.find_child("logo", true, false)
 	if lg: for c in lg.get_children(): c.position.y = sin(_t * 1.6 + c.get_meta("i") * .5) * 9.0
 	cam.target = Vector3(2.0 + sin(_t * .16) * 1.0, 1.2, -.6 + cos(_t * .13) * .6)
-	if Input.is_action_just_pressed("ui_cancel") and lg == null: main()
+	if Input.is_action_just_pressed("ui_cancel") and lg == null and _ui.get_children().all(func(q): return not q is Vyber): main()

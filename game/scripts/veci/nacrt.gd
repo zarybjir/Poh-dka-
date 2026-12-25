@@ -37,7 +37,7 @@ func live(fx: bool) -> void:
 		"r":
 			_hb = Houba.new(); _hb.L = L; _hb.p = {"v": p.get("v", 12.0)}; add_child(_hb); _hb.setup(); _hb.pop(1.4); Zvuk.play("skok_houba", 1.2)
 		"b":
-			_w = Fx.column(.8, 1.0); add_child(_w); _b = AnimatableBody3D.new(); _b.sync_to_physics = false; _b.collision_layer = 1; var cs := CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = .95; s.height = .3; cs.shape = s; cs.position.y = -.15; _b.add_child(cs); add_child(_b); t = 0
+			_w = Fx.column(.8, 1.0); add_child(_w); _b = AnimatableBody3D.new(); _b.sync_to_physics = false; _b.collision_layer = 0; var cs := CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = .95; s.height = .3; cs.shape = s; cs.position.y = -.15; _b.add_child(cs); add_child(_b); t = 0
 		"y":
 			m = _bridge(); add_child(m); var i := 0
 			for q in m.get_children(): q.material_override = Fx.glow_mat(Color(1, .84, .3), 1.0, false); q.scale = Vector3.ONE * .01; var tw := create_tween(); tw.tween_interval(i * .07); tw.tween_property(q, "scale", Vector3.ONE, .3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); i += 1
@@ -58,8 +58,9 @@ func tick(dt: float) -> void:
 	if done:
 		if p.barva == "b":
 			var h: float = p.get("h", 2.5); var per: float = 5.5; var k := fmod(t, per) / per; var y := h * (smoothstep(0.0, .28, k) - smoothstep(.72, .96, k)); var o := _b.position.y; _b.position.y = y; Fx.set_column(_w, .85, y); if near(9.0, 9.0): Zvuk.loop("gejzir", .5)
-			var d := pl().global_position - _b.global_position; _b.collision_layer = 0 if d.y < -.03 else 1
-			if Vector2(d.x, d.z).length() < 1.0 and d.y > -h - .3 and d.y < .3 and pl().velocity.y <= .1: pl().global_position.y = move_toward(pl().global_position.y, _b.global_position.y + .01, dt * 7.0); pl().velocity.y = 0
+			for q in L.hraci:
+				var d := q.global_position - _b.global_position
+				if Vector2(d.x, d.z).length() < 1.0 and d.y > -h - .3 and d.y < .3 and q.velocity.y <= .1 and not q.dead: q.global_position.y = move_toward(q.global_position.y, _b.global_position.y + .01, dt * 7.0); q.velocity.y = 0; q._op = .06
 		elif p.barva == "o":
 			var f := part("plamen"); if f: f.scale = Vector3.ONE * (1.0 + .08 * sin(t * 11.0)) + Vector3.UP * .1 * sin(t * 7.0)
 			if near(7.0, 5.0): Zvuk.loop("ohen", .4)

@@ -36,13 +36,13 @@ func _physics_process(dt: float) -> void:
 		if back:
 			if is_instance_valid(who) and global_position.distance_to(who.global_position + Vector3.UP) < 1.3: who.hit_by_bubble(); _end()
 		else:
-			var p := L.player.global_position + Vector3.UP * .5
+			var h := L.hrac(global_position); var p := h.global_position + Vector3.UP * .5
 			if Game.diff == 0: var w := (p - global_position); w.y = 0; vel = vel.lerp(w.normalized() * vel.length(), dt * .6)
-			if global_position.distance_to(p) < .72: L.player.hurt(global_position); _end()
+			if global_position.distance_to(p) < .72: h.hurt(global_position); _end()
 		if t > 9: _end()
 		return
 	var k := clampf(t / dur, 0, 1); _ball.global_position = a.lerp(b, k) + Vector3.UP * sin(k * PI) * 2.2; _ball.scale = Vector3.ONE * (1 + .15 * sin(t * 20)); (_mk.material_override as ShaderMaterial).set_shader_parameter("k", k)
 	if k >= 1.0:
-		Zvuk.play("plac_inkoust", 1, -6, b); L.burst(b + Vector3.UP * .1, Color("4a3b86"), 10); var q := L.player.global_position - b; if absf(q.y) < .9 and Vector2(q.x, q.z).length() < .85: L.player.hurt(b)
+		Zvuk.play("plac_inkoust", 1, -6, b); L.burst(b + Vector3.UP * .1, Color("4a3b86"), 10); for h in L.hraci: var q := h.global_position - b; if absf(q.y) < .9 and Vector2(q.x, q.z).length() < .85: h.hurt(b)
 		queue_free()
 func _end() -> void: gone = true; dead = true; L.burst(global_position, Color(.6, .6, 1), 10); Zvuk.play("prasknuti", 1, -4); queue_free()

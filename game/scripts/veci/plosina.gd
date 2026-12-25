@@ -14,17 +14,18 @@ func setup() -> void:
 	_b = AnimatableBody3D.new(); _b.collision_layer = 1; _b.collision_mask = 0; _b.sync_to_physics = false; var c := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = _s; c.shape = bs; c.position.y = -_s.y * .5; _b.add_child(c); add_child(_b)
 	_pts = [global_position]
 	for a in p.get("body", []): _pts.append(Vector3(a[0], a[1], a[2]))
-func riding() -> bool:
-	var d := pl().global_position - global_position; return absf(d.x) < _s.x * .5 + .15 and absf(d.z) < _s.z * .5 + .15 and d.y > -.15 and d.y < .35 and pl().is_on_floor()
+func riding() -> bool: return L.hraci.any(jede)
+func jede(h: Hrac) -> bool:
+	var d := h.global_position - global_position; return absf(d.x) < _s.x * .5 + .15 and absf(d.z) < _s.z * .5 + .15 and d.y > -.15 and d.y < .35 and not h.dead and h.is_on_floor()
 func tick(dt: float) -> void:
-	var r := riding(); _dip = lerpf(_dip, .07 if r else 0.0, .15); m.position.y = -_dip + sin(t * 1.6) * .025
+	var js := L.hraci.filter(jede); var r := js.size() > 0; _dip = lerpf(_dip, .07 if r else 0.0, .15); m.position.y = -_dip + sin(t * 1.6) * .025
 	if _pts.size() < 2 or not on(): _b.constant_linear_velocity = Vector3.ZERO; return
 	if p.get("jizda", false):
 		if not r and _w <= 0 and _i == 0: return
 	if _w > 0:
 		_w -= dt; return
 	var g := _pts[(_i + _fw) % _pts.size()] if not p.get("jizda", false) else _pts[clampi(_i + _fw, 0, _pts.size() - 1)]; var sp: float = p.get("rychlost", 2.0) * Hra.diff(.85, 1.0, 1.15); var o := global_position; global_position = global_position.move_toward(g, sp * dt); var d := global_position - o
-	if r: pl().global_position += d
+	for h in js: h.global_position += d
 	for q in L.things: if q is Bedna and absf(q.global_position.x - o.x) < _s.x * .5 and absf(q.global_position.z - o.z) < _s.z * .5 and absf(q.global_position.y - o.y) < .3: q.global_position += d
 	if global_position.distance_to(g) < .01:
 		if p.get("jizda", false):

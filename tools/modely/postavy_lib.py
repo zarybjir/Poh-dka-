@@ -91,10 +91,13 @@ def spoj(*L):
     r = L[0]
     for x in L[1:]: r = r+x
     return r
-def _krok(f, V, it=4, e=1e-3):
-    for _ in range(it): d = f(V); g = np.stack([f(V+q)-f(V-q) for q in np.eye(3)*e], 1)/(2*e); V = V-g*(d/np.maximum((g*g).sum(1), .05))[:, None]
+def _krok(f, V, it=4, e=1e-3, lim=None):
+    for _ in range(it):
+        d = f(V); g = np.stack([f(V+q)-f(V-q) for q in np.eye(3)*e], 1)/(2*e); D = g*(d/np.maximum((g*g).sum(1), .05))[:, None]
+        if lim: D *= np.minimum(1, lim/np.maximum(np.linalg.norm(D, axis=1), 1e-9))[:, None]
+        V = V-D
     return V
-def sit(f, lo, hi, res=.02, dec=.44):
+def sit(f, lo, hi, res=.02, dec=.44, lim=None):
     """Síť z libovolné SDF (surface nets + dotažení na povrch). lo, hi = rohy oblasti."""
     lo = v3(lo); hi = v3(hi); n = np.ceil((hi-lo)/res).astype(int)+1
     g = np.stack(np.meshgrid(*[lo[i]+np.arange(n[i])*res for i in range(3)], indexing="ij"), -1); D = np.concatenate([f(c) for c in np.array_split(g.reshape(-1, 3), max(1, g.size//600000))]).reshape(n); I = D < 0
@@ -117,12 +120,12 @@ def sit(f, lo, hi, res=.02, dec=.44):
             if not len(q): continue
             def at(du, dw): r = q.copy(); r[:, u] += du; r[:, w] += dw; return idx[r[:, 0], r[:, 1], r[:, 2]]
             Q = np.stack([at(-1, -1), at(0, -1), at(0, 0), at(-1, 0)], 1); F.append(Q if want else Q[:, ::-1])
-    V = _krok(f, V); s = Sit(V, np.vstack(F)); return zjemni(s, f, dec) if dec < 1 else s
-def zjemni(s, f=None, pomer=.5):
+    V = _krok(f, V, lim=lim); s = Sit(V, np.vstack(F)); return zjemni(s, f, dec, lim) if dec < 1 else s
+def zjemni(s, f=None, pomer=.5, lim=None):
     """Zjednoduší síť (decimace) na daný poměr stěn."""
     me = bpy.data.meshes.new("d"); me.from_pydata(s.V.tolist(), [], s.F); o = bpy.data.objects.new("d", me); bpy.context.scene.collection.objects.link(o)
     m = o.modifiers.new("d", "DECIMATE"); m.ratio = pomer; e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
-    V = A([v.co[:] for v in e.vertices]); F = [tuple(p.vertices) for p in e.polygons]; bpy.data.objects.remove(o); return Sit(_krok(f, V, 2) if f else V, F)
+    V = A([v.co[:] for v in e.vertices]); F = [tuple(p.vertices) for p in e.polygons]; bpy.data.objects.remove(o); return Sit(_krok(f, V, 2, lim=lim) if f else V, F)
 def paprsek(f, O, D, L=2., n=60):
     """Průsečík paprsků zvenku: od bodů O směrem D, najde první povrch f."""
     O = np.broadcast_to(v3(O), D.shape); t = np.zeros(len(D))
@@ -258,7 +261,7 @@ class Postava:
     def uzel(s, name, loc, rodic="koren"): s.u[name] = (rodic, v3(loc)); return s
     def dej(s, uzel, S, c="#ffffff", m="hladka", stin=1., hrana=None):
         """Vloží síť do uzlu. c = barva nebo funkce, stin = síla zapečeného zastínění, hrana = úhel (stupně) od kterého je hrana ostrá."""
-        C = (c if callable(c) else mal(c))(S.V, S.normaly()); s.d.setdefault(uzel, []).append((S, C, m, stin, hrana)); return s
+        C = (c if callable(c) else mal(c))(getattr(S, "barvit", S.V), getattr(S, "nor", None) if hasattr(S, "nor") else S.normaly()); s.d.setdefault(uzel, []).append((S, C, m, stin, hrana)); return s
     def zvetsi(s, uzly, stred, k):
         """Zvětší hotové části uzlů (i jejich klouby) kolem bodu."""
         st = v3(stred)
@@ -269,7 +272,7 @@ class Postava:
     def _dieta(s, strop):
         """Nad stropem trojúhelníků zjednoduší větší části (obličej, oči a nálepky nechá)."""
         poc = lambda S: sum(len(f)-2 for f in S.F); L = [(u, i) for u in s.d for i in range(len(s.d[u]))]; celk = sum(poc(s.d[u][i][0]) for u, i in L)
-        L = [(u, i) for u, i in L if poc(s.d[u][i][0]) >= 100 and ".ciste" not in s.d[u][i][2] and not u.startswith("oko") and (u, i) != ("hlava", 0)]; k = sum(poc(s.d[u][i][0]) for u, i in L)
+        L = [(u, i) for u, i in L if poc(s.d[u][i][0]) >= 100 and not hasattr(s.d[u][i][0], "barvit") and ".ciste" not in s.d[u][i][2] and not u.startswith("oko") and (u, i) != ("hlava", 0)]; k = sum(poc(s.d[u][i][0]) for u, i in L)
         if celk <= strop or not L: return
         r = max(.45, 1-(celk-strop*.995)/k); print("dieta %d na %.2f" % (celk, r))
         for u, i in L:
@@ -293,7 +296,7 @@ class Postava:
             V = []; F = []; C = []; M = []; H = []; o = 0; ms = []
             for S, c, m, st, h in s.d[n]:
                 if not S.F: continue
-                NO = S.normaly()
+                NO = S.nor if hasattr(S, "nor") else S.normaly()
                 if T and st > 0:
                     N = NO; k = np.zeros(len(S.V))
                     for i in range(len(S.V)):

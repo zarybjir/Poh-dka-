@@ -20,7 +20,7 @@ func build() -> void:
 	boss_ = BossDrak.new(); boss_.L = self; boss_.p = {"r": 9.6, "stred": [56, .5]}; boss_.position = Vector3(58, 0, .5); enemies.append(boss_); dej(Brana, 67.4, .5, {"kdyz": "boss"}); dej(Cil, 76.4, .8)
 func _process(dt: float) -> void:
 	super(dt)
-	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and player.global_position.distance_to(Vector3(56, 0, .5)) < 8.4: boss_.begin()
+	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(56, 0, .5), 8.4): boss_.begin()
 func solve(b: Bot) -> void:
 	for q in o:
 		if player.color != "o": await b.go(8.4, -2.4); await b.at(kr, 0, 1.1, true); await b.go(9.6, 0); await b.at(ky, 0, -1.1, true)

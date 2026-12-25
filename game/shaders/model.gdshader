@@ -36,4 +36,5 @@ void fragment() {
 	EMISSION = a * zar + a * svit * (.85 + .15 * sin(TIME * 2.4 + wp.x)) + a * rim * .22 + g_mlha.rgb * f + zablesk.rgb * zablesk.a * .3;
 	ROUGHNESS = ciste > .5 ? .5 : 1.;
 }
+#define DOSVIT vzdy
 #include "ton_svetlo.gdshaderinc"

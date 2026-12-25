@@ -37,7 +37,7 @@ func page() -> void:
 		if un and (first == null or not done and Game.save.hotovo.has("u%d%d" % [w + 1, i - 1])): first = b
 	var bar := Ui.hbox(18); bar.position = Vector2(80, 948); bar.size = Vector2(1600, 90); _bk.add_child(bar)
 	var pv := Ui.button("◀", func(): turn(-1), 40); var nx := Ui.button("▶", func(): turn(1), 40); pv.disabled = w == 0; nx.disabled = w == 4
-	for q in [pv, Ui.button("Šatna", wardrobe, 38), Ui.button("Titulní obrazovka", func(): Main.I.menu(), 38), nx]: q.custom_minimum_size.y = 82; bar.add_child(q)
+	for q in [pv, Ui.button("Hráči", func(): _mode = "hraci"; await Vyber.otevri(_ui); page(), 38), Ui.button("Šatna", wardrobe, 38), Ui.button("Titul", func(): Main.I.menu(), 38), nx]: q.custom_minimum_size.y = 82; bar.add_child(q)
 	var ic := Ui.icon("kapka", 62); bar.add_child(ic); bar.add_child(Ui.label(str(Game.save.kapky), 42)); bar.add_child(Ui.icon("pismeno_A", 62)); bar.add_child(Ui.label("%d / 45" % Game.stars(), 42))
 	if first: first.grab_focus()
 	else: pv.grab_focus()
@@ -70,16 +70,17 @@ func story(ids: Array, done: Callable) -> void:
 func wardrobe() -> void:
 	_clear(); _mode = "satna"; var st := Game.stars(); _lab("Šatna", Rect2(80, 80, 760, 100), 80, Ui.title(), Color(.55, .16, .14)); var vp := SubViewportContainer.new(); vp.stretch = true; vp.position = Vector2(150, 190); vp.size = Vector2(620, 640); vp.mouse_filter = Control.MOUSE_FILTER_IGNORE; _bk.add_child(vp)
 	var sv := SubViewport.new(); sv.own_world_3d = true; sv.transparent_bg = true; sv.msaa_3d = Viewport.MSAA_4X; vp.add_child(sv); var env := WorldEnvironment.new(); env.environment = Styly.environment(Styly.S.les); env.environment.background_mode = Environment.BG_COLOR; env.environment.background_color = Color(.99, .95, .86); sv.add_child(env); var sun := Styly.sun(Styly.S.les); sv.add_child(sun); RenderingServer.global_shader_parameter_set("g_malba_vse", 1.0)
-	var cam := Camera3D.new(); cam.fov = 22; sv.add_child(cam); cam.look_at_from_position(Vector3(0, 1.1, 4.6), Vector3(0, .68, 0)); var hold := Node3D.new(); sv.add_child(hold); var rg := [null]
+	var cam := Camera3D.new(); cam.fov = 22; sv.add_child(cam); cam.look_at_from_position(Vector3(0, 1.1, 4.6), Vector3(0, .68, 0)); var hold := Node3D.new(); sv.add_child(hold); var rg := [null]; var kdo := [Game.save.hrdina]; var kar := {}
 	var show := func():
 		if rg[0]: rg[0].queue_free()
-		rg[0] = Rig.new(Game.save.hrdina); hold.add_child(rg[0]); rg[0].hat(Game.save.cepice); rg[0].play("mavnuti", .5); rg[0].rotation.y = .3
+		rg[0] = Rig.new(kdo[0]); hold.add_child(rg[0]); rg[0].hat(Game.cepice(kdo[0])); for q in kar: kar[q].modulate = Color(1, .93, .72) if q == Game.cepice(kdo[0]) else Color.WHITE
+		rg[0].play("mavnuti", .5); rg[0].rotation.y = .3
 	show.call(); var hb := Ui.hbox(20); hb.position = Vector2(80, 836); hb.size = Vector2(760, 90); _bk.add_child(hb)
-	for k in [["matysek", "Matýsek"], ["anicka", "Anička"]]: hb.add_child(Ui.button(k[1], func(): Game.save.hrdina = k[0]; show.call(), 40))
+	for k in Game.DETI: hb.add_child(Ui.button(Game.JMENA[k], func(): kdo[0] = k; show.call(), 40))
 	var g := GridContainer.new(); g.columns = 4; g.position = Vector2(925, 100); g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 10); _bk.add_child(g); var fb: Button = null
 	for i in Game.HATS.size():
 		var hname: String = Game.HATS[i]; var un: bool = st >= Game.HAT_COST[i] or Game.args.has("vse"); var b := Button.new(); b.custom_minimum_size = Vector2(178, 200); b.disabled = not un; for e in [["normal", "karta"], ["focus", "karta_f"], ["hover", "karta_f"], ["pressed", "karta_f"], ["disabled", "tlac_v"]]: b.add_theme_stylebox_override(e[0], Ui.box(e[1], 30, 10))
 		var ic: Control = Ui.icon(hname, 130) if hname != "" else Ui.label("bez", 40); ic.position = Vector2(24, 18) if hname != "" else Vector2(56, 60); if not un: ic.modulate = Color(.2, .16, .26, .45)
 		b.add_child(ic); if not un: var n := Ui.hbox(4); n.position = Vector2(40, 146); n.add_child(Ui.icon("pismeno_A", 40)); n.add_child(Ui.label(str(Game.HAT_COST[i]), 32)); b.add_child(n)
-		b.focus_entered.connect(func(): Zvuk.play("menu_pohyb", 1, -6); Ui.wiggle(b)); b.pressed.connect(func(): Zvuk.play("menu_ok"); Game.save.cepice = hname; Game.store(); show.call()); g.add_child(b); if hname == Game.save.cepice: fb = b
+		b.focus_entered.connect(func(): Zvuk.play("menu_pohyb", 1, -6); Ui.wiggle(b)); b.pressed.connect(func(): Zvuk.play("menu_ok"); Game.dej_cepici(kdo[0], hname); show.call()); g.add_child(b); kar[hname] = b; if hname == Game.save.cepice: fb = b
 	var z := Ui.button("Zpět do knihy", page, 38); z.position = Vector2(1180, 948); z.custom_minimum_size.y = 82; _bk.add_child(z); await get_tree().process_frame; if fb and is_instance_valid(fb): fb.grab_focus()

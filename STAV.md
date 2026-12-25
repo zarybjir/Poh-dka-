@@ -1,17 +1,11 @@
-# Stav práce
-Stav: ROZPRACOVÁNO (až bude vše ověřené, změnit na HOTOVO a zrušit naplánovanou úlohu)
+# Stav prací
+Stav: ROZPRACOVÁNO (ukázková verze je vydaná: značka `ztracene-barvy`)
 
-## Hotovo
-- Jádro hry, 1. svět (u11–u13): automatický hráč ho dohraje na obtížnostech 0, 1 i 2.
-- Terén, stínování, obrysy, panely rozhraní.
+Hotovo: jádro, modely, textury, 15 úrovní, 5 bossů, texty, hlasy, ikony, ilustrace, nabídky, šatna, příběh, balíček, instalace, sestavení na GitHubu.
 
-## Zbývá
-- Světy 2–5 (u21–u53), každý ověřit automatickým hráčem na 3 obtížnostech a snímky.
-- Drak: hozený krystal musí volat BossDrak.crystal().
-- Ikony (`game/ui/ikony`), ilustrace (`game/ui/obrazky`), ikona aplikace.
-- Hlasy pro všechny věty v `game/audio/hlasy.json` (nástroj `tools/zvuk/hlasy.py`).
-- Kontrola titulu, knihy, šatny, příběhu, pauzy, hádanek.
-- Výkon, export, instalace na SteamOS, README, zdroje, nezávislá kontrola.
-
-## Nástroje
-- `botrun u11 0`, `foto`, `snim`, `gdcheck` jsou pomocné příkazy v kontejneru; spouštějí `godot --headless --path game -- --bot=u11 --obtiznost=0`, `--uroven=u11 --snimek=x.png --mista=x:z,x:z --barva=1`.
+Zbývá:
+- zapracovat nezávislou kontrolu (zaseknutí, nápovědy, texty)
+- prohlédnout souboje v pohybu
+- závěrečný průchod 15 úrovní × 3 obtížnosti
+- obnovit vydání (ruční spuštění `sestaveni.yml` na větvi `claude/pohadkova-plosinovka`)
+- potom přepsat stav na HOTOVO a smazat naplánovanou kontrolu

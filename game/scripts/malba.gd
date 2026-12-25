@@ -23,8 +23,13 @@ func _draw() -> void:
 	for w in waves:
 		var r: float = w[1] * 1.25 * _k; var p: Vector2 = (w[0] - _rect.position) * _k
 		_c.draw_texture_rect(_tex, Rect2(p - Vector2(r, r), Vector2(r, r) * 2), false)
+	for m in _maz: var r: float = m[1] * 1.25 * _k; _c.draw_texture_rect(_tex, Rect2((m[0] - _rect.position) * _k - Vector2(r, r), Vector2(r, r) * 2), false, Color.BLACK)
 func splash(p: Vector3, r: float, speed := 9.0, from := .5) -> void:
 	waves.append([Vector2(p.x, p.z), from, r, speed]); _upd()
+var _maz := []                    # vygumovaná místa
+## Vygumuje barvu, svět je tam zase jen náčrt.
+func smaz(p: Vector3, r: float) -> void: _maz.append([Vector2(p.x, p.z), r]); _upd()
+func obnov(p: Vector3, r: float) -> void: _maz = _maz.filter(func(m): return m[0].distance_to(Vector2(p.x, p.z)) > r); _upd()
 func walk(p: Vector3) -> void:
 	var q := Vector2(p.x, p.z)
 	if q.distance_to(_last) > 1.5:

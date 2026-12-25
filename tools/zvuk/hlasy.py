@@ -12,7 +12,7 @@ os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE"); os.environ.setdefault("OPEN
 import atexit, base64, io, re, signal, socket, subprocess, time, urllib.error, urllib.request
 if not os.path.exists(PY): sys.exit("Nejdřív spusťte: bash tools/zvuk/priprava.sh")
 from dsp import *
-from postavy import otisk, postava, VERZE
+from postavy import CASTI, otisk, postava, uprav_hlas, vyslov
 import librosa
 VL = int(os.environ.get("ZVUK_VLAKNA", "2")); ZDE = os.path.dirname(os.path.abspath(__file__)); VEN = f"{AUDIO}/hlasy"; T = f"{TMP}/tts"
 
@@ -31,7 +31,10 @@ def server():
         try: urllib.request.urlopen(u + "/v2/capabilities", timeout=5); _url = u; return u
         except OSError: time.sleep(1)
     sys.exit("Server řeči se nespustil")
-def zaklad(j): return base64.b64encode(open(f"{ZDE}/hlasy/{j}.npy", "rb").read()).decode()
+def zaklad(j):
+    """Otisk hlasu; slovník {jméno: podíl} smíchá více základů."""
+    v = {j: 1.} if isinstance(j, str) else j; E = {k: np.load(f"{ZDE}/hlasy/{k}.npy") for k in v}; e = sum(p*E[k]/np.linalg.norm(E[k]) for k, p in v.items())
+    e = e/np.linalg.norm(e)*np.mean([np.linalg.norm(q) for q in E.values()]); f = io.BytesIO(); np.save(f, e.astype(np.float32)); return base64.b64encode(f.getvalue()).decode()
 def rec(P, text, seed):
     b = dict(text=text, language="cs", stream=False, format="wav", seed=seed, laci=True, speaker_mode="embedding", speaker_embedding_base64=zaklad(P["zaklad"]), controls=P["rizeni"])
     if P["tempo"]: b["condition_values"] = {"speaking_rate": P["tempo"]}
@@ -87,30 +90,41 @@ def bubliny(x, seed):
     for i in range(3): n = int(.07*SR); t = np.linspace(0, 1, n); f = r.uniform(260, 520)*(1+.9*t); b = np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-5*t)*np.minimum(1, t*30); j = min(len(y)-n, len(x)-int(.05*SR)+int(i*.085*SR)); y[j:j+n] += b*a*.16
     return y
 
+def pul(t):
+    """Rozdělí text na hranici vět nejblíž středu."""
+    m = [q.end() for q in re.finditer(r"[.!?] ", t)]; j = min(m, key=lambda q: abs(q - len(t)/2)) if m else 0
+    return [t[:j].strip(), t[j:].strip()] if j else [t]
+def otisk_vety(i, h): return otisk(h["kdo"], h["text"], i)
 def vytvor(i, h, posun=0, kontrola=True, stare=None):
-    P = postava(h["kdo"]); text = re.sub(r"\s+", " ", h["text"]).strip(); mluv = h.get("mluv", text); kand = []; zn = len(re.sub(r"\W", "", mluv))
+    P = postava(h["kdo"], i); text = re.sub(r"\s+", " ", h["text"]).strip(); mluv = vyslov(text); kand = []; zn = len(re.sub(r"\W", "", mluv))
     for k in range(6 if kontrola else 1):
-        x = uprav(rec(P, mluv, 1 + k + posun), P); d = len(x)/SR
+        casti = [] if i in CASTI else [mluv] if k < 3 and posun < 200 else pul(mluv)   # model občas spolkne konec: další pokusy mluví po částech
+        x = np.concatenate([np.zeros(1)] + [uprav(rec(P, c, 1 + k + posun), P) for c in casti]); d = len(x)/SR
         if not kontrola: kand.append((0, 0, "", 0, x)); break
-        t, lp = slyset(x); c = chybovost(mluv, t); m = prirozenost(x); tempo = zn/max(d, .1); mimo = max(0, tempo-19)*.05 + max(0, 5.5-tempo)*.08*(zn > 8)
+        if i in CASTI:
+            q = [(uprav(rec(p2 := uprav_hlas(P, z), c, 1 + k + posun), p2), g, pz) for c, z, g, pz in CASTI[i]]
+            q = [np.pad(orez(y, -40)*db(-20-hlas_max(y)+g), (0, int(pz*SR))) for y, g, pz in q]; x = okraje(np.concatenate(q), .004, .05); d = len(x)/SR
+        t, lp = slyset(x); c = min(chybovost(mluv, t), chybovost(text, t)); m = prirozenost(x); tempo = zn/max(d, .1); mimo = max(0, tempo-19)*.05 + max(0, 5.5-tempo)*.08*(zn > 8)
         kand.append((c + mimo - .06*m - .1*max(lp, -1), c, t, m, x))
         dobre = [q for q in kand if q[1] <= (.05 if zn > 25 else .12)]
-        if len(dobre) >= P.get("pokusy", 1) and mimo < .1 or (k >= 3 and min(q[1] for q in kand) < .1): break
+        if len(dobre) >= max(P.get("pokusy", 1), 3 if posun else 1) and mimo < .1 or (k >= 3 and min(q[1] for q in kand) < .1): break
     s, c, t, m, x = min(kand, key=lambda q: q[0])
-    if stare and s >= stare.get("body", 9): return stare   # nové pokusy nejsou lepší, zůstává původní zvuk
+    if stare and s >= stare.get("body", stare["cer"] - .06*stare["mos"] + .02): return stare   # nové pokusy nejsou lepší, zůstává původní zvuk
     if P.get("bubliny"): x = bubliny(x, len(mluv))
     x = hlasitost(x - x.mean(), -18, -1.5); uloz(x, f"hlasy/{i}.ogg", 3)
-    return dict(hash=otisk(h["kdo"], h.get("mluv", "") + h["text"]) if "mluv" in h else otisk(h["kdo"], h["text"]), body=round(s, 3), cer=round(c, 3), mos=round(m, 2), delka=round(len(x)/SR, 2), pokusu=len(kand), **({"slyset": t} if c > .05 else {}))
+    return dict(hash=otisk_vety(i, h), body=round(s, 3), cer=round(c, 3), mos=round(m, 2), delka=round(len(x)/SR, 2), pokusu=len(kand), **({"slyset": t} if c > .05 else {}))
 
 if __name__ == "__main__":
     a = sys.argv[1:]; os.makedirs(VEN, exist_ok=True); H = json.load(open(f"{AUDIO}/hlasy.json")); C = f"{VEN}/_hash.json"; O = json.load(open(C)) if os.path.exists(C) else {}
     kdo = a[a.index("--kdo")+1] if "--kdo" in a else None; ids = [q for q in a if not q.startswith("--") and q != kdo]; nezname = [q for q in ids if q not in H]
     if nezname: sys.exit(f"Neznámé id: {nezname}")
-    ma = lambda i: os.path.exists(f"{VEN}/{i}.ogg") and O.get(i, {}).get("hash") == (otisk(H[i]["kdo"], H[i].get("mluv", "") + H[i]["text"]) if "mluv" in H[i] else otisk(H[i]["kdo"], H[i]["text"]))
+    ma = lambda i: os.path.exists(f"{VEN}/{i}.ogg") and O.get(i, {}).get("hash") == otisk_vety(i, H[i])
     prace = [i for i in ids or H if (ids or not ma(i)) and (not kdo or H[i]["kdo"] == kdo)]
     prace.sort(key=lambda i: 0 if H[i]["kdo"] == "jiskra" or i.startswith(("uvod", "zaver")) else 1)   # nápovědy a příběh první
     navic = [p[:-4] for p in os.listdir(VEN) if p.endswith(".ogg") and p[:-4] not in H]
-    if "--smaz" in a: [os.remove(f"{VEN}/{q}.ogg") or O.pop(q, None) for q in navic]
+    if "--smaz" in a:
+        for q in navic: [os.remove(f) for f in (f"{VEN}/{q}.ogg", f"{VEN}/{q}.ogg.import") if os.path.exists(f)]
+        O = {k: v for k, v in O.items() if k in H}; json.dump(O, open(C, "w"), ensure_ascii=False, indent=0, sort_keys=True); print("smazáno:", *navic)
     elif navic: print("zvuky bez textu (--smaz je odstraní):", *navic)
     print(f"{len(prace)} z {len(H)} vět k vytvoření")
     if "--co" in a: print(*prace); sys.exit()

@@ -12,7 +12,17 @@ var hearts := 5
 var max_hearts := 5
 var color := ""            # barva na štětci
 var held: Vec = null       # nesená věc
-var keys := 0
+var keys: int:            # klíče mají hráči společné
+	get: return L.klice
+	set(v): L.klice = v
+var por := 0               # pořadí hráče
+var kdo := "kubik"
+var vst := Vstup.new()
+var aktiv := 0.0           # jak moc se hráč v poslední době hýbal
+var _za: Hrac = null       # bublina letí za tímto hráčem
+var _za_t := 0.0
+var _za_a := Vector3.ZERO
+var _za_plne := false
 var dir := Vector3(1, 0, 0)
 var inv := 0.0             # nezranitelnost
 var frozen := false
@@ -33,6 +43,7 @@ var _vy := 0.0
 var _col: CollisionShape3D
 var _shp: CapsuleShape3D
 var _busy := 0.0
+var _op := 0.0             # stojí na proudu vody
 var _bub: MeshInstance3D
 var ice := false
 var wind := Vector3.ZERO
@@ -44,7 +55,7 @@ func _init() -> void:
 	platform_floor_layers = 0; platform_wall_layers = 0; collision_layer = 2; collision_mask = 1 | 8 | 16; floor_snap_length = .25; floor_max_angle = deg_to_rad(50); safe_margin = .02
 	_shp = CapsuleShape3D.new(); _shp.radius = .28; _shp.height = 1.0; _col = CollisionShape3D.new(); _col.shape = _shp; _col.position.y = .5; add_child(_col)
 func _ready() -> void:
-	rig = Rig.new(Game.save.hrdina); add_child(rig); rig.hat(Game.save.cepice)
+	rig = Rig.new(kdo); add_child(rig); rig.hat(Game.cepice(kdo)); if L.hraci.size() > 1: _krouzek()
 	brush = Mats.model("stetec", true); (rig.n.dlan_p if rig.n.has("dlan_p") else rig).add_child(brush); set_color("")
 	max_hearts = Hra.diff(5, 4, 3); hearts = max_hearts
 	_bub = MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = .85; s.height = 1.7; _bub.mesh = s; var bm := ShaderMaterial.new(); bm.shader = preload("res://shaders/bublina.gdshader"); _bub.material_override = bm; _bub.position.y = .5; _bub.visible = false; _bub.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_bub)
@@ -55,19 +66,20 @@ func set_color(c: String) -> void:
 
 func _process(dt: float) -> void: if brush: brush.rotation.x = lerpf(brush.rotation.x, 2.75 if _swing > 0.0 else 1.6, 1.0 - exp(-dt * 26.0))
 func _physics_process(dt: float) -> void:
-	inv = maxf(0, inv - dt); _busy = maxf(0, _busy - dt)
+	vst.tick(); inv = maxf(0, inv - dt); _busy = maxf(0, _busy - dt); aktiv = lerpf(aktiv, Vector2(velocity.x, velocity.z).length() if not dead else 0.0, dt * .8)
+	if _za: _let(dt); return
 	if dead: return
-	if Input.is_action_just_pressed("skok"): _buf = .15
+	if vst.ted("skok"): _buf = .15
 	_buf -= dt
 	var ctl := not frozen and _busy <= 0.0
-	var iv := Input.get_vector("vlevo", "vpravo", "nahoru", "dolu", .2) if ctl else Vector2.ZERO
+	var iv := vst.pohyb() if ctl else Vector2.ZERO
 	var w := Kamera.right() * iv.x - Kamera.up_dir() * iv.y
 	if Game.set_.pomoc_smer and iv.length() > .2: w = _assist(w)
-	var fl := is_on_floor()
+	_op -= dt; var fl := is_on_floor() or _op > 0.0
 	if fl: _coy = .16 if Game.diff == 0 else .1
 	else: _coy -= dt
 	# dřep
-	var want := ctl and Input.is_action_pressed("drep") and held == null and _grab == null
+	var want := ctl and vst.drzi("drep") and held == null and _grab == null
 	if want != crouch and (want or not _low()): _set_crouch(want)
 	if _grab: _grab_move(w); return
 	# rychlost
@@ -80,20 +92,21 @@ func _physics_process(dt: float) -> void:
 	# svislý pohyb
 	if _buf > 0 and _coy > 0 and ctl and not (crouch and _low()): jump()
 	if not fl:
-		if velocity.y > 0 and not Input.is_action_pressed("skok") and _vy > 0: velocity.y -= 26.0 * dt; 
+		if velocity.y > 0 and not vst.drzi("skok") and _vy > 0: velocity.y -= 26.0 * dt; 
 		velocity.y = maxf(-17.0, velocity.y - (G_UP if velocity.y > 0 else G_DN) * dt); _air += dt
 	else: _vy = 0
 	var pv := velocity.y; move_and_slide()
 	if is_on_floor() and _air > .12:
 		rig.squash(-clampf(-pv * .02, .05, .25)); Zvuk.play("dopad", randf_range(.95, 1.05), -8 if pv > -9 else -3)
 		if pv < -8: L.dust(global_position, 5)
-	if is_on_floor(): _air = 0.0
+	if is_on_floor() or _op > 0.0: _air = 0.0
 	_push(w, dt, ctl)
 	if ctl:
-		if Input.is_action_just_pressed("stetec"): swing()
-		if Input.is_action_just_pressed("pouzit"): use()
+		if vst.ted("stetec"): swing()
+		if vst.ted("pouzit"): use()
 	_swing_upd(dt); _stomp(pv); _anim(iv.length(), dt); _safety(dt)
-	RenderingServer.global_shader_parameter_set("g_hrac", Vector4(global_position.x, global_position.y, global_position.z, 4.2)); L.malba.walk(global_position)
+	if por == 0: RenderingServer.global_shader_parameter_set("g_hrac", Vector4(global_position.x, global_position.y, global_position.z, 4.2))
+	L.malba.walk(global_position)
 	if held: held.global_position = global_position + Vector3(0, 1.12 + rig._y, 0); held.rotation.y = rig.rotation.y
 
 ## Směr blízko osy koridoru se přichytí, aby šlo jít rovně i s křížovým ovladačem.
@@ -132,7 +145,7 @@ func _crate_ahead(d: Vector3) -> Vec:
 	return null
 func _grab_move(w: Vector3) -> void:
 	velocity = Vector3.ZERO
-	if not Input.is_action_pressed("pouzit") or not is_instance_valid(_grab): _grab = null; return
+	if not vst.drzi("pouzit") or not is_instance_valid(_grab): _grab = null; return
 	rig.pose = "tlaci"; rig.speed = 0
 	if _grab.moving: return
 	var gd := _axis(_grab.global_position - global_position); rig.rotation.y = lerp_angle(rig.rotation.y, atan2(gd.x, gd.z), .3)
@@ -153,6 +166,7 @@ func use() -> void:
 		if d.length() > .1: dir = d.normalized()
 		if t is Bedna: _grab = t; Zvuk.play("bedna_tlaceni", 1.2, -8); return
 		rig.play("pouzij", .35); t.use(self)
+	else: _placni()
 func _nearest(f: Callable, r: float) -> Vec:
 	var best: Vec = null; var bd := r
 	for t in L.things:
@@ -162,8 +176,15 @@ func _nearest(f: Callable, r: float) -> Vec:
 		d.y = 0; var l := d.length() - t.reach - maxf(0, d.normalized().dot(dir)) * .3
 		if l < bd and f.call(t): bd = l; best = t
 	return best
+## Dva hráči u sebe si plácnou.
+func _placni() -> void:
+	for q in L.hraci:
+		if q == self or q.dead or q.held or q.crouch or q.global_position.distance_to(global_position) > 1.6: continue
+		var v: Vector3 = q.global_position - global_position; v.y = 0; if v.length() > .05: dir = v.normalized(); q.dir = -dir
+		for h in [self, q]: h.rig.play("mavnuti", .4); h.rig.squash(.3); h._busy = .35
+		L.burst((global_position + q.global_position) * .5 + Vector3.UP * .9, Color(1, .85, .3), 14, "hvezda"); Zvuk.play("potlesk"); Zvuk.play("spravne", 1.3, -8); Game.rumble(.2, .4, .12); return
 func pick(t: Vec) -> void:
-	held = t; t.picked(); rig.play("zvedni", .3); Zvuk.play("zvednuti")
+	held = t; t.kdo = self; t.picked(); rig.play("zvedni", .3); Zvuk.play("zvednuti")
 func drop(thr: bool) -> void:
 	var h := held; held = null
 	if h: h.dropped(dir, thr)
@@ -199,29 +220,50 @@ func _stomp(pv: float) -> void:
 	for e in L.enemies:
 		if not is_instance_valid(e) or not e.stompable: continue
 		var d: Vector3 = global_position - e.global_position
-		if d.y > e.height * .45 and d.y < e.height + .35 and Vector2(d.x, d.z).length() < e.radius + .32: bounce(9.0 if Input.is_action_pressed("skok") else 6.5); inv = maxf(inv, .25); e.stomped(self); return
+		if d.y > e.height * .45 and d.y < e.height + .35 and Vector2(d.x, d.z).length() < e.radius + .32: bounce(9.0 if vst.drzi("skok") else 6.5); inv = maxf(inv, .25); e.stomped(self); return
 # --- zranění a návrat
 func hurt(from: Vector3, dmg := 1) -> void:
 	if inv > 0 or dead or L.finished or frozen: return
 	hits += 1; hearts -= dmg; inv = Hra.diff(2.4, 1.8, 1.4); rig.play("au", .45); Zvuk.play("au"); Game.rumble(.4, .6, .2); L.cam.shake = .5; L.hud.refresh()
 	var d := global_position - from; d.y = 0; velocity = d.normalized() * 5.0 + Vector3.UP * 5.0; _busy = .22; _vy = 0; _grab = null
 	if held: drop(false)
-	if hearts <= 0: bubble(L.checkpoint, true)
+	if hearts <= 0: konec()
 func fell() -> void:
 	falls += 1; Zvuk.play("pad")
 	if Game.diff > 0: hearts -= 1; L.hud.refresh()
-	if hearts <= 0: bubble(L.checkpoint, true)
+	if hearts <= 0: konec()
+	elif L.parak(self) and not L.vidno(safe) and L.postup(safe) < L.postup(L.parak(self).global_position): za(L.parak(self), false)
 	else: bubble(safe, false)
-func bubble(to: Vector3, full: bool) -> void:
+## Došla srdíčka: ve více hráčích odnese bublina hráče k ostatním, zpátky ke kašně jdou až všichni.
+func konec() -> void:
+	var q := L.parak(self)
+	if q: za(q, true)
+	else: L.ke_kasne()
+func za(q: Hrac, plne: bool) -> void:
 	if dead: return
+	_do_bubliny(); _za = q; _za_t = 0.0; _za_a = global_position; _za_plne = plne
+func _let(dt: float) -> void:
+	if not is_instance_valid(_za) or _za.dead or _za == self:
+		var n := L.parak(self)
+		if n: _za = n; _za_a = global_position; _za_t = minf(_za_t, .4)
+		else: return            # ostatní se právě vracejí, bublina na ně počká
+	_za_t += dt; var doba := 3.0 if _za_plne else 1.1; var k := smoothstep(0, 1, minf(1.0, _za_t / (doba * .8))); global_position = _za_a.lerp(_za.global_position + Vector3(-.5 + por * .35, 1.5 + sin(_za_t * 3.0) * .1, .35), k) + Vector3.UP * sin(k * PI) * 1.2
+	if _za_t > doba and (_za.is_on_floor() or _za_t > doba + 4.0): var s := _za.global_position; _za = null; _z_bubliny(_za_plne); global_position = s + Vector3.UP * .35; safe = s; reset_physics_interpolation()
+func _do_bubliny() -> void:
 	dead = true; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.go_home()
 	_bub.visible = true; rig.pose = "bublina"; rig.visible = true; _col.disabled = true; Zvuk.play("navrat")
+func _z_bubliny(plne: bool) -> void:
+	_bub.visible = false; dead = false; _col.disabled = false; inv = 1.5; velocity = Vector3.ZERO; _vy = 0; Zvuk.play("prasknuti"); if plne: hearts = max_hearts
+	reset_physics_interpolation(); L.hud.refresh()
+func _krouzek() -> void:
+	var q := MeshInstance3D.new(); var t := TorusMesh.new(); t.inner_radius = .34; t.outer_radius = .42; t.rings = 32; t.ring_segments = 6; q.mesh = t; q.scale.y = .25; q.position.y = .04; q.material_override = Fx.glow_mat(Game.HRAC_C[por], .8, false); q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(q)
+func bubble(to: Vector3, full: bool) -> void:
+	if dead: return
+	_do_bubliny()
 	var a := global_position; a.y = maxf(a.y, L.min_y - .5); var t := create_tween(); var dist := a.distance_to(to); var dur := clampf(dist * .09, .7, 2.2)
-	t.tween_method(func(k: float): global_position = a.lerp(to + Vector3(0, .4, 0), smoothstep(0, 1, k)) + Vector3.UP * sin(k * PI) * (1.5 + dist * .06); L.cam.target = global_position, 0.0, 1.0, dur)
+	t.tween_method(func(k: float): global_position = a.lerp(to + Vector3(0, .4, 0), smoothstep(0, 1, k)) + Vector3.UP * sin(k * PI) * (1.5 + dist * .06); if L.hraci.size() == 1: L.cam.target = global_position, 0.0, 1.0, dur)
 	t.tween_callback(func():
-		_bub.visible = false; dead = false; _col.disabled = false; inv = 1.5; velocity = Vector3.ZERO; Zvuk.play("prasknuti")
-		if full: hearts = max_hearts; L.respawned()
-		reset_physics_interpolation(); L.hud.refresh())
+		_z_bubliny(full); if full and por == 0: L.respawned())
 func heal() -> bool:
 	if hearts >= max_hearts: return false
 	hearts += 1; L.hud.refresh(); return true
@@ -238,6 +280,8 @@ func _anim(i: float, _dt: float) -> void:
 	rig.rotation.y = lerp_angle(rig.rotation.y, atan2(dir.x, dir.z), .28)
 	rig.speed = clampf(Vector2(velocity.x, velocity.z).length() / SPEED, 0, 1) * (1.6 if crouch else 1.0)
 	if ice and i < .1: rig.speed = 0
+	if rig.get_meta("nitky", false): rig.pose = "nitky"; rig.speed = 0; return
+	if rig.has_meta("poza"): rig.pose = rig.get_meta("poza"); return
 	rig.visible = inv <= 0 or fmod(inv, .2) > .08 or inv > 5
 	if _push_t > .05 and _crate_ahead(dir): return
 	if L.finished: rig.pose = "jasa"

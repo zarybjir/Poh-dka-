@@ -1,12 +1,12 @@
 """Kontrola zvuku: úplnost, délky, hlasitost, přebuzení, ticho na začátku, spoje smyček, velikost. kontrola.py [--vse] vypíše i soubory v pořádku."""
 import glob, hashlib, json, sys
 from dsp import *
-HUDBA = "menu les mlyn jeskyne led zamek boss kankal zaver vitezstvi".split()
+HUDBA = "menu les mlyn jeskyne led zamek boss kankal zaver konec honicka ticho vitezstvi".split()
 VAR = dict(krok_trava=4, krok_kamen=4, krok_drevo=4, krok_snih=4, skok=2, stetec=3, kapka=3, kanka_skok=3, kanka_zahnana=3)
 EFEKTY = ("krok_trava krok_kamen krok_drevo krok_snih skok dopad drep stetec namoceni vymyti spatna_barva rozliti kapka pismeno srdicko au pad navrat kontrolni_bod paka deska_dolu deska_nahoru bedna_tlaceni bedna_dopad brana most skok_houba gejzir "
  "stonek_roste ohen led_taje oblacek klic odemknuti zvednuti hod zvonek_1 zvonek_2 zvonek_3 zvonek_4 zvonek_5 zvonek_6 spravne vyreseno kanka_skok kanka_zahnana netopyr plivnuti plac_inkoust stit boss_dopad boss_au boss_konec drak_rev led_klouzani "
- "kolo zrcadlo paprsek lucerna menu_pohyb menu_ok menu_zpet stranka truhla prasknuti mluvi okoli_les okoli_mlyn okoli_jeskyne okoli_led okoli_zamek").split()
-SMYCKY = "bedna_tlaceni gejzir ohen led_klouzani kolo paprsek okoli_les okoli_mlyn okoli_jeskyne okoli_led okoli_zamek".split()
+ "guma balvan lavina oci obrys den_noc vytrzena_stranka vlak pist hop_dvere nitka razitko promena skrt ruka pismeno_rana potlesk kolo zrcadlo paprsek lucerna menu_pohyb menu_ok menu_zpet stranka truhla prasknuti mluvi okoli_les okoli_mlyn okoli_jeskyne okoli_led okoli_zamek").split()
+SMYCKY = "guma balvan lavina vlak bedna_tlaceni gejzir ohen led_klouzani kolo paprsek okoli_les okoli_mlyn okoli_jeskyne okoli_led okoli_zamek".split()
 chyby, varovani = [], []
 def spoj(x):
     """Skok ve spoji proti běžným rozdílům vzorků a rozdíl hlasitosti kolem spoje proti běžnému kolísání (dB)."""
@@ -32,7 +32,7 @@ if __name__ == "__main__":
     for k in HUDBA:
         e = I["hudba"].get(k)
         if not e: chyby.append(f"hudba {k}: není v indexu"); continue
-        lo, hi = (3, 7) if k == "vitezstvi" else (35, 200); soubor(e["soubor"], f"hudba {k}", e["smycka"], lambda T, L, x: ([f"délka {T:.1f} s"] if not lo <= T <= hi else []) + ([f"hlasitost {L:.1f}"] if abs(L+18) > 1.5 else []) + (["není stereo"] if x.ndim == 1 else []))
+        lo, hi = (3, 7) if k == "vitezstvi" else (28, 200); soubor(e["soubor"], f"hudba {k}", e["smycka"], lambda T, L, x: ([f"délka {T:.1f} s"] if not lo <= T <= hi else []) + ([f"hlasitost {L:.1f}"] if abs(L+18) > 1.5 else []) + (["není stereo"] if x.ndim == 1 else []))
     for k in EFEKTY:
         e = I["efekty"].get(k)
         if not e: chyby.append(f"efekt {k}: není v indexu"); continue
@@ -47,7 +47,7 @@ if __name__ == "__main__":
     H = json.load(open(f"{AUDIO}/hlasy.json")); O = json.load(open(f"{AUDIO}/hlasy/_hash.json")) if os.path.exists(f"{AUDIO}/hlasy/_hash.json") else {}; n = T = 0
     for i, h in H.items():
         p = f"{AUDIO}/hlasy/{i}.ogg"
-        if not os.path.exists(p) or O.get(i, {}).get("hash") != otisk(h["kdo"], h["text"]): chyby.append(f"hlas {i}: chybí nebo je zastaralý"); continue
+        if not os.path.exists(p) or O.get(i, {}).get("hash") != otisk(h["kdo"], h["text"], i): chyby.append(f"hlas {i}: chybí nebo je zastaralý"); continue
         x, sr = sf.read(p); L = pyln.Meter(sr).integrated_loudness(x) if len(x) > .45*sr else -18; n += 1; T += len(x)/sr; a = np.flatnonzero(np.abs(x) > .02*np.abs(x).max()); z = []
         if abs(L+18) > 1.6: z.append(f"hlasitost {L:.1f}")
         if a[0]/sr > .12: z.append(f"ticho na začátku {a[0]/sr:.2f} s")

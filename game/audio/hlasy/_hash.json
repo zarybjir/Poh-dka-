@@ -42,25 +42,60 @@
 "pokusu": 1
 },
 "boss4_barva": {
+"body": -0.123,
 "cer": 0.022,
-"delka": 3.43,
+"delka": 3.67,
 "hash": "118e43f1641998be",
-"mos": 2.2,
+"mos": 2.55,
+"pokusu": 4,
+"posun": 1
+},
+"brcal_4": {
+"body": -0.138,
+"cer": 0.0,
+"delka": 3.78,
+"hash": "544c9728006abdc4",
+"mos": 2.48,
+"pokusu": 1
+},
+"d1_jiskra": {
+"body": -0.143,
+"cer": 0.0,
+"delka": 2.76,
+"hash": "266614fb84e685c7",
+"mos": 2.55,
+"pokusu": 1
+},
+"d2_jiskra": {
+"body": -0.177,
+"cer": 0.0,
+"delka": 3.18,
+"hash": "a4f9f75aa9efaf09",
+"mos": 3.04,
 "pokusu": 1
 },
 "had_drak": {
-"cer": 0.2,
-"delka": 4.47,
+"body": -0.125,
+"cer": 0.067,
+"delka": 4.16,
 "hash": "c388964bac1c041a",
-"mos": 4.12,
-"pokusu": 6,
-"slyset": "Rost v zemi a není to mrskév. Svítí a není to lampa."
+"mos": 3.61,
+"pokusu": 4,
+"posun": 2,
+"slyset": "Roste v zemi a není to mrské. Svítí a není to lampa. Co je to?"
 },
 "had_hreben": {
 "cer": 0.0,
 "delka": 4.05,
 "hash": "c4509fb72a8f295f",
 "mos": 3.8,
+"pokusu": 1
+},
+"had_kniha": {
+"cer": 0.0,
+"delka": 6.96,
+"hash": "679e98c2738665d4",
+"mos": 2.95,
 "pokusu": 1
 },
 "had_ryba": {
@@ -70,13 +105,27 @@
 "mos": 3.75,
 "pokusu": 1
 },
+"jezek_1": {
+"cer": 0.0,
+"delka": 4.74,
+"hash": "16fe21026d3de91b",
+"mos": 4.19,
+"pokusu": 1
+},
+"jezek_2": {
+"cer": 0.023,
+"delka": 3.56,
+"hash": "92705c729aca7636",
+"mos": 3.64,
+"pokusu": 2
+},
 "jezibaba_1": {
-"cer": 0.026,
-"delka": 3.66,
-"hash": "233d3dc20ca59c1d",
-"mos": 3.14,
-"pokusu": 1,
-"posun": 1
+"body": -0.186,
+"cer": 0.0,
+"delka": 3.57,
+"hash": "8399d03c65ec2245",
+"mos": 3.33,
+"pokusu": 2
 },
 "jezibaba_2": {
 "cer": 0.032,
@@ -92,11 +141,33 @@
 "mos": 3.0,
 "pokusu": 1
 },
-"jiskra_kankal": {
+"kankal_1": {
+"body": -0.199,
 "cer": 0.0,
-"delka": 3.59,
-"hash": "95b241242e55033f",
-"mos": 2.49,
+"delka": 3.67,
+"hash": "a7cdcbe89596bc10",
+"mos": 3.44,
+"pokusu": 1
+},
+"kankal_2": {
+"cer": 0.027,
+"delka": 6.91,
+"hash": "74f7ef5f935db262",
+"mos": 4.13,
+"pokusu": 1
+},
+"kankal_3": {
+"cer": 0.0,
+"delka": 3.43,
+"hash": "6e3cf584bc776f18",
+"mos": 3.85,
+"pokusu": 1
+},
+"kankal_4": {
+"cer": 0.042,
+"delka": 4.17,
+"hash": "e9c1ce44cf5f398d",
+"mos": 3.4,
 "pokusu": 1
 },
 "mix_g": {
@@ -156,12 +227,115 @@
 "pokusu": 1
 },
 "permonik_u33b": {
-"cer": 0.062,
-"delka": 4.59,
+"body": -0.237,
+"cer": 0.0,
+"delka": 4.63,
 "hash": "5307fb5e7ab741ee",
-"mos": 3.82,
+"mos": 4.08,
 "pokusu": 4,
-"slyset": "Tak je to. Škvárek není zlý. Jenom ho ten Inko studí v krku."
+"posun": 1
+},
+"princezna_1": {
+"cer": 0.042,
+"delka": 4.64,
+"hash": "aa8bda8f78d8bb12",
+"mos": 2.6,
+"pokusu": 1
+},
+"princezna_2": {
+"cer": 0.0,
+"delka": 3.37,
+"hash": "4fff3fdb2ccf329c",
+"mos": 2.75,
+"pokusu": 1
+},
+"princezna_3": {
+"cer": 0.0,
+"delka": 4.31,
+"hash": "cc1aecd4088b5b56",
+"mos": 3.15,
+"pokusu": 1
+},
+"ramp_4": {
+"body": -0.168,
+"cer": 0.0,
+"delka": 3.29,
+"hash": "e9a01bf37f23bf28",
+"mos": 3.02,
+"pokusu": 1
+},
+"s11_6": {
+"body": -0.132,
+"cer": 0.013,
+"delka": 7.16,
+"hash": "e39cf9bc9e98766b",
+"mos": 2.57,
+"pokusu": 1
+},
+"s13_4": {
+"body": -0.166,
+"cer": 0.0,
+"delka": 2.91,
+"hash": "7ff976aacb816523",
+"mos": 2.95,
+"pokusu": 1
+},
+"s53_12": {
+"body": -0.162,
+"cer": 0.0,
+"delka": 4.23,
+"hash": "2e20147b3541e743",
+"mos": 2.91,
+"pokusu": 1
+},
+"s53_6": {
+"body": -0.154,
+"cer": 0.053,
+"delka": 3.07,
+"hash": "edc34205c78ac6fd",
+"mos": 3.71,
+"pokusu": 4,
+"slyset": "Skovej se, padají písmena, mávni na jeho nitky."
+},
+"s53_8": {
+"body": -0.191,
+"cer": 0.0,
+"delka": 3.33,
+"hash": "552a023f9395ec39",
+"mos": 3.4,
+"pokusu": 1
+},
+"sk12_4": {
+"body": -0.16,
+"cer": 0.0,
+"delka": 2.26,
+"hash": "142e39e478df0d7f",
+"mos": 2.74,
+"pokusu": 1
+},
+"sk21_3": {
+"body": -0.085,
+"cer": 0.0,
+"delka": 1.24,
+"hash": "9175ca9140b72c93",
+"mos": 2.21,
+"pokusu": 2
+},
+"skvarek_2": {
+"body": -0.094,
+"cer": 0.027,
+"delka": 2.77,
+"hash": "ab3dbc5740e16aac",
+"mos": 2.47,
+"pokusu": 3
+},
+"skvarek_6": {
+"body": -0.177,
+"cer": 0.0,
+"delka": 2.53,
+"hash": "5339b52b373a5c1f",
+"mos": 3.06,
+"pokusu": 1
 },
 "snehulak_1": {
 "cer": 0.056,
@@ -169,15 +343,44 @@
 "hash": "4505d0380ea79600",
 "mos": 3.51,
 "pokusu": 4,
+"posun": 1,
 "slyset": "Bra, dobrý den. Nevidíš náhodou někde můj noc?"
 },
+"snehulak_2": {
+"body": -0.158,
+"cer": 0.026,
+"delka": 3.62,
+"hash": "0d0f2ff4eed68eed",
+"mos": 3.21,
+"pokusu": 4,
+"posun": 2
+},
+"snehulak_3": {
+"cer": 0.051,
+"delka": 3.98,
+"hash": "a8c07bc31dcf0449",
+"mos": 3.44,
+"pokusu": 4,
+"slyset": "Už zase voním zimu. Děkuju, tady máš klíč odbrá."
+},
 "sova_ano": {
-"cer": 0.083,
-"delka": 4.45,
+"body": -0.166,
+"cer": 0.042,
+"delka": 4.05,
 "hash": "570c5762e11b39f7",
-"mos": 2.4,
-"pokusu": 1,
-"slyset": "U, správně, brána je otevřená."
+"mos": 3.66,
+"pokusu": 3,
+"posun": 1
+},
+"sova_ano2": {
+"body": -0.148,
+"cer": 0.062,
+"delka": 5.33,
+"hash": "34dc6781486f6321",
+"mos": 3.75,
+"pokusu": 4,
+"posun": 1,
+"slyset": "Hu, moudrá hlava, zlate písmeno je tvoje."
 },
 "sova_u12": {
 "cer": 0.067,
@@ -188,40 +391,52 @@
 "posun": 1,
 "slyset": "Ú, hů, kdo chce projít uhodně hádanku?"
 },
+"sova_u51": {
+"cer": 0.024,
+"delka": 5.31,
+"hash": "ddb340a0d9394120",
+"mos": 3.68,
+"pokusu": 1
+},
 "svet_1": {
+"body": -0.22,
 "cer": 0.0,
-"delka": 5.57,
-"hash": "07e995511628442e",
-"mos": 3.92,
+"delka": 8.5,
+"hash": "1aad5efb91f4be1f",
+"mos": 3.88,
 "pokusu": 2
 },
 "svet_2": {
+"body": -0.244,
 "cer": 0.0,
-"delka": 5.37,
-"hash": "f82537b1e8eacc80",
-"mos": 4.05,
+"delka": 6.82,
+"hash": "3c1883d9a5047170",
+"mos": 4.21,
 "pokusu": 2
 },
 "svet_3": {
+"body": -0.203,
 "cer": 0.0,
-"delka": 5.29,
-"hash": "e873249a1ef5299f",
-"mos": 3.98,
-"pokusu": 2
+"delka": 6.18,
+"hash": "cc7c01f6a2255da4",
+"mos": 3.54,
+"pokusu": 3
 },
 "svet_4": {
+"body": -0.197,
 "cer": 0.0,
-"delka": 5.46,
-"hash": "e4c1d8cae149c892",
-"mos": 3.72,
+"delka": 4.99,
+"hash": "62c51340bdd27515",
+"mos": 3.76,
 "pokusu": 2
 },
 "svet_5": {
+"body": -0.232,
 "cer": 0.0,
-"delka": 6.0,
-"hash": "71234befc6039eb4",
-"mos": 3.82,
-"pokusu": 2
+"delka": 6.02,
+"hash": "2448c94f385b5786",
+"mos": 4.05,
+"pokusu": 4
 },
 "u11_bedna": {
 "cer": 0.043,
@@ -251,11 +466,20 @@
 "mos": 3.35,
 "pokusu": 3
 },
-"u11_paka": {
+"u11_kost": {
+"body": -0.121,
 "cer": 0.0,
-"delka": 2.3,
-"hash": "9e758133a539ea4c",
-"mos": 3.25,
+"delka": 5.07,
+"hash": "11fb91847a8d2afb",
+"mos": 2.35,
+"pokusu": 1
+},
+"u11_kost2": {
+"body": -0.193,
+"cer": 0.0,
+"delka": 4.66,
+"hash": "4d6dd045e6fbd541",
+"mos": 3.34,
 "pokusu": 1
 },
 "u11_skok": {
@@ -263,13 +487,6 @@
 "delka": 2.41,
 "hash": "4c66adcfa27d73fe",
 "mos": 3.55,
-"pokusu": 1
-},
-"u11_vitej": {
-"cer": 0.0,
-"delka": 3.95,
-"hash": "c15d9d8951a23891",
-"mos": 2.3,
 "pokusu": 1
 },
 "u11_zajic": {
@@ -294,11 +511,13 @@
 "pokusu": 1
 },
 "u12_kalisek": {
+"body": -0.118,
 "cer": 0.04,
-"delka": 3.79,
+"delka": 3.9,
 "hash": "f1777bf855d78464",
-"mos": 1.9,
-"pokusu": 1
+"mos": 2.96,
+"pokusu": 3,
+"posun": 1
 },
 "u12_melodie": {
 "cer": 0.02,
@@ -312,6 +531,14 @@
 "delka": 3.1,
 "hash": "b57e5a0f2777bef5",
 "mos": 3.23,
+"pokusu": 1
+},
+"u12_rosa": {
+"body": -0.123,
+"cer": 0.014,
+"delka": 6.44,
+"hash": "fbb3ed44b5a6c386",
+"mos": 2.46,
 "pokusu": 1
 },
 "u12_voda": {
@@ -328,11 +555,27 @@
 "mos": 2.43,
 "pokusu": 1
 },
+"u13_brana": {
+"body": -0.168,
+"cer": 0.0,
+"delka": 2.18,
+"hash": "88c0ddf97ba0406f",
+"mos": 3.12,
+"pokusu": 1
+},
 "u13_dlazdice": {
 "cer": 0.0,
 "delka": 2.82,
 "hash": "0a71ae5d65d927ff",
 "mos": 2.87,
+"pokusu": 1
+},
+"u13_tah": {
+"body": -0.11,
+"cer": 0.041,
+"delka": 5.5,
+"hash": "e33908232ad8f0cc",
+"mos": 2.72,
 "pokusu": 1
 },
 "u13_tvary": {
@@ -371,11 +614,12 @@
 "pokusu": 1
 },
 "u22_bedna": {
-"cer": 0.0,
-"delka": 2.89,
-"hash": "cf916d030a17713b",
-"mos": 2.55,
-"pokusu": 2
+"body": -0.062,
+"cer": 0.05,
+"delka": 3.24,
+"hash": "964519a153a55428",
+"mos": 2.26,
+"pokusu": 1
 },
 "u22_dvere": {
 "cer": 0.023,
@@ -397,6 +641,22 @@
 "hash": "49572d1e37a2ede0",
 "mos": 2.63,
 "pokusu": 2
+},
+"u22_vlak": {
+"body": -0.055,
+"cer": 0.048,
+"delka": 1.46,
+"hash": "ff7dc4af718a39f5",
+"mos": 2.33,
+"pokusu": 2
+},
+"u22_vlk": {
+"body": -0.119,
+"cer": 0.0,
+"delka": 3.46,
+"hash": "1019f165ee9a59ad",
+"mos": 2.45,
+"pokusu": 1
 },
 "u22_vor": {
 "cer": 0.033,
@@ -440,6 +700,14 @@
 "hash": "fdfecf62feb91541",
 "mos": 2.37,
 "pokusu": 2
+},
+"u31_hora": {
+"body": -0.126,
+"cer": 0.0,
+"delka": 4.95,
+"hash": "e804cab306e7980c",
+"mos": 2.34,
+"pokusu": 1
 },
 "u31_lucerna": {
 "cer": 0.0,
@@ -498,18 +766,22 @@
 "pokusu": 2
 },
 "u33_boss": {
+"body": -0.155,
 "cer": 0.0,
-"delka": 5.14,
+"delka": 5.08,
 "hash": "e18b6373c8b0f713",
-"mos": 2.15,
-"pokusu": 1
+"mos": 2.71,
+"pokusu": 3,
+"posun": 1
 },
 "u33_ohen": {
+"body": -0.11,
 "cer": 0.07,
 "delka": 3.33,
 "hash": "6966bf98743bcf8f",
-"mos": 2.85,
+"mos": 3.12,
 "pokusu": 4,
+"posun": 1,
 "slyset": "On ještě zapálí oranžová. Smíchej červenou a žlutou."
 },
 "u33_tunel": {
@@ -525,7 +797,16 @@
 "hash": "78b490d77c38d1b5",
 "mos": 3.48,
 "pokusu": 6,
+"posun": 1,
 "slyset": "Pozor, led klouže. Spomáv čas."
+},
+"u41_led2": {
+"body": -0.176,
+"cer": 0.0,
+"delka": 4.37,
+"hash": "5c397048c571be94",
+"mos": 3.19,
+"pokusu": 1
 },
 "u41_ohen": {
 "cer": 0.022,
@@ -617,7 +898,25 @@
 "hash": "415f4acaf0d8a68f",
 "mos": 2.99,
 "pokusu": 4,
+"posun": 1,
 "slyset": "Dveře ukazují, jakou barvu chtějí. Namíchej jí skalíšku."
+},
+"u51_had": {
+"body": -0.159,
+"cer": 0.0,
+"delka": 4.18,
+"hash": "20303e3de754279b",
+"mos": 2.92,
+"pokusu": 1
+},
+"u51_hrad": {
+"body": -0.078,
+"cer": 0.074,
+"delka": 1.85,
+"hash": "42264fe428dcf2d3",
+"mos": 2.92,
+"pokusu": 6,
+"slyset": "Sada je hrad, tak šup po schodech."
 },
 "u51_knihy": {
 "cer": 0.0,
@@ -641,11 +940,13 @@
 "pokusu": 1
 },
 "u52_hodiny": {
+"body": -0.083,
 "cer": 0.103,
-"delka": 2.33,
+"delka": 2.21,
 "hash": "2b3ea188b24a94ec",
-"mos": 3.13,
-"pokusu": 6,
+"mos": 3.27,
+"pokusu": 4,
+"posun": 1,
 "slyset": "Hodiny stojí. Vradím ozubená kola."
 },
 "u52_nahoru": {
@@ -653,6 +954,14 @@
 "delka": 2.23,
 "hash": "9943eb198e71edef",
 "mos": 2.75,
+"pokusu": 1
+},
+"u52_nic": {
+"body": -0.148,
+"cer": 0.029,
+"delka": 6.18,
+"hash": "c15e17e3d2a4d0f3",
+"mos": 3.14,
 "pokusu": 1
 },
 "u52_oblacek": {
@@ -698,41 +1007,53 @@
 "pokusu": 1
 },
 "uvod_1": {
-"cer": 0.016,
-"delka": 6.03,
-"hash": "0c39c79d8bce4924",
-"mos": 3.86,
-"pokusu": 2,
-"posun": 1
+"body": -0.219,
+"cer": 0.011,
+"delka": 9.55,
+"hash": "23332b422456d8c7",
+"mos": 4.05,
+"pokusu": 4
 },
 "uvod_2": {
+"body": -0.249,
 "cer": 0.0,
-"delka": 7.14,
-"hash": "ccdf609c9faf7d27",
-"mos": 3.7,
+"delka": 7.18,
+"hash": "19ce95fa9e2d35a1",
+"mos": 4.26,
 "pokusu": 2
 },
 "uvod_3": {
-"cer": 0.0,
-"delka": 7.54,
-"hash": "469e0edcc2cfb67f",
-"mos": 4.03,
+"body": -0.173,
+"cer": 0.029,
+"delka": 7.48,
+"hash": "7c74635277aeab33",
+"mos": 3.61,
 "pokusu": 2
 },
 "uvod_4": {
+"body": -0.232,
 "cer": 0.0,
-"delka": 6.92,
-"hash": "efd916b243bebf5b",
-"mos": 3.62,
+"delka": 5.52,
+"hash": "4ebf032a875f51f8",
+"mos": 3.93,
 "pokusu": 2
 },
+"visi_jiskra": {
+"body": -0.133,
+"cer": 0.048,
+"delka": 3.71,
+"hash": "eaf2f90497c525bc",
+"mos": 3.15,
+"pokusu": 3
+},
 "zaba_1": {
-"cer": 0.08,
-"delka": 2.18,
+"body": -0.198,
+"cer": 0.0,
+"delka": 2.33,
 "hash": "897fc10a2eead37b",
-"mos": 3.87,
-"pokusu": 1,
-"slyset": "Chvák, mám hlad až na dno rybníka."
+"mos": 3.55,
+"pokusu": 3,
+"posun": 1
 },
 "zaba_2": {
 "cer": 0.0,
@@ -785,24 +1106,27 @@
 "pokusu": 1
 },
 "zaver_1": {
+"body": -0.236,
 "cer": 0.0,
-"delka": 6.28,
-"hash": "54d87a9413affb9c",
-"mos": 3.89,
+"delka": 7.07,
+"hash": "254b837b29f996b0",
+"mos": 4.13,
 "pokusu": 2
 },
 "zaver_2": {
+"body": -0.225,
 "cer": 0.0,
-"delka": 7.15,
-"hash": "212cebf613ce464b",
-"mos": 3.78,
-"pokusu": 3
-},
-"zaver_3": {
-"cer": 0.0,
-"delka": 6.72,
-"hash": "970088f52eceac44",
+"delka": 4.94,
+"hash": "5ac32060a8e5753e",
 "mos": 4.0,
 "pokusu": 2
+},
+"zaver_3": {
+"body": -0.18,
+"cer": 0.02,
+"delka": 5.86,
+"hash": "033515ffbd6f16d3",
+"mos": 3.57,
+"pokusu": 4
 }
 }

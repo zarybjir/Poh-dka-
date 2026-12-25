@@ -13,7 +13,7 @@ func _ready() -> void:
 		if ev("ODSTIN", "") != "": Mats.tint(m, Color(ev("ODSTIN", "")))
 		var aabb := AABB(); var tri := [0]; _stat(m, tri); print(L[i], " trojuhelniku ", tri[0], " vyska ", snappedf(tri[1] if tri.size() > 1 else 0.0, .01))
 		var lb := Label3D.new(); lb.text = L[i]; lb.font_size = 40; lb.pixel_size = .004 * g * .5; lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED; lb.no_depth_test = true; lb.position = m.position + U * g * .45 + Vector3.UP * .05; add_child(lb)
-	var k := Kamera.new(); k.pitch = float(ev("UHEL", "38")); k.dist = maxf(cols * g * 1.9, rows * g * 3.4); add_child(k); k.near = 1.0; k.jump_to(Vector3(0, float(ev("VYSKA", "0")), 0)); k.current = true
+	var k := Kamera.new(); k.pitch = float(ev("UHEL", "38")); k.dist = maxf(cols * g * 1.9, rows * g * 3.4); k.dist = float(ev("DIST", str(k.dist))); k.odst = k.dist; add_child(k); k.near = 1.0; k.jump_to(Vector3(0, float(ev("VYSKA", "0")), 0)); k.current = true
 	for i in 6: await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(OS.get_environment("OUT")); get_tree().quit()
