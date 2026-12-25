@@ -107,6 +107,7 @@ var _amp := .35
 func wings(f: float, a: float) -> void: _flap = f; _amp = a
 ## Posun a měřítko čepice podle hrdiny; pod čepicí se skrývá jen Kubíkův ježek.
 const CEP := {"kubik": [Vector3(0, -.004, 0), 1.0], "anicka": [Vector3(0, .004, 0), 1.0], "lucinka": [Vector3(0, .004, 0), .985]}
+const TESNE := {"cep_rytir": [1.15, .02], "cep_drak": [1.16, .02], "cep_duha": [1.24, .02], "cep_kvetiny": [1.1, .02]}
 func hat(nm: String) -> void:
 	if not n.has("klobouk"): return
 	for c in n.klobouk.get_children():
@@ -114,7 +115,7 @@ func hat(nm: String) -> void:
 		c.queue_free()
 	var kdo: String = mek.jmeno if mek else ""
 	if nm != "":
-		var h := Mats.model(nm, true); n.klobouk.add_child(h); var o: Array = CEP.get(kdo, [Vector3.ZERO, 1.0]); h.position = o[0]; h.scale = Vector3.ONE * float(o[1])
+		var h := Mats.model(nm, true); n.klobouk.add_child(h); var o: Array = CEP.get(kdo, [Vector3.ZERO, 1.0]); var t: Array = TESNE.get(nm, [1.0, 0.0]); h.position = o[0] + Vector3.UP * float(t[1]); h.scale = Vector3.ONE * float(o[1]) * float(t[0])   # těsné čepice trochu větší, ať jimi neprostupují vlasy
 		if mek: for q in h.find_children("v_*", "", true, false): mek.vis[q] = [Mekky.P3.new(Vector3.ZERO, 75, 5.0), q.transform]
 		var vr := h.find_child("vrtule", true, false); if vr: vr.create_tween().set_loops().tween_property(vr, "rotation:y", TAU, .8).from(0.0)
 	var cu := find_child("cupryna", true, false); if cu: cu.visible = nm == ""

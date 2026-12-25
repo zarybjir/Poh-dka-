@@ -60,6 +60,11 @@ static func _pruchod(m: Main) -> void:
 			await m.get_tree().create_timer(.25).timeout
 		var f := m.get_viewport().gui_get_focus_owner(); print("KROK ", k, "  fokus=", (f as Button).text if f is Button else str(f), "  scena=", m.cur.get_script().get_global_name() if m.cur else "")
 	m.get_tree().quit()
+## Všechny čepice na všech dětech (kontrola, jestli sedí na vlasech).
+static func _cepice() -> Node:
+	var o := Node3D.new(); var e := WorldEnvironment.new(); e.environment = Styly.environment(Styly.S.les); o.add_child(e); o.add_child(Styly.sun(Styly.S.les)); var c := Camera3D.new(); o.add_child(c); c.position = Vector3(8.0, 3.2, 30); c.fov = 10.6; c.current = true; var i := 0
+	for h: String in Game.HATS.slice(1): for k in 3: var r := Rig.new(["anicka", "kubik", "lucinka"][k]); r.pose = "stoj"; o.add_child(r); r.hat(h); r.position = Vector3(1.4 * (i / 3), 1.0 + k * 1.7, 0); r.rotation.y = .4; i += 1
+	return o
 static func screen(m: Main) -> void:
 	var k: Node
 	match Game.args.obrazovka:
@@ -68,6 +73,7 @@ static func screen(m: Main) -> void:
 		"sceny": Fotograf.sceny(m); return
 		"zaver": k = Kniha.new(); k.start_ = "zaver"
 		"kniha": k = Kniha.new(); k.w = int(Game.args.get("svet", "0"))
+		"cepice": k = _cepice()
 		"satna": k = Kniha.new(); k.start_ = "satna"
 		"album": k = Kniha.new(); k.start_ = "album"; Game.save.stranky = ["u11", "u12", "u21", "u23", "u31"]; Game.save.kapky = 340; Game.save.zapnuto = ["duha"]
 		"vyber": k = Vyber.new()
