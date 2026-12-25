@@ -82,6 +82,13 @@ func nepritel(druh: String, x: float, z: float, p := {}) -> void:
 ## Kapky barvy: řada bodů. kap([[x,z],...]) nebo kap([[x,z,y],...])
 func kap(body: Array) -> void: for b in body: _drops.append([Vector3(b[0], (b[2] if b.size() > 2 else base_y(b[0], b[1])) + .45, b[1]), null, false])
 func rada_kapek(x0: float, z0: float, x1: float, z1: float, n: int, dy := 0.0) -> void: for i in n: var k := float(i) / maxi(1, n - 1); var x := lerpf(x0, x1, k); var z := lerpf(z0, z1, k); kap([[x, z, base_y(x, z) + dy * sin(k * PI)]])
+## Vyhlídka: v okruhu r kamera klesne a ukáže obzor. p: sklon, odstup, zdvih, volno (poloměr bez okolí), luna.
+var _vyhledy := []
+func vyhled(x: float, z: float, r := 8.0, p := {}) -> void: p.merge({"x": x, "z": z, "r": r}); _vyhledy.append(p); ter.vyhledy.append([Vector2(x, z), p.get("volno", r + 6.0)])
+## Obří věc na obzoru vyhlídky: vp = metrů vpravo, dal = metrů dozadu, y = výška paty. Vrací uzel k rozhýbání.
+func obr(model: String, x: float, z: float, vp: float, dal: float, y: float, mer := 1.0, rot := 0.0) -> Node3D:
+	var n := Mats.model(model, true); n.position = Vector3(x, y, z) + Kamera.right() * vp + Kamera.up_dir() * dal; n.rotation.y = deg_to_rad(rot - 45.0); n.scale = Vector3.ONE * mer; ter.add_child(n); obri.append(n); return n
+var obri: Array[Node3D] = []
 func start(x: float, z: float) -> void: start_p = Vector3(x, floor_at(x, z), z); checkpoint = start_p
 
 # ---------------------------------------------------------------- dotazy na terén
@@ -170,7 +177,9 @@ func _ready() -> void:
 		add_child(t); t.setup()
 	for t in things: if t is Melodie: t.link()
 	for e in enemies: add_child(e); e.setup()
-	_make_drops(); add_child(cam); add_child(Odraz.new(self)); cam.jump_to(start_p); cam.current = true
+	_make_drops(); add_child(cam); add_child(Odraz.new(self))
+	for v: Dictionary in _vyhledy: v.y = v.get("y", base_y(v.x, v.z)); add_child(Obzor.new(self, v)); cam.vyhledy.append([Vector3(v.x, v.y, v.z), v.r, v.get("sklon", 7.0), v.get("odstup", 34.0), v.get("zdvih", 3.6)])
+	cam.jump_to(start_p); cam.current = true
 	malba.splash(start_p, 12.0, 14.0, 1.0)
 	if styl.get("tma", false): var l := OmniLight3D.new(); l.light_color = Color(1, .85, .6); l.light_energy = 1.3; l.omni_range = 6.5; l.position = Vector3(0, 1.6, 0); player.add_child(l)
 	if styl.get("tma", false): for h in hraci.slice(1): var l2 := OmniLight3D.new(); l2.light_color = Color(1, .85, .6); l2.light_energy = .8; l2.omni_range = 5.0; l2.position = Vector3(0, 1.6, 0); h.add_child(l2)
@@ -180,6 +189,7 @@ var _ryba := Vector3(-8, 0, 0)     # velryba pod ledem: x, z, úhel
 func _process(dt: float) -> void:
 	time += dt
 	if not player: return
+	for o in obri: o.visible = cam.pitch < 34.0
 	if world == 3 and ter.mat:
 		var c := cam.target + Vector3(sin(time * .11) * 9.0, 0, cos(time * .16) * 4.5); var v := Vector2(c.x - _ryba.x, c.z - _ryba.y); var u := lerp_angle(_ryba.z, v.angle(), 1.0 - exp(-dt * .5)); var r := clampf(v.length() * .5, .8, 6.0); _ryba = Vector3(_ryba.x + cos(u) * r * dt, _ryba.y + sin(u) * r * dt, u); ter.mat.set_shader_parameter("ryba", Vector4(_ryba.x, _ryba.y, u, 11.0))
 	if not Game.args.has("odstup"): cam.odst = zoom if zoom > 0.0 else 31.0 if enemies.any(func(e): return is_instance_valid(e) and e is Boss and e.active and not e.dead) else 24.5

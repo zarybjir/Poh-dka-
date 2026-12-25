@@ -8,6 +8,7 @@ var cells := {}
 var holes := {}
 var out := {}            # okolí: Vector2i -> výška
 var styl := {}
+var vyhledy: Array = []   # [střed Vector2, poloměr]: okolí tu ustoupí, ať je vidět do dálky
 var flats: Array = []     # [x, z, poloměr] srovnaná místa v okolí pro stavby
 var bounds := Rect2i()
 var mapa_img: Image
@@ -45,7 +46,11 @@ func surroundings(far := 9, near := 6) -> void:
 		var a: Vector2i = src[c]; var v := Vector2(c - a); var h0: float = cells[a][0] if cells.has(a) else _hole_ref(a)
 		var side := (v.x * -.707 + v.y * .707) / maxf(v.length(), .01)   # + = ke kameře
 		var d := v.length(); var n := _n.get_noise_2d(c.x * 6.0, c.y * 6.0)
-		if side > .25:
+		var vy := false; for vh in vyhledy: if Vector2(c).distance_to(vh[0]) < vh[1]: vy = true
+		if vy:
+			if d > (1.5 if side > .25 else 3.5) + n * 1.5: continue
+			out[c] = snappedf(h0 - .6 - d * .7 + n * .5, .5)
+		elif side > .25:
 			if d > near + n * 3.0: continue
 			out[c] = snappedf(h0 - s.get("okoli_dolu", 1.0) * (.7 + d * .55) + n * 1.2, .5)
 		else:

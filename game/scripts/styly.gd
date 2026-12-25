@@ -20,8 +20,8 @@ const S := {
 }
 ## Světlo světa: obloha shora, odraz od země zdola, poloha slunce. smer = odkud svítí (x, z), vyska = úhel nad obzorem, vzor viz ton_svetlo.gdshaderinc.
 const SV := {
-	"les": {"nebe": Color(.36, .50, .86), "obzor": Color(.62, .60, .74), "zem": Color(.46, .52, .30), "obloha": {"nahore": Color(.16, .42, .86), "dole": Color(.98, .82, .66), "mrak": Color(1.0, .95, .90), "druh": 0}, "vzor": 0, "sila": .72, "e": 1.95, "okoli": .62},
-	"mlyn": {"nebe": Color(.36, .40, .86), "obzor": Color(.92, .56, .62), "zem": Color(.36, .40, .50), "obloha": {"nahore": Color(.30, .30, .72), "dole": Color(1.0, .62, .46), "mrak": Color(1.0, .80, .66), "druh": 1}, "vzor": 0, "sila": .62, "e": 1.9, "okoli": .62},
+	"les": {"nebe": Color(.36, .50, .86), "obzor": Color(.62, .60, .74), "zem": Color(.46, .52, .30), "obloha": {"nahore": Color(.20, .50, .92), "dole": Color(1.0, .90, .66), "mrak": Color(1.0, .97, .92), "opar": Color(.66, .86, .94), "druh": 0}, "vzor": 0, "sila": .72, "e": 1.95, "okoli": .62},
+	"mlyn": {"nebe": Color(.36, .40, .86), "obzor": Color(.92, .56, .62), "zem": Color(.36, .40, .50), "obloha": {"nahore": Color(.22, .20, .62), "dole": Color(1.0, .52, .40), "mrak": Color(1.0, .66, .52), "druh": 1}, "vzor": 0, "sila": .62, "e": 1.9, "okoli": .62},
 	"jeskyne": {"nebe": Color(.30, .28, .66), "obzor": Color(.34, .24, .52), "zem": Color(.86, .36, .16), "vzor": 2, "sila": .75, "e": 1.0, "okoli": .62},
 	"led": {"nebe": Color(.20, .34, .86), "obzor": Color(.56, .50, .92), "zem": Color(.36, .50, .80), "obloha": {"nahore": Color(.03, .06, .22), "dole": Color(.16, .28, .58), "mrak": Color(.3, .4, .8), "druh": 3}, "vzor": 1, "sila": .60, "e": 1.55, "okoli": .62},
 	"zamek": {"nebe": Color(.34, .28, .64), "obzor": Color(.50, .36, .60), "zem": Color(.52, .32, .36), "obloha": {"nahore": Color(.05, .03, .16), "dole": Color(.34, .18, .44), "mrak": Color(.50, .30, .52), "druh": 4}, "vzor": 3, "sila": .80, "e": 2.5, "okoli": .60},
