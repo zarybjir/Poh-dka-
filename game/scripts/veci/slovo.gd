@@ -43,9 +43,10 @@ func _rozloz(hned: bool) -> void:
 		var x := (i - (n - 1) * .5) * w + ((.38 if i >= idx else -.38) if mez else 0.0); if hned: _l[i].position.x = x
 		else: create_tween().tween_property(_l[i], "position:x", x, .35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 func _ukaz(o: bool) -> void: _n.visible = o; enabled = o
-func accepts(h: Vec) -> bool: return not done and not p.get("srazit", false) and h is Nosit and h.key.begins_with("pismeno_")
+func accepts(h: Vec) -> bool: return not done and not get_meta("taj", false) and not p.get("srazit", false) and h is Nosit and h.key.begins_with("pismeno_")
 func place(h: Vec) -> void:
 	if h.key == "pismeno_" + str(p.cil)[idx]: h.used = true; h.enabled = false; _premen(h)
+	elif p.get("tajne", {}).has(h.key.right(1)) and not get_meta("taj", false): _tajne(h, h.key.right(1))
 	else:
 		Zvuk.play("spatna_barva"); h.global_position = global_position + _n.position; var d := pl().global_position - global_position; d.y = 0; h.dropped(d.normalized() * .1, false); L.wrong(self)
 		for q in _l: var tw := create_tween(); tw.tween_property(q, "rotation:z", .25, .07); tw.tween_property(q, "rotation:z", -.25, .1); tw.tween_property(q, "rotation:z", 0.0, .1)
@@ -66,6 +67,14 @@ func _premen(h: Vec) -> void:
 	await L.cekej(.45); await _promen(); flag(); L.malba.splash(global_position, 12.0)
 	if p.has("po"): await p.po.call()
 	await L.cekej(.7); L.konec_sceny(); if p.get("zmizi", false): var tw := create_tween(); tw.tween_property(_n, "scale", Vector3.ONE * .02, .4); tw.tween_callback(func(): _n.visible = false)
+## Tajné slovo: tajne = {"H": ["HOST", funkce]}. Slovo se na chvíli změní, něco se stane a zase se vrátí.
+func _tajne(h: Vec, c: String) -> void:
+	set_meta("taj", true); h.used = true; h.enabled = false; h.visible = false; var e: Array = p.tajne[c]; var w: String = e[0]; var i := 0; while i < p.slovo.length() and p.slovo[i] == w[i]: i += 1
+	L.scena(global_position + Vector3.UP); var vl := w.length() > str(p.slovo).length(); var stare: Node3D = null if vl else _l[i]; var q := _pis(c, Color("7a6cf0")); q.position = Vector3((i - (w.length() - 1) * .5) * krok(w.length()), 2.4, 0); if stare: stare.visible = false
+	create_tween().tween_property(q, "position:y", 0.0, L.dl(.35)).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT); await L.cekej(.45); Zvuk.play("razitko", 1.2); Zvuk.play("promena", 1.3); await L.cekej(.3); L.konec_sceny(); await e[1].call()
+	if is_instance_valid(q): var tw := q.create_tween(); tw.tween_property(q, "scale", Vector3.ONE * .02, .3); tw.tween_callback(q.queue_free)
+	if stare: stare.visible = true
+	h.used = false; h.enabled = true; h.visible = true; h.go_home(); set_meta("taj", false); p.tajne.erase(c)
 func _promen() -> void:
 	var c := global_position + _v("vec") + Vector3.UP * .6; for k in 3: L.burst(c + Vector3((k - 1) * 1.1, 0, 0), [Color("4a3b86"), Color(1, .95, .8), Color(1, .75, .3)][k], 14, "hvezda" if k == 1 else "kapka")
 	Zvuk.play("promena"); var ma := _me("mer_z"); var me := _me("mer")

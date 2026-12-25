@@ -11,7 +11,6 @@ var hotovo := false
 var _v := 0.0
 var _cd := 0.0
 var _kus := []
-var _ru: Ruka
 var _st := 0.0
 var _um := 0.0
 func setup() -> void:
@@ -23,9 +22,12 @@ func setup() -> void:
 		"lavina":
 			for i in 15:
 				var q := MeshInstance3D.new(); var k := SphereMesh.new(); k.radius = randf_range(.6, 1.25); k.height = k.radius * 2.0; k.radial_segments = 16; k.rings = 8; q.mesh = k; q.material_override = Mats.get_mat("snih", true); m.add_child(q); q.position = Vector3(randf_range(-2.4, 2.4), k.radius * .4 + randf() * 1.6, randf_range(-2.6, .2) - (i % 3) * .5); q.set_meta("o", q.position); _kus.append(q)
-		"guma":
-			_ru = Ruka.new(); m.add_child(_ru); _ru.sevreni = .8; _ru.position = Vector3(0, 2.6, -1.0); _ru.scale = Vector3.ONE * 1.1; _ru.rotation = Vector3(.9, 0, 0)
-			var g := MeshInstance3D.new(); var bx := BoxMesh.new(); bx.size = Vector3(1.5, 1.0, 2.2); g.mesh = bx; g.material_override = Mats.get_mat("hladka", true); Mats.tint(g, Color("ff9db0")); m.add_child(g); g.position = Vector3(0, .6, 0); var g2 := MeshInstance3D.new(); var b2 := BoxMesh.new(); b2.size = Vector3(1.54, 1.04, 1.1); g2.mesh = b2; g2.material_override = g.material_override; Mats.tint(g2, Color("5b8fd8")); g2.position = Vector3(0, .6, -.75); m.add_child(g2)
+		"guma": m.add_child(Hon.gumak())
+## Obří ruka, která drží gumu. Míří po ose +Z.
+static func gumak() -> Node3D:
+	var n := Node3D.new(); var r := Ruka.new(); n.add_child(r); r.sevreni = .8; r.position = Vector3(0, 2.6, -1.0); r.scale = Vector3.ONE * 1.1; r.rotation = Vector3(.9, 0, 0)
+	for i in 2: var g := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = [Vector3(1.5, 1.0, 2.2), Vector3(1.54, 1.04, 1.1)][i]; g.mesh = b; g.material_override = Mats.get_mat("hladka", true); Mats.tint(g, [Color("ff9db0"), Color("5b8fd8")][i]); g.position = Vector3(0, .6, -.75 * i); n.add_child(g)
+	return n
 func _obal(q: Node3D) -> AABB:
 	var a := AABB(); var f := true
 	for n in q.find_children("*", "MeshInstance3D", true, false) + ([q] if q is MeshInstance3D else []): var b: AABB = (n as Node3D).get_relative_transform_to(q) * (n as MeshInstance3D).get_aabb() if false else Transform3D(Basis.from_scale(q.scale), Vector3.ZERO) * (n as MeshInstance3D).get_aabb(); a = b if f else a.merge(b); f = false

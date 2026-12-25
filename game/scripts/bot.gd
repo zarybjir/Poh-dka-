@@ -48,6 +48,7 @@ func go(x: float, z: float, tol := .22, tmax := 14.0) -> void:
 	stop(); for i in 3: await tick()
 func path(b: Array) -> void: for q in b: await go(q[0], q[1])
 ## Skok s dopadem na x,z.
+var vzdej := false        # po pádu se nevrací na místo odrazu, rozhodne postup úrovně
 func jump(x: float, z: float, tol := .6, tmax := 3.0, na: Node3D = null) -> void:
 	if fail != "": return
 	for att in 4:
@@ -56,10 +57,11 @@ func jump(x: float, z: float, tol := .6, tmax := 3.0, na: Node3D = null) -> void
 			if na: x = na.global_position.x; z = na.global_position.z
 			d = Vector3(x, 0, z) - pos(); d.y = 0; _move(d.normalized() * clampf(d.length() * 2.6, 0, 1)); await tick(); t += .0167
 			if t > .4: Input.action_release("skok")
-			if p().dead or (p().is_on_floor() and t > .15): break
+			if p().dead or ((p().is_on_floor() or p()._op > 0.0) and t > .15): break
 		Input.action_release("skok"); stop(); while p().dead: await tick()
 		for i in 4: await tick()
 		if Vector2(pos().x - x, pos().z - z).length() < tol + .25: return
+		if vzdej and Vector2(pos().x - s.x, pos().z - s.z).length() > 3.0: return
 		if Vector2(pos().x - s.x, pos().z - s.z).length() > 1.2: await go(s.x, s.z)
 	bad("nedoskočil na %.1f %.1f" % [x, z])
 ## Odraz od pružicí houby na x1,z1 a dopad na x2,z2.
@@ -124,7 +126,8 @@ func climb(n: Vec, x: float, z: float) -> void:
 func lift(n: Vec, x: float, z: float) -> void:
 	if fail != "": return
 	var q := n.global_position; var h: float = n.p.get("h", 2.5); var d := (pos() - q) * Vector3(1, 0, 1); d = d.normalized() * 1.7; await go(q.x + d.x, q.z + d.z)
-	await until(func(): return n._b.position.y < .15, 8.0, "gejzír"); await jump(q.x, q.z, .3); await until(func(): return pos().y > q.y + h - .15, 8.0, "gejzír nahoře"); await jump(x, z)
+	await until(func(): return n._b.position.y < .5 or pos().y > q.y + h - .3, 12.0, "gejzír"); if pos().y < q.y + .5: await jump(q.x, q.z, .3)
+	await until(func(): return pos().y > q.y + h - .15, 8.0, "gejzír nahoře"); await jump(x, z)
 ## Svezení na plošině typu jízda: naskočí a počká na konec.
 func ride(v: Vec, x: float, z: float) -> void:
 	if fail != "": return
@@ -252,3 +255,32 @@ func _mix(c: String) -> void:
 	var d := k.global_position - pos(); d.y = 0
 	if d.length() > 1.3: _move(d.normalized()); await _dodge(); await tick()
 	else: await face(k.global_position.x, k.global_position.z); await tap("stetec"); await wait(.25)
+## Přeběhne od úkrytu k úkrytu, když je stín ruky dost daleko a neblíží se.
+func hledac(h: Hledac, body: Array) -> void:
+	for q in body:
+		if fail != "": return
+		var c := Vector2(q[0], q[1]); var last := [1e9]; var r: float = h.r + .6
+		await until(func():
+			var s := Vector2(h._cil.x, h._cil.z); var a := Vector2(pos().x, pos().z); var d := s.distance_to(Geometry2D.get_closest_point_to_segment(s, a, c)); var bliz: bool = d < last[0] - .001; last[0] = d
+			return not h.bezi or d > r + (4.6 if bliz else .4), 40.0, "ruka")
+		await go(q[0], q[1], .3)
+## Uteče po trase honičky.
+func hon(h: Hon) -> void:
+	for i in range(1, h.body.size()): await go(h.body[i].x, h.body[i].z, .7)
+func vlak(v: Vlak) -> void:
+	await until(func(): return v.visible, 10.0); await wait(.5); await jump(v.global_position.x, v.global_position.z, .5); stop(); var dr := false
+	while fail == "" and not v.hotovo:
+		var c := false
+		for e in v._vet:
+			var d: float = e[1] - pos().x
+			if e[2] == "nahore" and d < 1.8 and d > -.6: c = true
+			if e[2] == "dole" and d < 1.5 and d > 1.1 and p().is_on_floor(): await tap("skok")
+		if c != dr: dr = c; await crouch(c)
+		await tick()
+		if v.bezi == false and not v.hotovo and v._cek <= 0.0: await go(v.global_position.x, v.global_position.z, .5); stop()
+	if dr: await crouch(false)
+## Přestřihá nitky visícímu kamarádovi.
+func visi(v: Visici) -> void:
+	await until(func(): return v._tu, 10.0); await wait(3.2)
+	for i in 6: if not v.done: await at(v, 0, 1.0, true); await wait(.4)
+	await flag(v.id); await until(func(): return not L.talking, 60.0)

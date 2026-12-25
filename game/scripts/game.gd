@@ -10,7 +10,7 @@ const WORLD_NAMES := ["Perníkový les", "Vodníkův mlýn", "Dračí jeskyně",
 const HATS := ["", "cep_papirova", "cep_kvetiny", "cep_muchomurka", "cep_kuchar", "cep_zajic", "cep_namornik", "cep_carodej", "cep_rytir", "cep_ledova", "cep_drak", "cep_koruna", "cep_duha"]
 const HAT_COST := [0, 2, 5, 8, 11, 15, 19, 23, 27, 31, 35, 40, 45]
 var set_ := {"obtiznost": 0, "hudba": .7, "zvuky": .9, "hlas": 1.0, "kvalita": 1, "pomoc_smer": true, "titulky": true, "vibrace": true, "cela_obrazovka": true}
-var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false}
+var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "stranky": [], "bonusy": [], "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false}
 var diff: int:
 	get: return set_.obtiznost
 var test := false            # automatický běh: neukládá, bez zdržování

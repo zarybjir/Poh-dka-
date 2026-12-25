@@ -1,12 +1,12 @@
 extends Level
 ## 1-3: tvary do perníkových soklů, vybarvení dlaždic, ježibaba, souboj s Velkou kaňkou.
-var t := []; var so := []; var pk: Vec; var pl_: Vec; var jb: Vec; var boss_: Boss; var ka: Vec
+var t := []; var so := []; var pk: Vec; var pl_: Vec; var jb: Vec; var boss_: Boss; var ka: Vec; var _po := false
 func build() -> void:
 	title = "Perníková chaloupka"; styl.cesta = "pernik"
 	pole(-4, -3, 14, 6, 0); pole(10, -5, 14, 10, 0); pole(12, -10, 4, 5, 1); pole(20, 5, 4, 4, 0); pole(24, -1, 1, 3, 0)
 	pole(25, -5, 13, 10, 0); pole(38, -1, 1, 3, 0); pole(39, -3, 7, 6, 0); pole(41, -9, 4, 6, 0)
 	voda(41, -17, 4, 8, -.7); pole(41, -12, 1, 1, 0); pole(43, -14, 2, 1, 0)
-	pole(39, -30, 11, 13, 0); pole(50, -25, 1, 3, 0); kruh(60, -23.5, 9.0, 0); pole(69, -25, 9, 4, 0)
+	voda(45, -17, 5, 8, -.7); pole(47, -14, 2, 2, 0); pole(39, -30, 11, 13, 0); pole(50, -25, 1, 3, 0); kruh(60, -23.5, 9.0, 0); pole(69, -25, 9, 4, 0)
 	cesta([[-3, 0], [24, .5], [46, .5]], 2); cesta([[43, 0], [43, -9]], 2); cesta([[43, -17], [44, -23.5], [52, -23.5]], 2); cesta([[68, -23.5], [77, -23.5]], 2)
 	start(-1, 0)
 	kulisa("chaloupka_pernik", 44.5, -34, {"plocha": 5, "h": .25, "rot": 0}); kulisa("lampa", 41, -28.5); kulisa("lampa", 48.6, -28.5); kulisa("lavicka", 40.2, -26, {"rot": 90}); kulisa("domek_houba", 31, -9.5, {"plocha": 3.4, "h": 0.5}); kulisa("stan_trh", 4, -6.5, {"plocha": 3, "h": .5})
@@ -24,10 +24,16 @@ func build() -> void:
 	rada_kapek(1, 0, 9, 0, 5); rada_kapek(14, -6, 14, -8, 2); rada_kapek(22, 4, 22, 6.5, 3); rada_kapek(26.5, -3.6, 35, -3.6, 5); rada_kapek(43, -4, 43, -8.5, 3); kap([[41.5, -11.5], [44, -13.5]]); rada_kapek(45, -26.5, 49, -26.5, 3); rada_kapek(70, -23.5, 73, -23.5, 3)
 	dej(Pismeno, 13, -9.2, {"cislo": 0}); dej(Pismeno, 44.3, -13.5, {"cislo": 1, "znak": "U"}); dej(Truhla, 36.6, -3.8, {"obsah": "pismeno", "cislo": 2, "kdyz": "dl"}); dej(Srdicko, 48.6, -17.8)
 	boss_ = BossKanka.new(); boss_.L = self; boss_.p = {"r": 8.4}; boss_.position = Vector3(62, 0, -23.5); enemies.append(boss_); dej(Srdicko, 60, -31.2); dej(Srdicko, 60, -15.8)
-	dej(Brana, 68.8, -23.5, {"kdyz": "boss"}); dej(Cil, 75, -23.5)
+	dej(Brana, 68.8, -23.5, {"kdyz": "boss"}); dej(Cil, 75, -23.5); dej(Stranka, 48, -13)
 func _process(dt: float) -> void:
 	super(dt)
+	if not _po and get_flag("boss") and u(Vector3(70.6, 0, -23.5), 1.6) and not talking: _po = true; _scena()
 	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(60, 0, -23.5), 7.2): boss_.begin()
+## Ježibaba přijde varovat, ale vypravěč ji pošle zpátky k troubě.
+func _scena() -> void:
+	scena(Vector3(72.6, .5, -23.6)); zoom = 23.0; if is_instance_valid(jb): jb.visible = false
+	var r := objev("jezibaba", 73.6, -24.6, VOID, "jezibaba"); await cekej(.4); await rekni("s13_1"); r.play("mavnuti", .6); await rekni("s13_2"); Zvuk.play("nitka", .6); var n := Nitky.na(self, r, 3, 15.0, 1.2); r.set_meta("nitky", true); r.pose = "nitky"; cam.shake = .25; await cekej(.5); await rekni("s13_3")
+	await dojdi(r, 70.6, -25.0, 1.4); n.queue_free(); zmiz(r); herci.erase("jezibaba"); await rekni("s13_4"); konec_sceny()
 func solve(b: Bot) -> void:
 	await b.go(12.5, -3); await b.jump(13.4, -6.2); await b.go(13.1, -8.4); await b.at(t[0], -.2, 1.0); await b.go(13.6, -5.6); await b.go(14, -3.4); await b.go(21.6, -2.6); await b.use(23, -2.6); await b.flag("s1")
 	await b.go(21.5, 4); await b.go(21.5, 6.6); await b.use(22, 7.6); await b.go(21.5, 3.4); await b.use(23, 3.4); await b.flag("s2")
@@ -36,4 +42,4 @@ func solve(b: Bot) -> void:
 	var pt := [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1], [0, 2], [1, 2], [2, 2]] if Game.diff == 0 else [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [1, 2], [2, 2], [2, 3], [3, 3], [3, 2], [3, 1], [2, 1], [2, 0], [3, 0]]
 	if Game.diff > 0: pt = [[1, 0], [0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [1, 2], [2, 2], [2, 3], [3, 3], [3, 2], [3, 1], [2, 1], [2, 0], [3, 0]]; await b.go(30.5, -3)
 	for q in pt: await b.go(29.5 + q[0], -1.5 + q[1], .15)
-	await b.flag("dl"); await b.go(35.4, -3); await b.use(36.6, -3.8); await b.wait(.8); await b.go(37, .5); await b.go(41, 0); await b.go(43, -3); await b.go(41.8, -8.6); await b.jump(41.5, -11.5, .35); await b.jump(43.7, -13.5, .35); await b.jump(43.5, -17.8); await b.go(44, -24.5); await b.go(43.8, -26); await b.flag("jezi"); await b.go(49, -23.5); await b.go(54, -23.5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(67, -23.5); await b.go(74, -23.5, .8)
+	await b.flag("dl"); await b.go(35.4, -3); await b.use(36.6, -3.8); await b.wait(.8); await b.go(37, .5); await b.go(41, 0); await b.go(43, -3); await b.go(41.8, -8.6); await b.jump(41.5, -11.5, .35); await b.jump(43.7, -13.5, .35); await b.jump(43.5, -17.8); await b.go(44, -24.5); await b.go(43.8, -26); await b.flag("jezi"); await b.go(49, -23.5); await b.go(54, -23.5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(67, -23.5); await b.go(70.6, -23.5); await b.wait(.3); await b.until(func(): return not talking, 60.0); await b.go(74, -23.5, .8)

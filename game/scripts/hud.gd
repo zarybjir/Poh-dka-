@@ -118,6 +118,14 @@ func pruhy(o: bool) -> void:
 	if Game.test and not Game.args.has("sceny"): return
 	for i in 2: create_tween().tween_property(_pr[i], "offset_bottom" if i == 0 else "offset_top", (62.0 if i == 0 else -62.0) if o else 0.0, .3).set_trans(Tween.TRANS_SINE)
 	create_tween().tween_property(_top, "modulate:a", 0.0 if o else 1.0, .25)
+## Vypravěčova poznámka během hry: pás nahoře, hra běží dál.
+func pas(k: String, dur: float) -> void:
+	if L.rychle(): return
+	_uklid_skrt(); _vl.text = Zvuk.text(k); _psi = null; _vl.visible_characters = -1; _vp.visible = true; _vp.reset_size(); _vp.offset_top = 40; _vp.modulate.a = 0.0; var id := Time.get_ticks_msec(); _vp.set_meta("pas", id); create_tween().tween_property(_vp, "modulate:a", 1.0, .2); await get_tree().create_timer(maxf(dur, 2.4) + .5, false).timeout
+	if _vp.get_meta("pas") == id and not L.talking: _vp.visible = false
+func nalez_stranky(n: int) -> void:
+	if Game.test: return
+	var q := PanelContainer.new(); q.add_theme_stylebox_override("panel", Ui.box("rec", 50, 24)); var h := Ui.hbox(18); q.add_child(h); h.add_child(Ui.icon("knizka", 110)); h.add_child(Ui.label("Vytržená stránka  %d / 15" % n, 46, Ui.INK, Ui.title())); q.set_anchors_preset(Control.PRESET_CENTER_TOP); q.grow_horizontal = Control.GROW_DIRECTION_BOTH; q.offset_top = -160; _top.add_child(q); var t := create_tween(); t.tween_property(q, "offset_top", 60.0, .5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_interval(2.8); t.tween_property(q, "offset_top", -180.0, .4); t.tween_callback(q.queue_free)
 func close_speech() -> void: _sp.visible = false; _vp.visible = false; _uklid_skrt()
 ## Slovní hádanka: h = {ob: [tři ikony], ok: index}
 func ask(k: String, h: Dictionary, dur: float) -> bool:

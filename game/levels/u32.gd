@@ -1,12 +1,15 @@
 extends Level
 ## 3-2: paprsek a zrcadla, plovoucí kameny nad lávou, páky podle obrázku, obláček (fialová).
-var z := []; var bk: Vec; var pl_ := []; var pk := []; var kr: Vec; var kb: Vec; var ob: Vec; var tr: Vec
+var z := []; var bk: Vec; var pl_ := []; var pk := []; var kr: Vec; var kb: Vec; var ob: Vec; var tr: Vec; const SCH := [-3, 0, -3, -1, 1, -2, -4, -1, 1, -1, -3]
+var la: Stoupa; var _sv := false
 func build() -> void:
 	title = "Krystalový sál"
 	pole(-4, -4, 16, 8, 0); pole(12, -1, 1, 3, 0); pole(13, -6, 16, 12, 0); pole(29, -1, 1, 3, 0)
 	pole(30, -3, 4, 6, 0); voda(34, -6, 14, 12, -.7); pole(40, -4, 2, 2, 0); pole(48, -5, 12, 10, 0); pole(60, -1, 1, 3, 0); pole(61, -4, 6, 8, 0)
 	dira(67, -5, 13, 10); pole(80, -4, 12, 8, 1); pole(72, 3, 3, 2, 0)
-	cesta([[-3, .5], [33.5, .5]], 2); cesta([[48, .5], [66.5, .5]], 2); cesta([[80, .5], [90, .5]], 2); start(-1, .5)
+	for i in 11: pole(92 + i * 3, SCH[i], 3, 4, 2.0 + i)
+	pole(125, -4, 12, 8, 13.0)
+	cesta([[-3, .5], [33.5, .5]], 2); cesta([[48, .5], [66.5, .5]], 2); cesta([[80, .5], [91.5, .5]], 2); cesta([[126, 0], [136, 0]], 2); start(-1, .5)
 	kulisa("draci_hnizdo", 20, -9.5, {"plocha": 3.4, "h": 1.25}); kulisa("lampa", 31, -2.4); kulisa("lampa", 49, -4.4); kulisa("lampa", 81, -3.4); kulisa("krystal_velky", 5.5, -6.5, {"plocha": 1.5}); kulisa("krystal_velky", 55, -8, {"plocha": 2, "meritko": 1.3})
 	dej(Napoveda, 3, .5, {"veta": "u32_zrcadlo", "nez": "k1", "r": 3.5}); dej(Napoveda, 16, .5, {"veta": "u32_bedna", "nez": "k2"}); dej(Napoveda, 32, .5, {"veta": "u32_lava"}); dej(Napoveda, 51, .5, {"veta": "u32_paky", "nez": "a&!b&!c&d" if Game.diff > 0 else "a&c"}); dej(Napoveda, 63, .5, {"veta": "u32_oblacek", "nez": "ob"})
 	dej(Paprsek, 2.5, -2.8, {"smer": [1, 0]}); z.append(dej(Zrcadlo, 8.5, -2.8, {"uhel": 1})); dej(Krystal, 8.5, 3.0, {"id": "k1"}); dej(Brana, 12.5, .5, {"kdyz": "k1"})
@@ -25,7 +28,17 @@ func build() -> void:
 	kr = dej(Kalisek, 62.4, -2.8, {"barva": "r"}); kb = dej(Kalisek, 64.4, -2.8, {"barva": "b"}); dej(Vedro, 62.4, 3.0); ob = dej(Nacrt, 68.2, .5, {"barva": "p", "id": "ob", "body": [[73.4, 0, 1.4], [78.8, 1.0, .5]], "rychlost": 1.7})
 	nepritel("kanka", 24, 2); nepritel("letavka", 17, -2, {"od": 1}); nepritel("kanka", 53, 2); nepritel("kalamarnik", 56, 1, {"od": 1}); nepritel("letavka", 44, 2, {"od": 2}); nepritel("plivnik", 58.6, 3.8, {"od": 1}); nepritel("letavka", 74, 0, {"od": 2}); nepritel("kanka", 84, 2); nepritel("pichlous", 85, -1, {"od": 1, "trasa": [[82, -2], [88, -2]]})
 	rada_kapek(0, .5, 6, .5, 4); rada_kapek(15, .5, 27, .5, 5); rada_kapek(31, .5, 33, .5, 2); kap([[37, .5], [40.8, .5], [44.5, .5]]); rada_kapek(50, .5, 58, .5, 4); rada_kapek(70, 1, 77, 1, 4); rada_kapek(82, .5, 87, .5, 3); kap([[41, -2.4], [40.6, -3.4]])
-	dej(Pismeno, 41, -3.4, {"cislo": 0}); dej(Pismeno, 73.4, 4.2, {"cislo": 1}); tr = dej(Truhla, 90.8, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 27.6, -5.2, {}); dej(Cil, 88.6, .8)
+	dej(Pismeno, 41, -3.4, {"cislo": 0}); dej(Pismeno, 73.4, 4.2, {"cislo": 1}); tr = dej(Truhla, 90.8, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 27.6, -5.2, {}); dej(Cil, 134.6, .4); dej(Kasna, 82.4, 2.6); dej(Stranka, 111.5, 4.0, {"y": 8.0}); dej(Plosina, 111.5, 4.0, {"model": "plosina_kamen", "y": 8.0, "meritko": .8})
+	la = dej(Stoupa, 92, 0, {"start": [93.5, -1, 1.9], "cil": [127, 0, 2.4], "zpet": [90, .5], "y0": -.8, "y1": 12.4, "plocha": [80, -26, 146, 26], "id": "lava"}); for i in 11: if i % 2: kap([[93.5 + i * 3, SCH[i] + 2, 2.0 + i]])
+func _process(dt: float) -> void:
+	super(dt)
+	if not _sv and player and u(Vector3(50, 0, .5), 1.8) and not talking: _sv = true; _rozsvit()
+## Vypravěč tvrdí, že tu nic není. Kaňkal beze slova rozsvítí sál motýly.
+func _rozsvit() -> void:
+	scena(Vector3(54, .5, -.5)); zoom = 27.0; await rekni("sk32_1"); var k := objev("kankal", 54.5, -1.0, VOID, "kankal"); await cekej(.6); k.play("mavnuti", .6); await hud.skrtni(); Zvuk.play("promena")
+	for i in 16: var q := Motyl.new(); add_child(q); q.global_position = Vector3(54.5 + randf_range(-3, 3), .4 + randf() * 1.2, -1.0 + randf_range(-3, 3)); q.go(Color.from_hsv(i / 16.0, .5, 1)); q.rig.add_child(_lampicka(Color.from_hsv(i / 16.0, .5, 1)) if i % 4 == 0 else Node3D.new())
+	malba.splash(Vector3(54.5, 0, 0), 26.0); create_tween().tween_property(_slunce, "light_energy", _slunce.light_energy * 1.5, 1.5); k.pose = "jasa"; await cekej(2.2); k.pose = "stoj"; k.rotation.y = -.785; await cekej(.6); zmiz(k); herci.erase("kankal"); konec_sceny()
+func _lampicka(c: Color) -> OmniLight3D: var o := OmniLight3D.new(); o.light_color = c; o.omni_range = 5.0; o.light_energy = 2.0; return o
 func solve(b: Bot) -> void:
 	await b.go(6, .5); await b.turn(z[0], 3); await b.flag("k1"); await b.wait(1); await b.go(11, .5); await b.go(14.4, .5)
 	await b.go(19, -.5); await b.push(bk, 1, 0, 2); await b.turn(z[1], 5, -1.1, -.6); await b.turn(z[2], 1, -.8, 1.0)
@@ -36,4 +49,8 @@ func solve(b: Bot) -> void:
 		var want: bool = [true, false, true][i] if Game.diff == 0 else [true, false, false, true][i]
 		if pk[i].v != want: await b.at(pk[i], 0, 1.1)
 	await b.go(58, .5); await b.wait(1.4); await b.go(62.4, .5); await b.at(kr, 0, 1.1, true); await b.at(kb, 0, 1.1, true); await b.go(66, .5); await b.brush(68.2, .5); await b.wait(.8)
-	await b.hop_on(ob._pl, 68.2, .5, 73.4, 1.4, 73.4, 4.0); await b.go(73.4, 3.6); await b.hop_on(ob._pl, 73.4, 1.4, 78.8, .5, 81.6, .5); await b.go(89.4, -1.6); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(87.4, .8, .8)
+	await b.hop_on(ob._pl, 68.2, .5, 73.4, 1.4, 73.4, 4.0); await b.go(73.4, 3.6); await b.hop_on(ob._pl, 73.4, 1.4, 78.8, .5, 81.6, .5); await b.go(89.4, -1.6); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(91.0, -.4)
+	await b.jump(93.2, -.4, .6)
+	for i in range(1, 11): var z := (maxf(SCH[i], SCH[i - 1]) + minf(SCH[i], SCH[i - 1]) + 4.0) * .5; await b.go(91.2 + i * 3, z, .25); await b.jump(93.3 + i * 3, z, .6)
+	await b.go(124.2, -.6)
+	await b.jump(127, 0, .6); await b.go(133.4, .4, .8)

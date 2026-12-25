@@ -60,7 +60,7 @@ func tick(dt: float) -> void:
 			var h: float = p.get("h", 2.5); var per: float = 5.5; var k := fmod(t, per) / per; var y := h * (smoothstep(0.0, .28, k) - smoothstep(.72, .96, k)); var o := _b.position.y; _b.position.y = y; Fx.set_column(_w, .85, y); if near(9.0, 9.0): Zvuk.loop("gejzir", .5)
 			for q in L.hraci:
 				var d := q.global_position - _b.global_position
-				if Vector2(d.x, d.z).length() < 1.0 and d.y > -h - .3 and d.y < .3 and q.velocity.y <= .1 and not q.dead: q.global_position.y = move_toward(q.global_position.y, _b.global_position.y + .01, dt * 7.0); q.velocity.y = 0; q._op = .06
+				if Vector2(d.x, d.z).length() < 1.1 and d.y > -h - .3 and d.y < .3 and q.velocity.y <= .1 and not q.dead: q.global_position -= Vector3(d.x, 0, d.z) * minf(1.0, dt * (3.0 if absf(q.velocity.x) + absf(q.velocity.z) < .5 else 0.0)); q.global_position.y = move_toward(q.global_position.y, _b.global_position.y + .01, dt * 7.0); q.velocity.y = 0; q._op = .06
 		elif p.barva == "o":
 			var f := part("plamen"); if f: f.scale = Vector3.ONE * (1.0 + .08 * sin(t * 11.0)) + Vector3.UP * .1 * sin(t * 7.0)
 			if near(7.0, 5.0): Zvuk.loop("ohen", .4)

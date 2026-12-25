@@ -1,4 +1,12 @@
 {
+"balvan_1": {
+"body": -0.084,
+"cer": 0.05,
+"delka": 1.63,
+"hash": "577d391e557275b0",
+"mos": 2.66,
+"pokusu": 1
+},
 "barva_b": {
 "cer": 0.0,
 "delka": 1.98,
@@ -50,12 +58,45 @@
 "pokusu": 4,
 "posun": 1
 },
+"brcal_1": {
+"body": -0.134,
+"cer": 0.083,
+"delka": 4.22,
+"hash": "56b888cc17ecab57",
+"mos": 4.01,
+"pokusu": 4,
+"slyset": "O moje nitka počkat, já se teď můžu hýbať sám."
+},
+"brcal_2": {
+"body": -0.209,
+"cer": 0.0,
+"delka": 6.93,
+"hash": "ebea3567138fdb0a",
+"mos": 3.75,
+"pokusu": 1
+},
+"brcal_3": {
+"body": -0.156,
+"cer": 0.0,
+"delka": 3.01,
+"hash": "38d6b73b09d95a91",
+"mos": 2.84,
+"pokusu": 3
+},
 "brcal_4": {
 "body": -0.138,
 "cer": 0.0,
 "delka": 3.78,
 "hash": "544c9728006abdc4",
 "mos": 2.48,
+"pokusu": 1
+},
+"cukr_2": {
+"body": -0.129,
+"cer": 0.0,
+"delka": 3.89,
+"hash": "f221720709f03108",
+"mos": 2.36,
 "pokusu": 1
 },
 "d1_jiskra": {
@@ -66,6 +107,14 @@
 "mos": 2.55,
 "pokusu": 1
 },
+"d1_vypr": {
+"body": -0.215,
+"cer": 0.0,
+"delka": 4.12,
+"hash": "b1e1451f21b4893a",
+"mos": 3.73,
+"pokusu": 2
+},
 "d2_jiskra": {
 "body": -0.177,
 "cer": 0.0,
@@ -73,6 +122,23 @@
 "hash": "a4f9f75aa9efaf09",
 "mos": 3.04,
 "pokusu": 1
+},
+"guma_1": {
+"body": -0.143,
+"cer": 0.0,
+"delka": 1.89,
+"hash": "004d6f39ede4b59f",
+"mos": 2.66,
+"pokusu": 1
+},
+"guma_2": {
+"body": 0.074,
+"cer": 0.154,
+"delka": 1.05,
+"hash": "ea3fad14ef94086f",
+"mos": 2.3,
+"pokusu": 6,
+"slyset": "Větev, držepni si."
 },
 "had_drak": {
 "body": -0.125,
@@ -150,24 +216,43 @@
 "pokusu": 1
 },
 "kankal_2": {
-"cer": 0.027,
-"delka": 6.91,
-"hash": "74f7ef5f935db262",
-"mos": 4.13,
-"pokusu": 1
+"body": -0.223,
+"cer": 0.0,
+"delka": 5.54,
+"hash": "197b650d880cdb23",
+"mos": 3.94,
+"pokusu": 3
 },
 "kankal_3": {
-"cer": 0.0,
-"delka": 3.43,
-"hash": "6e3cf584bc776f18",
-"mos": 3.85,
+"body": -0.21,
+"cer": 0.015,
+"delka": 6.04,
+"hash": "45506dbc729e582e",
+"mos": 3.89,
 "pokusu": 1
 },
 "kankal_4": {
+"body": -0.223,
+"cer": 0.0,
+"delka": 3.24,
+"hash": "c2ff8543737bfc63",
+"mos": 3.84,
+"pokusu": 1
+},
+"lavina_1": {
+"body": -0.117,
 "cer": 0.042,
-"delka": 4.17,
-"hash": "e9c1ce44cf5f398d",
-"mos": 3.4,
+"delka": 1.83,
+"hash": "f6b8295e5b479463",
+"mos": 2.93,
+"pokusu": 1
+},
+"lez_4": {
+"body": -0.123,
+"cer": 0.0,
+"delka": 2.83,
+"hash": "c76dd376213cefc8",
+"mos": 2.41,
 "pokusu": 1
 },
 "mix_g": {
@@ -203,6 +288,30 @@
 "delka": 3.11,
 "hash": "20d2da5299ec9e83",
 "mos": 3.01,
+"pokusu": 1
+},
+"noc_1": {
+"body": -0.099,
+"cer": 0.0,
+"delka": 6.09,
+"hash": "040fb1ec472eb8d5",
+"mos": 1.78,
+"pokusu": 1
+},
+"obrys_1": {
+"body": -0.137,
+"cer": 0.0,
+"delka": 4.89,
+"hash": "7d21acb7c28ef17d",
+"mos": 2.41,
+"pokusu": 1
+},
+"obrys_2": {
+"body": -0.203,
+"cer": 0.0,
+"delka": 2.92,
+"hash": "aacbc2e1919fc539",
+"mos": 3.51,
 "pokusu": 1
 },
 "permonik_1": {
@@ -264,6 +373,55 @@
 "mos": 3.02,
 "pokusu": 1
 },
+"ruka_1": {
+"body": -0.131,
+"cer": 0.0,
+"delka": 4.81,
+"hash": "f27aaef0a4b5d90a",
+"mos": 2.34,
+"pokusu": 1
+},
+"ruka_2": {
+"body": -0.146,
+"cer": 0.0,
+"delka": 2.5,
+"hash": "a532b3adc4cecc4e",
+"mos": 2.68,
+"pokusu": 1
+},
+"s11_1": {
+"body": -0.22,
+"cer": 0.0,
+"delka": 4.87,
+"hash": "8addd961724e86ee",
+"mos": 3.81,
+"pokusu": 2
+},
+"s11_2": {
+"body": 0.186,
+"cer": 0.25,
+"delka": 0.79,
+"hash": "250f667ffe98069c",
+"mos": 2.12,
+"pokusu": 6,
+"slyset": "Neskané, šmi..."
+},
+"s11_3": {
+"body": -0.195,
+"cer": 0.0,
+"delka": 4.18,
+"hash": "7c71de0b5c91e846",
+"mos": 3.59,
+"pokusu": 4
+},
+"s11_5": {
+"body": -0.198,
+"cer": 0.0,
+"delka": 5.3,
+"hash": "f434aeb078c454c1",
+"mos": 3.52,
+"pokusu": 4
+},
 "s11_6": {
 "body": -0.132,
 "cer": 0.013,
@@ -271,6 +429,30 @@
 "hash": "e39cf9bc9e98766b",
 "mos": 2.57,
 "pokusu": 1
+},
+"s13_1": {
+"body": -0.105,
+"cer": 0.0,
+"delka": 7.24,
+"hash": "2a8bdd082a762e10",
+"mos": 1.92,
+"pokusu": 1
+},
+"s13_2": {
+"body": -0.217,
+"cer": 0.0,
+"delka": 2.61,
+"hash": "3f6c9e0f8756f39e",
+"mos": 3.85,
+"pokusu": 2
+},
+"s13_3": {
+"body": -0.102,
+"cer": 0.037,
+"delka": 3.13,
+"hash": "f99d620c957b9400",
+"mos": 2.67,
+"pokusu": 2
 },
 "s13_4": {
 "body": -0.166,
@@ -305,6 +487,31 @@
 "mos": 3.4,
 "pokusu": 1
 },
+"sk12_1": {
+"body": -0.236,
+"cer": 0.0,
+"delka": 4.06,
+"hash": "8eee83d687f86c64",
+"mos": 4.18,
+"pokusu": 2
+},
+"sk12_2": {
+"body": 0.357,
+"cer": 0.5,
+"delka": 0.47,
+"hash": "68e31e30abf0c902",
+"mos": 3.11,
+"pokusu": 6,
+"slyset": "Nuda."
+},
+"sk12_3": {
+"body": -0.199,
+"cer": 0.0,
+"delka": 3.92,
+"hash": "803c8f9272db83ee",
+"mos": 3.43,
+"pokusu": 2
+},
 "sk12_4": {
 "body": -0.16,
 "cer": 0.0,
@@ -313,12 +520,37 @@
 "mos": 2.74,
 "pokusu": 1
 },
+"sk21_1": {
+"body": -0.206,
+"cer": 0.0,
+"delka": 2.95,
+"hash": "e57183a173820c52",
+"mos": 3.65,
+"pokusu": 2
+},
+"sk21_2": {
+"body": -0.027,
+"cer": 0.083,
+"delka": 1.93,
+"hash": "a3e1a3c5640bb6f1",
+"mos": 2.59,
+"pokusu": 3,
+"slyset": "Škryta v tom začali pršet žály."
+},
 "sk21_3": {
 "body": -0.085,
 "cer": 0.0,
 "delka": 1.24,
 "hash": "9175ca9140b72c93",
 "mos": 2.21,
+"pokusu": 2
+},
+"sk32_1": {
+"body": -0.227,
+"cer": 0.0,
+"delka": 4.05,
+"hash": "8f1a013e3b6f3a7b",
+"mos": 3.87,
 "pokusu": 2
 },
 "skvarek_2": {
@@ -398,6 +630,14 @@
 "mos": 3.68,
 "pokusu": 1
 },
+"stranka_1": {
+"body": -0.112,
+"cer": 0.043,
+"delka": 3.4,
+"hash": "79381b9a243560f2",
+"mos": 2.77,
+"pokusu": 1
+},
 "svet_1": {
 "body": -0.22,
 "cer": 0.0,
@@ -437,6 +677,64 @@
 "hash": "2448c94f385b5786",
 "mos": 4.05,
 "pokusu": 4
+},
+"taj_bosa": {
+"body": -0.184,
+"cer": 0.024,
+"delka": 3.71,
+"hash": "0939b24d88302c13",
+"mos": 3.72,
+"pokusu": 1
+},
+"taj_hlad": {
+"body": -0.135,
+"cer": 0.0,
+"delka": 2.9,
+"hash": "71274c825d75e017",
+"mos": 2.45,
+"pokusu": 2
+},
+"taj_host": {
+"body": -0.138,
+"cer": 0.0,
+"delka": 3.3,
+"hash": "1278899956a4ace2",
+"mos": 2.52,
+"pokusu": 1
+},
+"taj_kora": {
+"body": -0.02,
+"cer": 0.067,
+"delka": 2.09,
+"hash": "e4b13dfac290f440",
+"mos": 2.4,
+"pokusu": 4,
+"slyset": "Kóra, ora se oloupala jako pomeranč."
+},
+"taj_lev": {
+"body": -0.183,
+"cer": 0.0,
+"delka": 1.84,
+"hash": "ae1e05e7f165b90e",
+"mos": 3.26,
+"pokusu": 1
+},
+"taj_nit": {
+"body": -0.18,
+"cer": 0.0,
+"delka": 3.49,
+"hash": "f967e59734db13e9",
+"mos": 3.31,
+"pokusu": 3
+},
+"taj_vlek": {
+"body": -0.031,
+"cer": 0.08,
+"delka": 2.0,
+"hash": "60c617714960c93d",
+"mos": 2.53,
+"pokusu": 1,
+"slyset": "Vlek, vlku vlku svezná skose"
 },
 "u11_bedna": {
 "cer": 0.043,

@@ -38,7 +38,7 @@ def dlane(p, poz, r, c, nit=True, res=None):
         if nit: p.uzel("nit_"+n, o+v3((0, 0, .02))*k, "dlan_"+n)
 def rasa(p, uz, pts, w, c, rodic, tl=.35, nor=(0, -1, .1), prof=(.8, 1., .95, 1., .7, .12)):
     """Vlající řasa: plochý oblý pramen, uzel v místě uchycení."""
-    p.uzel(uz, pts[0], rodic); p.dej(uz, hadice(pts, [w*k for k in prof], 7, 4, True, tl, nor=nor), c, M, 0)
+    p.uzel(uz, pts[0], rodic); p.dej(uz, hadice(pts, [w*k for k in prof], 6, 3, True, tl, nor=nor), c, M, 0)
 
 def kanka():
     p = Postava(); p.uzel("telo", (0, 0, 0)); f = zem(.025, un(.07, ell((0, 0, .20), (.245, .225, .215)), ell((0, .01, .34), (.135, .125, .12)), *kapky(.215, .080, 6, 3))); K = ink((0, .55)); hl(p, "telo", f, (-.38, -.36, -.03), (.38, .36, .52), K, .024, .45)
@@ -83,10 +83,10 @@ def brcal():
     p = Postava(); p.uzel("telo", (0, 0, .36)); p.uzel("hlava", (0, 0, .92)); KU = mal("#8fc65e", "#5fa054", "#b7de78", sum_=0, z=(.85, 1.6)); KB = mal("#2f6fa8", "#24538a", "#4289c0", sum_=0, z=(.2, 1.0))
     t = un(.12, ell((0, 0, .58), (.44, .40, .36)), ell((0, 0, .84), (.32, .29, .22))); 
     hl(p, "telo", t, (-.55, -.5, .15), (.55, .5, 1.12), lambda P, N: KU(P+[0, 0, .35], N), .045, .5, .5)
-    vyr = un(.04, ell((0, -.42, .50), (.115, .30, .26)), ell((0, -.36, .95), (.20, .22, .22))); hl(p, "telo", pru(.022, nafoukni(t, .024), lambda P: -vyr(P)), (-.6, -.55, .15), (.6, .55, 1.12), KB, .030, .6, .5)
+    vyr = un(.04, ell((0, -.42, .50), (.115, .30, .26)), ell((0, -.36, .95), (.20, .22, .22))); hl(p, "telo", pru(.022, nafoukni(t, .024), lambda P: -vyr(P)), (-.6, -.55, .15), (.6, .55, 1.12), KB, .034, .5, .5)
     for z in (.74, .56): p.dej("telo", elip(bod(nafoukni(t, .024), .17, z), (.030, .018, .030), sub=2), mal("#ffcf3f", sum_=0), M, 0)
     p.uzel("v_sos", (0, .30, .46), "telo"); hl(p, "v_sos", un(.05, *[cara([(s*.12, .28, .50), (s*.15, .42, .36), (s*.13, .47, .20)], [.12, .115, .05], .04) for s in (1, -1)]), (-.36, .1, .1), (.36, .6, .68), KB, .032, .5, 0)
-    f = un(.12, ell((0, 0, 1.10), (.385, .345, .30)), ell((0, .01, 1.36), (.25, .235, .22))); hl(p, "hlava", f, (-.5, -.46, .74), (.5, .46, 1.66), KU, .034, .5)
+    f = un(.12, ell((0, 0, 1.10), (.385, .345, .30)), ell((0, .01, 1.36), (.25, .235, .22))); hl(p, "hlava", f, (-.5, -.46, .74), (.5, .46, 1.66), KU, .038, .45)
     for s in (1, -1): oko2(p, f, s, .125, 1.265, .078, .092, belmo="#fffbe6", rad=TMA, poh=(-.15, -.12)); p.dej("hlava", nalep(f, kruh(s*.255, 1.10, .055, .038, 14), .004, 2, R=4.), ploch("#e8a36a"), M, 0)
     p.dej("hlava", elip(bod(f, 0, 1.165)+[0, -.02, 0], (.085, .080, .070), sub=3), mal("#c9d873", "#a9bf5c", sum_=0), M, 0)
     pusa(p, f, 1.045, .10, .115, usmev=[(-.95, -.35), (-.4, .10), (.4, .10), (.95, -.35)])
@@ -101,7 +101,7 @@ def brcal():
     dlane(p, (.50, -.05, .46), .088, KU); p.uzel("nit_hlava", (0, .01, 1.74), "hlava")
     for s, n in STR:
         x = s*.17; p.uzel("bota_"+n, (x, 0, .10)); g = pru(.012, un(.05, ell((x, -.055, .075), (.105, .165, .090)), kap((x, .015, .08), (x, .015, .25), .088, .098)), lambda P: -P[:, 2]+.002, lambda P: P[:, 2]-.275); CE = mal("#e2553d", "#b83a34", "#f47a55", sum_=0, z=(0, .3))
-        hl(p, "bota_"+n, g, (x-.16, -.28, -.02), (x+.16, .16, .32), lambda P, N: np.where(((P[:, 2] < .032) | (P[:, 2] > .235))[:, None], L3("#fff0d2"), CE(P, N)), .024, .55, 0)
+        hl(p, "bota_"+n, g, (x-.16, -.28, -.02), (x+.16, .16, .32), lambda P, N: np.where(((P[:, 2] < .032) | (P[:, 2] > .235))[:, None], L3("#fff0d2"), CE(P, N)), .026, .5, 0)
     p.hotovo(ao=.35, dosah=.2, strop=14000)
 def kridlo_d(s, pt, th, bev, vzad=0):
     """Ploché oblé křídlo z obrysu [(x, z)], s = strana, vzad = zešikmení dozadu."""
@@ -134,8 +134,8 @@ def srdce2(cx, cz, k=1.):
 def rampouch():
     """Mrazivý král: obrácený rampouch na špičce, v hrudi chybí srdce."""
     p = Postava(); p.uzel("telo", (0, 0, .03)); p.uzel("hlava", (0, 0, 1.66)); LE = mal("#a5daf7", "#4f97dd", "#e2f6ff", sum_=0, z=(0, 2.1)); PL = mal("#5a55c8", "#3b3a9c", "#7a74e6", sum_=0, z=(.4, 1.7)); SN = mal("#e4ecf8", "#b4c8ea", "#f0f5fc", sum_=0); ZLA = mal("#ffd04a", "#f0a22c", "#ffe88f", sum_=0)
-    sp = lambda g: (lambda P: g(P*[1, 1.28, 1])*.85); t = un(.06, sp(cara([(0, 0, .06), (0, 0, .45), (0, 0, .95), (0, 0, 1.32), (0, 0, 1.60)], [.045, .135, .30, .42, .30], .10)), kap((.27, -.02, 1.0), (.33, -.03, .66), .11, .025), kap((-.24, -.05, .90), (-.27, -.07, .50), .10, .022), kap((-.36, .0, 1.18), (-.41, .0, .92), .085, .02))
-    di = srdce2(0, 1.275, 1.12); hl(p, "telo", roz(.006, t, nafoukni(di, .006)), (-.55, -.45, -.02), (.55, .45, 1.95), LE, .028, .5, .3); p.uzel("srdce", (0, 0, 1.275), "telo")
+    sp = lambda g: (lambda P: g(P*[1, 1.28, 1])*.85); t = un(.06, sp(cara([(0, 0, .06), (0, 0, .45), (0, 0, .95), (0, 0, 1.32), (0, 0, 1.60)], [.045, .135, .30, .42, .30], .10)), kap((.27, -.02, 1.0), (.33, -.03, .66), .11, .025), kap((-.24, -.05, .90), (-.27, -.07, .50), .10, .022), kap((-.31, -.05, 1.16), (-.34, -.06, .88), .085, .02))
+    di = srdce2(0, 1.275, 1.12); hl(p, "telo", roz(.006, t, nafoukni(di, .006)), (-.55, -.45, -.02), (.55, .45, 1.95), LE, .034, .45, .3); p.uzel("srdce", (0, 0, 1.275), "telo")
     ka = np.linspace(0, 2*np.pi, 41); ob_ = [] # obrys srdce: prázdné místo má oblý okraj a tmavý vnitřek
     for a in ka: r_ = np.linspace(.4, .0, 400); q_ = np.stack([r_*math.sin(a), 0*r_, 1.26+r_*math.cos(a)], 1); ob_.append(q_[np.argmax(di(q_) < 0)])
     ob_ = A(ob_); ob_[-1] = ob_[0]; dy = lambda y: np.tile([0, y*1., 0], (len(ob_), 1)); L_ = [paprsek(t, ob_+dy(-2*z), dy(z), 3.) for z in (1, -1)]; L_[0][-1] = L_[0][0]; L_[1][-1] = L_[1][0]
@@ -148,13 +148,13 @@ def rampouch():
         rasa(p, "v_knir_"+n, [(s*.015, -.285, 1.895), (s*.10, -.300, 1.885), (s*.20, -.275, 1.82), (s*.27, -.250, 1.70)], .050, SN, "hlava", .65, prof=(.7, 1, 1, .8, .1))
     q = bod(f, 0, 1.965); p.dej("hlava", hadice([q+[0, .03, .01], q+[0, -.06, 0], q+[0, -.13, -.045]], [.044, .036, .010], 9, 4), mal("#7fb8ee", sum_=0), M, 0); pusa(p, f, 1.845, .055, .06, c="#3a4a9c", jaz=None, usmev=[(-.95, -.4), (-.4, .1), (.4, .1), (.95, -.4)])
     for i, (x, L) in enumerate(((-.13, .33), (.13, .30), (0, .40))): y = -.235-.03*(i == 2); rasa(p, "v_vous%d" % i, [(x, y+.02, 1.79), (x*1.15, y-.055, 1.79-L*.35), (x*1.0, y-.075, 1.79-L*.7), (x*.7, y-.06, 1.79-L)], .115-.01*(i < 2), SN, "hlava", .52, prof=(.9, 1.05, .9, .62, .3, .05))
-    p.uzel("v_koruna", (0, .0, 2.24), "hlava"); R = (6, 8, 0); o = v3((0, 0, 2.24)); fk = lambda u, v: (lambda a: np.stack([np.sin(a)*(.205+.045*v), -np.cos(a)*(.195+.045*v), v*(.11+.17*np.maximum(0, np.cos(a*5))**1.2)], 1))(u*2*np.pi); p.dej("v_koruna", plocha(fk, 60, 5, True, .035).pos(o, R), ZLA, M, .3)
+    p.uzel("v_koruna", (0, .0, 2.24), "hlava"); R = (6, 8, 0); o = v3((0, 0, 2.24)); fk = lambda u, v: (lambda a: np.stack([np.sin(a)*(.205+.045*v), -np.cos(a)*(.195+.045*v), v*(.11+.17*np.maximum(0, np.cos(a*5))**1.2)], 1))(u*2*np.pi); p.dej("v_koruna", plocha(fk, 40, 4, True, .035).pos(o, R), ZLA, M, .3)
     for i in range(5): a = 2*np.pi*i/5; p.dej("v_koruna", elip((math.sin(a)*.25, -math.cos(a)*.24, .295), .036, sub=2).pos(o, R, 1, (0, 0, 0)), mal("#7fd4ff" if i else "#ff7a9a", sum_=0), M, 0)
     # plášť ze tří dílů, každý vlaje po svém
-    def cip(a0, a1, z1, vl, r1): return lambda u, v: (lambda a: np.stack([np.sin(a)*(.355+(r1-.355)*v**.8+.030*np.sin(a*9)*v), .02-np.cos(a)*(.31+(r1-.31)*v**.8+.030*np.sin(a*9)*v), 1.66-(1.66-z1)*v+.055*np.abs(np.sin(a*vl))*v**3-.10*np.sin(np.pi*u)*v], 1))(np.radians(a0+(a1-a0)*u))
+    def cip(a0, a1, z1, vl, r1): return lambda u, v: (lambda a: np.stack([np.sin(a)*(.40+.07*np.sin(np.pi*np.minimum(v*1.6, 1))+(r1-.40)*v**.8+.030*np.sin(a*9)*v), .02-np.cos(a)*(.34+.05*np.sin(np.pi*np.minimum(v*1.6, 1))+(r1-.34)*v**.8+.030*np.sin(a*9)*v), 1.66-(1.66-z1)*v+.055*np.abs(np.sin(a*vl))*v**3-.10*np.sin(np.pi*u)*v], 1))(np.radians(a0+(a1-a0)*u))
     for nm, a0, a1, z1, r1, c in (("v_plast", 128, 232, .42, .62, PL), ("v_plast_l", 62, 142, .62, .57, PL), ("v_plast_p", 218, 298, .62, .57, PL)):
-        am = math.radians((a0+a1)/2); p.uzel(nm, (math.sin(am)*.30, -math.cos(am)*.27, 1.62), "telo"); fn = cip(a0, a1, z1, 3, r1); W = plocha(fn, 16, 9, tl=.030); i = 8*9+4; W = W if W.normaly()[i] @ v3((math.sin(am), -math.cos(am), 0)) > 0 else plocha(fn, 16, 9, tl=.030, ven=-1); p.dej(nm, W, c, M, 0)
-    hl(p, "telo", un(.05, *[ell((.31*math.sin(a), -.27*math.cos(a), 1.625+.02*math.cos(a)), .098) for a in np.linspace(0, 2*np.pi, 12, False)]), (-.5, -.45, 1.45), (.5, .45, 1.8), SN, .034, .5, .3)
+        am = math.radians((a0+a1)/2); p.uzel(nm, (math.sin(am)*.30, -math.cos(am)*.27, 1.62), "telo"); fn = cip(a0, a1, z1, 3, r1); W = plocha(fn, 13, 7, tl=.030); i = 6*7+3; W = W if W.normaly()[i] @ v3((math.sin(am), -math.cos(am), 0)) > 0 else plocha(fn, 13, 7, tl=.030, ven=-1); p.dej(nm, W, c, M, 0)
+    hl(p, "telo", un(.05, *[ell((.31*math.sin(a), -.27*math.cos(a), 1.625+.02*math.cos(a)), .098) for a in np.linspace(0, 2*np.pi, 12, False)]), (-.5, -.45, 1.45), (.5, .45, 1.8), SN, .038, .45, .3)
     dlane(p, (.50, -.10, 1.10), .072, mal("#c9ebfb", "#8cc4ee", sum_=0)); p.uzel("nit_hlava", (0, 0, 2.52), "hlava"); p.uzel("klobouk", (0, 0, 2.27), "hlava"); p.hotovo(ao=.3, dosah=.25, strop=14000)
 def letavka():
     p = Postava(); p.uzel("telo", (0, 0, .26)); f = un(.05, ell((0, 0, .33), (.170, .160, .160)), *[cara([(s*.085, .01, .44), (s*.125, .01, .52), (s*.150, .012, .575)], [.060, .040, .018], .02) for s in (1, -1)]); K = ink((.05, .55)); hl(p, "telo", f, (-.24, -.22, .1), (.24, .22, .64), K, .021, .5)

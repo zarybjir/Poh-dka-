@@ -609,7 +609,7 @@
  },
  "u31_hora": {
   "kdo": "jiskra",
-  "text": "Přes horu nepřejdeme. Ale kdyby to nebyla hora, ale nora? Najdi písmeno N."
+  "text": "Hora nám stojí v cestě. Kdyby to tak byla nora, dá se prolézt."
  },
  "skvarek_1": {
   "kdo": "drak",
@@ -942,5 +942,9 @@
  "stranka_1": {
   "kdo": "jiskra",
   "text": "To je vytržená stránka! Někdo ji z knihy vyškubl schválně."
+ },
+ "lava_1": {
+  "kdo": "jiskra",
+  "text": "Láva stoupá! Rychle nahoru, schod po schodu!"
  }
 }

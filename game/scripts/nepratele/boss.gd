@@ -21,11 +21,13 @@ var st := ""
 var _inv := 0.0
 var face := Vector3(-1, 0, 0)
 var _stars: Node3D
+var nit: Nitky             # nitky, za které boss visí: každý zásah jednu přetrhne
 func model() -> String: return "velka_kanka"
 func setup() -> void:
 	c = global_position; if p.has("stred"): c = L.floor_pos(Vector3(p.stred[0], 0, p.stred[1]))
 	ar = p.get("r", 7.0); rig = Rig.new(model()); add_child(rig); hpm = p.get("hp", Hra.diff(3, 4, 5)); hp = hpm; rig.rotation.y = atan2(face.x, face.z); _stars = Node3D.new(); add_child(_stars); _stars.position.y = height + .5; for i in 3: var s := Mats.model("tvar_hvezda", true); s.scale = Vector3.ONE * .45; s.position = Vector3(cos(i * TAU / 3) * .8, 0, sin(i * TAU / 3) * .8); _stars.add_child(s)
-	_stars.visible = false; init()
+	_stars.visible = false; init(); if p.get("nitky", true): nit = Nitky.new(); nit.top_level = true; nit.vys = 17.0; add_child(nit); for i in hpm: nit.pridej(_uzel(["nit_hlava", "nit_l", "nit_p"][i % 3]), Vector3(.14 * (i / 3), 0, 0), i)
+func _uzel(k: String) -> Node3D: var q: Node = rig.m.find_child(k, true, false); return q if q else rig
 func init() -> void: pass
 func _chran(v: float) -> void: for h in L.hraci: h.inv = v
 func pl() -> Hrac: return L.hrac(global_position)
@@ -51,7 +53,8 @@ func brushed(h: Hrac) -> void:
 func accept(_h: Hrac) -> bool: return true
 func stomped(_h: Hrac) -> void: pass
 func hit() -> void:
-	hp -= 1; _inv = .8; L.hud.boss(float(hp) / hpm); L.cam.shake = .7; Game.rumble(.5, .7, .3); Zvuk.play("boss_au"); rig.squash(.35); L.burst(global_position + Vector3.UP * height * .6, Color.from_hsv(randf(), .6, 1), 30); L.malba.splash(global_position, 6.0)
+	hp -= 1; _inv = .8; if nit: nit.strihni(1)
+	L.hud.boss(float(hp) / hpm); L.cam.shake = .7; Game.rumble(.5, .7, .3); Zvuk.play("boss_au"); rig.squash(.35); L.burst(global_position + Vector3.UP * height * .6, Color.from_hsv(randf(), .6, 1), 30); L.malba.splash(global_position, 6.0)
 	create_tween().tween_method(func(k: float): Mats.flash(rig, Color(1, 1, 1, k)), 1.0, 0.0, .4)
 	if hp <= 0: defeat()
 	else: weak = 0.0; hurt_react()

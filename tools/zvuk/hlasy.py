@@ -104,7 +104,7 @@ def vytvor(i, h, posun=0, kontrola=True, stare=None):
         if i in CASTI:
             q = [(uprav(rec(p2 := uprav_hlas(P, z), c, 1 + k + posun), p2), g, pz) for c, z, g, pz in CASTI[i]]
             q = [np.pad(orez(y, -40)*db(-20-hlas_max(y)+g), (0, int(pz*SR))) for y, g, pz in q]; x = okraje(np.concatenate(q), .004, .05); d = len(x)/SR
-        t, lp = slyset(x); c = min(chybovost(mluv, t), chybovost(text, t)); m = prirozenost(x); tempo = zn/max(d, .1); mimo = max(0, tempo-19)*.05 + max(0, 5.5-tempo)*.08*(zn > 8)
+        t, lp = slyset(x); c = min(chybovost(mluv, t), chybovost(text, t)); c += .5*(np.abs(x).max() < .01); m = prirozenost(x); tempo = zn/max(d, .1); mimo = max(0, tempo-19)*.05 + max(0, 5.5-tempo)*.08*(zn > 8)
         kand.append((c + mimo - .06*m - .1*max(lp, -1), c, t, m, x))
         dobre = [q for q in kand if q[1] <= (.05 if zn > 25 else .12)]
         if len(dobre) >= max(P.get("pokusy", 1), 3 if posun else 1) and mimo < .1 or (k >= 3 and min(q[1] for q in kand) < .1): break

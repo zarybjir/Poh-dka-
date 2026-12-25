@@ -1,6 +1,6 @@
 extends Level
 ## 2-3: zvonky u hrnečků, stavidla (páky), hádanka, souboj s vodníkem Brčálem.
-var zv: Vec; var pk := []; var zb: Vec; var boss_: Boss; var ky: Vec; var mo: Vec; var ba: Vec; var tr: Vec
+var zv: Vec; var pk := []; var zb: Vec; var boss_: Boss; var ky: Vec; var mo: Vec; var ba: Vec; var tr: Vec; var vis: Visici
 func build() -> void:
 	title = "Vodníkův dvůr"
 	pole(-4, -3, 14, 6, 0); pole(10, -5, 10, 10, 0); pole(20, -1, 2, 3, 0); pole(22, -5, 12, 10, 0)
@@ -23,7 +23,7 @@ func build() -> void:
 	dej(Pismeno, 33, -4.2, {"cislo": 0}); dej(Pismeno, 81.4, -3, {"cislo": 2}); dej(Srdicko, 48.6, -4)
 	ba = dej(Kasna, 53.6, -.0 + 0.0, {"dosah": 2.0}) if false else null; dej(Srdicko, 62, 4.4); dej(Srdicko, 62, -4.4)
 	boss_ = BossVodnik.new(); boss_.L = self; boss_.p = {"r": 9.6, "stred": [62, 0], "mista": [[69, 4.2], [69, -4.2], [62, -8], [55.4, -5], [55.4, 5.6], [62, 8]]}; boss_.position = Vector3(69, -.55, -4.2); enemies.append(boss_)
-	dej(Brana, 68.4, .5, {"kdyz": "boss"}); dej(Cil, 80, .5)
+	dej(Brana, 68.4, .5, {"kdyz": "boss"}); dej(Cil, 80.6, .5, {"kdyz": "kam1"}); vis = dej(Visici, 76, .5, {"kolikaty": 0, "kdyz": "boss", "id": "kam1", "vety": ["d1_*", "d1_jiskra", "d1_vypr"]}); dej(Napoveda, 73.6, .5, {"veta": "visi_jiskra", "nez": "kam1", "kdyz": "boss", "vzdy": true}); dej(Plosina, 37, 2.7, {"model": "lekin"}); dej(Stranka, 37, 2.7)
 func kruh_t(cx: float, cz: float, r: float) -> void: for c in ter.cells: if Vector2(c.x + .5 - cx, c.y + .5 - cz).length() < r: ter.cells[c][1] = 1
 func _process(dt: float) -> void:
 	super(dt)
@@ -33,4 +33,4 @@ func solve(b: Bot) -> void:
 	await b.at(pk[0], 0, 1.1); if Game.diff > 0: await b.at(pk[1], 0, 1.1)
 	await b.at(pk[2], 0, 1.1); await b.wait(1.5); await b.go(33, -3.4); await b.go(33, 0); await b.go(41, 0); await b.go(42.4, -.6)
 	await b.go(47.4, 1); await b.at(ky, 0, -1.1, true); await b.go(43.4, 4); await b.go(43.4, 6.5); await b.brush(45, 6.5); await b.wait(1.2); await b.go(49.6, 6.6); await b.at(tr, 0, 1.2); await b.wait(.8); await b.go(49.6, 6.5); await b.go(43.6, 6.5); await b.go(43.4, 2); await b.go(46, -2.2)
-	await b.use(46, -3.4); await b.flag("had", 30); await b.go(49, .5); await b.wait(1); await b.go(60, .5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(66, .5); await b.go(74, .5); await b.go(81, -2.4); await b.go(79, .5, .8)
+	await b.use(46, -3.4); await b.flag("had", 30); await b.go(49, .5); await b.wait(1); await b.go(60, .5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(66, .5); await b.go(74, .5); await b.visi(vis); await b.go(81, -2.4); await b.go(79.6, .5, .8)

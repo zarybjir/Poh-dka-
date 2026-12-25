@@ -55,6 +55,7 @@ def okraje(x, a=.002, b=.02):
     return x
 def orez(x, prah=-46, pred=.004):
     a = np.abs(x) if x.ndim == 1 else np.abs(x).max(1); i = np.flatnonzero(a > a.max()*db(prah))
+    if not len(i): return x
     return x[max(0, i[0]-int(pred*SR)):i[-1]+1]
 def vyska(x, r):
     """Změna výšky převzorkováním (r > 1 výš a kratší)."""

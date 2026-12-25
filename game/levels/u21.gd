@@ -1,6 +1,6 @@
 extends Level
 ## 2-1: lekníny, gejzír (modrá), stonek (zelená = modrá + žlutá), ozubená kola mlýna.
-var kb: Vec; var ky: Vec; var gz: Vec; var st: Vec; var k := []; var h := []; var ryb: Vec; var zab: Vec; var hv: Vec; var lek := []
+var kb: Vec; var ky: Vec; var gz: Vec; var st: Vec; var k := []; var h := []; var ryb: Vec; var zab: Vec; var hv: Vec; var lek := []; var zd: ZabiDest; var _sk := false
 const G := "k1&k2&k3"
 func build() -> void:
 	title = "Leknínová tůň"
@@ -12,6 +12,7 @@ func build() -> void:
 	for q in [[9.7, 0], [12.3, .9], [17.6, .7], [20.2, 0]]: lek.append(dej(Plosina, q[0], q[1], {"model": "lekin"}))
 	lek.append(dej(Plosina, 15, 1.6, {"model": "lekin", "body": [[15, 0, -1.4]], "rychlost": 1.1, "cekani": 1.0})); dej(Plosina, 13.4, -2.4, {"model": "lekin"})
 	ryb = dej(Nosit, 23.4, 3.0, {"model": "rybicka"}); zab = dej(Npc, 26, -2.9, {"model": "zaba", "vyska": .8, "chce": "rybicka", "reci": ["zaba_1", "zaba_2"], "po": ["zaba_3"], "da": "pismeno", "cislo": 0, "id": "zaba"})
+	zd = dej(ZabiDest, 15, 0, {"kdyz": "zaby"}); zd.cile = lek; dej(Plosina, 64, 2.9, {"model": "lekin", "y": 3.0}); dej(Stranka, 64, 2.9, {"y": 3.0})
 	kb = dej(Kalisek, 28.6, 2.8, {"barva": "b"}); gz = dej(Nacrt, 30.6, 0, {"barva": "b", "h": 3.0, "id": "gz"})
 	ky = dej(Kalisek, 34.4, -2.8, {"barva": "y"}); dej(Kalisek, 34.4, 2.8, {"barva": "b"}); dej(Vedro, 33, -3.2); st = dej(Nacrt, 38, 0, {"barva": "g", "h": 3.0, "id": "st"})
 	var P := [["ozubene_kolo_l", 51.5, 1.2], ["ozubene_kolo_m", 53.5, .8], ["ozubene_kolo_s", 54.8, .5]]; var where := [[44, -3], [58, 9.6], [47.4, 2.8]]
@@ -22,16 +23,36 @@ func build() -> void:
 	nepritel("kanka", 26, 2, {"od": 1}); nepritel("letavka", 29, -1, {"od": 1}); nepritel("kanka", 43, 1); nepritel("plivnik", 45, -3, {"od": 1}); nepritel("letavka", 55, 1.5); nepritel("pichlous", 58, 2, {"od": 2, "trasa": [[53, 2.4], [60, 2.4]]}); nepritel("kanka", 70, 1.5); nepritel("kanka", 72, -1.5, {"od": 1})
 	rada_kapek(1, 0, 6, 0, 4); kap([[9.7, 0], [12.3, .9], [17.6, .7], [20.2, 0], [13.4, -2.4]]); rada_kapek(23, 0, 28, 0, 4); kap([[30.6, 0, 1.4], [30.6, 0, 2.6]]); rada_kapek(33, 1.8, 36, 1.8, 3); kap([[36.9, 0, 3.7], [38.5, 1, 4.9], [39.1, 0, 5.5]]); rada_kapek(41, 0, 45, 0, 4); rada_kapek(57, 8.6, 59, 8.6, 3); rada_kapek(62, 0, 66, 0, 4); rada_kapek(69, 0, 73, 0, 3)
 	dej(Pismeno, 13.4, -2.4, {"cislo": 1}); hv = dej(Truhla, 76.8, -2.4, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 59.2, 10, {}); dej(Cil, 75, .6)
+func _process(dt: float) -> void:
+	super(dt)
+	if not _sk and player and u(Vector3(5.6, 0, 0), 1.5) and not talking: _sk = true; Pribeh.prepis(self, Vector3(10, .5, 0), Vector3(7.0, 0, 1.6), "sk21_1", "sk21_2", _dest, ["sk21_3"])
+func _dest() -> void: set_flag("zaby", true); Zvuk.play("promena"); for i in 7: _zaba(Vector3(6.5 + randf() * 9.0, 0, randf_range(-3.0, 3.0)), i * .12)
+func _zaba(q: Vector3, c: float) -> void:
+	var z := Rig.new("zaba"); add_child(z); z.pose = "pad"; z.global_position = q + Vector3.UP * 12.0; z.rotation.y = randf() * TAU; var tw := z.create_tween(); tw.tween_interval(dl(c)); tw.tween_property(z, "global_position:y", 0.0, dl(.6)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(func(): z.squash(-.45); Zvuk.play("skok_houba", randf_range(1.1, 1.5)); z.pose = "stoj"); tw.tween_property(z, "global_position:y", 1.6, dl(.3)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_property(z, "global_position:y", 0.0, dl(.3)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_interval(1.2); tw.tween_property(z, "scale", Vector3.ONE * .03, .2); tw.tween_callback(z.queue_free)
 func solve(b: Bot) -> void:
-	await b.go(7.4, 0); await b.jump(9.7, 0, .3); await b.jump(12.3, .9, .3); await b.jump(13.4, -2.4, .4); await b.jump(12.3, .9, .3); await b.hop_on(lek[4], 15, .6, 15, .6, 17.6, .7); await b.jump(20.2, 0, .3); await b.jump(23.2, 0)
+	await b.go(5.6, 0); await b.wait(.3); await b.until(func(): return not talking, 60.0); await b.go(7.4, 0); await b.jump(9.7, 0, .3); await b.jump(12.3, .9, .3); await b.jump(13.4, -2.4, .4); await b.jump(12.3, .9, .3); await b.hop_on(lek[4], 15, .6, 15, .6, 17.6, .7); await b.jump(20.2, 0, .3); await b.jump(23.2, 0)
 	await b.carry(ryb, [[25, 1]], zab, .1, 1.2); await b.flag("zaba", 20); await b.go(28.6, 1.7); await b.at(kb, 0, -1.1, true); await b.go(28.6, 0); await b.brush(30.6, 0); await b.wait(.6); await b.lift(gz, 33.4, 0)
 	await b.at(ky, 0, 1.1, true); await b.go(35.6, 0); await b.go(36.2, 0); await b.brush(38, 0); await b.wait(1.2); await b.climb(st, 41, -.9)
 	await b.carry(k[0], [[45, -1], [47.5, -1], [49.6, -1]], h[0]); await b.go(50, -.5); await b.go(49.5, .8); await b.jump(47.8, 1.0)
 	await b.carry(k[2], [[49.6, 2.6], [50.5, 0]], h[2])
-	for i in 4: if not get_flag("k2"): await _ostrov(b)
+	for i in 6: if not get_flag("k2"): await _ostrov(b)
 	await b.flag("k1&k2&k3"); await b.wait(1.5)
 	await b.go(60, 0); await b.go(68, 0); await b.at(hv, -.4, 1.2); await b.wait(1); await b.go(74, .4, .8)
 func _ostrov(b: Bot) -> void:
-	await b.go(58, 0); await b.go(58, 3.3); await b.jump(58, 5.2, .4); await b.jump(57.6, 6.85, .4); await b.go(57.6, 9.8)
-	var q: Vector3 = k[1].global_position; await b.go(57.4, 9.3); await b.use(q.x, q.z); await b.go(57.6, 8.4); await b.jump(57.6, 6.85, .4); await b.jump(58, 5.2, .4); await b.jump(58, 3); await b.go(57, 0); await b.at(h[1], 0, 1.1); await b.wait(.4)
-	if not get_flag("k2") and k[1].global_position.z < 4: await b.carry(k[1], [], h[1])
+	b.vzdej = true; await _cesta_tam(b); b.vzdej = false
+func _cesta_tam(b: Bot) -> void:
+	var pryc := func() -> bool: return player.global_position.x < 55.0 or player.global_position.z < 4.0
+	if k[1].global_position.z >= 4.0:
+		await b.go(58, 0); await b.go(58, 3.3); await b.jump(58, 5.2, .4); if pryc.call(): return
+		if k[1].global_position.z > 7.6:
+			await b.jump(57.6, 6.85, .4); if pryc.call(): return
+			await b.jump(57.6, 8.6, .5); if pryc.call(): return
+			await b.go(57.6, 9.6); if pryc.call(): return
+			await b.go(57.4, 9.3); if pryc.call(): return
+			var q: Vector3 = k[1].global_position; await b.use(q.x, q.z); await b.go(57.6, 8.5); if pryc.call(): return
+			await b.jump(57.6, 6.85, .4); if pryc.call(): return
+			await b.jump(58, 5.2, .4); if pryc.call(): return
+		if player.held == null: var q: Vector3 = k[1].global_position; await b.use(q.x, q.z)
+		await b.jump(58, 3)
+	if player.held == null and k[1].global_position.z < 4 and not k[1].used: await b.carry(k[1], [], h[1]); return
+	await b.go(57, 0); await b.at(h[1], 0, 1.1); await b.wait(.4)

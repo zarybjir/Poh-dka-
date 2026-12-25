@@ -15,6 +15,8 @@ var hud: Hud
 var player: Hrac          # první hráč
 var hraci: Array[Hrac] = []
 var klice := 0
+var duchove := []         # obrysy hráčů
+var _slunce: DirectionalLight3D
 var _mimo := 0.0
 var jiskra: Jiskra
 var things: Array[Vec] = []
@@ -147,7 +149,7 @@ func prepare() -> void:     # běží ve vlákně
 	_scatter(); _water(); if Game.hraci.size() > 1: _zmer()
 func _ready() -> void:
 	Hra.L = self
-	_env = WorldEnvironment.new(); _env.environment = Styly.environment(styl); add_child(_env); add_child(Styly.sun(styl)); add_child(ter); add_child(malba); malba.setup(Rect2(ter.bounds))
+	_env = WorldEnvironment.new(); _env.environment = Styly.environment(styl); add_child(_env); _slunce = Styly.sun(styl); add_child(_slunce); add_child(ter); add_child(malba); malba.setup(Rect2(ter.bounds))
 	hud = Hud.new(); hud.L = self; add_child(hud)
 	for i in Game.hraci.size():
 		var h := Hrac.new(); h.L = self; h.por = i; h.kdo = Game.hraci[i].h; h.vst = Vstup.new(Game.hraci[i].d); h.position = start_p + Vector3(0, 0, [0, 1.1, -1.1][i]); if not is_floor(h.position.x, h.position.z): h.position = start_p
@@ -261,6 +263,17 @@ func got_letter(n: int, pos: Vector3) -> void:
 	letters[str(n)] = true; var a: Array = Game.save.pismena.get(id, []); if not float(n) in a and not n in a: a.append(n); Game.save.pismena[id] = a; Game.store()
 	Zvuk.play("pismeno"); burst(pos, Color(1, .85, .3), 26, "hvezda"); fly_to_hud(pos, "pismeno"); hud.refresh(); Game.rumble(.3, .5, .3)
 
+func got_page(pos: Vector3) -> void:
+	if not id in Game.save.stranky: Game.save.stranky.append(id); Game.store()
+	Zvuk.play("stranka"); burst(pos, Color(1, .92, .7), 30, "hvezda"); fountain(pos); Game.rumble(.3, .6, .4); hud.nalez_stranky(Game.save.stranky.size()); jiskra_say("stranka_1", true)
+## Den a noc: světlo se během chvíle promění.
+func noc(n: bool) -> void:
+	if get_flag("noc") == n: return
+	set_flag("noc", n); Zvuk.play("den_noc"); var e := _env.environment; var v: Dictionary = Styly.SV[styl.svet]; var pm: ProceduralSkyMaterial = e.sky.sky_material; var t := create_tween().set_parallel(); var d := dl(.9)
+	t.tween_property(_slunce, "light_energy", .75 if n else float(v.e), d); t.tween_property(_slunce, "light_color", Color(.55, .66, 1.0) if n else Color(1.0, .86, .7), d); t.tween_property(e, "ambient_light_energy", .5 if n else float(v.okoli), d); t.tween_property(pm, "sky_top_color", Color(.16, .20, .56) if n else v.nebe, d); t.tween_property(pm, "sky_horizon_color", Color(.24, .22, .50) if n else v.obzor, d); cam.shake = .3
+## Tužková tečka na zemi (stopa při obkreslování).
+func tecka(q: Vector3) -> void:
+	var s := MeshInstance3D.new(); var c := SphereMesh.new(); c.radius = .07; c.height = .05; s.mesh = c; s.material_override = Fx.glow_mat(Color("7a6cf0"), .9, false); add_child(s); s.global_position = q + Vector3.UP * .04; var t := s.create_tween(); t.tween_interval(5.0); t.tween_property(s, "scale", Vector3.ZERO, .4); t.tween_callback(s.queue_free)
 # ---------------------------------------------------------------- efekty
 func burst(p: Vector3, c: Color, n := 12, kind := "kapka") -> void: Fx.burst(self, p, c, n, kind)
 func dust(p: Vector3, n: int) -> void: Fx.burst(self, p + Vector3.UP * .1, {0: Color(.95, .9, .75), 1: Color(.9, .9, .75), 2: Color(.6, .55, .8), 3: Color(1, 1, 1), 4: Color(.8, .75, .9)}[world], n, "prach", 1.8, .34)

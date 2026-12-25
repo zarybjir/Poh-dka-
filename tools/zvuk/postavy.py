@@ -43,7 +43,7 @@ NALADY = [   # (kdo, vzor id, změny proti základnímu hlasu)
 ]
 VERZE = 1
 # Věty složené z částí: (text, změny hlasu, zesílení v dB, pauza po části v s). Vypravěč odříkává líně, „bum!“ přijde ostře.
-CASTI = {"cukr_1": [("Cukr, káva, limonáda,", dict(tempo=8.6, rizeni={S: 1, R: 2.5}), -2, .10), ("čaj, rum…", dict(tempo=8.0, rizeni={S: 1, R: 2}), -1, .28), ("Bum!", dict(pasek=.93, tempo=13.0, rizeni={S: 0, D: 1.5, Z: 6, "delivery.loud": 1.5}), 3, 0)]}
+CASTI = {"cukr_1": [("Cukr, káva, limonáda,", dict(tempo=8.6, rizeni={S: 1, R: 2.5}), -2, .10), ("čaj, rum…", dict(tempo=8.0, rizeni={S: 1, R: 2}), -1, .28), ("Bum!", dict(tempo=None, rizeni={S: 0, Z: 5, "delivery.loud": 1}), 3, 0)]}
 # Písmena samotná a slova psaná verzálkami přečte model špatně, proto se pro řeč přepíší.
 VYSLOVNOST = [(r"\bN\b", "en"), (r"\bE\b", "é"), (r"\bR\b", "er"), (r"\bA(?=\.)", "á"), (r"\b[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]{3,}\b", lambda m: m[0].capitalize())]
 def vyslov(t):

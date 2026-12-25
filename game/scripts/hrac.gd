@@ -43,6 +43,7 @@ var _vy := 0.0
 var _col: CollisionShape3D
 var _shp: CapsuleShape3D
 var _busy := 0.0
+var bosa := 0.0           # kolik sekund ještě skáče naboso (výš)
 var _op := 0.0             # stojí na proudu vody
 var _bub: MeshInstance3D
 var ice := false
@@ -64,7 +65,10 @@ func set_color(c: String) -> void:
 	if b: Mats.tint(b, Hra.c(c)); 
 	if L and L.hud: L.hud.refresh()
 
-func _process(dt: float) -> void: if brush: brush.rotation.x = lerpf(brush.rotation.x, 2.75 if _swing > 0.0 else 1.6, 1.0 - exp(-dt * 26.0))
+func _process(dt: float) -> void:
+	if bosa > 0.0:
+		bosa -= dt; for k in ["bota_l", "bota_p"]: if rig.n.has(k): rig.n[k].visible = bosa <= 0.0
+	if brush: brush.rotation.x = lerpf(brush.rotation.x, 2.75 if _swing > 0.0 else 1.6, 1.0 - exp(-dt * 26.0))
 func _physics_process(dt: float) -> void:
 	vst.tick(); inv = maxf(0, inv - dt); _busy = maxf(0, _busy - dt); aktiv = lerpf(aktiv, Vector2(velocity.x, velocity.z).length() if not dead else 0.0, dt * .8)
 	if _za: _let(dt); return
@@ -95,7 +99,7 @@ func _physics_process(dt: float) -> void:
 		if velocity.y > 0 and not vst.drzi("skok") and _vy > 0: velocity.y -= 26.0 * dt; 
 		velocity.y = maxf(-17.0, velocity.y - (G_UP if velocity.y > 0 else G_DN) * dt); _air += dt
 	else: _vy = 0
-	var pv := velocity.y; move_and_slide()
+	var pv := velocity.y; floor_snap_length = 0.0 if _op > 0.0 else .25; move_and_slide()
 	if is_on_floor() and _air > .12:
 		rig.squash(-clampf(-pv * .02, .05, .25)); Zvuk.play("dopad", randf_range(.95, 1.05), -8 if pv > -9 else -3)
 		if pv < -8: L.dust(global_position, 5)
@@ -115,6 +119,7 @@ func _assist(w: Vector3) -> Vector3:
 	if absf(d) < lim: a = q
 	return Vector3(cos(a), 0, sin(a)) * l
 func jump(v := JUMP) -> void:
+	if bosa > 0.0: v *= 1.27
 	velocity.y = v; _vy = v; _buf = 0; _coy = 0; _air = .13; rig.squash(.22); Zvuk.play("skok", randf_range(.95, 1.08), -4); L.dust(global_position, 3)
 func bounce(v: float) -> void: velocity.y = v; _vy = 0; _coy = 0; _air = .13; rig.squash(.35)
 func _low() -> bool:

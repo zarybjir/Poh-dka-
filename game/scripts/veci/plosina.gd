@@ -14,11 +14,14 @@ func setup() -> void:
 	_b = AnimatableBody3D.new(); _b.collision_layer = 1; _b.collision_mask = 0; _b.sync_to_physics = false; var c := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = _s; c.shape = bs; c.position.y = -_s.y * .5; _b.add_child(c); add_child(_b)
 	_pts = [global_position]
 	for a in p.get("body", []): _pts.append(Vector3(a[0], a[1], a[2]))
+var _pot := 0.0
+## Něco těžkého dopadlo: plošina se na chvíli ponoří.
+func potop() -> void: var tw := create_tween(); tw.tween_property(self, "_pot", .42, .12); tw.tween_property(self, "_pot", 0.0, 1.1).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 func riding() -> bool: return L.hraci.any(jede)
 func jede(h: Hrac) -> bool:
 	var d := h.global_position - global_position; return absf(d.x) < _s.x * .5 + .15 and absf(d.z) < _s.z * .5 + .15 and d.y > -.15 and d.y < .35 and not h.dead and h.is_on_floor()
 func tick(dt: float) -> void:
-	var js := L.hraci.filter(jede); var r := js.size() > 0; _dip = lerpf(_dip, .07 if r else 0.0, .15); m.position.y = -_dip + sin(t * 1.6) * .025
+	var js := L.hraci.filter(jede); var r := js.size() > 0; _dip = lerpf(_dip, .07 if r else 0.0, .15); m.position.y = -_dip - _pot + sin(t * 1.6) * .025
 	if _pts.size() < 2 or not on(): _b.constant_linear_velocity = Vector3.ZERO; return
 	if p.get("jizda", false):
 		if not r and _w <= 0 and _i == 0: return
