@@ -24,6 +24,8 @@ var tri_mesh: Array[Mesh] = []
 var base_h: Array[float] = []
 var _cells := {} # Vector2i -> Array[MultiMeshInstance3D]
 var tint_mul := 1.0
+var horizon: Horizon
+var hidden_n := 0
 
 func setup(w: World) -> void:
 	world = w
@@ -173,14 +175,22 @@ func update_cam(c: Vector3) -> void:
 			RenderingServer.instance_set_transform(rid, Transform3D(Basis.IDENTITY, Vector3(x0, 0, z0)))
 			RenderingServer.instance_set_custom_aabb(rid, AABB(Vector3(-8, lo - 4.0, -8), Vector3(CH + 16, hi - lo + 44.0, CH + 16)))
 			RenderingServer.instance_geometry_set_cast_shadows_setting(rid, RenderingServer.SHADOW_CASTING_SETTING_ON if sh else RenderingServer.SHADOW_CASTING_SETTING_OFF)
-			RenderingServer.instance_set_visible(rid, true)
+			RenderingServer.instance_set_visible(rid, not (horizon and horizon.hidden(x0, z0, CH, hi + 32.0)))
 			RenderingServer.instance_teleport(rid)
-			_inst[key] = [rid, sh]
+			_inst[key] = [rid, sh, hi + 32.0]
 	for k in _inst.keys():
 		if not seen.has(k):
 			RenderingServer.instance_set_visible(_inst[k][0], false)
 			_pool.append(_inst[k][0])
 			_inst.erase(k)
+
+func apply_hidden() -> void:
+	hidden_n = 0
+	for k: Vector3i in _inst:
+		var e: Array = _inst[k]
+		var h := horizon.hidden(k.x * CH - Region.NEAR * 0.5, k.y * CH - Region.NEAR * 0.5, CH, e[2])
+		if h: hidden_n += 1
+		RenderingServer.instance_set_visible(e[0], not h)
 
 static func _h(x: int, z: int) -> int:
 	var u := (x * 1664525 + z * 1013904223 + 77) & 0xffffffff
@@ -226,6 +236,12 @@ func _mesh_cells(c: Vector3) -> void:
 	var budget := 1 if world.wtime > 0.5 else 999 # za letu jedna dlaždice na snímek
 	var g := world.region.ground(c.x, c.z)
 	if c.y - g > R + 60.0: r = -1
+	# buňky, kde už jsou všechny stromy dál než hranice sítí, se nekreslí vůbec
+	for k: Vector2i in _cells:
+		var ex := maxf(absf((k.x + 0.5) * MC - Region.NEAR * 0.5 - c.x) - MC * 0.5 - 1.0, 0.0)
+		var ez := maxf(absf((k.y + 0.5) * MC - Region.NEAR * 0.5 - c.z) - MC * 0.5 - 1.0, 0.0)
+		var on := ex * ex + ez * ez < dist.x * dist.x * 1.21
+		for n: MultiMeshInstance3D in _cells[k]: if n.visible != on: n.visible = on
 	for z in range(cz - r, cz + r + 1):
 		for x in range(cx - r, cx + r + 1):
 			var k := Vector2i(x, z)

@@ -89,6 +89,11 @@ func _storm(c: Vector3, dt: float) -> void:
 	world.clouds.bolt = Vector4(_top.x, _top.y, _top.z, flash)
 	world.env.tonemap_exposure = world.base_exposure * world.adapt * (1.0 + flash * _near * 0.25)
 
+func warm(at: Vector3) -> void:
+	if mat == null or world.weather.get("over", 0.0) <= 0.8 or world.winter >= 0.5: return
+	_build(at + Vector3(0, 500, 0), at)
+	_bmat.set_shader_parameter("power", 0.01)
+
 func strike(c: Vector3, dist := 0.0) -> void:
 	var d := dist if dist > 0.0 else randf_range(1300.0, 5500.0)
 	# většinou před letadlem, aby byl blesk vidět

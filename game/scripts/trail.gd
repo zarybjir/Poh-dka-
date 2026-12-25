@@ -21,7 +21,7 @@ func setup(w: World, c: Color, width0: float, width1: float, life_: float, glow 
 	life = life_
 	mat = ShaderMaterial.new()
 	mat.shader = _sh
-	for k in ["t_shadow", "t_far_shadow", "sun_dir"]: mat.set_shader_parameter(k, w.common[k])
+	for k in ["t_noise", "t_shadow", "t_far_shadow", "sun_dir"]: mat.set_shader_parameter(k, w.common[k])
 	mat.set_shader_parameter("col", c)
 	mat.set_shader_parameter("sun_col", w.sun_col)
 	mat.set_shader_parameter("sky_amb", w.amb)

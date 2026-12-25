@@ -113,7 +113,7 @@ void vertex() {
 		}
 	}
 	wpos = wp;
-	ml = ok ? mountain_light(wp, vec3(0.0, 1.0, 0.0)) : vec4(0.0);
+	ml = ok && !IN_SHADOW_PASS ? mountain_light(wp, vec3(0.0, 1.0, 0.0)) : vec4(0.0);
 	VERTEX = ok ? wp : vec3(0.0);
 	NORMAL = shape;
 }

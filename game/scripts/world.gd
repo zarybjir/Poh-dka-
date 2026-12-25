@@ -36,6 +36,9 @@ var precip: Precip
 var cover_: GroundCover
 var props: Props
 var birds: Birds
+var horizon: Horizon
+var _hc := Vector3.INF
+var _hv := Vector3.ZERO
 var base_exposure := 1.0
 var adapt := 1.0      # přizpůsobení oka: ve stínu údolí nad 1, na sněhu a slunci pod 1
 var _adapt_to := 1.0
@@ -118,6 +121,20 @@ static func bin_file(n: String) -> PackedByteArray:
 	if not FileAccess.file_exists(p): p = tex_dir + "/" + n
 	return FileAccess.get_file_as_bytes(p)
 
+static var _noise: ImageTexture
+## Náhodná čísla 256 × 256 pro šum v shaderech
+static func noise_tex() -> ImageTexture:
+	if _noise == null:
+		var r := RandomNumberGenerator.new()
+		r.seed = 77
+		var a := PackedFloat32Array()
+		a.resize(256 * 256)
+		for i in a.size(): a[i] = r.randf()
+		var im := Image.create_from_data(256, 256, false, Image.FORMAT_RF, a.to_byte_array())
+		im.convert(Image.FORMAT_RH)
+		_noise = ImageTexture.create_from_image(im)
+	return _noise
+
 func _common() -> void:
 	t_weather = _load_tex("weather")
 	weather_img = t_weather.get_image()
@@ -134,6 +151,7 @@ func _common() -> void:
 	var cl: Vector3 = (tr * SUN_E * maxf(sun_dir.y, 0.05) * 0.16 + amb * 1.1)
 	amb = amb.lerp(cl, clampf(cover * 0.6 + weather.over * 0.5, 0.0, 1.0)) * lerpf(1.0, 0.55, weather.over)
 	common = {
+		t_noise = noise_tex(),
 		amb_col = amb * lerpf(1.0, 0.35, winter),
 		t_height = region.t_height, t_far_height = region.t_far_height, t_shadow = region.t_shadow, t_far_shadow = region.t_far_shadow,
 		t_masks = region.t_masks, t_gi = region.t_gi,
@@ -329,8 +347,19 @@ func update(c: Vector3, dt: float) -> void:
 	cloud_off += Vector2(-wind.x, -wind.z) * dt * 1.5
 	if DisplayServer.get_name() == "headless": return
 	_adapt(c, dt)
+	if horizon == null:
+		horizon = Horizon.new()
+		horizon.setup(region)
+		terrain.horizon = horizon
+		forest.horizon = horizon
+	if dt > 0.0 and _hc.is_finite(): _hv = _hv.lerp((c - _hc) / dt, 0.3) if (c - _hc).length() < 30.0 else Vector3.ZERO
+	_hc = c
+	var fresh := horizon.update(c, _hv)
 	terrain.update_cam(c)
 	forest.update_cam(c)
+	if fresh:
+		terrain.apply_hidden()
+		forest.apply_hidden()
 	cover_.update_cam(c)
 	if precip: precip.update_cam(c, dt)
 	props.step(dt)
@@ -384,6 +413,9 @@ func _measure(c: Vector3, f: Vector3) -> float:
 	# podíl geometrického průměru k rovné osluněné krajině, na kterou je nastavená základní expozice
 	var ref := ls * maxf(sun_dir.y, 0.15) + la
 	return clampf(pow(ref / exp(s / n), 0.50), 0.88, 2.6)
+
+func _exit_tree() -> void:
+	if horizon: horizon.stop()
 
 func weather_cov(x: float, z: float) -> float:
 	var s := weather_img.get_width()

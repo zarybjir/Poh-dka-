@@ -60,6 +60,51 @@ func _ready() -> void:
 		m.bus = "Hudba"
 		add_child(m)
 	Game.apply_options()
+	_queue_all()
+
+## Zvuky se načítají na pozadí hned po spuštění. Za letu se už nic nečte z disku, první výstřel ani výbuch hru nezastaví.
+var _todo: PackedStringArray = []
+var _wait: PackedStringArray = []
+
+func _queue_all() -> void:
+	var late: PackedStringArray = []
+	for k: String in idx:
+		for f: Variant in files(k):
+			var p := _path(f)
+			if p in _todo or p in late or not ResourceLoader.exists(p): continue
+			if p.contains("/music/"): late.append(p)
+			else: _todo.append(p)
+	_todo.append_array(late)
+
+func _load_step(n: int) -> void:
+	var i := _wait.size() - 1
+	while i >= 0:
+		if ResourceLoader.load_threaded_get_status(_wait[i]) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			streams[_wait[i]] = ResourceLoader.load_threaded_get(_wait[i])
+			_wait.remove_at(i)
+		i -= 1
+	while _wait.size() < n and not _todo.is_empty():
+		var p := _todo[0]
+		_todo.remove_at(0)
+		if not streams.has(p) and ResourceLoader.load_threaded_request(p) == OK: _wait.append(p)
+
+## Volá se při načítání mise: počká na zbylé zvuky a připraví smyčky, které zazní až za letu
+func finish_loading(jet: bool, sample: String) -> void:
+	while not (_todo.is_empty() and _wait.is_empty()):
+		_load_step(6)
+		await get_tree().process_frame
+	var l: Array[String] = ["wind_cabin", "wind_whistle", "stall_buffet", "stall_warning", "fire_loop", "damage_rattle", "gun_loop_mg", "gun_loop_cannon"]
+	l.append_array(["lock_beep", "lock_tone"])
+	l.append_array(["engine_jet"] if jet else (["engine_small"] if sample == "p1" else ["engine_radial_low", "engine_radial_mid", "engine_radial_high"]))
+	for k in l:
+		if loops.has(k): continue
+		var p := loop(k, "Motor" if k.begins_with("engine") else "Efekty")
+		p.stop()
+		await get_tree().process_frame
+
+static func _path(f: Variant) -> String:
+	var p := String(f.file if f is Dictionary else f)
+	return p if p.begins_with("res://") else "res://audio/" + p
 
 func files(k: String) -> Array:
 	if not idx.has(k): return []
@@ -71,9 +116,7 @@ func stream(k: String, i := -1) -> AudioStream:
 	var fs := files(k)
 	if fs.is_empty(): return null
 	var f: Variant = fs[randi() % fs.size() if i < 0 else i % fs.size()]
-	if f is Dictionary: f = f.file
-	var p := String(f)
-	if not p.begins_with("res://"): p = "res://audio/" + p
+	var p := _path(f)
 	if not streams.has(p): streams[p] = load(p) if ResourceLoader.exists(p) else null
 	return streams[p]
 
@@ -335,6 +378,7 @@ func _voice_done() -> void:
 
 func _process(dt: float) -> void:
 	time += dt
+	if not (_todo.is_empty() and _wait.is_empty()): _load_step(2)
 	if sub_t > 0.0:
 		sub_t -= dt
 		if sub_t <= 0.0: subtitle = ""

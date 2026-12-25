@@ -13,6 +13,8 @@ var _keys: Dictionary = {} # klíč dlaždice -> index v poolu
 var _free: Array[int] = []
 var _last_cam := Vector3(1e9, 0, 0)
 var _want: Dictionary = {}
+var horizon: Horizon
+var hidden_n := 0
 
 func setup(r: Region, m: ShaderMaterial, k: float) -> void:
 	region = r
@@ -69,8 +71,21 @@ func update_cam(c: Vector3, force := false) -> void:
 		RenderingServer.instance_set_transform(rid, Transform3D(Basis.from_scale(Vector3(cell, 1, cell)), Vector3(x0, 0, z0)))
 		var mm := _mm(q.x, q.y, q.z)
 		RenderingServer.instance_set_custom_aabb(rid, AABB(Vector3(0, mm.x - 5.0, 0), Vector3(64, mm.y - mm.x + 40.0, 64)))
-		RenderingServer.instance_set_visible(rid, true)
+		RenderingServer.instance_set_visible(rid, not _hid(q))
 		RenderingServer.instance_teleport(rid)
+
+func _hid(q: Vector3i) -> bool:
+	if horizon == null or not horizon.ready_: return false
+	var s := LEAF * (1 << q.x)
+	return horizon.hidden(q.y * s - Region.FAR * 0.5, q.z * s - Region.FAR * 0.5, s, _mm(q.x, q.y, q.z).y + 5.0)
+
+## Po novém výpočtu zákrytu skryje díly za hřebeny a ukáže ty, které se vynořily
+func apply_hidden() -> void:
+	hidden_n = 0
+	for q: Vector3i in _keys:
+		var h := _hid(q)
+		if h: hidden_n += 1
+		RenderingServer.instance_set_visible(_pool[_keys[q]], not h)
 
 func _mm(l: int, x: int, z: int) -> Vector2:
 	var a := region.mm_levels[l]

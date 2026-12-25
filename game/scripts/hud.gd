@@ -122,12 +122,41 @@ func _process(dt: float) -> void:
 	c.visible = not hidden_ and (sim.state in ["play", "end"] or count > 0)
 	c.queue_redraw()
 
-func _tx(p: Vector2, s: String, size: int, col: Color, al := 0, w := 500) -> void:
-	var f := Style.font(w)
-	var sz := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size)
-	var x := p.x - (0.0 if al == 0 else (sz.x * 0.5 if al == 1 else sz.x))
-	c.draw_string_outline(f, Vector2(x, p.y + 1.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0.02, 0.04, 0.06, col.a * 0.62))
-	c.draw_string(f, Vector2(x, p.y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+## Vysázené řádky zůstávají v paměti, přesazují se jen při změně textu. Plynulé zvětšení (sc) nemění velikost písma,
+## protože nová velikost by znamenala nové kreslení všech znaků.
+var _lines := {}
+func _line(s: String, size: int, w: int) -> TextLine:
+	var k := size * 1000 + w
+	if not _lines.has(k): _lines[k] = {}
+	var d: Dictionary = _lines[k]
+	var l: TextLine = d.get(s)
+	if l == null:
+		if d.size() > 160: d.clear()
+		l = TextLine.new()
+		l.add_string(s, Style.font(w), size)
+		d[s] = l
+	return l
+
+func _tx(p: Vector2, s: String, size: int, col: Color, al := 0, w := 500, sc := 1.0) -> void:
+	if s == "": return
+	var l := _line(s, size, w)
+	var wd := l.get_line_width()
+	var o := Vector2(0.0 if al == 0 else (-wd * 0.5 if al == 1 else -wd), -l.get_line_ascent())
+	if sc != 1.0: c.draw_set_transform(p, 0.0, Vector2.ONE * sc)
+	else: o += p
+	var ci := c.get_canvas_item()
+	l.draw_outline(ci, o + Vector2(0, 1), 8, Color(0.02, 0.04, 0.06, col.a * 0.62))
+	l.draw(ci, o, col)
+	if sc != 1.0: c.draw_set_transform(Vector2.ZERO)
+
+## Připraví znaky všech velikostí ještě za načítací obrazovkou
+var warm := false
+func _warm() -> void:
+	var al := "AÁBCČDĎEÉĚFGHIÍJKLMNŇOÓPQRŘSŠTŤUÚŮVWXYÝZŽaábcčdďeéěfghiíjklmnňoópqrřsštťuúůvwxyýzž0123456789 .,:;!?%+-–×°/()"
+	for q: Array in [[21, 500], [22, 500], [24, 500], [26, 500], [30, 500], [32, 500], [34, 500], [44, 500], [26, 600], [40, 600], [44, 600], [46, 600], [48, 600], [56, 600], [58, 600], [62, 600]]:
+		_tx(Vector2(20, 300), al, q[0], Style.INK, 0, q[1])
+	_tx(Vector2(20, 300), "321", 190, Style.INK, 0, 600)
+	_lines.clear()
 
 func _ln(a: Vector2, b: Vector2, col: Color, w := 2.0) -> void:
 	c.draw_line(a + Vector2(1, 1), b + Vector2(1, 1), Color(0, 0, 0, col.a * 0.4), w, true)
@@ -177,6 +206,9 @@ func _bar(p: Vector2, sz: Vector2, f: float, col: Color) -> void:
 	c.draw_rect(Rect2(p, Vector2(sz.x * clampf(f, 0.0, 1.0), sz.y)), col)
 
 func _draw() -> void:
+	if warm:
+		_warm()
+		return
 	var S := c.size
 	var C := S * 0.5
 	var p := sim.player
@@ -212,7 +244,7 @@ func _draw() -> void:
 	if _trick_t > 0.0:
 		var a := clampf(_trick_t * 2.0, 0.0, 1.0)
 		var pop := 1.0 + 0.3 * clampf((_trick_t - 2.35) * 4.0, 0.0, 1.0)
-		_tx(Vector2(C.x, S.y * 0.745), _trick, int(58 * pop), Color(Style.INK, a), 1, 600)
+		_tx(Vector2(C.x, S.y * 0.745), _trick, 58, Color(Style.INK, a), 1, 600, pop)
 		_tx(Vector2(C.x, S.y * 0.745 + 44), "+%s%s" % [Style.num(_trick_pts), "   násobek ×%d" % _trick_m if _trick_m > 1 else ""], 34, Color(Style.ACC, a), 1)
 	if sim.tricks.combo > 1:
 		var w := 220.0
@@ -376,7 +408,7 @@ func _ring(S: Vector2, C: Vector2, p: Aircraft) -> void:
 	if ring_flash > 0.0: c.draw_arc(C, 330.0 + (1.0 - ring_flash) * 260.0, 0, TAU, 96, Color(0.5, 1.0, 0.6, ring_flash * 0.5), 10.0 * ring_flash, true)
 
 func _top(S: Vector2, C: Vector2) -> void:
-	_tx(Vector2(60, 84), Style.num(int(_shown_score)), int(56 + 8 * score_pop), Style.INK.lerp(Style.ACC, score_pop * 0.7), 0, 600)
+	_tx(Vector2(60, 84), Style.num(int(_shown_score)), 56, Style.INK.lerp(Style.ACC, score_pop * 0.7), 0, 600, 1.0 + score_pop / 7.0)
 	_tx(Vector2(60, 114), "BODY", 22, Style.HUD2)
 	var m := sim.mission
 	var ti := m.pt if m.ph.get("t", "") == "rings" else sim.time

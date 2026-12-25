@@ -5,6 +5,8 @@ extends Node3D
 const TOP := 520.0 # nad touto výškou nad zemí se nic nekreslí
 var world: World
 var mats: Array[ShaderMaterial] = []
+var _parts: Array = [] # díly sítě: [instance, střed v buňkách, poloměr v buňkách, velikost buňky, poslední buňka]
+const PART := 12 # buněk na stranu dílu
 
 func setup(w: World) -> void:
 	world = w
@@ -32,25 +34,51 @@ func setup(w: World) -> void:
 				if v.name != "beech_a": continue
 				for e: Dictionary in v.views: xy.append(Vector4(e.x0 / im.atlas_size[0], e.y0 / im.atlas_size[1], e.cell_w / im.atlas_size[0], e.cell_h / im.atlas_size[1]))
 			m.set_shader_parameter("view_xy", xy)
-			_add(_grid(n, _quad()), m, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+			_add(n, cell, _quad(), m, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 		else:
-			_add(_grid(n, _ball(1)), m, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			_add(n, cell, _ball(1), m, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 			# stín vrhá zjednodušený tvar
-			_add(_grid(n, _ball(0)), m, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+			_add(n, cell, _ball(0), m, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
 		mats.append(m)
 
 func update_cam(c: Vector3) -> void:
 	if mats.is_empty(): return
 	visible = c.y - world.region.surface(c.x, c.z) < TOP
-	if visible: for m in mats: m.set_shader_parameter("cam_pos", c)
+	if not visible: return
+	for m in mats: m.set_shader_parameter("cam_pos", c)
+	# díly se posouvají s kamerou; skutečná obálka dovolí vynechat ty mimo záběr
+	for p: Array in _parts:
+		var i := Vector2(floorf(c.x / p[3]), floorf(c.z / p[3]))
+		if i == p[4]: continue
+		p[4] = i
+		var a: Vector2 = (i + p[1]) * p[3]
+		var r: float = (p[2] + 1.0) * p[3]
+		var y := _range(a, r)
+		RenderingServer.instance_set_custom_aabb(p[0], AABB(Vector3(a.x - r, y.x - 6.0, a.y - r), Vector3(r * 2.0, y.y - y.x + 14.0, r * 2.0)))
 
-func _add(m: ArrayMesh, mat: ShaderMaterial, sh: GeometryInstance3D.ShadowCastingSetting) -> void:
-	var mi := MeshInstance3D.new()
-	mi.mesh = m
-	mi.material_override = mat
-	mi.cast_shadow = sh
-	mi.custom_aabb = AABB(Vector3(-1e5, -1e4, -1e5), Vector3(2e5, 3e4, 2e5))
-	add_child(mi)
+## Nejnižší a nejvyšší místo terénu v okolí bodu, z předpočítaných dlaždic 192 m
+func _range(a: Vector2, r: float) -> Vector2:
+	var o := Vector2(1e9, -1e9)
+	var h := Region.FAR * 0.5
+	for z in range(int((a.y - r + h) / 192.0), int((a.y + r + h) / 192.0) + 1):
+		for x in range(int((a.x - r + h) / 192.0), int((a.x + r + h) / 192.0) + 1):
+			if x < 0 or z < 0 or x > 511 or z > 511: continue
+			var q := world.terrain._mm(0, x, z)
+			o = Vector2(minf(o.x, q.x), maxf(o.y, q.y))
+	return o if o.x < o.y else Vector2(-1e4, 1e4)
+
+func _add(n: int, cell: float, s: Array, mat: ShaderMaterial, sh: GeometryInstance3D.ShadowCastingSetting) -> void:
+	var h := n / 2
+	for z in range(-h, h, PART):
+		for x in range(-h, h, PART):
+			var m := _grid(h, s, x, z, mini(x + PART, h), mini(z + PART, h))
+			if m == null: continue
+			var mi := MeshInstance3D.new()
+			mi.mesh = m
+			mi.material_override = mat
+			mi.cast_shadow = sh
+			add_child(mi)
+			_parts.append([mi.get_instance(), Vector2(x, z) + Vector2.ONE * (PART * 0.5), PART * 0.5 + 0.5, cell, Vector2.INF])
 
 ## Tvar jednoho kusu: směry vrcholů, uv, trojúhelníky
 func _quad() -> Array:
@@ -80,20 +108,20 @@ func _ball(div: int) -> Array:
 	uv.resize(v.size())
 	return [PackedVector3Array(v), uv, PackedInt32Array(t)]
 
-func _grid(n: int, s: Array) -> ArrayMesh:
+func _grid(h: int, s: Array, x0: int, z0: int, x1: int, z1: int) -> ArrayMesh:
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var idx := PackedInt32Array()
-	var h := n / 2
-	for z in range(-h, h):
-		for x in range(-h, h):
+	for z in range(z0, z1):
+		for x in range(x0, x1):
 			if x * x + z * z > h * h: continue
 			var k := v.size()
 			for i in s[0].size(): v.append(Vector3(x, 0, z))
 			nr.append_array(s[0])
 			uv.append_array(s[1])
 			for i: int in s[2]: idx.append(k + i)
+	if v.is_empty(): return null
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = v

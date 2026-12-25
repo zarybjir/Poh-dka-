@@ -47,7 +47,7 @@ func setup(s: Sim) -> void:
 func _puff(tex: String, tint: Vector3, em: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/puff.gdshader")
-	for k in ["t_shadow", "t_far_shadow", "sun_dir"]: m.set_shader_parameter(k, w.common[k])
+	for k in ["t_noise", "t_shadow", "t_far_shadow", "sun_dir"]: m.set_shader_parameter(k, w.common[k])
 	m.set_shader_parameter("t_atlas", w._load_tex(tex))
 	m.set_shader_parameter("tint", tint)
 	m.set_shader_parameter("emissive", em)
@@ -133,15 +133,18 @@ func explosion(at: Vector3, s: float, ground: bool) -> void:
 	tr.emitting = true
 	sparks(at, int(22 * minf(s, 2.0)), 45.0 * sqrt(s))
 	if ground:
-		var wa := w.region.is_water(at.x, at.z) if absf(at.x) < 12000 and absf(at.z) < 12000 else false
-		var d := puffs(m_water if wa else m_snow, 16, 3.0, 3.0 * s, 13.0 * s, 26.0 * s, {dir = Vector3.UP, spread = 38.0, grav = Vector3(0, -9, 0), damp = 5.0, alpha = 0.75})
-		d.global_position = at
-		d.emitting = true
+		ground_burst(at, s)
 	flash(at, 14.0 * s)
 	Sfx.play3d("explosion_huge" if s > 3.5 else ("explosion_ground" if ground else "explosion_air"), at, 0.0 if s < 1.4 else 3.0)
 	if sim.cam:
 		var dist := sim.cam.global_position.distance_to(at)
 		sim.add_shake(clampf(1.1 * s * (1.0 - dist / (260.0 * s)), 0.0, 1.2))
+
+func ground_burst(at: Vector3, s: float) -> void:
+	var wa := w.region.is_water(at.x, at.z) if absf(at.x) < 12000 and absf(at.z) < 12000 else false
+	var d := puffs(m_water if wa else m_snow, 16, 3.0, 3.0 * s, 13.0 * s, 26.0 * s, {dir = Vector3.UP, spread = 38.0, grav = Vector3(0, -9, 0), damp = 5.0, alpha = 0.75})
+	d.global_position = at
+	d.emitting = true
 
 func flash(at: Vector3, e: float) -> void:
 	var l := lights[_li]
@@ -226,6 +229,14 @@ func flak(at: Vector3) -> void:
 	k.emitting = true
 	flash(at, 5.0)
 	Sfx.play3d("flak_burst", at)
+
+## Krátká stopa pro přípravu za načítací obrazovkou
+func warm_trail(at: Vector3) -> Trail:
+	var r := Trail.new()
+	add_child(r)
+	r.setup(w, Color(1, 1, 1, 0.5), 0.5, 1.5, 3.0)
+	for i in 4: r.feed(at + Vector3(i * 6.0, 0, 0), true, 0.01)
+	return r
 
 ## Trvalý dým a oheň za hořícím letadlem
 func burner(parent: Node3D, off: Vector3, s: float, fire := true) -> Array[GPUParticles3D]:

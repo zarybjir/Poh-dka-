@@ -54,6 +54,8 @@ void vertex() {
 		} else s = 1.55;
 		s *= 1.0 - smoothstep(dist.z * 0.80, dist.z * 0.98, vdist + (hs - 0.5) * dist.z * 0.15);
 		if (vdist < thr && !IN_SHADOW_PASS) s = 0.0;
+		// stíny se kreslí do 420 m; vzdálenější strom do nich dosáhne jen délkou svého stínu
+		if (IN_SHADOW_PASS && vdist > 440.0 + 32.0 * length(sun_dir.xz) / max(sun_dir.y, 0.08)) s = 0.0;
 		if (s > 0.05) {
 			// druh podle nadmořské výšky
 			float r = tf(h2, 8u), acc = 0.0; int sp = 0;
@@ -95,7 +97,7 @@ void vertex() {
 		} else ok = false;
 	}
 	wpos = wp;
-	ml = ok ? mountain_light(wp, vec3(0.0, 1.0, 0.0)) : vec4(0.0);
+	ml = ok && !IN_SHADOW_PASS ? mountain_light(wp, vec3(0.0, 1.0, 0.0)) : vec4(0.0);
 	VERTEX = ok ? (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz : vec3(0.0);
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }

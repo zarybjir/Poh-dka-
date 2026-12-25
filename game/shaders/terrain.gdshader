@@ -91,28 +91,35 @@ void layer(int l, vec3 p, vec3 n, float fade, out vec3 c, out vec3 nr, out float
 		vec3 w = pow(abs(n), vec3(4.0));
 		w /= w.x + w.y + w.z;
 		vec2 a = vec2(p.z, -p.y) / det_size[l], b = vec2(p.x, -p.y) / det_size[l];
-		vec4 ca = vec4(0.0), cn = vec4(0.0), cb = vec4(0.0);
+		vec3 m = det_mean[l];
+		// zvětšená textura by z dálky tvořila síť prasklin, stačí jemná nerovnost
+		vec4 cb = vec4(m * (0.82 + 0.36 * vnoise(p.xz / 19.0 + p.y / 23.0)), 0.5);
+		float ck = rock_own > 0.5 ? 0.42 : 0.68;
+		if (fade <= 0.0) {
+			// daleko se kresba textury už neuplatní, takže se ani nečte
+			c = cb.rgb / m;
+			c = 1.0 + (max(c, 0.45) - 1.0) * ck * (0.55 + 0.9 * vnoise(p.xz / 31.0 + p.y / 27.0));
+			h = cb.a;
+			nr = vec3(0.0, 0.0, 0.85);
+			return;
+		}
+		vec4 ca = vec4(0.0), cn = vec4(0.0);
 		if (w.x > 0.12) { ca += w.x * texture(t_det_a, vec3(a, 0.0)); cn += w.x * texture(t_det_n, vec3(a, 0.0)); }
 		if (w.y > 0.12) { ca += w.y * texture(t_det_a, vec3(uv, 0.0)); cn += w.y * texture(t_det_n, vec3(uv, 0.0)); }
 		if (w.z > 0.12) { ca += w.z * texture(t_det_a, vec3(b, 0.0)); cn += w.z * texture(t_det_n, vec3(b, 0.0)); }
 		float s = max(ca.a + 0.0001, 0.0);
 		float tot = (w.x > 0.12 ? w.x : 0.0) + (w.y > 0.12 ? w.y : 0.0) + (w.z > 0.12 ? w.z : 0.0);
 		ca /= tot; cn /= tot;
-		vec3 m = det_mean[l];
-		// zvětšená textura by z dálky tvořila síť prasklin, stačí jemná nerovnost
-		cb = vec4(m * (0.82 + 0.36 * vnoise(p.xz / 19.0 + p.y / 23.0)), 0.5);
 		c = mix(cb.rgb / m, ca.rgb / m * sqrt(cb.rgb / m), fade);
 		c = mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 0.12);
 		// opakující se spáry textury nesmí být poznat: tmavé linky se tlumí, kresbu dává naměřený reliéf
-		float ck = rock_own > 0.5 ? 0.42 : 0.68;
 		c = 1.0 + (max(c, 0.45) - 1.0) * ck * (0.55 + 0.9 * vnoise(p.xz / 31.0 + p.y / 27.0));
 		h = mix(cb.a, ca.a, fade);
 		nr = vec3((cn.rg * 2.0 - 1.0) * fade * (ck + 0.15), mix(0.85, cn.b, fade));
 		return;
 	}
-	vec4 cb = texture(t_det_a, vec3(uv2, float(l)));
 	vec3 m = det_mean[l];
-	if (l == L_SCREE) cb = vec4(m * (0.82 + 0.36 * vnoise(p.xz / 14.0)), 0.5);
+	vec4 cb = l == L_SCREE ? vec4(m * (0.82 + 0.36 * vnoise(p.xz / 14.0)), 0.5) : texture(t_det_a, vec3(uv2, float(l)));
 	if (fade > 0.01) {
 		vec4 ca = texture(t_det_a, vec3(uv, float(l)));
 		vec4 cn = texture(t_det_n, vec3(uv, float(l)));
@@ -220,6 +227,8 @@ vec3 macro_albedo(vec2 p) {
 }
 
 float snow_cover(vec3 p, vec3 n, float glacier) {
+	// hluboko pod sněžnou čarou a mimo ledovec vyjde vždy nula
+	if (winter <= 0.0 && glacier <= 0.0 && p.y < snow_line - 371.0) return 0.0;
 	float ns = vnoise(p.xz / 90.0) * 0.6 + vnoise(p.xz / 23.0) * 0.3 + vnoise(p.xz / 6.0) * 0.1;
 	float byh = smoothstep(-160.0, 160.0, p.y - snow_line + (ns - 0.5) * 420.0 - (1.0 - n.y) * 300.0);
 	float hold = smoothstep(0.52, 0.76, n.y + (ns - 0.5) * 0.34);
@@ -439,7 +448,7 @@ void fragment() {
 		}
 		// keře: v poušti skoro všude na mírných svazích, v horách ostrůvky kleče na loukách
 		float bd = (1.0 - forest) * (1.0 - snow) * (1.0 - smoothstep(1800.0, 3600.0, vdist)) * step(sd, -3.0);
-		bd *= rock_own > 0.5 ? smoothstep(0.66, 0.80, nc.y) * (0.25 + 0.6 * vnoise(p / 95.0)) : wg * smoothstep(0.50, 0.72, vnoise(p / 120.0) * 0.7 + vnoise(p / 37.0) * 0.3) * 0.6;
+		if (bd > 0.02) bd *= rock_own > 0.5 ? smoothstep(0.66, 0.80, nc.y) * (0.25 + 0.6 * vnoise(p / 95.0)) : wg * smoothstep(0.50, 0.72, vnoise(p / 120.0) * 0.7 + vnoise(p / 37.0) * 0.3) * 0.6;
 		if (bd > 0.02) {
 			vec4 bu = bushes(p, bd, vdist * 0.0013);
 			vec3 bc = (rock_own > 0.5 ? vec3(0.074, 0.070, 0.030) : vec3(0.026, 0.040, 0.017)) * (0.65 + 0.8 * vnoise(p * 0.9));

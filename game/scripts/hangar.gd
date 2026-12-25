@@ -131,6 +131,7 @@ func show_plane(id: String) -> void:
 		mats = Mats.convert(m, null)
 		for mm in mats:
 			# v hangáru bez hor: plné osvětlení
+			mm.set_shader_parameter("t_noise", World.noise_tex())
 			mm.set_shader_parameter("t_shadow", _black())
 			mm.set_shader_parameter("t_far_shadow", _black())
 			mm.set_shader_parameter("cloud_a", Vector4(0, 1, 0, 0))

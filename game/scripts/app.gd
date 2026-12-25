@@ -220,11 +220,14 @@ func start(m: Dictionary) -> void:
 	add_child(world)
 	var t0 := Time.get_ticks_msec()
 	await world.build(cfg, _progress)
+	await _progress(0.88, "Načítání zvuků")
+	var ps := Planes.stats(cfg.plane, cfg.upgrades)
+	await Sfx.finish_loading(ps.get("jet", false), str(ps.get("id", "")))
 	await _progress(0.90, "Příprava letounu")
 	# modely protivníků předem, aby se hra při jejich příletu nezastavila
 	if _keep.is_empty():
-		for n: String in ["e1", "e2", "e3", "drone", "bomber", "airship", "flak", "sam"]:
-			_keep.append(load("res://models/enemies/%s.glb" % n))
+		for f: String in _enemy_files({}):
+			_keep.append(load(f))
 			await get_tree().process_frame
 	sim = Sim.new()
 	sim.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -264,6 +267,19 @@ func start(m: Dictionary) -> void:
 		sim.mission.begin()
 		if _unfocused and not Game.args.has("bot"): pause()
 
+## Modely, které se objeví za letu; s misí jen ty, které v ní jsou
+func _enemy_files(m: Dictionary) -> Array[String]:
+	var all := {e1 = "", e2 = "", e3 = "", drone = "", bomber = "", airship = "", flak = "", sam = "", target_balloon = "balloon", radar_station = "radar"}
+	var txt := JSON.stringify(m)
+	var out: Array[String] = []
+	for n: String in all:
+		var k: String = all[n]
+		if not m.is_empty() and k != "" and not txt.contains('"%s"' % k): continue
+		if not m.is_empty() and k == "" and not (txt.contains('"waves"') or txt.contains('"spawn"') or txt.contains('"endless"') or txt.contains('"boss"') or txt.contains('"escort"') or txt.contains('"tutorial"')): continue
+		var f := "res://models/%s/%s.glb" % ["enemies" if k == "" else "env", n]
+		if ResourceLoader.exists(f): out.append(f)
+	return out
+
 func _warmup() -> void:
 	# předem vykreslí efekty, aby se shadery nepřekládaly během boje
 	var p := sim.player.global_position + sim.player.fwd() * 60.0
@@ -273,10 +289,31 @@ func _warmup() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), true)
 	sim.fx.explosion(p, 1.0, false)
 	sim.fx.flak(p + Vector3(10, 0, 0))
+	sim.fx.ground_burst(p + Vector3(-10, 0, 0), 1.0)
+	# stopy, raketa, světlice, oheň a protivníci této mise se poprvé vykreslí už tady
+	var tmp: Array[Node] = [sim.fx.flare_node(p), sim.fx.missile_node(), sim.fx.warm_trail(p)]
+	sim.fx.add_child(tmp[1])
+	(tmp[1] as Node3D).global_position = p
+	tmp.append_array(sim.fx.burner(tmp[1], Vector3.ZERO, 1.0))
+	for m in sim.muzzle: m.visible = true
+	for f: String in _enemy_files(cur):
+		var e := (load(f) as PackedScene).instantiate() as Node3D
+		sim.add_child(e)
+		e.global_position = p + sim.player.fwd() * 40.0
+		Mats.convert(e, world)
+		tmp.append(e)
+	sim.hud.warm = true
+	world.birds.warm(p)
+	world.precip.warm(p)
 	sim.combat.fire(p, Vector3(0, 0, 1), 0, 0.0, null, 0.2)
 	sim.combat.draw_tracers()
 	world.update(sim.cam.global_position, 0.0)
 	for i in 6: await get_tree().process_frame
+	sim.hud.warm = false
+	world.birds.clear()
+	if world.precip._bolt: world.precip._bolt.visible = false
+	for m in sim.muzzle: m.visible = false
+	for n in tmp: if is_instance_valid(n): n.queue_free()
 	sim.combat.bp.clear(); sim.combat.bv.clear(); sim.combat.bl.clear(); sim.combat.bt.clear(); sim.combat.bd.clear(); sim.combat.bo.clear()
 	sim.shake = 0.0
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), false)

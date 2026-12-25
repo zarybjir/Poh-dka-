@@ -91,8 +91,9 @@ vec2 hash22(vec2 p) {
 	p3 += dot(p3, p3.yzx + 33.33);
 	return fract((p3.xx + p3.yz) * p3.zy);
 }
+// Hladký šum: náhodné hodnoty jsou v textuře a prolíná je její filtr, čtyřnásobný výpočet hash12 by byl mnohem dražší.
+uniform sampler2D t_noise : filter_linear, repeat_enable;
 float vnoise(vec2 p) {
-	vec2 i = floor(p), f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash12(i), hash12(i + vec2(1, 0)), f.x), mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), f.x), f.y);
+	vec2 i = floor(p), f = p - i;
+	return textureLod(t_noise, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 256.0, 0.0).r;
 }

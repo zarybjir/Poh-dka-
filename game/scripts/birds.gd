@@ -28,6 +28,15 @@ func setup(world: World, start: Array) -> void:
 	_rng.randomize()
 	if w.weather.rain < 0.5 and w.weather.over < 0.5: _gliders(start)
 
+## Síť, shader i první hejno se připraví za načítací obrazovkou
+func warm(at: Vector3) -> void:
+	for k: String in HOME.get(w.region.id, ["kavce"]):
+		if not _mats.has(k): spawn(at, Vector3.ZERO, k)
+
+func clear() -> void:
+	for f in flocks: f.node.queue_free()
+	flocks.clear()
+
 func step(cam: Vector3, dt: float) -> void:
 	if dt <= 0.0: return
 	t += dt
