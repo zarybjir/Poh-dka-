@@ -11,6 +11,7 @@ var styl := {}
 var flats: Array = []     # [x, z, poloměr] srovnaná místa v okolí pro stavby
 var bounds := Rect2i()
 var mapa_img: Image
+var mat: ShaderMaterial
 var _n := FastNoiseLite.new()
 var _H := PackedFloat32Array()
 var _w := 0
@@ -18,6 +19,7 @@ var _h := 0
 var _ox := 0
 var _oz := 0
 const VOID := -1000.0
+const VRST := .28        # tloušťka vrstvy papíru
 
 func height(x: float, z: float) -> float:
 	var c = cells.get(Vector2i(floori(x), floori(z)))
@@ -116,10 +118,11 @@ func build() -> void:
 		var h: float = levels[li]; var hp: float = levels[li - 1] if li > 0 else bottom; var hn: float = levels[li + 1] if li + 1 < levels.size() else 9999.0
 		_level(h, minf(hp, h - .1), hn)
 	_mapa()
-	var mt := ShaderMaterial.new(); mt.shader = preload("res://shaders/teren.gdshader")
+	var mt := ShaderMaterial.new(); mt.shader = preload("res://shaders/teren.gdshader"); mat = mt
 	for k in ["zaklad", "cesta", "dlazba", "bok"]: mt.set_shader_parameter("t_" + k, Mats.tex(styl.get(k, {"zaklad": "trava", "cesta": "cesta", "dlazba": "kamen", "bok": "skala"}[k])))
-	for k in ["odstin_zaklad", "odstin_bok", "odstin_venku", "odstin_cesta", "lem_cesty", "roztrepeni"]:
+	for k in ["odstin_zaklad", "odstin_bok", "odstin_venku", "odstin_cesta", "lem_cesty", "roztrepeni", "lesk", "led"]:
 		if styl.has(k): mt.set_shader_parameter(k, styl[k])
+	var vv: Array = styl.get("vrstvy", []); for i in vv.size(): mt.set_shader_parameter("v%d" % i, vv[i])
 	mt.set_shader_parameter("mapa", ImageTexture.create_from_image(mapa_img)); mt.set_shader_parameter("mapa_rect", Vector4(_ox, _oz, 1.0 / _w, 1.0 / _h))
 	for k in _bufs:
 		var u: Buf = _bufs[k]
@@ -175,14 +178,15 @@ func _off(p: Vector3, y: float) -> float:
 func _wall(u: Buf, a: Vector3, b: Vector3, h: float, hp: float, hn: float) -> void:
 	var ga := _grad(a, h); var gb := _grad(b, h)
 	if (b - a).cross(Vector3.UP).dot(ga + gb) < 0.0: var t := a; a = b; b = t; t = ga; ga = gb; gb = t
-	var n := maxi(1, ceili((h - hp) / .55)); var bot: float = styl.get("dno", -5.0)
-	var pa := Vector3.ZERO; var pb := Vector3.ZERO; var na := ga; var nb := gb; var ca := Color(0, 1, 0)
-	for i in n + 1:
-		var y := lerpf(h, hp, float(i) / n); var qa := Vector3(a.x, y, a.z) + ga * _off(a, y); var qb := Vector3(b.x, y, b.z) + gb * _off(b, y)
-		var k := .5 if hp <= bot + .01 else 1.0
-		var c := Color(0, clampf(.45 + .55 * (y - hp) / maxf(h - hp, .01) * k + (1.0 - k) * .3, 0, 1), 0)
-		if i > 0: _q(u, pa, pb, qb, qa, na, nb, nb, na, ca, c)
-		pa = qa; pb = qb; ca = c
+	var n := maxi(1, roundi((h - hp) / VRST)); var bot: float = styl.get("dno", -5.0); var ph := roundi((float(styl.get("vrch", 0.0)) - h) / VRST); var oa_ := 0.0; var ob_ := 0.0
+	for i in n:                                      # vrstvy papíru: každá trčí jinak daleko a má mezi sebou římsu
+		var ya := h - (h - hp) * (float(i) / n); var yb := h - (h - hp) * (float(i + 1) / n); var wa := _n.get_noise_2d(a.x * 60.0, a.z * 60.0 + i * 37.0) * .07; var wb := _n.get_noise_2d(b.x * 60.0, b.z * 60.0 + i * 37.0) * .07; var l := absi(ph + i) % 40
+		var ea := _off(a, i * 1.7 + h) + i * .012; var eb := _off(b, i * 1.7 + h) + i * .012; var ta := 0.0 if i == 0 else _n.get_noise_2d(a.x * 60.0, a.z * 60.0 + (i - 1) * 37.0) * .07; var tb := 0.0 if i == 0 else _n.get_noise_2d(b.x * 60.0, b.z * 60.0 + (i - 1) * 37.0) * .07
+		if i == n - 1: wa = 0.0; wb = 0.0
+		var k := .5 if hp <= bot + .01 else 1.0; var g0 := clampf(.45 + .55 * (ya - hp) / maxf(h - hp, .01) * k + (1.0 - k) * .3, 0, 1); var g1 := clampf(.45 + .55 * (yb - hp) / maxf(h - hp, .01) * k + (1.0 - k) * .3, 0, 1)
+		var p0 := Vector3(a.x, ya + ta, a.z) + ga * ea; var p1 := Vector3(b.x, yb + wb, b.z) + gb * eb; var p2 := Vector3(b.x, ya + tb, b.z) + gb * eb; var p3 := Vector3(a.x, yb + wa, a.z) + ga * ea
+		if i > 0: _q(u, Vector3(a.x, ya + ta, a.z) + ga * oa_, Vector3(b.x, ya + tb, b.z) + gb * ob_, p2, p0, Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP, Color(0, g0, l * 6 / 255.0, .0), Color(0, g0, l * 6 / 255.0, .0))
+		_q(u, p0, p2, p1, p3, ga, gb, gb, ga, Color(0, g0, l * 6 / 255.0, 0), Color(0, g1, l * 6 / 255.0, 1)); oa_ = ea; ob_ = eb
 	# převis: jen kde nad hranou nestojí další patro
 	var cov := maxf(_f(a.x, a.z, hn), _f(b.x, b.z, hn)) if hn < 9000.0 else 0.0
 	if cov > .12 or h - hp < .2: return

@@ -22,6 +22,7 @@ static func get_mat(nm: String, vzdy := false) -> ShaderMaterial:
 			"ciste": m.set_shader_parameter("ciste", 1.0)
 			"sklo":
 				m = ShaderMaterial.new(); m.shader = preload("res://shaders/sklo.gdshader")
+	if not vzdy and m.shader == _sh: m.set_shader_parameter("sklada", 1.0)
 	if vzdy and m.shader == _sh: m.set_shader_parameter("vzdy", 1.0)
 	_m[key] = m
 	return m

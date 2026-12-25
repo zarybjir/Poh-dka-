@@ -8,16 +8,29 @@ global uniform vec3 g_stin;
 global uniform vec4 g_mlha;         // barva, výška hladiny mlhy
 global uniform vec4 g_hrac;
 
-float malba(vec3 wp) {
-	vec2 uv = (wp.xz - g_malba_rect.xy) * g_malba_rect.zw;
-	float p = max(texture(g_malba, uv).r, 1.3 - distance(wp.xz, g_hrac.xz) / max(g_hrac.w, .01));
-	float n = texture(g_sum, wp.xz * .11 + wp.y * .07).g;
-	return max(g_malba_vse, smoothstep(.40, .47, p + (n - .5) * .35));
+global uniform vec4 g_zrc;          // výška zrcadlené hladiny, 1 = zapnuto
+
+// Živý inkoust: x = barva, y = obtažená linka (0 = prázdná stránka), z = mokrý okraj linky, w = mokrý okraj barvy
+vec4 inkoust(vec3 wp) {
+	if (g_malba_vse > .5) return vec4(1., 1., 0., 0.);
+	vec2 uv = (wp.xz - g_malba_rect.xy) * g_malba_rect.zw; vec2 q = texture(g_malba, uv).rg; float d = distance(wp.xz, g_hrac.xz) / max(g_hrac.w, .01); q = max(q, vec2(1.3 - d, 1.3 - d * .45));
+	vec3 s = texture(g_sum, wp.xz * .11 + wp.y * .07).rgb; 
+	float a = q.x + (s.g - .5) * .35, b = q.y + (s.r - .5) * .50;
+	return vec4(smoothstep(.40, .47, a), smoothstep(.45, .465, b), smoothstep(.445, .46, b) * smoothstep(.56, .475, b), smoothstep(.40, .47, a) * smoothstep(.64, .47, a));
 }
-float malba_okraj(vec3 wp) {
-	vec2 uv = (wp.xz - g_malba_rect.xy) * g_malba_rect.zw;
-	float p = max(texture(g_malba, uv).r, 1.3 - distance(wp.xz, g_hrac.xz) / max(g_hrac.w, .01)) + (texture(g_sum, wp.xz * .11 + wp.y * .07).g - .5) * .35;
-	return (1. - g_malba_vse) * smoothstep(.40, .47, p) * (1. - smoothstep(.47, .64, p));
+float malba(vec3 wp) { return inkoust(wp).x; }
+const vec3 PAPIR = vec3(.86, .80, .68); const vec3 TUS = vec3(.022, .012, .055);
+// Linkovaný papír: linky se ohýbají přes to, co na stránce teprve bude.
+vec3 list(vec3 wp) { vec3 s = texture(g_srafa, wp.xz * .17).rgb; float u = (wp.x - wp.z) * .7071 - wp.y * .55; float l = abs(fract(u / .95) - .5) * .95; float w = fwidth(u) * .8 + .008; return mix(PAPIR * (.93 + .09 * s.b), vec3(.42, .56, .78), smoothstep(w, w * .4, l) * .55); }
+global uniform sampler2D g_zrc_obraz : filter_linear, repeat_disable;
+vec3 zrcadlo(vec2 uv, vec2 vlna) { return pow(texture(g_zrc_obraz, clamp(vec2(uv.x, 1. - uv.y) + vlna, vec2(.002), vec2(.998))).rgb, vec3(2.2)); }
+// Zrcadlová kamera vidí jen to, co je nad hladinou: blízká rovina se položí do hladiny.
+vec4 poloha(mat4 proj, mat4 view, mat4 iview, vec3 w) { vec4 p = proj * (view * vec4(w, 1.)); if (g_zrc.y > .5 && iview[3].y < g_zrc.x - .5) p.z = p.w - (w.y - g_zrc.x) * 1.5; return p; }
+// Rozkládací kniha: věc se zvedne ze stránky, až k ní doběhne linka.
+float zdvih(vec3 o) {
+	if (g_malba_vse > .5) return 1.;
+	vec2 uv = (o.xz - g_malba_rect.xy) * g_malba_rect.zw; float g = max(textureLod(g_malba, uv, 0.).g, 1.3 - distance(o.xz, g_hrac.xz) / max(g_hrac.w, .01) * .45); float k = clamp((g - .42) / .42, 0., 1.);
+	return max(.02, 1. + pow(2., -9. * k) * sin((k * 9. - .75) * 2.0944) * step(.001, k) - step(k, .001));
 }
 vec2 rovina(vec3 p, vec3 n) { vec3 a = abs(n); return a.y > .6 ? p.xz : (a.x > a.z ? p.zy : p.xy); }
 vec3 nacrt(vec3 alb, vec3 wp, vec3 wn) {
@@ -28,10 +41,13 @@ vec3 nacrt(vec3 alb, vec3 wp, vec3 wn) {
 	return pow(pap, vec3(1.9)) * (1. - h);
 }
 vec3 vybarvi(vec3 alb, vec3 wp, vec3 wn) {
-	float m = malba(wp);
-	if (m > .999 && g_malba_vse > .5) return alb;
-	alb = mix(nacrt(alb, wp, wn), alb, m);
-	return mix(alb, alb * 1.5 + .06, malba_okraj(wp) * .7);
+	vec4 m = inkoust(wp); if (m.x > .999 && m.w < .001) return alb;
+	alb = mix(nacrt(alb, wp, wn), alb, m.x); return mix(alb, alb * 1.7 + .05, m.w * .8);
+}
+// Prázdná stránka: kam linka nedoběhla, tam je jen papír; na jejím konci stojí mokrý tuš.
+void stranka(vec3 wp, inout vec3 alb, inout vec3 emi) {
+	vec4 m = inkoust(wp); if (m.y > .999 && m.z < .001) return;
+	alb *= m.y; emi = mix(list(wp), emi, m.y); float t = m.z * (1. - m.x); alb *= 1. - t * .9; emi = mix(emi, TUS, t * .92);
 }
 vec3 trirovina(sampler2D t, vec3 p, vec3 n, float s) {
 	vec3 w = pow(abs(n), vec3(6.)); w /= (w.x + w.y + w.z); p *= s; vec3 c = vec3(0.);

@@ -16,7 +16,7 @@ void vertex() {
 	if (sat) R = t < pol.z ? pol.x * mix(1.08, 1.42, t / pol.z) : mix(pol.x * .86, pol.y, (t - pol.z) / (1. - pol.z));
 	float ohyb = length(kc - ka) / max(.001, length(kb - ka) + length(kc - kb)); R *= mix(1.12, .97, ohyb); R *= sqrt(clamp(t / .07, 0., 1.));
 	vec3 n = r * VERTEX.x + u * VERTEX.z; VERTEX = p + n * (R + vrstva * .009) - vec3(0., vrstva * .003, 0.); NORMAL = n; vt = t; wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; wn = normalize(MODEL_NORMAL_MATRIX * n);
-	va = atan(UV.x, UV.y); lp = vec3(UV.x, 0., UV.y) * R + vec3(0., t * (length(kb - ka) + length(kc - kb)) * .5 + pol.x, 0.);
+	va = atan(UV.x, UV.y); lp = vec3(UV.x, 0., UV.y) * R + vec3(0., t * (length(kb - ka) + length(kc - kb)) * .5 + pol.x, 0.); POSITION = poloha(PROJECTION_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, wp);
 }
 void fragment() {
 	bool kuze = vt > pol.z; vec3 a = kuze ? b1.rgb : b0.rgb; float ao = 1., dal = length(fwidth(lp)); nn = NORMAL; vec3 e = vec3(0.); float nv = clamp(dot(NORMAL, VIEW), 0., 1.);

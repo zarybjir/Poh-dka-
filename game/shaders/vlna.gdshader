@@ -17,7 +17,7 @@ void vertex() {
 	vec3 sc = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz)); lp = VERTEX * sc; ln = NORMAL;
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL / (sc * sc), 0.)).xyz);
 	dl = COLOR.a; if (vrstva > 0.) { w += (wn + vec3(.10 * sin(TIME * 2.1 + w.x * 3.), -.28, .08 * cos(TIME * 1.7 + w.z * 3.)) * vrstva) * delka * vrstva * dl; VERTEX = (inverse(MODEL_MATRIX) * vec4(w, 1.)).xyz; }
-	wp = w;
+	wp = w; POSITION = poloha(PROJECTION_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, w);
 }
 void fragment() {
 	if (vrstva > 0. && dl < .12) discard;
@@ -33,7 +33,7 @@ void fragment() {
 	}
 	float l = dot(a, vec3(.3, .59, .11)); a = mix(vec3(l), a, sytost) * ao; if (vzdy < .5) a = vybarvi(a, wp, wn); a = mix(a, zablesk.rgb, zablesk.a);
 	float nv = 1. - clamp(dot(NORMAL, VIEW), 0., 1.); float f = vzdy > .5 ? 0. : mlha(wp);
-	ALBEDO = a * (1. - f); EMISSION = a * zar + (a * .55 + g_obzor.rgb * .22) * pow(nv, 2.6) * (.45 + .55 * clamp(wn.y + .35, 0., 1.)) * mix(1., 1.5, vrstva) + g_mlha.rgb * f + zablesk.rgb * zablesk.a * .3; ROUGHNESS = 1.;
+	ALBEDO = a * (1. - f); EMISSION = a * zar + (a * .55 + g_obzor.rgb * .22) * pow(nv, 2.6) * (.45 + .55 * clamp(wn.y + .35, 0., 1.)) * mix(1., 1.5, vrstva) + g_mlha.rgb * f + zablesk.rgb * zablesk.a * .3; if (vzdy < .5) stranka(wp, ALBEDO, EMISSION); ROUGHNESS = 1.;
 }
 #define DOSVIT vzdy
 #define NN nn

@@ -8,6 +8,7 @@ var id := ""
 var world := 0
 var title := ""
 var styl := {}
+var vody := {}            # výška hladiny -> obrys (pro zrcadlo)
 var ter := Teren.new()
 var malba := Malba.new()
 var cam := Kamera.new()
@@ -169,16 +170,19 @@ func _ready() -> void:
 		add_child(t); t.setup()
 	for t in things: if t is Melodie: t.link()
 	for e in enemies: add_child(e); e.setup()
-	_make_drops(); add_child(cam); cam.jump_to(start_p); cam.current = true
+	_make_drops(); add_child(cam); add_child(Odraz.new(self)); cam.jump_to(start_p); cam.current = true
 	malba.splash(start_p, 12.0, 14.0, 1.0)
 	if styl.get("tma", false): var l := OmniLight3D.new(); l.light_color = Color(1, .85, .6); l.light_energy = 1.3; l.omni_range = 6.5; l.position = Vector3(0, 1.6, 0); player.add_child(l)
 	if styl.get("tma", false): for h in hraci.slice(1): var l2 := OmniLight3D.new(); l2.light_color = Color(1, .85, .6); l2.light_energy = .8; l2.omni_range = 5.0; l2.position = Vector3(0, 1.6, 0); h.add_child(l2)
 	Zvuk.music(music if music != "" else Game.WORLDS[world]); Zvuk.ambient(Game.WORLDS[world]); hud.refresh(); ready_ = true; Pribeh.kamaradi(self); began()
 func began() -> void: pass
+var _ryba := Vector3(-8, 0, 0)     # velryba pod ledem: x, z, úhel
 func _process(dt: float) -> void:
 	time += dt
 	if not player: return
-	if not Game.args.has("odstup"): cam.odst = zoom if zoom > 0.0 else 33.0 if enemies.any(func(e): return is_instance_valid(e) and e is Boss and e.active and not e.dead) else 28.5
+	if world == 3 and ter.mat:
+		var c := cam.target + Vector3(sin(time * .11) * 9.0, 0, cos(time * .16) * 4.5); var v := Vector2(c.x - _ryba.x, c.z - _ryba.y); var u := lerp_angle(_ryba.z, v.angle(), 1.0 - exp(-dt * .5)); var r := clampf(v.length() * .5, .8, 6.0); _ryba = Vector3(_ryba.x + cos(u) * r * dt, _ryba.y + sin(u) * r * dt, u); ter.mat.set_shader_parameter("ryba", Vector4(_ryba.x, _ryba.y, u, 11.0))
+	if not Game.args.has("odstup"): cam.odst = zoom if zoom > 0.0 else 31.0 if enemies.any(func(e): return is_instance_valid(e) and e is Boss and e.active and not e.dead) else 24.5
 	_sleduj(dt)
 	cam.look = Input.get_vector("pohled_l", "pohled_p", "pohled_d", "pohled_n", .25)
 	if _sc > 0 and Input.is_action_just_pressed("pauza"): _preskoc = true; hud.advance.emit()
@@ -195,8 +199,8 @@ func _sleduj(dt: float) -> void:
 	var mn := Vector2(1e9, 1e9); var mx := -mn; var y := 0.0
 	for h in zivi: var q := Vector2(h.global_position.dot(Kamera.right()), h.global_position.dot(Kamera.up_dir())); mn = mn.min(q); mx = mx.max(q); y += h.global_position.y / zivi.size()
 	var c := (mn + mx) * .5; cam.target = cam.target.lerp(Kamera.right() * c.x + Kamera.up_dir() * c.y + Vector3.UP * y, 1.0 if time < .1 else minf(1, dt * 5.0))
-	var s := maxf((mx.x - mn.x) / 11.0, (mx.y - mn.y) / 8.5); if not Game.args.has("odstup") and zoom <= 0.0: cam.odst = maxf(cam.odst, 28.5 * clampf(s, 1.0, 1.35))
-	if s > 1.42 and _sc == 0 and zivi.size() > 1: _mimo += dt
+	var s := maxf((mx.x - mn.x) / 9.5, (mx.y - mn.y) / 7.3); if not Game.args.has("odstup") and zoom <= 0.0: cam.odst = maxf(cam.odst, 24.5 * clampf(s, 1.0, 1.55))
+	if s > 1.64 and _sc == 0 and zivi.size() > 1: _mimo += dt
 	else: _mimo = 0.0
 	if _mimo > .8:
 		_mimo = 0.0; var l: Hrac = zivi[0]; for h in zivi: if postup(h.global_position) - postup(l.global_position) < (3.0 if h.aktiv < l.aktiv else -3.0): l = h
@@ -401,7 +405,7 @@ func _scatter() -> void:
 	for k in pos:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = Mats.mesh(k[0]); mm.instance_count = pos[k].size()
 		for i in pos[k].size(): mm.set_instance_transform(i, pos[k][i])
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; if k[0] in ["trs_travy", "trs_kytky", "trs_jetel", "kaminky", "papirky"]: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; if k[0] in ["trs_travy", "trs_kytky", "trs_jetel", "kaminky", "papirky"]: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.layers = Odraz.BEZ
 		ter.add_child(mi)
 func _reserved(p: Vector2, r: float) -> bool:
 	for k in _keep: if k.distance_to(p) < r: return true
@@ -422,6 +426,7 @@ func _water() -> void:
 	if world == 2: mt.set_shader_parameter("zhne", 1.0); mt.set_shader_parameter("pena", Color(1, .9, .4))
 	for h in by:
 		_pool(by[h], h, mt)
+		if world != 2: for c: Vector2i in by[h]: vody[h] = vody[h].merge(Rect2(c, Vector2.ONE)) if vody.has(h) else Rect2(c, Vector2.ONE)
 	if styl.has("more"): var b := ter.bounds.grow(30); _plane(Rect2(b), styl.more, mt)
 ## Jedna hladina bez překryvů: buňky díry a jejich okolí, okraj stažený o .35 dovnitř břehu.
 func _pool(cs: Dictionary, y: float, mt: Material) -> void:
@@ -435,6 +440,6 @@ func _pool(cs: Dictionary, y: float, mt: Material) -> void:
 	for c: Vector2i in g:
 		var a: Vector3 = v.call(c.x, c.y); var b: Vector3 = v.call(c.x + 1, c.y); var d: Vector3 = v.call(c.x + 1, c.y + 1); var e: Vector3 = v.call(c.x, c.y + 1)
 		for q: Vector3 in [a, b, d, a, d, e]: st.set_normal(Vector3.UP); st.add_vertex(q)
-	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = mt; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ter.add_child(mi)
+	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = mt; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.layers = Odraz.BEZ; ter.add_child(mi)
 func _plane(r: Rect2, y: float, mt: Material) -> void:
-	var mi := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = r.size; pm.subdivide_width = mini(80, int(r.size.x)); pm.subdivide_depth = mini(80, int(r.size.y)); mi.mesh = pm; mi.material_override = mt; mi.position = Vector3(r.get_center().x, y, r.get_center().y); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ter.add_child(mi)
+	var mi := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = r.size; pm.subdivide_width = mini(80, int(r.size.x)); pm.subdivide_depth = mini(80, int(r.size.y)); mi.mesh = pm; mi.material_override = mt; mi.position = Vector3(r.get_center().x, y, r.get_center().y); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.layers = Odraz.BEZ; ter.add_child(mi)

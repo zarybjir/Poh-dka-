@@ -8,6 +8,7 @@ var _k := 4.0
 var waves: Array = []   # [střed Vector2, r, cíl, rychlost]
 var _tex: GradientTexture2D
 var _last := Vector2(1e9, 0)
+var _ll := Vector2(1e9, 0)
 
 func setup(b: Rect2) -> void:
 	_rect = b; _k = minf(4.0, 2000.0 / maxf(b.size.x, b.size.y))
@@ -19,19 +20,26 @@ func setup(b: Rect2) -> void:
 	RenderingServer.global_shader_parameter_set("g_malba", _vp.get_texture())
 	RenderingServer.global_shader_parameter_set("g_malba_rect", Vector4(b.position.x, b.position.y, 1.0 / b.size.x, 1.0 / b.size.y))
 	RenderingServer.global_shader_parameter_set("g_malba_vse", 0.0)
+## Zelená = obtažená linka (běží napřed), červená = barva.
 func _draw() -> void:
-	for w in waves:
-		var r: float = w[1] * 1.25 * _k; var p: Vector2 = (w[0] - _rect.position) * _k
-		_c.draw_texture_rect(_tex, Rect2(p - Vector2(r, r), Vector2(r, r) * 2), false)
-	for m in _maz: var r: float = m[1] * 1.25 * _k; _c.draw_texture_rect(_tex, Rect2((m[0] - _rect.position) * _k - Vector2(r, r), Vector2(r, r) * 2), false, Color.BLACK)
+	for w in linky: _kruh(w[0], w[1], Color(0, 1, 0))
+	for w in waves: _kruh(w[0], w[1] + 3.0, Color(0, 1, 0))
+	for w in waves: _kruh(w[0], w[1], Color(1, 1, 0))
+	for m in _maz: _kruh(m[0], m[1] + 1.4, Color(0, 1, 0)) if m[2] else _kruh(m[0], m[1], Color.BLACK)
+func _kruh(s: Vector2, r: float, c: Color) -> void: r *= 1.25 * _k; _c.draw_texture_rect(_tex, Rect2((s - _rect.position) * _k - Vector2(r, r), Vector2(r, r) * 2), false, c)
+var linky: Array = []             # rozbíhající se linky: [střed, r, cíl, rychlost]
+const NAPRED := 10.5              # jak daleko před hráčem se svět dokresluje
+func linka(p: Vector3, r: float, speed := 9.0, from := .5) -> void: linky.append([Vector2(p.x, p.z), from, r, speed]); _upd()
 func splash(p: Vector3, r: float, speed := 9.0, from := .5) -> void:
 	waves.append([Vector2(p.x, p.z), from, r, speed]); _upd()
 var _maz := []                    # vygumovaná místa
 ## Vygumuje barvu, svět je tam zase jen náčrt.
-func smaz(p: Vector3, r: float) -> void: _maz.append([Vector2(p.x, p.z), r]); _upd()
+func smaz(p: Vector3, r: float, nacrt := false) -> void: _maz.append([Vector2(p.x, p.z), r, nacrt]); _upd()
 func obnov(p: Vector3, r: float) -> void: _maz = _maz.filter(func(m): return m[0].distance_to(Vector2(p.x, p.z)) > r); _upd()
 func walk(p: Vector3) -> void:
 	var q := Vector2(p.x, p.z)
+	if q.distance_to(_ll) > 2.2:
+		_ll = q; if not linky.any(func(w): return w[0].distance_to(q) + NAPRED - 1.5 < w[2]): linka(p, NAPRED, 7.5, 5.0)
 	if q.distance_to(_last) > 1.5:
 		_last = q
 		for w in waves:
@@ -41,7 +49,7 @@ func _upd() -> void:
 	_c.queue_redraw(); _vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 func _process(dt: float) -> void:
 	var ch := false
-	for w in waves:
+	for w in waves + linky:
 		if w[1] < w[2]: w[1] = minf(w[2], w[1] + w[3] * dt * (1.15 - .8 * w[1] / w[2])); ch = true
 	if ch: _upd()
 func painted(p: Vector3) -> bool:

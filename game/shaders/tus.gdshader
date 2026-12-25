@@ -5,7 +5,7 @@ render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, fog_
 uniform sampler2D hloubka : hint_depth_texture, filter_nearest;
 uniform sampler2D normaly : hint_normal_roughness_texture, filter_nearest;
 uniform float tloustka = 1.5;
-uniform vec3 inkoust : source_color = vec3(.20, .12, .20);
+uniform vec3 b_tuse : source_color = vec3(.20, .12, .20);
 void vertex() { POSITION = vec4(VERTEX.xy * 2., 1., 1.); }
 float z(vec2 uv, mat4 ip) { vec4 v = ip * vec4(uv * 2. - 1., texture(hloubka, uv).r, 1.); return -v.z / v.w; }
 void fragment() {
@@ -26,7 +26,7 @@ void fragment() {
 		dn = max(dn, 1. - dot(normalize(na.xyz * 2. - 1.), normalize(nb.xyz * 2. - 1.)));
 	}
 	float e = smoothstep(.10, .30, dd) * .95; e = max(e, smoothstep(.42, .9, dn) * .60);
-	float f = mlha(wp); float m = malba(wp);
-	ALBEDO = mix(vec3(.27, .24, .28), inkoust, m);
-	ALPHA = clamp(e, 0., 1.) * (1. - f) * (c > 200. ? 0. : 1.) * mix(.75, .92, s.g);
+	float f = mlha(wp); vec4 ik = inkoust(wp); float m = ik.x;
+	ALBEDO = mix(vec3(.10, .07, .16), b_tuse, m);
+	ALPHA = clamp(e, 0., 1.) * (1. - f) * (c > 200. ? 0. : 1.) * mix(.75, .92, s.g) * ik.y;
 }

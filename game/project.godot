@@ -47,6 +47,14 @@ environment/defaults/default_clear_color=Color(0.93, 0.88, 0.78, 1)
 occlusion_culling/use_occlusion_culling=false
 
 [shader_globals]
+g_zrc={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+g_zrc_obraz={
+"type": "sampler2D",
+"value": ""
+}
 g_nebe={
 "type": "vec4",
 "value": Vector4(0.2, 0.35, 0.8, 0)

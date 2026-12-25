@@ -1,30 +1,30 @@
 class_name Styly
 ## Vzhled světů: textury terénu, světlo, mlha, voda, co roste v okolí.
 const S := {
-	"les": {"zaklad": "trava", "odstin_zaklad": Color(1.0, .95, .93), "bok": "skala", "cesta": "cesta", "slunce": Color(1.0, .95, .82), "slunce_e": 1.25, "ambient": Color(.66, .70, .92), "ambient_e": .75, "stin": Color(.62, .56, .80),
+	"les": {"vrstvy": [Color(.62, .80, .30), Color(.24, .66, .42), Color(.08, .46, .50), Color(.08, .27, .52), Color(.10, .12, .36)], "zaklad": "trava", "odstin_zaklad": Color(1.0, .95, .93), "bok": "skala", "cesta": "cesta", "slunce": Color(1.0, .95, .82), "slunce_e": 1.25, "ambient": Color(.66, .70, .92), "ambient_e": .75, "stin": Color(.62, .56, .80),
 		"mlha": Color(.44, .62, .72), "mlha_y": -4.5, "voda": [Color(.42, .84, .80), Color(.12, .45, .62)],
 		"daleko": [["strom_kulaty", 5], ["strom_smrk", 4], ["strom_jablon", 1], ["houba_velka", 1], ["ker", 4], ["skala_1", 1], ["parez", 1]],
 		"blizko": [["ker_maly", 3], ["trs_kytky", 5], ["kapradi", 3], ["houby_male", 1]], "trava": [["trs_travy", 9], ["trs_kytky", 2], ["trs_jetel", 2], ["kaminky", 1]]},
-	"mlyn": {"zaklad": "bahno", "bok": "skala", "cesta": "cesta", "odstin_bok": Color(.86, .92, .84), "slunce": Color(1.0, .90, .70), "slunce_e": 1.2, "ambient": Color(.58, .74, .86), "ambient_e": .8, "stin": Color(.50, .62, .78),
-		"mlha": Color(.36, .60, .62), "mlha_y": -5.0, "okoli_nahoru": .55, "voda": [Color(.46, .80, .62), Color(.10, .40, .46)],
+	"mlyn": {"vrstvy": [Color(.98, .66, .42), Color(.86, .38, .42), Color(.54, .22, .48), Color(.28, .16, .44), Color(.12, .10, .30)], "odstin_zaklad": Color(.80, .98, 1.02), "odstin_venku": Color(.70, .84, 1.0), "zaklad": "bahno", "bok": "skala", "cesta": "cesta", "odstin_bok": Color(.86, .92, .84), "slunce": Color(1.0, .80, .58), "slunce_e": 1.2, "ambient": Color(.58, .74, .86), "ambient_e": .8, "stin": Color(.50, .62, .78),
+		"mlha": Color(.40, .32, .58), "mlha_y": -5.0, "okoli_nahoru": .55, "voda": [Color(.46, .80, .62), Color(.10, .40, .46)],
 		"daleko": [["vrba", 5], ["strom_kulaty", 2], ["rakosi", 6], ["ker", 3], ["skala_1", 1]], "blizko": [["rakosi", 5], ["ker_maly", 2], ["trs_kytky", 3]], "trava": [["trs_travy", 8], ["trs_kytky", 2], ["trs_jetel", 2], ["kaminky", 1]]},
-	"jeskyne": {"zaklad": "jeskyne", "bok": "skala", "cesta": "pisek", "odstin_bok": Color(.62, .58, .82), "slunce": Color(.62, .66, 1.0), "slunce_e": .55, "ambient": Color(.46, .44, .78), "ambient_e": .75, "stin": Color(.42, .38, .70),
+	"jeskyne": {"vrstvy": [Color(.50, .34, .78), Color(.32, .17, .58), Color(.42, .10, .42), Color(.80, .18, .20), Color(1.0, .52, .14)], "zaklad": "jeskyne", "bok": "skala", "cesta": "pisek", "odstin_bok": Color(.62, .58, .82), "slunce": Color(.62, .66, 1.0), "slunce_e": .55, "ambient": Color(.46, .44, .78), "ambient_e": .75, "stin": Color(.42, .38, .70),
 		"mlha": Color(.20, .16, .36), "mlha_y": -4.5, "okoli_nahoru": 1.6, "previs": .5, "tma": true, "hustota": .30, "hustota_venku": .4, "voda": [Color(1.0, .80, .28), Color(1.0, .42, .10)],
 		"daleko": [["krapnik", 6], ["krystal_velky", 3], ["skala_1", 3], ["houba_svitici", 2]], "blizko": [["krystal_maly", 2], ["houby_svitici_male", 3], ["kaminky", 3]], "trava": [["kaminky", 3], ["houby_svitici_male", 1], ["krystal_maly", 1]]},
-	"led": {"zaklad": "snih", "bok": "led", "cesta": "led", "slunce": Color(1.0, .93, .88), "slunce_e": 1.05, "ambient": Color(.62, .72, 1.0), "ambient_e": .85, "stin": Color(.56, .64, .94),
+	"led": {"lesk": Vector3(0.0, .62, .12), "led": 1.0, "vrstvy": [Color(.96, .99, 1.0), Color(.66, .90, .98), Color(.30, .66, .92), Color(.16, .36, .78), Color(.14, .14, .50)], "zaklad": "snih", "bok": "led", "cesta": "led", "slunce": Color(1.0, .78, .80), "slunce_e": 1.05, "ambient": Color(.62, .72, 1.0), "ambient_e": .85, "stin": Color(.56, .64, .94),
 		"mlha": Color(.42, .58, .88), "mlha_y": -4.5, "previs": 1.25, "voda": [Color(.62, .90, .98), Color(.20, .50, .80)],
 		"daleko": [["smrk_snih", 7], ["rampouch_velky", 2], ["skala_snih", 2], ["strom_holy", 1]], "blizko": [["ker_snih", 3], ["rampouch_maly", 1]], "trava": [["zaveje", 3], ["ker_snih", 1], ["kaminky", 1]]},
-	"zamek": {"zaklad": "kamen", "bok": "cihla", "cesta": "latka", "dlazba": "kamen", "odstin_cesta": Color(.80, .30, .38), "lem_cesty": Color(.98, .76, .30, 1.0), "roztrepeni": .16, "hustota": .10, "hustota_venku": .22, "odstin_zaklad": Color(.90, .84, .98), "odstin_bok": Color(.80, .74, .95), "slunce": Color(1.0, .86, .76), "slunce_e": 1.0, "ambient": Color(.62, .54, .88), "ambient_e": .85, "stin": Color(.52, .44, .76),
+	"zamek": {"lesk": Vector3(.42, .0, .42), "vrstvy": [Color(.96, .88, .70), Color(.88, .74, .50), Color(.66, .18, .24), Color(.34, .11, .28), Color(.13, .06, .20)], "zaklad": "kamen", "bok": "cihla", "cesta": "latka", "dlazba": "kamen", "odstin_cesta": Color(.80, .30, .38), "lem_cesty": Color(.98, .76, .30, 1.0), "roztrepeni": .16, "hustota": .10, "hustota_venku": .22, "odstin_zaklad": Color(.90, .84, .98), "odstin_bok": Color(.80, .74, .95), "slunce": Color(1.0, .86, .76), "slunce_e": 1.0, "ambient": Color(.62, .54, .88), "ambient_e": .85, "stin": Color(.52, .44, .76),
 		"mlha": Color(.34, .24, .50), "mlha_y": -4.5, "previs": 0.0, "okoli_nahoru": .8, "voda": [Color(.32, .24, .46), Color(.10, .06, .20)],
 		"daleko": [["vezicka", 2], ["sloup", 4], ["regal_knih", 2], ["socha", 1], ["inkoustovy_ker", 3]], "blizko": [["kniha_hromada", 1], ["inkoustovy_ker_maly", 3]], "trava": [["kniha_hromada", 1], ["papirky", 4]]},
 }
 ## Světlo světa: obloha shora, odraz od země zdola, poloha slunce. smer = odkud svítí (x, z), vyska = úhel nad obzorem, vzor viz ton_svetlo.gdshaderinc.
 const SV := {
-	"les": {"nebe": Color(.36, .50, .86), "obzor": Color(.62, .60, .74), "zem": Color(.46, .52, .30), "vzor": 0, "sila": .72, "e": 1.95, "okoli": .62},
-	"mlyn": {"nebe": Color(.34, .56, .78), "obzor": Color(.60, .66, .62), "zem": Color(.36, .50, .40), "vzor": 0, "sila": .62, "e": 1.9, "okoli": .62},
+	"les": {"nebe": Color(.36, .50, .86), "obzor": Color(.62, .60, .74), "zem": Color(.46, .52, .30), "obloha": {"nahore": Color(.16, .42, .86), "dole": Color(.98, .82, .66), "mrak": Color(1.0, .95, .90), "druh": 0}, "vzor": 0, "sila": .72, "e": 1.95, "okoli": .62},
+	"mlyn": {"nebe": Color(.36, .40, .86), "obzor": Color(.92, .56, .62), "zem": Color(.36, .40, .50), "obloha": {"nahore": Color(.30, .30, .72), "dole": Color(1.0, .62, .46), "mrak": Color(1.0, .80, .66), "druh": 1}, "vzor": 0, "sila": .62, "e": 1.9, "okoli": .62},
 	"jeskyne": {"nebe": Color(.30, .28, .66), "obzor": Color(.34, .24, .52), "zem": Color(.86, .36, .16), "vzor": 2, "sila": .75, "e": 1.0, "okoli": .62},
-	"led": {"nebe": Color(.36, .54, 1.0), "obzor": Color(.70, .66, .92), "zem": Color(.56, .62, .86), "vzor": 1, "sila": .60, "e": 1.55, "okoli": .62},
-	"zamek": {"nebe": Color(.34, .28, .64), "obzor": Color(.50, .36, .60), "zem": Color(.52, .32, .36), "vzor": 3, "sila": .80, "e": 2.5, "okoli": .60},
+	"led": {"nebe": Color(.20, .34, .86), "obzor": Color(.56, .50, .92), "zem": Color(.36, .50, .80), "obloha": {"nahore": Color(.03, .06, .22), "dole": Color(.16, .28, .58), "mrak": Color(.3, .4, .8), "druh": 3}, "vzor": 1, "sila": .60, "e": 1.55, "okoli": .62},
+	"zamek": {"nebe": Color(.34, .28, .64), "obzor": Color(.50, .36, .60), "zem": Color(.52, .32, .36), "obloha": {"nahore": Color(.05, .03, .16), "dole": Color(.34, .18, .44), "mrak": Color(.50, .30, .52), "druh": 4}, "vzor": 3, "sila": .80, "e": 2.5, "okoli": .60},
 }
 ## Denní doba podle pořadí úrovně ve světě: ráno, odpoledne, podvečer.
 const DOBA := [{"vyska": 46.0, "smer": Vector2(-.50, -.86), "barva": Color(1.0, .95, .84)}, {"vyska": 40.0, "smer": Vector2(-.36, -.93), "barva": Color(1.0, .90, .70)}, {"vyska": 32.0, "smer": Vector2(-.62, -.78), "barva": Color(1.0, .77, .52)}]
