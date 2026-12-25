@@ -6,9 +6,7 @@ func build() -> void:
 	pole(-4, -3, 12, 6, 0); pole(8, -6, 18, 12, 0); pole(26, -1, 2, 3, 0); pole(28, -4, 6, 8, 0); dira(34, -4, 6, 8); pole(40, -4, 6, 8, 0); pole(46, -1, 2, 3, 0)
 	kruh(58, .5, 10.6, 0); pole(14, 6, 3, 2, 0)
 	cesta([[-3, .5], [34, .5]], 2); cesta([[40, .5], [58, .5]], 2); for c in ter.cells: if Vector2(c.x + .5 - 58, c.y + .5 - .5).length() < 3.0: ter.cells[c][1] = 1
-	start(-1, .5)
-	for q in [[1, -5.2], [5, -5.2]]: kulisa("zamek_zed", q[0], q[1], {"plocha": 1.8, "h": .25})
-	kulisa("zamek_vez", 12, -10, {"plocha": 2.6, "h": .5}); kulisa("zamek_vez", 22, -10, {"plocha": 2.6, "h": .5}); kulisa("okno_vitraz", 17, -7.4, {"plocha": 1.4, "h": .25}); kulisa("trun", 67.2, 4.4, {"rot": -90}); kulisa("brk_velky", 60, -13, {"plocha": 2.5, "h": .5}); kulisa("okno_vitraz", 55, -12, {"plocha": 1.6, "h": .25}); kulisa("okno_vitraz", 64.6, -10.4, {"plocha": 1.6, "h": .25}); kulisa("svicen", 9, -5.2); kulisa("svicen", 25, -5.2); kulisa("svicen", 41, -3.4); kulisa("svicen", 45, -3.4); kulisa("svicen", 41, 3.4); kulisa("svicen", 45, 3.4)
+	start(-1, .5); _stul(); kulisa("trun", 67.2, 4.4, {"rot": -90}); kulisa("svicen", 9, -5.2); kulisa("svicen", 25, -5.2); kulisa("svicen", 41, -3.4); kulisa("svicen", 45, -3.4); kulisa("svicen", 41, 3.4); kulisa("svicen", 45, 3.4)
 	dej(Napoveda, 10, .5, {"veta": "u53_pecete", "nez": "mel&dl&ko"}); dej(Napoveda, 31, .5, {"veta": "u53_most", "nez": "p1"}); dej(Napoveda, 48.4, .5, {"veta": "u53_boss", "vzdy": true, "r": 2.6, "nez": "boss"})
 	ml = dej(Melodie, 11, -4.6, {"model": "sova", "skupina": "z", "id": "mel", "tony": [[2, 1, 0], [0, 3, 1, 2], [0, 2, 3, 1, 0, 3]]}); for i in Hra.diff(3, 4, 4): dej(Zvonek, 9.6 + i * 1.7, -2.4, {"ton": i, "skupina": "z", "model": "zvonek"})
 	pt = dej(Policko, 19.5, -4.5, {"id": "dl", "jeden_tah": true, "mapa": ["S##", "###"] if Game.diff == 0 else ["S###", "####", "#.##"]})
@@ -20,6 +18,13 @@ func build() -> void:
 	dej(Pismeno, 14.6, 6.6, {"cislo": 0}); dej(Pismeno, 24.8, 5.0, {"cislo": 1}); for a in 3: dej(Srdicko, 58 + cos(a * TAU / 3 + 1.0) * 8.6, .5 + sin(a * TAU / 3 + 1.0) * 8.6)
 	for q in [["r", 0.0], ["b", 1.0], ["y", 2.0], ["r", 3.0], ["b", 4.0], ["y", 5.0]]: var a: float = q[1] * TAU / 6 + PI / 6; dej(Kalisek, 58 + cos(a) * 7.0, .5 + sin(a) * 7.0, {"barva": q[0]})
 	dej(Vedro, 49.6, 3.8); boss_ = BossKankal.new(); boss_.L = self; boss_.p = {"r": 9.8, "stred": [58, .5], "hudba": "kankal"}; boss_.position = Vector3(60, 0, .5); enemies.append(boss_); dej(Cil, 60, 4.6, {"kdyz": "konec"}); kon = dej(Konec, 63.4, -5.4, {"stred": [58, .5], "r": 9.6}); dej(Stranka, 41, 3.0); dej(Napoveda, 41.4, .5, {"veta": "s53_13"})
+## Vyhlídka na začátku a po závěru: stůl, u kterého se kniha píše. Trůn stojí uprostřed moře inkoustu.
+func _stul() -> void:
+	for q in [[25.4, 7.6, 1.1], [39.8, 5.4, 1.1], [38.5, -10.5, 1.3], [47.2, 4.6, 1.0], [-6.5, -5.5, 1.3]]: Zar.lodka(self, q[0], q[1], Psaci.MORE, q[2], q[0])
+	styl.mlha = Color(.055, .03, .12); styl.mlha_y = -6.2; ps = Psaci.new(self); ps.hladina(Rect2(-90, -130, 270, 220)); ps.vyjev(.5, 0, 1.0, 32.0)
+	vyhled(.5, 0, 7.5, {"sklon": 3.0, "zdvih": 4.4, "hory": 0, "volno": 36.0}); ter.vyhledy.append([Vector2(58, .5), 30.0])
+var ps: Psaci
+func began() -> void: Zar.nalad(self, 0, {"mlhy": Color(.10, .05, .20), "nahore": Color(.03, .02, .12), "dole": Color(.36, .16, .36), "mrak": Color(.22, .10, .28), "druh": 4.0})
 func _process(dt: float) -> void:
 	super(dt)
 	if boss_ == null or not is_instance_valid(boss_): return
@@ -47,7 +52,11 @@ func _nekonec(r: Array) -> void:
 	if is_instance_valid(k): k.set_meta("nitky", false); await dojdi(k, 62.4, 2.0, .7, .6); cam.focus = Vector3(60, 1.5, 0); zoom = 27.0; await rekni("kankal_4"); k.pose = "jasa"
 	for g in r: if is_instance_valid(g): g.pose = "jasa"
 	for i in 3: fountain(Vector3(56 + i * 3, 1.5, 1)); await cekej(.3)
-	set_flag("konec", true); konec_sceny()
+	_usvit(); set_flag("konec", true); konec_sceny()
+## Po závěru kamera klesne: NEKONEC proti rozsvícenému stolu, inkoust se rozpíjí do barev.
+func _usvit() -> void:
+	ps.zaver(58, .5); var v := {"x": 58.0, "y": 0.0, "z": .5, "hory": 0}; add_child(Obzor.new(self, v)); cam.vyhledy.append([Vector3(58, 0, .5), 15.0, 3.0, 40.0, 4.8])
+	for i in 2: Zar.nalad(self, i, {"mlhy": Color(.62, .34, .50), "nahore": Color(.16, .14, .46), "dole": Color(1.0, .62, .44), "mrak": Color(1.0, .66, .56), "druh": 1.0}, 0.0 if i else .01)
 func solve(b: Bot) -> void:
 	await b.go(9.4, -1); await b.melody(ml); await b.go(16.6, -.5); await b.go(18.2, -4.4)
 	var cs := [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1]] if Game.diff == 0 else [[0, 0], [0, 1], [0, 2]]
