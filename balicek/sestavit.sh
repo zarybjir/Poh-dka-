@@ -14,7 +14,7 @@ cp "$K/balicek/spoustec.sh" "$V/spoustec"
 python3 "$K/balicek/manifest.py" "$V" "$CISLO" "$ID"
 echo "$ID" > "$D/data/verze"
 cp "$K/balicek/spoustec.sh" "$D/nad-hrebeny.x86_64"
-cp "$K/balicek/instalace.sh" "$D/"
+cp "$K/balicek/instalace.sh" "$K/balicek/steam.py" "$D/"
 cp "$K/game/ui/ikona.png" "$D/ikona.png"
 chmod +x "$V/hra.x86_64" "$D/nad-hrebeny.x86_64"
 # stejné soubory pod názvy s číslem verze, aby starší rozpracované stahování nedostalo jiný obsah

@@ -37,7 +37,7 @@ V režimu plochy otevřít Konsole a vložit:
 curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/instalace.sh | bash
 ```
 
-Stahuje se přibližně 800 MB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a přidá ji do knihovny Steamu, pokud to systém umožňuje. Jinak se přidá ve Steamu přes **Hry > Přidat hru mimo Steam**. Uložený postup zůstává.
+Stahuje se přibližně 800 MB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a sám ji přidá do knihovny Steamu do oddílu **Mimo Steam**. Běžící Steam se kvůli tomu může jednou restartovat. Výsledek skript na konci vypíše. Uložený postup zůstává.
 
 ## Aktualizace
 

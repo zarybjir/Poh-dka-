@@ -2,9 +2,11 @@
 # Instalace hry Nad hřebeny na SteamOS (Lenovo Legion Go S, Steam Deck) a jiný Linux x86_64.
 #   curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/instalace.sh | bash
 # Pokud leží archiv nad-hrebeny-linux.tar.gz vedle skriptu, instaluje se z něj bez stahování.
-# Nepotřebuje práva správce. Další verze si hra stahuje sama. Opětovné spuštění skriptu nainstaluje
+# Nepotřebuje práva správce. Hru přidá i do knihovny Steamu. Další verze si hra stahuje sama. Opětovné spuštění skriptu nainstaluje
 # poslední verzi, uložený postup zůstává.
 set -euo pipefail
+# celý skript se načte předem, aby mu ho při curl | bash nic nespotřebovalo ze vstupu
+main() {
 # místní archiv se použije jen při spuštění ze souboru, ne přes curl | bash
 SKRIPT="${BASH_SOURCE[0]:-}"
 if [ -z "${ZDROJ:-}" ] && [ -n "$SKRIPT" ] && [ -f "$SKRIPT" ]; then
@@ -19,7 +21,7 @@ TMP="$CIL.nova"
 if [ "$(uname -m)" != x86_64 ]; then echo "Hra vyžaduje procesor x86_64." >&2; exit 1; fi
 mkdir -p "$(dirname "$CIL")" "$(dirname "$ZASTUPCE")"
 rm -rf "$TMP"; mkdir -p "$TMP"
-trap 'rm -rf "$TMP"' EXIT
+trap 'rm -rf "${TMP:-}"' EXIT
 
 if [ -f "$ZDROJ" ]; then
 	echo "Rozbalování $ZDROJ"
@@ -56,11 +58,15 @@ D
 chmod +x "$ZASTUPCE"
 echo "Hra je nainstalovaná ve složce $CIL."
 
-if command -v steamos-add-to-steam >/dev/null 2>&1 && [ ! -f "$CIL.steam" ]; then
-	if steamos-add-to-steam "$ZASTUPCE" >/dev/null 2>&1; then
-		touch "$CIL.steam"
-		echo "Hra byla přidána do knihovny Steamu (oddíl Mimo Steam). V herním režimu se spustí odtud."
-	fi
-else
-	echo "Do herního režimu se hra přidá ve Steamu: Hry > Přidat hru mimo Steam > Nad hřebeny."
+# přidání do knihovny Steamu, ověřené podle jeho seznamu her
+V=1
+if command -v python3 >/dev/null 2>&1; then
+	V=0; python3 -I "$CIL/steam.py" "$CIL/nad-hrebeny.x86_64" "$ZASTUPCE" "$CIL/ikona.png" </dev/null || V=$?
 fi
+case "$V" in
+	0) echo "Hra je v knihovně Steamu, v oddílu Mimo Steam. V herním režimu se spustí odtud.";;
+	2) echo "Steam na tomto počítači zatím nemá přihlášený účet. Po přihlášení stačí instalaci spustit znovu, hra se do něj přidá.";;
+	*) echo "Hru se nepodařilo přidat do Steamu. Přidá se ručně: Hry > Přidat hru mimo Steam > Nad hřebeny.";;
+esac
+}
+main "$@"; exit
