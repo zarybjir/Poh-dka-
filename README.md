@@ -1,13 +1,18 @@
 # Ztracené barvy
 
-Pohádková 3D plošinovka s hádankami pro děti od 6 let, s volitelnou vyšší obtížností. Pro Lenovo Legion Go S (SteamOS) a jiný Linux x86_64.
+Pohádková 3D plošinovka s hádankami pro děti od 6 let a pro 1 až 3 hráče, s volitelnou vyšší obtížností. Pro Lenovo Legion Go S (SteamOS) a jiný Linux x86_64.
 
 ![Ikona](game/ui/ikona.png)
+
+| | |
+|---|---|
+| ![1-2](game/ui/obrazky/svet_1.jpg) | ![3-1](game/ui/obrazky/svet_3.jpg) |
+| ![4-2](game/ui/obrazky/u42.jpg) | ![5-1](game/ui/obrazky/svet_5.jpg) |
 
 Tato větev je samostatná hra. Ostatní větve repozitáře obsahují jiný projekt.
 
 - Instalace a ovládání: [balicek/vydani.md](balicek/vydani.md)
-- Zadání: [SPEC.md](SPEC.md), postup prací: [STAV.md](STAV.md), pravidla: [CLAUDE.md](CLAUDE.md)
+- Zadání: [SPEC.md](SPEC.md), postup prací: [STAV.md](STAV.md), místa v úrovních: [DOMINANTY.md](DOMINANTY.md), pravidla: [CLAUDE.md](CLAUDE.md)
 - Zdroje a licence: [CREDITS.md](CREDITS.md)
 
 ## Sestavení

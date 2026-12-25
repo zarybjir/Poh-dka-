@@ -5,12 +5,12 @@ Pohádková izometrická 3D plošinovka s hádankami pro děti od 6 let, s volit
 
 ## Příběh
 Skřítek Kaňkal rozlil v kouzelné knize pohádek inkoust a barvy z ní zmizely. Tři děti, Anička, Kubík a Lucinka, vstoupí do knihy s kouzelným štětcem,
-provází je světluška Jiskra. Barvy se vracejí stránku po stránce. Na konci se ukáže, že Kaňkal je kaňka, kterou nikdo nikdy nevybarvil. Hráč ho vybarví a stane se z něj přítel.
+provází je světluška Jiskra. Barvy se vracejí stránku po stránce. Zvrat: Kaňkal je tečka, která nechtěla udělat za pohádkou konec, a hodný Vypravěč je slovo KONEC. Děti ho přepíšou na NEKONEC.
 
 ## Prostředí
 - Godot 4.7.1, Forward+ (Vulkan), GDScript. Nativní Linux x86_64, bez závislostí.
 - 1920×1200 (16:10), iGPU AMD RDNA2/3, cíl 60 fps. Gamepad (Xbox rozložení) i klávesnice. Celou hru lze ovládat gamepadem.
-- Vzhled: kreslená kniha. Textury z tahů štětce, tónové stínování, tušové obrysy, papírové zrno. Nevybarvená místa jsou tužkový náčrt, barva se rozlévá od hráče a od vyřešených hádanek.
+- Vzhled: vlněné děti v papírovém světě, kde je inkoust živel. Krajina z vrstveného papíru, kaňky z mokrého lesklého inkoustu, voda odráží oblohu i stavby. Svět se před hráčem dokresluje a Vypravěč ho odkresluje. Nevybarvená místa jsou tužkový náčrt, barva se rozlévá od hráče a od vyřešených hádanek.
 
 ## Hra
 - Pohyb: chůze a běh, skok (proměnná výška), dřep a plazení, tlačení beden, zvednutí / nesení / hod, použití (páky, postavy), štětec (barvení, zahnání kaněk), dupnutí na nepřítele.
@@ -24,13 +24,15 @@ provází je světluška Jiskra. Barvy se vracejí stránku po stránce. Na konc
 - Vše důležité je namluvené, protože šestileté dítě nemusí číst. Nápovědu lze vyvolat tlačítkem.
 
 ## Mimo rozsah
-- Hra více hráčů, Windows, Android.
+- Hra po síti, Windows, Android.
 
 ## Hotovo znamená
 - [x] 15 úrovní s 5 bossy, každou projde automatický hráč skutečným vstupem na všech obtížnostech.
 - [x] Menu, výběr stránky, šatna, nastavení, ukládání, závěr. Vše ovladatelné gamepadem.
 - [x] Snímky ze všech úrovní bez viditelných chyb.
 - [x] Hra pro dva a tři hráče na jedné obrazovce projde všemi úrovněmi.
+- [x] Každá úroveň má jedno nezapomenutelné místo s výhledem kamery (DOMINANTY.md).
+- [ ] Hlasy: klidné tempo (kolem 3,5 slabiky za sekundu), živá melodie, srozumitelnost ověřená rozpoznáním řeči. Přízvuk posoudí člověk poslechem.
 - [x] Každá úroveň má vlastní nápad, napínavou pasáž a vytrženou stránku. Stránky a kapky odemykají bonusy v albu.
 - [x] Exportovaná hra pro Linux x86_64 se spustí. Instalace jedním skriptem.
 
@@ -47,3 +49,6 @@ provází je světluška Jiskra. Barvy se vracejí stránku po stránce. Na konc
 ## Rozhodnutí
 - 2026-12-24: Samostatná větev bez společné historie, protože v repozitáři je jiná hra (Nad hřebeny).
 - 2026-12-24: Vlastní modely a textury generované skripty. Placené služby se nepoužívají.
+- 2026-12-25: Hra pro 1 až 3 hráče na jedné obrazovce (přání uživatele).
+- 2026-12-25: Proměna vzhledu: vlna, papír, inkoust jako živel, jedna dominanta v každé úrovni.
+- 2026-12-25: Hlasy znovu od začátku modelem MOSS-TTS (Apache 2.0). OmniVoice zamítnut, má licenci s podmínkou NC.
