@@ -14,6 +14,7 @@ uniform vec4 view_sz[18];   // šířka m, výška m, pivot v
 uniform vec4 species[6];    // relativní zastoupení po výšce: podíl, výška m, min. nadm. výška, max. nadm. výška
 uniform float tree_line = 1750.0;
 uniform float bright = 1.0;
+uniform vec3 amb_col = vec3(0.0); // prosvítání oblohy korunou
 uniform float vscale = 1.0; // převýšení terénu
 varying flat vec4 uv_a;
 varying flat vec4 uv_b;
@@ -117,6 +118,6 @@ void fragment() {
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.1;
 	AO = mix(0.45, 1.0, n.a) * mix(0.75, 1.0, self_) * mix(0.35, 1.0, ml.w) * 1.15;
-	EMISSION = ALBEDO * ml.rgb * mix(0.5, 1.0, n.a);
+	EMISSION = ALBEDO * (ml.rgb * mix(0.5, 1.0, n.a) + amb_col * 0.75 * n.a * mix(0.4, 1.0, ml.w));
 	v_sun = sun_vis(wpos) * cloud_shadow(wpos) * mix(0.55, 1.0, n.a) * self_;
 }

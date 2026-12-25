@@ -16,7 +16,8 @@ průlety kruhy, akrobacie a vzdušné souboje.
 - Postup hráče: `user://`.
 
 ## První verze
-- 3 oblasti: Hallstatt a Dachstein (léto), Großglockner (zima), Geirangerfjord (večer, fjordy).
+- 5 oblastí: Hallstatt a Dachstein (léto), Großglockner (zima), Geirangerfjord (večer, fjordy), Zion (kaňony), Eiger a Lauterbrunnen.
+- Občasná hejna ptáků a paraglidisté (`birds.gd`). Ptáci nemají vliv na hru.
 - Kampaň s misemi: kruhy, závod, boj, akrobacie, doprovod, útok na pozemní cíle, závěrečný souboj.
 - Výcvik, volný let, časovka s duchem nejlepší jízdy, vlny nepřátel.
 - Rozpoznávání akrobatických prvků (přemet, výkrut, Immelmann, půlvýkrut s půlpřemetem, nožový let, let na zádech, souvrat, nízký průlet) a násobič.
@@ -37,7 +38,7 @@ průlety kruhy, akrobacie a vzdušné souboje.
 ## Technické dohody
 - Souřadnice: metry, Y nahoru, +X východ, +Z jih. Střed oblasti je (0,0). Rozměr oblasti je 24576 m.
 - Letadla: nos míří do -Z, vršek +Y, počátek v těžišti, měřítko 1:1.
-- `game/regions/<id>/` (`hallstatt`, `glockner`, `geiranger`):
+- `game/regions/<id>/` (`hallstatt`, `glockner`, `geiranger`, `zion`, `eiger`):
   - `height.zst`: zstd, 4096×4096 uint16 LE, řádky od severu, sloupce od západu, vzorek (i,j) leží na
     x=(i+0.5)*6-12288, z=(j+0.5)*6-12288. Výška = h_min + v/65535*(h_max-h_min).
   - `far_height.zst`: totéž 2048×2048 pro čtverec 98304 m (48 m/px), stejný střed a stejné h_min/h_max.

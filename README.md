@@ -2,9 +2,9 @@
 
 Letecká hra nad skutečnými horami pro Lenovo Legion Go S se systémem SteamOS. Běží i na jiném Linuxu x86_64 s podporou Vulkanu.
 
-- Tři oblasti podle skutečných výškových a satelitních dat: Hallstatt a Dachstein, Großglockner v zimě, Geirangerfjord. Každá měří 24,6 × 24,6 km.
-- Kampaň se 14 misemi: tratě s kruhy, závody, letecký den, doprovod, útok na pozemní cíle, vzdušné souboje a závěrečná vzducholoď.
-- Šest časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
+- Pět oblastí podle skutečných výškových a satelitních dat: Hallstatt a Dachstein, Großglockner v zimě, Geirangerfjord, Zion v Utahu a Eiger s údolím Lauterbrunnen. Každá měří 24,6 × 24,6 km.
+- Kampaň s 18 misemi: průlety kaňony, tratě s kruhy, závody, letecký den, doprovod, útok na pozemní cíle, vzdušné souboje a závěrečná vzducholoď.
+- Devět časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
 - Akrobacie s rozpoznáním prvků a násobičem bodů.
 - Pět letadel, vylepšení a zbarvení.
 - Počasí, denní doba, turbulence, stoupavé proudy, přetížení a fotorežim.

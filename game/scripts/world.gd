@@ -124,6 +124,7 @@ func _common() -> void:
 	var cl: Vector3 = (tr * SUN_E * maxf(sun_dir.y, 0.05) * 0.16 + amb * 1.1)
 	amb = amb.lerp(cl, clampf(cover * 0.6 + weather.over * 0.5, 0.0, 1.0)) * lerpf(1.0, 0.55, weather.over)
 	common = {
+		amb_col = amb,
 		t_height = region.t_height, t_far_height = region.t_far_height, t_shadow = region.t_shadow, t_far_shadow = region.t_far_shadow,
 		t_masks = region.t_masks, t_gi = region.t_gi,
 		gi_sun = Vector3(sun_col.x, sun_col.y * 0.93, sun_col.z * 0.82) / PI * lerpf(0.30, 0.72, winter) * (1.0 - cover * 0.35), t_weather = t_weather, h_range = Vector2(region.h_min, region.h_rng), sun_dir = sun_dir,
@@ -159,7 +160,7 @@ func _sky(cfg: Dictionary) -> void:
 	env.ambient_light_sky_contribution = 0.72
 	var al := amb.dot(Vector3(0.3, 0.6, 0.1))
 	env.ambient_light_color = Color(al * 1.10, al, al * 0.86).linear_to_srgb()
-	env.ambient_light_energy = 1.3
+	env.ambient_light_energy = 1.42
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	var ex: float = cfg.get("exposure", 1.0)
@@ -176,7 +177,7 @@ func _sky(cfg: Dictionary) -> void:
 	env.glow_hdr_threshold = 2.2 / env.tonemap_exposure
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.10
+	env.adjustment_contrast = 1.07
 	env.adjustment_saturation = 1.10
 	we = WorldEnvironment.new()
 	we.environment = env
@@ -260,7 +261,7 @@ func _terrain(cfg: Dictionary) -> void:
 	m.set_shader_parameter("quality", quality)
 	# vápenec má lavice, norská rula svislé stékance
 	var rk: Array = {"hallstatt": [0.5, 0.55, Vector3(1.05, 1.0, 0.92)], "glockner": [0.4, 0.5, Vector3(1.02, 1.0, 0.95)], "geiranger": [0.3, 1.0, Vector3(1.0, 0.99, 0.97)],
-		"eiger": [0.35, 0.6, Vector3(1.02, 1.0, 0.96)], "zion": [0.35, 0.35, Vector3(1.55, 0.92, 0.62), 1.0]}[region.id]
+		"eiger": [0.35, 0.6, Vector3(0.74, 0.74, 0.735)], "zion": [0.35, 0.35, Vector3(1.55, 0.92, 0.62), 1.0]}[region.id]
 	m.set_shader_parameter("strata", rk[0])
 	m.set_shader_parameter("stain", rk[1])
 	m.set_shader_parameter("rock_tint", rk[2])

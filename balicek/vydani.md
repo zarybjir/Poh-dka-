@@ -1,13 +1,22 @@
 Letecká hra nad skutečnými horami pro Lenovo Legion Go S se systémem SteamOS. Běží i na jiném Linuxu x86_64 s podporou Vulkanu.
 
-- Tři oblasti podle skutečných výškových a satelitních dat: Hallstatt a Dachstein, Großglockner v zimě, Geirangerfjord. Každá měří 24,6 × 24,6 km.
-- Kampaň se 14 misemi: tratě s kruhy, závody, letecký den, doprovod, útok na pozemní cíle, vzdušné souboje a závěrečná vzducholoď.
-- Šest časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
+- Pět oblastí podle skutečných výškových a satelitních dat: Hallstatt a Dachstein, Großglockner v zimě, Geirangerfjord, Zion v Utahu a Eiger s údolím Lauterbrunnen. Každá měří 24,6 × 24,6 km.
+- Kampaň s 18 misemi: průlety kaňony, tratě s kruhy, závody, letecký den, doprovod, útok na pozemní cíle, vzdušné souboje a závěrečná vzducholoď.
+- Devět časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
 - Akrobacie s rozpoznáním prvků a násobičem bodů.
 - Pět letadel, vylepšení a zbarvení.
 - Počasí, denní doba, turbulence, stoupavé proudy, přetížení a fotorežim.
 
 Hratelná verze, která se ještě ladí. Na skutečném Legion Go S zatím nebyla vyzkoušena, plynulost proto není ověřená. Kvalitu obrazu lze změnit v nastavení.
+
+## Novinky
+
+- Kaňony Zion a Narrows, údolí Lauterbrunnen a severní stěna Eigeru se čtyřmi novými misemi a třemi časovkami.
+- Povrch skal vychází ze skutečného laserového měření, hory v původních oblastech jsou členitější.
+- Odražené světlo v údolích, stíny skalních výstupků, opar a nový tvar mraků.
+- Hejna kavčat, racků a hus, orli, kondoři a paraglidisté.
+- Vodopády s tříští.
+- Pohled z kabiny a opravené ovládání nabídek gamepadem.
 
 ## Instalace nebo aktualizace
 

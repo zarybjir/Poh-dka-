@@ -10,6 +10,7 @@ uniform float thr = 200.0;
 uniform float wtime = 0.0;
 uniform float wind = 1.0;
 uniform float bright = 1.0;
+uniform vec3 amb_col = vec3(0.0);
 varying vec3 wpos;
 varying flat float tint;
 varying float hgt;
@@ -44,6 +45,6 @@ void fragment() {
 	SPECULAR = 0.12;
 	float self_ = mix(0.45, 1.0, smoothstep(0.05, 0.75, hgt));
 	AO = mix(0.4, 1.0, n.a * occ) * mix(0.75, 1.0, self_) * mix(0.35, 1.0, ml.w) * 1.15;
-	EMISSION = ALBEDO * ml.rgb * mix(0.5, 1.0, occ);
+	EMISSION = ALBEDO * (ml.rgb * mix(0.5, 1.0, occ) + amb_col * 0.75 * n.a * occ * mix(0.4, 1.0, ml.w));
 	v_sun = sun_vis(wpos) * cloud_shadow(wpos) * mix(0.5, 1.0, occ) * self_;
 }

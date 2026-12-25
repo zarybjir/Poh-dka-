@@ -177,10 +177,10 @@ func _fire(dt: float) -> void:
 			continue
 		var v := 760.0
 		var eta := dist / v
-		var e := lerpf(0.030, 0.012, skill)
+		var e := lerpf(0.036, 0.013, skill)
 		var dir: Vector3 = (tg.global_position + (tg.vel - vel) * eta - o).normalized() + Vector3(randfn(0, e), randfn(0, e), randfn(0, e))
-		sim.combat.fire(o, dir.normalized() * v + vel, team, 2.4, self, 1.8)
-		_cds[i] = 0.09 if fmod(_t + i * 1.7, 4.2) < 1.3 else 0.5
+		sim.combat.fire(o, dir.normalized() * v + vel, team, 1.9, self, 1.8)
+		_cds[i] = 0.12 if fmod(_t + i * 1.7, 4.2) < 1.2 else 0.6
 
 func _launch(dt: float) -> void:
 	_launch_cd -= dt

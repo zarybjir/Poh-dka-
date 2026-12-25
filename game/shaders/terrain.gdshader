@@ -103,8 +103,11 @@ void layer(int l, vec3 p, vec3 n, float fade, out vec3 c, out vec3 nr, out float
 		cb = vec4(m * (0.82 + 0.36 * vnoise(p.xz / 19.0 + p.y / 23.0)), 0.5);
 		c = mix(cb.rgb / m, ca.rgb / m * sqrt(cb.rgb / m), fade);
 		c = mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 0.12);
+		// opakující se spáry textury nesmí být poznat: tmavé linky se tlumí, kresbu dává naměřený reliéf
+		float ck = rock_own > 0.5 ? 0.42 : 0.68;
+		c = 1.0 + (max(c, 0.45) - 1.0) * ck * (0.55 + 0.9 * vnoise(p.xz / 31.0 + p.y / 27.0));
 		h = mix(cb.a, ca.a, fade);
-		nr = vec3((cn.rg * 2.0 - 1.0) * fade, mix(0.85, cn.b, fade));
+		nr = vec3((cn.rg * 2.0 - 1.0) * fade * (ck + 0.15), mix(0.85, cn.b, fade));
 		return;
 	}
 	vec4 cb = texture(t_det_a, vec3(uv2, float(l)));
@@ -183,16 +186,16 @@ vec3 rock_col(vec3 a) {
 
 // Keře a kleč: x = zakrytí, yz = klenutí koruny, w = vržený stín
 float bush_cell(vec2 p, float dens, out vec2 d) {
-	vec2 q = p / 7.5, i = floor(q);
+	vec2 q = p / 10.5, i = floor(q);
 	vec2 h = hash22(i + 31.7);
-	float r = mix(0.10, 0.34, h.x * h.x + 0.15 * h.y);
+	float r = mix(0.12, 0.38, min(h.x * h.x + 0.15 * h.y, 1.0));
 	d = (fract(q) - 0.5 - (hash22(i + 7.1) - 0.5) * (0.98 - 2.0 * r)) / r;
 	return hash12(i + 3.3) < dens ? 1.0 : 0.0;
 }
 vec4 bushes(vec2 p, float dens, float px) {
 	vec2 e = vec2(vnoise(p * 1.7), vnoise(p * 1.7 + 9.0)) - 0.5;
 	vec2 d, s;
-	float k = bush_cell(p + e * 1.1, dens, d), ks = bush_cell(p + e * 1.1 + normalize(sun_dir.xz + 1e-4) * min(0.9 / max(sun_dir.y, 0.2), 3.0), dens, s);
+	float k = bush_cell(p + e * 1.1, dens, d), ks = bush_cell(p + e * 1.1 + normalize(sun_dir.xz + 1e-4) * min(1.5 / max(sun_dir.y, 0.2), 4.5), dens, s);
 	float aa = clamp(px * 0.5, 0.12, 1.0);
 	float c = k * smoothstep(1.0 + aa * 0.5, 1.0 - aa, length(d));
 	return vec4(c, d * c, ks * smoothstep(1.0 + aa, 1.0 - aa, length(s)) * (1.0 - c));
@@ -375,15 +378,15 @@ void fragment() {
 			if (f2 > 0.0) m2 = mix(m2, rock_relief(wp + 31.0, n, 83.0, 1, quality > 1 && vdist < 1500.0, d2), f2);
 			rl = 0.42 + 0.68 * m1.x + 0.42 * m2.x;
 			// z dálky přebírá kresbu stěny totéž měření ve větším měřítku
-			float f0 = smoothstep(500.0, 2200.0, vdist);
+			float f0 = quality > 0 ? smoothstep(500.0, 2200.0, vdist) : 0.0;
 			vec3 d0 = vec3(0.0);
 			if (f0 > 0.0) {
 				vec3 m0 = rock_relief(wq * 1.0 + 170.0, n, 1310.0, 2, false, d0);
-				rl *= mix(1.0, 0.35 + 1.30 * m0.x, f0);
+				rl *= mix(1.0, 0.15 + 1.70 * m0.x, f0);
 				d0 *= f0;
 			}
 			relv = mix(1.0, m1.z * m2.z, rk * 0.8);
-			reld = (d1 * 0.95 + d2 * 0.70 * f2 + d0 * 1.0) * rk;
+			reld = (d1 * 1.15 + d2 * 0.70 * f2 + d0 * 1.5) * rk;
 			float rgh = rk * smoothstep(0.93, 0.70, nc.y);
 			vec3 cl = rgh > 0.02 ? cliff(wp, n, vdist) : vec3(0.5, 0.0, 0.0);
 			alb *= mix(1.0, clamp(rl, 0.36, 1.8) * 1.12, rk);
@@ -437,7 +440,7 @@ void fragment() {
 			float bf = 1.0 - smoothstep(1300.0, 3400.0, vdist);
 			a = mix(a, bc, bu.x * bf);
 			a *= 1.0 - 0.6 * bu.w * bf * smoothstep(0.0, 0.25, dot(n, sun_dir));
-			mnr = mix(mnr, vec2(bu.y, bu.z) * 0.9, bu.x * bf);
+			mnr = mix(mnr, vec2(bu.y, bu.z) * 0.6, bu.x * bf);
 		}
 		float rough = nr.z;
 		// cesty
@@ -484,7 +487,7 @@ void fragment() {
 		SPECULAR = mix(0.25, 0.07, max(wg, wf) * (1.0 - snowk));
 		vec4 ml = mountain_light(wp, dn);
 		if (dbg < 0.5) EMISSION += ALBEDO * ml.rgb * mix(1.0, curv + 0.5, 0.5) * mix(1.0, 0.6, forest);
-		AO = mix(0.10, 1.0, ao * sqrt(ao)) * mix(0.6, 1.2, curv) * mix(1.0, 0.8, forest * mid) * mix(1.0, clamp(rl * rl * 1.25, 0.25, 1.15), rk * (1.0 - 0.5 * snowk));
+		AO = mix(0.28, 1.0, ao * sqrt(ao)) * mix(0.6, 1.2, curv) * mix(1.0, 0.8, forest * mid) * mix(1.0, clamp(rl * rl * 1.25, 0.38, 1.15), rk * (1.0 - 0.5 * snowk));
 		sun_k = mix(relv, 1.0, 0.75 * snowk);
 	}
 	AO_LIGHT_AFFECT = 0.0;
