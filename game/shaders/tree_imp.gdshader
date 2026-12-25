@@ -26,6 +26,7 @@ varying float hgt;
 varying flat float vdist;
 varying vec3 wpos;
 varying vec4 ml;
+varying float csh; // stín mraků je proti stromu obrovský, stačí ve vrcholech
 void vertex() {
 	ivec2 cell = ivec2(round(VERTEX.xz)) * stride + ivec2(round((MODEL_MATRIX[3].xz + NEAR_SIZE * 0.5) / CELL));
 	uint h = th(uint(cell.x), uint(cell.y));
@@ -98,7 +99,8 @@ void vertex() {
 	}
 	wpos = wp;
 	ml = ok && !IN_SHADOW_PASS ? mountain_light(wp, vec3(0.0, 1.0, 0.0)) : vec4(0.0);
-	VERTEX = ok ? (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz : vec3(0.0);
+	VERTEX = ok ? wp - MODEL_MATRIX[3].xyz : vec3(0.0); // dílce jsou jen posunuté
+	csh = ok && !IN_SHADOW_PASS ? cloud_shadow(wp) : 1.0;
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 void fragment() {
@@ -121,5 +123,5 @@ void fragment() {
 	SPECULAR = 0.1;
 	AO = mix(0.45, 1.0, n.a) * mix(0.85, 1.0, self_) * mix(0.50, 1.0, ml.w) * 1.15;
 	EMISSION = ALBEDO * (ml.rgb * mix(0.5, 1.0, n.a) + amb_col * 0.75 * n.a * mix(0.5, 1.0, ml.w));
-	v_sun = sun_vis(wpos) * cloud_shadow(wpos) * mix(0.55, 1.0, n.a) * self_;
+	v_sun = sun_vis(wpos) * csh * mix(0.55, 1.0, n.a) * self_;
 }

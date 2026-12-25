@@ -19,8 +19,13 @@ varying vec4 ml;
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
 	tint = INSTANCE_CUSTOM.y;
-	if (distance(o, cam_pos) > thr * (0.9 + 0.2 * INSTANCE_CUSTOM.x)) VERTEX = vec3(0.0);
-	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (distance(o, cam_pos) > thr * (0.9 + 0.2 * INSTANCE_CUSTOM.x)) {
+		// dál stojí plochá podoba stromu, zbytek výpočtu se přeskočí
+		VERTEX = vec3(0.0);
+		wpos = o; occ = 0.0; hgt = 0.0; ml = vec4(0.0);
+	} else {
+	vec3 w0 = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 w = w0;
 	float ph = COLOR.g * TAU;
 	float sw = COLOR.r * wind * 0.28;
 	w.x += sin(wtime * 1.7 + ph + o.x * 0.05) * sw;
@@ -30,7 +35,9 @@ void vertex() {
 	occ = COLOR.b;
 	hgt = clamp((w.y - o.y) / 22.0, 0.0, 1.0);
 	ml = mountain_light(w, vec3(0.0, 1.0, 0.0));
-	VERTEX = (inverse(MODEL_MATRIX) * vec4(w, 1.0)).xyz;
+	// posun větrem v souřadnicích stromu; stromy jsou jen otočené a stejnoměrně zvětšené
+	VERTEX += (w - w0) * mat3(MODEL_MATRIX) / dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz);
+	}
 }
 void fragment() {
 	vec4 a = texture(t_a, UV, -0.5);
