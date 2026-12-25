@@ -256,19 +256,22 @@ func _mix(c: String) -> void:
 	if d.length() > 1.3: _move(d.normalized()); await _dodge(); await tick()
 	else: await face(k.global_position.x, k.global_position.z); await tap("stetec"); await wait(.25)
 ## Přeběhne od úkrytu k úkrytu, když je stín ruky dost daleko a neblíží se.
-func hledac(h: Hledac, body: Array) -> void:
+func hledac(h: Hledac, body: Array, drep := false) -> void:
 	for q in body:
 		if fail != "": return
 		var c := Vector2(q[0], q[1]); var last := [1e9]; var r: float = h.r + .6
 		await until(func():
 			var s := Vector2(h._cil.x, h._cil.z); var a := Vector2(pos().x, pos().z); var d := s.distance_to(Geometry2D.get_closest_point_to_segment(s, a, c)); var bliz: bool = d < last[0] - .001; last[0] = d
 			return not h.bezi or d > r + (4.6 if bliz else .4), 40.0, "ruka")
-		await go(q[0], q[1], .3)
+		if drep and q != body[-1]: await go(q[0] - 1.7, q[1], .3); await crouch(true); await go(q[0], q[1], .3, 20.0)
+		else: await go(q[0], q[1], .3)
+		if drep and q != body[-1]:
+			await until(func(): return not h.bezi or absf(h._cil.x - pos().x) > r + 2.0 and Vector2(h._cil.x - q[0] - 1.6, h._cil.z - q[1]).length() > r + 1.4, 40.0, "ruka"); await go(q[0] + 1.7, q[1], .3, 20.0); await crouch(false)
 ## Uteče po trase honičky.
 func hon(h: Hon) -> void:
 	for i in range(1, h.body.size()): await go(h.body[i].x, h.body[i].z, .7)
 func vlak(v: Vlak) -> void:
-	await until(func(): return v.visible, 10.0); await wait(.5); await jump(v.global_position.x, v.global_position.z, .5); stop(); var dr := false
+	await until(func(): return v.m.visible, 10.0); await wait(.5); await jump(v.global_position.x, v.global_position.z, .5); stop(); var dr := false
 	while fail == "" and not v.hotovo:
 		var c := false
 		for e in v._vet:
@@ -284,3 +287,18 @@ func visi(v: Visici) -> void:
 	await until(func(): return v._tu, 10.0); await wait(3.2)
 	for i in 6: if not v.done: await at(v, 0, 1.0, true); await wait(.4)
 	await flag(v.id); await until(func(): return not L.talking, 60.0)
+## Finále: uhýbá rukám a padajícím písmenům, zaseknutou ruku šlehne.
+func ruce(k: Konec) -> void:
+	var t0 := L.time
+	while fail == "" and k.bezi:
+		if L.time - t0 > 240.0: bad("ruce"); return
+		if p().dead or p().frozen: await tick(); continue
+		var c: RukaBoj = null; for r in k.ruce: if not r.dead and r.st == "zasek": c = r
+		if c:
+			var d := c.global_position - pos(); d.y = 0
+			if d.length() > 1.7: _move(d.normalized()); await _dodge(); await tick()
+			else: await face(c.global_position.x, c.global_position.z); await tap("stetec"); await wait(.25)
+		else:
+			var g := Vector3.ZERO; for r in k.ruce: if not r.dead: var d: Vector3 = pos() - r._g; d.y = 0; if d.length() < 3.4: g += d.normalized()
+			var s := (k.c - pos()) * Vector3(1, 0, 1); g += s.normalized() * clampf(s.length() / 5.0, 0, 1.4); _move(g.limit_length(1.0)); await _dodge(); await tick()
+	stop(); await wait(.3)

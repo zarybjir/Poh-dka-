@@ -15,20 +15,20 @@ var _um := 0.0
 var _cek := 0.0
 var _zivy := false
 func setup() -> void:
-	enabled = false; visible = false; m = Node3D.new(); add_child(m); var q := model("vor", true, m); q.scale = Vector3(1.2, 1, 1.12); loko = model("vlak", true, m); loko.position = Vector3(2.55, -.55, 0)
+	enabled = false; m = Node3D.new(); add_child(m); m.visible = false; var q := model("vor", true, m); q.scale = Vector3(1.2, 1, 1.12); loko = model("vlak", true, m); loko.position = Vector3(2.55, -.55, 0)
 	for a in [[-.9, -1], [.9, -1], [-.9, 1], [.9, 1]]: var k := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = .27; c.bottom_radius = .27; c.height = .14; k.mesh = c; k.material_override = Mats.get_mat("kov", true); Mats.tint(k, Color("d8433c")); k.rotation.x = PI / 2; k.position = Vector3(a[0], -.3, a[1]); m.add_child(k)
 	solid(Vector3(2.8, .3, 2.6), Vector3(0, -.15, 0), 1); solid(Vector3(.3, 3, 3), Vector3(1.5, 1.5, 0), 1); solid(Vector3(.3, 3, 3), Vector3(-1.55, 1.5, 0), 1); solid(Vector3(3.2, 3, .3), Vector3(0, 1.5, -1.45), 1); stoj.append(solid(Vector3(3.2, 3, .3), Vector3(0, 1.5, 1.45), 1)); _steny(false)
 	var x := global_position.x - 2.0
 	while x < float(p.do) + 7.0: var k := Mats.model("koleje"); add_child(k); k.top_level = true; k.global_position = Vector3(x, global_position.y - .62, global_position.z); _kol.append(k); x += 2.0
 	for o in p.get("prekazky", []):
 		var n := Node3D.new(); add_child(n); n.top_level = true; n.global_position = Vector3(o[0], global_position.y + (.9 if o[1] == "nahore" else .22), global_position.z - 2.6); var d := MeshInstance3D.new(); var c := CylinderMesh.new(); c.bottom_radius = .2; c.top_radius = .11; c.height = 5.2; d.mesh = c; d.material_override = Mats.get_mat("drevo", true); Mats.tint(d, Color("8a5a35")); d.rotation.x = PI / 2; d.position.z = 2.5; n.add_child(d)
-		for i in 5: var l := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = .34 - i * .03; s.height = .5; s.radial_segments = 10; s.rings = 6; l.mesh = s; l.material_override = Mats.get_mat("hladka", true); Mats.tint(l, [Color("ff8a5c"), Color("ffd257"), Color("7fcf5a")][i % 3]); l.position = Vector3([.18, -.2, .1, -.12, 0][i], .1, 4.2 + i * .25); n.add_child(l)
+		for i in 3: var l := Mats.model("ker_maly" if i else "ker", true); l.scale = Vector3.ONE * [.62, .7, .6][i]; l.position = Vector3([0, .25, -.2][i], -.25, 4.9 - i * .75); n.add_child(l)
 		n.rotation.y = 0.0 if Game.diff == 0 else 1.25; _vet.append([n, float(o[0]), o[1], false, []])
 func _steny(o: bool) -> void: for s in stoj: s.collision_layer = 1 if o else 0
 func na(h: Hrac) -> bool: var d := h.global_position - global_position; return absf(d.x) < 1.6 and absf(d.z) < 1.6 and d.y > -.4 and d.y < 3.0 and not h.dead
 func tick(dt: float) -> void:
 	if not on(): return
-	if not _zivy: _zivy = true; visible = true; m.scale = Vector3(1.3, .1, 1.3); create_tween().tween_property(m, "scale", Vector3.ONE, .7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); Zvuk.play("pist"); L.burst(loko.global_position + Vector3.UP, Color(1, 1, 1), 20, "prach")
+	if not _zivy: _zivy = true; m.visible = true; m.scale = Vector3(1.3, .1, 1.3); create_tween().tween_property(m, "scale", Vector3.ONE, .7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); Zvuk.play("pist"); L.burst(loko.global_position + Vector3.UP, Color(1, 1, 1), 20, "prach")
 	if hotovo: return
 	if not bezi:
 		var zivi := L.hraci.filter(func(h): return not h.dead); _cek = _cek + dt if zivi.size() > 0 and zivi.all(func(h): return na(h) and h.is_on_floor()) else 0.0

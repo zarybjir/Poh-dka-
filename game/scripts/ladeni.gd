@@ -4,13 +4,21 @@ static func run(m: Main) -> void:
 	if Game.args.has("bot"): seed(hash(Game.args.bot) + int(Game.args.get("seed", "0")))
 	var id: String = Game.args.get("uroven", Game.args.get("bot", "u11")); var l := Main.make(id); var t0 := Time.get_ticks_msec(); l.prepare(); print("příprava ms ", Time.get_ticks_msec() - t0); m.swap(l); await m.get_tree().process_frame
 	if Game.args.has("bot"): await _bot(m, l); return
+	Game.test = not Game.args.has("sceny")
 	if Game.args.has("barva"): l.malba.splash(l.start_p, 500, 9999.0, 400.0)
 	if Game.args.has("bez_hud"): l.hud.root.visible = false
 	if Game.args.has("odstup"): l.cam.dist = float(Game.args.odstup); l.cam.odst = l.cam.dist
+	for k: String in Game.args.get("priznaky", "").split(",", false):
+		if k == "noc": l.noc(true)
+		else: l.set_flag(k, true)
 	var n := 0
 	for s: String in Game.args.get("mista", "%s:%s" % [Game.args.get("x", str(l.start_p.x)), Game.args.get("z", str(l.start_p.z))]).split(","):
 		var q := s.split(":"); var x := float(q[0]); var z := float(q[1]); l.player.global_position = Vector3(x, maxf(l.floor_at(x, z), -3.0), z); l.player.inv = 99; l.player.frozen = true; l.player.set_physics_process(false); l.player.rig.visible = true; l.cam.jump_to(l.player.global_position); l.cam.target = l.player.global_position
 		await m.get_tree().create_timer(float(Game.args.get("cas", ".7"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_%d.png" % n if n > 0 else ".png")); print("KRESLENI ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " volání, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, " tis. trojúhelníků, paměť ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576, " MB"); n += 1
+	# --volej=funkce --serie=počet --krok=s : spustí funkci úrovně a snímá její průběh
+	if Game.args.has("volej"):
+		l.call(Game.args.volej)
+		for i in int(Game.args.get("serie", "8")): RenderingServer.render_loop_enabled = false; await m.get_tree().create_timer(float(Game.args.get("krok", "1.5"))).timeout; RenderingServer.render_loop_enabled = true; await m.get_tree().process_frame; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_v%02d.png" % i))
 	m.get_tree().quit()
 static func _bot(m: Main, l: Level) -> void:
 	var b := Bot.new(); b.L = l; l.add_child(b); await m.get_tree().create_timer(.3).timeout

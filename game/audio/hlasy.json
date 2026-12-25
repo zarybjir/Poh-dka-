@@ -637,7 +637,7 @@
  },
  "u41_led2": {
   "kdo": "jiskra",
-  "text": "Led je tvrdý jako kámen. Ale med by někdo snědl. Zkus vyměnit písmeno."
+  "text": "Dál to nejde, všude je led. Kdyby to tak byl med…"
  },
  "u41_med": {
   "kdo": "medved",
@@ -946,5 +946,17 @@
  "lava_1": {
   "kdo": "jiskra",
   "text": "Láva stoupá! Rychle nahoru, schod po schodu!"
+ },
+ "ruka_3": {
+  "kdo": "jiskra",
+  "text": "Ta ruka je tu zase! Dřepni si a zalez pod knihu."
+ },
+ "guma_3": {
+  "kdo": "jiskra",
+  "text": "Maže nám věž pod nohama! Nahoru!"
+ },
+ "s53_13": {
+  "kdo": "jiskra",
+  "text": "Za těmi dveřmi čeká Kaňkal. Zvláštní, mně je ho spíš líto."
  }
 }

@@ -91,12 +91,38 @@
 "mos": 2.48,
 "pokusu": 1
 },
+"cukr_1": {
+"body": -0.05,
+"cer": 0.08,
+"delka": 5.28,
+"hash": "4798ded8d10ee5ac",
+"mos": 3.66,
+"pokusu": 3,
+"slyset": "Cukr, káva, limonáda, čaj, rum, boom."
+},
 "cukr_2": {
 "body": -0.129,
 "cer": 0.0,
 "delka": 3.89,
 "hash": "f221720709f03108",
 "mos": 2.36,
+"pokusu": 1
+},
+"cukr_3": {
+"body": -0.088,
+"cer": 0.132,
+"delka": 3.73,
+"hash": "a9956468b15741b6",
+"mos": 3.93,
+"pokusu": 6,
+"slyset": "Pochyb. Viděl jsem pohyb. Zpátky na začátek."
+},
+"d1_anicka": {
+"body": -0.196,
+"cer": 0.0,
+"delka": 3.98,
+"hash": "d661e5dc091bd654",
+"mos": 3.39,
 "pokusu": 1
 },
 "d1_jiskra": {
@@ -107,6 +133,38 @@
 "mos": 2.55,
 "pokusu": 1
 },
+"d1_kubik": {
+"body": -0.138,
+"cer": 0.019,
+"delka": 4.66,
+"hash": "4af173398dc21564",
+"mos": 2.75,
+"pokusu": 1
+},
+"d1_lucinka": {
+"body": -0.206,
+"cer": 0.024,
+"delka": 3.91,
+"hash": "e56c9bc048d04cef",
+"mos": 3.96,
+"pokusu": 1
+},
+"d1_mysak": {
+"body": -0.135,
+"cer": 0.0,
+"delka": 3.51,
+"hash": "cea19db377f0c316",
+"mos": 2.36,
+"pokusu": 1
+},
+"d1_pernicek": {
+"body": -0.138,
+"cer": 0.0,
+"delka": 5.61,
+"hash": "fa4e94adaae0ccdf",
+"mos": 2.39,
+"pokusu": 1
+},
 "d1_vypr": {
 "body": -0.215,
 "cer": 0.0,
@@ -115,12 +173,92 @@
 "mos": 3.73,
 "pokusu": 2
 },
+"d2_anicka": {
+"body": -0.186,
+"cer": 0.0,
+"delka": 4.54,
+"hash": "97bb6eff3b330fc4",
+"mos": 3.16,
+"pokusu": 1
+},
 "d2_jiskra": {
 "body": -0.177,
 "cer": 0.0,
 "delka": 3.18,
 "hash": "a4f9f75aa9efaf09",
 "mos": 3.04,
+"pokusu": 1
+},
+"d2_kubik": {
+"body": -0.177,
+"cer": 0.0,
+"delka": 4.02,
+"hash": "a6e75dec37af26e9",
+"mos": 3.05,
+"pokusu": 1
+},
+"d2_lucinka": {
+"body": -0.204,
+"cer": 0.0,
+"delka": 4.13,
+"hash": "3e468a849a7ced4d",
+"mos": 3.46,
+"pokusu": 1
+},
+"d2_mysak": {
+"body": -0.156,
+"cer": 0.0,
+"delka": 4.05,
+"hash": "ff15039b1e759398",
+"mos": 2.75,
+"pokusu": 1
+},
+"d2_pernicek": {
+"body": -0.159,
+"cer": 0.0,
+"delka": 3.98,
+"hash": "015197ba31cd4943",
+"mos": 2.71,
+"pokusu": 1
+},
+"d3_anicka": {
+"body": -0.116,
+"cer": 0.048,
+"delka": 1.43,
+"hash": "81b2cc5d645711b1",
+"mos": 3.25,
+"pokusu": 1
+},
+"d3_kubik": {
+"body": -0.174,
+"cer": 0.0,
+"delka": 1.75,
+"hash": "04f1c361a17ef5c0",
+"mos": 3.16,
+"pokusu": 1
+},
+"d3_lucinka": {
+"body": -0.197,
+"cer": 0.0,
+"delka": 2.64,
+"hash": "f757344169915841",
+"mos": 3.41,
+"pokusu": 1
+},
+"d3_mysak": {
+"body": -0.15,
+"cer": 0.0,
+"delka": 1.96,
+"hash": "3c885a597cc0d9f4",
+"mos": 2.79,
+"pokusu": 1
+},
+"d3_pernicek": {
+"body": -0.132,
+"cer": 0.0,
+"delka": 2.48,
+"hash": "7fd939e7481fa27a",
+"mos": 2.51,
 "pokusu": 1
 },
 "guma_1": {
@@ -139,6 +277,14 @@
 "mos": 2.3,
 "pokusu": 6,
 "slyset": "Větev, držepni si."
+},
+"guma_v": {
+"body": -0.176,
+"cer": 0.0,
+"delka": 2.81,
+"hash": "fe1ff7a4d2e56778",
+"mos": 3.49,
+"pokusu": 3
 },
 "had_drak": {
 "body": -0.125,
@@ -247,6 +393,30 @@
 "mos": 2.93,
 "pokusu": 1
 },
+"lez_1": {
+"body": -0.213,
+"cer": 0.0,
+"delka": 4.44,
+"hash": "7e2bc1b131f50bca",
+"mos": 3.68,
+"pokusu": 2
+},
+"lez_2": {
+"body": -0.197,
+"cer": 0.0,
+"delka": 2.95,
+"hash": "29562973f9116697",
+"mos": 3.82,
+"pokusu": 4
+},
+"lez_3": {
+"body": -0.212,
+"cer": 0.0,
+"delka": 3.54,
+"hash": "000977b18b13d5ef",
+"mos": 3.79,
+"pokusu": 2
+},
 "lez_4": {
 "body": -0.123,
 "cer": 0.0,
@@ -254,6 +424,14 @@
 "hash": "c76dd376213cefc8",
 "mos": 2.41,
 "pokusu": 1
+},
+"lez_5": {
+"body": -0.212,
+"cer": 0.0,
+"delka": 3.87,
+"hash": "2c5dc607087863ae",
+"mos": 3.75,
+"pokusu": 4
 },
 "mix_g": {
 "cer": 0.0,
@@ -344,6 +522,31 @@
 "pokusu": 4,
 "posun": 1
 },
+"pomoc_anicka": {
+"body": -0.112,
+"cer": 0.095,
+"delka": 1.96,
+"hash": "bcc5df0554673953",
+"mos": 3.68,
+"pokusu": 1,
+"slyset": "Hej, pusti mě, já chci dolů."
+},
+"pomoc_kubik": {
+"body": -0.141,
+"cer": 0.0,
+"delka": 1.44,
+"hash": "2cbe0883c6192091",
+"mos": 2.81,
+"pokusu": 1
+},
+"pomoc_lucinka": {
+"body": -0.217,
+"cer": 0.0,
+"delka": 1.82,
+"hash": "a3d5ede50e0e44e7",
+"mos": 3.86,
+"pokusu": 1
+},
 "princezna_1": {
 "cer": 0.042,
 "delka": 4.64,
@@ -364,6 +567,31 @@
 "hash": "cc1aecd4088b5b56",
 "mos": 3.15,
 "pokusu": 1
+},
+"ramp_1": {
+"body": -0.221,
+"cer": 0.0,
+"delka": 5.27,
+"hash": "ea9be9daa8cdfc33",
+"mos": 3.91,
+"pokusu": 1
+},
+"ramp_2": {
+"body": -0.167,
+"cer": 0.046,
+"delka": 9.49,
+"hash": "643a2bd0c5be492c",
+"mos": 3.76,
+"pokusu": 2
+},
+"ramp_3": {
+"body": -0.113,
+"cer": 0.067,
+"delka": 2.42,
+"hash": "6c702583314f8cd8",
+"mos": 3.32,
+"pokusu": 4,
+"slyset": "Konec tvrté kapitoly. Zavří to pono."
 },
 "ramp_4": {
 "body": -0.168,
@@ -388,6 +616,14 @@
 "hash": "a532b3adc4cecc4e",
 "mos": 2.68,
 "pokusu": 1
+},
+"ruka_v": {
+"body": -0.244,
+"cer": 0.0,
+"delka": 4.99,
+"hash": "559aaea46082819b",
+"mos": 4.19,
+"pokusu": 2
 },
 "s11_1": {
 "body": -0.22,
@@ -421,6 +657,22 @@
 "hash": "f434aeb078c454c1",
 "mos": 3.52,
 "pokusu": 4
+},
+"s11_5b": {
+"body": -0.164,
+"cer": 0.042,
+"delka": 5.01,
+"hash": "d3a27258a07bd2d0",
+"mos": 3.71,
+"pokusu": 3
+},
+"s11_5c": {
+"body": -0.165,
+"cer": 0.018,
+"delka": 5.44,
+"hash": "e2906cafd2cd5686",
+"mos": 3.38,
+"pokusu": 2
 },
 "s11_6": {
 "body": -0.132,
@@ -462,6 +714,47 @@
 "mos": 2.95,
 "pokusu": 1
 },
+"s51_1": {
+"body": -0.233,
+"cer": 0.0,
+"delka": 5.65,
+"hash": "65ab131358862833",
+"mos": 4.06,
+"pokusu": 2
+},
+"s51_2": {
+"body": -0.147,
+"cer": 0.077,
+"delka": 3.44,
+"hash": "a1705fbd89ab1aff",
+"mos": 3.96,
+"pokusu": 4,
+"slyset": "Nechoď za mnou. Čím blíž jsi u mě, tím blíž je on."
+},
+"s52_1": {
+"body": -0.206,
+"cer": 0.0,
+"delka": 4.05,
+"hash": "c2e78ebdae43ea6b",
+"mos": 3.55,
+"pokusu": 1
+},
+"s53_1": {
+"body": -0.197,
+"cer": 0.0,
+"delka": 2.93,
+"hash": "d2753cd703cfa3a1",
+"mos": 3.56,
+"pokusu": 1
+},
+"s53_10": {
+"body": -0.229,
+"cer": 0.0,
+"delka": 5.9,
+"hash": "cc0185f65ca46692",
+"mos": 3.96,
+"pokusu": 2
+},
 "s53_12": {
 "body": -0.162,
 "cer": 0.0,
@@ -469,6 +762,38 @@
 "hash": "2e20147b3541e743",
 "mos": 2.91,
 "pokusu": 1
+},
+"s53_2": {
+"body": -0.227,
+"cer": 0.0,
+"delka": 2.19,
+"hash": "8490147ada6bbe98",
+"mos": 4.1,
+"pokusu": 3
+},
+"s53_3": {
+"body": -0.231,
+"cer": 0.0,
+"delka": 7.09,
+"hash": "50481f23e579df8f",
+"mos": 3.92,
+"pokusu": 2
+},
+"s53_4": {
+"body": -0.235,
+"cer": 0.0,
+"delka": 6.96,
+"hash": "b263ef27372c00f7",
+"mos": 4.03,
+"pokusu": 2
+},
+"s53_5": {
+"body": -0.205,
+"cer": 0.0,
+"delka": 1.15,
+"hash": "a77108494d7b9671",
+"mos": 3.94,
+"pokusu": 3
 },
 "s53_6": {
 "body": -0.154,
@@ -479,6 +804,14 @@
 "pokusu": 4,
 "slyset": "Skovej se, padají písmena, mávni na jeho nitky."
 },
+"s53_7": {
+"body": -0.216,
+"cer": 0.0,
+"delka": 7.52,
+"hash": "451338d1f20bf676",
+"mos": 3.69,
+"pokusu": 2
+},
 "s53_8": {
 "body": -0.191,
 "cer": 0.0,
@@ -486,6 +819,15 @@
 "hash": "552a023f9395ec39",
 "mos": 3.4,
 "pokusu": 1
+},
+"s53_9": {
+"body": -0.131,
+"cer": 0.067,
+"delka": 4.56,
+"hash": "bbd2bc5b476a8053",
+"mos": 3.68,
+"pokusu": 4,
+"slyset": "Ne, co to se mnou, ne, ne konec, ne konec."
 },
 "sk12_1": {
 "body": -0.236,
@@ -553,6 +895,32 @@
 "mos": 3.87,
 "pokusu": 2
 },
+"sk42_1": {
+"body": -0.237,
+"cer": 0.0,
+"delka": 4.39,
+"hash": "bf31d1f39b9c44e4",
+"mos": 4.05,
+"pokusu": 2
+},
+"sk42_2": {
+"body": 0.049,
+"cer": 0.2,
+"delka": 1.22,
+"hash": "81b355ab4bf5d835",
+"mos": 2.91,
+"pokusu": 6,
+"slyset": "A přiletěla vánice."
+},
+"skvarek_1": {
+"body": 0.033,
+"cer": 0.222,
+"delka": 4.83,
+"hash": "51bb1b7cd12d30d4",
+"mos": 3.9,
+"pokusu": 6,
+"slyset": "Nekoušu. Já se bojím, zapusuj mi ta hajšhora. Já to nezapravím."
+},
 "skvarek_2": {
 "body": -0.094,
 "cer": 0.027,
@@ -560,6 +928,30 @@
 "hash": "ab3dbc5740e16aac",
 "mos": 2.47,
 "pokusu": 3
+},
+"skvarek_3": {
+"body": -0.143,
+"cer": 0.0,
+"delka": 2.57,
+"hash": "268105d1d88c5284",
+"mos": 2.63,
+"pokusu": 2
+},
+"skvarek_4": {
+"body": -0.111,
+"cer": 0.019,
+"delka": 3.98,
+"hash": "d4174f53ef54e9f2",
+"mos": 2.36,
+"pokusu": 1
+},
+"skvarek_5": {
+"body": -0.141,
+"cer": 0.048,
+"delka": 2.02,
+"hash": "a020a2c2a2a78381",
+"mos": 3.61,
+"pokusu": 2
 },
 "skvarek_6": {
 "body": -0.177,
@@ -1104,6 +1496,22 @@
 "delka": 4.37,
 "hash": "5c397048c571be94",
 "mos": 3.19,
+"pokusu": 1
+},
+"u41_med": {
+"body": -0.104,
+"cer": 0.04,
+"delka": 3.05,
+"hash": "76a0da689797e8a0",
+"mos": 2.72,
+"pokusu": 1
+},
+"u41_med2": {
+"body": -0.169,
+"cer": 0.022,
+"delka": 5.67,
+"hash": "25887aa53dcfe13e",
+"mos": 3.41,
 "pokusu": 1
 },
 "u41_ohen": {

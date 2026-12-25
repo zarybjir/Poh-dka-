@@ -1,6 +1,6 @@
 extends Level
 ## 5-3: hradby, tři pečeti (melodie, dlaždice, tvar), finále s Kaňkalem a jeho vybarvení.
-var ml: Vec; var pt: Vec; var ko: Vec; var so: Vec; var boss_: Boss; var tr: Vec; var _konec := false
+var ml: Vec; var pt: Vec; var ko: Vec; var so: Vec; var boss_: Boss; var tr: Vec; var _konec := false; var kon: Konec; var pis := []; var sok := []
 func build() -> void:
 	title = "Inkoustový trůn"
 	pole(-4, -3, 12, 6, 0); pole(8, -6, 18, 12, 0); pole(26, -1, 2, 3, 0); pole(28, -4, 6, 8, 0); dira(34, -4, 6, 8); pole(40, -4, 6, 8, 0); pole(46, -1, 2, 3, 0)
@@ -8,7 +8,7 @@ func build() -> void:
 	cesta([[-3, .5], [34, .5]], 2); cesta([[40, .5], [58, .5]], 2); for c in ter.cells: if Vector2(c.x + .5 - 58, c.y + .5 - .5).length() < 3.0: ter.cells[c][1] = 1
 	start(-1, .5)
 	for q in [[1, -5.2], [5, -5.2]]: kulisa("zamek_zed", q[0], q[1], {"plocha": 1.8, "h": .25})
-	kulisa("zamek_vez", 12, -10, {"plocha": 2.6, "h": .5}); kulisa("zamek_vez", 22, -10, {"plocha": 2.6, "h": .5}); kulisa("okno_vitraz", 17, -7.4, {"plocha": 1.4, "h": .25}); kulisa("trun", 66.4, .5, {"rot": -90}); kulisa("brk_velky", 60, -13, {"plocha": 2.5, "h": .5}); kulisa("okno_vitraz", 55, -12, {"plocha": 1.6, "h": .25}); kulisa("okno_vitraz", 64.6, -10.4, {"plocha": 1.6, "h": .25}); kulisa("svicen", 9, -5.2); kulisa("svicen", 25, -5.2); kulisa("svicen", 41, -3.4); kulisa("svicen", 45, -3.4); kulisa("svicen", 41, 3.4); kulisa("svicen", 45, 3.4)
+	kulisa("zamek_vez", 12, -10, {"plocha": 2.6, "h": .5}); kulisa("zamek_vez", 22, -10, {"plocha": 2.6, "h": .5}); kulisa("okno_vitraz", 17, -7.4, {"plocha": 1.4, "h": .25}); kulisa("trun", 67.2, 4.4, {"rot": -90}); kulisa("brk_velky", 60, -13, {"plocha": 2.5, "h": .5}); kulisa("okno_vitraz", 55, -12, {"plocha": 1.6, "h": .25}); kulisa("okno_vitraz", 64.6, -10.4, {"plocha": 1.6, "h": .25}); kulisa("svicen", 9, -5.2); kulisa("svicen", 25, -5.2); kulisa("svicen", 41, -3.4); kulisa("svicen", 45, -3.4); kulisa("svicen", 41, 3.4); kulisa("svicen", 45, 3.4)
 	dej(Napoveda, 10, .5, {"veta": "u53_pecete", "nez": "mel&dl&ko"}); dej(Napoveda, 31, .5, {"veta": "u53_most", "nez": "p1"}); dej(Napoveda, 48.4, .5, {"veta": "u53_boss", "vzdy": true, "r": 2.6, "nez": "boss"})
 	ml = dej(Melodie, 11, -4.6, {"model": "sova", "skupina": "z", "id": "mel", "tony": [[2, 1, 0], [0, 3, 1, 2], [0, 2, 3, 1, 0, 3]]}); for i in Hra.diff(3, 4, 4): dej(Zvonek, 9.6 + i * 1.7, -2.4, {"ton": i, "skupina": "z", "model": "zvonek"})
 	pt = dej(Policko, 19.5, -4.5, {"id": "dl", "jeden_tah": true, "mapa": ["S##", "###"] if Game.diff == 0 else ["S###", "####", "#.##"]})
@@ -19,18 +19,44 @@ func build() -> void:
 	rada_kapek(0, .5, 7, .5, 4); rada_kapek(10, .5, 24, .5, 6); rada_kapek(35, .5, 39, .5, 3); rada_kapek(41, .5, 45, .5, 3)
 	dej(Pismeno, 14.6, 6.6, {"cislo": 0}); dej(Pismeno, 24.8, 5.0, {"cislo": 1}); for a in 3: dej(Srdicko, 58 + cos(a * TAU / 3 + 1.0) * 8.6, .5 + sin(a * TAU / 3 + 1.0) * 8.6)
 	for q in [["r", 0.0], ["b", 1.0], ["y", 2.0], ["r", 3.0], ["b", 4.0], ["y", 5.0]]: var a: float = q[1] * TAU / 6 + PI / 6; dej(Kalisek, 58 + cos(a) * 7.0, .5 + sin(a) * 7.0, {"barva": q[0]})
-	dej(Vedro, 49.6, 3.8); boss_ = BossKankal.new(); boss_.L = self; boss_.p = {"r": 9.8, "stred": [58, .5], "hudba": "kankal"}; boss_.position = Vector3(60, 0, .5); enemies.append(boss_); dej(Cil, 63.4, .5, {"kdyz": "konec"})
+	dej(Vedro, 49.6, 3.8); boss_ = BossKankal.new(); boss_.L = self; boss_.p = {"r": 9.8, "stred": [58, .5], "hudba": "kankal"}; boss_.position = Vector3(60, 0, .5); enemies.append(boss_); dej(Cil, 60, 4.6, {"kdyz": "konec"}); kon = dej(Konec, 63.4, -5.4, {"stred": [58, .5], "r": 9.6}); dej(Stranka, 41, 3.0); dej(Napoveda, 41.4, .5, {"veta": "s53_13"})
 func _process(dt: float) -> void:
 	super(dt)
 	if boss_ == null or not is_instance_valid(boss_): return
 	if not boss_.active and not boss_.dead and player and u(Vector3(58, 0, .5), 8.2): boss_.begin()
 	if boss_.dead and get_flag("boss") and not _konec: _konec = true; _vybarvi()
+## Vybarvený Kaňkal prozradí, kdo je, a vypravěč se ukáže: je to slovo KONEC.
 func _vybarvi() -> void:
-	mraz(true); await get_tree().create_timer(.6).timeout; await talk(["kankal_1", "kankal_2"]); await talk(["jiskra_kankal"]); mraz(true); boss_.colorize(); malba.splash(boss_.global_position, 60.0, 20.0); Zvuk.play("rozliti"); Zvuk.music("zaver"); await get_tree().create_timer(1.6).timeout; await talk(["kankal_3", "kankal_4"]); set_flag("konec", true); fountain(Vector3(63.4, 1, .5))
+	boss_._sh.visible = false; if is_instance_valid(boss_._ic): boss_._ic.visible = false
+	var k := boss_.rig; herci["kankal"] = k; scena(boss_.global_position + Vector3.UP * .6); zoom = 23.0; await cekej(.4); await rekni("kankal_1"); boss_.colorize(); k = boss_.rig; herci["kankal"] = k; k.pose = "stoj"; malba.splash(boss_.global_position, 60.0, 20.0); Zvuk.play("rozliti"); await cekej(1.0); await rekni("kankal_2"); await rekni("kankal_3"); cam.focus = Vector3(58, 1, .5); zoom = 0.0; await rekni("s53_3")
+	Zvuk.music("ticho"); create_tween().tween_property(_slunce, "light_energy", .5, dl(2.0)); create_tween().tween_property(_env.environment, "ambient_light_energy", .45, dl(2.0)); await rekni("s53_4"); cam.focus = Vector3(60.6, 1.5, -2.6); zoom = 34.0; await kon.vstan(); await rekni("s53_5"); var n := Nitky.na(self, k, 3, 15.0, 1.2); k.set_meta("nitky", true); k.pose = "nitky"; Zvuk.play("nitka", .6); await cekej(.5)
+	var tw := create_tween(); tw.tween_property(k, "global_position", Vector3(68.4, 2.2, -1.0), dl(1.2)).set_trans(Tween.TRANS_BACK); await tw.finished; konec_sceny(); set_meta("ka_nit", n); kon.zacni(); jiskra_say("s53_6"); for h in hraci: h.hearts = h.max_hearts
+	hud.refresh(); await _az("ruce"); await cekej(1.0); await _pismena()
+func _az(f: String) -> void: while not get_flag(f): await get_tree().physics_frame
+## Kamarádi přinesou N a E.
+func _pismena() -> void:
+	scena(Vector3(61.6, 2, -3.4)); zoom = 33.0; await rekni("s53_7"); cam.focus = Vector3(51.0, .5, 6.4); zoom = 24.0; var j := jini(); var r := []
+	for i in 2:
+		var g := objev(j[i], 50.6 + i * 1.6, 4.4 + i * 1.6, VOID, j[i]); g.rotation.y = .6; r.append(g); await cekej(.3); await rekni("d3_" + j[i]); g.play("hod", .5); pis.append(pridej(Nosit, 53.6 + i * 2.0, 4.6 + i * 1.0, {"model": "pismeno_" + ["N", "E"][i], "odstin": "ff7a4d", "svetlo": true})); burst(pis[-1].global_position + Vector3.UP * .5, Color(1, .8, .4), 16, "hvezda"); Zvuk.play("hod")
+	cam.focus = Vector3(58, 1, -2.0); zoom = 33.0; for i in 2: sok.append(pridej(Sokl, 54.6 + i * 1.7, -2.2 - i * 1.7, {"chce": "pismeno_" + ["N", "E"][i], "id": "ne%d" % i}))
+	await rekni("s53_8"); konec_sceny(); jiskra_say("s53_12"); await _az("ne0"); await _az("ne1"); await _nekonec(r)
+func _nekonec(r: Array) -> void:
+	scena(Vector3(61.4, 2.0, -3.0)); zoom = 40.0; await cekej(.5); for q in sok + pis: q.visible = false
+	await kon.nekonec(); Zvuk.music("zaver"); malba.splash(Vector3(58, 0, 0), 80.0, 26.0); create_tween().tween_property(_slunce, "light_energy", 2.6, dl(2.5)); create_tween().tween_property(_slunce, "light_color", Color(1, .84, .66), dl(2.5)); create_tween().tween_property(_env.environment, "ambient_light_energy", 1.0, dl(2.5)); await rekni("s53_9"); await rekni("s53_10")
+	var k: Rig = herci.get("kankal"); var n: Nitky = get_meta("ka_nit"); if is_instance_valid(n): n.strihni(9)
+	if is_instance_valid(k): k.set_meta("nitky", false); await dojdi(k, 62.4, 2.0, .7, .6); cam.focus = Vector3(60, 1.5, 0); zoom = 27.0; await rekni("kankal_4"); k.pose = "jasa"
+	for g in r: if is_instance_valid(g): g.pose = "jasa"
+	for i in 3: fountain(Vector3(56 + i * 3, 1.5, 1)); await cekej(.3)
+	set_flag("konec", true); konec_sceny()
 func solve(b: Bot) -> void:
 	await b.go(9.4, -1); await b.melody(ml); await b.go(16.6, -.5); await b.go(18.2, -4.4)
 	var cs := [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1]] if Game.diff == 0 else [[0, 0], [0, 1], [0, 2]]
 	if Game.diff > 0: cs = [[0, 2], [0, 1], [0, 0], [1, 0], [1, 1], [2, 1], [2, 0], [3, 0], [3, 1], [3, 2], [2, 2]]; await b.go(18.2, -2.4)
 	for q in cs: await b.go(19.5 + q[0], -4.5 + q[1], .15)
 	await b.flag("dl"); await b.go(17, 1); await b.go(15.5, 3); await b.carry(ko, [[15.5, 4], [19, 3]], so, -1.1, 0.0); await b.flag("ko"); await b.go(20.8, 2.2); await b.go(24.4, 2.4); await b.go(24.8, 4.8); await b.go(25, .5); await b.wait(1); await b.go(30.8, .5); await b.at(tr, 0, -1.2); await b.go(31.4, 0); await b.brush(31.4, -2.8); await b.go(32.2, .5); await b.brush(33.6, .5); await b.flag("p1"); await b.wait(1)
-	await b.go(41.6, .5); await b.go(45, .5); await b.go(50.6, .5); await b.boss(boss_, 300.0); await b.flag("konec", 60); await b.go(58, .5, 1.0); await b.go(62.2, .5, .8)
+	await b.go(41.6, .5); await b.go(45, .5); await b.go(50.6, .5); await b.boss(boss_, 300.0); await b.until(func(): return kon.bezi, 60.0, "začátek finále"); await b.ruce(kon); await b.until(func(): return sok.size() == 2 and not talking, 60.0, "písmena"); await b.carry(pis[0], [[53, 2.0]], sok[0], -.4, 1.1); await b.carry(pis[1], [[55.4, 1.6]], sok[1], -.4, 1.1); await b.flag("konec", 60); await b.until(func(): return not talking, 30.0); await b.go(58, 2, 1.0); await b.go(59, 4.6, .8)
+## Zkouška závěru: přeskočí souboj a sama položí obě písmena.
+func zk_konec() -> void:
+	boss_._sh.visible = false; boss_.colorize(); herci["kankal"] = boss_.rig; boss_.rig.global_position = Vector3(68.4, 2.2, -1.0); set_meta("ka_nit", Nitky.na(self, boss_.rig, 3, 15.0, 1.2)); kon.visible = true; kon.enabled = false; cam.odst = 35.0; _pismena(); while sok.size() < 2 or talking: await get_tree().physics_frame
+	zk_poloz()
+func zk_poloz() -> void: for i in 2: sok[i].place(pis[i])

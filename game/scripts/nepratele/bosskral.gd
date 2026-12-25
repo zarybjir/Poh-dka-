@@ -28,4 +28,8 @@ func hurt_react() -> void:
 	weak_end()
 	if Game.diff > 0: spawn("kanka", c)
 	t = -.8
-func outro() -> void: rig.pose = "smutny"; await get_tree().create_timer(1.2).timeout
+## Spadl na něj lustr.
+func lustr() -> void: if not dead and _inv <= 0.0: weak = 0.0; hit()
+func outro() -> void:
+	rig.pose = "smutny"; if Game.test and not Game.args.has("sceny"): return
+	L.scena(global_position + Vector3.UP); L.zoom = 24.0; L.herci["kral_led"] = rig; await L.rekni("ramp_1"); await L.rekni("ramp_2"); await L.rekni("ramp_3"); rig.pose = "spi"; Zvuk.play("dopad"); L.cam.shake = .4; await L.cekej(.5); await L.rekni("ramp_4"); L.konec_sceny()

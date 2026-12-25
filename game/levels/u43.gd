@@ -1,6 +1,6 @@
 extends Level
 ## 4-3: předpokoj se svícny, princezna, kluzké schody, souboj s ledovým králem Rampouchem.
-var kr: Vec; var ky: Vec; var o := []; var pr: Vec; var ko: Vec; var boss_: Boss; var tr: Vec; var pk := []
+var kr: Vec; var ky: Vec; var o := []; var pr: Vec; var ko: Vec; var boss_: Boss; var tr: Vec; var pk := []; var vis: Visici; var lus: Lustr
 func build() -> void:
 	title = "Palác krále Rampoucha"
 	pole(-4, -3, 12, 6, 0); pole(8, -6, 15, 12, 0); pole(23, -1, 1, 3, 0); pole(24, -4, 4, 8, .75, 1); pole(28, -4, 4, 8, 1.5, 1); pole(32, -5, 11, 10, 1.5); pole(43, -1, 2, 3, 1.5)
@@ -19,7 +19,8 @@ func build() -> void:
 	rada_kapek(0, .5, 7, .5, 4); rada_kapek(11, .5, 21, .5, 5); rada_kapek(25, .5, 31, .5, 4); rada_kapek(34, .5, 42, .5, 4); rada_kapek(67, .5, 73, .5, 4)
 	dej(Pismeno, 21.6, 5, {"cislo": 0}); dej(Pismeno, 31, -3.4, {"cislo": 1}); tr = dej(Truhla, 77.6, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 34, -4, {}); dej(Srdicko, 55, 8.6); dej(Srdicko, 55, -7.6)
 	dej(Kalisek, 50, 4.6, {"barva": "r"}); dej(Kalisek, 50, -3.6, {"barva": "y"}); dej(Kalisek, 60, 4.6, {"barva": "y"}); dej(Kalisek, 60, -3.6, {"barva": "r"})
-	boss_ = BossKral.new(); boss_.L = self; boss_.p = {"r": 9.8, "stred": [55, .5]}; boss_.position = Vector3(57, 1.5, .5); enemies.append(boss_); dej(Brana, 66.4, .5, {"kdyz": "boss"}); dej(Cil, 75.4, .8)
+	boss_ = BossKral.new(); boss_.L = self; boss_.p = {"r": 9.8, "stred": [55, .5]}; boss_.position = Vector3(57, 1.5, .5); enemies.append(boss_); dej(Brana, 66.4, .5, {"kdyz": "boss"}); dej(Cil, 76.4, .5, {"kdyz": "kam2"}); vis = dej(Visici, 72, .5, {"kolikaty": 1, "kdyz": "boss", "id": "kam2", "vety": ["d2_*", "d2_jiskra"]}); dej(Stranka, 33.4, 3.9, {"kdyz": "l0"})
+	lus = dej(Lustr, 35.2, 3.6, {"kam": [37.6, 1.6], "id": "l0"}); nepritel("tlustokanka", 37.6, 1.6, {"do": 0}); for q in [[48.6, .5, 51.6, .5], [55, 9, 55, 5.8], [55, -8, 55, -4.8], [61.6, .5, 58.8, .5]]: dej(Lustr, q[0], q[1], {"kam": [q[2], q[3]]})
 func _process(dt: float) -> void:
 	super(dt)
 	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(55, 1.5, .5), 8.4): boss_.begin()
@@ -28,4 +29,4 @@ func solve(b: Bot) -> void:
 		if player.color != "o": await b.go(10, -2.4); await b.at(kr, 0, 1.1, true); await b.go(10.4, 0); await b.at(ky, 0, -1.1, true)
 		await b.go(11.6, .5); await b.go(q.global_position.x - 1.3, .5); await b.go(q.global_position.x - 1.2, q.global_position.z); await b.brush(q.global_position.x, q.global_position.z)
 	await b.go(19, 2); await b.flag("o1&o2"); await b.go(21.6, 4.6); await b.go(21.8, .5); await b.wait(1.6); await b.go(23.4, .5); await b.jump(25, .5, .9); await b.go(26.8, .5, .5); await b.jump(29, .5, .9); await b.go(31, .5, .5); await b.go(31.2, -3, .5); await b.go(33.4, 0)
-	await b.carry(ko, [[38, 1]], pr, 0, 1.3); await b.flag("pr", 30); await b.go(42.4, .5); await b.wait(1); await b.go(48, .5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(55, player.global_position.z * .5, 1.0); await b.go(63.4, .5, .5); await b.go(71, .5); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(74.2, .8, .8)
+	await b.carry(ko, [[38, 1]], pr, 0, 1.3); await b.flag("pr", 30); await b.go(42.4, .5); await b.wait(1); await b.go(48, .5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(55, player.global_position.z * .5, 1.0); await b.go(63.4, .5, .5); await b.go(70, .5); await b.visi(vis); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(75.2, .5, .8)

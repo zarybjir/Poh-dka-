@@ -1,11 +1,14 @@
 extends Level
 ## 4-1: led, sněhové koule, sněhulákův nos, vítr na úzké cestě, oheň roztaví ledovou stěnu.
-var sn: Vec; var mr: Vec; var kr: Vec; var ky: Vec; var oh: Vec; var tr: Vec; var ku: Vec
+var sn: Vec; var mr: Vec; var kr: Vec; var ky: Vec; var oh: Vec; var tr: Vec; var ku: Vec; var led: Vec; var pm: Vec; var me: Vec; var ho: Hon
+const SV := [[78, -3, 7, 7, 0.0], [85, -3, 6, 6, -.6], [91, -2, 6, 6, -1.2], [99, -4, 6, 7, -1.8], [105, -3, 7, 6, -2.4], [112, -2, 6, 6, -3.0], [120, -3, 6, 6, -3.6], [126, -3, 7, 7, -4.2]]
 func build() -> void:
 	title = "Zasněžená pláň"
 	pole(-4, -3, 12, 6, 0); pole(8, -6, 15, 12, 0, 1); povrch(13, -2, 4, 5, 0); dira(9, -5, 3, 2); dira(18, 2, 3, 3); pole(23, -4, 8, 8, 0); pole(31, -1, 1, 3, 0)
-	pole(32, -3, 4, 6, 0); dira(36, -7, 16, 14); pole(36, -1, 5, 3, 0); pole(41, -2, 3, 4, 0); pole(44, 0, 8, 2, 0); pole(41, -5, 2, 3, 0); pole(52, -4, 9, 8, 0); pole(61, -1, 1, 3, 0); pole(62, -5, 13, 10, 0); pole(64, -2, 6, 4, 0, 1)
-	cesta([[-3, .5], [8, .5]], 2, 2); cesta([[23, .5], [36, .5]], 2, 2); cesta([[52, .5], [63, .5]], 2, 2); cesta([[70, .5], [73, .5]], 2, 2); start(-1, .5)
+	pole(32, -3, 4, 6, 0); dira(36, -7, 16, 14); pole(36, -1, 5, 3, 0); pole(41, -2, 3, 4, 0); pole(44, 0, 8, 2, 0); pole(41, -5, 2, 3, 0); pole(52, -4, 9, 8, 0); pole(61, -1, 1, 3, 0); pole(62, -5, 13, 10, 0); pole(64, -2, 6, 4, 0, 1); pole(75, -1, 3, 3, 0)
+	for q in SV: pole(q[0], q[1], q[2], q[3], q[4])
+	pole(97, -4, 2, 7, -1.8) if Game.diff == 0 else dira(97, -5, 2, 9); pole(118, -3, 2, 6, -3.6) if Game.diff == 0 else dira(118, -5, 2, 10); dira(133, -5, 2, 10); pole(135, -4, 11, 8, -4.2)
+	cesta([[-3, .5], [8, .5]], 2, 2); cesta([[23, .5], [36, .5]], 2, 2); cesta([[52, .5], [63, .5]], 2, 2); cesta([[70, .5], [82, .5], [94, 1], [104, -.5], [122, 0], [132, .5]], 2, 2); cesta([[135, .5], [144, .5]], 2, 2); start(-1, .5)
 	kulisa("sane", 6.4, -2.2, {"rot": 25}); kulisa("vezicka_led", 27, -9, {"plocha": 3}); kulisa("vezicka_led", 68, -9.5, {"plocha": 3}); kulisa("lampa", 24, -3.4); kulisa("lampa", 53, -3.4); kulisa("lampa", 71.5, -4); kulisa("chalupa", 1, -8, {"plocha": 4, "h": .25})
 	dej(Napoveda, 4, .5, {"veta": "u41_snehulak", "nez": "sn", "r": 2}); dej(Napoveda, 8.6, .5, {"veta": "u41_led", "r": 1.6}); dej(Napoveda, 34, .5, {"veta": "u41_vitr"}); dej(Napoveda, 56, .5, {"veta": "u41_ohen", "nez": "o1"})
 	sn = dej(Npc, 3.6, -1.9, {"model": "snehulak", "vyska": 1.3, "chce": "mrkev", "reci": ["snehulak_1", "snehulak_2"], "po": ["snehulak_3"], "da": "klic", "id": "sn"}); mr = dej(Nosit, 20.6, -4.6, {"model": "mrkev"}); dej(Brana, 31.5, .5, {"klic": true})
@@ -15,8 +18,18 @@ func build() -> void:
 	dej(Kasna, 25.6, -2.4, {}); dej(Kasna, 57.6, 2.8, {})
 	nepritel("kanka", 15, 0); nepritel("kanka", 28, 2, {"od": 1}); nepritel("letavka", 27, 0); nepritel("letavka", 45, 0, {"od": 1}); nepritel("pichlous", 55, 1.5, {"od": 1, "trasa": [[53, 1.6], [58, 1.6]]}); nepritel("kalamarnik", 66, 2.8, {"od": 1}); nepritel("kanka", 65, -3.4); nepritel("plivnik", 72, 3.4, {"od": 2}); nepritel("tlustokanka", 71, -2, {"od": 2})
 	rada_kapek(0, .5, 6, .5, 4); rada_kapek(10, .5, 20, .5, 6); rada_kapek(24, .5, 30, .5, 4); rada_kapek(37, .5, 41, .5, 3); rada_kapek(45, 1, 51, 1, 4); rada_kapek(64, 0, 69, 0, 4); kap([[42, -3.6]])
-	dej(Pismeno, 42, -4.2, {"cislo": 0}); dej(Pismeno, 9, 5.2, {"cislo": 1}); tr = dej(Truhla, 73.6, -3.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 30, 3.2, {}); dej(Cil, 72.6, .8)
+	dej(Pismeno, 42, -4.2, {"cislo": 0}); dej(Pismeno, 9, 5.2, {"cislo": 1}); tr = dej(Truhla, 73.6, -3.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 30, 3.2, {}); dej(Cil, 143, .6); dej(Kasna, 80, -1.6, {"dosah": 3.4}); dej(Stranka, 71.6, 3.6, {"kdyz": "taj"})
+	led = dej(Slovo, 74.0, .5, {"slovo": "LED", "cil": "MED", "id": "med", "model_z": "stena_led", "model_do": "med_hrnec", "vec": [2.4, 0, 0], "vec_z": [2.4, 0, 0], "mer_z": 1.0, "mer": 1.1, "rot": 90, "pis": [.6, 3.2, -1.6], "kol_z": [[1.2, 4, 3.6, 2.4, 2, 0]], "po": _medved, "tajne": {"V": ["LEV", Taj.lev.bind(self, 70.6, .6)]}}); pm = dej(Nosit, 64.4, 3.9, {"model": "pismeno_M", "odstin": "ff7a4d"}); dej(Nosit, 66.8, -4.2, {"model": "pismeno_V", "odstin": "ff7a4d"}); dej(Napoveda, 71.6, .5, {"veta": "u41_led2", "nez": "med", "vzdy": true})
+	ho = dej(Hon, 80, .5, {"druh": "lavina", "trasa": [[77, .5], [84, .5], [94, 1.2], [104, -.5], [114, 1], [122, 0], [133.4, .5]], "start": [85.6, .5, 2.2], "rychlost": 4.3, "veta": "lavina_1", "id": "lavina"}); rada_kapek(87, .5, 95, 1, 4); rada_kapek(100, -.5, 110, -.5, 5); rada_kapek(114, .5, 117, .5, 2); rada_kapek(121, 0, 131, .5, 5)
+	kulisa("vezicka_led", 141, -9, {"plocha": 3, "h": -3.9})
+## Ledová stěna se změní v hrnec medu, medvěd ho sní a odejde z cesty.
+func _medved() -> void:
+	var r := objev("medved", 79.4, .6, VOID, "medved"); await rekni("u41_med"); await dojdi(r, 77.4, .6, .7, .5); r.pose = "jasa"; Zvuk.play("prasknuti", .7); if led._b: led._b.visible = false
+	burst(Vector3(76.6, .8, .5), Color(1, .75, .2), 24); await cekej(.5); await rekni("u41_med2"); await dojdi(r, 79.0, 3.0, .9); r.pose = "sedi"; herci.erase("medved")
 func solve(b: Bot) -> void:
 	await b.go(3.4, -.6); await b.use(3.6, -1.9); await b.wait(.5); await b.until(func(): return not talking, 30); await b.go(7.6, .5); await b.go(9, 4.6, .4); await b.go(12, 2.6, .5); await b.go(15, .5); await b.gap(ku, -.2); await b.go(20.6, -.2, .4); await b.carry(mr, [[20.6, -.2], [15, .5, 1], [9, .5], [6, .5]], sn, .2, 1.3, ku, 0.0)
 	await b.flag("sn", 20); await b.go(7.6, .5); await b.go(15, .5); await b.gap(ku, 0); await b.go(22, 0, .5); await b.go(30, .5); await b.wait(1.2); await b.go(35, .5); await b.go(37, 0); await b.go(41.6, -.4); await b.go(42, -4.0); await b.go(42, 0); await b.go(43.4, .8); await b.go(52.8, 1); await b.go(54, 0)
-	await b.mix("o", {"y": ky, "r": kr}); await b.go(58.0, -1.6); await b.brush(59.4, -2.0); await b.flag("o1"); await b.wait(2); await b.go(60.4, .5); await b.go(63, .5); await b.go(70, .6, .5); await b.go(73, -2.4); await b.use(73.6, -3.6); await b.wait(1); await b.go(71.6, .8, .9)
+	await b.mix("o", {"y": ky, "r": kr}); await b.go(58.0, -1.6); await b.brush(59.4, -2.0); await b.flag("o1"); await b.wait(2); await b.go(60.4, .5); await b.go(63, .5); await b.go(70, .6, .5); await b.go(73, -2.4); await b.use(73.6, -3.6); await b.wait(1); await b.go(70, 1); await b.go(64.6, 2.4, .5); await b.carry(pm, [[70, 1.6]], led, -.7, .4); await b.flag("med"); await b.until(func(): return not talking, 60.0); await b.wait(.4); await b.go(78.6, .5); await b.go(84, .5)
+	await b.go(96.4, .9); if Game.diff > 0: await b.jump(99.8, .2)
+	await b.go(104, -.5, .5); await b.go(117.4, .5, .3); if Game.diff > 0: await b.jump(120.9, .2)
+	await b.go(132.4, .5, .3); await b.jump(136, .5); await b.go(142, .6, .8)
