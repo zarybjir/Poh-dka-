@@ -80,7 +80,7 @@ func _storm(c: Vector3, dt: float) -> void:
 		_bmat.set_shader_parameter("power", flash)
 	world.clouds.flash = flash
 	world.clouds.bolt = Vector4(_top.x, _top.y, _top.z, flash)
-	world.env.tonemap_exposure = world.base_exposure * (1.0 + flash * _near * 0.4)
+	world.env.tonemap_exposure = world.base_exposure * (1.0 + flash * _near * 0.25)
 
 func strike(c: Vector3, dist := 0.0) -> void:
 	var d := dist if dist > 0.0 else randf_range(1300.0, 5500.0)

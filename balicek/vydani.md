@@ -16,6 +16,7 @@ Hratelná verze, která se ještě ladí. Na skutečném Legion Go S zatím neby
 - Odražené světlo v údolích, stíny skalních výstupků, opar a nový tvar mraků.
 - Hejna kavčat, racků a hus, orli, kondoři a paraglidisté.
 - Vodopády s tříští.
+- Větvené blesky v bouřce, hustší vánice, výbuchy s objemovým kouřem a troskami. Déšť už nedeformuje obraz.
 - Pohled z kabiny a opravené ovládání nabídek gamepadem.
 
 ## Instalace nebo aktualizace

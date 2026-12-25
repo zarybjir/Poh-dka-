@@ -184,8 +184,8 @@ void main() {
 				float beer = exp(-od) * cp1 + exp(-od * 0.32) * 0.5 * (ph_m(c, 0.4) * 0.6 + 0.0318) + exp(-od * 0.09) * 0.25 * 0.0795775 * 1.8;
 				float powder = 1.0 - 0.45 * exp(-d * 90.0) * clamp(0.5 - c * 0.5, 0.0, 1.0);
 				vec3 S = st * beer * powder * 1.5 * sun_vis(p) + amb * mix(mix(0.45, 0.20, ovc), 1.05, hrel) * mix(1.0, 0.35 + 1.3 * textureLod(weather_tex, p.xz / 5200.0 + 0.2, 0.0).g, ovc);
-				S += u.amb.w * vec3(0.8, 0.9, 1.0) * 0.12;
-				if (u.bolt.w > 0.0) S += u.bolt.w * vec3(0.75, 0.82, 1.0) * 5.0 * exp(-length((p - u.bolt.xyz) * vec3(1.0, 1.6, 1.0)) / 520.0);
+				S += u.amb.w * vec3(0.8, 0.9, 1.0) * 0.05;
+				if (u.bolt.w > 0.0) S += u.bolt.w * vec3(0.72, 0.80, 1.0) * 1.9 * exp(-length((p - u.bolt.xyz) * vec3(1.0, 1.6, 1.0)) / 460.0);
 				float a = exp(-d * dt);
 				float w = ct * (1.0 - a);
 				cL += S * w;

@@ -179,7 +179,7 @@ func _sky(cfg: Dictionary) -> void:
 	env.glow_hdr_threshold = 2.2 / env.tonemap_exposure
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.07
+	env.adjustment_contrast = 1.07 + 0.10 * smoothstep(0.6, 0.85, float(weather.over))
 	env.adjustment_saturation = 1.10
 	we = WorldEnvironment.new()
 	we.environment = env
