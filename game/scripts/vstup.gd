@@ -21,7 +21,9 @@ static func smer(dev: String) -> Vector2:
 		if s.length() > .2: v += s.normalized() * (s.length() - .2) / .8
 	return v.limit_length(1.0)
 ## Všechna zařízení, která se můžou přidat.
-static func zarizeni() -> Array: var a := Input.get_connected_joypads().map(func(j): return "joy%d" % j); return a + ["kb1", "kb2"]
+static func zarizeni() -> Array:
+	var a := Input.get_connected_joypads().map(func(j): return "joy%d" % j); if Game.posledni.begins_with("joy") and not Game.posledni in a: a.append(Game.posledni)
+	return a + ["kb1", "kb2"]
 func tick() -> void:
 	if d == "vse": return
 	_pred = _ted; _ted = {}

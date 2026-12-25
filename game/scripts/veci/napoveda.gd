@@ -5,4 +5,4 @@ var said := false
 func tick(_dt: float) -> void:
 	if (not p.has("kdyz") or on()) and not (p.has("nez") and on("nez")) and near(p.get("r", 3.0), 3.0):
 		L.hint = p.get("napoveda", p.veta)
-		if not said and pl().is_on_floor() and not L.talking: said = true; if Game.diff < 2 or p.get("vzdy", false): L.jiskra_say(p.veta)
+		if not said and not p.get("tise", false) and pl().is_on_floor() and not L.talking: said = true; if Game.diff < 2 or p.get("vzdy", false): L.jiskra_say(p.veta)

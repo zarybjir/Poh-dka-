@@ -111,9 +111,15 @@ func clamp_floor(a: Vector3, g: Vector3) -> Vector3:
 	var last := a; var n := 12
 	for i in range(1, n + 1):
 		var q := a.lerp(g, float(i) / n); var h := floor_at(q.x, q.z)
-		if h < a.y - 2.5 or h > a.y + 1.1 or hole_at(q.x, q.z): break
+		if h < a.y - 2.5 or h > a.y + 1.1 or hole_at(q.x, q.z) or _za_branou(a, q): break
 		last = Vector3(q.x, h, q.z)
 	return last
+func _za_branou(a: Vector3, q: Vector3) -> bool:
+	for t in things:
+		if not (t is Brana) or t.open or absf(t.global_position.y - a.y) > 2.0: continue
+		var i := 0 if t.p.get("osa", "x") == "x" else 2; var g: Vector3 = t.global_position
+		if absf(a[2 - i] - g[2 - i]) < 4.5 and (a[i] < g[i]) != (q[i] < g[i] - .4 * signf(g[i] - a[i])): return true
+	return false
 func crate_top(c: Vector3, me: Vec) -> float:
 	var t := VOID
 	for q in things: if q is Bedna and q != me and Vector2(q.global_position.x - c.x, q.global_position.z - c.z).length() < .6 and q.global_position.y < c.y - .4: t = maxf(t, q.global_position.y + 1.0)
@@ -210,7 +216,9 @@ func parak(h: Hrac) -> Hrac:
 	return b
 func vidno(p: Vector3) -> bool: var q := p - cam.target; return absf(q.dot(Kamera.right())) < 7.0 and absf(q.dot(Kamera.up_dir())) < 6.0
 ## Všichni hráči se vrátí ke kašně.
-func do_kasny() -> void: for h in hraci: h._za = null; h.dead = false; h.bubble(checkpoint + Vector3(0, 0, [0, .7, -.7][h.por]), false)
+func do_kasny() -> void:
+	for t in things: if t is Hon or t is Vlak or t is Stoupa: t.respawn()
+	for h in hraci: h._za = null; h.dead = false; h.bubble(checkpoint + Vector3(0, 0, [0, .7, -.7][h.por]), false)
 func ke_kasne() -> void:
 	for h in hraci: h._za = null; h.dead = false; h.bubble(checkpoint + Vector3(0, 0, [0, .7, -.7][h.por]), true)
 ## Nejbližší hráč k místu p.

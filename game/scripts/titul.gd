@@ -38,7 +38,7 @@ func _difficulty() -> void:
 	v.add_child(Ui.button("Zpět", main, 36)); _swap(p)
 func _ask_new() -> void:
 	var p := PanelContainer.new(); var v := Ui.vbox(20); p.add_child(v); v.add_child(Ui.label("Uložený postup se smaže.", 48)); var n := Ui.button("Ponechat postup", main); v.add_child(n)
-	v.add_child(Ui.button("Smazat a začít znovu", func(): Game.save.hotovo = {}; Game.save.pismena = {}; Game.save.kapky = 0; Game.save.uvod = false; Game.save.zaver = false; Game.save.cepice = ""; Game.store(); _difficulty())); _swap(p)
+	v.add_child(Ui.button("Smazat a začít znovu", func(): Game.save.hotovo = {}; Game.save.pismena = {}; Game.save.kapky = 0; Game.save.uvod = false; Game.save.zaver = false; Game.save.cepice = ""; Game.save.cepice2 = {}; Game.save.stranky = []; Game.save.bonusy = []; Game.save.zapnuto = []; Game.save.honicka = 0; Game.store(); _difficulty())); _swap(p)
 func _credits() -> void:
 	var p := PanelContainer.new(); var v := Ui.vbox(16); p.add_child(v); var s := ScrollContainer.new(); s.set_meta("rolovat", true); _scr = s; s.custom_minimum_size = Vector2(1300, 800); v.add_child(s); var l := Ui.label(FileAccess.get_file_as_string("res://credits.txt"), 28, Ui.INK, Ui.font("baloo-2", 600)); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(1260, 0); s.add_child(l)
 	var b := Ui.button("Zpět", main); v.add_child(b); _swap(p); while is_instance_valid(s) and s.is_inside_tree(): s.scroll_vertical += int(Input.get_axis("nahoru", "dolu") * 24); await get_tree().process_frame

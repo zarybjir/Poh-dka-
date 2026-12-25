@@ -15,6 +15,11 @@ func build() -> void:
 		x += d; z = nz
 	ho = dej(Hon, 0, 0, {"druh": "guma", "trasa": tr_, "start": [5.0, 0.0, 2.6], "rychlost": 3.6, "zrychl": Hra.diff(.004, .008, .012), "id": "guma", "chycen": _chycen, "po": func(): _chycen(player)}); dej(Cil, x - 2, z, {"kdyz": "nikdy"})
 func began() -> void: jiskra_say("honicka_1")
+## Došla srdíčka všem: běh končí a počítá se.
+func ke_kasne() -> void:
+	if finished: return
+	for h in hraci: h._za = null; h.dead = true
+	_chycen(player)
 func _chycen(h: Hrac) -> void:
 	if finished: return
 	finished = true; mraz(true); var m := int(maxf(0.0, h.global_position.x)); var novy: bool = m > int(Game.save.honicka); Game.save.honicka = maxi(m, int(Game.save.honicka)); Zvuk.play("guma"); cam.shake = .8; burst(h.global_position + Vector3.UP * .5, Color("ff9db0"), 24, "prach"); h.rig.visible = false; Game.store()

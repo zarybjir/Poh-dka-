@@ -33,10 +33,12 @@ static func icon(n: String, s := 80.0) -> TextureRect:
 static func hbox(sep := 16) -> HBoxContainer: var b := HBoxContainer.new(); b.add_theme_constant_override("separation", sep); b.alignment = BoxContainer.ALIGNMENT_CENTER; return b
 static func vbox(sep := 16) -> VBoxContainer: var b := VBoxContainer.new(); b.add_theme_constant_override("separation", sep); b.alignment = BoxContainer.ALIGNMENT_CENTER; return b
 static func key(k: String, s := 58) -> Control:
-	var p := PanelContainer.new(); var b: StyleBox = box("znacka", 40, 4)
-	if k.length() > 1:
-		var f := StyleBoxFlat.new(); f.bg_color = Color("fff3d6"); f.border_color = INK; f.set_border_width_all(4); f.border_width_bottom = 8; f.set_corner_radius_all(int(s * .32)); f.content_margin_left = 18; f.content_margin_right = 18; f.content_margin_top = 2; f.content_margin_bottom = 6; b = f
+	var p := PanelContainer.new(); var b: StyleBox; var f := StyleBoxFlat.new()
+	if k.length() == 1: f.bg_color = Color("fff3d6"); f.border_color = INK; f.set_border_width_all(4); f.set_corner_radius_all(s); f.content_margin_left = 3; f.content_margin_right = 3; f.content_margin_top = 1; f.content_margin_bottom = 5; b = f
+	else:
+		f.bg_color = Color("fff3d6"); f.border_color = INK; f.set_border_width_all(4); f.border_width_bottom = 8; f.set_corner_radius_all(int(s * .32)); f.content_margin_left = 18; f.content_margin_right = 18; f.content_margin_top = 2; f.content_margin_bottom = 6; b = f
 	p.add_theme_stylebox_override("panel", b); var l := label(k, int(s * .62)); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.custom_minimum_size = Vector2(s, s); p.add_child(l); p.size_flags_vertical = Control.SIZE_SHRINK_CENTER; p.mouse_filter = Control.MOUSE_FILTER_IGNORE; return p
+static func metru(n: int) -> String: return "%d %s" % [n, "metr" if n == 1 else ("metry" if n in [2, 3, 4] else "metrů")]
 static func full(c: Control) -> Control: c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); return c
 static func center(par: Node, c: Control) -> Control: var cc := CenterContainer.new(); full(cc); par.add_child(cc); cc.add_child(c); return cc
 static func fade(par: Node, a := .45) -> ColorRect: var r := ColorRect.new(); r.color = Color(.2, .13, .22, a); full(r); par.add_child(r); return r

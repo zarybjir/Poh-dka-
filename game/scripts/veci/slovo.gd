@@ -74,7 +74,7 @@ func _tajne(h: Vec, c: String) -> void:
 	create_tween().tween_property(q, "position:y", 0.0, L.dl(.35)).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT); await L.cekej(.45); Zvuk.play("razitko", 1.2); Zvuk.play("promena", 1.3); await L.cekej(.3); L.konec_sceny(); await e[1].call()
 	if is_instance_valid(q): var tw := q.create_tween(); tw.tween_property(q, "scale", Vector3.ONE * .02, .3); tw.tween_callback(q.queue_free)
 	if stare: stare.visible = true
-	h.used = false; h.enabled = true; h.visible = true; h.go_home(); set_meta("taj", false); p.tajne.erase(c)
+	h.used = false; h.enabled = true; h.visible = true; h.go_home(); set_meta("taj", false); if not p.get("znovu", false): p.tajne.erase(c)
 func _promen() -> void:
 	var c := global_position + _v("vec") + Vector3.UP * .6; for k in 3: L.burst(c + Vector3((k - 1) * 1.1, 0, 0), [Color("4a3b86"), Color(1, .95, .8), Color(1, .75, .3)][k], 14, "hvezda" if k == 1 else "kapka")
 	Zvuk.play("promena"); var ma := _me("mer_z"); var me := _me("mer")

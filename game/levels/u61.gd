@@ -7,7 +7,7 @@ func build() -> void:
 	cesta([[-3, 0], [25, .5]], 2); cesta([[39, .5], [58, .5]], 2); start(-1, 0)
 	for q in [[58, -5.6], [62, -4.6], [54, -5]]: kulisa("houba_velka", q[0], q[1], {"plocha": 1.6})
 	dej(Houba, 16.0, -1.4); t1 = dej(Nosit, 19, -4, {"model": "kanka", "id": "t1", "svetlo": true}); dej(Napoveda, 15, .5, {"veta": "tecky_2", "nez": "te0"})
-	pa = dej(Hodiny, 24, 3.0); for i in 5: dej(Dlazdice, 27.4 + i * 2.4, [.5, 1.2, .2, -.5, .5][i], {"kdyz": "noc"}); dej(Napoveda, 24.6, .5, {"veta": "tecky_3", "nez": "noc"})
+	pa = dej(Hodiny, 24, 3.0); dej(Hodiny, 44.6, 3.4); for i in 5: dej(Dlazdice, 27.4 + i * 2.4, [.5, 1.2, .2, -.5, .5][i], {"kdyz": "noc"}); dej(Napoveda, 24.6, .5, {"veta": "tecky_3", "nez": "noc"})
 	t2 = dej(Nosit, 44, -3.4, {"model": "kanka", "id": "t2", "svetlo": true}); dej(Kasna, 41, 3.0, {"dosah": 3.8}); for i in 2: sk.append(dej(Sokl, 58.0 + i * 1.9, .5 + i * 1.9, {"chce": "kanka", "id": "te%d" % i})); rada_kapek(1, 0, 11, 0, 6); rada_kapek(28, .5, 38, .5, 5, 1.0); rada_kapek(51, .5, 56, .5, 4); dej(Cil, 62.6, 0, {"kdyz": "tecky"})
 	for q in [[22, -2], [46, 2], [52, 4], [60, 5]]: kulisa("kvetinac", q[0], q[1])
 func _process(dt: float) -> void:

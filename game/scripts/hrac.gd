@@ -250,7 +250,7 @@ func konec() -> void:
 	else: L.ke_kasne()
 func za(q: Hrac, plne: bool) -> void:
 	if dead: return
-	_do_bubliny(); _za = q; _za_t = 0.0; _za_a = global_position; _za_plne = plne
+	_do_bubliny(q.safe); _za = q; _za_t = 0.0; _za_a = global_position; _za_plne = plne
 func _let(dt: float) -> void:
 	if not is_instance_valid(_za) or _za.dead or _za == self:
 		var n := L.parak(self)
@@ -258,8 +258,8 @@ func _let(dt: float) -> void:
 		else: return            # ostatní se právě vracejí, bublina na ně počká
 	_za_t += dt; var doba := 3.0 if _za_plne else 1.1; var k := smoothstep(0, 1, minf(1.0, _za_t / (doba * .8))); global_position = _za_a.lerp(_za.global_position + Vector3(-.5 + por * .35, 1.5 + sin(_za_t * 3.0) * .1, .35), k) + Vector3.UP * sin(k * PI) * 1.2
 	if _za_t > doba and (_za.is_on_floor() or _za_t > doba + 4.0): var s := _za.global_position; _za = null; _z_bubliny(_za_plne); global_position = s + Vector3.UP * .35; safe = s; reset_physics_interpolation()
-func _do_bubliny() -> void:
-	dead = true; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.enabled = true; h.global_position = safe
+func _do_bubliny(kam := safe) -> void:
+	dead = true; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.enabled = true; h.global_position = kam
 	_bub.visible = true; rig.pose = "bublina"; rig.visible = true; _col.disabled = true; Zvuk.play("navrat")
 func _z_bubliny(plne: bool) -> void:
 	_bub.visible = false; dead = false; _col.disabled = false; inv = 1.5; velocity = Vector3.ZERO; _vy = 0; Zvuk.play("prasknuti"); if plne: hearts = max_hearts

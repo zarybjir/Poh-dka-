@@ -8,6 +8,7 @@ var cel := 0.0
 var s := 0.0
 var bezi := false
 var hotovo := false
+var _ceka := false
 var _v := 0.0
 var _cd := 0.0
 var _kus := []
@@ -54,7 +55,8 @@ func tick(dt: float) -> void:
 		return
 	if L.talking: return
 	var zadni := 1e9; for h in L.hraci: if not h.dead: zadni = minf(zadni, kde(h.global_position))
-	if zadni > 1e8: zadni = s + 6.0
+	if zadni > 1e8: _ceka = true; return
+	if _ceka: _ceka = false; s = clampf(zadni - Hra.diff(6.5, 5.0, 4.0), 0.0, s)   # po návratu z pádu má hráč náskok
 	var od := zadni - s; var v0: float = p.get("rychlost", 4.0) * Hra.diff(.62, .86, 1.0) + s * float(p.get("zrychl", 0.0))
 	# na nejlehčí obtížnost zpomalí, když je blízko, a hráče nepustí z dohledu
 	var k := 1.0; if od > 8.0: k = 1.9

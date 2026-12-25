@@ -61,7 +61,7 @@ func story(ids: Array, done: Callable) -> void:
 	_mode = "pribeh"; Zvuk.music("menu" if ids[0].begins_with("uvod") else "zaver")
 	for id in ids:
 		_clear(); var tk := _tok; var pic := _pic(id, Rect2(70, 110, 790, 860), true); _bk.add_child(pic); var m: ShaderMaterial = pic.material; create_tween().tween_method(func(v: float): m.set_shader_parameter("barva", v), 0.0 if id != "uvod_2" else 1.0, 1.0 if id not in ["uvod_2", "uvod_3"] else 0.0, 3.0)
-		var l := _lab(Zvuk.text(id), Rect2(960, 200, 680, 560), 50, Ui.font("baloo-2", 600), Ui.INK, HORIZONTAL_ALIGNMENT_LEFT); l.visible_characters = 0; var k := Ui.key(Game.key("skok"), 64); k.position = Vector2(1580, 900); _bk.add_child(k); Zvuk.play("stranka"); var dur := maxf(Zvuk.say(id), 2.0); var t := 0.0
+		var l := _lab(Zvuk.text(id), Rect2(950, 200, 610, 560), 46, Ui.font("baloo-2", 600), Ui.INK, HORIZONTAL_ALIGNMENT_LEFT); l.visible_characters = 0; var k := Ui.key(Game.key("skok"), 64); k.position = Vector2(1580, 900); _bk.add_child(k); Zvuk.play("stranka"); var dur := maxf(Zvuk.say(id), 2.0); var t := 0.0
 		while tk == _tok:
 			await get_tree().process_frame; t += get_process_delta_time(); l.visible_characters = int(t * 34); k.modulate.a = .5 + .5 * sin(t * 5.0)
 			if t > .5 and (Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("skok") or Input.is_action_just_pressed("pouzit")): break
@@ -97,7 +97,7 @@ func album() -> void:
 		var q: Array = Game.BONUSY[i]; var mam := Game.bonus_mam(q); var zap := Game.bonus(q[0]); var koupit: bool = not mam and q[4] > 0 and Game.save.kapky >= q[4]; var b := Button.new(); b.position = Vector2(910, 160 + i * 128); b.size = Vector2(770, 120); b.set_meta("bonus", q[0])
 		for e in [["normal", "karta"], ["focus", "karta_f"], ["hover", "karta_f"], ["pressed", "karta_f"], ["disabled", "tlac_v"]]: b.add_theme_stylebox_override(e[0], Ui.box(e[1], 44, 10))
 		_bk.add_child(b); var ic := Ui.icon(q[2], 88); ic.position = Vector2(20, 16); b.add_child(ic); ic.modulate = Color.WHITE if mam else Color(.3, .25, .35, .5)
-		var l := Ui.label(q[1], 36); l.position = Vector2(126, 12); b.add_child(l); var po := Ui.label(q[6] if q[0] != "honicka" or Game.save.honicka == 0 else "Rekord: %d metrů" % Game.save.honicka, 25, Ui.INK, Ui.font("baloo-2", 600)); po.position = Vector2(126, 58); po.size = Vector2(420, 58); po.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; po.add_theme_constant_override("line_spacing", -9); b.add_child(po)
+		var l := Ui.label(q[1], 36); l.position = Vector2(126, 12); b.add_child(l); var po := Ui.label(q[6] if q[0] != "honicka" or Game.save.honicka == 0 else "Rekord: " + Ui.metru(int(Game.save.honicka)), 25, Ui.INK, Ui.font("baloo-2", 600)); po.position = Vector2(126, 58); po.size = Vector2(420, 58); po.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; po.add_theme_constant_override("line_spacing", -9); b.add_child(po)
 		var h := Ui.hbox(4); h.position = Vector2(536, 30); h.size = Vector2(204, 60); h.alignment = BoxContainer.ALIGNMENT_END; b.add_child(h)
 		if mam: h.add_child(Ui.label(("Zapnuto" if zap else "Vypnuto") if q[5] == "prep" else "Hrát", 34, Color("2f7d3a") if zap or q[5] == "hra" else Ui.INK))
 		else:

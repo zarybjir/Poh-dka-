@@ -4,7 +4,7 @@ var kb: Vec; var ky: Vec; var gz: Vec; var st: Vec; var k := []; var h := []; va
 const G := "k1&k2&k3"
 func build() -> void:
 	title = "Leknínová tůň"
-	pole(-4, -3, 12, 6, 0); voda(8, -4, 14, 8, -.6); pole(22, -4, 10, 8, 0); pole(32, -4, 8, 8, 3); pole(40, -4, 6, 8, 6); pole(46, -4, 3, 8, 4.25); pole(49, -4, 12, 8, 3)
+	pole(-4, -3, 12, 6, 0); voda(8, -4, 14, 8, -.6); pole(22, -4, 10, 8, 0); pole(32, -4, 8, 8, 3); pole(40, -4, 6, 8, 6); pole(46, -4, 1, 8, 5.0); pole(47, -4, 2, 8, 4.0); pole(49, -4, 12, 8, 3)
 	voda(51, 4, 10, 4, 2.4); pole(56, 8, 4, 3, 3); voda(61, -4, 6, 8, 2.2); pole(67, -4, 11, 8, 3)
 	cesta([[-3, 0], [7.5, 0]], 2); cesta([[22, 0], [31, .5]], 2); cesta([[33, 0], [59, 0]], 2); cesta([[67, 0], [75, 0]], 2); start(-1, 0)
 	kulisa("mlyn", 56, -9.5, {"plocha": 5, "h": 3.25, "toci": "kolo", "kdyz": G, "osa_toc": Vector3.BACK}); kulisa("lampa", 4, -2.4); kulisa("cedule", 6.4, -2.2, {"rot": -45}); kulisa("lavicka", 27.5, -3.4); kulisa("plot", 70, -3.5); kulisa("plot", 72, -3.5); kulisa("sud", 50, 3.2); kulisa("sud", 50.9, 3.4)

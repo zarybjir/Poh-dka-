@@ -8,7 +8,7 @@ static func host(L: Level, x: float, z: float) -> void:
 static func bosa(L: Level) -> void:
 	L.jiskra_say("taj_bosa")
 	for h in L.hraci:
-		h.bosa = 22.0; h.bounce(9.0); L.burst(h.global_position, Color(1, .8, .4), 14, "hvezda")
+		h.bosa = maxf(h.bosa, 22.0); h.bounce(9.0); L.burst(h.global_position, Color(1, .8, .4), 14, "hvezda")
 	L.set_flag("taj", true)
 ## HORA → KORA: z hory se svlékne kůra.
 static func kora(L: Level, x: float, z: float) -> void:

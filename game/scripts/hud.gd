@@ -189,7 +189,7 @@ func resume() -> void:
 ## Konec Velké honičky: kolik metrů a rekord.
 func honicka(m: int, rekord: int, novy: bool) -> void:
 	_top.visible = false; var r := Control.new(); Ui.full(r); root.add_child(r); Ui.fade(r, .30); var p := PanelContainer.new(); Ui.center(r, p); var v := Ui.vbox(20); p.add_child(v)
-	for q in [["Velká honička", 70], ["%d metrů" % m, 110], ["Nový rekord" if novy else "Rekord: %d metrů" % rekord, 48]]: var h := Ui.label(q[0], q[1], Ui.INK, Ui.title() if q[1] != 48 else null); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h)
+	for q in [["Velká honička", 70], [Ui.metru(m), 110], ["Nový rekord" if novy else "Rekord: " + Ui.metru(rekord), 48]]: var h := Ui.label(q[0], q[1], Ui.INK, Ui.title() if q[1] != 48 else null); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h)
 	var b := Ui.hbox(24); v.add_child(b); var z := Ui.button("Znovu", func(): Main.I.play(L.id)); b.add_child(z); b.add_child(Ui.button("Zpět do knihy", func(): Main.I.album())); if novy: Zvuk.play("potlesk")
 	await get_tree().create_timer(.8).timeout; if is_instance_valid(z): z.grab_focus()
 func results() -> void:

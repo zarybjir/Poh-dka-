@@ -14,8 +14,9 @@ var _vet := []
 var _um := 0.0
 var _cek := 0.0
 var _zivy := false
+var _x0 := 0.0
 func setup() -> void:
-	enabled = false; m = Node3D.new(); add_child(m); m.visible = false; var q := model("vor", true, m); q.scale = Vector3(1.2, 1, 1.12); loko = model("vlak", true, m); loko.position = Vector3(2.55, -.55, 0)
+	_x0 = global_position.x; enabled = false; m = Node3D.new(); add_child(m); m.visible = false; var q := model("vor", true, m); q.scale = Vector3(1.2, 1, 1.12); loko = model("vlak", true, m); loko.position = Vector3(2.55, -.55, 0)
 	for a in [[-.9, -1], [.9, -1], [-.9, 1], [.9, 1]]: var k := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = .27; c.bottom_radius = .27; c.height = .14; k.mesh = c; k.material_override = Mats.get_mat("kov", true); Mats.tint(k, Color("d8433c")); k.rotation.x = PI / 2; k.position = Vector3(a[0], -.3, a[1]); m.add_child(k)
 	solid(Vector3(2.8, .3, 2.6), Vector3(0, -.15, 0), 1); solid(Vector3(.3, 3, 3), Vector3(1.5, 1.5, 0), 1); solid(Vector3(.3, 3, 3), Vector3(-1.55, 1.5, 0), 1); solid(Vector3(3.2, 3, .3), Vector3(0, 1.5, -1.45), 1); stoj.append(solid(Vector3(3.2, 3, .3), Vector3(0, 1.5, 1.45), 1)); _steny(false)
 	var x := global_position.x - 2.0
@@ -34,7 +35,7 @@ func tick(dt: float) -> void:
 		var zivi := L.hraci.filter(func(h): return not h.dead); _cek = _cek + dt if zivi.size() > 0 and zivi.all(func(h): return na(h) and h.is_on_floor()) else 0.0
 		if _cek > .35 and not L.talking: _start()
 		return
-	if L.talking: return
+	if L.talking or not L.hraci.any(func(h): return not h.dead): return
 	var x := global_position.x; var zb: float = float(p.do) - x; v = move_toward(v, minf(p.get("rychlost", 4.3) * Hra.diff(.85, 1.0, 1.15), maxf(.5, zb * 1.1)), dt * 2.6); var d := v * dt
 	global_position.x += d; for h in L.hraci: if na(h): h.global_position.x += d
 	for k in m.get_children(): if k is MeshInstance3D: k.rotate_object_local(Vector3.UP, d / .27)
@@ -61,6 +62,13 @@ func _rana(h: Hrac, e: Array) -> void:
 	mez -= 1.3; Zvuk.play("au"); e[0].rotation.y = .35; create_tween().tween_property(e[0], "rotation:y", 0.0, .7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); L.burst(h.global_position + Vector3.UP * .7, Color("7fcf5a"), 14, "list")
 	if Game.diff == 0: h.rig.play("au", .5); h.rig.squash(.3); L.cam.shake = .3
 	else: h.hurt(h.global_position + Vector3(.5, 0, 0))
+## Návrat ke kašně: vlak, koleje i větve se vrátí na začátek.
+func respawn() -> void:
+	if not bezi: return
+	bezi = false; v = 0.0; mez = 9.0; _cek = 0.0; _um = 0.0; _steny(false); L.zoom = 0.0; global_position.x = _x0; Zvuk.music(Game.WORLDS[L.world])
+	if is_instance_valid(gumak): gumak.queue_free()
+	for k in _kol: k.visible = true
+	for e in _vet: e[3] = false; e[4] = []; e[0].rotation.y = 0.0 if Game.diff == 0 else 1.25
 func _start() -> void:
 	bezi = true; _steny(true); Zvuk.play("pist"); L.set_flag("vlak_jede", true); gumak = Hon.gumak(); L.add_child(gumak); gumak.global_position = global_position + Vector3(-14, 9, 0); gumak.rotation.y = PI / 2
 	Zvuk.music("honicka"); await get_tree().create_timer(1.2, false).timeout; L.jiskra_say("guma_1")
