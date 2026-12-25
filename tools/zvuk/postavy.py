@@ -1,5 +1,5 @@
 """Hlasy postav. styl = směs přednastavených hlasů modelu Supertonic 3 (M1 až M5 mužské, F1 až F5 ženské), pasek = posun výšky i barvy hlasu (nad 1 menší a mladší),
-tempo = slabiky za sekundu bez pauz (klidné čtení pohádky má 4 až 4,8), nadech = násobek pauz mezi větami. NALADY mění hodnoty u některých vět (podle id)."""
+tempo = slabiky za sekundu bez pauz (klidné čtení pohádky má 4 až 4,8), nadech = násobek pauz mezi větami, stari = [síla chrapotu a třesu, násobek výšky] (starec.py). NALADY mění hodnoty u některých vět (podle id)."""
 import hashlib, json, os, re
 POSTAVY = {
  "vypravec":  dict(styl={"M1": 1}, tempo=4.4),
@@ -8,7 +8,7 @@ POSTAVY = {
  "vodnik":    dict(styl={"M5": .6, "M3": .4}, tempo=4.2, pasek=.96, bubliny=True),
  "drak":      dict(styl={"M2": 1}, tempo=4.4, pasek=.94),
  "kankal":    dict(styl={"M4": .7, "M1": .3}, tempo=4.7, pasek=1.18),
- "jezibaba":  dict(styl={"F5": .7, "F3": .3}, tempo=4.4, pasek=.97),
+ "jezibaba":  dict(styl={"F5": .7, "F3": .3}, tempo=3.9, pasek=.95, stari=[1.1, 1.18]),      # chraplavá stará bába
  "kral":      dict(styl={"M5": 1}, tempo=4.2),
  "princezna": dict(styl={"F4": 1}, tempo=4.5, pasek=1.04),
  "zajic":     dict(styl={"M1": .5, "F2": .5}, tempo=4.8, pasek=1.16),
