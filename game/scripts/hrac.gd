@@ -53,7 +53,7 @@ var hits := 0
 var _platv := Vector3.ZERO
 
 func _init() -> void:
-	platform_floor_layers = 0; platform_wall_layers = 0; collision_layer = 2; collision_mask = 1 | 8 | 16; floor_snap_length = .25; floor_max_angle = deg_to_rad(50); safe_margin = .02
+	platform_floor_layers = 0; platform_wall_layers = 0; collision_layer = 2; collision_mask = 1 | 8 | 16; floor_snap_length = .25; floor_max_angle = deg_to_rad(50); safe_margin = .02; wall_min_slide_angle = deg_to_rad(5)
 	_shp = CapsuleShape3D.new(); _shp.radius = .28; _shp.height = 1.0; _col = CollisionShape3D.new(); _col.shape = _shp; _col.position.y = .5; add_child(_col)
 func _ready() -> void:
 	var jako_k := por == 0 and Game.bonus("kankal"); rig = Rig.new("kankal_barevny" if jako_k else kdo); add_child(rig); if not jako_k: rig.hat(Game.cepice(kdo))
@@ -80,7 +80,9 @@ func _physics_process(dt: float) -> void:
 	var ctl := not frozen and _busy <= 0.0
 	var iv := vst.pohyb() if ctl else Vector2.ZERO
 	var w := Kamera.right() * iv.x - Kamera.up_dir() * iv.y
-	if Game.set_.pomoc_smer and iv.length() > .2: w = _assist(w)
+	if Game.set_.pomoc_smer and iv.length() > .2:
+		# pomoc nesmí držet postavu čelem v překážce, když páčka míří kolem ní
+		var rovne := _assist(w); if not is_on_wall() or _push_t > 0.0 or rovne.normalized().dot(get_wall_normal()) > -.9: w = rovne
 	_op -= dt; var fl := is_on_floor() or _op > 0.0
 	if fl: _coy = .16 if Game.diff == 0 else .1
 	else: _coy -= dt
