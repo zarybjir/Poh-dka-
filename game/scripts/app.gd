@@ -12,8 +12,10 @@ var cur := {}
 var loading: Control
 var _bar: ColorRect
 var _bar_l: Label
-var _aq_t := 0.0
-var _aq_bad := 0.0
+var pace := Pace.new()
+var perf: Label
+var _perf_t := 0.0
+var _pace_sig := ""
 var photo: Photo
 var updater: Updater
 var fade: ColorRect
@@ -21,8 +23,6 @@ var busy := false # probíhá přechod mezi obrazovkami
 var _wall := 0.0
 var _unfocused := false
 var _keep: Array[Resource] = []
-var _aq_good := 0.0
-var _aq_down := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -36,6 +36,10 @@ func _ready() -> void:
 	var fl := CanvasLayer.new()
 	fl.layer = 60
 	add_child(fl)
+	perf = Style.label("", 22, Style.INK, 600)
+	perf.position = Vector2(24, 8)
+	perf.visible = false
+	fl.add_child(perf)
 	fade = ColorRect.new()
 	fade.color = Color(0.02, 0.03, 0.04, 1)
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -66,6 +70,8 @@ func open_menu() -> void:
 	get_tree().paused = false
 	Sfx.ambience("hangar_room")
 	Sfx.music("menu")
+	Game.apply_viewport()
+	Engine.max_fps = Game.opt.fps
 	hangar = Hangar.new()
 	add_child(hangar)
 	hangar.setup()
@@ -88,7 +94,9 @@ func _clear_flight() -> void:
 		hangar = null
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST: Game.store()
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		pace.finish()
+		Game.store()
 
 func go(s: String) -> void:
 	if busy: return
@@ -139,6 +147,7 @@ func _unhandled_input(e: InputEvent) -> void:
 func pause() -> void:
 	if sim == null or sim.state != "play": return
 	sim.state = "pause"
+	_pace_sig = Pace.sig()
 	get_tree().paused = true
 	sim.hud.visible = false
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), true)
@@ -156,11 +165,13 @@ func resume() -> void:
 	get_tree().paused = false
 	sim.hud.visible = true
 	sim.state = "play"
+	pace.resumed(_pace_sig)
 
 func open_photo() -> void:
 	stack = []
 	_show()
 	sim.state = "photo"
+	_pace_sig = Pace.sig()
 	get_tree().paused = true
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), true)
 	if sim.gauges: sim.gauges.cockpit(false) # fotografie zvenku, pilot musí být celý
@@ -180,6 +191,7 @@ func quit_flight() -> void:
 		var id := str(cur.get("id", ""))
 		Game.save.best[id] = maxf(Game.save.best.get(id, 0.0), sim.score)
 		Game.save.credits += int(sim.score * 0.12)
+	pace.finish()
 	Game.store()
 	Sfx.voice.stream_paused = false
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), false)
@@ -257,7 +269,8 @@ func start(m: Dictionary) -> void:
 	sim.set_process(true)
 	sim.state = "intro"
 	Game.apply_viewport()
-	_aq_t = 0.0; _aq_bad = 1.0; _aq_good = 0.0; _aq_down = false
+	pace.version = updater.version
+	pace.begin(world, cfg.region)
 	busy = false
 	Sfx.ambience({"glockner": "winter_wind", "geiranger": "fjord", "zion": "fjord"}.get(cfg.region, "alpine_valley"))
 	_fade(0.0, 0.5)
@@ -303,15 +316,15 @@ func _warmup() -> void:
 		Mats.convert(e, world)
 		tmp.append(e)
 	sim.hud.warm = true
-	world.birds.warm(p)
-	world.precip.warm(p)
+	if world.birds: world.birds.warm(p)
+	if world.precip: world.precip.warm(p)
 	sim.combat.fire(p, Vector3(0, 0, 1), 0, 0.0, null, 0.2)
 	sim.combat.draw_tracers()
 	world.update(sim.cam.global_position, 0.0)
 	for i in 6: await get_tree().process_frame
 	sim.hud.warm = false
-	world.birds.clear()
-	if world.precip._bolt: world.precip._bolt.visible = false
+	if world.birds: world.birds.clear()
+	if world.precip and world.precip._bolt: world.precip._bolt.visible = false
 	for m in sim.muzzle: m.visible = false
 	for n in tmp: if is_instance_valid(n): n.queue_free()
 	sim.combat.bp.clear(); sim.combat.bv.clear(); sim.combat.bl.clear(); sim.combat.bt.clear(); sim.combat.bd.clear(); sim.combat.bo.clear()
@@ -403,6 +416,7 @@ func _over(r: Dictionary) -> void:
 		if id == "vycvik": sv.tutorial = true
 	r.credits += int(r.score * (0.12 if r.win or cur.get("mode", "") == "endless" else 0.04))
 	sv.credits += r.credits
+	pace.finish()
 	Game.store()
 	if Game.args.has("mission"):
 		print("VÝSLEDEK ", r)
@@ -420,30 +434,11 @@ func _process(dt: float) -> void:
 	var now := Time.get_unix_time_from_system()
 	if now - _wall > 5.0 and _wall > 0.0 and sim and sim.state == "play" and OS.has_feature("template"): pause()
 	_wall = now
-	if sim == null or sim.state != "play" or not Game.opt.auto_quality or not OS.has_feature("template"): return
-	# automatické rozlišení podle vytížení grafiky; při výkonové rezervě se obraz zase zostří
-	_aq_t += dt
-	if _aq_t < 5.0: return
-	var tgt: float = 1.0 / (Game.opt.fps if Game.opt.fps > 0 else 60)
-	var gpu := RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()) * 0.001
-	var load_ := gpu * 1.08 / tgt if gpu > 0.0001 else dt / tgt / 1.12
-	_aq_bad = lerpf(_aq_bad, load_, 0.02)
-	_aq_good = _aq_good + dt if _aq_bad < 0.74 else 0.0
-	var v := get_viewport()
-	var top: float = [0.50, 0.59, 0.67, 0.77][Game.opt.quality]
-	var s := v.scaling_3d_scale
-	var full: int = [20, 28, 40, 56][Game.opt.quality]
-	if _aq_bad > 1.0 and world and world.clouds and world.clouds.steps > 22:
-		# nejdřív levnější mraky, ostrost obrazu až potom
-		world.clouds.steps = 22
-		_aq_down = true
-	elif _aq_bad > 1.0 and s > 0.51:
-		s = maxf(s - 0.05, 0.50)
-		_aq_down = true
-	elif _aq_good > (30.0 if _aq_down else 8.0) and s < top - 0.01 and gpu > 0.0001: s = minf(s + 0.05, top)
-	elif _aq_good > 45.0 and world and world.clouds and world.clouds.steps < full: world.clouds.steps = full
-	else: return
-	v.scaling_3d_scale = s
-	_aq_t = 0.0
-	_aq_good = 0.0
-	_aq_bad = 0.9
+	var live := sim != null and sim.state in ["play", "intro"] and loading == null and not get_tree().paused
+	if live: pace.frame(dt)
+	perf.visible = live and (Game.opt.perf or Game.args.has("perf"))
+	if perf.visible:
+		_perf_t -= dt
+		if _perf_t <= 0.0:
+			perf.text = pace.text
+			_perf_t = 0.4

@@ -7,7 +7,7 @@ const OPTS := "user://nastaveni.json"
 var args := {}
 var save := {credits = 0, plane = "p1", owned = ["p1"], upgrades = {}, paint = {}, medals = {}, best = {}, tutorial = false, found = {}, stats = {flights = 0, kills = 0, rings = 0, tricks = 0, time = 0.0}}
 var opt := {quality = 2, auto_quality = true, fps = 60, assist = 1, aim = 1, invert = false, sens = 1.0, fov = 62.0, shake = 1.0, blur = false, gforce = true, rumble = true, deadzone = 0.12,
-	vol_master = 0.9, vol_music = 0.65, vol_sfx = 0.9, vol_voice = 1.0, subtitles = true, fullscreen = true, difficulty = 1, units = 0, update = true}
+	vol_master = 0.9, vol_music = 0.65, vol_sfx = 0.9, vol_voice = 1.0, subtitles = true, fullscreen = true, perf = false, pace = {}, difficulty = 1, units = 0, update = true}
 var using_pad := true
 var pad_kind := "xbox"
 var _pend := {}
@@ -61,7 +61,7 @@ func apply_options() -> void:
 	for b: Array in [["Master", "vol_master"], ["Hudba", "vol_music"], ["Efekty", "vol_sfx"], ["Hlas", "vol_voice"]]:
 		var i := AudioServer.get_bus_index(b[0])
 		if i >= 0: AudioServer.set_bus_volume_db(i, linear_to_db(maxf(opt[b[1]], 0.0001)))
-	Engine.max_fps = [40, 60, 90, 0][clampi([40, 60, 90, 0].find(opt.fps), 0, 3)] if opt.fps in [40, 60, 90] else 0
+	Engine.max_fps = opt.fps if opt.fps in [40, 60, 90] else 0
 	if DisplayServer.get_name() != "headless" and not args.has("windowed") and not args.has("shot") and OS.has_feature("template"):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if opt.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 	apply_viewport()

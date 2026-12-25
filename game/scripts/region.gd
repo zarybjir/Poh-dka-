@@ -37,6 +37,7 @@ var shadow_img: Image # hranice stínu hor 1024² pro výpočty na CPU
 var gi_img: Image
 var minmax: Image # 512², listy 192 m přes FAR
 var mm_levels: Array[PackedFloat32Array] = []
+var t_hmax: ImageTexture
 var _rd: RenderingDevice
 var _near_tex: RID
 var _far_tex: RID
@@ -129,6 +130,12 @@ func precompute(sun: Vector3) -> void:
 	t_far_shadow = ImageTexture.create_from_image(_run("r32", 0, FAR, 1024, sun, Image.FORMAT_RF))
 	minmax = _run("f32", 2, FAR, 512, sun, Image.FORMAT_RGBAF)
 	_build_pyramid()
+	# nejvyšší místa dlaždic pro rychlé odrazy na vodě
+	var hm := PackedFloat32Array()
+	for l in mm_levels.size():
+		var n := 512 >> l
+		for i in n * n: hm.append(mm_levels[l][i * 2 + 1])
+	t_hmax = ImageTexture.create_from_image(Image.create_from_data(512, 512, true, Image.FORMAT_RF, hm.to_byte_array()))
 	for r: RID in _shader.values(): _rd.free_rid(r)
 	for r: RID in [_near_tex, _far_tex, _samp]: _rd.free_rid(r)
 	_rd.free()

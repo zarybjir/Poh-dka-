@@ -282,6 +282,7 @@ func _terrain(cfg: Dictionary) -> void:
 	m.set_shader_parameter("t_normal", region.t_normal)
 	m.set_shader_parameter("t_far_normal", region.t_far_normal)
 	m.set_shader_parameter("t_water", region.t_water)
+	if region.t_hmax: m.set_shader_parameter("t_hmax", region.t_hmax)
 	m.set_shader_parameter("t_det_a", _det_a)
 	m.set_shader_parameter("t_det_n", _det_n)
 	m.set_shader_parameter("det_mean", _det_mean)

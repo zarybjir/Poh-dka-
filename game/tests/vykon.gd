@@ -18,6 +18,9 @@ func _ready() -> void:
 	cam.rotation.y = -yaw
 	w.update(p, 0.0)
 	for i in 90: w.update(p, 0.016)
+	if a.has("tempo"):
+		_tempo(w)
+		return
 	if a.has("zakryt"):
 		await _zakryt(w, cam, int(a.zakryt))
 		return
@@ -76,7 +79,28 @@ func _ready() -> void:
 			w.birds.step(p, dt))
 		add.call("celé", func() -> void: w.update(p, dt))
 	_vypis(t)
-	for q in get_children(): if q is Sim and "PR" in q.hud: print("VYKON ", q.hud.PR)
+	get_tree().quit()
+
+## Řízení plynulosti na vymyšlených kartách: g = doba grafiky při plném rozlišení
+func _tempo(w: World) -> void:
+	Game.args["pace"] = "1"
+	for g0: float in [8.0, 14.0, 17.0, 19.0, 22.0, 26.0, 32.0, 45.0]:
+		for rep in 2:
+			var p := Pace.new()
+			p.begin(w, "zk%d" % int(g0))
+			var t := 0.0
+			while t < 120.0:
+				var gg: float = g0 * 0.001 * (0.3 + 0.7 * pow(p.s / Pace.top(), 2.0)) * (0.94 if p.steps <= 22 else 1.0)
+				var lim := 1.0 / p.fps if p.fps > 0 else 0.0083
+				var m := maxf(gg * 1.03, lim)
+				p.decide(m, minf(maxf(gg, lim * 0.55), m)) # čip při rezervě zpomalí
+				t += 2.0
+				p._time = t
+			print("TEMPO grafika ", g0, " ms, let ", rep + 1, ": rozlišení %.2f mraky %d limit %d, změn %d " % [p.s, p.steps, p.fps, p._changes.size()], p._changes)
+			p._all.resize(200)
+			p._all.fill(0.016)
+			p.finish()
+	print(FileAccess.get_file_as_string(Pace.LOG))
 	get_tree().quit()
 
 ## Ověření zákrytu: stejný pohled s vynechanými díly a bez vynechání musí dát stejný obraz
@@ -195,7 +219,6 @@ func _boj(w: World) -> void:
 		if t3 - t0 > 6000: print("VYKON zásek snímek %d logika %.1f obraz %.1f svět %.1f stav %s poslední zvuk %s" % [i, (t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (t3 - t2) / 1000.0, s.mission.progress.replace("\n", " "), Sfx.last if "last" in Sfx else ""])
 		if i % 60 == 0: await get_tree().process_frame
 	_vypis(t)
-	for q in get_children(): if q is Sim and "PR" in q.hud: print("VYKON ", q.hud.PR)
 	get_tree().quit()
 
 func _vypis(t: Dictionary) -> void:

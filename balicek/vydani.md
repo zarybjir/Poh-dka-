@@ -7,10 +7,14 @@ Letecká hra nad skutečnými horami pro Lenovo Legion Go S se systémem SteamOS
 - Pět letadel, vylepšení a zbarvení.
 - Počasí, denní doba, turbulence, stoupavé proudy, přetížení a fotorežim.
 
-Hratelná verze, která se ještě ladí. Na skutečném Legion Go S zatím nebyla vyzkoušena, plynulost proto není ověřená. Kvalitu obrazu lze změnit v nastavení.
+Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dolaďuje. Kvalitu obrazu lze změnit v nastavení.
 
 ## Novinky
 
+- Plynulejší let při stejné kvalitě obrazu: zvuky, písmo a efekty se připraví už při načítání, takže první výstřel, výbuch ani přílet protivníka hru nezastaví.
+- Díly krajiny a lesa schované za hřebeny se nekreslí, stromy v okolí se počítají na jiném jádru procesoru.
+- Rozlišení se už nemění po malých krocích. Hra jednou změří výkon, nastaví se a volbu si pro danou oblast zapamatuje. Když 60 snímků nejde udržet, drží na displeji 120 Hz pravidelných 40 snímků v ostřejším obraze.
+- V nastavení je nový ukazatel výkonu. Přehled posledního letu se ukládá do `~/.local/share/nad-hrebeny/vykon.txt`.
 - Kaňony Zion a Narrows, údolí Lauterbrunnen a severní stěna Eigeru se čtyřmi novými misemi a třemi časovkami.
 - Povrch skal vychází ze skutečného laserového měření, hory v původních oblastech jsou členitější.
 - Odražené světlo v údolích, stíny skalních výstupků, opar a nový tvar mraků.

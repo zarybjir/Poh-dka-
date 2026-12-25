@@ -91,7 +91,10 @@ func _load_step(n: int) -> void:
 ## Volá se při načítání mise: počká na zbylé zvuky a připraví smyčky, které zazní až za letu
 func finish_loading(jet: bool, sample: String) -> void:
 	while not (_todo.is_empty() and _wait.is_empty()):
-		_load_step(6)
+		var t0 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < 30 and not (_todo.is_empty() and _wait.is_empty()):
+			_load_step(8)
+			OS.delay_msec(1)
 		await get_tree().process_frame
 	var l: Array[String] = ["wind_cabin", "wind_whistle", "stall_buffet", "stall_warning", "fire_loop", "damage_rattle", "gun_loop_mg", "gun_loop_cannon"]
 	l.append_array(["lock_beep", "lock_tone"])

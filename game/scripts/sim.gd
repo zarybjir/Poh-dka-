@@ -234,10 +234,22 @@ func _on_damage(_a: Aircraft, d: float) -> void:
 	elif f < 0.55: Sfx.say("engine_damaged")
 
 func _process(dt: float) -> void:
-	dt = minf(dt, 0.05)
 	if state == "pause" or state == "photo": return
+	dt = _even(minf(dt, 0.05))
 	advance(dt)
 	render(dt)
+
+## Vyrovná drobné kolísání času mezi snímky, aby pohyb neposkakoval. Součet času zůstává přesný.
+var _ev := 0.0
+var _ev_e := 0.0
+func _even(dt: float) -> float:
+	if _ev <= 0.0 or dt > 0.045 or dt > _ev * 2.2:
+		if _ev <= 0.0: _ev = dt
+		return dt
+	_ev = lerpf(_ev, dt, 0.08)
+	var out := _ev + clampf((_ev_e + dt - _ev) * 0.1, -0.1 * _ev, 0.1 * _ev)
+	_ev_e += dt - out
+	return maxf(out, 0.001)
 
 func advance(dt: float) -> void:
 	var sdt := dt * slow

@@ -24,6 +24,7 @@ uniform float wtime = 0.0;
 uniform float sea_level = -1000.0;
 uniform sampler2D t_far_water : filter_nearest, repeat_disable;
 uniform float far_water = 0.0;
+uniform sampler2D t_hmax : filter_nearest_mipmap, repeat_disable; // nejvyšší místo dlaždice 192 m, výš v mipmapách větších
 uniform float dbg = 0.0;
 uniform vec3 water_deep : source_color = vec3(0.012, 0.045, 0.05);
 uniform vec3 sky_amb = vec3(0.3, 0.4, 0.55);
@@ -298,8 +299,21 @@ void fragment() {
 			int steps = quality > 1 ? 52 : 26;
 			float kst = quality > 1 ? 0.045 : 0.10;
 			float pt = 0.0;
+			int lv = 2;
+			vec2 rs = step(0.0, r.xz), ri = 1.0 / (abs(r.xz) + 1e-5);
 			for (int i = 0; i < steps; i++) {
 				vec3 s = vec3(p.x, wl, p.y) + r * t;
+				// nad nejvyšším místem dlaždice paprsek přeskočí na její konec
+				float cs = 192.0 * float(1 << lv);
+				vec2 cq = (s.xz + FAR_SIZE * 0.5) / cs;
+				if (s.y > texelFetch(t_hmax, clamp(ivec2(floor(cq)), ivec2(0), ivec2((512 >> lv) - 1)), lv).r + 1.0) {
+					vec2 ex = abs(floor(cq) + rs - cq) * cs * ri;
+					t += min(ex.x, ex.y) + 1.0;
+					pt = t;
+					lv = min(lv + 1, 5);
+					continue;
+				}
+				if (lv > 0) { lv--; continue; }
 				float h = height_lin(s.xz);
 				if (h > s.y) {
 					float a = pt, b = t;

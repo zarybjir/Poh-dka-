@@ -25,6 +25,7 @@ var base_h: Array[float] = []
 var _cells := {} # Vector2i -> Array[MultiMeshInstance3D]
 var tint_mul := 1.0
 var horizon: Horizon
+var _jobs := {} # dlaždice počítané na pozadí: klíč -> [úloha, výsledek]
 var hidden_n := 0
 
 func setup(w: World) -> void:
@@ -233,7 +234,13 @@ func _mesh_cells(c: Vector3) -> void:
 	var r := int(ceil(R / MC)) + 1
 	var cx := int(floor((c.x + Region.NEAR * 0.5) / MC))
 	var cz := int(floor((c.z + Region.NEAR * 0.5) / MC))
-	var budget := 1 if world.wtime > 0.5 else 999 # za letu jedna dlaždice na snímek
+	var live := world.wtime > 0.5 # za letu se dlaždice počítají na jiném jádru
+	for k: Vector2i in _jobs.keys():
+		if not WorkerThreadPool.is_task_completed(_jobs[k][0]): continue
+		WorkerThreadPool.wait_for_task_completion(_jobs[k][0])
+		_cells[k] = _build_cell(_jobs[k][1][0])
+		_jobs.erase(k)
+		break # nejvýš jedna hotová na snímek
 	var g := world.region.ground(c.x, c.z)
 	if c.y - g > R + 60.0: r = -1
 	# buňky, kde už jsou všechny stromy dál než hranice sítí, se nekreslí vůbec
@@ -245,42 +252,45 @@ func _mesh_cells(c: Vector3) -> void:
 	for z in range(cz - r, cz + r + 1):
 		for x in range(cx - r, cx + r + 1):
 			var k := Vector2i(x, z)
-			if _cells.has(k) or x < 0 or z < 0 or x > 255 or z > 255: continue
+			if _cells.has(k) or _jobs.has(k) or x < 0 or z < 0 or x > 255 or z > 255: continue
 			var mx := (x + 0.5) * MC - Region.NEAR * 0.5 - c.x
 			var mz := (z + 0.5) * MC - Region.NEAR * 0.5 - c.z
 			if mx * mx + mz * mz > (R + MC) * (R + MC): continue
-			if budget <= 0: return
-			budget -= 1
-			_cells[k] = _build_cell(x, z)
+			if not live:
+				_cells[k] = _build_cell(_cell_data(x, z))
+				continue
+			if _jobs.size() >= 3: return
+			var res := []
+			_jobs[k] = [WorkerThreadPool.add_task(_job.bind(x, z, res)), res]
 	if _cells.size() > 70:
 		for k: Vector2i in _cells.keys():
 			if maxi(absi(k.x - cx), absi(k.y - cz)) > int(ceil(R / MC)) + 2:
 				for n in _cells[k]: n.queue_free()
 				_cells.erase(k)
 
-func _build_cell(x: int, z: int) -> Array:
-	var out := []
-	if has_[int(z * MC / CH) * 64 + int(x * MC / CH)] == 0: return out
+## Stromy jedné dlaždice jako hotová data pro grafiku; smí běžet na jiném jádru
+func _cell_data(x: int, z: int) -> Dictionary:
 	var by := {}
+	if has_[int(z * MC / CH) * 64 + int(x * MC / CH)] == 0: return by
 	var n := int(MC / CELL)
 	for j in n:
 		for i in n:
 			var t := tree_at(x * n + i, z * n + j)
-			if t.is_empty(): continue
-			if not by.has(t.sp): by[t.sp] = []
-			by[t.sp].append(t)
+			if t.is_empty() or tri_mesh[t.sp] == null: continue
+			if not by.has(t.sp): by[t.sp] = PackedFloat32Array()
+			var b := Basis(Vector3.UP, t.yaw).scaled(Vector3.ONE * t.s)
+			by[t.sp].append_array([b.x.x, b.y.x, b.z.x, t.p.x, b.x.y, b.y.y, b.z.y, t.p.y, b.x.z, b.y.z, b.z.z, t.p.z, t.r, t.tint, 0.0, 0.0])
+	return by
+
+func _build_cell(by: Dictionary) -> Array:
+	var out := []
 	for sp: int in by:
-		if tri_mesh[sp] == null: continue
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
 		mm.mesh = tri_mesh[sp]
-		var l: Array = by[sp]
-		mm.instance_count = l.size()
-		for i in l.size():
-			var t: Dictionary = l[i]
-			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, t.yaw).scaled(Vector3.ONE * t.s), t.p))
-			mm.set_instance_custom_data(i, Color(t.r, t.tint, 0, 0))
+		mm.instance_count = by[sp].size() / 16
+		mm.buffer = by[sp]
 		var m := MultiMeshInstance3D.new()
 		m.multimesh = mm
 		m.material_override = mm_mat
@@ -289,7 +299,12 @@ func _build_cell(x: int, z: int) -> Array:
 		out.append(m)
 	return out
 
+func _job(x: int, z: int, res: Array) -> void:
+	res.append(_cell_data(x, z))
+
 func _exit_tree() -> void:
+	for k in _jobs: WorkerThreadPool.wait_for_task_completion(_jobs[k][0])
+	_jobs.clear()
 	for k in _inst: RenderingServer.free_rid(_inst[k][0])
 	for r in _pool: RenderingServer.free_rid(r)
 	_inst.clear()
