@@ -2,7 +2,7 @@ class_name Kalamar
 extends Vec
 ## Kalamář: kdo si do něj namočí štětec, tomu se nad prázdnem kreslí pod nohama cesta z inkoustu. Ostatní po ní mohou jít také.
 ## metry = kolik cesty nakreslí, schne = za kolik sekund se kus cesty vypije, naznak [[x,z],...] = čárkovaný návrh trasy, y = výška cesty.
-const KROK := .72
+const KROK := .5
 var _zb := {}          # hráč → zbývající metry
 var _kap := {}         # hráč → kapka nad hlavou
 var _cary := []        # [uzel, stáří]

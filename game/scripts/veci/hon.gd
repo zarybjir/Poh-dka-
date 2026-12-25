@@ -80,6 +80,7 @@ func tick(dt: float) -> void:
 ## Guma vymaže i věci kolem cesty. Když honička skončí, všechno se zase dokreslí.
 var _pryc := []
 func _gumuj(c: Vector3) -> void:
+	for k in L.things: if k is Kalamar: k.vysaj(c, 1.7)
 	for k in L.things: if k is Kulisa and k.m and not k in _pryc and Vector2(k.global_position.x - c.x, k.global_position.z - c.z).length() < 4.6: _pryc.append(k); L.kresli(k.m, .7, 1.0, 0.0, false)
 func _dokresli() -> void:
 	for k in _pryc: if is_instance_valid(k): L.kresli(k.m, 1.4, 0.0, 1.0, k == _pryc[0])

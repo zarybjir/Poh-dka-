@@ -1,12 +1,17 @@
 extends Level
 ## 5-3: hradby, tři pečeti (melodie, dlaždice, tvar), finále s Kaňkalem a jeho vybarvení.
-var ml: Vec; var pt: Vec; var ko: Vec; var so: Vec; var boss_: Boss; var tr: Vec; var _konec := false; var kon: Konec; var pis := []; var sok := []
+var ml: Vec; var pt: Vec; var ko: Vec; var so: Vec; var boss_: Boss; var tr: Vec; var _konec := false; var kon: Konec; var pis := []; var sok := []; var kal := []; var hon_: Vec
 func build() -> void:
 	title = "Inkoustový trůn"
 	pole(-4, -3, 12, 6, 0); pole(8, -6, 18, 12, 0); pole(26, -1, 2, 3, 0); pole(28, -4, 6, 8, 0); dira(34, -4, 6, 8); pole(40, -4, 6, 8, 0); pole(46, -1, 2, 3, 0)
 	kruh(58, .5, 10.6, 0); pole(14, 6, 3, 2, 0)
 	cesta([[-3, .5], [34, .5]], 2); cesta([[40, .5], [58, .5]], 2); for c in ter.cells: if Vector2(c.x + .5 - 58, c.y + .5 - .5).length() < 3.0: ter.cells[c][1] = 1
-	start(-1, .5)
+	# předehra: Vypravěč vygumoval most, cestu si hráč kreslí a guma ji za ním maže
+	pole(-33, -3, 7, 7, 0); dira(-26, -7, 9, 14); pole(-17, -1, 3, 3, 0); dira(-14, -7, 10, 14); cesta([[-32, .5], [-26, .5]], 2)
+	start(-31, .5); kal = [dej(Kalamar, -27.2, -1.6, {"naznak": [[-26, .5], [-17, .5]], "metry": 11.0, "id": "kal1"}), dej(Kalamar, -15.4, -.4, {"naznak": [[-14, .5], [-4, .5]], "metry": 12.0, "id": "kal2", "mer": .34})]
+	dej(Napoveda, -28.4, .5, {"veta": "kalamar", "nez": "kal1", "r": 2.4}); hon_ = dej(Hon, -33, .5, {"druh": "guma", "trasa": [[-33, .5], [-16, .5], [-3, .5]], "start": [-24.6, .5, 1.6], "rychlost": 3.5, "id": "guma"})
+	for i in 5: kap([[-25 + i * 1.8, .5 + sin(i * 1.4) * 1.1, 0.0], [-13 + i * 1.9, .5 - sin(i * 1.4) * 1.1, 0.0]])
+	dej(Kasna, -1.4, -1.8, {"dosah": 3.2}); kulisa("svicen", -31, -2.4); kulisa("knihy_stoh", -29.4, -2.4) if Mats.has("knihy_stoh") else null
 	for q in [[1, -5.2], [5, -5.2]]: kulisa("zamek_zed", q[0], q[1], {"plocha": 1.8, "h": .25})
 	kulisa("zamek_vez", 12, -10, {"plocha": 2.6, "h": .5}); kulisa("zamek_vez", 22, -10, {"plocha": 2.6, "h": .5}); kulisa("okno_vitraz", 17, -7.4, {"plocha": 1.4, "h": .25}); kulisa("trun", 67.2, 4.4, {"rot": -90}); kulisa("brk_velky", 60, -13, {"plocha": 2.5, "h": .5}); kulisa("okno_vitraz", 55, -12, {"plocha": 1.6, "h": .25}); kulisa("okno_vitraz", 64.6, -10.4, {"plocha": 1.6, "h": .25}); kulisa("svicen", 9, -5.2); kulisa("svicen", 25, -5.2); kulisa("svicen", 41, -3.4); kulisa("svicen", 45, -3.4); kulisa("svicen", 41, 3.4); kulisa("svicen", 45, 3.4)
 	dej(Napoveda, 10, .5, {"veta": "u53_pecete", "nez": "mel&dl&ko"}); dej(Napoveda, 31, .5, {"veta": "u53_most", "nez": "p1"}); dej(Napoveda, 48.4, .5, {"veta": "u53_boss", "vzdy": true, "r": 2.6, "nez": "boss"})
@@ -49,6 +54,7 @@ func _nekonec(r: Array) -> void:
 	for i in 3: fountain(Vector3(56 + i * 3, 1.5, 1)); await cekej(.3)
 	set_flag("konec", true); konec_sceny()
 func solve(b: Bot) -> void:
+	await b.go(-28.2, -1.2); await b.use(-27.2, -1.6); await b.go(-26.6, .5); await b.go(-16.4, .5); await b.use(-15.4, -.4); await b.go(-14.4, .5); await b.go(-3, .5)
 	await b.go(9.4, -1); await b.melody(ml); await b.go(16.6, -.5); await b.go(18.2, -4.4)
 	var cs := [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1]] if Game.diff == 0 else [[0, 0], [0, 1], [0, 2]]
 	if Game.diff > 0: cs = [[0, 2], [0, 1], [0, 0], [1, 0], [1, 1], [2, 1], [2, 0], [3, 0], [3, 1], [3, 2], [2, 2]]; await b.go(18.2, -2.4)

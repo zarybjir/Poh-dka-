@@ -19,7 +19,7 @@ func build() -> void:
 	rada_kapek(3, 0, 10, 0, 5); rada_kapek(12, 0, 14, 0, 3, 1.3); rada_kapek(16, 1, 28, 1, 7); rada_kapek(38, -5.5, 38, -3.5, 3); rada_kapek(40, 1, 46, 2, 4); rada_kapek(59.5, -4, 59.5, -11, 5); kap([[59, -14], [61, -17]]); rada_kapek(70, -25.5, 76, -25.5, 4); rada_kapek(84, -24, 87, -24, 3)
 	dej(Tunel, 32.5, .5, {"delka": 2.6, "sirka": 3.0})
 	nepritel("kanka", 40, 0, {"id": "k1"}); nepritel("kanka", 48, -2, {"od": 1}); nepritel("kanka", 58, -21.5); nepritel("kanka", 65, -21, {"od": 1}); nepritel("kanka", 86, -26); nepritel("pichlous", 72, -22, {"od": 2, "trasa": [[70, -21.5], [76, -21.5]]})
-	kalam = dej(Kalamar, 42.6, 2.2, {"naznak": [[44.6, 3.2], [46.6, 8.2]], "metry": 7.0, "id": "kalam"}); kap([[45.2, 4.6, 1.5], [45.8, 6.2, 1.5], [45, 9.3], [46.5, 10], [48, 9.3], [48.6, 10.8]])
+	kalam = dej(Kalamar, 42.6, 2.2, {"naznak": [[44.6, 3.2], [46.6, 8.2]], "metry": 6.0, "id": "kalam"}); kap([[45.2, 4.6, 1.5], [45.8, 6.2, 1.5], [45, 9.3], [46.5, 10], [48, 9.3], [48.6, 10.8]])
 	b1 = dej(Bedna, 46.5, .5, {}); dej(Deska, 50.5, .5, {"id": "d1"}); dej(Brana, 53.5, .5, {"kdyz": "d1"})
 	dej(Kasna, 60.5, 2.8, {}); dej(Kasna, 36, 3.0, {"dosah": 3.6})
 	mrkev = dej(Nosit, 66.5, -27.5, {"model": "mrkev"}); zajic = dej(Npc, 58, -26.5, {"model": "zajic", "vyska": .9, "chce": "mrkev", "reci": ["zajic_1", "zajic_2"], "po": ["zajic_3"], "da": "klic", "id": "zajic"})
