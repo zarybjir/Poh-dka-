@@ -24,7 +24,7 @@ func _clear() -> void: _tok += 1; for c in _bk.get_children().slice(1): c.queue_
 func _pic(n: String, r: Rect2, col := true) -> TextureRect:
 	var t := TextureRect.new(); var p := "res://ui/obrazky/%s.jpg" % n; t.texture = load(p) if ResourceLoader.exists(p) else Mats.tex("trava"); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; t.position = r.position; t.size = r.size; t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new(); m.shader = preload("res://shaders/obrazek.gdshader"); m.set_shader_parameter("maska", load("res://ui/maska.png")); m.set_shader_parameter("srafa", Mats.tex("srafa")); m.set_shader_parameter("barva", 1.0 if col else 0.0); var ts := t.texture.get_size(); var k := maxf(r.size.x / ts.x, r.size.y / ts.y); m.set_shader_parameter("vyrez", Vector2(r.size.x / (ts.x * k), r.size.y / (ts.y * k))); t.material = m; return t
-func _lab(tx: String, r: Rect2, s: int, f: Font = null, c := Ui.INK, al := HORIZONTAL_ALIGNMENT_CENTER) -> Label: var l := Ui.label(tx, s, c, f); l.position = r.position; l.size = r.size; l.horizontal_alignment = al; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _bk.add_child(l); return l
+func _lab(tx: String, r: Rect2, s: int, f: Font = null, c := Ui.INK, al := HORIZONTAL_ALIGNMENT_CENTER) -> Label: var l := Ui.label(tx, s, c, f); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = r.size.x; l.horizontal_alignment = al; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; _bk.add_child(l); l.position = r.position; l.size = r.size; return l
 func page() -> void:
 	_clear(); _mode = "strana"; var any := Game.unlocked("u%d1" % (w + 1)); var alldone := range(1, 4).all(func(i): return Game.save.hotovo.has("u%d%d" % [w + 1, i]))
 	_bk.add_child(_pic("svet_%d" % (w + 1), Rect2(80, 190, 770, 620), alldone)); _lab(Game.WORLD_NAMES[w], Rect2(80, 80, 760, 110), 78, Ui.title(), Color(.55, .16, .14)); _lab(Zvuk.text("svet_%d" % (w + 1)), Rect2(110, 805, 710, 130), 33, Ui.font("baloo-2", 600))
@@ -61,11 +61,11 @@ func story(ids: Array, done: Callable) -> void:
 	_mode = "pribeh"; Zvuk.music("menu" if ids[0].begins_with("uvod") else "zaver")
 	for id in ids:
 		_clear(); var tk := _tok; var pic := _pic(id, Rect2(70, 110, 790, 860), true); _bk.add_child(pic); var m: ShaderMaterial = pic.material; create_tween().tween_method(func(v: float): m.set_shader_parameter("barva", v), 0.0 if id != "uvod_2" else 1.0, 1.0 if id not in ["uvod_2", "uvod_3"] else 0.0, 3.0)
-		var l := _lab(Zvuk.text(id), Rect2(950, 200, 610, 560), 46, Ui.font("baloo-2", 600), Ui.INK, HORIZONTAL_ALIGNMENT_LEFT); l.visible_characters = 0; var k := Ui.key(Game.key("skok"), 64); k.position = Vector2(1580, 900); _bk.add_child(k); Zvuk.play("stranka"); var dur := maxf(Zvuk.say(id), 2.0); var t := 0.0
+		var l := _lab(Zvuk.text(id), Rect2(950, 200, 610, 560), 46, Ui.font("baloo-2", 600), Ui.INK, HORIZONTAL_ALIGNMENT_LEFT); l.visible_characters = 0; var k := Ui.key(Game.key("skok"), 64); k.position = Vector2(1580, 900); _bk.add_child(k); Zvuk.play("stranka"); var dur := maxf(Zvuk.say(id), 2.0); var t := 0.0; var pis := clampf(l.text.length() / maxf(dur - .4, 1.0), 10.0, 34.0)   # text se píše s hlasem
 		while tk == _tok:
-			await get_tree().process_frame; t += get_process_delta_time(); l.visible_characters = int(t * 34); k.modulate.a = .5 + .5 * sin(t * 5.0)
+			await get_tree().process_frame; t += get_process_delta_time(); l.visible_characters = int(t * pis); k.modulate.a = .5 + .5 * sin(t * 5.0)
 			if t > .5 and (Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("skok") or Input.is_action_just_pressed("pouzit")): break
-			if t > dur + 1.8 and t > l.text.length() / 34.0 + 1.5: break
+			if t > dur + 1.8 and t > l.text.length() / pis + 1.5: break
 	Zvuk.hush(); done.call()
 ## Šatna: hrdina a čepice za zlatá písmena.
 func wardrobe() -> void:

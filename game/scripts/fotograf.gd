@@ -61,7 +61,7 @@ func scena(id: String) -> void:
 			_cam.dist = 20; _cam.odst = 20; _cam.jump_to(Vector3(.1, .9, .5))
 		"uvod_3":
 			var kk := _who("kankal", 3.0, 0, .2, 5, "beh", 1.35); kk.speed = 1.0; for q in [[1.4, 1.0, "kanka"], [1.0, -.9, "kanka"], [4.6, -1.0, "letavka"]]: _who(q[2], q[0], 0 if q[2] == "kanka" else 1.3, q[1], -45, "stoj")
-			for i in 14: var a := i * 2.4; var k := MeshInstance3D.new(); var pm := SphereMesh.new(); pm.radius = .3 + .4 * fmod(i * .37, 1.0); pm.height = .12; k.mesh = pm; k.material_override = Mats.get_mat("hladka.ciste", true); add_child(k); k.set_instance_shader_parameter("odstin", Color(.22, .14, .42)); k.position = Vector3(1.6 + cos(a) * (.5 + i * .17), .02, .2 + sin(a) * (.5 + i * .12))
+			for i in 14: var a := i * 2.4; var k := MeshInstance3D.new(); var pm := SphereMesh.new(); pm.radius = .3 + .4 * fmod(i * .37, 1.0); pm.height = .12; k.mesh = pm; k.material_override = Mats.get_mat("lesk.inkoust", true); add_child(k); k.set_instance_shader_parameter("odstin", Color(.13, .08, .32)); k.position = Vector3(1.6 + cos(a) * (.5 + i * .17), .02, .2 + sin(a) * (.5 + i * .12))
 			_cam.dist = 19; _cam.odst = 19; _cam.jump_to(Vector3(2.8, .7, .1))
 		"uvod_4":
 			_put("kniha_velka", .9, 0, -.9, -45, 1.7); var h := _who("kubik", -.7, .8, .6, 110, "skok"); _brush(h, Color("ff5a4d")); var g := _who("anicka", -2.0, 0, 2.2, 120, "beh"); g.speed = .8; _brush(g, Color("4aa8ff")); var l := _who("lucinka", -2.6, 0, .2, 100, "beh"); l.speed = .9; _brush(l, Color("ffcf3f")); _light(Vector3(.8, 1.8, -.4), Color(1, .9, .6), 5.0, 6); var j := _who("jiskra", .7, 2.2, -.2, -100); j.wings(30, .6); _cam.dist = 21; _cam.odst = 21; _cam.jump_to(Vector3(-.1, .8, .3))

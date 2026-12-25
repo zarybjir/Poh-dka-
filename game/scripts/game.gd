@@ -121,7 +121,7 @@ func apply_settings() -> void:
 	settings_changed.emit()
 ## Bonusy: klíč, název, obrázek, potřebné stránky, cena v kapkách (0 = jen stránky), druh (prep = přepínač, hra = spustí se), popis.
 const BONUSY := [
-	["duha", "Duhový štětec", "cep_duha", 2, 120, "prep", "Štětec maluje všemi barvami najednou."],
+	["duha", "Duhový štětec", "cep_duha", 2, 120, "prep", "Štětec maluje všemi barvami."],
 	["hlavy", "Velké hlavy", "cep_muchomurka", 4, 200, "prep", "Všem v pohádce narostou hlavy."],
 	["boty", "Skákací boty", "kapka", 6, 300, "prep", "Všichni hráči skáčou výš."],
 	["honicka", "Velká honička", "stetec", 8, 350, "hra", "Před obří gumou se utíká co nejdál."],

@@ -10,6 +10,7 @@ Modely, textury, ikony, úrovně a ilustrace: vlastní práce, vznikají skripty
 
 - Baloo 2, Ek Type, SIL Open Font License 1.1, https://github.com/EkType/Baloo2
 - Berkshire Swash, Astigmatic, SIL Open Font License 1.1, https://fonts.google.com/specimen/Berkshire+Swash
+- Dráha psacího písma v úrovni 5-3 (`game/scripts/dominanty/rukopis.gd`): Hershey Fonts, Dr. A. V. Hershey, U.S. National Bureau of Standards, formát dat James Hurt, Cognition Inc.; volné užití s uvedením autorů. Převod balíčkem Hershey-Fonts (licence MIT), https://pypi.org/project/Hershey-Fonts/
 
 ## Herní jádro
 

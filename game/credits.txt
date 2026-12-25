@@ -1,7 +1,7 @@
 Ztracené barvy
 
 Modely, textury, úrovně, texty a ilustrace: vlastní práce.
-Písma: Baloo 2 (Ek Type) a Berkshire Swash (Astigmatic), SIL OFL 1.1.
+Písma: Baloo 2 (Ek Type) a Berkshire Swash (Astigmatic), SIL OFL 1.1. Psací písmo v 5-3: Hershey Fonts (A. V. Hershey, formát dat James Hurt), volné užití.
 Herní jádro: Godot Engine, licence MIT, godotengine.org/license
 
 Vše je volně použitelné i ve hře ke stažení. U CC BY je povinné uvést autora. Převzaté nahrávky jsou upravené (střih, výška, hlasitost, smyčka, smíchání).

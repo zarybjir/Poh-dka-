@@ -30,8 +30,7 @@ if __name__ == "__main__":
         C = f"{ZDE}/hlasy/vzory.json"; os.makedirs(f"{ZDE}/hlasy", exist_ok=True); O = json.load(open(C)) if os.path.exists(C) else {}; W = []
         for q in a[1:]:
             k, z = q.split("="); z, _, r = z.partition("*"); x, sr = sf.read(f"{D}/{z}.wav"); x = librosa.effects.trim(x, top_db=40)[0]
-            if r: x = librosa.effects.time_stretch(librosa.resample(x, orig_sr=int(sr*float(r)), target_sr=sr), rate=1/float(r))
-            f = f"{D}/_vzor_{k}.wav"; sf.write(f, x/np.abs(x).max()*.8, sr); W.append(f); O[k] = dict(zkouska=z, zmenseni=float(r or 1), **json.load(open(f"{D}/{z}.json")))
+            f = f"{D}/_vzor_{k}.wav"; r = float(r or 1); sf.write(f + ".tmp.wav", x/np.abs(x).max()*.8, sr); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f + ".tmp.wav", "-af", f"asetrate={sr*r:.0f},aresample={sr},atempo={1/r:.4f}", f], check=True); os.remove(f + ".tmp.wav"); W.append(f); O[k] = dict(zkouska=z, zmenseni=r, **json.load(open(f"{D}/{z}.json")))
         H.moss("zakoduj", *W); [os.replace(f[:-3] + "npy", f"{ZDE}/hlasy/{os.path.basename(f)[6:-4]}.npy") for f in W]; json.dump(O, open(C, "w"), ensure_ascii=False, indent=1); print("vzory:", *O)
     if a[0] != "vyber":
         C = f"{D}/mereni.json"; O = json.load(open(C)) if os.path.exists(C) else {}

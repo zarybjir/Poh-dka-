@@ -7,24 +7,24 @@ POSTAVY = {
  "jiskra":    dict(vzor="jiskra", tempo=4.3),
  "sova":      dict(vzor="babicka", tempo=3.6, pasek=.96),
  "vodnik":    dict(vzor="deda", tempo=3.7, pasek=.95, bubliny=True),
- "drak":      dict(vzor="hlubas", tempo=3.9, pasek=.96),
- "kankal":    dict(vzor="skret", tempo=4.4, pasek=1.26),
- "jezibaba":  dict(vzor="babicka", tempo=4.0, pasek=1.06),
+ "drak":      dict(vzor="hlubas", tempo=3.9),
+ "kankal":    dict(vzor="skret", tempo=4.3),
+ "jezibaba":  dict(vzor="jezibaba", tempo=4.0),
  "kral":      dict(vzor="hlubas", tempo=3.6),
- "princezna": dict(vzor="divka", tempo=4.1),
- "zajic":     dict(vzor="kluk", tempo=4.4, pasek=1.14),
- "pernicek":  dict(vzor="kluk", tempo=4.2, pasek=1.06),
- "mysak":     dict(vzor="divka", tempo=4.3, pasek=1.22),
- "zaba":      dict(vzor="deda", tempo=4.0, pasek=1.08),
+ "princezna": dict(vzor="princezna", tempo=4.0),
+ "zajic":     dict(vzor="kluk", tempo=4.3, pasek=1.1),
+ "pernicek":  dict(vzor="kluk", tempo=4.2, pasek=1.05),
+ "mysak":     dict(vzor="mysak", tempo=4.2, pasek=1.08),
+ "zaba":      dict(vzor="zaba", tempo=3.9),
  "permonik":  dict(vzor="deda", tempo=4.0, pasek=1.12),
- "snehulak":  dict(vzor="hlubas", tempo=3.9, pasek=1.18),
- "jezek":     dict(vzor="skret", tempo=4.0, pasek=1.06),
+ "snehulak":  dict(vzor="snehulak", tempo=3.9),
+ "jezek":     dict(vzor="skret", tempo=3.9, pasek=.92),
  "anicka":    dict(vzor="anicka", tempo=4.0),      # prostřední, zasněná
  "kubik":     dict(vzor="kluk", tempo=4.0),        # nejmenší, důrazný a vážný
- "lucinka":   dict(vzor="lucinka", tempo=4.2),     # nejstarší, klidná a sebejistá
- "rak":       dict(vzor="kluk", tempo=4.2, pasek=1.25),
- "medved":    dict(vzor="hlubas", tempo=3.6, pasek=.94),
- "kral_led":  dict(vzor="deda", tempo=3.5, pasek=1.0),
+ "lucinka":   dict(vzor="lucinka", tempo=4.1),     # nejstarší, klidná a sebejistá
+ "rak":       dict(vzor="mysak", tempo=4.2, pasek=.98),
+ "medved":    dict(vzor="hlubas", tempo=3.6, pasek=.96),
+ "kral_led":  dict(vzor="deda", tempo=3.5),
 }
 NALADY = [   # (kdo, vzor id, změny proti základnímu hlasu)
  ("vypravec", r"s53_9|s53_10|zaver_\d+", dict(tempo=3.7)),
@@ -32,7 +32,7 @@ NALADY = [   # (kdo, vzor id, změny proti základnímu hlasu)
  ("vypravec", r"s11_[35][bc]?|s13_2|guma_v|cukr_3|lez_5|brcal_3|d1_vypr", dict(tempo=4.4)),
  ("vypravec", r"cukr_1|ruka_v", dict(tempo=3.4)),
  ("jiskra", r"balvan_1|lavina_1|guma_[12]", dict(tempo=4.8)),
- ("kankal", r"kankal_\d+|s5[123]_\d+", dict(tempo=4.0, pasek=1.2)),
+ ("kankal", r"kankal_\d+|s5[123]_\d+", dict(tempo=3.9, pasek=.97)),
 ]
 VERZE = 3
 # Kde má řeč jinou interpunkci než titulek, aby věta získala správnou melodii.
