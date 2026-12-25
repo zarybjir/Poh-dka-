@@ -16,6 +16,9 @@ Fantasy Music - The Savvy Merchant – HitCtrl, CC BY 3.0, opengameart.org/conte
 The Great Mantazini's Marching Circus Theme – HitCtrl, CC BY 3.0, opengameart.org/content/the-great-mantazinis-marching-circus-theme
 Trick or Treat – HitCtrl, CC BY 3.0, opengameart.org/content/trick-or-treat
 RPG - The Mysterious Companion – HitCtrl, CC BY 3.0, opengameart.org/content/rpg-the-mysterious-companion
+vlastní pochod loutek; motiv je upravený ze skladby Waltz No. I (KLY), nástroje VSCO 2 CE (CC0) – KLY (Kim Lightyear), úprava tento projekt, CC BY 3.0, opengameart.org/content/waltz-no-i
+vlastní honička; motiv je upravený ze skladby Waltz No. I (KLY), nástroje VSCO 2 CE (CC0) – KLY (Kim Lightyear), úprava tento projekt, CC BY 3.0, opengameart.org/content/waltz-no-i
+vlastní schovávaná; motiv je upravený ze skladby Waltz No. I (KLY), nástroje VSCO 2 CE (CC0) – KLY (Kim Lightyear), úprava tento projekt, CC BY 3.0, opengameart.org/content/waltz-no-i
 vlastní fanfára, nástroje VSCO 2 CE – tento projekt, CC0 1.0, tools/zvuk/hudba.py
 
 NÁSTROJE
@@ -29,6 +32,7 @@ bubbling fountain.wav – cognito perceptu, CC0 1.0, freesound.org/s/36086/
 slowpaintstrokes_1-2.aif – acrober, CC0 1.0, freesound.org/s/86114/
 130921_GollmitzMill_FrontNear_R.wav – blaukreuz, CC0 1.0, freesound.org/s/201925/
 Loopable Ticking Clock – OwlStorm, CC0 1.0, freesound.org/s/212181/
+glovedhandsclapping2.wav – Reitanna, CC0 1.0, freesound.org/s/218214/
 Ice Crack 1 – j_p_higgins, CC0 1.0, freesound.org/s/262635/
 Dragging On Floor – RuonVNiekerk, CC BY 3.0, freesound.org/s/327909/
 Paper Rustle – BenjaminNelan, CC0 1.0, freesound.org/s/353125/
@@ -46,6 +50,7 @@ Footstep_Wood_Heel_3.wav – GiocoSound, CC0 1.0, freesound.org/s/421148/
 Footstep_Wood_Heel_2.wav – GiocoSound, CC0 1.0, freesound.org/s/421149/
 Footstep_Wood_Toe_2.wav – GiocoSound, CC0 1.0, freesound.org/s/421152/
 Door_Unlocking.wav – IPaddeh, CC0 1.0, freesound.org/s/422852/
+Underlining Stroke on Paper – zembacraftworks, CC0 1.0, freesound.org/s/428338/
 Slime Squish – qubodup, CC0 1.0, freesound.org/s/442772/
 Mud Splat – Breviceps, CC0 1.0, freesound.org/s/445109/
 Cartoon Splat – Breviceps, CC0 1.0, freesound.org/s/445117/
@@ -59,6 +64,7 @@ Footsteps Stone (6).wav – Wdomino, CC0 1.0, freesound.org/s/517137/
 Ambiance_Atmosphere_Cave_Loop_Stereo.ogg – Nox_Sound, CC0 1.0, freesound.org/s/553080/
 Ambiance_Campfire_Loop_Stereo.wav – Nox_Sound, CC0 1.0, freesound.org/s/558967/
 Snowboard_Slide_Loop_Mono_02.wav – Nox_Sound, CC0 1.0, freesound.org/s/612664/
+Pencil writing on paper (3 strokes, Take A) – ani_music, CC0 1.0, freesound.org/s/632471/
 Stone Scrape – alegemaate, CC0 1.0, freesound.org/s/667284/
 Lighter - Long – NearTheAtmoshphere, CC0 1.0, freesound.org/s/676469/
 lever.wav – Krokulator, CC0 1.0, freesound.org/s/696746/
@@ -90,7 +96,7 @@ Cartoon Wobble Jelly – Qvantor, CC0 1.0, freesound.org/s/882278/
 Cartoon Bonk Head Hit – Qvantor, CC0 1.0, freesound.org/s/882289/
 
 ČESKÉ HLASY
-Všechny hlasy jsou syntetické, žádný nenapodobuje konkrétní osobu. Vytváří je tools/zvuk/hlasy.py bez internetu a zdarma.
+Všechny věty jsou syntetické. Barva hlasů vychází ze dvou volně šířených českých hlasů Piper (natrénovaných na nahrávkách, které jejich dárci dali volně k dispozici) a pro postavy je dál upravená; žádný hlas nemá napodobovat známou ani jinou konkrétní osobu. Vytváří je tools/zvuk/hlasy.py bez internetu a zdarma.
 - Model řeči ZONOS3-Mini, Zyphra: váhy Apache License 2.0, program MIT, https://huggingface.co/Zyphra/ZONOS3-Mini
 - Základ mužských hlasů (tools/zvuk/hlasy/jirka.npy): otisk syntetické řeči Piper cs_CZ-jirka-medium, data hlasu CC0, https://huggingface.co/rhasspy/piper-voices/tree/main/cs/cs_CZ/jirka
 - Základ ženských a dětských hlasů (tools/zvuk/hlasy/kasandra.npy): otisk syntetické řeči Piper cs_CZ-kasandra-medium, autor Ondřej Šimek, CC BY 4.0, https://huggingface.co/rhasspy/piper-voices/tree/main/cs/cs_CZ/kasandra

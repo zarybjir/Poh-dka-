@@ -259,7 +259,7 @@ def do_kruhu(x, T):
 def _():
     T = 1.5; L = int(T*SR); m = Mix(T)
     for i in range(6):      # tam a zpátky po papíře, zpátky slaběji a výš
-        d = .23; k = int(d*SR); x = bp(nahodny(d), 500 if i % 2 else 380, 3600 if i % 2 else 2800)*obal(k, (0, 0), (.25, 1), (.7, .9), (1, 0))*(1+.35*np.sin(2*np.pi*(62+6*(i % 3))*np.arange(k)/SR)); m.pridej(spicka(x, 0), i*.25+.01, (.8, .55)[i % 2]); m.pridej(sweep(150, 95, d)*obal(k, (0, 0), (.3, 1), (1, 0)), i*.25+.01, .22)
+        d = .23; k = int(d*SR); x = (bp(nahodny(d), 600 if i % 2 else 450, 7000 if i % 2 else 5500) + 2.5*bp(rng.standard_normal(int(d*SR))*(rng.random(int(d*SR)) < .012), 700, 6000))*obal(k, (0, 0), (.25, 1), (.7, .9), (1, 0))*(1+.35*np.sin(2*np.pi*(62+6*(i % 3))*np.arange(k)/SR)); m.pridej(spicka(x, 0), i*.25+.01, (.8, .55)[i % 2]); m.pridej(sweep(150, 95, d)*obal(k, (0, 0), (.3, 1), (1, 0)), i*.25+.01, .06)
     return do_kruhu(m.x, T)
 @ef("balvan", -17, True)
 def _():
@@ -295,10 +295,10 @@ def _():
     m.pridej(akord([60, 67, 72, 76, 79], "harfa", .5, 1.2, .025), .68); m.pridej(akord([84, 88, 91], "glock", .45, 1., .04), .70); m.pridej(n("fletna", 79, .5, .3, .4), .68); m.pridej(trpyt(.5, 7, 88, 105, .2), .8); return delka(dozvuk(m.x, 1.1, .25), 1.9, .7)
 @ef("vlak", -20, True)
 def _():
-    T = 1.4; m = Mix(T)
-    for i in range(4):
-        c = i*T/4; d = .27; k = int(d*SR); x = bp(nahodny(d), 220, 2600 if i % 2 else 3400)*obal(k, (0, 0), (.06, 1), (.35, .45), (1, 0)); m.pridej(spicka(x, 0), c, (.85, .5, .7, .5)[i]); m.pridej(bum(105, 55, .12), c, (.6, .3, .45, .3)[i])
-        for e, g in ((.02, .22), (.10, .14)): m.pridej(bici("Percussion/Triangle3-HitM_v1_rr1*")[:int(.03*SR)], c+e, g*.4); m.pridej(bici("Percussion/Claves1_Hit_v1_rr1*")[:int(.05*SR)], c+e, g)
+    T = 1.4; m = Mix(T); m.pridej(kruh_sum(T, pasmo(60, 220, -3)), 0, .03); m.pridej(kruh_sum(T, pasmo(2500, 7000)), 0, .012)
+    for i in range(4):      # čtyři výfuky páry na otáčku, první těžší
+        c = i*T/4; d = .33; k = int(d*SR); x = bp(nahodny(d), 180, 1500)*1. + .35*bp(nahodny(d), 1500, 6000); x = x*obal(k, (0, 0), (.05, 1), (.25, .55), (.6, .15), (1, 0)); m.pridej(spicka(x, 0), c, (.95, .6, .8, .6)[i]); m.pridej(bum(95, 55, .10), c, (.35, .15, .25, .15)[i])
+        m.pridej(bici("Percussion/LogDrumLo_MedM_v1_rr1*")[:int(.08*SR)], c+T/8, .10)
     return do_kruhu(m.x, T)
 @ef("pist", -19)
 def _():

@@ -4,7 +4,7 @@
 Pohádková izometrická 3D plošinovka s hádankami pro děti od 6 let, s volitelnou vyšší obtížností. Lenovo Legion Go S (jen Linux / SteamOS).
 
 ## Příběh
-Skřítek Kaňkal rozlil v kouzelné knize pohádek inkoust a barvy z ní zmizely. Matýsek nebo Anička vstoupí do knihy s kouzelným štětcem,
+Skřítek Kaňkal rozlil v kouzelné knize pohádek inkoust a barvy z ní zmizely. Tři děti, Anička, Kubík a Lucinka, vstoupí do knihy s kouzelným štětcem,
 provází je světluška Jiskra. Barvy se vracejí stránku po stránce. Na konci se ukáže, že Kaňkal je kaňka, kterou nikdo nikdy nevybarvil. Hráč ho vybarví a stane se z něj přítel.
 
 ## Prostředí
@@ -30,6 +30,8 @@ provází je světluška Jiskra. Barvy se vracejí stránku po stránce. Na konc
 - [ ] 15 úrovní s 5 bossy, každou projde automatický hráč skutečným vstupem na všech obtížnostech.
 - [ ] Menu, výběr stránky, šatna, nastavení, ukládání, závěr. Vše ovladatelné gamepadem.
 - [ ] Snímky ze všech úrovní bez viditelných chyb.
+- [ ] Hra pro dva a tři hráče na jedné obrazovce projde všemi úrovněmi.
+- [ ] Každá úroveň má vlastní nápad, napínavou pasáž a vytrženou stránku. Stránky a kapky odemykají bonusy v albu.
 - [ ] Exportovaná hra pro Linux x86_64 se spustí. Instalace jedním skriptem.
 
 ## Technické dohody

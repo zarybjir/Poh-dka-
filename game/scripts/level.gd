@@ -265,7 +265,7 @@ func got_letter(n: int, pos: Vector3) -> void:
 
 func got_page(pos: Vector3) -> void:
 	if not id in Game.save.stranky: Game.save.stranky.append(id); Game.store()
-	Zvuk.play("stranka"); burst(pos, Color(1, .92, .7), 30, "hvezda"); fountain(pos); Game.rumble(.3, .6, .4); hud.nalez_stranky(Game.save.stranky.size()); jiskra_say("stranka_1", true)
+	Zvuk.play("vytrzena_stranka"); burst(pos, Color(1, .92, .7), 30, "hvezda"); fountain(pos); Game.rumble(.3, .6, .4); hud.nalez_stranky(Game.save.stranky.size()); jiskra_say("stranka_1", true)
 ## Den a noc: světlo se během chvíle promění.
 func noc(n: bool) -> void:
 	if get_flag("noc") == n: return

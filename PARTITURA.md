@@ -17,7 +17,7 @@ Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hr
 | 2-2 Mlýnský náhon | VLK → VLAK | **Jízda vlakem**, za ním guma maže koleje, větve a klády | poprvé je vidět, že stránku někdo maže | odpoledne |
 | 2-3 Vodníkův dvůr | odražené bubliny stříhají nitky | vodník usne uprostřed věty | záchrana prvního kamaráda | podvečer |
 | 3-1 Dračí brána | HORA → NORA | **Balvan** v úzké chodbě, výklenky | hora se brání | tma |
-| 3-2 Krystalový sál | paprsky, světlo jako klíč | tma: jen lucerna drží stíny dál | Kaňkal beze slova rozsvítí celý sál motýly | krystaly |
+| 3-2 Krystalový sál | paprsky, světlo jako klíč | **Láva stoupá**: výstup po schodech před stoupající lávou | Kaňkal beze slova rozsvítí celý sál motýly | krystaly |
 | 3-3 Škvárkovo hnízdo | DRAK → RAK | souboj, kde se zlo zmenší na raka | drak se bál, že bude zapomenut | láva |
 | 4-1 Zasněžená pláň | LED → MED | **Lavina** | medvěd | ráno |
 | 4-2 Klouzavý labyrint | **Obrys**: hráč se nechá obkreslit a obrys drží desku | vypravěč přepíše slunce na vánici | vypravěč poprvé otevřeně zuří | vánice |
@@ -37,18 +37,20 @@ Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hr
 | HORA | NORA | KORA | z hory se svlékne kůra a pod ní je truhla |
 | LED | MED | LEV | ledový lev zařve a rozhází kapky |
 | HAD | HRAD | HLAD | had dostane hlad a vyplivne, co snědl |
-| NIC | NOC | MÍČ | spadne obří míč, do kterého jde kopat |
+| NIC | NOC | NIT | z nebe spadne nit a na ní dárek |
 | VLK | VLAK | VLEK | vlk hrdinu kousek poveze |
 
 **Vytržené stránky.** V každé úrovni jedna, schovaná: za vodopádem, pod kloboukem, za tajným slovem, na místě, kam se dostanou jen dva spolu (sám hráč k němu má delší cestu). Celkem 15.
 
 **Album v knize** ukáže nalezené stránky složené do jednoho obrázku a odemyká bonusy. Kapky barvy jsou měna, stránky jsou klíč:
 
-- 3 stránky: duhový štětec (stopa za každým mávnutím)
-- 5 stránek: bonus **Honička**, nekonečný útěk před gumou, sám i ve třech
-- 7 stránek: hraje se i za Kaňkala
-- 9 stránek: bonus **Kulovačka** na zamrzlém rybníce pro dva až tři hráče
-- 12 stránek: velké hlavy
-- 15 stránek: tajná úroveň **Tečka**, příběh Kaňkala, než utekl z věty
+| Bonus | Stránky | nebo kapky |
+|---|---|---|
+| Duhový štětec | 2 | 120 |
+| Velké hlavy | 4 | 200 |
+| Skákací boty | 6 | 300 |
+| Velká honička (útěk před gumou, trať je pokaždé jiná, rekord v metrech) | 8 | 350 |
+| Hrát za Kaňkala | 11 | 500 |
+| Tři tečky (tajná úroveň, příběh Kaňkala po konci) | 15 | jen stránky |
 
 Nejlehčí obtížnost odemkne vše také, stránky na ní prozradí Jiskra cinknutím.

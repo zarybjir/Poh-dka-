@@ -1,11 +1,10 @@
 # Stav prací
-Stav: ROZPRACOVÁNO (ukázková verze je vydaná: značka `ztracene-barvy`)
+Stav: ROZPRACOVÁNO (hra je obsahově hotová, zbývá závěrečná kontrola a vydání)
 
-Hotovo: jádro, modely, textury, 15 úrovní, 5 bossů, texty, hlasy, ikony, ilustrace, nabídky, šatna, příběh, balíček, instalace, sestavení na GitHubu.
+Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC → NEKONEC, 7 tajných slov, 15 stránek, album, 6 bonusů, 2 bonusové úrovně (u61, u62), hra pro 1 až 3 hráče, nové postavy, světlo, ikony, obrázky, hlasy, hudba.
 
 Zbývá:
-- zapracovat nezávislou kontrolu (zaseknutí, nápovědy, texty)
-- prohlédnout souboje v pohybu
-- závěrečný průchod 15 úrovní × 3 obtížnosti
+- zapracovat druhou nezávislou kontrolu
+- závěrečný průchod 15 úrovní × 3 obtížnosti a průchody pro 2 a 3 hráče
 - obnovit vydání (ruční spuštění `sestaveni.yml` na větvi `claude/pohadkova-plosinovka`)
 - potom přepsat stav na HOTOVO a smazat naplánovanou kontrolu

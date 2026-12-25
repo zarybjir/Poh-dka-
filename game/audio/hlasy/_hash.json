@@ -669,13 +669,14 @@
 "pokusu": 2
 },
 "s11_2": {
-"body": -0.025,
+"body": -0.026,
 "cer": 0.167,
-"delka": 1.11,
+"delka": 1.16,
 "hash": "f6836ca2a0ef959a",
-"mos": 3.99,
+"mos": 3.88,
 "pokusu": 6,
-"slyset": "Neska ne, šmi."
+"posun": 1,
+"slyset": "Neska ne, šmík?"
 },
 "s11_3": {
 "body": -0.195,
@@ -882,13 +883,14 @@
 "pokusu": 2
 },
 "sk12_2": {
-"body": 0.123,
-"cer": 0.25,
-"delka": 0.83,
+"body": 0.052,
+"cer": 0.125,
+"delka": 0.75,
 "hash": "d77a0331270a303d",
-"mos": 3.06,
+"mos": 2.25,
 "pokusu": 6,
-"slyset": "Luda, škret."
+"posun": 1,
+"slyset": "Nuda, škri..."
 },
 "sk12_3": {
 "body": -0.199,

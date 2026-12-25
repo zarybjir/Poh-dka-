@@ -7,7 +7,7 @@ const B := {
 	"brcal": ["2f6fa8", "8fc65e", .45, .105, .058, "24538a", "24538a", 1.0, .105, .085],
 	"skvarek": ["a5305a", "b3345a", .3, .125, .085, "942a55", "942a55", 1.0, .20, .14],
 	"rampouch": ["5a55c8", "b9e2f8", .55, .085, .048, "ffffff", "ffffff", .5, .05, .05],
-	"kubik": ["2f6fd8", "fbd3b0", .46, .043, .032, "f4f6fa", "fbd3b0", .50, .050, .034],
+	"kubik": ["2f6fd8", "fbd3b0", .46, .043, .032, "f4f6fa", "fbd3b0", .54, .062, .036],
 	"anicka": ["a9cdf6", "fbd0ae", .34, .043, .031, "d62f6c", "fbd0ae", .34, .048, .033],
 	"lucinka": ["f58fc0", "fcd2b2", .10, .038, .030, "3b3444", "fcd2b2", .46, .046, .032],
 	"jiskra": ["fff0a6", "ffe489", .5, .013, .010, "ffffff", "ffffff", .5, .01, .01],
@@ -41,7 +41,7 @@ const R := {
 	"brcal": {"vel": 1.5, "ram": [.30, .10], "ruka": .60, "kyc": .17, "noha": .32, "tuh": .75, "vitr": 9.0, "vlani": 1.0, "kyv": 1.1, "min": .5, "vyk": .35},
 	"skvarek": {"vel": 2.0, "ram": [.44, .24], "ruka": .56, "kyc": .38, "noha": .52, "tuh": .6, "tlum": .8, "vitr": 9.0, "vlani": .8, "kyv": 1.1, "min": .70, "tres": .010, "pusa": .75, "vyk": .28, "nakl": .6},
 	"rampouch": {"vel": 1.8, "ram": [.30, .14], "ruka": .60, "tuh": .55, "vitr": 14.0, "vlani": .35, "kyv": 1.2, "min": .7, "vyk": .24, "nakl": .6},
-	"kubik": {"ram": [.080, .050]}, "anicka": {"ram": [.080, .050]}, "lucinka": {"ram": [.078, .050]},
+	"kubik": {"ram": [.080, .050], "kyc": .050, "kycv": .030}, "anicka": {"ram": [.080, .050], "kyc": .052, "kycv": .020}, "lucinka": {"ram": [.078, .050], "kyc": .050, "kycv": .020},
 	"jiskra": {"vel": .36, "ram": [.034, -.004], "ruka": .085, "pusa": .7, "kyv": .3, "nat": 1.35},
 	"kankal": {"vel": 1.45, "ram": [.055, .055], "ruka": .56, "kyc": .045, "noha": .47, "tuh": .8, "pusa": .85},
 	"kankal_barevny": {"vel": 1.45, "ram": [.055, .055], "ruka": .56, "kyc": .045, "noha": .47, "tuh": .8, "pusa": .8},
@@ -207,7 +207,7 @@ func _kresli() -> void:
 		var ra: Vector3 = k + x * ram[0] * sx - y * ram[1]; var rb: Vector3 = k - x * ram[0] * sx - y * ram[1]; rl.x = ra + (rl.x - ra).limit_length(mx); rp.x = rb + (rp.x - rb).limit_length(mx)
 		var ka := _ohyb(ra, rl.x, lr, Vector3(.7, -.35, -.75)); var kb := _ohyb(rb, rp.x, lr, Vector3(-.7, -.35, -.75)); _tube("rl", ra, ka, rl.x); _tube("rp", rb, kb, rp.x); _ruka(u.dlan_l, rl.x, rl.x - ka, 1.0); _ruka(u.dlan_p, rp.x, rp.x - kb, -1.0)
 	if manohy:
-		var ky: float = cfg.get("kyc", .055 * ve); var ln: float = cfg.get("noha", .245 * ve); var ha := p + x * ky - y * .01 * ve; var hc := p - x * ky - y * .01 * ve; _tube("nl", ha, _ohyb(ha, nl.x, ln, Vector3(.25, .1, 1)), nl.x); _tube("np", hc, _ohyb(hc, np.x, ln, Vector3(-.25, .1, 1)), np.x)
+		var ky: float = cfg.get("kyc", .055 * ve); var ln: float = cfg.get("noha", .245 * ve); var kv: float = cfg.get("kycv", -.01 * ve); var ha := p + x * ky + y * kv; var hc := p - x * ky + y * kv; _tube("nl", ha, _ohyb(ha, nl.x, ln, Vector3(.25, .1, 1)), nl.x); _tube("np", hc, _ohyb(hc, np.x, ln, Vector3(-.25, .1, 1)), np.x)
 		for q in [[u.bota_l, nl, .12], [u.bota_p, np, -.12]]: var f: P3 = q[1]; q[0].transform = Transform3D(Basis.from_euler(Vector3(clampf(((f.x.y - f0.y) * 3.2 - f.v.z * .06) / ve, -.7, .9), q[2], 0)), f.x)
 	if u.kridlo_l: var w := sin(_t * r._flap) * r._amp; for q in [["kridlo_l", w], ["kridlo_p", -w]]: var o: Transform3D = tr["_" + q[0]]; u[q[0]].transform = Transform3D(o.basis * Basis.from_euler(Vector3(0, 0, q[1])), o.origin)
 	for q in vis: var o: Transform3D = vis[q][1]; var e: Vector3 = vis[q][0].x; q.transform = Transform3D(o.basis * Basis.from_euler(e), o.origin)
