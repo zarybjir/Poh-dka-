@@ -73,9 +73,9 @@ func dej(c: GDScript, x: float, z: float, p := {}) -> Vec:
 	if Game.diff < p.get("od", 0) or Game.diff > p.get("do", 2): return null
 	var v: Vec = c.new(); v.L = self; v.p = p; v.id = p.get("id", ""); v.position = Vector3(x, p.get("y", base_y(x, z)), z); things.append(v); _keep.append(Vector2(x, z)); return v
 ## Ozdoba nebo stavba. V okolí (mimo podlahu) si vezme výšku okolí; plocha = poloměr srovnaného místa, h = jeho výška.
-func kulisa(model: String, x: float, z: float, p := {}) -> Vec:
+func kulisa(model: String, x: float, z: float, p := {}, druh: GDScript = Kulisa) -> Vec:
 	p.model = model; if p.has("plocha"): ter.flats.append([x, z, p.plocha, p.get("h")]); _keep_r.append([Vector2(x, z), p.plocha + 1.5])
-	return dej(Kulisa, x, z, p)
+	return dej(druh, x, z, p)
 func nepritel(druh: String, x: float, z: float, p := {}) -> void:
 	if Game.diff < p.get("od", 0) or Game.diff > p.get("do", 2): return
 	var e := Nepritel.new(); e.L = self; e.druh = druh; e.p = p; e.position = Vector3(x, p.get("y", floor_at(x, z)), z); enemies.append(e)
@@ -173,7 +173,7 @@ func _ready() -> void:
 	Game.settings_changed.connect(func(): for h in hraci: h.vst.d = Game.hraci[h.por].d)
 	jiskra = Jiskra.new(); jiskra.L = self; add_child(jiskra); jiskra.global_position = start_p + Vector3(-1, 2, 0)
 	for t in things:
-		if t is Kulisa and not t.p.has("y"): t.position.y = ter.any_height(t.position.x, t.position.z)
+		if (t is Kulisa or t.p.has("plocha")) and not t.p.has("y"): t.position.y = ter.any_height(t.position.x, t.position.z)
 		add_child(t); t.setup()
 	for t in things: if t is Melodie: t.link()
 	for e in enemies: add_child(e); e.setup()
@@ -432,7 +432,7 @@ func _blocks(c: Vector2i, h: float) -> bool:
 func _water() -> void:
 	var by := {}
 	for c in ter.holes: if not is_nan(ter.holes[c]): by.get_or_add(ter.holes[c], {})[c] = true
-	var mt := ShaderMaterial.new(); mt.shader = preload("res://shaders/voda.gdshader"); var cs: Array = styl.voda; mt.set_shader_parameter("melka", cs[0]); mt.set_shader_parameter("hluboka", cs[1])
+	var mt := ShaderMaterial.new(); mt.shader = preload("res://shaders/voda.gdshader"); var cs: Array = styl.voda; mt.set_shader_parameter("melka", cs[0]); mt.set_shader_parameter("hluboka", cs[1]); mt.set_shader_parameter("vlneni", styl.get("vlneni", 1.0))
 	if world == 2: mt.set_shader_parameter("zhne", 1.0); mt.set_shader_parameter("pena", Color(1, .9, .4))
 	for h in by:
 		_pool(by[h], h, mt)

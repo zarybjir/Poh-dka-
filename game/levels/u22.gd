@@ -2,13 +2,13 @@ extends Level
 ## 2-2: valící se sudy, barevné dveře, voda a bedny, vory, řada tvarů, myšák.
 var kb: Vec; var ky: Vec; var kr: Vec; var d1: Vec; var d2: Vec; var b1: Vec; var b2: Vec; var v1: Vec; var v2: Vec; var syr: Vec; var mys: Vec; var tv := []; var sk: Vec; var tr: Vec; var gz: Vec; var pa: Vec; var vlk: Vec; var vla: Vlak
 func build() -> void:
-	title = "Mlýnský náhon"
+	title = "Mlýnský náhon"; styl.vlneni = .55
 	pole(-4, -3, 10, 6, 0); pole(6, -7, 14, 14, 0); pole(20, -4, 13, 8, 0); pole(26, -7, 3, 3, 0)
-	voda(33, -4, 3, 8, -.6); pole(36, -4, 9, 8, 0); pole(38, 4, 3, 3, 0)
+	voda(36, -34, 40, 27, -.6); voda(33, -4, 3, 8, -.6); pole(36, -4, 9, 8, 0); pole(38, 4, 3, 3, 0)
 	voda(45, -7, 68, 12, -.6); pole(54, -2, 7, 4, 0); pole(54, 2, 3, 3, 1); pole(106, -2, 7, 4, 0)
 	pole(113, -4, 14, 8, 0); pole(127, -4, 5, 8, 3); pole(132, -4, 9, 8, 3)
 	cesta([[-3, 0], [32.5, 0]], 2); cesta([[36, 0], [44.5, 0]], 2); cesta([[113, 0], [125, 0]], 2); cesta([[127, 0], [138, 0]], 2); start(-1, 0)
-	kulisa("vetrnik", 12, -12, {"plocha": 4, "h": 1.25, "toci": "vrtule", "osa_toc": Vector3.BACK, "rychlost": .6}); kulisa("chalupa", 40, -9, {"plocha": 4, "h": .5}); kulisa("mostek_kamenny", 120, -8.5, {"plocha": 3}); kulisa("lampa", 21.5, -3.5); kulisa("lampa", 114, -3.5); kulisa("sud", 7, -6.2); kulisa("sud", 8, -6.4); kulisa("sud", 18.8, -6.3)
+	kulisa("vetrnik", 12, -12, {"plocha": 4, "h": 1.25, "toci": "vrtule", "osa_toc": Vector3.BACK, "rychlost": .6}); _mlyn(); kulisa("mostek_kamenny", 120, -8.5, {"plocha": 3}); kulisa("lampa", 21.5, -3.5); kulisa("lampa", 114, -3.5); kulisa("sud", 7, -6.2); kulisa("sud", 8, -6.4); kulisa("sud", 18.8, -6.3)
 	dej(Napoveda, 4, 0, {"veta": "u22_sudy"}); dej(Napoveda, 22, 0, {"veta": "u22_dvere", "nez": "d1"}); dej(Napoveda, 30, 0, {"veta": "u22_bedna", "nez": "w1"}); dej(Napoveda, 43, 0, {"veta": "u22_vor"}); dej(Napoveda, 117, 0, {"veta": "u22_rada", "nez": "rada"})
 	dej(Koule, 9, -5.5, {"model": "sud", "trasa": [[9, 5.5], [9, -5.5]], "rychlost": 3.0}); dej(Koule, 13, 5.5, {"model": "sud", "trasa": [[13, -5.5], [13, 5.5]], "rychlost": 3.4}); dej(Koule, 17, -5.5, {"model": "sud", "trasa": [[17, 5.5], [17, -5.5]], "rychlost": 4.2, "od": 1})
 	syr = dej(Nosit, 15, 5.8, {"model": "syr"}); mys = dej(Npc, 27.5, -5.8, {"model": "mysak", "vyska": .7, "chce": "syr", "reci": ["mysak_1"], "po": ["mysak_2"], "da": "pismeno", "cislo": 0, "id": "mys"})
@@ -29,6 +29,11 @@ func build() -> void:
 	nepritel("kanka", 23, 1.5); nepritel("letavka", 41, 1); nepritel("letavka", 57, .5); nepritel("kanka", 40, 5, {"od": 1}); nepritel("kalamarnik", 118, 0, {"od": 1}); nepritel("kanka", 133, 1.5); nepritel("tlustokanka", 135, -1, {"od": 1}); nepritel("kanka", 117, 0, {"do": 0})
 	rada_kapek(1, 0, 5, 0, 3); rada_kapek(11, 0, 11, 5, 3); rada_kapek(15, 0, 15, -5, 3); rada_kapek(27, 1.5, 32, 1.5, 4); rada_kapek(37, 0, 43, 0, 4); rada_kapek(47, 0, 52, 0, 4); kap([[125, 0, 1.4], [125, 0, 2.8]]); rada_kapek(129, 0, 135, 0, 4)
 	dej(Pismeno, 54.6, 4.4, {"cislo": 1}); tr = dej(Truhla, 139.6, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Cil, 137.6, .4)
+## Mlýn na knihy: vyhlídka z ostrova před vorem. Dál po cestě schnou stránky a po náhonu plují písmena.
+func _mlyn() -> void:
+	vyhled(44.2, 0, 8.6, {"sklon": 5.5, "odstup": 31.0, "zdvih": 4.4, "volno": 17.0, "od": 2, "dno": -4.0, "amp": .7, "luna": Vector4(.10, .16, .05, .9), "luna_barva": Color(1, .86, .5)}); dej(Dokresli, 44.2, 0, {"dosah": 7.4}); dej(MlynZKnih, 44.2, 0, {"y": -.6})
+	kulisa("snura_stranek", 23.2, -5.6, {"plocha": 2.4, "h": .1, "rot": 0, "vzdy": true}, Pradlo); kulisa("snura_stranek", 118.6, 5.4, {"plocha": 2.4, "h": .1, "rot": 0}, Pradlo); kulisa("kniha_hromada", 3.4, -5.0, {"plocha": 2.0, "h": .1})
+	dej(Lodicky, 45, 0, {"y": -.55, "meritko": .8, "mista": [[34.4, -2.6, .5, "pismeno_M"], [34.6, 2.9, .4, "pismeno_L"], [48.6, 2.8, .7, "pismeno_Y"], [50.6, -3.6, .8, "pismeno_N"], [47.4, -4.8, .6]]})
 func _zed(x: float, z0: float, z1: float) -> void: for i in maxi(1, roundi((z1 - z0) / 1.2)): dej(Kulisa, x, z0 + (i + .5) * (z1 - z0) / maxi(1, roundi((z1 - z0) / 1.2)), {"model": "sud", "kol": [.9, 1.6, (z1 - z0) / maxi(1, roundi((z1 - z0) / 1.2))]})
 func solve(b: Bot) -> void:
 	await b.go(7, 0); await _mezi(b, 0); await b.go(11, 0); await _mezi(b, 1); await b.go(15, 0); await b.go(14.8, 4.8); await b.use(15, 5.8); await b.go(15, 0)

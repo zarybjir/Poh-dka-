@@ -8,6 +8,7 @@ uniform vec3 pena : source_color = vec3(.95, 1., .98);
 uniform vec2 proud = vec2(.02, .01);
 uniform float kryti = .88;
 uniform float klid = 1.;   // 1 = zrcadlová hladina
+uniform float vlneni = 1.;  // jak moc se láme odraz
 uniform float zhne = 0.;   // láva
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; VERTEX.y += sin(wp.x * .7 + TIME * 1.3) * .025 + cos(wp.z * .9 + TIME) * .025; }
@@ -22,7 +23,7 @@ void fragment() {
 	vec3 od = vec3(0.); float kr = 0.;
 	if (zhne < .5 && g_zrc.y > .5 && abs(wp.y - g_zrc.x) < .30) {
 		float r = distance(wp.xz, g_hrac.xz); vec2 kd = (wp.xz - g_hrac.xz) / max(r, .1); float kruhy = sin(r * 9. - TIME * 6.) * exp(-r * .55) * step(abs(g_hrac.y - wp.y), 1.6);
-		vec2 vl = (textureLod(g_sum, u * .09 + TIME * .012, 2.).rg - .5) * .034 + vec2(sin(u.x * 3.1 + u.y * 2.3 + TIME * 1.4), sin(u.y * 3.7 - u.x * 1.9 + TIME * 1.1)) * .0016 + vec2(kd.x + kd.y, kd.y - kd.x) * kruhy * .008; od = zrcadlo(SCREEN_UV, vl); kr = klid * mix(.62, .90, smoothstep(.1, 1.4, d)) * (1. - clamp(p, 0., 1.)) * m;
+		vec2 vl = (textureLod(g_sum, u * .09 + TIME * .012, 2.).rg - .5) * .034 * vlneni + vec2(sin(u.x * 3.1 + u.y * 2.3 + TIME * 1.4), sin(u.y * 3.7 - u.x * 1.9 + TIME * 1.1)) * .0016 + vec2(kd.x + kd.y, kd.y - kd.x) * kruhy * .008; od = zrcadlo(SCREEN_UV, vl); kr = klid * mix(.62, .90, smoothstep(.1, 1.4, d)) * (1. - clamp(p, 0., 1.)) * m;
 		od = mix(od, od * mix(melka, hluboka, .5) * 2.2, .22) + pena * smoothstep(.60, .74, texture(g_sum, u * .4 + vl * 9. + TIME * .02).g * texture(g_sum, u * .17 - TIME * .01).r * 2.) * .30 * dot(od, vec3(.4)); a *= 1. - kr;
 	}
 	ALBEDO = a; if (zhne > 0.) { vec2 lu = u * .42 + (texture(g_sum, u * .05).rg - .5) * 1.4 + TIME * vec2(.018, .010); vec2 li = floor(lu), lf = fract(lu); float d1 = 9., d2 = 9., id = 0.;
