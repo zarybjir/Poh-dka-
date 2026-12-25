@@ -204,7 +204,7 @@ func wash(a: Aircraft, agl: float, water: bool, on: bool) -> void:
 	if DisplayServer.get_name() == "headless": return
 	if _wash.is_empty():
 		for m: ShaderMaterial in [m_water, m_snow]:
-			var p := puffs(m, 130, 0.9, 0.5, 4.6, 8.0, {one = false, expl = 0.0, dir = Vector3.UP, spread = 48.0, grav = Vector3(0, -6.0, 0), alpha = 0.42, er = 4.0, inh = 0.62, damp = 1.0, fin = 0.12, box = 260.0})
+			var p := puffs(m, 300, 0.85, 0.35, 3.4, 11.0, {one = false, expl = 0.0, dir = Vector3.UP, spread = 62.0, grav = Vector3(0, -9.0, 0), alpha = 0.20, er = 5.5, inh = 0.62, damp = 1.0, fin = 0.12, box = 260.0})
 			p.emitting = false
 			_wash.append(p)
 	var k := 1.0 - smoothstep(7.0, 24.0, agl)

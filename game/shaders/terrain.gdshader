@@ -317,7 +317,7 @@ void fragment() {
 		float caps = smoothstep(1.35, 1.9, wind * gust) * smoothstep(0.55, 0.8, foam) * 0.5 * f1;
 		// řídké chomáče pěny unášené větrem v pruzích
 		float fl = texture(t_foam, vec2(p.x + p.y * 0.35, p.y * 0.42) / 23.0 + wv * 0.6).r * smoothstep(0.42, 0.75, vnoise(p / vec2(46.0, 17.0)));
-		caps += smoothstep(0.42, 0.72, fl) * 0.42 * (1.0 - smoothstep(180.0, 900.0, vdist));
+		caps += smoothstep(0.42, 0.72, fl) * 0.26 * (1.0 - smoothstep(180.0, 900.0, vdist));
 		float fm = clamp(shore * smoothstep(0.35, 0.7, foam) + caps, 0.0, 1.0) * (1.0 - winter * 0.5);
 		ALBEDO = mix(col, vec3(0.75), fm);
 		ROUGHNESS = mix(rough, 0.7, fm);
