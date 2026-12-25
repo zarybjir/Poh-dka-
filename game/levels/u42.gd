@@ -8,7 +8,11 @@ func build() -> void:
 	for q in [[41, -6, 2, 6], [45, 0, 2, 6], [49, -6, 2, 7], [53, 1, 1, 5]]: dira(q[0], q[1], q[2], q[3])
 	if Game.diff > 0: dira(43, 3, 2, 2)
 	cesta([[-3, .5], [6, .5]], 2, 2); cesta([[17, .5], [19, .5]], 2, 2); cesta([[30, .5], [38, .5]], 2, 2); cesta([[56, .5], [65, .5]], 2, 2); cesta([[65, .5], [121, .5]], 2, 2); start(-1, .5)
-	kulisa("vezicka_led", 12, -9.5, {"plocha": 3}); kulisa("vezicka_led", 25, -9.5, {"plocha": 3}); kulisa("lampa", 33, -3.4); kulisa("lampa", 57, -3.4); kulisa("sane", 35.6, -3.0, {"rot": -30}); kulisa("palac_led", 70, -10, {"plocha": 5, "h": 3.25})
+	styl.mlha_y = -8.0; styl.okoli_blizko = 2; VelrybiOcas.more(self, -2.7)
+	# dominanta: velryba pod ledem; ocas se vynoří ze zamrzlého moře hned na začátku
+	vyhled(-.5, .5, 5.6, {"sklon": 7, "odstup": 34, "zdvih": 4.4, "volno": 12, "klin": 32, "amp": .7, "hory_od": 1}); VelrybiOcas.new(self, obr("ocas_velryby", -.5, .5, 1.0, 20.0, -2.8, 1.25), obr("ledove_kry", -.5, .5, 1.0, 20.0, -2.7, 1.3)); Svetla.polarni(self, Svetla.bod(-.5, 2.0, .5, 8, 80), 90.0, 20.0, Color(.15, .9, .8), Color(.35, .3, 1.0), .7)
+	kulisa("rybar_kout", 4.0, 2.4, {"rot": 160}); kulisa("rybar_kout", 34.4, -3.0, {"rot": 0})
+	kulisa("vezicka_led", 25, -9.5, {"plocha": 3}); kulisa("lampa", 33, -3.4); kulisa("lampa", 57, -3.4); kulisa("palac_led", 70, -10, {"plocha": 5, "h": 3.25})
 	dej(Napoveda, 5, .5, {"veta": "u42_bedna", "nez": "d1"}); dej(Napoveda, 19, .5, {"veta": "u42_bedna2", "nez": "d2"}); dej(Napoveda, 37, .5, {"veta": "u42_kluziste"}); dej(Napoveda, 59, .5, {"veta": "u42_stonek", "nez": "st"}); dej(Napoveda, 67, .5, {"veta": "u42_zvonky", "nez": "mel"})
 	# 1. místnost: jeden náraz do kamene
 	bd.append(dej(Bedna, 8.5, -1.5, {"druh": "led"})); _kamen(14.5, -1.5); dej(Deska, 13.5, -1.5, {"id": "d1", "jen_bedna": true}); dej(Paka, 7, 4.3, {"reset": true, "dosah": 10.0}); dej(Brana, 17.6, .5, {"kdyz": "d1" if Game.diff == 0 else "d1&d1b"})

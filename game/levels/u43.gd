@@ -7,7 +7,12 @@ func build() -> void:
 	kruh(55, .5, 10.4, 1.5); pole(65, -1, 4, 3, 1.5); pole(69, -4, 10, 8, 1.5)
 	for c in ter.cells: var d := Vector2(c.x + .5 - 55, c.y + .5 - .5).length(); if d < 10.4 and d > 5.8 and c.x >= 45 and c.x < 65: ter.cells[c][1] = 1
 	cesta([[-3, .5], [23.5, .5]], 2, 2); cesta([[32, .5], [45, .5]], 2, 2); cesta([[65, .5], [77, .5]], 2, 2); start(-1, .5)
-	kulisa("palac_led", 15, -11, {"plocha": 5, "h": .25}); kulisa("vezicka_led", 37, -9, {"plocha": 3, "h": 1.75}); kulisa("vezicka_led", 74, -8.5, {"plocha": 3, "h": 1.75}); kulisa("lampa", 6.6, -2.4); kulisa("lampa", 33, -4.4); kulisa("lampa", 42, -4.4); kulisa("sane", 4, -2.2, {"rot": 15})
+	# dominanta: ledové varhany; na začátku celé na obzoru, v předpokoji stojí podél zadní stěny
+	vyhled(1.6, .3, 6.0, {"sklon": 6.5, "odstup": 34, "zdvih": 4.8, "volno": 10, "klin": 32, "amp": .6, "nebe": {"nahore": Color(.02, .04, .18), "dole": Color(.09, .17, .46)}}); Svetla.zare(self, Svetla.bod(1.6, 6.0, .3, 0, 27.0), 17.0, Color(.30, .65, 1.0), .7, .5)
+	Varhany.new(self, obr("varhany", 1.6, .3, 0, 22.0, -3.4, 1.15), Vector3(1.6, 0, .3), Kamera.right(), 5.2, 6.0); Svetla.polarni(self, Svetla.bod(1.6, 3.0, .3, 0, 80), 100.0, 22.0, Color(.2, .7, 1.0), Color(.8, .3, 1.0), .7)
+	for x in [11.0, 15.0, 19.0]: ter.flats.append([x, -9.0, 3.2, .25]); _keep_r.append([Vector2(x, -9.0), 4.7])
+	Varhany.new(self, kulisa("varhany", 15, -8.2, {"meritko": .72, "y": .1, "vzdy": true}), Vector3(15, 0, 0), Vector3.RIGHT, 7.5, 7.0, true); for q in [[.2, 2.1], [1.7, 2.35], [3.2, 2.1]]: kulisa("snehulak", q[0], q[1], {"rot": 135, "vzdy": true, "meritko": .85})
+	kulisa("notovy_stojan", 21.8, -4.9, {"rot": -30}); kulisa("notovy_stojan", 34.0, 3.0, {"rot": -60}); kulisa("vezicka_led", 37, -9, {"plocha": 3, "h": 1.75}); kulisa("vezicka_led", 74, -8.5, {"plocha": 3, "h": 1.75}); kulisa("lampa", 6.6, -2.4); kulisa("lampa", 33, -4.4); kulisa("lampa", 42, -4.4); kulisa("sane", 4, -2.2, {"rot": 15})
 	dej(Napoveda, 9.4, .5, {"veta": "u43_ohne", "nez": "g1"}); dej(Napoveda, 26, .5, {"veta": "u43_schody"}); dej(Napoveda, 35, .5, {"veta": "u43_princezna", "nez": "pr"}); dej(Napoveda, 46.6, .5, {"veta": "u43_boss", "vzdy": true, "r": 2.6, "nez": "boss"})
 	kr = dej(Kalisek, 10, -4.4, {"barva": "r"}); ky = dej(Kalisek, 10, 4.6, {"barva": "y"}); dej(Vedro, 8.8, -2.4)
 	var O := [[15, -4.2], [19.4, 4.2], [20.6, -4.4]]; for i in Hra.diff(2, 2, 3): o.append(dej(Nacrt, O[i][0], O[i][1], {"barva": "o", "id": "o%d" % (i + 1), "ikona_y": 1.5}))

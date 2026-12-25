@@ -7,12 +7,12 @@ uniform float vitr = 0.;
 uniform float svit = 0.;
 uniform float ciste = 0.;
 uniform float vzdy = 0.;                         // 1 = vždy vybarvené (postavy)
-instance uniform vec4 odstin : source_color = vec4(1.);
-instance uniform vec4 zablesk = vec4(1., 1., 1., 0.);
-instance uniform float sytost = 1.;
+instance uniform vec4 odstin : source_color, instance_index(0) = vec4(1.);
+instance uniform vec4 zablesk : instance_index(1) = vec4(1., 1., 1., 0.);
+instance uniform float sytost : instance_index(2) = 1.;
 uniform float sklada = 0.;                       // 1 = vyskakuje ze stránky
-instance uniform float vznik = 1.;              // dokreslení věci: 0 nic, .5 náčrt, 1 hotovo
-instance uniform float zar = 0.;               // vlastní záře (sběratelské věci ve tmě)
+instance uniform float vznik : instance_index(3) = 1.;              // dokreslení věci: 0 nic, .5 náčrt, 1 hotovo
+instance uniform float zar : instance_index(4) = 0.;               // vlastní záře (sběratelské věci ve tmě)
 varying vec3 lp; varying vec3 ln; varying vec3 wp; varying vec3 wn;
 void vertex() {
 	vec3 sc = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));

@@ -6,10 +6,10 @@ render_mode diffuse_lambert;
 uniform float druh = 0.;        // 0 inkoust, 1 oko, 2 kov, 3 krystal, 4 glazura
 uniform float vzdy = 1.;
 uniform float sila = 1.;
-instance uniform vec4 odstin : source_color = vec4(1.);
-instance uniform vec4 zablesk = vec4(1., 1., 1., 0.);
-instance uniform float sytost = 1.;
-instance uniform float zar = 0.;
+instance uniform vec4 odstin : source_color, instance_index(0) = vec4(1.);
+instance uniform vec4 zablesk : instance_index(1) = vec4(1., 1., 1., 0.);
+instance uniform float sytost : instance_index(2) = 1.;
+instance uniform float zar : instance_index(4) = 0.;
 varying vec3 lp; varying vec3 wp; varying vec3 wn; varying vec3 nn;
 void vertex() { lp = VERTEX; wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; wn = normalize(MODEL_NORMAL_MATRIX * NORMAL); POSITION = poloha(PROJECTION_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, wp); }
 void fragment() {

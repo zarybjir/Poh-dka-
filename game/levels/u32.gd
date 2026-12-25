@@ -1,7 +1,7 @@
 extends Level
 ## 3-2: paprsek a zrcadla, plovoucí kameny nad lávou, páky podle obrázku, obláček (fialová).
 var z := []; var bk: Vec; var pl_ := []; var pk := []; var kr: Vec; var kb: Vec; var ob: Vec; var tr: Vec; const SCH := [-3, 0, -3, -1, 1, -2, -4, -1, 1, -1, -3]
-var la: Stoupa; var _sv := false
+var st1: KrystalStrom; var la: Stoupa; var _sv := false
 func build() -> void:
 	title = "Krystalový sál"
 	pole(-4, -4, 16, 8, 0); pole(12, -1, 1, 3, 0); pole(13, -6, 16, 12, 0); pole(29, -1, 1, 3, 0)
@@ -10,7 +10,13 @@ func build() -> void:
 	for i in 11: pole(92 + i * 3, SCH[i], 3, 4, 2.0 + i)
 	pole(125, -4, 12, 8, 13.0)
 	cesta([[-3, .5], [33.5, .5]], 2); cesta([[48, .5], [66.5, .5]], 2); cesta([[80, .5], [91.5, .5]], 2); cesta([[126, 0], [136, 0]], 2); start(-1, .5)
-	kulisa("draci_hnizdo", 20, -9.5, {"plocha": 3.4, "h": 1.25}); kulisa("lampa", 31, -2.4); kulisa("lampa", 49, -4.4); kulisa("lampa", 81, -3.4); kulisa("krystal_velky", 5.5, -6.5, {"plocha": 1.5}); kulisa("krystal_velky", 55, -8, {"plocha": 2, "meritko": 1.3})
+	# dominanta: křišťálový strom; v pákovém sále se rozsvítí s Kaňkalem, na konci stojí celý v šachtě světla
+	vyhled(134.5, -.6, 9.0, {"sklon": 7, "odstup": 34, "zdvih": 4.4, "volno": 17, "klin": 30, "amp": .8, "nebe": {"nahore": Color(.03, .04, .16), "dole": Color(.07, .13, .40), "mrak": Color(.20, .45, .85), "druh": 2}})
+	KrystalStrom.new(self, obr("krystal_strom", 134.5, -.6, .4, 14.0, 8.3, 1.25), [[129.5, 1.5, 6, 0], [132.5, -2.0, 6.5, 60], [135.0, 2.2, 6, 120], [130, -2.6, 5, 200]], Rect2(125.2, -3.8, 11.6, 7.6))
+	Svetla.zare(self, Svetla.bod(134.5, 18.5, -.6, .6, 22.0), 13.0, Color(.35, .75, 1.0), .75); Svetla.sachta(self, Svetla.bod(134.5, 4.0, -.6, 3.0, 24.0), 26.0, 1.2, 6.5, -14, Color(.70, .92, 1.0), .26)
+	st1 = KrystalStrom.new(self, kulisa("krystal_strom", 55.5, -9.6, {"plocha": 3, "h": .75, "vzdy": true, "meritko": .8}), [[52, 1.0, 5.5, 0], [55.4, -1.4, 6, 70], [57.6, 2.4, 5.5, 140]], Rect2(48.2, -2.7, 11.6, 7.4), 0.0)
+	kulisa("krystal_snek", 4.4, 2.6, {"rot": -70}); kulisa("krystal_snek", 83.4, -2.9, {"rot": 30, "meritko": .8})
+	kulisa("draci_hnizdo", 20, -9.5, {"plocha": 3.4, "h": 1.25}); kulisa("lampa", 31, -2.4); kulisa("lampa", 49, -4.4); kulisa("lampa", 81, -3.4); kulisa("krystal_velky", 5.5, -6.5, {"plocha": 1.5})
 	dej(Napoveda, 3, .5, {"veta": "u32_zrcadlo", "nez": "k1", "r": 3.5}); dej(Napoveda, 16, .5, {"veta": "u32_bedna", "nez": "k2"}); dej(Napoveda, 32, .5, {"veta": "u32_lava"}); dej(Napoveda, 51, .5, {"veta": "u32_paky", "nez": "a&!b&!c&d" if Game.diff > 0 else "a&c"}); dej(Napoveda, 63, .5, {"veta": "u32_oblacek", "nez": "ob"})
 	dej(Paprsek, 2.5, -2.8, {"smer": [1, 0]}); z.append(dej(Zrcadlo, 8.5, -2.8, {"uhel": 1})); dej(Krystal, 8.5, 3.0, {"id": "k1"}); dej(Brana, 12.5, .5, {"kdyz": "k1"})
 	dej(Paprsek, 14.5, 4.4, {"smer": [1, 0]}); z.append(dej(Zrcadlo, 20.5, 4.4, {"uhel": 2})); z.append(dej(Zrcadlo, 20.5, -4.4, {"uhel": 4}))
@@ -37,7 +43,7 @@ func _process(dt: float) -> void:
 func _rozsvit() -> void:
 	scena(Vector3(54, .5, -.5)); zoom = 27.0; await rekni("sk32_1"); var k := objev("kankal", 54.5, -1.0, VOID, "kankal"); await cekej(.6); k.play("mavnuti", .6); await hud.skrtni(); Zvuk.play("promena")
 	for i in 16: var q := Motyl.new(); add_child(q); q.global_position = Vector3(54.5 + randf_range(-3, 3), .4 + randf() * 1.2, -1.0 + randf_range(-3, 3)); q.go(Color.from_hsv(i / 16.0, .5, 1)); q.rig.add_child(_lampicka(Color.from_hsv(i / 16.0, .5, 1)) if i % 4 == 0 else Node3D.new())
-	malba.splash(Vector3(54.5, 0, 0), 26.0); create_tween().tween_property(_slunce, "light_energy", _slunce.light_energy * 1.5, 1.5); k.pose = "jasa"; await cekej(2.2); k.pose = "stoj"; k.rotation.y = -.785; await cekej(.6); zmiz(k); herci.erase("kankal"); konec_sceny()
+	st1.sila = 1.0; malba.splash(Vector3(54.5, 0, 0), 26.0); create_tween().tween_property(_slunce, "light_energy", _slunce.light_energy * 1.5, 1.5); k.pose = "jasa"; await cekej(1.2); cam.focus = Vector3(53.6, 4.4, -7.0); zoom = 36.0; await cekej(3.4); cam.focus = Vector3(54, .5, -.5); zoom = 27.0; await cekej(.8); k.pose = "stoj"; k.rotation.y = -.785; await cekej(.6); zmiz(k); herci.erase("kankal"); konec_sceny()
 func _lampicka(c: Color) -> OmniLight3D: var o := OmniLight3D.new(); o.light_color = c; o.omni_range = 5.0; o.light_energy = 2.0; return o
 func solve(b: Bot) -> void:
 	await b.go(6, .5); await b.turn(z[0], 3); await b.flag("k1"); await b.wait(1); await b.go(11, .5); await b.go(14.4, .5)
