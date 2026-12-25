@@ -28,7 +28,7 @@ func build() -> void:
 func _stul() -> void:
 	for q in [[25.4, 7.6, 1.1], [39.8, 5.4, 1.1], [38.5, -10.5, 1.3], [47.2, 4.6, 1.0], [-6.5, -5.5, 1.3]]: Zar.lodka(self, q[0], q[1], Psaci.MORE, q[2], q[0])
 	styl.mlha = Color(.055, .03, .12); styl.mlha_y = -6.2; ps = Psaci.new(self); ps.hladina(Rect2(-90, -130, 270, 220)); ps.vyjev(.5, 0, 1.0, 32.0)
-	vyhled(1.5, .5, 5.5, {"sklon": 3.0, "zdvih": 4.4, "hory": 0, "volno": 36.0}); ter.vyhledy.append([Vector2(58, .5), 30.0])
+	vyhled(1.5, .5, 5.5, {"sklon": 3.0, "zdvih": 4.4, "hory": 0, "volno": 36.0}); ter.vyhledy.append([Vector2(58, .5), 30.0, 0.0])
 var ps: Psaci
 func began() -> void: Zar.nalad(self, 0, {"mlhy": Color(.10, .05, .20), "nahore": Color(.03, .02, .12), "dole": Color(.36, .16, .36), "mrak": Color(.22, .10, .28), "druh": 4.0})
 func _process(dt: float) -> void:

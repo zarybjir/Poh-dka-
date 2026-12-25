@@ -12,13 +12,13 @@ TMP = os.environ.setdefault("ZVUK_TMP", os.path.expanduser("~/.cache/ztracene-ba
 if os.path.exists(PY) and os.path.realpath(sys.prefix) != os.path.realpath(f"{TMP}/omni"): os.execv(PY, [PY, os.path.abspath(__file__)] + sys.argv[1:])
 os.environ.setdefault("OMP_WAIT_POLICY", "PASSIVE"); os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")   # na vytíženém stroji nečekat naprázdno
 import re, time, warnings
-warnings.filterwarnings("ignore"); os.environ.setdefault("HF_HUB_OFFLINE", "1")
+warnings.filterwarnings("ignore"); os.environ.setdefault("HF_HUB_OFFLINE", "1"); os.environ.setdefault("TQDM_DISABLE", "1")
 if not os.path.exists(PY): sys.exit("Nejdřív spusťte: bash tools/zvuk/priprava.sh")
 from dsp import *
 from postavy import CASTI, otisk, postava, vyslov
 from melodie import mereni, slabik
 import librosa
-VL = int(os.environ.get("ZVUK_VLAKNA", "2")); ZDE = os.path.dirname(os.path.abspath(__file__)); VEN = f"{AUDIO}/hlasy"; T = f"{TMP}/tts"
+KROKU = 20; VL = int(os.environ.get("ZVUK_VLAKNA", "2")); ZDE = os.path.dirname(os.path.abspath(__file__)); VEN = f"{AUDIO}/hlasy"; T = f"{TMP}/tts"
 
 # --- model řeči ---
 _m = None; _v = {}
@@ -36,7 +36,7 @@ def delka(text, tempo):
     s = slabik(text); u = len(re.findall(r"[.!?…]+ ", text)); c = len(re.findall(r"[,:;–-] ", text)); return max(.55, s/tempo*(1 + .9/max(s, 3)) + .34*u + .13*c)
 def rec(P, text, seed):
     import torch; torch.manual_seed(seed); np.random.seed(seed)
-    x = np.asarray(model().generate(text=text, language="cs", voice_clone_prompt=vzor(P["vzor"]), duration=delka(text, P["tempo"])*P["pasek"] + .2, num_step=28)[0], float)
+    x = np.asarray(model().generate(text=text, language="cs", voice_clone_prompt=vzor(P["vzor"]), duration=delka(text, P["tempo"])*P["pasek"] + .2, num_step=KROKU)[0], float)
     return librosa.resample(x, orig_sr=24000, target_sr=SR)
 
 # --- kontrola rozpoznáním řeči ---
@@ -94,8 +94,9 @@ def vytvor(i, h, posun=0, stare=None):
     P = postava(h["kdo"], i); text = re.sub(r"\s+", " ", h["text"]).strip(); mluv = vyslov(CASTI.get(i, text)); kand = []; dlouha = slabik(mluv) > 12
     for k in range(5):
         x = uprav(rec(P, mluv, 1 + k + posun + sum(map(ord, i))), P); t, lp = slyset(x); c = min(chybovost(mluv, t), chybovost(text, t)) + .5*(np.abs(x).max() < .01); m = prirozenost(x); r = mereni(x, SR, mluv)
-        kand.append((3*c - .25*m - .035*min(r["rozsah"], 16) - .01*min(r["pohyb"], 30) - .3*max(lp, -1) + .15*max(0, r["celkem"]-4.9), c, t, m, r, x))
-        if sum(q[1] <= (.05 if dlouha else .12) for q in kand) >= P.get("pokusy", 2) + (posun > 0): break
+        kand.append((3*c - .12*m - .035*min(r["rozsah"], 16) - .01*min(r["pohyb"], 30) - .8*max(lp, -1) + .2*max(0, r["celkem"]-4.9), c, t, m, r, x))
+        povedene = [q for q in kand if q[1] <= (.05 if dlouha else .12) and q[4]["rozsah"] > (7 if dlouha else 4.5) and q[4]["celkem"] < 5]   # srozumitelné, živé a klidné
+        if len(povedene) >= P.get("pokusy", 1) + (posun > 0): break
     s, c, t, m, r, x = min(kand, key=lambda q: q[0])
     if stare and s >= stare.get("body", 9): return stare   # nové pokusy nejsou lepší, zůstává původní zvuk
     if P.get("bubliny"): x = bubliny(x, len(mluv))

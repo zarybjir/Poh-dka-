@@ -42,18 +42,9 @@ func _list_sit() -> Mesh:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 20
 	for i in n: for q in [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]: var x: float = (q[0] / float(n) - .5) * W; st.set_uv(Vector2(q[0] / float(n), 1 - q[1])); st.add_vertex(Vector3(x, q[1] * H, _z(Vector2(x, 0))))
 	return st.commit()
-## Rukopis z kliček: dráha hrotu a kde je pero ve vzduchu.
+## Dráha hrotu školním písmem a kde je pero ve vzduchu.
 func _pis() -> void:
-	var r := RandomNumberGenerator.new(); r.seed = 53
-	for li in 4:
-		var y := H - 2.75 - li * 1.75; var x := -W * .5 + 4.9
-		while x < W * .5 - 2.6:
-			var pi_ := r.randi_range(3, 7); if li == 3 and x > 1.0: break
-			for j in pi_:
-				var h: float = [.62, .62, .70, 1.35, .62, 1.2, -.75][r.randi() % 7]; var s := r.randf_range(.46, .62)
-				for t in 12: var a := t / 12.0 * TAU; cesta.append(Vector2(x + s * t / 12.0 + sin(a) * .22 + (h * .22 * (1.0 - cos(a)) * .5), y + h * (.5 - .5 * cos(a)))); mezery.append(0)
-				x += s
-			cesta.append(Vector2(x + .25, y + .10)); mezery.append(0); x += .85; mezery[-1] = 1
+	for i in Rukopis.BODY.size() / 3: cesta.append(Vector2(Rukopis.BODY[i * 3], Rukopis.BODY[i * 3 + 1]) * .01); mezery.append(Rukopis.BODY[i * 3 + 2])
 func _text_sit() -> Mesh:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := cesta.size()
 	for i in n - 1:
@@ -65,8 +56,8 @@ func _text_sit() -> Mesh:
 func _process(dt: float) -> void:
 	var k := 1.0 if L.get_flag("konec") else 0.0; _usvit = move_toward(_usvit, k, dt * .35); more.set_shader_parameter("usvit", smoothstep(0.0, 1.0, _usvit)); _list.set_shader_parameter("usvit", _usvit * .7)
 	if sady.is_empty() or not sady[0][0].visible: return
-	_t += dt; var n := cesta.size(); var f := fposmod(_t * 17.0 + n * .42, n + 90.0); var i := mini(int(f), n - 1); var c := cesta[i].lerp(cesta[mini(i + 1, n - 1)], minf(f - i, 1.0)); _pismo.set_shader_parameter("hotovo", (minf(f, n - 1.0)) / n if f < n + 60.0 else maxf(0.0, 1.0 - (f - n - 60.0) / 30.0) * 1.0)
-	if f >= n: c = cesta[n - 1].lerp(cesta[0], smoothstep(n + 10.0, n + 80.0, f))
+	_t += dt; var n := cesta.size(); var f := fposmod(_t * 42.0 + n * .55, n + 220.0); var i := mini(int(f), n - 1); var c := cesta[i].lerp(cesta[mini(i + 1, n - 1)], minf(f - i, 1.0)); _pismo.set_shader_parameter("hotovo", (minf(f, n - 1.0)) / n if f < n + 150.0 else maxf(0.0, 1.0 - (f - n - 150.0) / 70.0) * 1.0)
+	if f >= n: c = cesta[n - 1].lerp(cesta[0], smoothstep(n + 20.0, n + 200.0, f))
 	_zved = lerpf(_zved, 1.0 if mezery[i] or f >= n else 0.0, 1.0 - exp(-dt * 14.0)); _p = _p.lerp(c, 1.0 - exp(-dt * 22.0)) if _p != Vector2.ZERO else c; var ma := smoothstep(.1, .8, _usvit); var s := sin(_t * 5.2)
 	for q in sady:
 		var r: Ruka = q[2]; var hrot := r.transform * Vector3(.50, -.62, 1.62); q[1].position = (Vector3(_p.x, _p.y, _z(_p) + .10 + _zved * .55) - hrot).lerp(Vector3(7.5, 6.8, 2.5), ma); q[1].rotation = Vector3(0, 0, (_p.x * .008 + sin(_t * 2.1) * .015) * (1.0 - ma) + (-.35 + s * .30) * ma); r.sevreni = lerpf(.55 + .06 * sin(_t * 9.0), .02, ma); q[3].visible = ma < .3; q[4].rotation.z += sin(_t * .7) * .0004

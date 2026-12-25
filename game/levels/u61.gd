@@ -15,7 +15,7 @@ var ve: Veta; var _n := false
 func _nebe() -> void:
 	styl.mlha_y = -6.0; ve = Veta.new(self); ve.more = Psaci.inkoust(self, Rect2(-90, -130, 270, 220), Veta.MORE); ve.vyjev(-1, 0, 0, 40, 9.6)
 	for q in [[30.5, 3.4, 1.0], [35.5, -3.0, 1.2]]: Zar.lodka(self, q[0], q[1], Veta.MORE, q[2], q[0])
-	vyhled(-1, 0, 4.2, {"sklon": 3.0, "zdvih": 4.2, "hory": 0, "volno": 34.0}); ter.vyhledy.append([Vector2(58, .5), 34.0])
+	vyhled(-1, 0, 4.2, {"sklon": 3.0, "zdvih": 4.2, "hory": 0, "volno": 34.0}); ter.vyhledy.append([Vector2(58, .5), 34.0, 0.0])
 	for q in [["vykricnik_3", 13.2, -4.4, 12], ["otaznik", 11.6, 6.2, 0], ["vykricnik_1", 28, -8, -10], ["carka", 23.0, 7.0, 0], ["otaznik", 42, -7, 0], ["vykricnik_2", 50.6, -5.6, 8], ["otaznik", 69.5, -3.0, 0], ["vykricnik_3", 66.4, 6.4, -14]]: kulisa(q[0], q[1], q[2], {"plocha": 1.3, "h": -.3, "rot": q[3] - 45})
 func began() -> void: _barvy(false, 0.0)
 func _barvy(n: bool, d: float) -> void:
