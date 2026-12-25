@@ -19,7 +19,7 @@ func build() -> void:
 	dej(Tunel, 32.5, .5, {"delka": 2.6, "sirka": 3.0})
 	nepritel("kanka", 40, 0, {"id": "k1"}); nepritel("kanka", 48, -2, {"od": 1}); nepritel("kanka", 58, -21.5); nepritel("kanka", 65, -21, {"od": 1}); nepritel("kanka", 86, -26); nepritel("pichlous", 72, -22, {"od": 2, "trasa": [[70, -21.5], [76, -21.5]]})
 	b1 = dej(Bedna, 46.5, .5, {}); dej(Deska, 50.5, .5, {"id": "d1"}); dej(Brana, 53.5, .5, {"kdyz": "d1"})
-	dej(Kasna, 60.5, 2.8, {})
+	dej(Kasna, 60.5, 2.8, {}); dej(Kasna, 36, 3.0, {"dosah": 3.6})
 	mrkev = dej(Nosit, 66.5, -27.5, {"model": "mrkev"}); zajic = dej(Npc, 58, -26.5, {"model": "zajic", "vyska": .9, "chce": "mrkev", "reci": ["zajic_1", "zajic_2"], "po": ["zajic_3"], "da": "klic", "id": "zajic"})
 	dej(Brana, 68.5, -23.5, {"klic": true}); pm = dej(Nosit, 75.6, -21.2, {"model": "pismeno_M", "odstin": "ff7a4d"}); dej(Nosit, 70.6, -27.2, {"model": "pismeno_H", "odstin": "ff7a4d"})
 	kost = dej(Slovo, 75.4, -24.6, {"slovo": "KOST", "cil": "MOST", "id": "most", "model_z": "kost_velka", "model_do": "mostek_kamenny", "vec": [4.6, 0, .6], "vec_z": [4.6, -2.0, 1.2], "mer": Vector3(1.36, .6, 1.2), "mer_z": 1.0, "pis": [2.6, 1.9, -2.0], "kol_do": Slovo.oblouk(Vector3(1.36, .6, 1.2), Vector3(4.6, 0, .6)), "po": func(): await rekni("u11_kost2"), "tajne": {"H": ["HOST", Taj.host.bind(self, 73.0, -21.6)]}}); dej(Stranka, 73.0, -26.6, {"kdyz": "taj"})

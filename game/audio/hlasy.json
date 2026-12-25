@@ -958,5 +958,33 @@
  "s53_13": {
   "kdo": "jiskra",
   "text": "Za těmi dveřmi čeká Kaňkal. Zvláštní, mně je ho spíš líto."
+ },
+ "honicka_1": {
+  "kdo": "jiskra",
+  "text": "Guma je tady zase! Kdo doběhne nejdál?"
+ },
+ "tecky_1": {
+  "kdo": "kankal",
+  "text": "Ahoj! Jedna tečka je konec. Ale tři tečky, to je úplně něco jiného. Dvě se mi ztratily. Pomůžeš mi je najít?"
+ },
+ "tecky_2": {
+  "kdo": "jiskra",
+  "text": "Tam nahoře jedna spí! Houba tě vynese."
+ },
+ "tecky_3": {
+  "kdo": "jiskra",
+  "text": "Druhá tečka usnula na druhé straně nebe. V noci tam vede cesta z hvězd."
+ },
+ "tecky_4": {
+  "kdo": "kankal",
+  "text": "Jedna, dvě a já. Tři!"
+ },
+ "tecky_5": {
+  "kdo": "vypravec",
+  "text": "Tři tečky. Tak se přece píše, že to ještě není všechno…"
+ },
+ "tecky_6": {
+  "kdo": "vypravec",
+  "text": "A tohle je pohádka, kterou zítra vymyslíte vy."
  }
 }

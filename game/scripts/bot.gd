@@ -6,7 +6,10 @@ var fail := ""
 var log_ := false
 func p() -> Hrac: return L.player
 func pos() -> Vector3: return p().global_position
+## Bot špatně bojuje, proto si dobíjí srdíčka; počet dobití je ve výsledku.
+var dobito := 0
 func tick() -> void:
+	for h in L.hraci: if not h.dead and h.hearts < 2 and not Game.args.has("naostro"): h.hearts = h.max_hearts; dobito += 1
 	await get_tree().physics_frame
 	if Game.args.has("stopa") and L.time >= float(Game.args.stopa) and Engine.get_physics_frames() % 6 == 0: print("res://stopa %.1f  %.2f %.2f %.2f v%.1f %s %s" % [L.time, pos().x, pos().y, pos().z, p().velocity.y, "Z" if p().is_on_floor() else "-", p().color + str(L.flags)])
 func _move(w: Vector3) -> void:

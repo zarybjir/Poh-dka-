@@ -10,7 +10,7 @@ const WORLD_NAMES := ["Perníkový les", "Vodníkův mlýn", "Dračí jeskyně",
 const HATS := ["", "cep_papirova", "cep_kvetiny", "cep_muchomurka", "cep_kuchar", "cep_zajic", "cep_namornik", "cep_carodej", "cep_rytir", "cep_ledova", "cep_drak", "cep_koruna", "cep_duha"]
 const HAT_COST := [0, 2, 5, 8, 11, 15, 19, 23, 27, 31, 35, 40, 45]
 var set_ := {"obtiznost": 0, "hudba": .7, "zvuky": .9, "hlas": 1.0, "kvalita": 1, "pomoc_smer": true, "titulky": true, "vibrace": true, "cela_obrazovka": true}
-var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "stranky": [], "bonusy": [], "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false}
+var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "stranky": [], "bonusy": [], "zapnuto": [], "honicka": 0, "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false}
 var diff: int:
 	get: return set_.obtiznost
 var test := false            # automatický běh: neukládá, bez zdržování
@@ -119,6 +119,16 @@ func apply_settings() -> void:
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096][q], true)
 	if not test and DisplayServer.get_name() != "headless": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if set_.cela_obrazovka else DisplayServer.WINDOW_MODE_WINDOWED)
 	settings_changed.emit()
+## Bonusy: klíč, název, obrázek, potřebné stránky, cena v kapkách (0 = jen stránky), druh (prep = přepínač, hra = spustí se), popis.
+const BONUSY := [
+	["duha", "Duhový štětec", "cep_duha", 2, 120, "prep", "Štětec maluje všemi barvami najednou."],
+	["hlavy", "Velké hlavy", "cep_muchomurka", 4, 200, "prep", "Všem v pohádce narostou hlavy."],
+	["boty", "Skákací boty", "kapka", 6, 300, "prep", "Všichni hráči skáčou výš."],
+	["honicka", "Velká honička", "stetec", 8, 350, "hra", "Před obří gumou se utíká co nejdál."],
+	["kankal", "Hrát za Kaňkala", "kankal", 11, 500, "prep", "Prvního hráče vystřídá Kaňkal."],
+	["tecky", "Tři tečky", "jiskra", 15, 0, "hra", "Tajná stránka, která v knize chyběla."]]
+func bonus_mam(b: Array) -> bool: return args.has("vse") or save.stranky.size() >= b[3] or save.bonusy.has(b[0])
+func bonus(k: String) -> bool: return k in save.zapnuto
 func stars() -> int:
 	var n := 0
 	for k in save.pismena: n += save.pismena[k].size()

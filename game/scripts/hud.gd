@@ -59,7 +59,7 @@ func refresh() -> void:
 	for i in 3:
 		var t := Ui.icon("pismeno_" + LET(L.id, i), 78)
 		if not (float(i) in Game.save.pismena.get(L.id, []) or i in Game.save.pismena.get(L.id, [])): t.modulate = Color(.25, .2, .3, .4)
-		_lets.add_child(t)
+		_lets.add_child(t); t.visible = Game.ORDER.has(L.id)
 	_drops.text = str(L.drops_n)
 	for q in _keys.get_children(): q.free()
 	for i in L.player.keys: _keys.add_child(Ui.icon("klic", 84))
@@ -174,7 +174,14 @@ func resume() -> void:
 	get_tree().paused = false; Game.store()
 	if _pause: _pause.queue_free(); _pause = null
 	if L: for h in L.hraci: h._buf = 0
+## Konec Velké honičky: kolik metrů a rekord.
+func honicka(m: int, rekord: int, novy: bool) -> void:
+	_top.visible = false; var r := Control.new(); Ui.full(r); root.add_child(r); Ui.fade(r, .30); var p := PanelContainer.new(); Ui.center(r, p); var v := Ui.vbox(20); p.add_child(v)
+	for q in [["Velká honička", 70], ["%d metrů" % m, 110], ["Nový rekord" if novy else "Rekord: %d metrů" % rekord, 48]]: var h := Ui.label(q[0], q[1], Ui.INK, Ui.title() if q[1] != 48 else null); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h)
+	var b := Ui.hbox(24); v.add_child(b); var z := Ui.button("Znovu", func(): Main.I.play(L.id)); b.add_child(z); b.add_child(Ui.button("Zpět do knihy", func(): Main.I.album())); if novy: Zvuk.play("potlesk")
+	await get_tree().create_timer(.8).timeout; if is_instance_valid(z): z.grab_focus()
 func results() -> void:
+	if L.id == "u61": Main.I.album(); return
 	_top.visible = false; var r := Control.new(); Ui.full(r); root.add_child(r); Ui.fade(r, .30); var p := PanelContainer.new(); Ui.center(r, p); var v := Ui.vbox(20); p.add_child(v)
 	var h := Ui.label("Stránka je znovu barevná", 70, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h); var ls := Ui.hbox(20); v.add_child(ls); var got: Array = Game.save.pismena.get(L.id, [])
 	for i in 3:

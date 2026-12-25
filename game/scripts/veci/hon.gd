@@ -55,7 +55,7 @@ func tick(dt: float) -> void:
 	if L.talking: return
 	var zadni := 1e9; for h in L.hraci: if not h.dead: zadni = minf(zadni, kde(h.global_position))
 	if zadni > 1e8: zadni = s + 6.0
-	var od := zadni - s; var v0: float = p.get("rychlost", 4.0) * Hra.diff(.62, .86, 1.0)
+	var od := zadni - s; var v0: float = p.get("rychlost", 4.0) * Hra.diff(.62, .86, 1.0) + s * float(p.get("zrychl", 0.0))
 	# na nejlehčí obtížnost zpomalí, když je blízko, a hráče nepustí z dohledu
 	var k := 1.0; if od > 8.0: k = 1.9
 	elif od < 3.2: k = Hra.diff(.35, .8, 1.0)
@@ -76,6 +76,7 @@ func tick(dt: float) -> void:
 		var q: Vector3 = h.global_position - c; if Vector2(q.x, q.z).length() < 1.7 and q.y > -.8 and q.y < 2.6 and _cd <= 0.0 and kde(h.global_position) - s < 1.6: _dostal(h)
 	if zadni >= cel - .6 or s >= cel - .3: _konec()
 func _dostal(h: Hrac) -> void:
+	if p.has("chycen"): bezi = false; hotovo = true; p.chycen.call(h); return
 	_cd = 1.2; _st = Hra.diff(1.5, 1.0, .7); var d := bod(s + 3.0) - bod(s); h.velocity = d.normalized() * 7.5 + Vector3.UP * 6.5; h._busy = .45; h._vy = 0; h.rig.play("au", .4); Zvuk.play("au"); L.cam.shake = .6
 	if Game.diff > 0: h.hearts -= 1; h.hits += 1; L.hud.refresh(); if h.hearts <= 0: h.konec()
 func _konec() -> void:

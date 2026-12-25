@@ -94,7 +94,7 @@ func base_y(x: float, z: float) -> float:
 	return b
 func hole_at(x: float, z: float) -> bool: return ter.holes.has(Vector2i(floori(x), floori(z)))
 func hole_level(x: float, z: float) -> float: return ter.holes.get(Vector2i(floori(x), floori(z)), NAN)
-func floor_pos(p: Vector3) -> Vector3: return Vector3(p.x, floor_at(p.x, p.z), p.z)
+func floor_pos(p: Vector3) -> Vector3: return Vector3(p.x, base_y(p.x, p.z), p.z)
 func kill_y(p: Vector3) -> float:
 	var h := hole_level(p.x, p.z); return h - .75 if not is_nan(h) else min_y - 3.0
 func surface(p: Vector3) -> String:
@@ -280,6 +280,7 @@ func dust(p: Vector3, n: int) -> void: Fx.burst(self, p + Vector3.UP * .1, {0: C
 func fountain(p: Vector3) -> void: for i in 4: Fx.burst(self, p, Color.from_hsv(i * .25, .65, 1), 12, "hvezda" if i % 2 else "kapka", 6.5, .26)
 func stroke(h: Hrac) -> void:
 	if Game.args.has("bot"): return
+	if Game.bonus("duha"): burst(h.global_position + h.dir + Vector3.UP * .6, Color.from_hsv(randf(), .6, 1), 6, "hvezda")
 	var s := Tah.new(); add_child(s); s.go(h, Hra.c(h.color) if h.color != "" else Color(1, .97, .85))
 func sketchify(n: Node, c: Color) -> void:
 	if n is MeshInstance3D:

@@ -92,13 +92,13 @@
 "pokusu": 1
 },
 "cukr_1": {
-"body": -0.05,
-"cer": 0.08,
-"delka": 5.28,
+"body": -0.119,
+"cer": 0.04,
+"delka": 4.56,
 "hash": "4798ded8d10ee5ac",
-"mos": 3.66,
-"pokusu": 3,
-"slyset": "Cukr, káva, limonáda, čaj, rum, boom."
+"mos": 3.07,
+"pokusu": 5,
+"posun": 1
 },
 "cukr_2": {
 "body": -0.129,
@@ -270,13 +270,21 @@
 "pokusu": 1
 },
 "guma_2": {
-"body": 0.074,
-"cer": 0.154,
-"delka": 1.05,
-"hash": "ea3fad14ef94086f",
-"mos": 2.3,
-"pokusu": 6,
-"slyset": "Větev, držepni si."
+"body": -0.053,
+"cer": 0.077,
+"delka": 1.11,
+"hash": "e189f33e10411f8a",
+"mos": 2.47,
+"pokusu": 1,
+"slyset": "Větev, řepni si."
+},
+"guma_3": {
+"body": -0.151,
+"cer": 0.0,
+"delka": 2.03,
+"hash": "b4c7470a29238d02",
+"mos": 2.99,
+"pokusu": 1
 },
 "guma_v": {
 "body": -0.176,
@@ -383,6 +391,14 @@
 "delka": 3.24,
 "hash": "c2ff8543737bfc63",
 "mos": 3.84,
+"pokusu": 1
+},
+"lava_1": {
+"body": -0.123,
+"cer": 0.029,
+"delka": 2.64,
+"hash": "db6b8d8a138ca661",
+"mos": 2.68,
 "pokusu": 1
 },
 "lavina_1": {
@@ -617,6 +633,14 @@
 "mos": 2.68,
 "pokusu": 1
 },
+"ruka_3": {
+"body": -0.092,
+"cer": 0.028,
+"delka": 2.72,
+"hash": "ad340b21e3eb263f",
+"mos": 2.4,
+"pokusu": 1
+},
 "ruka_v": {
 "body": -0.244,
 "cer": 0.0,
@@ -634,13 +658,13 @@
 "pokusu": 2
 },
 "s11_2": {
-"body": 0.186,
-"cer": 0.25,
-"delka": 0.79,
-"hash": "250f667ffe98069c",
-"mos": 2.12,
+"body": -0.025,
+"cer": 0.167,
+"delka": 1.11,
+"hash": "f6836ca2a0ef959a",
+"mos": 3.99,
 "pokusu": 6,
-"slyset": "Neskané, šmi..."
+"slyset": "Neska ne, šmi."
 },
 "s11_3": {
 "body": -0.195,
@@ -763,6 +787,14 @@
 "mos": 2.91,
 "pokusu": 1
 },
+"s53_13": {
+"body": -0.159,
+"cer": 0.0,
+"delka": 3.67,
+"hash": "7b273eb419c728ac",
+"mos": 2.84,
+"pokusu": 2
+},
 "s53_2": {
 "body": -0.227,
 "cer": 0.0,
@@ -838,13 +870,13 @@
 "pokusu": 2
 },
 "sk12_2": {
-"body": 0.357,
-"cer": 0.5,
-"delka": 0.47,
-"hash": "68e31e30abf0c902",
-"mos": 3.11,
+"body": 0.123,
+"cer": 0.25,
+"delka": 0.83,
+"hash": "d77a0331270a303d",
+"mos": 3.06,
 "pokusu": 6,
-"slyset": "Nuda."
+"slyset": "Luda, škret."
 },
 "sk12_3": {
 "body": -0.199,
@@ -871,13 +903,13 @@
 "pokusu": 2
 },
 "sk21_2": {
-"body": -0.027,
+"body": -0.032,
 "cer": 0.083,
-"delka": 1.93,
-"hash": "a3e1a3c5640bb6f1",
-"mos": 2.59,
-"pokusu": 3,
-"slyset": "Škryta v tom začali pršet žály."
+"delka": 1.91,
+"hash": "52be179f8f39313a",
+"mos": 2.6,
+"pokusu": 2,
+"slyset": "Škrt. A v tom začali pršet žád."
 },
 "sk21_3": {
 "body": -0.085,
@@ -904,13 +936,12 @@
 "pokusu": 2
 },
 "sk42_2": {
-"body": 0.049,
-"cer": 0.2,
-"delka": 1.22,
-"hash": "81b355ab4bf5d835",
-"mos": 2.91,
-"pokusu": 6,
-"slyset": "A přiletěla vánice."
+"body": -0.113,
+"cer": 0.0,
+"delka": 1.49,
+"hash": "8e9a686ce1ec72ff",
+"mos": 2.54,
+"pokusu": 2
 },
 "skvarek_1": {
 "body": 0.033,
@@ -1120,13 +1151,13 @@
 "pokusu": 3
 },
 "taj_vlek": {
-"body": -0.031,
-"cer": 0.08,
-"delka": 2.0,
+"body": -0.095,
+"cer": 0.04,
+"delka": 2.05,
 "hash": "60c617714960c93d",
-"mos": 2.53,
-"pokusu": 1,
-"slyset": "Vlek, vlku vlku svezná skose"
+"mos": 2.97,
+"pokusu": 4,
+"posun": 1
 },
 "u11_bedna": {
 "cer": 0.043,
@@ -1392,11 +1423,11 @@
 "pokusu": 2
 },
 "u31_hora": {
-"body": -0.126,
-"cer": 0.0,
-"delka": 4.95,
-"hash": "e804cab306e7980c",
-"mos": 2.34,
+"body": -0.107,
+"cer": 0.021,
+"delka": 3.75,
+"hash": "47a21f1c8a55e7f2",
+"mos": 2.31,
 "pokusu": 1
 },
 "u31_lucerna": {
@@ -1491,11 +1522,11 @@
 "slyset": "Pozor, led klouže. Spomáv čas."
 },
 "u41_led2": {
-"body": -0.176,
+"body": -0.135,
 "cer": 0.0,
-"delka": 4.37,
-"hash": "5c397048c571be94",
-"mos": 3.19,
+"delka": 3.16,
+"hash": "145baed00abe1c60",
+"mos": 2.54,
 "pokusu": 1
 },
 "u41_med": {

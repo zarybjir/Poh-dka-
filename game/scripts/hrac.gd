@@ -56,7 +56,9 @@ func _init() -> void:
 	platform_floor_layers = 0; platform_wall_layers = 0; collision_layer = 2; collision_mask = 1 | 8 | 16; floor_snap_length = .25; floor_max_angle = deg_to_rad(50); safe_margin = .02
 	_shp = CapsuleShape3D.new(); _shp.radius = .28; _shp.height = 1.0; _col = CollisionShape3D.new(); _col.shape = _shp; _col.position.y = .5; add_child(_col)
 func _ready() -> void:
-	rig = Rig.new(kdo); add_child(rig); rig.hat(Game.cepice(kdo)); if L.hraci.size() > 1: _krouzek()
+	var jako_k := por == 0 and Game.bonus("kankal"); rig = Rig.new("kankal_barevny" if jako_k else kdo); add_child(rig); if not jako_k: rig.hat(Game.cepice(kdo))
+	if Game.bonus("boty"): bosa = 1e9
+	if L.hraci.size() > 1: _krouzek()
 	brush = Mats.model("stetec", true); (rig.n.dlan_p if rig.n.has("dlan_p") else rig).add_child(brush); set_color("")
 	max_hearts = Hra.diff(5, 4, 3); hearts = max_hearts
 	_bub = MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = .85; s.height = 1.7; _bub.mesh = s; var bm := ShaderMaterial.new(); bm.shader = preload("res://shaders/bublina.gdshader"); _bub.material_override = bm; _bub.position.y = .5; _bub.visible = false; _bub.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_bub)
@@ -67,7 +69,7 @@ func set_color(c: String) -> void:
 
 func _process(dt: float) -> void:
 	if bosa > 0.0:
-		bosa -= dt; for k in ["bota_l", "bota_p"]: if rig.n.has(k): rig.n[k].visible = bosa <= 0.0
+		bosa -= dt; if not Game.bonus("boty"): for k in ["bota_l", "bota_p"]: if rig.n.has(k): rig.n[k].visible = bosa <= 0.0
 	if brush: brush.rotation.x = lerpf(brush.rotation.x, 2.75 if _swing > 0.0 else 1.6, 1.0 - exp(-dt * 26.0))
 func _physics_process(dt: float) -> void:
 	vst.tick(); inv = maxf(0, inv - dt); _busy = maxf(0, _busy - dt); aktiv = lerpf(aktiv, Vector2(velocity.x, velocity.z).length() if not dead else 0.0, dt * .8)

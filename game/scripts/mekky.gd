@@ -201,7 +201,7 @@ func _kresli() -> void:
 	else: u.telo.transform = Transform3D(Basis(x * sx, y * st, z * sx), p)
 	# hlava: míň se naklání než tělo a mačká se při prudkém pohybu
 	var hv := clampf(1.0 + (krkp.v.y - pan.v.y) * .045 / ve, .80, 1.22); var hb := Basis.from_euler(Vector3(nak.x.x + y.z * .45, nak.x.y + _tw * .35, nak.x.z - y.x * .5))
-	if u.hlava: u.hlava.transform = Transform3D(hb * Basis.from_scale(Vector3(1.0 / sqrt(hv), hv, 1.0 / sqrt(hv))), k + y * .02)
+	if u.hlava: u.hlava.transform = Transform3D(hb * Basis.from_scale(Vector3(1.0 / sqrt(hv), hv, 1.0 / sqrt(hv)) * (1.55 if Game.bonus("hlavy") else 1.0)), k + y * .02)
 	if maruce:
 		var ram: Array = cfg.get("ram", [.098 * ve, .035 * ve]); var lr: float = cfg.get("ruka", .285 * ve); var mx := lr * 1.26
 		var ra: Vector3 = k + x * ram[0] * sx - y * ram[1]; var rb: Vector3 = k - x * ram[0] * sx - y * ram[1]; rl.x = ra + (rl.x - ra).limit_length(mx); rp.x = rb + (rp.x - rb).limit_length(mx)
