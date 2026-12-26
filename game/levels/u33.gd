@@ -16,7 +16,7 @@ func build() -> void:
 	for x in [1.6, 4.4, 24.6, 27.0, 67.2, 69.2]: kulisa("zebro_pul", x, .5, {"y": 0.0})
 	kulisa("lampa", 43, -3.4); kulisa("lampa", 71, -3.4); kulisa("krystal_velky", 10, -9, {"plocha": 2, "meritko": 1.3})
 	dej(Napoveda, 7, .5, {"veta": "u33_ohen", "nez": "o1&o2"}); dej(Napoveda, 26, .5, {"veta": "u33_tunel"}); dej(Napoveda, 47, .5, {"veta": "u33_boss", "vzdy": true, "r": 2.6, "nez": "boss"})
-	kr = dej(Kalisek, 8.4, -4.6, {"barva": "r"}); ky = dej(Kalisek, 8.4, 4.6, {"barva": "y"}); dej(Vedro, 6.8, -2.6)
+	kr = dej(Kalisek, 8.4, -4.6, {"barva": "r"}); ky = dej(Kalisek, 8.4, 4.6, {"barva": "y"}); 
 	var O := [[13, -4], [19, 3.6], [19.6, -4.4]]
 	for i in Hra.diff(2, 3, 3): o.append(dej(Nacrt, O[i][0], O[i][1], {"barva": "o", "id": "o%d" % (i + 1), "ikona_y": 1.5}))
 	dej(Brana, 22.5, .5, {"kdyz": "o1&o2" if Game.diff == 0 else "o1&o2&o3"}); dej(Tunel, 29.5, .5, {"delka": 2.6, "sirka": 3.0, "model": "skala_tunel"})
@@ -30,6 +30,6 @@ func _process(dt: float) -> void:
 	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(56, 0, .5), 8.4): boss_.begin()
 func solve(b: Bot) -> void:
 	for q in o:
-		if player.color != "o": await b.go(8.4, -2.4); await b.at(kr, 0, 1.1, true); await b.go(9.6, 0); await b.at(ky, 0, -1.1, true)
+		await b.namichej("o")
 		await b.go(10, .5); await b.go(q.global_position.x - 1.3, .5); await b.go(q.global_position.x - 1.2, q.global_position.z); await b.brush(q.global_position.x, q.global_position.z)
 	await b.flag("o1&o2"); await b.go(18, .5); await b.go(21.4, .5); await b.wait(1); await b.go(27, .5); await b.crouch(true); await b.go(32, .5, .3, 20); await b.crouch(false); await b.go(35.5, -2.4); await b.go(35.5, -6.8); await b.go(35.5, -2.4); await b.go(38, 0); await b.at(pm, 0, 1.2); await b.flag("had", 30); await b.go(43, .5); await b.wait(1); await b.go(49, .5); await b.boss(boss_); await b.until(func(): return has_meta("slovo_rak") and not talking, 90.0); await b.wait(.3); await b.at(get_meta("slovo_rak"), 0, 1.7, true); await b.flag("boss"); await b.wait(1); await b.go(64.4, .5); await b.go(72, .5); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(75.2, .8, .8)

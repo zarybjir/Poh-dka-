@@ -14,7 +14,7 @@ func build() -> void:
 	ryb = dej(Nosit, 23.4, 3.0, {"model": "rybicka"}); zab = dej(Npc, 26, -2.9, {"model": "zaba", "vyska": .8, "chce": "rybicka", "reci": ["zaba_1", "zaba_2"], "po": ["zaba_3"], "da": "pismeno", "cislo": 0, "id": "zaba"})
 	zd = dej(ZabiDest, 15, 0, {"kdyz": "zaby"}); zd.cile = lek; dej(Plosina, 64, 2.9, {"model": "lekin", "y": 3.0}); dej(Stranka, 64, 2.9, {"y": 3.0})
 	kb = dej(Kalisek, 28.6, 2.8, {"barva": "b"}); gz = dej(Nacrt, 30.6, 0, {"barva": "b", "h": 3.0, "id": "gz"})
-	ky = dej(Kalisek, 34.4, -2.8, {"barva": "y"}); dej(Kalisek, 34.4, 2.8, {"barva": "b"}); dej(Vedro, 33, -3.2); st = dej(Nacrt, 38, 0, {"barva": "g", "h": 3.0, "id": "st"})
+	ky = dej(Kalisek, 34.4, -2.8, {"barva": "y"}); dej(Kalisek, 34.4, 2.8, {"barva": "b"}); st = dej(Nacrt, 38, 0, {"barva": "g", "h": 3.0, "id": "st"})
 	var P := [["ozubene_kolo_l", 51.5, 1.2], ["ozubene_kolo_m", 53.5, .8], ["ozubene_kolo_s", 54.8, .5]]; var where := [[44, -3], [58, 9.6], [47.4, 2.8]]
 	for i in 3:
 		h.append(dej(Sokl, P[i][1], -3.3, {"model": "hridel", "vyska": 1.3, "chce": P[i][0], "id": "k%d" % (i + 1), "toci": G, "rychlost": [.7, -1.05, 1.68][i], "malba": 8.0})); k.append(dej(Nosit, where[i][0], where[i][1], {"model": P[i][0], "dy": P[i][2]}))

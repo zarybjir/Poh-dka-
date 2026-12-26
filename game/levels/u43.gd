@@ -14,7 +14,7 @@ func build() -> void:
 	Varhany.new(self, kulisa("varhany", 15, -8.2, {"meritko": .72, "y": .1, "vzdy": true}), Vector3(15, 0, 0), Vector3.RIGHT, 7.5, 7.0, true); for q in [[.2, 2.1], [1.7, 2.35], [3.2, 2.1]]: kulisa("snehulak", q[0], q[1], {"rot": 135, "vzdy": true, "meritko": .85})
 	kulisa("notovy_stojan", 21.8, -4.9, {"rot": -30}); kulisa("notovy_stojan", 34.0, 3.0, {"rot": -60}); kulisa("vezicka_led", 37, -9, {"plocha": 3, "h": 1.75}); kulisa("vezicka_led", 74, -8.5, {"plocha": 3, "h": 1.75}); kulisa("lampa", 6.6, -2.4); kulisa("lampa", 33, -4.4); kulisa("lampa", 42, -4.4); kulisa("sane", 4, -2.2, {"rot": 15})
 	dej(Napoveda, 9.4, .5, {"veta": "u43_ohne", "nez": "g1"}); dej(Napoveda, 26, .5, {"veta": "u43_schody"}); dej(Napoveda, 35, .5, {"veta": "u43_princezna", "nez": "pr"}); dej(Napoveda, 46.6, .5, {"veta": "u43_boss", "vzdy": true, "r": 2.6, "nez": "boss"})
-	kr = dej(Kalisek, 10, -4.4, {"barva": "r"}); ky = dej(Kalisek, 10, 4.6, {"barva": "y"}); dej(Vedro, 8.8, -2.4)
+	kr = dej(Kalisek, 10, -4.4, {"barva": "r"}); ky = dej(Kalisek, 10, 4.6, {"barva": "y"}); 
 	var O := [[15, -4.2], [19.4, 4.2], [20.6, -4.4]]; for i in Hra.diff(2, 2, 3): o.append(dej(Nacrt, O[i][0], O[i][1], {"barva": "o", "id": "o%d" % (i + 1), "ikona_y": 1.5}))
 	dej(Brana, 23.5, .5, {"druh": "led", "kdyz": "o1&o2" if Game.diff < 2 else "o1&o2&o3"})
 	ko = dej(Nosit, 40.5, 3.8, {"model": "koruna"}); if Game.diff > 0: dej(Nosit, 41.8, -3.6, {"model": "knizka"})
@@ -31,7 +31,7 @@ func _process(dt: float) -> void:
 	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(55, 1.5, .5), 8.4): boss_.begin()
 func solve(b: Bot) -> void:
 	for q in o:
-		if player.color != "o": await b.go(10, -2.4); await b.at(kr, 0, 1.1, true); await b.go(10.4, 0); await b.at(ky, 0, -1.1, true)
+		await b.namichej("o")
 		await b.go(11.6, .5); await b.go(q.global_position.x - 1.3, .5); await b.go(q.global_position.x - 1.2, q.global_position.z); await b.brush(q.global_position.x, q.global_position.z)
 	await b.go(19, 2); await b.flag("o1&o2"); await b.go(21.6, 4.6); await b.go(21.8, .5); await b.wait(1.6); await b.go(23.4, .5); await b.jump(25, .5, .9); await b.go(26.8, .5, .5); await b.jump(29, .5, .9); await b.go(31, .5, .5); await b.go(31.2, -3, .5); await b.go(33.4, 0)
 	await b.carry(ko, [[38, 1]], pr, 0, 1.3); await b.flag("pr", 30); await b.go(42.4, .5); await b.wait(1); await b.go(48, .5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(55, player.global_position.z * .5, 1.0); await b.go(63.4, .5, .5); await b.go(70, .5); await b.visi(vis); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(75.2, .5, .8)

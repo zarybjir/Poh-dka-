@@ -22,7 +22,7 @@ func build() -> void:
 	else: dej(Nosit, 37.6, -1.6, {"model": "pismeno_O"})
 	dej(Brana, 40.5, .5, {"kdyz": "s0&s1&s2" + ("&s3" if sl.length() > 3 else "")})
 	for q in [["r", 42.4, -3.6], ["b", 44.6, -3.6], ["y", 46.8, -3.6]]: ka[q[0]] = dej(Kalisek, q[1], q[2], {"barva": q[0]})
-	dej(Vedro, 42.4, 3.6); dv.append(dej(Brana, 49.5, .5, {"barva": "p", "id": "v1"})); dv.append(dej(Brana, 56.5, .5, {"barva": ["g", "g", "o"][Game.diff], "id": "v2"}))
+	dv.append(dej(Brana, 49.5, .5, {"barva": "p", "id": "v1"})); dv.append(dej(Brana, 56.5, .5, {"barva": ["g", "g", "o"][Game.diff], "id": "v2"}))
 	dej(Kasna, 27.6, -3.2, {}); dej(Kasna, 52, -2.6, {})
 	sv = dej(Npc, 64, -2.4, {"model": "sova", "vyska": .9, "reci": ["sova_u51"], "hadanka": "had_kniha", "po": ["sova_ano2"], "da": "pismeno", "cislo": 1, "id": "had"})
 	nepritel("kanka", 7, 2.4); nepritel("letavka", 30, 1); nepritel("kanka", 35, 2, {"od": 1}); nepritel("kalamarnik", 45, 1.6, {"od": 1}); nepritel("kanka", 45, 2.4, {"do": 0}); nepritel("letavka", 53, 1, {"od": 1}); nepritel("plivnik", 67.6, 3.8, {"od": 1}); nepritel("tlustokanka", 61, 1.6); nepritel("pichlous", 60, -2, {"od": 2, "trasa": [[58.4, -2], [62, -2]]})

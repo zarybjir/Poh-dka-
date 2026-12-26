@@ -17,13 +17,13 @@ func build() -> void:
 	ml = dej(Melodie, 11, -4.6, {"model": "sova", "skupina": "z", "id": "mel", "tony": [[2, 1, 0], [0, 3, 1, 2], [0, 2, 3, 1, 0, 3]]}); for i in Hra.diff(3, 4, 4): dej(Zvonek, 9.6 + i * 1.7, -2.4, {"ton": i, "skupina": "z", "model": "zvonek"})
 	pt = dej(Policko, 19.5, -4.5, {"id": "dl", "jeden_tah": true, "mapa": ["S##", "###"] if Game.diff == 0 else ["S###", "####", "#.##"]})
 	ko = dej(Nosit, 15.5, 7.2, {"model": "koruna"}); so = dej(Sokl, 22, 3.8, {"chce": "koruna", "id": "ko"}); dej(Brana, 26.6, .5, {"kdyz": "mel&dl&ko"})
-	dej(Kalisek, 29.6, -2.8, {"barva": "r"}); dej(Kalisek, 31.4, -2.8, {"barva": "y"}); dej(Kalisek, 33, -2.8, {"barva": "b"}); dej(Vedro, 29.6, 3.0); dej(Nacrt, 33.6, .5, {"barva": "y", "delka": 6.8, "id": "p1"})
+	dej(Kalisek, 29.6, -2.8, {"barva": "r"}); dej(Kalisek, 31.4, -2.8, {"barva": "y"}); dej(Kalisek, 33, -2.8, {"barva": "b"}); dej(Nacrt, 33.6, .5, {"barva": "y", "delka": 6.8, "id": "p1"})
 	dej(Kasna, 43, -2.0, {"dosah": 3.6}); tr = dej(Truhla, 30.8, 3.2, {"obsah": "pismeno", "cislo": 2})
 	nepritel("kanka", 13, 2); nepritel("letavka", 18, 1); nepritel("kalamarnik", 17, 4, {"od": 1}); nepritel("kanka", 20, 2, {"od": 1}); nepritel("tlustokanka", 23, 0, {"od": 2}); nepritel("letavka", 31, 1, {"od": 1}); nepritel("kanka", 42, 1.4); nepritel("pichlous", 44, 2, {"od": 1, "trasa": [[41, 2], [45, 2]]})
 	rada_kapek(0, .5, 7, .5, 4); rada_kapek(10, .5, 24, .5, 6); rada_kapek(35, .5, 39, .5, 3); rada_kapek(41, .5, 45, .5, 3)
 	dej(Pismeno, 14.6, 6.6, {"cislo": 0}); dej(Pismeno, 24.8, 5.0, {"cislo": 1}); for a in 3: dej(Srdicko, 58 + cos(a * TAU / 3 + 1.0) * 8.6, .5 + sin(a * TAU / 3 + 1.0) * 8.6)
 	for q in [["r", 0.0], ["b", 1.0], ["y", 2.0], ["r", 3.0], ["b", 4.0], ["y", 5.0]]: var a: float = q[1] * TAU / 6 + PI / 6; dej(Kalisek, 58 + cos(a) * 7.0, .5 + sin(a) * 7.0, {"barva": q[0]})
-	dej(Vedro, 49.6, 3.8); boss_ = BossKankal.new(); boss_.L = self; boss_.p = {"r": 9.8, "stred": [58, .5], "hudba": "kankal"}; boss_.position = Vector3(60, 0, .5); enemies.append(boss_); dej(Cil, 60, 4.6, {"kdyz": "konec"}); kon = dej(Konec, 63.4, -5.4, {"stred": [58, .5], "r": 9.6}); dej(Stranka, 41, 3.0); dej(Napoveda, 41.4, .5, {"veta": "s53_13"})
+	boss_ = BossKankal.new(); boss_.L = self; boss_.p = {"r": 9.8, "stred": [58, .5], "hudba": "kankal"}; boss_.position = Vector3(60, 0, .5); enemies.append(boss_); dej(Cil, 60, 4.6, {"kdyz": "konec"}); kon = dej(Konec, 63.4, -5.4, {"stred": [58, .5], "r": 9.6}); dej(Stranka, 41, 3.0); dej(Napoveda, 41.4, .5, {"veta": "s53_13"})
 ## Vyhlídka na začátku a po závěru: stůl, u kterého se kniha píše. Trůn stojí uprostřed moře inkoustu.
 func _stul() -> void:
 	for q in [[25.4, 7.6, 1.1], [39.8, 5.4, 1.1], [38.5, -10.5, 1.3], [47.2, 4.6, 1.0], [-6.5, -5.5, 1.3]]: Zar.lodka(self, q[0], q[1], Psaci.MORE, q[2], q[0])

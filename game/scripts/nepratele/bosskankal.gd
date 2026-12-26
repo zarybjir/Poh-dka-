@@ -8,7 +8,7 @@ var _n := 0
 var _seq := []
 func model() -> String: return "kankal"
 func init() -> void:
-	radius = .7; height = 1.7; hpm = Hra.diff(4, 5, 6); hp = hpm; _seq = {0: ["r", "b", "y", "g", "o", "p"], 1: ["b", "g", "r", "o", "p", "y"], 2: ["g", "o", "p", "b", "o", "g"]}[Game.diff]; _sh = MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 1.25; s.height = 2.5; _sh.mesh = s; var sm := ShaderMaterial.new(); sm.shader = preload("res://shaders/bublina.gdshader"); _sh.material_override = sm; _sh.position.y = 1.0; add_child(_sh); _sh.visible = false
+	radius = .7; height = 1.7; barvou = true; hpm = Hra.diff(4, 5, 6); hp = hpm; _seq = {0: ["r", "b", "y", "g", "o", "p"], 1: ["b", "g", "r", "o", "p", "y"], 2: ["g", "o", "p", "b", "o", "g"]}[Game.diff]; _sh = MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 1.25; s.height = 2.5; _sh.mesh = s; var sm := ShaderMaterial.new(); sm.shader = preload("res://shaders/bublina.gdshader"); _sh.material_override = sm; _sh.position.y = 1.0; add_child(_sh); _sh.visible = false
 func started() -> void: _next(); go("cekej")
 func _next() -> void:
 	want = _seq[(hpm - hp) % _seq.size()]

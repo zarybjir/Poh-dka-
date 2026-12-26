@@ -5,7 +5,7 @@ var _d := Vector3.ZERO
 var _n := 0
 var _mk: MeshInstance3D
 func model() -> String: return "rampouch"
-func init() -> void: radius = 1.0; height = 2.5
+func init() -> void: radius = 1.0; height = 2.5; barvou = true
 func act(dt: float) -> void:
 	match st:
 		"cekej":

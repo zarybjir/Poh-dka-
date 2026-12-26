@@ -15,6 +15,7 @@ var gone := false
 var c := Vector3.ZERO
 var ar := 7.0
 var active := false
+var barvou := false       # zásah stojí porci barvy
 var weak := 0.0           # zbývající čas zranitelnosti
 var t := 0.0
 var st := ""
@@ -48,7 +49,9 @@ func act(_dt: float) -> void: pass
 func weak_end() -> void: go("cekej")
 func brushed(h: Hrac) -> void:
 	if dead or _inv > 0: return
-	if weak > 0 and accept(h): hit()
+	if weak > 0 and accept(h):
+		if barvou: h.utrat(h.color)
+		hit()
 	elif weak <= 0: Zvuk.play("stit", .8); h.velocity = -h.dir * 5.0
 func accept(_h: Hrac) -> bool: return true
 func stomped(_h: Hrac) -> void: pass

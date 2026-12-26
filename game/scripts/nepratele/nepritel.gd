@@ -33,14 +33,19 @@ var _y := 0.0
 var _dive := -1.0
 var _warn := 0.0
 var _sm := 1.0
+var bar := ""             # barva, kterou po zahnání upustí
 var _louze := false        # čeká jako louže inkoustu, vynoří se před hráčem
 func setup() -> void:
+	if L.ma_paletu() and druh != "pichlous": bar = ["r", "b", "y"][posmod(roundi(home.x + global_position.x * 1.7 + global_position.z), 3)]; _kap = Mats.model("kapka", true); Mats.tint(_kap, Hra.c(bar)); Mats.glow(_kap, .35); _kap.scale = Vector3.ONE * .85; add_child(_kap)
 	d = T[druh]; hp = d.hp + (1 if Game.diff == 2 and druh in ["tlustokanka", "plivnik"] else 0); radius = d.r; height = d.h; stompable = d.stomp; home = global_position; rig = Rig.new(druh); add_child(rig); _sm = Hra.diff(.68, 1.0, 1.28); _cd = randf_range(.6, 1.6)
 	if druh == "letavka": rig.wings(14, .7); _y = 1.25
 	elif druh in ["kanka", "tlustokanka", "plivnik"] and not p.get("hned", false) and L.ready_ == false: _louze = true; stompable = false; rig.scale = Vector3(1.55, .035, 1.55)
 func _vynor() -> void:
 	_louze = false; stun = .55; Zvuk.play("kanka_skok", .7, -5, global_position); L.burst(global_position + Vector3.UP * .2, Color("3a2a8c"), 14)
 	var tw := rig.create_tween(); tw.tween_property(rig, "scale", Vector3(.55, 1.75, .55), .16).set_ease(Tween.EASE_OUT); tw.tween_property(rig, "scale", Vector3(1.25, .75, 1.25), .12); tw.tween_property(rig, "scale", Vector3.ONE, .3).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); tw.tween_callback(func(): stompable = d.stomp)
+var _kap: Node3D
+func _process(_dt: float) -> void:
+	if _kap: _kap.visible = not _louze and not dead; _kap.position.y = _y + height + .42 + sin(t * 3.0) * .06; _kap.rotation.y = t * 1.6
 func pl() -> Hrac: return L.hrac(global_position)
 func _ok(q: Vector3) -> bool: return absf(L.floor_at(q.x, q.z) - home.y) < .2 and L.is_floor(q.x, q.z) and _clear(q)
 func _clear(q: Vector3) -> bool:
@@ -155,5 +160,6 @@ func die(c := "") -> void:
 			var e := Nepritel.new(); e.L = L; e.druh = "kanka"; var o := Vector3(.7 * s, 0, .3)
 			if not _ok(global_position + o): o = Vector3.ZERO
 			e.position = Vector3(global_position.x, L.floor_at(global_position.x, global_position.z), global_position.z) + o; L.enemies.append(e); L.add_child(e); e.setup(); e._kn = Vector3(s * 3, 0, 0); e.stun = .8
+	if bar != "": L.upust_barvu(bar, global_position)
 	L.got_drops(2, global_position + Vector3.UP * .5); var tw := create_tween(); tw.tween_property(rig, "scale", Vector3(1.4, .1, 1.4), .12); tw.tween_callback(func():
 		rig.queue_free(); var m := Motyl.new(); L.add_child(m); m.global_position = global_position + Vector3.UP * .4; m.go(col); gone = true; queue_free())

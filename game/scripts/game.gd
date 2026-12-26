@@ -4,13 +4,16 @@ signal settings_changed
 const SAVE := "user://postup.json"
 const COLORS := {"r": Color("e8443a"), "b": Color("3a8fe0"), "y": Color("ffd23c"), "g": Color("5cbf4a"), "o": Color("ff8f2e"), "p": Color("a266d8"), "": Color("fff6e4")}
 const MIX := {"by": "g", "yb": "g", "ry": "o", "yr": "o", "rb": "p", "br": "p"}
+## Z čeho se míchá.
+const Z_CEHO := {"g": ["b", "y"], "o": ["r", "y"], "p": ["r", "b"]}
+const NAZEV := {"r": "červená", "b": "modrá", "y": "žlutá", "g": "zelená", "o": "oranžová", "p": "fialová"}
 const SHAPE := {"r": "tvar_jablko", "b": "tvar_kapka", "y": "tvar_hvezda", "g": "tvar_list", "o": "tvar_plamen", "p": "tvar_oblacek"}
 const WORLDS := ["les", "mlyn", "jeskyne", "led", "zamek"]
 const WORLD_NAMES := ["Perníkový les", "Vodníkův mlýn", "Dračí jeskyně", "Ledové království", "Inkoustový zámek"]
 const HATS := ["", "cep_papirova", "cep_kvetiny", "cep_muchomurka", "cep_kuchar", "cep_zajic", "cep_namornik", "cep_carodej", "cep_rytir", "cep_ledova", "cep_drak", "cep_koruna", "cep_duha"]
 const HAT_COST := [0, 2, 5, 8, 11, 15, 19, 23, 27, 31, 35, 40, 45]
 var set_ := {"obtiznost": 0, "hudba": .7, "zvuky": .9, "hlas": 1.0, "kvalita": 1, "pomoc_smer": true, "titulky": true, "vibrace": true, "cela_obrazovka": true, "aktualizace": true}
-var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "stranky": [], "bonusy": [], "zapnuto": [], "honicka": 0, "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false}
+var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "stranky": [], "bonusy": [], "zapnuto": [], "honicka": 0, "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false, "stripky": [], "volni": []}
 var diff: int:
 	get: return set_.obtiznost
 var test := false            # automatický běh: neukládá, bez zdržování
@@ -55,8 +58,8 @@ func _scale(s: float) -> void:
 	_sc = s; var v := get_viewport(); v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if s < .99 else Viewport.SCALING_3D_MODE_BILINEAR; v.scaling_3d_scale = s
 
 func _inputs() -> void:
-	var k := {"vlevo": [KEY_A, KEY_LEFT], "vpravo": [KEY_D, KEY_RIGHT], "nahoru": [KEY_W, KEY_UP], "dolu": [KEY_S, KEY_DOWN], "skok": [KEY_SPACE], "drep": [KEY_CTRL, KEY_C], "stetec": [KEY_F, KEY_J], "pouzit": [KEY_E, KEY_K], "napoveda": [KEY_H, KEY_TAB], "pauza": [KEY_ESCAPE, KEY_P], "pohled_l": [], "pohled_p": [], "pohled_n": [], "pohled_d": []}
-	var b := {"vlevo": [JOY_BUTTON_DPAD_LEFT], "vpravo": [JOY_BUTTON_DPAD_RIGHT], "nahoru": [JOY_BUTTON_DPAD_UP], "dolu": [JOY_BUTTON_DPAD_DOWN], "skok": [JOY_BUTTON_A], "drep": [JOY_BUTTON_B], "stetec": [JOY_BUTTON_X], "pouzit": [JOY_BUTTON_Y], "napoveda": [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_BACK], "pauza": [JOY_BUTTON_START]}
+	var k := {"vlevo": [KEY_A, KEY_LEFT], "vpravo": [KEY_D, KEY_RIGHT], "nahoru": [KEY_W, KEY_UP], "dolu": [KEY_S, KEY_DOWN], "skok": [KEY_SPACE], "drep": [KEY_CTRL, KEY_C], "stetec": [KEY_F, KEY_J], "pouzit": [KEY_E, KEY_K], "paleta": [KEY_Q, KEY_L], "napoveda": [KEY_H, KEY_TAB], "pauza": [KEY_ESCAPE, KEY_P], "pohled_l": [], "pohled_p": [], "pohled_n": [], "pohled_d": []}
+	var b := {"vlevo": [JOY_BUTTON_DPAD_LEFT], "vpravo": [JOY_BUTTON_DPAD_RIGHT], "nahoru": [JOY_BUTTON_DPAD_UP], "dolu": [JOY_BUTTON_DPAD_DOWN], "skok": [JOY_BUTTON_A], "drep": [JOY_BUTTON_B], "stetec": [JOY_BUTTON_X], "pouzit": [JOY_BUTTON_Y], "paleta": [JOY_BUTTON_RIGHT_SHOULDER], "napoveda": [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_BACK], "pauza": [JOY_BUTTON_START]}
 	var ax := {"vlevo": [JOY_AXIS_LEFT_X, -1], "vpravo": [JOY_AXIS_LEFT_X, 1], "nahoru": [JOY_AXIS_LEFT_Y, -1], "dolu": [JOY_AXIS_LEFT_Y, 1], "pohled_l": [JOY_AXIS_RIGHT_X, -1], "pohled_p": [JOY_AXIS_RIGHT_X, 1], "pohled_n": [JOY_AXIS_RIGHT_Y, -1], "pohled_d": [JOY_AXIS_RIGHT_Y, 1]}
 	for a in k:
 		InputMap.add_action(a, .25)
@@ -92,8 +95,8 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventKey: pad = false
 ## Popisek tlačítka podle zařízení.
 func key(a: String) -> String:
-	if pad: return {"skok": "A", "drep": "B", "stetec": "X", "pouzit": "Y", "napoveda": "LB", "pauza": "☰"}.get(a, a)
-	return {"skok": "Mezerník", "drep": "Ctrl", "stetec": "F", "pouzit": "E", "napoveda": "H", "pauza": "Esc"}.get(a, a)
+	if pad: return {"skok": "A", "drep": "B", "stetec": "X", "pouzit": "Y", "paleta": "RB", "napoveda": "LB", "pauza": "☰"}.get(a, a)
+	return {"skok": "Mezerník", "drep": "Ctrl", "stetec": "F", "pouzit": "E", "paleta": "Q", "napoveda": "H", "pauza": "Esc"}.get(a, a)
 ## Čepice patří postavě, každý hráč může mít jinou.
 func cepice(h: String) -> String: return save.cepice if h == save.hrdina else save.cepice2.get(h, "")
 func rumble(w: float, s: float, t: float) -> void:

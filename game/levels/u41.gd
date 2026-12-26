@@ -18,7 +18,7 @@ func build() -> void:
 	sn = dej(Npc, 3.6, -1.9, {"model": "snehulak", "vyska": 1.3, "chce": "mrkev", "reci": ["snehulak_1", "snehulak_2"], "po": ["snehulak_3"], "da": "klic", "id": "sn"}); mr = dej(Nosit, 20.6, -4.6, {"model": "mrkev"}); dej(Brana, 31.5, .5, {"klic": true})
 	dej(Koule, 11.5, 5, {"model": "koule_snih", "trasa": [[12.4, -1.4], [12.4, 5]], "rychlost": 2.8, "od": 1}); ku = dej(Koule, 18.4, -5, {"model": "koule_snih", "trasa": [[18.4, 1.2], [18.4, -5]], "rychlost": 2.6})
 	dej(Vitr, 38.5, .5, {"w": 5.0, "d": 3.0, "sila": [0, 3.6], "strida": [1.6, 2.0]}); dej(Vitr, 48, 1.0, {"w": 8.0, "d": 3.0, "sila": [0, -3.4], "strida": [1.6, 2.2]})
-	kr = dej(Kalisek, 54, -2.8, {"barva": "r"}); ky = dej(Kalisek, 56.4, -2.8, {"barva": "y"}); dej(Vedro, 54, 3.0); oh = dej(Nacrt, 59.4, -2.0, {"barva": "o", "id": "o1", "ikona_y": 1.5}); dej(Brana, 61.5, .5, {"druh": "led", "kdyz": "o1"})
+	kr = dej(Kalisek, 54, -2.8, {"barva": "r"}); ky = dej(Kalisek, 56.4, -2.8, {"barva": "y"}); oh = dej(Nacrt, 59.4, -2.0, {"barva": "o", "id": "o1", "ikona_y": 1.5}); dej(Brana, 61.5, .5, {"druh": "led", "kdyz": "o1"})
 	dej(Kasna, 25.6, -2.4, {}); dej(Kasna, 57.6, 2.8, {})
 	nepritel("kanka", 15, 0); nepritel("kanka", 28, 2, {"od": 1}); nepritel("letavka", 27, 0); nepritel("letavka", 45, 0, {"od": 1}); nepritel("pichlous", 55, 1.5, {"od": 1, "trasa": [[53, 1.6], [58, 1.6]]}); nepritel("kalamarnik", 66, 2.8, {"od": 1}); nepritel("kanka", 65, -3.4); nepritel("plivnik", 72, 3.4, {"od": 2}); nepritel("tlustokanka", 71, -2, {"od": 2})
 	rada_kapek(0, .5, 6, .5, 4); rada_kapek(10, .5, 20, .5, 6); rada_kapek(24, .5, 30, .5, 4); rada_kapek(37, .5, 41, .5, 3); rada_kapek(45, 1, 51, 1, 4); rada_kapek(64, 0, 69, 0, 4); kap([[42, -3.6]])

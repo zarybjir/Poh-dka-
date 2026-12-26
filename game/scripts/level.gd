@@ -130,7 +130,7 @@ func _za_branou(a: Vector3, q: Vector3) -> bool:
 	return false
 func crate_top(c: Vector3, me: Vec) -> float:
 	var t := VOID
-	for q in things: if q is Bedna and q != me and Vector2(q.global_position.x - c.x, q.global_position.z - c.z).length() < .6 and q.global_position.y < c.y - .4: t = maxf(t, q.global_position.y + 1.0)
+	for q in things: if q is Bedna and q != me and Vector2(q.global_position.x - c.x, q.global_position.z - c.z).length() < .6 and q.global_position.y < c.y - .4: t = maxf(t, q.global_position.y + q.vys)
 	return t
 func crate_free(c: Vector3, me: Vec) -> bool:
 	if not is_floor(c.x, c.z) and not hole_at(c.x, c.z): return false
@@ -330,6 +330,22 @@ func wrong(_v: Vec) -> void:
 	_wrong += 1
 	if _wrong >= Hra.diff(2, 4, 99): _wrong = 0; ask_hint()
 func ask_hint() -> void: _stuck = 0; jiskra_say(hint if hint != "" else "jiskra_dal")
+## Paleta patří jen do úrovní, kde je kde nabrat barvu.
+func ma_paletu() -> bool: return _pal if _pal_z else _paletu()
+var _pal := false
+var _pal_z := false
+func _paletu() -> bool: _pal_z = true; _pal = things.any(func(t): return t is Kalisek); return _pal
+func upust_barvu(c: String, q: Vector3) -> void:
+	if is_floor(q.x, q.z): pridej(BarvaKapka, q.x, q.z, {"barva": c, "y": floor_at(q.x, q.z)})
+## Hráč nabral barvu: první kalíšek a první dvojice barev mají nápovědu.
+func nabral(h: Hrac) -> void:
+	var n := ["r", "b", "y"].filter(func(c): return h.ma(c)).size()
+	if n > 1: jiskra_say("paleta_2", true)
+	elif hraci.size() > 1 and world > 0: jiskra_say("paleta_spolu", true)
+## Dveře pro víc hráčů: otevřené jsou, jen dokud někdo stojí na desce před nimi, nebo za nimi. Jeden podrží, druhý projde a podrží zase jemu.
+func dvere_spolu(x: float, z: float, a: Array, b: Array, p := {}) -> void:
+	if Game.hraci.size() < 2: return
+	var n := "sp%d" % roundi(x * 10); p.merge({"kdyz": "%sa|%sb" % [n, n], "natrvalo": false, "id": n, "malba": 6.0}); var g := dej(Brana, x, z, p); g.set_meta("spolu", [dej(Deska, a[0], a[1], {"id": n + "a", "odstin": "ffb0c8"}), dej(Deska, b[0], b[1], {"id": n + "b", "odstin": "ffb0c8"})]); dej(Napoveda, a[0] - 1.2, z, {"veta": "dvere_spolu", "nez": n})
 func hint_color(c: String) -> void: jiskra_say("barva_" + c)
 func toast_color(n: String, a: String, b: String) -> void: hud.mix(n, a, b); jiskra_say("mix_" + n, true)
 

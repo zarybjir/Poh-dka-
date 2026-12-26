@@ -14,11 +14,12 @@ func setup() -> void:
 	if p.get("klic", false): _lock = model("zamek"); _lock.position = Vector3(-.35, 1.0, 0) if p.get("osa", "x") == "x" else Vector3(0, 1.0, .35); _lock.rotation.y = -PI / 2 if p.get("osa", "x") == "x" else 0.0
 func paintable() -> bool: return p.has("barva") and not open
 func painted(q: Hrac) -> void:
-	if q.color == p.barva: Zvuk.play("spravne"); set_open(true)
+	if q.color == p.barva: q.utrat(q.color); Zvuk.play("spravne"); set_open(true)
 	else: nope(); L.hint_color(p.barva)
 func tick(_dt: float) -> void:
 	if p.get("klic", false):
 		if not open and near(1.9 + reach * .3) and pl().keys > 0: pl().keys -= 1; L.hud.refresh(); Zvuk.play("odemknuti"); if _lock: _lock.queue_free(); set_open(true)
+	elif p.get("druh", "") == "led" and not open and L.things.any(func(q): return q is Bedna and q.bar == "o" and q.global_position.distance_to(global_position) < 1.7 + reach * .6): set_open(true)
 	elif p.has("kdyz"):
 		var o = on() or (open and p.get("natrvalo", true))
 		if o != open and (o or not near(1.3, 2.5)): set_open(o)

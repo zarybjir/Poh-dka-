@@ -12,7 +12,7 @@ func build() -> void:
 	dej(Napoveda, 4, 0, {"veta": "u22_sudy"}); dej(Napoveda, 22, 0, {"veta": "u22_dvere", "nez": "d1"}); dej(Napoveda, 30, 0, {"veta": "u22_bedna", "nez": "w1"}); dej(Napoveda, 43, 0, {"veta": "u22_vor"}); dej(Napoveda, 117, 0, {"veta": "u22_rada", "nez": "rada"})
 	dej(Koule, 9, -5.5, {"model": "sud", "trasa": [[9, 5.5], [9, -5.5]], "rychlost": 3.0}); dej(Koule, 13, 5.5, {"model": "sud", "trasa": [[13, -5.5], [13, 5.5]], "rychlost": 3.4}); dej(Koule, 17, -5.5, {"model": "sud", "trasa": [[17, 5.5], [17, -5.5]], "rychlost": 4.2, "od": 1})
 	syr = dej(Nosit, 15, 5.8, {"model": "syr"}); mys = dej(Npc, 27.5, -5.8, {"model": "mysak", "vyska": .7, "chce": "syr", "reci": ["mysak_1"], "po": ["mysak_2"], "da": "pismeno", "cislo": 0, "id": "mys"})
-	kb = dej(Kalisek, 21.8, 2.8, {"barva": "b"}); ky = dej(Kalisek, 23.6, 2.8, {"barva": "y"}); d1 = dej(Brana, 25.5, 0, {"barva": "g", "id": "d1"}); dej(Vedro, 22.6, -3.2)
+	kb = dej(Kalisek, 21.8, 2.8, {"barva": "b"}); ky = dej(Kalisek, 23.6, 2.8, {"barva": "y"}); d1 = dej(Brana, 25.5, 0, {"barva": "g", "id": "d1"}); 
 	for z in [[-4, -1.6], [1.6, 4]]: _zed(25.5, z[0], z[1])
 	b1 = dej(Bedna, 30.5, .5, {"id": "w1"}); b2 = dej(Bedna, 30.5, -1.5, {"od": 1}); dej(Srdicko, 39.5, 5.6)
 	dej(Kasna, 38, -2.6, {})

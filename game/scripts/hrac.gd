@@ -11,6 +11,8 @@ var rig: Rig
 var hearts := 5
 var max_hearts := 5
 var color := ""            # barva na štětci
+var zas := {}              # zásoba barev: barva → porce
+const PORCI := 3
 var held: Vec = null       # nesená věc
 var nakres: Vec = null     # kalamář, ze kterého hráč právě kreslí cestu
 var keys: int:            # klíče mají hráči společné
@@ -34,10 +36,13 @@ var brush: Node3D
 var _coy := 0.0
 var _buf := 0.0
 var _swing := 0.0
+var boj := false           # mávl po nepříteli: takový mách hotové věci nepřebarví
 var _swing_hit := []
 var _safe_t := 0.0
 var _push_t := 0.0
 var _grab: Vec = null
+var _grab_t := 0.0         # jak dlouho bednu drží
+var _grab_kl := false      # úchop po krátkém stisku: drží i bez tlačítka, dokud se nestiskne znovu
 var _step := 0.0
 var _air := 0.0
 var _vy := 0.0
@@ -68,6 +73,69 @@ func set_color(c: String) -> void:
 	if b: Mats.tint(b, Hra.c(c)); 
 	if L and L.hud: L.hud.refresh()
 
+# --- paleta: barvy se nosí s sebou, vybírají a míchají přímo u postavy
+## Ve více hráčích unese každý jen jednu základní barvu, míchá se plácnutím.
+func spolu() -> bool: return L.hraci.size() > 1
+func ma(c: String) -> bool: return c != "" and (int(zas.get(c, 0)) > 0 or not spolu() and Game.Z_CEHO.has(c) and Game.Z_CEHO[c].all(func(q): return int(zas.get(q, 0)) > 0))
+func porci(c: String) -> int:
+	if int(zas.get(c, 0)) > 0 or not Game.Z_CEHO.has(c) or spolu(): return zas.get(c, 0)
+	return mini(zas.get(Game.Z_CEHO[c][0], 0), zas.get(Game.Z_CEHO[c][1], 0))
+## Přidá porce. Smíchaná barva se jednomu hráči rozloží zpátky na základní.
+func pridej(c: String, n := 1, vymen := false) -> void:
+	if Game.Z_CEHO.has(c) and not spolu(): for q in Game.Z_CEHO[c]: pridej(q, n)
+	else:
+		if spolu() and not Game.Z_CEHO.has(c):
+			for q in ["r", "b", "y"]:
+				if q == c or int(zas.get(q, 0)) == 0: continue
+				if not vymen: return
+				zas.erase(q)
+		zas[c] = mini(PORCI, int(zas.get(c, 0)) + n)
+	if color == "" or not ma(color): set_color(c)
+	else: L.hud.refresh()
+## Vejde se ještě porce této barvy?
+func unese(c: String) -> bool: return int(zas.get(c, 0)) < PORCI and not (spolu() and ["r", "b", "y"].any(func(q): return q != c and int(zas.get(q, 0)) > 0))
+func utrat(c: String) -> void:
+	if int(zas.get(c, 0)) > 0: zas[c] -= 1
+	elif Game.Z_CEHO.has(c): for q in Game.Z_CEHO[c]: zas[q] = maxi(0, int(zas.get(q, 0)) - 1)
+	set_color(color if ma(color) else "")
+const KOLO := ["r", "o", "y", "g", "b", "p"]      # smíchaná barva leží na kole mezi těmi, ze kterých vznikla
+static func uhel(i: int) -> float: return -PI / 2 + i * PI / 3
+func dalsi() -> void:
+	var i := KOLO.find(color)
+	for k in 6:
+		var c: String = KOLO[(i + 1 + k) % 6]
+		if ma(c): vyber(c); return
+	Zvuk.play("spatna_barva", 1.2, -6)
+func vyber(c: String) -> void:
+	if not ma(c):
+		Zvuk.play("spatna_barva", 1.2, -4)
+		if Game.Z_CEHO.has(c): L.hint_color(c)
+		return
+	if c != color:
+		Zvuk.play("namoceni", 1.15, -4); L.burst(global_position + Vector3.UP * 1.1, Hra.c(c), 8)
+		if Game.Z_CEHO.has(c): L.toast_color(c, Game.Z_CEHO[c][0], Game.Z_CEHO[c][1])
+	set_color(c)
+var pal := -1.0            # jak dlouho je paleta otevřená (-1 = zavřená)
+var pal_c := ""            # barva, na kterou míří páčka
+func _paleta(dt: float) -> void:
+	if not L.ma_paletu(): return
+	if pal < 0.0:
+		if vst.ted("paleta") and not frozen: pal = 0.0; pal_c = ""
+		return
+	pal += dt / Engine.time_scale; var v := vst.pohyb(); if frozen: _zavri(); return
+	if v.length() > .45 and pal > .2:      # krátký stisk za běhu je „další barva“, ne směr
+		var b := 9.0
+		for i in 6:
+			var o := absf(angle_difference(v.angle(), uhel(i))) - (.02 if i % 2 == 0 else 0.0)
+			if o < b: b = o; pal_c = KOLO[i]
+	if pal > .16 and not spolu() and not Game.test: Engine.time_scale = .25
+	if not vst.drzi("paleta"):
+		var c := pal_c; var kr := pal < .35; _zavri()
+		if c != "": vyber(c)
+		elif kr: dalsi()
+func _zavri() -> void: pal = -1.0; Engine.time_scale = 1.0
+func _exit_tree() -> void: Engine.time_scale = 1.0
+
 func _process(dt: float) -> void:
 	if bosa > 0.0:
 		bosa -= dt; if not Game.bonus("boty"): for k in ["bota_l", "bota_p"]: if rig.n.has(k): rig.n[k].visible = bosa <= 0.0
@@ -75,10 +143,12 @@ func _process(dt: float) -> void:
 func _physics_process(dt: float) -> void:
 	vst.tick(); inv = maxf(0, inv - dt); _busy = maxf(0, _busy - dt); aktiv = lerpf(aktiv, Vector2(velocity.x, velocity.z).length() if not dead else 0.0, dt * .8)
 	if _za: _let(dt); return
+	if dead: if pal >= 0.0: _zavri()
 	if dead: return
+	_paleta(dt)
 	if vst.ted("skok"): _buf = .15
 	_buf -= dt
-	var ctl := not frozen and _busy <= 0.0
+	var ctl := not frozen and _busy <= 0.0 and pal < .12
 	var iv := vst.pohyb() if ctl else Vector2.ZERO
 	var w := Kamera.right() * iv.x - Kamera.up_dir() * iv.y
 	if Game.set_.pomoc_smer and iv.length() > .2:
@@ -155,7 +225,12 @@ func _crate_ahead(d: Vector3) -> Vec:
 	return null
 func _grab_move(w: Vector3) -> void:
 	velocity = Vector3.ZERO
-	if not vst.drzi("pouzit") or not is_instance_valid(_grab): _grab = null; return
+	if not is_instance_valid(_grab): _grab = null; return
+	_grab_t += get_physics_process_delta_time()
+	if not vst.drzi("pouzit") and not _grab_kl:
+		if _grab_t < .35: _grab_kl = true
+		else: pust(); return
+	if _grab_kl and _grab_t > .1 and (vst.ted("pouzit") or vst.ted("skok") or vst.ted("stetec")) or _grab.floating or absf(_grab.global_position.y - global_position.y) > .6: pust(); return
 	rig.pose = "tlaci"; rig.speed = 0
 	if _grab.moving: return
 	var gd := _axis(_grab.global_position - global_position); rig.rotation.y = lerp_angle(rig.rotation.y, atan2(gd.x, gd.z), .3)
@@ -163,6 +238,7 @@ func _grab_move(w: Vector3) -> void:
 		var ax := _axis(w)
 		if ax == gd: _grab.push(ax, self)
 		elif ax == -gd: _grab.pull(ax, self)
+func pust() -> void: _grab = null; _grab_kl = false; Zvuk.play("bedna_tlaceni", 1.5, -12)
 # --- použití věcí
 func use() -> void:
 	if held:
@@ -174,7 +250,7 @@ func use() -> void:
 	if t:
 		var d := t.global_position - global_position; d.y = 0
 		if d.length() > .1: dir = d.normalized()
-		if t is Bedna: _grab = t; Zvuk.play("bedna_tlaceni", 1.2, -8); return
+		if t is Bedna: _grab = t; _grab_t = 0.0; _grab_kl = false; Zvuk.play("bedna_tlaceni", 1.2, -8); return
 		rig.play("pouzij", .35); t.use(self)
 	else: _placni()
 func _nearest(f: Callable, r: float) -> Vec:
@@ -192,6 +268,11 @@ func _placni() -> void:
 		if q == self or q.dead or q.held or q.crouch or q.global_position.distance_to(global_position) > 1.6: continue
 		var v: Vector3 = q.global_position - global_position; v.y = 0; if v.length() > .05: dir = v.normalized(); q.dir = -dir
 		for h in [self, q]: h.rig.play("mavnuti", .4); h.rig.squash(.3); h._busy = .35
+		var smes: String = Game.MIX.get(color + q.color, "") if color != q.color else ""
+		if smes != "":
+			for h in [self, q]: h.zas[h.color] = maxi(0, int(h.zas.get(h.color, 0)) - 1)
+			for h in [self, q]: h.zas[smes] = mini(PORCI, int(h.zas.get(smes, 0)) + 1); h.set_color(smes)
+			L.burst((global_position + q.global_position) * .5 + Vector3.UP * .9, Hra.c(smes), 26); L.toast_color(smes, Game.Z_CEHO[smes][0], Game.Z_CEHO[smes][1])
 		L.burst((global_position + q.global_position) * .5 + Vector3.UP * .9, Color(1, .85, .3), 14, "hvezda"); Zvuk.play("potlesk"); Zvuk.play("spravne", 1.3, -8); Game.rumble(.2, .4, .12); return
 func pick(t: Vec) -> void:
 	held = t; t.kdo = self; t.picked(); rig.play("zvedni", .3); Zvuk.play("zvednuti")
@@ -202,7 +283,7 @@ func throw() -> void: rig.play("hod", .3); Zvuk.play("hod"); drop(true)
 # --- štětec
 func swing() -> void:
 	if held or crouch or _swing > 0: return
-	_swing = .36; _swing_hit = []; rig.play("mavnuti", .36); Zvuk.play("stetec", randf_range(.95, 1.1)); L.stroke(self)
+	_swing = .36; _swing_hit = []; boj = L.nearest_enemy(global_position, 2.4) != null; rig.play("mavnuti", .36); Zvuk.play("stetec", randf_range(.95, 1.1)); L.stroke(self)
 	var e := L.nearest_enemy(global_position, 2.2)
 	if e: var d := e.global_position - global_position; d.y = 0; if d.length() > .1 and d.normalized().dot(dir) > -.2: dir = d.normalized()
 func _swing_upd(dt: float) -> void:
@@ -220,13 +301,16 @@ func _swing_upd(dt: float) -> void:
 		else: _swing_hit.append(t); t.painted(self)
 	if best and not _swing_hit.any(func(q): return is_instance_valid(q) and _single(q)): _swing_hit.append(best); best.painted(self)
 ## Z těchto věcí zasáhne jeden mách jen tu nejbližší.
-func _single(q: Object) -> bool: return q is Zvonek or q is Policko or q is Kalisek or q is Vedro
+func _single(q: Object) -> bool: return q is Zvonek or q is Policko or q is Kalisek or q is Nacrt or q is Bedna or q is Npc or q is Brana
 func _in_arc(p: Vector3, r: float) -> bool:
 	var d := p - global_position
 	if absf(d.y) > 1.7: return false
 	d.y = 0; return d.length() < r and (d.length() < .75 or d.normalized().dot(dir) > .15)
 func _stomp(pv: float) -> void:
 	if pv > -1.0 or inv > 1.2: return
+	for q in L.hraci:        # kozičky: od záda dřepícího kamaráda se skáče výš
+		if q != self and q.crouch and not q.dead and Vector2(q.global_position.x - global_position.x, q.global_position.z - global_position.z).length() < .7 and global_position.y - q.global_position.y > .3 and global_position.y - q.global_position.y < .85:
+			bounce(11.0); q.rig.squash(-.45); Zvuk.play("skok_houba", 1.2); return
 	for e in L.enemies:
 		if not is_instance_valid(e) or not e.stompable: continue
 		var d: Vector3 = global_position - e.global_position

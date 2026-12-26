@@ -1,8 +1,8 @@
 class_name Vstup
 ## Ovládání jednoho hráče. d: "vse" = cokoli připojeného (hra pro jednoho), "joy0"… = ovladač, "kb1" a "kb2" = půlky klávesnice, "sim" = zkouška.
-const B := {"skok": [JOY_BUTTON_A], "drep": [JOY_BUTTON_B], "stetec": [JOY_BUTTON_X], "pouzit": [JOY_BUTTON_Y], "pauza": [JOY_BUTTON_START], "vlevo": [JOY_BUTTON_DPAD_LEFT], "vpravo": [JOY_BUTTON_DPAD_RIGHT], "nahoru": [JOY_BUTTON_DPAD_UP], "dolu": [JOY_BUTTON_DPAD_DOWN]}
-const K1 := {"skok": [KEY_SPACE], "drep": [KEY_CTRL, KEY_C], "stetec": [KEY_F], "pouzit": [KEY_E], "vlevo": [KEY_A], "vpravo": [KEY_D], "nahoru": [KEY_W], "dolu": [KEY_S]}
-const K2 := {"skok": [KEY_ENTER, KEY_KP_0, KEY_KP_ENTER], "drep": [KEY_MINUS, KEY_KP_3], "stetec": [KEY_PERIOD, KEY_KP_1], "pouzit": [KEY_COMMA, KEY_KP_2], "vlevo": [KEY_LEFT], "vpravo": [KEY_RIGHT], "nahoru": [KEY_UP], "dolu": [KEY_DOWN]}
+const B := {"skok": [JOY_BUTTON_A], "drep": [JOY_BUTTON_B], "stetec": [JOY_BUTTON_X], "pouzit": [JOY_BUTTON_Y], "paleta": [JOY_BUTTON_RIGHT_SHOULDER], "pauza": [JOY_BUTTON_START], "vlevo": [JOY_BUTTON_DPAD_LEFT], "vpravo": [JOY_BUTTON_DPAD_RIGHT], "nahoru": [JOY_BUTTON_DPAD_UP], "dolu": [JOY_BUTTON_DPAD_DOWN]}
+const K1 := {"skok": [KEY_SPACE], "drep": [KEY_CTRL, KEY_C], "stetec": [KEY_F], "pouzit": [KEY_E], "paleta": [KEY_Q], "vlevo": [KEY_A], "vpravo": [KEY_D], "nahoru": [KEY_W], "dolu": [KEY_S]}
+const K2 := {"skok": [KEY_ENTER, KEY_KP_0, KEY_KP_ENTER], "drep": [KEY_MINUS, KEY_KP_3], "stetec": [KEY_PERIOD, KEY_KP_1], "pouzit": [KEY_COMMA, KEY_KP_2], "paleta": [KEY_SLASH, KEY_KP_5], "vlevo": [KEY_LEFT], "vpravo": [KEY_RIGHT], "nahoru": [KEY_UP], "dolu": [KEY_DOWN]}
 var d := "vse"
 var sim := {}
 var _ted := {}
@@ -27,7 +27,7 @@ static func zarizeni() -> Array:
 func tick() -> void:
 	if d == "vse": return
 	_pred = _ted; _ted = {}
-	for a in ["skok", "drep", "stetec", "pouzit"]: _ted[a] = sim.get(a, false) if d == "sim" else stisk(d, a)
+	for a in ["skok", "drep", "stetec", "pouzit", "paleta"]: _ted[a] = sim.get(a, false) if d == "sim" else stisk(d, a)
 func drzi(a: String) -> bool: return Input.is_action_pressed(a) if d == "vse" else _ted.get(a, false)
 func ted(a: String) -> bool: return Input.is_action_just_pressed(a) if d == "vse" else _ted.get(a, false) and not _pred.get(a, false)
 func pohyb() -> Vector2:
@@ -35,6 +35,6 @@ func pohyb() -> Vector2:
 	return sim.get("smer", Vector2.ZERO) if d == "sim" else smer(d)
 func popisek(a: String) -> String:
 	if d == "vse": return Game.key(a)
-	if d == "kb1": return {"skok": "Mezerník", "drep": "Ctrl", "stetec": "F", "pouzit": "E"}.get(a, a)
-	if d == "kb2": return {"skok": "Enter", "drep": "–", "stetec": ".", "pouzit": ","}.get(a, a)
-	return {"skok": "A", "drep": "B", "stetec": "X", "pouzit": "Y"}.get(a, a)
+	if d == "kb1": return {"skok": "Mezerník", "drep": "Ctrl", "stetec": "F", "pouzit": "E", "paleta": "Q"}.get(a, a)
+	if d == "kb2": return {"skok": "Enter", "drep": "–", "stetec": ".", "pouzit": ",", "paleta": "/"}.get(a, a)
+	return {"skok": "A", "drep": "B", "stetec": "X", "pouzit": "Y", "paleta": "RB"}.get(a, a)

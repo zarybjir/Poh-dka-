@@ -17,8 +17,8 @@ func build() -> void:
 	var W := [["ozubene_kolo_l", 30.5, 1.2, 27.4, 3.6], ["ozubene_kolo_m", 32.5, .8, 37.2, 3.6]]
 	for i in 2: hr.append(dej(Sokl, W[i][1], -4.0, {"model": "hridel", "vyska": 1.3, "chce": W[i][0], "id": "k%d" % (i + 1), "toci": G, "rychlost": [.7, -1.05][i], "malba": 8.0})); kol.append(dej(Nosit, W[i][3], W[i][4], {"model": W[i][0], "dy": W[i][2]}))
 	if Game.diff > 0: dej(Nosit, 34, 3.8, {"model": "ozubene_kolo_s", "dy": .5})
-	dej(Brana, 39.8, .5, {"kdyz": G}); k.y = dej(Kalisek, 42, 2.8, {"barva": "y"}); k.b = dej(Kalisek, 43.8, 2.8, {"barva": "b"}); dej(Vedro, 41.8, -2.2); st = dej(Nacrt, 46.4, .5, {"barva": "g", "h": 3.0, "id": "st"})
-	dej(Kasna, 49.6, 2.8, {}); k.r = dej(Kalisek, 50, -2.8, {"barva": "r"}); k.b2 = dej(Kalisek, 52, -2.8, {"barva": "b"}); dej(Vedro, 48.8, -2.8); ob = dej(Nacrt, 55.2, .5, {"barva": "p", "id": "ob", "body": [[59.4, 6.6, 2.2], [63.8, 7.0, .5]], "rychlost": 1.7})
+	dej(Brana, 39.8, .5, {"kdyz": G}); k.y = dej(Kalisek, 42, 2.8, {"barva": "y"}); k.b = dej(Kalisek, 43.8, 2.8, {"barva": "b"}); st = dej(Nacrt, 46.4, .5, {"barva": "g", "h": 3.0, "id": "st"})
+	dej(Kasna, 49.6, 2.8, {}); k.r = dej(Kalisek, 50, -2.8, {"barva": "r"}); k.b2 = dej(Kalisek, 52, -2.8, {"barva": "b"}); ob = dej(Nacrt, 55.2, .5, {"barva": "p", "id": "ob", "body": [[59.4, 6.6, 2.2], [63.8, 7.0, .5]], "rychlost": 1.7})
 	nepritel("kanka", 5, 2); nepritel("letavka", 15, 0); nepritel("kanka", 20, 1.6, {"od": 1}); nepritel("kalamarnik", 35, 1.4, {"od": 1}); nepritel("kanka", 34, 1, {"do": 0}); nepritel("letavka", 45, -1, {"od": 1}); nepritel("letavka", 60, .5, {"od": 2}); nepritel("tlustokanka", 70, 1); nepritel("plivnik", 78.6, 3.8, {"od": 1}); nepritel("pichlous", 74, 2, {"od": 1, "trasa": [[68, 2.4], [76, 2.4]]}); nepritel("kanka", 72, -2, {"od": 1})
 	dej(Louze, 71, .5, {"w": 1.8}); dej(Louze, 74, -.4, {"w": 1.6, "od": 1})
 	rada_kapek(0, .5, 6, .5, 4); kap([[8.6, .5, 1.4], [8.6, .5, 2.8]]); rada_kapek(12, .5, 23, .5, 5); rada_kapek(26, .5, 38, .5, 5); kap([[45.3, .5, 3.7], [46.9, 1.4, 4.9], [47.5, .5, 5.5]]); rada_kapek(57, 1.4, 62, 1.4, 3); rada_kapek(67, .5, 76, .5, 4)
