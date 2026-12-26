@@ -138,10 +138,12 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_USER: zkouska
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: zkouska
           ZKOUSKA: "1"
-          APK: zkouska.apk
         run: |
           export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$HOME/klic/zkouska.keystore"
-          balicek/sestavit-android.sh
+          mkdir -p ~/prazdny; cp balicek/prazdny/* ~/prazdny/; godot --headless --path ~/prazdny --import > /dev/null 2>&1 || true
+          APK=prazdny.apk PROJEKT="$HOME/prazdny" balicek/sestavit-android.sh | tail -3
+          APK=vulkan.apk balicek/sestavit-android.sh | tail -3
+          APK=opengl.apk KRESLIC=gl_compatibility balicek/sestavit-android.sh | tail -3
 
       - name: Zkouška v emulátoru
         if: github.event_name == 'push'
@@ -149,7 +151,7 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          balicek/zkouska-android.sh dist/zkouska.apk lavapipe
+          balicek/zkouska-android.sh dist/prazdny.apk dist/vulkan.apk dist/opengl.apk
 
       - uses: actions/upload-artifact@v4
         if: always() && github.event_name == 'push'
