@@ -1,4 +1,10 @@
 class_name Pribeh
+## Střípky: co se v knize stalo, než začala mluvit místo dětí. Úroveň → věta "st_<úroveň>", kresba ui/stripky/<úroveň>.png.
+## Každou postavu kdysi nakreslilo jedno z dětí. Vypravěč jí tu vzpomínku přepsal rolí.
+static func kresba(k: String, s: float) -> Control:
+	var p := TextureRect.new(); var f := "res://ui/stripky/%s.png" % k
+	if ResourceLoader.exists(f): p.texture = load(f)
+	p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; p.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; p.size = Vector2(s, s * .75); p.mouse_filter = Control.MOUSE_FILTER_IGNORE; return p
 ## Scény příběhu, které se odehrávají přímo v úrovních.
 ## Začátek hry: tři děti na nitkách, Kaňkal přestřihne nitky hrdinovi, zbylé dvě děti někdo vytáhne do nebe.
 static func zacatek(L: Level) -> void:

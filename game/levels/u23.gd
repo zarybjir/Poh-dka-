@@ -16,12 +16,13 @@ func build() -> void:
 	# stavidla: obrázek u brány ukazuje, které páky mají být nahoře
 	for i in 3: pk.append(dej(Paka, 25.5 + i * 2.2, -3.4, {"id": ["a", "b", "c"][i], "stav": i == 1 and Game.diff > 0})); dej(Kulisa, 31.6 + i * .8 - .8, -4.2, {"model": ["tvar_hvezda", "tvar_mesic", "tvar_hvezda"][i], "y": 1.6, "meritko": .8, "rot": -45})
 	dej(Kulisa, 31.6, -4.3, {"model": "cedule", "meritko": 1.5, "rot": -20}); dej(Most, 34, 0, {"delka": 6.0, "kdyz": "a&!b&c"})
-	dej(Kasna, 42.4, -2.8, {}); zb = dej(Npc, 46, -3.4, {"model": "zajic" if false else "zaba", "vyska": .8, "reci": ["zaba_u23"], "hadanka": "had_ryba", "po": ["zaba_u23b"], "id": "had"}); dej(Brana, 50.6, .5, {"kdyz": "had"})
+	dej(Kasna, 42.4, -2.8, {}); zb = dej(Npc, 46, -3.4, {"model": "zajic" if false else "zaba", "vyska": .8, "reci": ["zaba_u23"], "hadanka": "had_tecka", "po": ["zaba_u23b"], "id": "had"}); dej(Brana, 50.6, .5, {"kdyz": "had"})
 	ky = dej(Kalisek, 47.4, 3.4, {"barva": "y"}); mo = dej(Nacrt, 45, 6.5, {"barva": "y", "delka": 4.0, "id": "mo"}); voda(45, 5, 4, 4, -.6); pole(49, 5, 3, 3, 0); tr = dej(Truhla, 50.8, 5.8, {"obsah": "pismeno", "cislo": 1})
 	nepritel("kanka", 13, -1); nepritel("letavka", 18, 0, {"od": 1}); nepritel("kanka", 28, 1.5); nepritel("plivnik", 32.5, 3.6, {}); nepritel("pichlous", 26, 3, {"od": 1, "trasa": [[23, 3], [30, 3]]}); nepritel("kalamarnik", 45, 1, {"od": 1}); nepritel("kanka", 44, 2, {"do": 0}); nepritel("letavka", 43, 7, {"od": 2})
 	rada_kapek(1, 0, 8, 0, 5); rada_kapek(23, .5, 31, .5, 5); rada_kapek(35, 0, 39, 0, 3); rada_kapek(41.5, 7.5, 44, 7.5, 3); rada_kapek(45.5, 6.5, 48.5, 6.5, 3); rada_kapek(52, .5, 55, .5, 3); rada_kapek(74, .5, 77, .5, 3)
 	dej(Pismeno, 33, -4.2, {"cislo": 0}); dej(Pismeno, 81.4, -3, {"cislo": 2}); dej(Srdicko, 48.6, -4)
 	ba = dej(Kasna, 53.6, -.0 + 0.0, {"dosah": 2.0}) if false else null; dej(Srdicko, 62, 4.4); dej(Srdicko, 62, -4.4)
+	dvere_spolu(71, .5)
 	boss_ = BossVodnik.new(); boss_.L = self; boss_.p = {"r": 9.6, "stred": [62, 0], "mista": [[69, 4.2], [69, -4.2], [62, -8], [55.4, -5], [55.4, 5.6], [62, 8]]}; boss_.position = Vector3(69, -.55, -4.2); enemies.append(boss_)
 	dej(Brana, 68.4, .5, {"kdyz": "boss"}); dej(Cil, 80.6, .5, {"kdyz": "kam1"}); vis = dej(Visici, 76, .5, {"kolikaty": 0, "kdyz": "boss", "id": "kam1", "vety": ["d1_*", "d1_jiskra", "d1_vypr"]}); dej(Napoveda, 73.6, .5, {"veta": "visi_jiskra", "nez": "kam1", "kdyz": "boss", "vzdy": true}); dej(Plosina, 37, 2.7, {"model": "lekin"}); dej(Stranka, 37, 2.7)
 ## Vodníkovy hrnečky: vyhlídka z mostu. Pod pokličkami blikají dušičky, po souboji vyletí ven.
@@ -39,4 +40,4 @@ func solve(b: Bot) -> void:
 	await b.at(pk[0], 0, 1.1); if Game.diff > 0: await b.at(pk[1], 0, 1.1)
 	await b.at(pk[2], 0, 1.1); await b.wait(1.5); await b.go(33, -3.4); await b.go(33, 0); await b.go(41, 0); await b.go(42.4, -.6)
 	await b.go(47.4, 1); await b.at(ky, 0, -1.1, true); await b.go(43.4, 4); await b.go(43.4, 6.5); await b.brush(45, 6.5); await b.wait(1.2); await b.go(49.6, 6.6); await b.at(tr, 0, 1.2); await b.wait(.8); await b.go(49.6, 6.5); await b.go(43.6, 6.5); await b.go(43.4, 2); await b.go(46, -2.2)
-	await b.use(46, -3.4); await b.flag("had", 30); await b.go(49, .5); await b.wait(1); await b.go(60, .5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(66, .5); await b.go(74, .5); await b.visi(vis); await b.go(81, -2.4); await b.go(79.6, .5, .8)
+	await b.use(46, -3.4); await b.flag("had", 30); await b.go(49, .5); await b.wait(1); await b.go(60, .5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(66, .5); await b.dvere(71, .5); await b.go(74, .5); await b.visi(vis); await b.go(81, -2.4); await b.go(79.6, .5, .8)

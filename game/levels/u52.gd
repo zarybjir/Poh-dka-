@@ -51,7 +51,7 @@ func _process(dt: float) -> void:
 	super(dt)
 	if not _s1 and player and u(Vector3(165.5, 16, 0), 1.8) and not talking: _s1 = true; _tecka()
 func _tecka() -> void:
-	scena(Vector3(167, 16.6, 0)); zoom = 22.0; var k := objev("kankal", 168.2, -1.0, VOID, "kankal"); k.pose = "sedi"; await cekej(.5); await rekni("s52_1"); k.pose = "stoj"; await cekej(.5); zmiz(k); herci.erase("kankal"); konec_sceny(); noc(true)
+	scena(Vector3(167, 16.6, 0)); zoom = 22.0; var k := objev("kankal", 168.2, -1.0, VOID, "kankal"); k.pose = "sedi"; await cekej(.5); await rekni("s52_1"); k.pose = "stoj"; await cekej(.5); zmiz(k); herci.erase("kankal"); konec_sceny(); noc(true); pridej(Vzkaz, 168.2, -1.0, {"stripek": "u52", "r": 2.4})
 func solve(b: Bot) -> void:
 	await b.at(k.b0, 0, 1.1, true); await b.go(7, .5); await b.brush(8.6, .5); await b.wait(.6); await b.lift(gz, 11.4, .5)
 	await b.go(15.5, 4); await b.go(15.5, 5.9); await b.go(15.5, 3); await b.turn(z[0], 5, -.2, -1.1); await b.turn(z[1], 1, -.2, 1.1)

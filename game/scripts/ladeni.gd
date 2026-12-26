@@ -35,7 +35,7 @@ static func _bot(m: Main, l: Level) -> void:
 	if Game.args.has("snimky"): _shots(m, l)
 	l.solve(b); var t0 := Time.get_ticks_msec(); var lim := float(Game.args.get("limit", "900"))
 	while not l.finished and b.fail == "" and l.time < lim: await m.get_tree().physics_frame
-	b.release(); if l.has_node("stin"): print("VYSLEDEK hracu=%d bublin=%d" % [l.hraci.size(), l.get_node("stin").bubliny])
+	b.release(); if l.has_node("stin"): print("VYSLEDEK hracu=%d bublin=%d preneseno=%d" % [l.hraci.size(), l.get_node("stin").bubliny, b.preneseno])
 	print("VYSLEDEK %s obtiznost=%d %s cas=%.0f s pady=%d zasahy=%d dobito=%d pismena=%d kapky=%d/%d skutecny=%.0f s %s" % [l.id, Game.diff, "OK" if l.finished else "CHYBA", l.time, l.player.falls, l.player.hits, b.dobito, l.letters.size(), l.drops_n, l.drops_all, (Time.get_ticks_msec() - t0) / 1000.0, b.fail]); m.get_tree().quit(0 if l.finished else 1)
 static func _shots(m: Main, l: Level) -> void:
 	var i := 0; var od := float(Game.args.get("od", "0")); var do_ := float(Game.args.get("do", "9999"))

@@ -60,7 +60,7 @@ func _unesou(ax: Vector3i, q: Hrac) -> bool:
 func setup() -> void:
 	var d: String = p.get("druh", "drevo"); m = model({"drevo": "bedna", "led": "bedna_led", "kamen": "bedna_kamen"}[d]); _b = solid(Vector3(.98, 1.0, .98), Vector3(0, .5, 0)); reach = .45; home = global_position
 	if tezka(): _rol = Node3D.new(); add_child(_rol); _rol.position.y = 1.9; L.bubble_icon(self, "2", 0.0); var q := get_child(get_child_count() - 1); remove_child(q); _rol.add_child(q)
-func can_use(q: Hrac) -> bool: return not moving and not floating and q.is_on_floor() and absf(q.global_position.y - global_position.y) < .5 and q._crate_ahead(q.dir) == self
+func can_use(q: Hrac) -> bool: return not moving and not floating and q.is_on_floor() and absf(q.global_position.y - global_position.y) < .5 and q._crate_ahead(q.dir, 1.25) == self
 func _free(c: Vector3) -> bool: return L.crate_free(c, self)
 func push(ax: Vector3i, q: Hrac) -> bool:
 	if moving or floating or ax == Vector3i.ZERO: return false

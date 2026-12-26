@@ -20,7 +20,7 @@ func build() -> void:
 	var O := [[13, -4], [19, 3.6], [19.6, -4.4]]
 	for i in Hra.diff(2, 3, 3): o.append(dej(Nacrt, O[i][0], O[i][1], {"barva": "o", "id": "o%d" % (i + 1), "ikona_y": 1.5}))
 	dej(Brana, 22.5, .5, {"kdyz": "o1&o2" if Game.diff == 0 else "o1&o2&o3"}); dej(Tunel, 29.5, .5, {"delka": 2.6, "sirka": 3.0, "model": "skala_tunel"})
-	dej(Kasna, 33, -2.6, {}); pm = dej(Npc, 40, -2.4, {"model": "permonik", "vyska": 1.0, "reci": ["permonik_u33"], "hadanka": "had_drak", "po": ["permonik_u33b"], "id": "had"}); dej(Brana, 44.5, .5, {"kdyz": "had"})
+	dej(Kasna, 33, -2.6, {}); pm = dej(Npc, 40, -2.4, {"model": "permonik", "vyska": 1.0, "reci": ["permonik_u33"], "hadanka": "had_rukavice", "po": ["permonik_u33b"], "id": "had"}); dej(Brana, 44.5, .5, {"kdyz": "had"})
 	nepritel("kanka", 12, 1); nepritel("kanka", 16, -2, {"od": 1}); nepritel("letavka", 17, 1); nepritel("pichlous", 11, 3, {"od": 1, "trasa": [[10, 2.6], [17, 2.6]]}); nepritel("letavka", 36, 1, {"od": 1}); nepritel("tlustokanka", 38, 1.5, {"od": 1}); nepritel("kanka", 37, 2, {"do": 0}); nepritel("kalamarnik", 35, -6, {"od": 2})
 	rada_kapek(1, .5, 5, .5, 3); rada_kapek(10, .5, 21, .5, 6); rada_kapek(24, .5, 27, .5, 2); rada_kapek(35.5, -7, 35.5, -4, 3); rada_kapek(34, 1.5, 42, 1.5, 4); rada_kapek(68, .5, 73, .5, 4)
 	dej(Pismeno, 35.5, -7.2, {"cislo": 0}); dej(Pismeno, 20.8, 5, {"cislo": 1}); tr = dej(Truhla, 78.6, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 24.6, -2.2); dej(Srdicko, 56, 9); dej(Srdicko, 56, -8.6); dej(Srdicko, 63, 5)

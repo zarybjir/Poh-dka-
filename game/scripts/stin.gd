@@ -30,7 +30,9 @@ func volno(h: Hrac) -> void:
 func _ukol(h: Hrac, s: Dictionary) -> void:
 	var u: Dictionary = _uk[h]; var d: Vector3 = u.g - h.global_position; d.y = 0; s.skok = false; s.drep = false; s.stetec = L.nearest_enemy(h.global_position, 1.8) != null and Engine.get_physics_frames() % 40 < 3; s.pouzit = false; s.paleta = false
 	var na := func(v: Vector3) -> void: s.smer = Vector2(v.dot(Kamera.right()), -v.dot(Kamera.up_dir()))
-	if u.a == "tlac": na.call(u.k.normalized() if d.length() < .5 or u.f > 0 else (d * 2.2).limit_length(1.0)); if d.length() < .3: u.f += 1; u.hotovo = true
+	if u.a == "tlac":
+		na.call(u.k.normalized() if d.length() < .5 or u.f > 0 else (d * 2.2).limit_length(1.0))
+		if d.length() < .42: u.f += 1; u.hotovo = true
 	elif d.length() > .2 and u.f == 0: na.call((d * 2.2).limit_length(1.0)); s.skok = h.is_on_wall() and Engine.get_physics_frames() % 40 < 15
 	elif u.a == "" or u.hotovo: s.smer = Vector2.ZERO; u.hotovo = true
 	else:

@@ -11,10 +11,11 @@ func build() -> void:
 	dej(Napoveda, 5, 0, {"veta": "u21_lekniny"}); dej(Napoveda, 27, 0, {"veta": "u21_gejzir", "nez": "gz"}); dej(Napoveda, 35, 0, {"veta": "u21_zelena", "nez": "st"}); dej(Napoveda, 53, 0, {"veta": "u21_kola", "nez": G})
 	for q in [[9.7, 0], [12.3, .9], [17.6, .7], [20.2, 0]]: lek.append(dej(Plosina, q[0], q[1], {"model": "lekin"}))
 	lek.append(dej(Plosina, 15, 1.6, {"model": "lekin", "body": [[15, 0, -1.4]], "rychlost": 1.1, "cekani": 1.0})); dej(Plosina, 13.4, -2.4, {"model": "lekin"})
-	ryb = dej(Nosit, 23.4, 3.0, {"model": "rybicka"}); zab = dej(Npc, 26, -2.9, {"model": "zaba", "vyska": .8, "chce": "rybicka", "reci": ["zaba_1", "zaba_2"], "po": ["zaba_3"], "da": "pismeno", "cislo": 0, "id": "zaba"})
+	zab = dej(Npc, 26, -2.9, {"model": "zaba", "vyska": .8, "barva": "g", "reci": ["zaba_1", "zaba_2"], "samo": true, "po": ["zaba_3"], "da": "pismeno", "cislo": 0, "id": "zaba", "stripek": "u21"}); dej(Kalisek, 24.4, 2.8, {"barva": "y"}); dej(Napoveda, 26.4, 1.0, {"veta": "u21_zaba", "nez": "zaba", "r": 3.4})
 	zd = dej(ZabiDest, 15, 0, {"kdyz": "zaby"}); zd.cile = lek; dej(Plosina, 64, 2.9, {"model": "lekin", "y": 3.0}); dej(Stranka, 64, 2.9, {"y": 3.0})
 	kb = dej(Kalisek, 28.6, 2.8, {"barva": "b"}); gz = dej(Nacrt, 30.6, 0, {"barva": "b", "h": 3.0, "id": "gz"})
-	ky = dej(Kalisek, 34.4, -2.8, {"barva": "y"}); dej(Kalisek, 34.4, 2.8, {"barva": "b"}); st = dej(Nacrt, 38, 0, {"barva": "g", "h": 3.0, "id": "st"})
+	if Game.hraci.size() > 1: dej(Kalisek, 34.4, 2.8, {"barva": "b"})      # ve dvou má každý jen jednu barvu, nahoře musí být obě
+	ky = dej(Kalisek, 34.4, -2.8, {"barva": "y"}); st = dej(Nacrt, 38, 0, {"barva": "g", "h": 3.0, "id": "st"})
 	var P := [["ozubene_kolo_l", 51.5, 1.2], ["ozubene_kolo_m", 53.5, .8], ["ozubene_kolo_s", 54.8, .5]]; var where := [[44, -3], [58, 9.6], [47.4, 2.8]]
 	for i in 3:
 		h.append(dej(Sokl, P[i][1], -3.3, {"model": "hridel", "vyska": 1.3, "chce": P[i][0], "id": "k%d" % (i + 1), "toci": G, "rychlost": [.7, -1.05, 1.68][i], "malba": 8.0})); k.append(dej(Nosit, where[i][0], where[i][1], {"model": P[i][0], "dy": P[i][2]}))
@@ -36,7 +37,7 @@ func _zaba(q: Vector3, c: float) -> void:
 	var z := Rig.new("zaba"); add_child(z); z.pose = "pad"; z.global_position = q + Vector3.UP * 12.0; z.rotation.y = randf() * TAU; var tw := z.create_tween(); tw.tween_interval(dl(c)); tw.tween_property(z, "global_position:y", 0.0, dl(.6)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(func(): z.squash(-.45); Zvuk.play("skok_houba", randf_range(1.1, 1.5)); z.pose = "stoj"); tw.tween_property(z, "global_position:y", 1.6, dl(.3)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_property(z, "global_position:y", 0.0, dl(.3)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_interval(1.2); tw.tween_property(z, "scale", Vector3.ONE * .03, .2); tw.tween_callback(z.queue_free)
 func solve(b: Bot) -> void:
 	await b.go(5.6, 0); await b.wait(.3); await b.until(func(): return not talking, 60.0); await b.go(7.4, 0); await _tun(b)
-	await b.carry(ryb, [[25, 1]], zab, .1, 1.2); await b.flag("zaba", 20); await b.go(28.6, 1.7); await b.at(kb, 0, -1.1, true); await b.go(28.6, 0); await b.brush(30.6, 0); await b.wait(.6); await b.lift(gz, 33.4, 0)
+	await b.go(25.4, -.8); await b.wait(.5); await b.until(func(): return not talking, 30.0); await b.osvobod(zab); await b.go(28.6, 1.7); await b.at(kb, 0, -1.1, true); await b.go(28.6, 0); await b.brush(30.6, 0); await b.wait(.6); await b.lift(gz, 33.4, 0)
 	await b.at(ky, 0, 1.1, true); await b.go(35.6, 0); await b.go(36.2, 0); await b.brush(38, 0); await b.wait(1.2); await b.climb(st, 41, -.9)
 	await b.carry(k[0], [[45, -1], [47.5, -1], [49.6, -1]], h[0]); await b.go(50, -.5); await b.go(49.5, .8); await b.jump(47.8, 1.0)
 	await b.carry(k[2], [[49.6, 2.6], [50.5, 0]], h[2])

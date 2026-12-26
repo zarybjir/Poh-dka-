@@ -1,8 +1,8 @@
 class_name Hadanky
-## Slovní hádanky sovy: obrázky odpovědí (ikony), názvy a index správné. Znění je v audio/hlasy.json pod stejným klíčem.
+## Slovní hádanky postav: odpověď vždycky prozradí něco o Vypravěči: obrázky odpovědí (ikony), názvy a index správné. Znění je v audio/hlasy.json pod stejným klíčem.
 const H := {
-	"had_hreben": {"ob": ["hreben", "jablko", "sova"], "nazvy": ["hřeben", "jablko", "sova"], "ok": 0},
-	"had_ryba": {"ob": ["rybicka", "rohlik", "klic"], "nazvy": ["rybička", "rohlík", "klíč"], "ok": 0},
-	"had_kniha": {"ob": ["knizka", "bedna", "zvonek"], "nazvy": ["kniha", "bedna", "zvonek"], "ok": 0},
-	"had_drak": {"ob": ["krystal_maly", "mrkev", "srdicko"], "nazvy": ["krystal", "mrkev", "srdíčko"], "ok": 0},
+	"had_nitka": {"ob": ["klubko", "zvonek", "hreben"], "nazvy": ["nitka", "zvonek", "hřeben"], "ok": 0},
+	"had_tecka": {"ob": ["tecka", "kapka", "klic"], "nazvy": ["tečka", "kapka", "klíč"], "ok": 0},
+	"had_rukavice": {"ob": ["rukavice", "kankal", "skvarek"], "nazvy": ["Vypravěč", "Kaňkal", "Škvárek"], "ok": 0},
+	"had_konec": {"ob": ["konec", "knizka", "pismeno_A"], "nazvy": ["konec", "kniha", "písmeno"], "ok": 0},
 }

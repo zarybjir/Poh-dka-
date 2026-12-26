@@ -216,12 +216,12 @@ func _push(w: Vector3, dt: float, ctl: bool) -> void:
 			_push_t = .1
 	else: _push_t = 0
 func _axis(w: Vector3) -> Vector3i: return Vector3i(signi(roundi(w.x * 100)), 0, 0) if absf(w.x) > absf(w.z) else Vector3i(0, 0, signi(roundi(w.z * 100)))
-func _crate_ahead(d: Vector3) -> Vec:
+func _crate_ahead(d: Vector3, dal := .92) -> Vec:
 	var ax := Vector3(_axis(d)); 
 	for t in L.things:
 		if t is Bedna and not t.moving and absf(t.global_position.y - global_position.y) < .6:
 			var q: Vector3 = t.global_position - global_position; q.y = 0; var al := q.dot(ax); var side := (q - ax * al).length()
-			if al > .4 and al < .5 + .28 + .14 and side < .55: return t
+			if al > .4 and al < dal and side < .55: return t
 	return null
 func _grab_move(w: Vector3) -> void:
 	velocity = Vector3.ZERO
@@ -262,15 +262,20 @@ func _nearest(f: Callable, r: float) -> Vec:
 		d.y = 0; var l := d.length() - t.reach - maxf(0, d.normalized().dot(dir)) * .3
 		if l < bd and f.call(t): bd = l; best = t
 	return best
+## Základní barva, kterou hráč nese: vybraná, nebo jiná, co má v paletě.
+func _zakladni() -> String:
+	if color in ["r", "b", "y"]: return color
+	for c in ["r", "b", "y"]: if ma(c): return c
+	return ""
 ## Dva hráči u sebe si plácnou.
 func _placni() -> void:
 	for q in L.hraci:
 		if q == self or q.dead or q.held or q.crouch or q.global_position.distance_to(global_position) > 1.6: continue
 		var v: Vector3 = q.global_position - global_position; v.y = 0; if v.length() > .05: dir = v.normalized(); q.dir = -dir
 		for h in [self, q]: h.rig.play("mavnuti", .4); h.rig.squash(.3); h._busy = .35
-		var smes: String = Game.MIX.get(color + q.color, "") if color != q.color else ""
+		var a := _zakladni(); var b: String = q._zakladni(); var smes: String = Game.MIX.get(a + b, "") if a != b else ""
 		if smes != "":
-			for h in [self, q]: h.zas[h.color] = maxi(0, int(h.zas.get(h.color, 0)) - 1)
+			zas[a] = maxi(0, int(zas[a]) - 1); q.zas[b] = maxi(0, int(q.zas[b]) - 1)
 			for h in [self, q]: h.zas[smes] = mini(PORCI, int(h.zas.get(smes, 0)) + 1); h.set_color(smes)
 			L.burst((global_position + q.global_position) * .5 + Vector3.UP * .9, Hra.c(smes), 26); L.toast_color(smes, Game.Z_CEHO[smes][0], Game.Z_CEHO[smes][1])
 		L.burst((global_position + q.global_position) * .5 + Vector3.UP * .9, Color(1, .85, .3), 14, "hvezda"); Zvuk.play("potlesk"); Zvuk.play("spravne", 1.3, -8); Game.rumble(.2, .4, .12); return

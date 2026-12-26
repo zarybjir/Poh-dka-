@@ -32,6 +32,7 @@ func build() -> void:
 	dej(Brana, 60.5, .5, {"kdyz": "a&!b&c" if Game.diff == 0 else "a&!b&!c&d"})
 	dej(Kasna, 15, -4.4, {}); dej(Kasna, 50, 3, {})
 	kr = dej(Kalisek, 62.4, -2.8, {"barva": "r"}); kb = dej(Kalisek, 64.4, -2.8, {"barva": "b"}); ob = dej(Nacrt, 68.2, .5, {"barva": "p", "id": "ob", "body": [[73.4, 0, 1.4], [78.8, 1.0, .5]], "rychlost": 1.7})
+	dej(Vzkaz, 62.6, 2.0, {"stripek": "u32"}); dvere_spolu(83.5, .5)
 	nepritel("kanka", 24, 2); nepritel("letavka", 17, -2, {"od": 1}); nepritel("kanka", 53, 2); nepritel("kalamarnik", 56, 1, {"od": 1}); nepritel("letavka", 44, 2, {"od": 2}); nepritel("plivnik", 58.6, 3.8, {"od": 1}); nepritel("letavka", 74, 0, {"od": 2}); nepritel("kanka", 84, 2); nepritel("pichlous", 85, -1, {"od": 1, "trasa": [[82, -2], [88, -2]]})
 	rada_kapek(0, .5, 6, .5, 4); rada_kapek(15, .5, 27, .5, 5); rada_kapek(31, .5, 33, .5, 2); kap([[37, .5], [40.8, .5], [44.5, .5]]); rada_kapek(50, .5, 58, .5, 4); rada_kapek(70, 1, 77, 1, 4); rada_kapek(82, .5, 87, .5, 3); kap([[41, -2.4], [40.6, -3.4]])
 	dej(Pismeno, 41, -3.4, {"cislo": 0}); dej(Pismeno, 73.4, 4.2, {"cislo": 1}); tr = dej(Truhla, 90.8, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 27.6, -5.2, {}); dej(Cil, 134.6, .4); dej(Kasna, 82.4, 2.6); dej(Kasna, 129, 2.2, {"dosah": 3.4}); dej(Stranka, 111.5, 4.0, {"y": 8.0}); dej(Plosina, 111.5, 4.0, {"model": "plosina_kamen", "y": 8.0, "meritko": .8})
@@ -54,8 +55,8 @@ func solve(b: Bot) -> void:
 	for i in pk.size():
 		var want: bool = [true, false, true][i] if Game.diff == 0 else [true, false, false, true][i]
 		if pk[i].v != want: await b.at(pk[i], 0, 1.1)
-	await b.go(58, .5); await b.wait(1.4); await b.go(62.4, .5); await b.at(kr, 0, 1.1, true); await b.at(kb, 0, 1.1, true); await b.go(66, .5); await b.brush(68.2, .5); await b.wait(.8)
-	await b.hop_on(ob._pl, 68.2, .5, 73.4, 1.4, 73.4, 4.0); await b.go(73.4, 3.6); await b.hop_on(ob._pl, 73.4, 1.4, 78.8, .5, 81.6, .5); await b.go(89.4, -1.6); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(91.0, -.4)
+	await b.go(58, .5); await b.wait(1.4); await b.go(62.4, .6); await b.wait(.3); await b.until(func(): return not talking, 30.0); await b.at(kr, 0, 1.1, true); await b.at(kb, 0, 1.1, true); await b.go(66, .5); await b.brush(68.2, .5); await b.wait(.8)
+	await b.hop_on(ob._pl, 68.2, .5, 73.4, 1.4, 73.4, 4.0); await b.go(73.4, 3.6); await b.hop_on(ob._pl, 73.4, 1.4, 78.8, .5, 81.6, .5); await b.dvere(83.5, .5); await b.go(89.4, -1.6); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(91.0, -.4)
 	await b.jump(93.2, -.4, .6)
 	for i in range(1, 11): var z := (maxf(SCH[i], SCH[i - 1]) + minf(SCH[i], SCH[i - 1]) + 4.0) * .5; await b.go(91.2 + i * 3, z, .25); await b.jump(93.3 + i * 3, z, .6)
 	await b.go(124.2, -.6)

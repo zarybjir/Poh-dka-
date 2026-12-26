@@ -129,6 +129,13 @@ func pas(k: String, dur: float) -> void:
 func nalez_stranky(n: int) -> void:
 	if Game.test: return
 	var q := PanelContainer.new(); q.add_theme_stylebox_override("panel", Ui.box("rec", 50, 24)); var h := Ui.hbox(18); q.add_child(h); h.add_child(Ui.icon("knizka", 110)); h.add_child(Ui.label("Vytržená stránka  %d / 15" % n, 46, Ui.INK, Ui.title())); q.set_anchors_preset(Control.PRESET_CENTER_TOP); q.grow_horizontal = Control.GROW_DIRECTION_BOTH; q.offset_top = -160; _top.add_child(q); var t := create_tween(); t.tween_property(q, "offset_top", 60.0, .5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_interval(2.8); t.tween_property(q, "offset_top", -180.0, .4); t.tween_callback(q.queue_free)
+## Dětská kresba ke střípku příběhu.
+var _ka: Control
+func karta(k: String) -> void:
+	if _ka: var o := _ka; _ka = null; var t := o.create_tween(); t.tween_property(o, "modulate:a", 0.0, .25); t.tween_callback(o.queue_free)
+	if k == "" or L.rychle(): return
+	_ka = Pribeh.kresba(k, 620.0); root.add_child(_ka); _ka.position = Vector2(root.size.x * .5 - 310.0, 110.0); _ka.pivot_offset = _ka.size * .5; _ka.rotation = -.03; _ka.scale = Vector2.ONE * .2
+	_ka.create_tween().tween_property(_ka, "scale", Vector2.ONE, .45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 func close_speech() -> void: _sp.visible = false; _vp.visible = false; _uklid_skrt()
 ## Slovní hádanka: h = {ob: [tři ikony], ok: index}
 func ask(k: String, h: Dictionary, dur: float) -> bool:

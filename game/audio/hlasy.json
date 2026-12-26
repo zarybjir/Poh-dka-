@@ -53,27 +53,27 @@
  },
  "barva_r": {
   "kdo": "jiskra",
-  "text": "Tady je potřeba červená. Ta s jablíčkem."
+  "text": "Červená pruží. Vyroste z ní houba."
  },
  "barva_b": {
   "kdo": "jiskra",
-  "text": "Tady je potřeba modrá. Ta s kapkou."
+  "text": "Modrá teče. Vytryskne z ní voda."
  },
  "barva_y": {
   "kdo": "jiskra",
-  "text": "Tady je potřeba žlutá. Ta s hvězdičkou."
+  "text": "Žlutá svítí. Postaví most ze světla."
  },
  "barva_g": {
   "kdo": "jiskra",
-  "text": "Tady je potřeba zelená. Smíchej modrou a žlutou."
+  "text": "Zelená roste. Namíchá se z modré a žluté."
  },
  "barva_o": {
   "kdo": "jiskra",
-  "text": "Tady je potřeba oranžová. Smíchej červenou a žlutou."
+  "text": "Oranžová hřeje. Namíchá se z červené a žluté."
  },
  "barva_p": {
   "kdo": "jiskra",
-  "text": "Tady je potřeba fialová. Smíchej červenou a modrou."
+  "text": "Fialová se vznáší. Namíchá se z červené a modré."
  },
  "mix_g": {
   "kdo": "jiskra",
@@ -101,7 +101,7 @@
  },
  "u11_bedna": {
   "kdo": "jiskra",
-  "text": "Vidíš bednu? Zatlač ji na desku s hvězdou. Brána se otevře."
+  "text": "Vidíš bednu? Jde tlačit i táhnout. Dostaň ji na desku s hvězdou a brána se otevře."
  },
  "kalamar": {
   "kdo": "jiskra",
@@ -117,15 +117,15 @@
  },
  "u11_zajic": {
   "kdo": "jiskra",
-  "text": "Zajíc má hlad. Najdi mrkev a dones mu ji."
+  "text": "Zajíc vypadá smutně. Zeptej se ho, co se stalo."
  },
  "u12_kalisek": {
   "kdo": "jiskra",
-  "text": "Namoč štětec do červené barvy. Pak vybarvi náčrt muchomůrky."
+  "text": "Naber si do palety červenou. Vystačí na tři vybarvení."
  },
  "u12_houba": {
   "kdo": "jiskra",
-  "text": "Další náčrt! Namoč štětec a vybarvi ho. Houba tě vyhodí nahoru."
+  "text": "Další náčrt! V paletě ještě červená zbyla."
  },
  "u12_plosina": {
   "kdo": "jiskra",
@@ -157,27 +157,23 @@
  },
  "zajic_1": {
   "kdo": "zajic",
-  "text": "Ach jo. Mrkev mi spadla tam nahoru a já tak vysoko neskočím."
+  "text": "Ach jo. Zase mi spadla mrkev. Tam nahoru na skálu."
  },
  "zajic_2": {
   "kdo": "zajic",
-  "text": "Přineseš mi ji? Mám za ni klíč od brány."
+  "text": "Padá mi každou noc. A já ji přitom vůbec ztratit nechci."
  },
  "zajic_3": {
   "kdo": "zajic",
-  "text": "Mňam, křupavá! Tady je klíč. Děkuju!"
+  "text": "Mrkev! Děkuju! Tentokrát si ji pohlídám."
  },
  "sova_u12": {
   "kdo": "sova",
-  "text": "Hú, hú. Kdo chce projít, uhodne hádanku."
+  "text": "Hú, hú. Ptám se každého, kdo jde kolem. Mám to tak napsané."
  },
  "sova_ano": {
   "kdo": "sova",
-  "text": "Hú! Správně. Brána je otevřená."
- },
- "had_hreben": {
-  "kdo": "sova",
-  "text": "Má to zuby, ale nekouše. Co je to?"
+  "text": "Hú! Správně. Teď se dobře dívej, kdo všechno nějakou má."
  },
  "jezibaba_1": {
   "kdo": "jezibaba",
@@ -197,11 +193,11 @@
  },
  "u21_gejzir": {
   "kdo": "jiskra",
-  "text": "Tady spí vodní proud. Probudí ho modrá barva."
+  "text": "Náčrt čeká na barvu. Modrá z něj udělá vodní proud."
  },
  "u21_zelena": {
   "kdo": "jiskra",
-  "text": "Stonek potřebuje zelenou. Smíchej modrou a žlutou."
+  "text": "Tady je to vysoko. Zelená roste. Namíchá se z modré a žluté."
  },
  "u21_kola": {
   "kdo": "jiskra",
@@ -229,7 +225,7 @@
  },
  "u23_zvonky": {
   "kdo": "jiskra",
-  "text": "Žába zpívá písničku. Zahraj ji po ní na zvonky."
+  "text": "Žába si zpívá ukolébavku. Zahraj ji po ní na zvonky."
  },
  "u23_paky": {
   "kdo": "jiskra",
@@ -249,7 +245,7 @@
  },
  "u31_podstavec": {
   "kdo": "jiskra",
-  "text": "Postav lucernu na podstavec u brány."
+  "text": "Někde tady má být ta kresba. Posviť na skálu. Lucerna pak patří na podstavec."
  },
  "u31_vozik": {
   "kdo": "jiskra",
@@ -293,7 +289,7 @@
  },
  "u41_snehulak": {
   "kdo": "jiskra",
-  "text": "Sněhulák ztratil nos. Zeptej se ho."
+  "text": "Sněhulák je zavřený v ledu. Zeptej se ho, co se stalo."
  },
  "u41_led": {
   "kdo": "jiskra",
@@ -337,7 +333,7 @@
  },
  "u43_princezna": {
   "kdo": "jiskra",
-  "text": "Princezna něco hledá. Zeptej se jí."
+  "text": "Princezna něco hledá. A všimni si, kde kolem korunky taje sníh."
  },
  "u43_boss": {
   "kdo": "jiskra",
@@ -357,7 +353,7 @@
  },
  "u51_dvere": {
   "kdo": "jiskra",
-  "text": "Dveře ukazují, jakou barvu chtějí. Namíchej ji z kalíšků."
+  "text": "Dveře ukazují, jakou barvu chtějí. Namíchej ji na paletě."
  },
  "u52_nahoru": {
   "kdo": "jiskra",
@@ -389,99 +385,87 @@
  },
  "u53_boss": {
   "kdo": "jiskra",
-  "text": "To je Kaňkal! Podívej se, jakou barvu má nad hlavou. Stejnou namíchej, a až si sedne, mávni na něj."
+  "text": "To je Kaňkal! Podívej se, jakou barvu má nad hlavou. Vyber stejnou, a až si sedne, mávni na něj."
  },
  "zaba_1": {
   "kdo": "zaba",
-  "text": "Kvák! Mám hlad až na dno rybníka."
+  "text": "Kvák. Kdysi jsem byla zelená. Vypravěč řekl, že šedá stačí."
  },
  "zaba_2": {
   "kdo": "zaba",
-  "text": "Někde tu leží rybička. Přineseš mi ji?"
+  "text": "Modrá a žlutá dohromady, to si pamatuju. Vrátíš mi moji barvu?"
  },
  "zaba_3": {
   "kdo": "zaba",
-  "text": "Kvák, to byla dobrota! Tohle zlaté písmeno je tvoje."
+  "text": "Kvák! To jsem zase já! Tohle zlaté písmeno je za odměnu."
  },
  "zaba_u23": {
   "kdo": "zaba",
-  "text": "Kvák! Za bránu smí jen ten, kdo zná odpověď."
- },
- "had_ryba": {
-  "kdo": "zaba",
-  "text": "Nemá nohy a nemá křídla. Celý den plave a nikdy se neutopí. Co je to?"
+  "text": "Kvák! Tu ukolébavku si děti broukaly, když nás kreslily. Teď hádej."
  },
  "zaba_u23b": {
   "kdo": "zaba",
-  "text": "Kvák! Správně. A pozor na Brčála, je dneska celý zelený vzteky."
+  "text": "Kvák! Správně. Jedna prý utekla, a od té doby Brčál zuří."
  },
  "mysak_1": {
   "kdo": "mysak",
-  "text": "Píp! Cítím sýr. Někde za těmi sudy. Přineseš mi kousek?"
+  "text": "Píp! Pomoc! Ten hlas mě sem zavřel. Prý do téhle kapitoly nepatřím."
  },
  "mysak_2": {
   "kdo": "mysak",
-  "text": "Píp, píp! Celý jenom pro mě! Vezmi si za něj tohle."
+  "text": "Píp, díky! Ve tmě jsem se prokousal až k deskám knihy. Hádej, co tam je."
  },
  "permonik_1": {
   "kdo": "permonik",
-  "text": "Zdař Bůh! Já jsem permoník. Drak Škvárek nám zhasl všechna světla."
+  "text": "Zdař Bůh! Vypravěč nám zhasl všechny krystaly. Aby nikdo neviděl, co je na skále."
  },
  "permonik_2": {
   "kdo": "permonik",
-  "text": "Vezmi si moji lucernu. Bez ní uvidíš jen tmu."
+  "text": "Vezmi si moji lucernu a posviť si. Kresba je na druhém konci jeskyně."
  },
  "permonik_u33": {
   "kdo": "permonik",
-  "text": "Dál je dračí hnízdo. Jestli chceš projít, hádej."
- },
- "had_drak": {
-  "kdo": "permonik",
-  "text": "Roste v zemi, a není to mrkev. Svítí, a není to lampa. Co je to?"
+  "text": "Dál je dračí hnízdo. Projde jen ten, kdo ví, na koho si dát pozor."
  },
  "permonik_u33b": {
   "kdo": "permonik",
-  "text": "Tak je to! Škvárek není zlý. Jenom ho ten inkoust studí v krku."
+  "text": "Tak je to! A Škvárek není zlý. Jenom má taky nitky."
  },
  "snehulak_1": {
   "kdo": "snehulak",
-  "text": "Brr, dobrý den. Nevidíš náhodou někde můj nos?"
+  "text": "Brr, dobrý den. Vypravěč mě zavřel do ledu. Prý sněhuláci nikam nechodí."
  },
  "snehulak_2": {
   "kdo": "snehulak",
-  "text": "Je oranžový a dlouhý. Vítr mi ho odfoukl přes led."
+  "text": "Kdyby mi sem někdo přistrčil něco teplého. Třeba bednu, která hřeje."
  },
  "snehulak_3": {
   "kdo": "snehulak",
-  "text": "Už zase voním zimu! Děkuju. Tady máš klíč od brány."
+  "text": "Jé, to je příjemné. Děkuju! Tady je klíč od brány."
  },
  "jezek_1": {
   "kdo": "jezek",
-  "text": "Fuč, fuč. Všechno zapadalo sněhem. Nenašla by se tu aspoň jedna houba?"
+  "text": "Fuč, fuč. Nosil jsem na zádech tři jablka. Vypravěč je škrtl, ježci prý jablka nenosí."
  },
  "jezek_2": {
   "kdo": "jezek",
-  "text": "Hřib! Ten si schovám na neděli. Vezmi si tohle písmeno."
+  "text": "Zbyly po nich jen obrysy. Jedno bylo červené, jedno žluté a jedno zelené. Vybarvíš mi je?"
  },
  "princezna_1": {
   "kdo": "princezna",
-  "text": "Ach, konečně někdo teplý! Král Rampouch zmrazil celý palác."
+  "text": "Tatínek býval hodný. Pak přišel o srdce a od té doby všechno mrazí."
  },
  "princezna_2": {
   "kdo": "princezna",
-  "text": "Ztratila jsem svou korunku. Bez ní mi brána neotevře."
+  "text": "Vypravěč je schoval do mojí korunky a k ní přidal dvě falešné. Ta pravá hřeje. Najdeš ji?"
  },
  "princezna_3": {
   "kdo": "princezna",
-  "text": "To je ona! Děkuju. Bráno, otevři se! A dávej na sebe pozor."
+  "text": "Je teplá! To je ona. Děkuju. Bráno, otevři se!"
  },
  "sova_u51": {
   "kdo": "sova",
-  "text": "Hú. Vítej v knihovně. Mám pro tebe poslední hádanku."
- },
- "had_kniha": {
-  "kdo": "sova",
-  "text": "Má listy, a není to strom. Vypráví, a nemá pusu. Co je to?"
+  "text": "Hú. Zase se potkáváme. Mám pro tebe poslední hádanku."
  },
  "sova_ano2": {
   "kdo": "sova",
@@ -565,7 +549,7 @@
  },
  "s13_4": {
   "kdo": "jiskra",
-  "text": "Udělala přesně to, co řekl. To je divné, viď?"
+  "text": "Udělala přesně to, co řekl. A visí na nitkách! Mávni na ně štětcem."
  },
  "sk21_1": {
   "kdo": "vypravec",
@@ -994,5 +978,165 @@
  "tecky_6": {
   "kdo": "vypravec",
   "text": "A tohle je pohádka, kterou zítra vymyslíte vy."
+ },
+ "paleta_2": {
+  "kdo": "jiskra",
+  "text": "V paletě jsou dvě barvy. Krátký stisk je přepne, podržením se otevře celá paleta."
+ },
+ "paleta_spolu": {
+  "kdo": "jiskra",
+  "text": "Každý unese jen jednu barvu. Míchá se plácnutím."
+ },
+ "bez_barvy": {
+  "kdo": "jiskra",
+  "text": "Štětec je suchý. Nejdřív naber barvu."
+ },
+ "barva_zpet": {
+  "kdo": "jiskra",
+  "text": "Paleta je prázdná. Barva se dá vzít zpátky, stačí mávnout na vybarvenou věc."
+ },
+ "bedna_barva": {
+  "kdo": "jiskra",
+  "text": "Obarvená bedna umí totéž co barva. Zkus různé."
+ },
+ "bedna_dva": {
+  "kdo": "jiskra",
+  "text": "Tahle bedna je těžká. Musí se do ní opřít dva."
+ },
+ "dvere_spolu": {
+  "kdo": "jiskra",
+  "text": "Dveře drží jen ten, kdo stojí na desce. Jeden podrží, druhý projde."
+ },
+ "zajic_v": {
+  "kdo": "vypravec",
+  "text": "A zajíc mrkev zase ztratil."
+ },
+ "zajic_4": {
+  "kdo": "zajic",
+  "text": "Vidíš? Ruka se mi sama zvedla a mrkev je pryč."
+ },
+ "u11_nitky": {
+  "kdo": "jiskra",
+  "text": "Podívej, co má nad hlavou. Nitky! Mávni na ně štětcem."
+ },
+ "zajic_5": {
+  "kdo": "zajic",
+  "text": "Já ji držím! A klíč od brány mám celou dobu v kapse."
+ },
+ "st_u11": {
+  "kdo": "zajic",
+  "text": "Tu kapsu mi nakreslila Anička, abych mrkev nikdy neztratil. A pak mi někdo připsal, ať ji ztrácím."
+ },
+ "st_prvni": {
+  "kdo": "jiskra",
+  "text": "To je kousek starého příběhu! Takových střípků je v knize patnáct. Najdeme je všechny?"
+ },
+ "had_nitka": {
+  "kdo": "sova",
+  "text": "Vede shora dolů, skoro nikdo ji nevidí, a všichni ji poslouchají. Co je to?"
+ },
+ "st_u12": {
+  "kdo": "sova",
+  "text": "Brýle mi přikreslil Kubík, abych viděla i ve tmě. A ve tmě je vidět, kam nitky vedou. K tomu hlasu."
+ },
+ "jezibaba_3": {
+  "kdo": "jezibaba",
+  "text": "To se mi ulevilo. Já k té troubě vůbec nechtěla."
+ },
+ "st_u13": {
+  "kdo": "jezibaba",
+  "text": "Lucinka si mě vymyslela jako babičku, která peče pro všechny. Slovo ježibaba mi připsal až on."
+ },
+ "u21_zaba": {
+  "kdo": "jiskra",
+  "text": "Podrž tlačítko palety a zamiř mezi modrou a žlutou. Vznikne zelená."
+ },
+ "st_u21": {
+  "kdo": "zaba",
+  "text": "Děti mě vymyslely pod peřinou, s baterkou. Zelená pastelka jim tehdy zbyla poslední."
+ },
+ "u22_mysak": {
+  "kdo": "jiskra",
+  "text": "Slyšíš? Někdo je za tou bednou. Chyť ji a táhni k sobě."
+ },
+ "st_u22": {
+  "kdo": "mysak",
+  "text": "Tři podpisy pastelkou! Anička, Kubík a Lucinka. Tuhle knihu nakreslily děti!"
+ },
+ "had_tecka": {
+  "kdo": "zaba",
+  "text": "Je ze všech nejmenší. A když ji napíšeš, všichni zmlknou. Co je to?"
+ },
+ "st_u23": {
+  "kdo": "vodnik",
+  "text": "Kdysi příběh vyprávěly děti. Nahlas a každý večer jinak. Pak za ně začal mluvit někdo jiný."
+ },
+ "st_u31": {
+  "kdo": "jiskra",
+  "text": "Tři děti a pastelka. A pod tím je napsáno: pokračování příště."
+ },
+ "st_u32": {
+  "kdo": "kankal",
+  "text": "Tady je můj vzkaz. Děti usnuly dřív, než knihu dopsaly. Poslední stránka zůstala prázdná."
+ },
+ "had_rukavice": {
+  "kdo": "permonik",
+  "text": "Nosí bílé rukavice, všechno řídí a nikdy není vidět. Kdo je to?"
+ },
+ "st_u33": {
+  "kdo": "rak",
+  "text": "Na prázdnou stránku jednou v noci přišlo slovo. Nikdo ho nenapsal. Najednou tam stálo."
+ },
+ "u41_bedna": {
+  "kdo": "jiskra",
+  "text": "Oranžová hřeje. Obarvi bednu a přisuň ji k ledu."
+ },
+ "st_u41": {
+  "kdo": "snehulak",
+  "text": "Šálu mi nakreslila Lucinka, aby mi nebyla zima. Oranžovou pastelkou. Proto mě ta barva zahřála."
+ },
+ "jezek_3": {
+  "kdo": "jezek",
+  "text": "Všechna tři! Na jednom byl schovaný tenhle vzkaz pro tebe."
+ },
+ "st_u42": {
+  "kdo": "jezek",
+  "text": "Když chtěly děti knihu přepsat, někdo jim vzal pastelky a pověsil je na nitky. Od té doby jenom hrají."
+ },
+ "u42_jezek": {
+  "kdo": "jiskra",
+  "text": "Každé jablko chce jinou barvu. V paletě je na to místa dost."
+ },
+ "princezna_ne": {
+  "kdo": "princezna",
+  "text": "Ta studí. Zkus jinou."
+ },
+ "st_u43": {
+  "kdo": "princezna",
+  "text": "To srdce nakreslila tatínkovi Anička. Červenou pastelkou, hned na první stránce."
+ },
+ "had_konec": {
+  "kdo": "sova",
+  "text": "Stojí v každé knize, a nikdo se s ním nechce potkat. Co je to?"
+ },
+ "st_u51": {
+  "kdo": "sova",
+  "text": "Když to slovo někdo přečte, kniha se zavře a ono zůstane ve tmě samo. Možná není zlé. Možná se bojí."
+ },
+ "st_u52": {
+  "kdo": "kankal",
+  "text": "Barvy nejsou ukradené. Jsou to pastelky těch dětí. Nesl jsem jim je zpátky."
+ },
+ "st_u53": {
+  "kdo": "kankal",
+  "text": "Poslední stránku nechaly děti prázdnou schválně. Aby bylo co vymýšlet zítra."
+ },
+ "volni_1": {
+  "kdo": "mysak",
+  "text": "Píp! Jsme tu všichni. A nikdo z nás nemá nitky!"
+ },
+ "volni_2": {
+  "kdo": "jezibaba",
+  "text": "Vydržte, děti! Tuhle stránku si dopíšeme sami."
  }
 }

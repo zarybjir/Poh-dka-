@@ -343,9 +343,16 @@ func nabral(h: Hrac) -> void:
 	if n > 1: jiskra_say("paleta_2", true)
 	elif hraci.size() > 1 and world > 0: jiskra_say("paleta_spolu", true)
 ## Dveře pro víc hráčů: otevřené jsou, jen dokud někdo stojí na desce před nimi, nebo za nimi. Jeden podrží, druhý projde a podrží zase jemu.
-func dvere_spolu(x: float, z: float, a: Array, b: Array, p := {}) -> void:
+## smer = kterým směrem se jde: [1, 0], [0, 1], [0, -1]. Desky leží stranou, uprostřed se prochází.
+func dvere_spolu(x: float, z: float, smer := [1, 0], p := {}) -> void:
 	if Game.hraci.size() < 2: return
-	var n := "sp%d" % roundi(x * 10); p.merge({"kdyz": "%sa|%sb" % [n, n], "natrvalo": false, "id": n, "malba": 6.0}); var g := dej(Brana, x, z, p); g.set_meta("spolu", [dej(Deska, a[0], a[1], {"id": n + "a", "odstin": "ffb0c8"}), dej(Deska, b[0], b[1], {"id": n + "b", "odstin": "ffb0c8"})]); dej(Napoveda, a[0] - 1.2, z, {"veta": "dvere_spolu", "nez": n})
+	var n := "sp%d" % roundi(x * 10); var ox: bool = smer[0] != 0; p.osa = "x" if ox else "z"; var w := Vector2(smer[0], smer[1]); var bok := Vector2(absf(w.y), absf(w.x)); var a := Vector2(x, z) - w * 1.7 + bok; var b := Vector2(x, z) + w * 1.7 + bok; var y := base_y(x, z)
+	for s in [-1, 1]:
+		for k in range(2, 9):
+			var q := Vector2(x, z + s * k) if ox else Vector2(x + s * k, z)
+			if not is_floor(q.x, q.y) or absf(floor_at(q.x, q.y) - y) > .6: break
+			dej(Kulisa, q.x, q.y, {"model": "sud", "kol": [1.0, 1.9, 1.0], "meritko": 1.05})
+	p.merge({"kdyz": "%sa|%sb" % [n, n], "natrvalo": false, "id": n, "malba": 6.0}); var g := dej(Brana, x, z, p); g.set_meta("spolu", [dej(Deska, a.x, a.y, {"id": n + "a", "odstin": "ffb0c8"}), dej(Deska, b.x, b.y, {"id": n + "b", "odstin": "ffb0c8"})]); g.set_meta("smer", w); g.set_meta("bok", bok); dej(Napoveda, x - w.x * 2.6, z - w.y * 2.6, {"veta": "dvere_spolu", "nez": n})
 func hint_color(c: String) -> void: jiskra_say("barva_" + c)
 func toast_color(n: String, a: String, b: String) -> void: hud.mix(n, a, b); jiskra_say("mix_" + n, true)
 
@@ -354,6 +361,13 @@ func jiskra_say(k: String, once := false) -> void:
 	if talking or finished: return
 	if once: if get_flag("_r_" + k): return; set_flag("_r_" + k, true)
 	hud.whisper(k, Zvuk.say(k)); jiskra.hop()
+## Střípek starého příběhu: dětská kresba a věta, kterou k ní postava řekne. Ukládá se do alba.
+func stripek(k: String, who: Node = null) -> void:
+	var nova: bool = not Game.save.stripky.has(k)
+	if nova: Game.save.stripky.append(k); Game.store()
+	scena(who.global_position + Vector3.UP * .4 if who is Node3D else null); hud.karta(k); Zvuk.play("vytrzena_stranka", 1.1); await rekni("st_" + k, who)
+	if nova and Game.save.stripky.size() == 1: await rekni("st_prvni")
+	hud.karta(""); konec_sceny()
 ## Rozhovor, během kterého hrdina stojí. Tlačítkem se přeskakuje.
 func talk(ids: Array, who: Node = null) -> void:
 	if talking: return

@@ -17,8 +17,8 @@ func build() -> void:
 	kr = dej(Kalisek, 10, -4.4, {"barva": "r"}); ky = dej(Kalisek, 10, 4.6, {"barva": "y"}); 
 	var O := [[15, -4.2], [19.4, 4.2], [20.6, -4.4]]; for i in Hra.diff(2, 2, 3): o.append(dej(Nacrt, O[i][0], O[i][1], {"barva": "o", "id": "o%d" % (i + 1), "ikona_y": 1.5}))
 	dej(Brana, 23.5, .5, {"druh": "led", "kdyz": "o1&o2" if Game.diff < 2 else "o1&o2&o3"})
-	ko = dej(Nosit, 40.5, 3.8, {"model": "koruna"}); if Game.diff > 0: dej(Nosit, 41.8, -3.6, {"model": "knizka"})
-	pr = dej(Npc, 36.6, -3, {"model": "princezna", "vyska": 1.3, "chce": "koruna", "reci": ["princezna_1", "princezna_2"], "po": ["princezna_3"], "id": "pr"}); dej(Brana, 43.6, .5, {"kdyz": "pr"}); dej(Kasna, 39, -3.2, {})
+	ko = dej(Nosit, 40.5, 3.8, {"model": "koruna"}); _hreje(ko); for q in [[34.4, -1.4], [41.4, -3.4]]: dej(Nosit, q[0], q[1], {"model": "koruna", "klic": "koruna_led", "odstin": "dff0ff"})
+	pr = dej(Npc, 36.6, -3, {"model": "princezna", "vyska": 1.3, "chce": "koruna", "reci": ["princezna_1", "princezna_2"], "po": ["princezna_3"], "spatne": "princezna_ne", "id": "pr", "stripek": "u43"}); dej(Brana, 43.6, .5, {"kdyz": "pr"}); dej(Kasna, 39, -3.2, {})
 	nepritel("kanka", 13, 1.6); nepritel("letavka", 18, -1); nepritel("kalamarnik", 17, 2, {"od": 1}); nepritel("kanka", 21, 0, {"od": 1}); nepritel("letavka", 38, 1, {"od": 1}); nepritel("kanka", 35, 3); nepritel("pichlous", 40, 1.6, {"od": 2, "trasa": [[34, 2], [41, 2]]})
 	dej(Koule, 26, 3, {"model": "koule_snih", "trasa": [[26, -3], [26, 3]], "rychlost": 2.4, "od": 1}); dej(Koule, 30, -3, {"model": "koule_snih", "trasa": [[30, 3], [30, -3]], "rychlost": 2.2})
 	rada_kapek(0, .5, 7, .5, 4); rada_kapek(11, .5, 21, .5, 5); rada_kapek(25, .5, 31, .5, 4); rada_kapek(34, .5, 42, .5, 4); rada_kapek(67, .5, 73, .5, 4)
@@ -26,6 +26,10 @@ func build() -> void:
 	dej(Kalisek, 50, 4.6, {"barva": "r"}); dej(Kalisek, 50, -3.6, {"barva": "y"}); dej(Kalisek, 60, 4.6, {"barva": "y"}); dej(Kalisek, 60, -3.6, {"barva": "r"})
 	boss_ = BossKral.new(); boss_.L = self; boss_.p = {"r": 9.8, "stred": [55, .5]}; boss_.position = Vector3(57, 1.5, .5); enemies.append(boss_); dej(Brana, 66.4, .5, {"kdyz": "boss"}); dej(Cil, 76.4, .5, {"kdyz": "kam2"}); vis = dej(Visici, 72, .5, {"kolikaty": 1, "kdyz": "boss", "id": "kam2", "vety": ["d2_*", "d2_jiskra"]}); dej(Stranka, 33.4, 3.9, {"kdyz": "l0"})
 	lus = dej(Lustr, 35.2, 3.6, {"kam": [37.6, 1.6], "id": "l0"}); nepritel("tlustokanka", 37.6, 1.6, {"do": 0}); for q in [[48.6, .5, 51.6, .5], [55, 9, 55, 5.8], [55, -8, 55, -4.8], [61.6, .5, 58.8, .5]]: dej(Lustr, q[0], q[1], {"kam": [q[2], q[3]]})
+## Pravá koruna hřeje: sníh kolem ní roztál, stojí v kaluži a stoupá z ní pára.
+func _hreje(k: Vec) -> void:
+	for i in 3: ter.cells[Vector2i(39 + i, 3)][1] = 2; ter.cells[Vector2i(39 + i, 4)][1] = 2
+	var q := CPUParticles3D.new(); var qm := QuadMesh.new(); qm.size = Vector2.ONE * .5; qm.material = Fx.pmat("para"); q.mesh = qm; q.amount = 8; q.lifetime = 2.2; q.direction = Vector3.UP; q.spread = 14; q.initial_velocity_min = .4; q.initial_velocity_max = .7; q.gravity = Vector3.ZERO; q.position.y = .3; k.add_child(q)
 func _process(dt: float) -> void:
 	super(dt)
 	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(55, 1.5, .5), 8.4): boss_.begin()

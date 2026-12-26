@@ -23,15 +23,19 @@ func build() -> void:
 	kap([[45.2, 4.6, 1.5], [45.8, 6.2, 1.5], [45, 9.3], [46.5, 10], [48, 9.3], [48.6, 10.8]])
 	b1 = dej(Bedna, 46.5, .5, {}); dej(Deska, 50.5, .5, {"id": "d1"}); dej(Brana, 53.5, .5, {"kdyz": "d1"})
 	dej(Kasna, 60.5, 2.8, {}); dej(Kasna, 36, 3.0, {"dosah": 3.6})
-	mrkev = dej(Nosit, 66.5, -27.5, {"model": "mrkev"}); zajic = dej(Npc, 58, -26.5, {"model": "zajic", "vyska": .9, "chce": "mrkev", "reci": ["zajic_1", "zajic_2"], "po": ["zajic_3"], "da": "klic", "id": "zajic"})
+	mrkev = dej(Nosit, 66.5, -27.5, {"model": "mrkev"}); zajic = dej(Npc, 58, -26.5, {"model": "zajic", "vyska": .9, "chce": "mrkev", "reci": ["zajic_1", "zajic_2"], "prines": _mrkev, "nitky": 3, "strih": true, "po": ["zajic_5"], "da": "klic", "id": "zajic", "stripek": "u11"}); dej(Napoveda, 60, -25, {"veta": "u11_nitky", "kdyz": "mluvil", "nez": "zajic", "r": 4.0, "vzdy": true})
 	dej(Brana, 68.5, -23.5, {"klic": true}); pm = dej(Nosit, 75.6, -21.2, {"model": "pismeno_M", "odstin": "ff7a4d"}); dej(Nosit, 70.6, -27.2, {"model": "pismeno_H", "odstin": "ff7a4d"})
 	kost = dej(Slovo, 75.4, -24.6, {"slovo": "KOST", "cil": "MOST", "id": "most", "model_z": "kost_velka", "model_do": "mostek_kamenny", "vec": [4.6, 0, .6], "vec_z": [4.6, -2.0, 1.2], "mer": Vector3(1.36, .6, 1.2), "mer_z": 1.0, "pis": [2.6, 1.9, -2.0], "kol_do": Slovo.oblouk(Vector3(1.36, .6, 1.2), Vector3(4.6, 0, .6)), "po": func(): await rekni("u11_kost2"), "tajne": {"H": ["HOST", Taj.host.bind(self, 73.0, -21.6)]}}); dej(Stranka, 73.0, -26.6, {"kdyz": "taj"})
 	dej(Pismeno, 38, -5.4, {"cislo": 0}); dej(Pismeno, 61, -17, {"cislo": 1, "znak": "E"}); dej(Truhla, 92.5, -21.4, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 55.5, 3.5, {"od": 1})
+	dvere_spolu(59.5, -7.5, [0, -1])
 	dej(Cil, 91, -24.5)
+## Role se jen opakuje: zajíc mrkev dostane a nitky mu ji zase vezmou.
+func _mrkev(z: Npc, h: Vec) -> void:
+	scena(z.global_position + Vector3.UP * .5); zoom = 21.0; await rekni("zajic_3", z); await rekni("zajic_v"); Zvuk.play("nitka", .6); z.rig.play("hod", .5); cam.shake = .2; var a := h.global_position; var g: Vector3 = h.home; var tw := create_tween(); tw.tween_method(func(k: float): h.global_position = a.lerp(g, k) + Vector3.UP * sin(k * PI) * 3.0; h.rotation.x = k * 12.0, 0.0, 1.0, dl(.9)); await tw.finished; h.rotation.x = 0.0; h.used = false; h.enabled = true; h.visible = true; Zvuk.play("bedna_dopad", 1.5); await rekni("zajic_4", z); konec_sceny(); set_flag("mluvil", true)
 func began() -> void: Pribeh.zacatek(self)
 func solve(b: Bot) -> void:
 	await b.until(func(): return not talking and time > .5, 90.0, "úvod")
 	await b.go(11.3, 0); await b.jump(14.8, 0); await b.go(19, 0); await b.jump(20.9, 0); await b.jump(23.9, 0); await b.jump(26.9, 0); await b.go(30, .5); await b.crouch(true); await b.go(34.6, .5, .25, 20); await b.crouch(false)
 	await b.go(38, -3); await b.go(38, -5.3); await b.go(38, -2); await b.go(44, 2); await b.push(b1, 1, 0, 4); await b.flag("d1"); await b.go(43.6, 2.2); await b.use(42.6, 2.2); await b.go(45, 2.6); await b.go(46.4, 9); await b.go(48, 9.6); await b.go(45.2, 9.4); await b.go(45, 2.4); await b.go(50.5, 2); await b.go(52.4, 1.6); await b.go(55, .5); await b.go(59, 1)
-	await b.go(59, -11.2); await b.jump(59, -14); await b.go(59.4, -14.5); await b.jump(61, -17); await b.jump(60.5, -20); await b.go(63.2, -25); await b.go(63.2, -27.5); await b.jump(65, -27.5); await b.at(mrkev, -1, 0); await b.go(62, -26.5); await b.go(59.3, -26.5); await b.use(58, -26.5); await b.flag("zajic")
+	await b.dvere(59.5, -7.5); await b.go(59, -11.2); await b.jump(59, -14); await b.go(59.4, -14.5); await b.jump(61, -17); await b.jump(60.5, -20); await b.go(63.2, -25); await b.go(63.2, -27.5); await b.jump(65, -27.5); await b.at(mrkev, -1, 0); await b.go(62, -26.5); await b.go(59.3, -26.5); await b.use(58, -26.5); await b.flag("mluvil"); await b.osvobod(zajic)
 	await b.go(66, -23.5); await b.wait(1); await b.go(70, -23.5); await b.carry(pm, [[73.6, -23.4]], kost, -.9, .8); await b.flag("most"); await b.until(func(): return not talking); await b.wait(.3); await b.go(76, -24); await b.go(84, -24); await b.go(92, -23); await b.use(92.5, -21.4); await b.wait(1); await b.go(90, -24, .8)

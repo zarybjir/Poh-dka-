@@ -25,4 +25,4 @@ func brushed(h: Hrac) -> void: h.velocity = -h.dir * 3.0
 func hurt_react() -> void: rig.play("au", .8); go("ponor"); t = -.6
 func outro() -> void:
 	rig.position.y = 0; rig.pose = "stoj"; if Game.test and not Game.args.has("sceny"): return
-	L.scena(global_position + Vector3.UP); L.zoom = 23.0; L.herci["vodnik"] = rig; await L.rekni("brcal_1"); await L.rekni("brcal_2"); await L.rekni("brcal_3"); rig.pose = "spi"; Zvuk.play("dopad"); await L.cekej(.5); await L.rekni("brcal_4"); L.konec_sceny()
+	L.scena(global_position + Vector3.UP); L.zoom = 23.0; L.herci["vodnik"] = rig; await L.rekni("brcal_1"); await L.stripek("u23"); await L.rekni("brcal_2"); await L.rekni("brcal_3"); rig.pose = "spi"; Zvuk.play("dopad"); await L.cekej(.5); await L.rekni("brcal_4"); L.konec_sceny()

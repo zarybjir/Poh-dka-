@@ -128,12 +128,21 @@ func _strana(v: Vec) -> Vector2:
 		var w := Vector2(q.x, q.z) + o; var l := Vector2(pos().x, pos().z).distance_to(w)
 		if L.is_floor(w.x, w.y) and absf(L.floor_at(w.x, w.y) - q.y) < .3 and l < bd and not L.things.any(func(t): return t != v and (t is Kalisek or t is Sokl) and Vector2(t.global_position.x, t.global_position.z).distance_to(w) < .7): bd = l; b = w
 	return b
+## Počká, až ostatní dojdou po stopě.
+var preneseno := 0
+func _spolu() -> void:
+	var t := 0.0; var ok := func() -> bool: return L.hraci.all(func(h): return h == p() or not h.dead and h.is_on_floor() and h.global_position.distance_to(pos()) < 4.2)
+	while t < 9.0 and not ok.call(): stop(); await tick(); t += .0167
+	if ok.call(): return
+	# stín neumí nastoupit na jedoucí plošinu, zkouška ho přenese a započítá to
+	for h in L.hraci.slice(1): if h.global_position.distance_to(pos()) > 4.2: preneseno += 1; h.global_position = pos() + Vector3(0, .1, 0); h.velocity = Vector3.ZERO; stin().volno(h)
+	await wait(.4)
 func stin() -> Stin: return L.get_node_or_null("stin")
 ## Nabere, co chybí, a vybere barvu c. Ve více hráčích si druhý nabere druhou barvu a plácnou si.
 func namichej(c: String) -> void:
 	if fail != "": return
 	if p().ma(c): await vyber(c); return
-	var z: Array = Game.Z_CEHO.get(c, [c])
+	await until(func(): return p().is_on_floor(), 3.0, "na zemi"); var z: Array = Game.Z_CEHO.get(c, [c])
 	if z.size() == 1 or L.hraci.size() == 1:
 		for q in z:
 			if p().ma(q): continue
@@ -142,7 +151,14 @@ func namichej(c: String) -> void:
 		if p().ma(c): await vyber(c)
 		return
 	var h := L.hraci[1]; var a := _kal(z[0]); var b := _kal(z[1]); if a == null or b == null: return
-	var wb := _strana(b); stin().posli(h, wb.x, wb.y, "stetec", b.global_position.x, b.global_position.z); var wa := _strana(a); await go(wa.x, wa.y); await face(a.global_position.x, a.global_position.z); await tap("stetec"); await until(func(): return stin().hotov(h), 20.0, "druhý hráč u kalíšku")
+	await _spolu()
+	for i in 4:
+		if h.ma(z[1]) and p().ma(z[0]): break
+		var wb := _strana(b)
+		if not h.ma(z[1]): stin().posli(h, wb.x, wb.y, "stetec", b.global_position.x, b.global_position.z)
+		if not p().ma(z[0]): var wa := _strana(a); await go(wa.x, wa.y); await face(a.global_position.x, a.global_position.z); await tap("stetec"); await wait(.4)
+		await until(func(): return stin().hotov(h), 20.0, "druhý hráč u kalíšku " + z[1])
+	if p().ma(z[0]): await vyber(z[0])
 	# sejdou se stranou od věcí
 	var m := Vector2.ZERO; var bd := 1e9
 	for i in range(-4, 5):
@@ -152,16 +168,24 @@ func namichej(c: String) -> void:
 			var s := q.distance_to(Vector2(pos().x, pos().z)) - minf(n, 2.6) * 4.0; if s < bd: bd = s; m = q
 	stin().posli(h, m.x + .8, m.y); await go(m.x, m.y); await until(func(): return stin().hotov(h), 15.0, "sraz")
 	for i in 3: if not p().ma(c): await tap("pouzit"); await wait(.5)
-	stin().volno(h); if not p().ma(c): bad("plácnutí " + c)
+	stin().volno(h); if not p().ma(c): bad("plácnutí %s: %s a %s, druhý %s, vzdál %.1f" % [c, p().zas, h.zas, h.global_position, p().global_position.distance_to(h.global_position)])
 	else: await vyber(c)
+## Přestřihne postavě nitky nebo jí vrátí barvu a počká, až domluví.
+func osvobod(n: Npc, dx := 0.0, dz := 1.15) -> void:
+	for i in 8: if fail == "" and not n.done: await go(n.global_position.x + dx, n.global_position.z + dz); await brush(n.global_position.x, n.global_position.z)
+	await flag(n.id, 30.0); await until(func(): return not L.talking, 40.0)
 ## Dveře, které drží deska: jeden stojí na desce a druhý projde.
 func dvere(x: float, z: float) -> void:
 	if fail != "" or L.hraci.size() < 2: return
 	var g: Brana = null; for t in L.things: if t is Brana and t.has_meta("spolu") and Vector2(t.global_position.x - x, t.global_position.z - z).length() < 1.0: g = t
 	if g == null: bad("nejsou dveře spolu"); return
-	var a: Vec = g.get_meta("spolu")[0]; var b: Vec = g.get_meta("spolu")[1]; await go(a.global_position.x, a.global_position.z); await until(func(): return g.open, 5.0, "dveře"); await wait(.7)
-	for h in L.hraci.slice(1): stin().posli(h, a.global_position.x, z); await until(func(): return stin().hotov(h), 15.0, "k dveřím"); stin().posli(h, b.global_position.x, z); await until(func(): return stin().hotov(h), 15.0, "za dveře"); stin().posli(h, b.global_position.x, b.global_position.z); await until(func(): return stin().hotov(h), 10.0, "deska")
-	await go(a.global_position.x, z); await go(b.global_position.x, z); await go(b.global_position.x + 1.2, z); for h in L.hraci.slice(1): stin().volno(h)
+	var a: Vec = g.get_meta("spolu")[0]; var b: Vec = g.get_meta("spolu")[1]; var w: Vector2 = g.get_meta("smer"); var o: Vector2 = Vector2(x, z) - g.get_meta("bok") * .7
+	await go(a.global_position.x, a.global_position.z); await until(func(): return g.open, 5.0, "dveře"); await _spolu()
+	for h in L.hraci.slice(1):
+		var i := 0; var kon: Vector2 = Vector2(b.global_position.x, b.global_position.z) if h == L.hraci[1] else o + w * 3.4
+		for q in [o - w * 1.7, o + w * 1.7, kon]: i += 1; stin().posli(h, q.x, q.y); await until(func(): return stin().hotov(h), 12.0, "druhý hráč u dveří, krok %d" % i)
+	for q in [o - w * 1.7, o + w * 1.7, o + w * 2.8]: await go(q.x, q.y, .3)
+	for h in L.hraci.slice(1): stin().volno(h)
 func use(x: float, z: float) -> void:
 	if fail != "": return
 	await face(x, z); await tap("pouzit"); await wait(.35)

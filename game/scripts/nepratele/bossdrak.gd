@@ -36,4 +36,6 @@ func outro() -> void:
 	var s: Slovo = L.pridej(Slovo, global_position.x, global_position.z, {"slovo": "DRAK", "cil": "RAK", "srazit": true, "dosah": 2.4, "vec": [0, 0, 0], "pis": [0, 3.9, 0], "zmizi": true, "id": "rak", "po": _rak}); L.set_meta("slovo_rak", s)
 	while not L.get_flag("rak") or L.talking: await get_tree().physics_frame
 func _rak() -> void:
-	L.herci.erase("drak"); var o := global_position; L.burst(o + Vector3.UP, Color("d8433c"), 30, "hvezda"); rig.visible = false; var r := L.objev("rak", o.x, o.z, Level.VOID, "rak"); r.pose = "jasa"; await L.cekej(.7); r.pose = "stoj"; for i in [3, 4, 5, 6]: await L.rekni("skvarek_%d" % i)
+	L.herci.erase("drak"); var o := global_position; L.burst(o + Vector3.UP, Color("d8433c"), 30, "hvezda"); rig.visible = false; var r := L.objev("rak", o.x, o.z, Level.VOID, "rak"); r.pose = "jasa"; await L.cekej(.7); r.pose = "stoj"; for i in [3, 4, 5, 6]:
+		await L.rekni("skvarek_%d" % i)
+		if i == 3: await L.stripek("u33")
