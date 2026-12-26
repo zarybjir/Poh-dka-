@@ -19,6 +19,7 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Stupeň Nejmenší: bot, který jen drží směr a neskáče, projde všech 15 úrovní. Nošení na zádech: 1-1, 1-2, 1-3, 2-1, 2-3, 3-3, 4-1, 4-3 ve dvou, 4-3 i ve třech, s různými stupni.
 - Dokreslování: `--obrazovka=kresleni` projde čekání postavy, výběr, tah ovladačem i prstem, zavření a uložení vlastní kresby (u11, u12, u13, u31, u41, u43 a volná stránka). Automat v úrovních kreslení přeskakuje.
 - Kamera: `--obrazovka=kamera [--mobil]` (ukázka brány, vyhlídka, rozhovor během nich, páčka mimo střed). Bot s `--ukazky` hraje i s ukázkami bran a vyhlídkami.
+- Záchrana: `--obrazovka=zachrana` (věc puštěná do propasti, scéna uprostřed skoku, výběr po pauze, poškozený postup).
 - Doba načítání: `--casy=u11 [--mobil]` vypíše jednotlivé kroky, `--otisk` součty sítě terénu.
 - Ovladače: `--obrazovka=ovladace` (12 kontrol s vloženými stisky: přidání hráče, rozložení, výměna zařízení, nabídky).
 - Aktualizace na místním serveru: přechod na novou verzi a návrat od verze, která se nespustí.

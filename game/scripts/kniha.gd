@@ -14,7 +14,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; add_child(_ui); Ui.full(_root); _root.theme = Ui.theme(); _ui.add_child(_root)
 	var bg := TextureRect.new(); bg.texture = Mats.tex("drevo"); bg.stretch_mode = TextureRect.STRETCH_TILE; Ui.full(bg); bg.modulate = Color(.52, .34, .27); _root.add_child(bg); var g := TextureRect.new(); var gr := GradientTexture2D.new(); var gg := Gradient.new(); gg.set_color(0, Color(1, .85, .6, .30)); gg.set_color(1, Color(.08, .03, .10, .75)); gr.gradient = gg; gr.fill = GradientTexture2D.FILL_RADIAL; gr.fill_from = Vector2(.5, .42); gr.fill_to = Vector2(1.08, .95); g.texture = gr; Ui.full(g); _root.add_child(g)
 	_bk.custom_minimum_size = Vector2(1760, 1100); _bk.size = Vector2(1760, 1100); _root.add_child(_bk); var bt := TextureRect.new(); bt.texture = load("res://ui/kniha.png"); bt.size = _bk.size; _bk.add_child(bt); _root.resized.connect(_place); _place.call_deferred(); Zvuk.music("menu"); Zvuk.ambient("")
-	if start_ == "uvod" or (not Game.save.uvod and start_ == "" and not Game.test): story(["uvod_1", "uvod_2", "uvod_3", "uvod_4"], func(): Game.save.uvod = true; Game.store(); page())
+	if start_ == "uvod" or (not Game.save.uvod and start_ == "" and not Game.test): story(["uvod_1", "uvod_3", "uvod_4"], func(): Game.save.uvod = true; Game.store(); page())
 	elif start_ == "zaver": story(["zaver_1", "zaver_2", "zaver_3"], func(): Game.save.zaver = true; Game.store(); w = 4; Main.I.menu())
 	elif start_ == "kapitola": kapitola()
 	elif start_ == "satna": wardrobe()

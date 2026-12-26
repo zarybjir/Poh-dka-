@@ -16,7 +16,7 @@ static func zacatek(L: Level) -> void:
 	var hr := L.hraci; var o := L.start_p; L.scena(o + Vector3(1.6, .4, .3)); L.zoom = 21.0; L.jiskra.visible = false; var k := L.jini(); var d := []; var nt := []
 	for h in hr: nt.append(Nitky.na(L, h.rig, 3)); h.rig.set_meta("nitky", true); h.dir = Vector3(-.3, 0, .9); h.brush.visible = false
 	for i in 2: var r := Rig.new(k[i]); L.add_child(r); r.global_position = o + Vector3(1.7 * (i + 1), 0, .25 * (i + 1) - (.6 if hr.size() > 1 else 0.0)); r.rotation.y = -.5; r.pose = "nitky"; d.append(r); L.herci[k[i]] = r; nt.append(Nitky.na(L, r, 3))
-	await L.cekej(.8); await L.rekni("s11_1")
+	await L.cekej(.8); await L.rekni("s11_1"); await skubej(L, 4, 6.0)
 	var ka := L.objev("kankal", o.x + .3, o.z + 1.9, Level.VOID, "kankal"); await L.cekej(.5); ka.play("mavnuti", .5); await L.rekni("s11_2"); await L.hud.skrtni(); ka.play("mavnuti", .4); await L.cekej(.18)
 	for i in hr.size(): nt[i].strihni(9); hr[i].rig.set_meta("nitky", false); hr[i].rig.squash(-.4)
 	await L.cekej(.7); for h in hr: h.rig.set_meta("poza", "jasa")
@@ -37,6 +37,17 @@ static func zacatek(L: Level) -> void:
 	if is_instance_valid(ka): ka.pose = "smutny"; await L.cekej(.9); await L.dojdi(ka, o.x + 6.0, o.z - .6, .7); L.zmiz(ka); L.herci.erase("kankal")
 	await L.rekni(["s11_5", "s11_5b", "s11_5c"][hr.size() - 1]); L.jiskra.visible = true; L.cam.focus = null; await L.rekni("s11_6"); for h in hr: h.brush.visible = true; h.dir = Vector3(1, 0, 0)
 	L.konec_sceny()
+## Postava visí na nitkách a hráč s ní může jen škubat: každý stisk ji cukne. Skončí po „kolik“ škubnutích, nejpozději za „nejdele“ sekund.
+static func skubej(L: Level, kolik: int, nejdele: float) -> void:
+	if L.rychle(): return
+	var z := Ui.key("A", 118); Ui.znacka(z, Game.key("skok")); L.hud.root.add_child(z); z.pivot_offset = Vector2(59, 59); var sk := 0; var t := 0.0
+	while sk < kolik and t < nejdele and not L.rychle():
+		await L.get_tree().process_frame; t += L.get_process_delta_time(); var c := L.get_viewport().get_camera_3d(); if c == null: break
+		z.position = c.unproject_position(L.hraci[0].global_position + Vector3.UP * 2.5) - z.size * .5; z.scale = Vector2.ONE * (1.0 + .1 * sin(t * 7.0))
+		for h in L.hraci:
+			if not ["skok", "stetec", "pouzit", "drep"].any(func(q): return h.vst.ted(q)): continue
+			sk += 1; h.rig.squash(.34 if sk % 2 else -.34); L.cam.shake = .12 + sk * .03; Zvuk.play("nitka", 1.5 - minf(sk, 9) * .06, -6); Game.rumble(.2, .3, .1); var y := h.global_position.y; var tw := h.create_tween(); tw.tween_property(h, "global_position:y", y + .45, .09); tw.tween_property(h, "global_position:y", y, .16).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT); await tw.finished
+	z.queue_free()
 ## Kaňkal přepíše vypravěči větu: vypravěč čte, Kaňkal škrtne, promena() změní svět.
 static func prepis(L: Level, kam: Vector3, kde: Vector3, prvni: String, kanka: String, promena: Callable, potom := []) -> void:
 	L.scena(kam); await L.cekej(.3); await L.rekni(prvni); var ka := L.objev("kankal", kde.x, kde.z, kde.y, "kankal"); await L.cekej(.35); ka.play("mavnuti", .5)

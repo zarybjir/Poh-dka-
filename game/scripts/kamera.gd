@@ -44,7 +44,7 @@ func _vyhled(dt: float, hned := false) -> void:
 		if _zab_t > 0.0:
 			if hned: w = 1.0
 			elif focus != null or not smi.call():
-				_zab_t = 0.0; zaber.call(false)
+				_zab_t = 0.0; if focus == null: zaber.call(false)
 				if _vy < .9 and _zab.size() > 5: _zab.pop_back()      # přerušil ho rozhovor, ukáže se až po něm
 			else:
 				_zab_t += dt; w = 1.0

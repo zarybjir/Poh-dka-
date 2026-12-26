@@ -14,7 +14,7 @@ func setup() -> void:
 	m = model("brk_velky", true); m.scale = Vector3.ONE * p.get("mer", .42); reach = .5; solid(Vector3(.9, 1.0, .9), Vector3(0, .5, 0)); _y = p.get("y", global_position.y); _max = p.get("metry", 8.0) * Hra.diff(1.7, 1.2, 1.0)
 	if p.has("naznak"): _navrh()
 func _navrh() -> void:
-	_na = Node3D.new(); add_child(_na); _na.top_level = true; var b: Array = p.naznak; var z := .0
+	_na = Node3D.new(); add_child(_na); _na.top_level = true; _na.global_transform = Transform3D.IDENTITY; var b: Array = p.naznak; var z := .0
 	for i in range(1, b.size()):
 		var a := Vector3(b[i - 1][0], _y, b[i - 1][1]); var c := Vector3(b[i][0], _y, b[i][1]); var l := a.distance_to(c)
 		while z < l: var q := MeshInstance3D.new(); var s := BoxMesh.new(); s.size = Vector3(.12, .03, .42); q.mesh = s; q.material_override = Fx.glow_mat(Color(1, .97, .86), .9, false); q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _na.add_child(q); q.position = a.lerp(c, z / l) + Vector3.UP * .05; q.rotation.y = atan2(c.x - a.x, c.z - a.z); z += .85

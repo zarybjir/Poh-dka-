@@ -11,7 +11,7 @@ var dobito := 0
 func tick() -> void:
 	for h in L.hraci: if not h.dead and h.hearts < 2 and not Game.args.has("naostro"): h.hearts = h.max_hearts; dobito += 1
 	await get_tree().physics_frame
-	if Game.args.has("stopa") and L.time >= float(Game.args.stopa) and Engine.get_physics_frames() % 6 == 0: print("res://stopa %.1f  %.2f %.2f %.2f v%.1f %s %s" % [L.time, pos().x, pos().y, pos().z, p().velocity.y, "Z" if p().is_on_floor() else "-", p().color + str(L.flags)])
+	if Game.args.has("stopa") and L.time >= float(Game.args.stopa) and Engine.get_physics_frames() % 6 == 0: print("res://stopa %.1f  %.2f %.2f %.2f v%.1f %s %s" % [L.time, pos().x, pos().y, pos().z, p().velocity.y, "Z" if p().is_on_floor() else "-", p().color + str(L.hraci.slice(1).map(func(h): return "%.1f %.1f %.1f %s%s" % [h.global_position.x, h.global_position.y, h.global_position.z, "Z" if h.is_on_floor() else "-", "X" if h.dead or h.frozen else ""])) + str(L.flags)])
 func _move(w: Vector3) -> void:
 	var x := w.dot(Kamera.right()); var y := w.dot(Kamera.up_dir())
 	for a in [["vpravo", x], ["vlevo", -x], ["nahoru", y], ["dolu", -y]]:
@@ -413,6 +413,16 @@ func _mix(c: String) -> void:
 	if d.length() > 1.3: _move(d.normalized()); await _dodge(); await tick()
 	else: await face(k.global_position.x, k.global_position.z); await tap("stetec"); await wait(.25)
 ## Přeběhne od úkrytu k úkrytu, když je stín ruky dost daleko a neblíží se.
+## Cukr, káva, limonáda: jde se, jen když jsou oči zavřené.
+func cukr(c: Cukr, body: Array) -> void:
+	for q in body:
+		var t0 := L.time
+		while fail == "" and Vector2(q[0] - pos().x, q[1] - pos().z).length() > .4:
+			if L.time - t0 > 60.0: bad("cukr"); return
+			if c.zavrene() and not p().frozen: _move(Vector3(q[0] - pos().x, 0, q[1] - pos().z).normalized())
+			else: stop()
+			await tick()
+		stop()
 func hledac(h: Hledac, body: Array, drep := false) -> void:
 	for q in body:
 		if fail != "": return
@@ -429,6 +439,9 @@ func hon(h: Hon) -> void:
 	for i in range(1, h.body.size()): await go(h.body[i].x, h.body[i].z, .7)
 func vlak(v: Vlak) -> void:
 	await until(func(): return v.m.visible, 10.0); await wait(.5); await jump(v.global_position.x, v.global_position.z, .5); stop(); var dr := false
+	var cek := 0.0
+	while cek < 5.0 and not L.hraci.all(func(h): return h.dead or v.na(h)): await tick(); cek += .0167
+	for h in L.hraci.slice(1): if not h.dead and not v.na(h): preneseno += 1; h.global_position = pos() + Vector3(0, .1, 0); h.velocity = Vector3.ZERO; stin().volno(h)
 	while fail == "" and not v.hotovo:
 		var c := false
 		for e in v._vet:

@@ -18,7 +18,7 @@ func build() -> void:
 	for i in 2: hr.append(dej(Sokl, W[i][1], -4.0, {"model": "hridel", "vyska": 1.3, "chce": W[i][0], "id": "k%d" % (i + 1), "toci": G, "rychlost": [.7, -1.05][i], "malba": 8.0})); kol.append(dej(Nosit, W[i][3], W[i][4], {"model": W[i][0], "dy": W[i][2]}))
 	if Game.diff > 0: dej(Nosit, 34, 3.8, {"model": "ozubene_kolo_s", "dy": .5})
 	dej(Brana, 39.8, .5, {"kdyz": G}); k.p = dej(Nacrt, 42.8, 2.8, {"barva": "r", "start": "p", "id": "pr", "ikona_y": 2.6, "v": 10.5}); st = dej(Nacrt, 46.4, .5, {"barva": "g", "start": "y", "delka": 1.5, "h": 3.0, "id": "st", "ikona_y": 1.9})
-	dej(Kasna, 49.6, 2.8, {}); k.r = dej(Kalisek, 50, -2.8, {"barva": "r"}); if Game.hraci.size() > 1: dej(Kalisek, 52.0, -2.8, {"barva": "b"})      # ve dvou by namočení do červené smazalo jedinou modrou
+	dej(Kasna, 49.6, 2.8, {}); k.r = dej(Kalisek, 50, -2.8, {"barva": "r"}); dej(Kalisek, 52.0, -2.8, {"barva": "b"})      # jediná modrá by se dala vynést dolů přes piják nebo přepsat červenou a cesta nahoru by zmizela
 	ob = dej(Nacrt, 55.2, .5, {"barva": "p", "start": "g", "h": 1.6, "ikona_y": 2.8, "id": "ob", "body": [[59.4, 6.6, 2.2], [63.8, 7.0, .5]], "rychlost": 1.7})
 	nepritel("kanka", 5, 2); nepritel("letavka", 15, 0); nepritel("kanka", 20, 1.6, {"od": 1}); nepritel("kalamarnik", 35, 1.4, {"od": 1}); nepritel("kanka", 34, 1, {"do": 0}); nepritel("letavka", 45, -1, {"od": 1}); nepritel("letavka", 60, .5, {"od": 2}); nepritel("tlustokanka", 70, 1); nepritel("plivnik", 78.6, 3.8, {"od": 1}); nepritel("pichlous", 74, 2, {"od": 1, "trasa": [[68, 2.4], [76, 2.4]]}); nepritel("kanka", 72, -2, {"od": 1})
 	dej(Louze, 71, .5, {"w": 1.8}); dej(Louze, 74, -.4, {"w": 1.6, "od": 1})

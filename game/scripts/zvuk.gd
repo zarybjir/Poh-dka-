@@ -78,5 +78,6 @@ func say(id: String) -> float:
 	if s and Game.set_.hlas > .01: _vo.stream = s; _vo.play(); return s.get_length() + .3
 	return est
 func hush() -> void: _vo.stop()
+func mluvi() -> bool: return _vo != null and _vo.playing
 func text(id: String) -> String: return texty.get(id, {}).get("text", id)
 func who(id: String) -> String: return texty.get(id, {}).get("kdo", "vypravec")

@@ -178,8 +178,17 @@ def u53(s):
     s.slunce(110, 100); s.kniha(500, 330, 330, 330); s.trava(636); s.bub(660, 300, 60, c=None, o="y", w=8); s.slovo("?", 640, 262, 74, "o", 12)
     for i, c in enumerate("rbg"): s.tah([(200, 230+i*52), (290, 222+i*52), (330, 236+i*52), (440, 226+i*52)], c, 9)
     s.deti(632, .74, (220, 400, 560), 2); s.kankal(752, 628, .8, "p")
+def v22(s):
+    """Vlak: předloha ke kolům ve 2-2."""
+    s.slunce(110, 96); s.trava(640); s.tah([(20, 596), (450, 592), (880, 597)], "h", 12); [s.tah([(x, 600), (x-6, 626)], "h", 10) for x in range(50, 880, 74)]
+    q = [(70, 380), (330, 380), (330, 516), (70, 516)]; s.vypln(q, "y", hl=False, tl=.9); s.tah(q, "k", 9, uz=True, rovne=True); [s.dite(j, x, 384, .56, 1) for j, x in (("anicka", 130), ("lucinka", 262))]; s.vypln(q, "y", hl=False, tl=.95); s.tah(q, "k", 9, uz=True, rovne=True); s.tah([(330, 480), (420, 480)], "k", 12)
+    q = [(420, 260), (560, 260), (560, 516), (420, 516)]; s.vypln(q, "b", hl=False, tl=.9); s.tah(q, "k", 9, uz=True, rovne=True); q = [(446, 300), (534, 300), (534, 380), (446, 380)]; s.vypln(q, "w", hl=False, tl=1, krok=8); s.tah(q, "k", 7, uz=True, rovne=True); s.tah([(400, 250), (580, 250)], "r", 24, rovne=True)
+    q = [(560, 366), (770, 366), (800, 440), (770, 516), (560, 516)]; s.vypln(q, "g", hl=False, tl=.9); s.tah(q, "k", 9, uz=True, rovne=True); q = [(690, 366), (676, 270), (756, 270), (742, 366)]; s.vypln(q, "r", hl=False, tl=.95); s.tah(q, "k", 8, uz=True, rovne=True); [s.bub(x, y, r, c="s", o="s", w=5) for x, y, r in ((700, 214, 30), (650, 160, 40), (580, 96, 52))]; s.oci(722, 432, 22, 6); s.usm(722, 462, 24)
+    s.ted = True
+    for x, r in ((200, 58), (490, 58), (690, 58)): s.bub(x, 532, r, c="w", w=16, o="r"); [s.tah([(x-r*.8*math.cos(u), 532-r*.8*math.sin(u)), (x+r*.8*math.cos(u), 532+r*.8*math.sin(u))], "r", 7) for u in (.5, 1.55, 2.6)]
+    s.ted = False
 # ---- dokreslování: klíč → (obrázek, střed x, y, zvětšení)
-VYREZ = {"u11": ("u11", 384, 462, 2.3), "u12": ("u12", 380, 326, 2.2), "u13": ("u13", 330, 190, 2.3), "u31": ("l31", 590, 492, 2.2), "u41": ("u41", 350, 370, 2.3), "u43": ("u43", 330, 408, 2.0)}
+VYREZ = {"u11": ("u11", 384, 462, 2.3), "u12": ("u12", 380, 326, 2.2), "u13": ("u13", 330, 190, 2.3), "u22": ("v22", 445, 480, 1.35), "u31": ("l31", 590, 492, 2.2), "u41": ("u41", 350, 370, 2.3), "u43": ("u43", 330, 408, 2.0)}
 def kapsa(s): q = [(300, 220), (610, 220), (590, 480), (450, 530), (310, 480)]; s.vypln(q, "b", tl=.95, hl=False); s.tah(q, "k", 16, uz=True, rovne=True); s.tah([(312, 280), (600, 280)], "w", 9)
 def destnik(s): q = [(220, 330), (270, 190), (450, 120), (630, 190), (680, 330), (560, 300), (450, 330), (340, 300)]; s.vypln(q, "r", tl=.9); s.tah(q, "k", 14, uz=True); s.tah([(450, 330), (450, 540), (410, 575), (376, 540)], "h", 18)
 def balonek(s): s.bub(450, 260, 130, 150, c="y", w=14); s.tah([(450, 412), (430, 480), (470, 540), (440, 590)], "k", 9)
@@ -189,6 +198,7 @@ def bryle(s):
 def bota(s): q = [(330, 150), (480, 150), (490, 360), (640, 420), (650, 510), (320, 510)]; s.vypln(q, "g", tl=.9, hl=False); s.tah(q, "k", 15, uz=True, rovne=True); s.tah([(310, 530), (660, 530)], "h", 24)
 def trubka(s): q = [(260, 320), (520, 300), (660, 190), (660, 470), (520, 360), (260, 340)]; s.vypln(q, "y", hl=False, tl=.95); s.tah(q, "k", 14, uz=True, rovne=True); [s.tah([(x, 300), (x, 250)], "o", 18) for x in (330, 400, 470)]
 def cepice(s): q = [(340, 480), (330, 370), (240, 290), (320, 170), (450, 130), (580, 170), (660, 290), (570, 370), (560, 480)]; s.vypln(q, "w", tl=1, krok=9); s.tah(q, "b", 16); s.tah([(338, 480), (450, 496), (562, 480)], "b", 16); s.tah([(336, 410), (450, 424), (564, 410)], "b", 10)
+def kola(s): [(s.bub(x, 340, 118, c="w", w=26, o="r"), [s.tah([(x-96*math.cos(u), 340-96*math.sin(u)), (x+96*math.cos(u), 340+96*math.sin(u))], "r", 12) for u in (.5, 1.55, 2.6)]) for x in (310, 590)]
 def koste(s): s.tah([(610, 120), (400, 420)], "h", 24); q = [(420, 380), (460, 420), (380, 590), (250, 480)]; s.vypln(q, "y", hl=False, tl=.95); s.tah(q, "o", 12, uz=True, rovne=True); [s.tah([(420, 420), (270+k*34, 500+k*26)], "o", 9) for k in range(4)]
 def spicak(s): q = [(330, 480), (430, 120), (500, 200), (570, 480)]; s.vypln(q, "z", hl=False, tl=.95); s.tah(q, "z", 14, uz=True, rovne=True); s.tah([(220, 500), (450, 520), (680, 500)], "z", 30); s.tah([(338, 440), (450, 452), (562, 440)], "p", 24)
 def plamen(s): q = [(470, 110), (590, 330), (560, 500), (450, 550), (340, 500), (310, 340), (400, 270)]; s.vypln(q, "y", tl=1); s.tah(q, "o", 20, uz=True); s.tah([(450, 370), (490, 450), (450, 500), (410, 450), (450, 370)], "r", 13)
@@ -200,7 +210,7 @@ def zmrzlina(s): q = [(340, 330), (560, 330), (450, 600)]; s.vypln(q, "o", hl=Fa
 def srdicko(s): s.srdce(450, 340, 190)
 def budik(s): [s.bub(450+z*110, 180, 56, c="y", w=13) for z in (-1, 1)]; s.bub(450, 350, 165, c="w", o="r", w=24); s.tah([(450, 350), (450, 250)], "k", 16); s.tah([(450, 350), (520, 390)], "k", 16)
 def klic(s): s.bub(330, 340, 88, c="y", w=16); s.bub(330, 340, 34, c="w", w=11); s.tah([(424, 340), (680, 340)], "y", 30); [s.tah([(x, 350), (x, 420)], "y", 26) for x in (590, 660)]
-KARTY = "kapsa destnik balonek bryle bota trubka cepice koste spicak plamen ryba kytka sala plavky zmrzlina srdicko budik klic".split()
+KARTY = "kola kapsa destnik balonek bryle bota trubka cepice koste spicak plamen ryba kytka sala plavky zmrzlina srdicko budik klic".split()
 def dokresli(co):
     D = os.path.join(KAM, "../dokresli"); os.makedirs(D, exist_ok=True); jpg = lambda s, n: Image.fromarray(np.clip(s.o, 0, 255).astype("uint8")).save(f"{D}/{n}.jpg", quality=88)
     if co in KARTY:

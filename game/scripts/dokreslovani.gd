@@ -171,7 +171,7 @@ func _volne(dt: float) -> void:
 			if h.por == 0: _pc = u[1]
 		if _ted(h, "drep"): _zpet(); u[2] = null
 		if _ted(h, "pouzit") and _z > .8: _uloz(); return
-		if _z > .5 and h.vst.drzi("skok"):
+		if _z > .5 and h.vst.drzi("skok") and not (Game.mobil and not Game.pad and h.vst.d == "vse"):
 			if u[2] == null or not is_instance_valid(u[2]): u[2] = _cara(PC[PAST[u[1]]], 24.0); _tahy.append(u[2])
 			_pridej(u[2], u[0]); kresli = kresli or h.vst.pohyb().length() > .1
 		else: u[2] = null

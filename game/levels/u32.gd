@@ -1,6 +1,6 @@
 extends Level
 ## 3-2: paprsek a zrcadla, plovoucí kameny nad lávou, páky podle obrázku, obláček (fialová).
-var z := []; var bk: Vec; var pl_ := []; var pk := []; var kr: Vec; var kb: Vec; var ob: Vec; var tr: Vec; const SCH := [-3, 0, -3, -1, 1, -2, -4, -1, 1, -1, -3]
+var z := []; var bk: Vec; var pl_ := []; var zb := []; var kj: Vec; var kc: Vec; var kr: Vec; var kb: Vec; var ob: Vec; var tr: Vec; const SCH := [-3, 0, -3, -1, 1, -2, -4, -1, 1, -1, -3]
 var st1: KrystalStrom; var la: Stoupa; var _sv := false
 func build() -> void:
 	title = "Krystalový sál"
@@ -17,7 +17,7 @@ func build() -> void:
 	st1 = KrystalStrom.new(self, kulisa("krystal_strom", 55.5, -9.6, {"plocha": 3, "h": .75, "vzdy": true, "meritko": .8}), [[52, 1.0, 5.5, 0], [55.4, -1.4, 6, 70], [57.6, 2.4, 5.5, 140]], Rect2(48.2, -2.7, 11.6, 7.4), 0.0)
 	kulisa("krystal_snek", 4.4, 2.6, {"rot": -70}); kulisa("krystal_snek", 83.4, -2.9, {"rot": 30, "meritko": .8})
 	kulisa("draci_hnizdo", 20, -9.5, {"plocha": 3.4, "h": 1.25}); kulisa("lampa", 31, -2.4); kulisa("lampa", 49, -4.4); kulisa("lampa", 81, -3.4); kulisa("krystal_velky", 5.5, -6.5, {"plocha": 1.5})
-	dej(Napoveda, 3, .5, {"veta": "u32_zrcadlo", "nez": "k1", "r": 3.5}); dej(Napoveda, 16, .5, {"veta": "u32_bedna", "nez": "k2"}); dej(Napoveda, 32, .5, {"veta": "u32_lava"}); dej(Napoveda, 51, .5, {"veta": "u32_paky", "nez": "a&!b&!c&d" if Game.diff > 0 else "a&c"}); dej(Napoveda, 63, .5, {"veta": "u32_oblacek", "nez": "ob"})
+	dej(Napoveda, 3, .5, {"veta": "u32_zrcadlo", "nez": "k1", "r": 3.5}); dej(Napoveda, 16, .5, {"veta": "u32_bedna", "nez": "k2"}); dej(Napoveda, 32, .5, {"veta": "u32_lava"}); dej(Napoveda, 51, .5, {"veta": "u32_barva", "nez": "k3", "vzdy": true}); dej(Napoveda, 63, .5, {"veta": "u32_oblacek", "nez": "ob"})
 	dej(Paprsek, 2.5, -2.8, {"smer": [1, 0]}); z.append(dej(Zrcadlo, 8.5, -2.8, {"uhel": 1})); dej(Krystal, 8.5, 3.0, {"id": "k1"}); dej(Brana, 12.5, .5, {"kdyz": "k1"})
 	dej(Paprsek, 14.5, 4.4, {"smer": [1, 0]}); z.append(dej(Zrcadlo, 20.5, 4.4, {"uhel": 2})); z.append(dej(Zrcadlo, 20.5, -4.4, {"uhel": 4}))
 	if Game.diff < 2: dej(Krystal, 27, -4.4, {"id": "k2"})
@@ -25,12 +25,11 @@ func build() -> void:
 	bk = dej(Bedna, 20.5, -.5, {"druh": "kamen"}); dej(Brana, 29.5, .5, {"kdyz": "k2"})
 	pl_.append(dej(Plosina, 35.4, .5, {"model": "plosina_kamen", "body": [[39, 0, .5]], "rychlost": 1.5, "cekani": 1.0})); pl_.append(dej(Plosina, 42.6, .5, {"model": "plosina_kamen", "body": [[46.4, 0, .5]], "rychlost": 1.5, "cekani": 1.0}))
 	dej(Plosina, 40.8, .5, {"model": "plosina_kamen", "meritko": .75} if Game.diff == 0 else {"model": "plosina_kamen", "meritko": .6})
-	# páky: destičky nad nimi ukazují hvězdu (nahoře) nebo měsíc (dole)
-	var n := 3 if Game.diff == 0 else 4; var ids := ["a", "b", "c", "d"]; var hv := [true, false, true] if Game.diff == 0 else [true, false, false, true]
-	for i in n:
-		pk.append(dej(Paka, 51 + i * 2.0, -3.4, {"id": ids[i], "stav": not hv[i] and i != 1})); dej(Kulisa, 51 + i * 2.0, -4.6, {"model": "podstavec", "meritko": .8}); dej(Kulisa, 51 + i * 2.0, -4.6, {"model": "tvar_hvezda" if hv[i] else "tvar_mesic", "y": .6, "rot": -25})
-	dej(Brana, 60.5, .5, {"kdyz": "a&!b&c" if Game.diff == 0 else "a&!b&!c&d"})
-	dej(Kasna, 15, -4.4, {}); dej(Kasna, 50, 3, {})
+	# barevné světlo: paprsek si z obarveného zrcadla odnese barvu a krystal chce oranžovou (těžší zelenou z modré a žluté, nebo dvě najednou)
+	dej(Paprsek, 49.4, -3.6, {"smer": [1, 0]}); zb.append(dej(Zrcadlo, 54.5, -3.6, {"uhel": 3 if Game.diff == 0 else 1, "barvi": true, "pevne": Game.diff == 0})); zb.append(dej(Zrcadlo, 54.5, 4.2, {"uhel": 7 if Game.diff == 0 else 5, "barvi": true, "pevne": Game.diff == 0}))
+	dej(Krystal, 57.8, 4.2, {"id": "k3", "barva": ["o", "o", "g"][Game.diff]}); kj = dej(Kalisek, 51.4, 3.4, {"barva": "y"}); kc = dej(Kalisek, 57.2, -3.6, {"barva": "b" if Game.diff == 2 else "r"})
+	dej(Brana, 60.5, .5, {"kdyz": "k3"})
+	dej(Kasna, 15, -4.4, {}); dej(Kasna, 49.2, 1.8 + 2.0, {})
 	kr = dej(Kalisek, 62.4, -2.8, {"barva": "r"}); kb = dej(Kalisek, 64.4, -2.8, {"barva": "b"}); ob = dej(Nacrt, 68.2, .5, {"barva": "p", "id": "ob", "body": [[73.4, 0, 1.4], [78.8, 1.0, .5]], "rychlost": 1.7})
 	dej(Vzkaz, 62.6, 2.0, {"stripek": "u32"}); dvere_spolu(83.5, .5)
 	nepritel("kanka", 24, 2); nepritel("letavka", 17, -2, {"od": 1}); nepritel("kanka", 53, 2); nepritel("kalamarnik", 56, 1, {"od": 1}); nepritel("letavka", 44, 2, {"od": 2}); nepritel("plivnik", 58.6, 3.8, {"od": 1}); nepritel("letavka", 74, 0, {"od": 2}); nepritel("kanka", 84, 2); nepritel("pichlous", 85, -1, {"od": 1, "trasa": [[82, -2], [88, -2]]})
@@ -52,12 +51,14 @@ func solve(b: Bot) -> void:
 	if z.size() > 3: await b.turn(z[3], 3, -1.0, .8)
 	await b.flag("k2"); await b.go(24.4, -2.8); await b.go(24.4, 1.5); await b.go(28.4, .5); await b.wait(1); await b.go(33.4, .5)
 	await b.hop_on(pl_[0], 35.4, .5, 38.6, .5, 40.8, .5); await b.jump(41, -2.9, .5); await b.jump(40.8, .5, .3); await b.hop_on(pl_[1], 42.6, .5, 46.2, .5, 49.2, .5)
-	for i in pk.size():
-		var want: bool = [true, false, true][i] if Game.diff == 0 else [true, false, false, true][i]
-		if pk[i].v != want: await b.at(pk[i], 0, 1.1)
+	await b.go(52.6, .5)
+	if Game.diff > 0: await b.turn(zb[0], 3, 0.0, 1.2); await b.turn(zb[1], 7, 0.0, -1.2)
+	await b.namichej("b" if Game.diff == 2 else "r"); await b.go(54.5, -2.3); await b.brush(54.5, -3.6); await b.namichej("y"); await b.go(54.5, 2.9); await b.brush(54.5, 4.2); await b.flag("k3")
 	await b.go(58, .5); await b.wait(1.4); await b.go(62.4, .6); await b.wait(.3); await b.until(func(): return not talking, 30.0); await b.at(kr, 0, 1.1, true); await b.at(kb, 0, 1.1, true); await b.go(66, .5); await b.brush(68.2, .5); await b.wait(.8)
 	await b.hop_on(ob._pl, 68.2, .5, 73.4, 1.4, 73.4, 4.0); await b.go(73.4, 3.6); await b.hop_on(ob._pl, 73.4, 1.4, 78.8, .5, 81.6, .5); await b.dvere(83.5, .5); await b.go(89.4, -1.6); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(91.0, -.4)
 	await b.jump(93.2, -.4, .6)
 	for i in range(1, 11): var z := (maxf(SCH[i], SCH[i - 1]) + minf(SCH[i], SCH[i - 1]) + 4.0) * .5; await b.go(91.2 + i * 3, z, .25); await b.jump(93.3 + i * 3, z, .6)
 	await b.go(124.2, -.6)
 	await b.jump(127, 0, .6); await b.go(133.4, .4, .8)
+## Zkouška vzhledu: barevný paprsek.
+func zk_paprsek() -> void: zb[0].bar = "r"; zb[1].bar = "y"; for q in zb: q._vzhled()

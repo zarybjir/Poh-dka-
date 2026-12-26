@@ -1,6 +1,6 @@
 extends Level
 ## 5-1: létající knihy, inkoustové louže, skládání slova, barevné dveře (všechny míchané barvy).
-var kn := []; var pi := []; var so := []; var ka := {}; var dv := []; var tr: Vec; var sv: Vec; var sl := ""; var hl: Hledac; var had: Vec; var pr: Vec; var _s2 := false
+var kn := []; var pi := []; var so := []; var ka := {}; var dv := []; var tr: Vec; var sv: Vec; var sl := ""; var cu: Cukr; var had: Vec; var pr: Vec; var _s2 := false
 const UK := [[93, -2.0, 1.3], [98, 2.6, 1.3], [103, -2.0, 1.3], [108, 2.6, 1.3]]
 func build() -> void:
 	title = "Zakletá knihovna"; sl = ["LES", "DUB", "DRAK"][Game.diff]
@@ -31,7 +31,8 @@ func build() -> void:
 	for q in [[72.6, "z1"], [78, "z2"], [83, "z3"]]: dej(Napoveda, q[0], .5, {"veta": "lez_4", "nez": q[1], "tise": true})
 	dej(DvereLez, 75, .5, {"barvy": ["b", "y"], "ok": 1, "veta": "lez_1", "sir": 1.75, "id": "z1"}); dej(DvereLez, 80, .5, {"barvy": ["r", "y"], "ok": 0, "veta": "lez_2", "sir": 1.75, "id": "z2"}); dej(DvereLez, 85, .5, {"barvy": ["g", "b"], "ok": 0, "veta": "lez_3", "sir": 1.75, "id": "z3"})
 	for q in UK: dej(Tunel, q[0], q[1], {"model": "kniha_tunel", "delka": 2.2, "sirka": 2.2})
-	hl = dej(Hledac, 100, .5, {"zona": [91, -5, 111.6, 5], "zpet": [89.4, .5], "ukryty": UK, "trasa": [[92, .5], [110.4, .5]] if Game.diff == 0 else [[92, -1], [100, 2], [110, -1], [101, -2], [92, 2.4]], "rychlost": 3.4, "veta": "ruka_3"}); rada_kapek(92, .5, 110, .5, 7)
+	# „Cukr, káva, limonáda“: mezi regály visí oči Vypravěče. Pod knihou se dá schovat i pohnout.
+	cu = dej(Cukr, 101, .5, {"zona": [92.4, -5, 110.6, 5], "zpet": [90.6, .5], "ukryty": UK, "oci": [3.0, 2.3, -3.0], "sleduj": true, "mer": 4.6}); rada_kapek(92, .5, 110, .5, 7)
 	for q in [[91.6, -5.4], [95.4, -5.4], [100, -5.4], [105.6, -5.4], [110, -5.4]]: kulisa("regal_knih", q[0], q[1], {"plocha": 2.4, "h": 2.0})
 	had = dej(Slovo, 113.6, -.9, {"slovo": "HAD", "cil": "HRAD", "id": "hrad", "model_z": "had_velky", "model_do": "hrad", "vec": [5.9, 0, 1.3], "vec_z": [5.6, -.2, 1.4], "mer_z": 1.0, "mer": 1.0, "pis": [.6, 3.4, -.6], "kol_do": _schody(), "po": func(): await rekni("u51_hrad"), "tajne": {"L": ["HLAD", Taj.hlad.bind(self, 112.6, 2.2)]}}); dej(Stranka, 108.4, 6.6, {"kdyz": "taj"}); dej(Napoveda, 113, 1.4, {"veta": "u51_had", "nez": "hrad", "vzdy": true})
 	pr = dej(Nosit, 109.4, 6.0, {"model": "pismeno_R", "odstin": "ff7a4d"}); dej(Nosit, 111.2, -3.2, {"model": "pismeno_L", "odstin": "ff7a4d"})
@@ -68,5 +69,7 @@ func solve(b: Bot) -> void:
 	await b.go(39, .5); await b.wait(1); await b.go(42, .5); await b.mix("p", ka); await b.go(47.8, .5); await b.brush(49.5, .5); await b.flag("v1"); await b.wait(1); await b.mix(["g", "g", "o"][Game.diff], ka); await b.go(48, .5); await b.go(54.6, .5); await b.brush(56.5, .5); await b.flag("v2"); await b.wait(1)
 	await b.go(59, .5); await b.go(61.5, 3); await b.at(tr, 0, -1.2); await b.wait(1); await b.go(61.5, 2); await b.go(64, -.6); await b.at(sv, 0, 1.2); await b.flag("had", 30); await b.go(68, .6); await b.dvere(71.5, .5); await b.go(72, .5)
 	await b.go(73.2, 2.2); await b.go(77.4, 2.2); await b.go(78.2, -1.2); await b.go(82.4, -1.2); await b.go(87.4, -1.2); await b.go(89.4, .5)
-	await b.hledac(hl, [[93, -2.0], [98, 2.6], [103, -2.0], [108, 2.6], [112.6, .8]], true); await b.go(109, 4); await b.carry(pr, [[109, 4.4], [112.4, 1.6]], had, -.5, 1.0); await b.flag("hrad"); await b.until(func(): return not talking, 30.0); await b.wait(.6)
+	await b.cukr(cu, [[112.4, .4]]); await b.go(110.9, 2.2); await b.go(109, 4); await b.carry(pr, [[109, 4.4], [112.4, 1.6]], had, -.5, 1.0); await b.flag("hrad"); await b.until(func(): return not talking, 30.0); await b.wait(.6)
 	await b.go(114.6, 1.1); await b.go(126, 1.1, .4, 20.0); await b.wait(.3); await b.until(func(): return not talking, 60.0); await b.go(132, 1, .8)
+## Zkouška vzhledu: otevřené oči.
+func zk_oci() -> void: cu._f = 2; cu._c = 9.0; cu._vz = 9.0

@@ -22,6 +22,6 @@ func _vysaj(h: Hrac, ven: bool) -> void:
 	var z: Array = h.zas.keys().filter(func(c): return int(h.zas[c]) > 0)
 	if z.is_empty(): return
 	for c in z: L.burst(global_position + Vector3(0, .4, h.global_position.z - global_position.z), Hra.c(c), 14)
-	h.zas.clear(); h.set_color(""); Zvuk.play("vysati", .8); pop(1.04); var s: Node3D = _sk[randi() % _sk.size()]; Mats.tint(s, Hra.c(z[0])); L.jiskra_say("pijak_1", true)
+	h.zas.clear(); h.set_color(""); Zvuk.play("vysati", .8); pop(1.04); var s: Node3D = _sk[randi() % _sk.size()]; Mats.tint(s, Hra.c(z[0])); L.jiskra_pak("pijak_1")
 	if ven and not L.get_flag(p.get("hotovo", "")):
 		for v in L.things: if v is Nacrt and v.p.has("start") and v.global_position.x > global_position.x and v.global_position.x < float(p.az): v.znovu()

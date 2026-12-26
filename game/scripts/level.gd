@@ -410,6 +410,13 @@ func jiskra_say(k: String, once := false) -> void:
 	if talking or finished: return
 	if once: if get_flag("_r_" + k): return; set_flag("_r_" + k, true)
 	hud.whisper(k, Zvuk.say(k)); jiskra.hop()
+## Nikdo právě nemluví a poslední rada už zazněla celá. Rady na sebe čekají, aby jedna druhou neutnula.
+func ticho() -> bool: return not talking and not Zvuk.mluvi() and (hud == null or hud._wt <= .8)
+## Rada, která si na řadu počká.
+func jiskra_pak(k: String) -> void:
+	if get_flag("_r_" + k): return
+	set_flag("_r_" + k, true); while not ticho(): await get_tree().process_frame
+	if not finished: jiskra_say(k)
 ## Střípek starého příběhu: dětská kresba a věta, kterou k ní postava řekne. Ukládá se do alba.
 func stripek(k: String, who: Node = null) -> void:
 	var nova: bool = not Game.save.stripky.has(k)
@@ -425,7 +432,7 @@ func talk(ids: Array, who: Node = null) -> void:
 # ---------------------------------------------------------------- scény
 ## Začne scénu: hrdina stojí, kamera se podívá na místo f. Scény se smějí vnořit. Tlačítko pauzy scénu přeskočí.
 func scena(f: Variant = null) -> void:
-	_sc += 1; talking = true; mraz(true); for h in hraci: h.velocity = Vector3.ZERO
+	_sc += 1; talking = true; mraz(true); for h in hraci: if h.is_on_floor(): h.velocity = Vector3.ZERO
 	if f != null: cam.focus = f
 	hud.pruhy(true)
 func konec_sceny() -> void:

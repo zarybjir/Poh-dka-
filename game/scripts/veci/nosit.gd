@@ -24,7 +24,9 @@ func dropped(d: Vector3, thr: bool) -> void:
 				if v.length() < 6.5 and v.normalized().dot(d) > .35:
 					used = true; enabled = false; var s0 := global_position; var g0: Vector3 = e.global_position + Vector3.UP * 1.6; var tw0 := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 					tw0.tween_method(func(k: float): global_position = s0.lerp(g0, k) + Vector3.UP * sin(k * PI) * .8, 0.0, 1.0, .35); tw0.tween_callback(func(): e.crystal(self)); return
-	enabled = true; var a := pl().global_position; var g := a + d * (2.6 if thr else .9); g = L.clamp_floor(a, g); var s := global_position; var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	enabled = true; var a := pl().global_position; var g := a + d * (2.6 if thr else .9); g = L.clamp_floor(a, g)
+	if get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(g + Vector3.UP * .4, g + Vector3.DOWN * 1.3, 1)).is_empty(): g = pl().safe      # puštěná při pádu do propasti: vrátí se tam, kam bublina vrátí dítě
+	var s := global_position; var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tw.tween_method(func(k: float): global_position = s.lerp(g, k) + Vector3.UP * sin(k * PI) * (.9 if thr else .2), 0.0, 1.0, .4 if thr else .2); tw.tween_callback(func(): Zvuk.play("bedna_dopad", 1.5, -10, global_position))
 func go_home() -> void: enabled = true; global_position = home; pop()
 func lock(at: Vector3) -> void:

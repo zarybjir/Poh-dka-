@@ -1,6 +1,6 @@
 extends Level
 ## 4-2: ledové bedny kloužou až k překážce, kluziště s dírami, stonek, melodie zvonků.
-var bd := []; var ky: Vec; var kb: Vec; var st: Vec; var zv: Vec; var tr: Vec; var jz: Vec; var ja := []; var ob1: Obrys; var ob2: Obrys; var dk := []; var b9: Vec; var _sk := false
+var bd := []; var ky: Vec; var kb: Vec; var st: Vec; var tr: Vec; var jz: Vec; var ja := []; var ob1: Obrys; var ob2: Obrys; var dk := []; var b9: Vec; var _sk := false
 func build() -> void:
 	title = "Klouzavý labyrint"
 	pole(-4, -3, 10, 6, 0); pole(6, -5, 11, 10, 0, 1); pole(17, -1, 2, 3, 0); pole(19, -5, 11, 10, 0, 1); pole(30, -1, 2, 3, 0)
@@ -14,7 +14,7 @@ func build() -> void:
 	var lo := Mats.model("lod_papirova", true); ter.add_child(lo); lo.position = Vector3(9.6, -2.75, -10.4); lo.rotation = Vector3(.10, .5, -.20); lo.scale = Vector3.ONE * 1.5; var lk := Mats.model("ledove_kry", true); ter.add_child(lk); lk.position = Vector3(9.6, -2.8, -10.4); lk.scale = Vector3(.62, .4, .62)   # papírová loď zamrzlá v moři
 	kulisa("rybar_kout", 4.0, 2.4, {"rot": 160}); kulisa("rybar_kout", 34.4, -3.0, {"rot": 0})
 	kulisa("vezicka_led", 25, -9.5, {"plocha": 3}); kulisa("lampa", 33, -3.4); kulisa("lampa", 57, -3.4); kulisa("palac_led", 70, -10, {"plocha": 5, "h": 3.25})
-	dej(Napoveda, 5, .5, {"veta": "u42_bedna", "nez": "d1"}); dej(Napoveda, 19, .5, {"veta": "u42_bedna2", "nez": "d2"}); dej(Napoveda, 37, .5, {"veta": "u42_kluziste"}); dej(Napoveda, 59, .5, {"veta": "u42_stonek", "nez": "st"}); dej(Napoveda, 67, .5, {"veta": "u42_zvonky", "nez": "mel"})
+	dej(Napoveda, 5, .5, {"veta": "u42_bedna", "nez": "d1"}); dej(Napoveda, 19, .5, {"veta": "u42_bedna2", "nez": "d2"}); dej(Napoveda, 37, .5, {"veta": "u42_kluziste"}); dej(Napoveda, 59, .5, {"veta": "u42_stonek", "kdyz": "jez", "nez": "st"});
 	# 1. místnost: jeden náraz do kamene
 	bd.append(dej(Bedna, 8.5, -1.5, {"druh": "led"})); _kamen(14.5, -1.5); dej(Deska, 13.5, -1.5, {"id": "d1", "jen_bedna": true}); dej(Paka, 7, 4.3, {"reset": true, "dosah": 14.0}); dej(Brana, 17.6, .5, {"kdyz": "d1" if Game.diff == 0 else "d1&d1b"})
 	if Game.diff > 0: bd.append(dej(Bedna, 15.5, 2.5, {"druh": "led"})); _kamen(8.5, 2.5); dej(Deska, 9.5, 2.5, {"id": "d1b", "jen_bedna": true})
@@ -24,10 +24,8 @@ func build() -> void:
 	dej(Kasna, 34, 2.6, {}); dej(Kasna, 58.4, 2.6, {})
 	jz = dej(Npc, 63, -3.0, {"model": "jezek", "vyska": .6, "samo": true, "reci": ["jezek_1", "jezek_2"], "az": "jb_r&jb_y&jb_g", "po": ["jezek_3"], "da": "pismeno", "cislo": 1, "id": "jez", "stripek": "u42"})
 	for q in [[61.0, -1.6], [62.4, -1.2], [64.0, -1.4]]: ja.append(dej(KVybarveni, q[0], q[1], {"model": "jablko", "sada": "jb", "barvy": ["r", "y", "g"]}))
-	dej(Kalisek, 60.8, 3.2, {"barva": "r"}); dej(Napoveda, 60.4, .2, {"veta": "u42_jezek", "nez": "jez", "r": 2.4}); dvere_spolu(77.5, .5)
-	ky = dej(Kalisek, 57.4, -2.6, {"barva": "y"}); kb = dej(Kalisek, 59.6, -2.4, {"barva": "b"}); st = dej(Nacrt, 62.8, 1.2, {"barva": "g", "h": 3.0, "id": "st"})
-	zv = dej(Melodie, 70, -3, {"model": "snehulak", "skupina": "z", "id": "mel", "tony": [[0, 1, 2], [2, 0, 1, 3], [1, 3, 0, 2, 0]]}); for i in Hra.diff(3, 4, 4): dej(Zvonek, 67.4 + i * 1.8, 2.4, {"ton": i, "skupina": "z", "model": "zvonek"})
-	dej(Brana, 74.5, .5, {"kdyz": "mel"})
+	dej(Kalisek, 60.8, 3.2, {"barva": "r"}); dej(Napoveda, 60.4, .2, {"veta": "u42_jezek", "nez": "jez", "r": 3.4}); dvere_spolu(77.5, .5)
+	ky = dej(Kalisek, 57.4, -2.6, {"barva": "y"}); kb = dej(Kalisek, 59.6, -2.4, {"barva": "b"}); st = dej(Nacrt, 62.8, 1.2, {"barva": "g", "h": 3.0, "id": "st", "kdyz": "jez"})
 	nepritel("letavka", 12, 1); nepritel("kanka", 35, -1); nepritel("letavka", 46, -2, {"od": 1}); nepritel("letavka", 48, 3); nepritel("kanka", 60, 2.6, {"od": 1}); nepritel("kalamarnik", 69, 0, {"od": 1}); nepritel("kanka", 78, 2); nepritel("pichlous", 79, -1.5, {"od": 1, "trasa": [[76, -2], [81, -2]]}); nepritel("plivnik", 54.5, -4.6, {"od": 2})
 	rada_kapek(0, .5, 5, .5, 3); rada_kapek(33, .5, 37, .5, 3); kap([[39.5, 0], [40, 2.4], [42, 2.4], [44, 1.2], [44, -2], [46, -2], [48, -2], [48, 2.4], [50, 2.6], [52, 1.4], [52.4, -1.4], [54.6, -.6]]); rada_kapek(57, .5, 61, .5, 3); rada_kapek(67, .5, 73, .5, 4); rada_kapek(76, .5, 80, .5, 3)
 	dej(Pismeno, 44, -5, {"cislo": 0}); tr = dej(Truhla, 82.6, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 29, -4.2, {}); dej(Cil, 121, .6); dej(Kasna, 88, 2.6, {"dosah": 3.0}); dej(Stranka, 116, -3.4, {"kdyz": "g3"}); dej(Napoveda, 86.6, .5, {"veta": "obrys_1", "nez": "ob1", "vzdy": true})
@@ -51,7 +49,7 @@ func solve(b: Bot) -> void:
 		var jb: Vec = ja[i % 3]; var c: String = "ryg"[i % 3]
 		if jb.bar != c: await b.namichej(c); await b.go(jb.global_position.x, 0.0); await b.brush(jb.global_position.x, jb.global_position.z)
 	await b.flag("jez", 40); await b.until(func(): return not talking, 40.0); await b.go(60, .5); await b.mix("g", {"y": ky, "b": kb}); await b.go(60.6, 1.2); await b.brush(62.8, 1.2); await b.wait(1.2); await b.climb(st, 66, .4)
-	await b.melody(zv); await b.flag("mel"); await b.go(73, .5); await b.wait(1); await b.go(74.6, .5); await b.dvere(77.5, .5); await b.go(82, -1.4); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(83, .5); await b.go(89.4, .4)
+	await b.go(74.6, .5); await b.dvere(77.5, .5); await b.go(82, -1.4); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(83, .5); await b.go(89.4, .4)
 	for i in 4: if player.global_position.x < 98.0: await _obkresli(b, ob1, [[92, .5], [94.4, -2.4]], "g1", [[95.6, .4], [100, .5]])
 	if Game.diff > 0: await b.go(105.2, 1.2); await b.push(b9, 1, 0, 4); await b.flag("g3")
 	for i in 4: if player.global_position.x < 113.0: await _obkresli(b, ob2, [[101.6, .4], [101.8, -2.6], [103.9, -3.4, 1], [105, -3.6]], "g2", [[106, -1.0], [110.6, .5], [115.4, .5]])

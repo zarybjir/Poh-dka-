@@ -210,6 +210,7 @@ static func screen(m: Main) -> void:
 		"ovladace": Game.test = true; _ovladace(m); return
 		"dotyk": _dotyk(m); return
 		"kamera": _kamera(m); return
+		"zachrana": _zachrana(m); return
 		"ikony": Fotograf.ikony(m); return
 		"sceny": Fotograf.sceny(m); return
 		"zaver": k = Kniha.new(); k.start_ = "zaver"
@@ -229,6 +230,22 @@ static func screen(m: Main) -> void:
 		_: Game.save.zaver = Game.args.has("zaver_po"); k = Titul.new()
 	m.swap(k); await m.get_tree().create_timer(float(Game.args.get("cas", "1.5"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek); m.get_tree().quit()
 ## Kamera: ukázka brány nesmí přerušit rozhovor, páčka mimo střed nesmí obraz držet stranou.
+## Co se dřív dalo zaseknout nebo ztratit: věc puštěná do propasti, scéna uprostřed skoku, výběr po pauze, poškozený postup.
+static func _zachrana(m: Main) -> void:
+	Game.test = true; m.play("u11"); var t := m.get_tree()
+	while Hra.L == null or not Hra.L.ready_ or Hra.L.time < 1.5: await t.process_frame
+	var L: Level = Hra.L; var h := L.player; var over := func(n: String, ok: bool) -> void: print("res://zch ", "OK     " if ok else "CHYBA  ", n)
+	var cekej := func(s: float) -> void: await t.create_timer(s, false).timeout
+	h.global_position = Vector3(43, 1.6, 1); await cekej.call(.5); var pm: Nosit = L.get("pm"); h.pick(pm); await cekej.call(.4); over.call("písmeno je v ruce", h.held == pm)
+	h.global_position = Vector3(47.5, .6, 5.5); h.velocity = Vector3(0, -3, 0); h.drop(false); await cekej.call(.5); over.call("puštěné do propasti se vrátí na zem", pm.global_position.y > 1.0 and L.is_floor(pm.global_position.x, pm.global_position.z)); await cekej.call(2.5)
+	h.global_position = Vector3(40, 1.52, 0); await cekej.call(.4); h.velocity = Vector3(4, 8, 0); await t.physics_frame; await t.physics_frame; L.scena(); await cekej.call(.3); over.call("kdo při scéně skáče, doletí", h.velocity.x > 3.0); await cekej.call(1.0); L.konec_sceny()
+	Game.test = false; L.hud.ask("had_tecka", Hadanky.H["had_tecka"], .2); await cekej.call(1.6); Game.test = true; var f := m.get_viewport().gui_get_focus_owner(); L.hud.pause(); await t.create_timer(.5).timeout; L.hud.resume(); await cekej.call(.3); over.call("po pauze je pořád co vybrat", f != null and m.get_viewport().gui_get_focus_owner() == f)
+	# poškozený soubor s postupem: načte se záloha (skutečný soubor se předtím odloží)
+	var c := func(a: String, b: String) -> void: if FileAccess.file_exists(a): DirAccess.copy_absolute(ProjectSettings.globalize_path(a), ProjectSettings.globalize_path(b))
+	for q in ["", ".bak"]: c.call(Game.SAVE + q, Game.SAVE + q + ".odloz")
+	Game.test = false; Game.save.kapky = 340; Game.store(); Game.store(); var s := FileAccess.get_file_as_string(Game.SAVE); var w := FileAccess.open(Game.SAVE, FileAccess.WRITE); w.store_string(s.left(s.length() / 2)); w.close(); Game.save.kapky = 0; Game.load_all(); Game.test = true; over.call("z poškozeného postupu zbyde záloha", Game.save.kapky == 340)
+	for q in ["", ".bak"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.SAVE + q)); c.call(Game.SAVE + q + ".odloz", Game.SAVE + q); DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.SAVE + q + ".odloz"))
+	t.quit()
 static func _kamera(m: Main) -> void:
 	Game.test = true; m.play("u11"); var t := m.get_tree()
 	while Hra.L == null or not Hra.L.ready_ or Hra.L.time < 1.5: await t.process_frame

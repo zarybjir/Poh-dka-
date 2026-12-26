@@ -14,15 +14,15 @@ Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hr
 | 1-2 Muchomůrková stezka | vypravěčova věta se přepíše a most zmizí; ROSA → KOSA | **Ruka hledá**: stín obří ruky přejíždí stezku, schovat se jde jen pod klobouk muchomůrky | Kaňkal vypadá jako zloděj | odpoledne |
 | 1-3 Perníková chaloupka | tvary, vybarvené dlaždice | Velká kaňka na nitkách | ježibaba chce varovat a zkamení na nitkách | podvečer |
 | 2-1 Leknínová tůň | mlýnské kolo jako výtah | déšť žab, lekníny se pod dopady potápějí | vypravěč píše nesmysly, protože spěchá | ráno |
-| 2-2 Mlýnský náhon | VLK → VLAK | **Jízda vlakem**, za ním guma maže koleje, větve a klády | poprvé je vidět, že stránku někdo maže | odpoledne |
+| 2-2 Mlýnský náhon | cesta nakreslená přes vodu; VLK → VLAK, kterému děti nakreslí kola | **Jízda vlakem**, za ním guma maže koleje, větve a klády | poprvé je vidět, že stránku někdo maže | odpoledne |
 | 2-3 Vodníkův dvůr | odražené bubliny stříhají nitky | vodník usne uprostřed věty | záchrana prvního kamaráda | podvečer |
 | 3-1 Dračí brána | HORA → NORA | **Balvan** v úzké chodbě, výklenky | hora se brání | tma |
-| 3-2 Krystalový sál | paprsky, světlo jako klíč | **Láva stoupá**: výstup po schodech před stoupající lávou | Kaňkal beze slova rozsvítí celý sál motýly | krystaly |
+| 3-2 Krystalový sál | paprsky, světlo jako klíč; **barevné světlo**: paprsek si z obarveného zrcadla odnese barvu | **Láva stoupá**: výstup po schodech před stoupající lávou | Kaňkal beze slova rozsvítí celý sál motýly | krystaly |
 | 3-3 Škvárkovo hnízdo | DRAK → RAK | souboj, kde se zlo zmenší na raka | drak se bál, že bude zapomenut | láva |
 | 4-1 Zasněžená pláň | LED → MED | **Lavina** | medvěd | ráno |
 | 4-2 Klouzavý labyrint | **Obrys**: hráč se nechá obkreslit a obrys drží desku | vypravěč přepíše slunce na vánici | vypravěč poprvé otevřeně zuří | vánice |
 | 4-3 Palác krále Rampoucha | nitky drží i lustry, ustřižený lustr spadne | souboj | **zvrat**: král prozradí, kdo drží nitky, záchrana druhého kamaráda | podvečer |
-| 5-1 Zakletá knihovna | **Vypravěč lže**: dveře, které doporučí, jsou past; HAD → HRAD | ruka hledá mezi regály | hráč poprvé neposlechne | okna |
+| 5-1 Zakletá knihovna | **Vypravěč lže**: dveře, které doporučí, jsou past; HAD → HRAD | **Cukr, káva, limonáda**: Vypravěč odříkává se zavřenýma očima, pak se nikdo nesmí hnout | hráč poprvé neposlechne | okna |
 | 5-2 Věž s hodinami | **Den a noc**: ručička přepíná, na hvězdy se dá šlapat jen v noci; NIC → NOC | věž se pod hráčem maže | Kaňkal: „Jsem jen tečka.“ | den a noc |
 | 5-3 Inkoustový trůn | KONEC → NEKONEC | písmena jako obři, ruce loutkaře | Vypravěč je slovo KONEC | tma, pak úsvit |
 
@@ -49,10 +49,21 @@ Každá postava přišla o věc, kterou jí kdysi někdo z dětí nakreslil. Nit
 | 1-1 | zajíc | kapsa na mrkev | dětská kresba u cesty |
 | 1-2 | sova | brýle | kresba, sova nevidí na hádanku |
 | 1-3 | ježibaba | kuchařská čepice | chce péct, ne strašit |
+| 2-2 | vlak | kola | kresba u přístavu; bez kol sedí na kolejích |
 | 3-1 | permoník | plamen v lucerně | kresba objevená světlem na skále |
 | 4-1 | sněhulák | šála | klepe se, i když led roztál |
 | 4-3 | král Rampouch | srdce | uprostřed souboje, hned po prvním dějství |
 | 5-3 | děti samy | cokoli | prázdná stránka na konci, kresba zůstane v knize |
+
+## Každý úkol jednou
+Tentýž druh úkolu se vrací, jen když v něm přibyl nový nápad.
+- Zvonky: 1-2 (naučit se), 2-3 (žabí ukolébavka), 5-3 (tatáž ukolébavka jako pečeť, tentokrát ji děti znají). Ve 4-2 už nejsou, dál pustí ježek, kterému se vrátí barva jablek.
+- Páky podle obrázků: jen 2-3. Ve 3-2 je místo nich barevné světlo.
+- Bedna do vody: jen 1-2. Ve 2-2 se přes vodu kreslí.
+- Obří ruka: jen 1-2. V 5-1 se místo ní hraje Cukr, káva, limonáda.
+
+## Rady
+Jiskra na sebe čeká: další rada zazní, až domluví předchozí (`Level.ticho()`). Větu, která navazuje na událost, pouští `jiskra_pak()`.
 
 ## Zvraty
 

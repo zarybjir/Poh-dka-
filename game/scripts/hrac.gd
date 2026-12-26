@@ -203,7 +203,7 @@ func _physics_process(dt: float) -> void:
 	_skluz(w, dt, fl, drepl, want)
 	# rychlost
 	var sp := (CROUCH if crouch and fl else SPEED * (.88 if held else 1.18 if odraz > 0 and not fl else 1.0)); var tv := w * sp; var hv := Vector3(velocity.x, 0, velocity.z)
-	var acc := (38.0 if fl else 20.0)
+	var acc := (38.0 if fl else 0.0 if frozen else 20.0)      # kdo při scéně zrovna skáče, doletí
 	ice = fl and L.slippery(global_position)
 	if ice: acc = 5.0 if iv.length() > .1 else 2.2
 	if skl > 0.0: hv = dir * skl

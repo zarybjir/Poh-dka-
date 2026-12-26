@@ -25,6 +25,14 @@ func setup() -> void:
 		var n := Node3D.new(); add_child(n); n.top_level = true; n.global_position = Vector3(o[0], global_position.y + (.9 if o[1] == "nahore" else .22), global_position.z - 2.6); var d := MeshInstance3D.new(); var c := CylinderMesh.new(); c.bottom_radius = .2; c.top_radius = .11; c.height = 5.2; d.mesh = c; d.material_override = Mats.get_mat("drevo", true); Mats.tint(d, Color("8a5a35")); d.rotation.x = PI / 2; d.position.z = 2.5; n.add_child(d)
 		for i in 3: var l := Mats.model("ker_maly" if i else "ker", true); l.scale = Vector3.ONE * [.62, .7, .6][i]; l.position = Vector3([0, .25, -.2][i], -.25, 4.9 - i * .75); n.add_child(l)
 		n.rotation.y = 0.0 if Game.diff == 0 else 1.25; _vet.append([n, float(o[0]), o[1], false, []])
+func _kola() -> Array: return m.get_children().filter(func(k): return k is MeshInstance3D) + range(1, 7).map(func(i): return loko.find_child("kolo_%d" % i, true, false)).filter(func(k): return k != null)
+## Vlak bez kol sedí na kolejích, s koly se zvedne.
+func kola(o: bool) -> void:
+	for k in _kola():
+		k.visible = o
+		if o: L.kresli(k, 1.0, 0.0, 1.0, false)
+	if o: Zvuk.play("kresleni"); L.burst(global_position + Vector3(1.5, 0, 1.0), Color(1, .9, .5), 24, "hvezda")
+	create_tween().tween_property(m, "position:y", 0.0 if o else -.26, L.dl(.35)).set_trans(Tween.TRANS_BACK if o else Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 func _steny(o: bool) -> void: for s in stoj: s.collision_layer = 1 if o else 0
 func na(h: Hrac) -> bool: var d := h.global_position - global_position; return absf(d.x) < 1.6 and absf(d.z) < 1.6 and d.y > -.4 and d.y < 3.0 and not h.dead
 func tick(dt: float) -> void:

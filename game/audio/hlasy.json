@@ -207,10 +207,6 @@
   "kdo": "jiskra",
   "text": "Tyhle dveře chtějí zelenou. Modrá a žlutá dohromady."
  },
- "u22_bedna": {
-  "kdo": "jiskra",
-  "text": "Přes tuhle vodu se skákat nedá. Zatlač do ní bednu."
- },
  "u22_vor": {
   "kdo": "jiskra",
   "text": "Nastup na vor. Odveze tě na druhý břeh."
@@ -263,10 +259,6 @@
   "kdo": "jiskra",
   "text": "Dole to svítí a hřeje. Skákej po plovoucích kamenech."
  },
- "u32_paky": {
-  "kdo": "jiskra",
-  "text": "Nad každou pákou je obrázek. Hvězda nahoru, měsíc dolů."
- },
  "u32_oblacek": {
   "kdo": "jiskra",
   "text": "Obláček ožije fialovou. Smíchej červenou a modrou."
@@ -314,10 +306,6 @@
  "u42_stonek": {
   "kdo": "jiskra",
   "text": "I na sněhu vyroste stonek. Stačí zelená."
- },
- "u42_zvonky": {
-  "kdo": "jiskra",
-  "text": "Sněhulák zvoní. Zopakuj to po něm."
  },
  "u43_ohne": {
   "kdo": "jiskra",
@@ -505,7 +493,7 @@
  },
  "u11_kost": {
   "kdo": "jiskra",
-  "text": "Tady leží obrovská kost. A nad ní slovo kost. Co kdybychom vyměnili první písmeno?"
+  "text": "Tady leží obrovská kost a nad ní slovo kost. Najdi písmeno M a dej ho na začátek. Co se stane?"
  },
  "u11_kost2": {
   "kdo": "jiskra",
@@ -565,7 +553,7 @@
  },
  "u22_vlak": {
   "kdo": "jiskra",
-  "text": "Z vlka je vlak! Nastupovat!"
+  "text": "Hotovo, teď už pojede. Nastupovat!"
  },
  "brcal_1": {
   "kdo": "vodnik",
@@ -597,7 +585,7 @@
  },
  "u31_hora": {
   "kdo": "jiskra",
-  "text": "Hora nám stojí v cestě. Kdyby to tak byla nora, dá se prolézt."
+  "text": "Hora nám stojí v cestě. Vyměň H za N a bude z ní nora. Tou se dá prolézt."
  },
  "skvarek_1": {
   "kdo": "drak",
@@ -625,7 +613,7 @@
  },
  "u41_led2": {
   "kdo": "jiskra",
-  "text": "Dál to nejde, všude je led. Kdyby to tak byl med…"
+  "text": "Dál to nejde, všude je led. Vyměň L za M a bude z něj med!"
  },
  "u41_med": {
   "kdo": "medved",
@@ -1341,7 +1329,7 @@
  },
  "dok_nitky": {
   "kdo": "jiskra",
-  "text": "Nitky hned dorostly. Stříhat nestačí! Musíme opravit, co Vypravěč v pohádce změnil."
+  "text": "Nitky hned dorostly. Stříhat nestačí! Někdo tu pohádku změnil a my ji musíme opravit."
  },
  "dok_rada": {
   "kdo": "jiskra",
@@ -1382,5 +1370,13 @@
  "tecky_s": {
   "kdo": "jiskra",
   "text": "Každá tečka má svůj podstavec. Polož je vedle té třetí."
+ },
+ "u32_barva": {
+  "kdo": "jiskra",
+  "text": "Krystal chce barevné světlo. Obarvi zrcadla a paprsek si jejich barvu vezme s sebou."
+ },
+ "u22_kola": {
+  "kdo": "jiskra",
+  "text": "Z vlka je vlak! Jenže nemá kola. Tak mu je nakreslíme."
  }
 }

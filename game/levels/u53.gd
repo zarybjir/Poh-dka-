@@ -14,7 +14,7 @@ func build() -> void:
 	dej(Kasna, -1.4, -1.8, {"dosah": 3.2}); kulisa("svicen", -31, -2.4); kulisa("knihy_stoh", -29.4, -2.4) if Mats.has("knihy_stoh") else null
 	_stul(); kulisa("trun", 67.2, 4.4, {"rot": -90}); kulisa("svicen", 9, -5.2); kulisa("svicen", 25, -5.2); kulisa("svicen", 41, -3.4); kulisa("svicen", 45, -3.4); kulisa("svicen", 41, 3.4); kulisa("svicen", 45, 3.4)
 	dej(Napoveda, 10, .5, {"veta": "u53_pecete", "nez": "mel&dl&ko"}); dej(Napoveda, 31, .5, {"veta": "u53_most", "nez": "p1"}); dej(Napoveda, 48.4, .5, {"veta": "u53_boss", "vzdy": true, "r": 2.6, "nez": "boss"})
-	ml = dej(Melodie, 11, -4.6, {"model": "sova", "skupina": "z", "id": "mel", "tony": [[2, 1, 0], [0, 3, 1, 2], [0, 2, 3, 1, 0, 3]]}); for i in Hra.diff(3, 4, 4): dej(Zvonek, 9.6 + i * 1.7, -2.4, {"ton": i, "skupina": "z", "model": "zvonek"})
+	ml = dej(Melodie, 11, -4.6, {"model": "zaba", "skupina": "z", "id": "mel", "tony": [[0, 1, 2], [0, 2, 1, 3], [0, 2, 3, 1, 0, 3]]}); for i in Hra.diff(3, 4, 4): dej(Zvonek, 9.6 + i * 1.7, -2.4, {"ton": i, "skupina": "z", "model": "zvonek"})
 	pt = dej(Policko, 19.5, -4.5, {"id": "dl", "jeden_tah": true, "mapa": ["S##", "###"] if Game.diff == 0 else ["S###", "####", "#.##"]})
 	ko = dej(Nosit, 15.5, 7.2, {"model": "koruna"}); so = dej(Sokl, 22, 3.8, {"chce": "koruna", "id": "ko"}); dej(Brana, 26.6, .5, {"kdyz": "mel&dl&ko"})
 	dej(Kalisek, 29.6, -2.8, {"barva": "r"}); dej(Kalisek, 31.4, -2.8, {"barva": "y"}); dej(Kalisek, 33, -2.8, {"barva": "b"}); dej(Nacrt, 33.6, .5, {"barva": "y", "delka": 6.8, "id": "p1"})
@@ -33,9 +33,9 @@ var ps: Psaci
 func began() -> void: Zar.nalad(self, 0, {"mlhy": Color(.10, .05, .20), "nahore": Color(.03, .02, .12), "dole": Color(.36, .16, .36), "mrak": Color(.22, .10, .28), "druh": 4.0})
 func _process(dt: float) -> void:
 	super(dt)
-	if not _lou and player and player.global_position.x > 46.4 and player.global_position.x < 50.0 and not talking: _lou = true; _loutky()
+	if not _lou and player and hraci.any(func(h): return h.global_position.x > 46.4) and not talking: _lou = true; _loutky()
 	if boss_ == null or not is_instance_valid(boss_): return
-	if not boss_.active and not boss_.dead and player and u(Vector3(58, 0, .5), 8.2): boss_.begin()
+	if not boss_.active and not boss_.dead and get_flag("lou") and player and u(Vector3(58, 0, .5), 8.2): boss_.begin()
 	if boss_.dead and get_flag("boss") and not _konec: _konec = true; _vybarvi()
 ## Zvrat: Vypravěč pověsí na nitky i hrdinu. Ovladač neposlouchá, postava jde sama. Škubáním se nitky napínají, přestřihne je ale Kaňkal, stejně jako na úplném začátku.
 var _lou := false
@@ -46,12 +46,9 @@ func _loutky() -> void:
 	for k in 3:
 		for h in hraci: var a: Vector3 = h.global_position; var tw := create_tween(); tw.tween_method(func(q: float): h.global_position = Vector3(a.x + .55 * q, a.y + sin(q * PI) * .22, a.z), 0.0, 1.0, dl(.5))
 		Zvuk.play("krok_kamen"); await cekej(.85)
-	await cekej(1.6); await rekni("lo_3"); var sk := 0; var t := 0.0
-	while sk < Hra.diff(6, 8, 10) and t < 9.0 and not rychle():
-		await get_tree().process_frame; t += get_process_delta_time()
-		for h in hraci:
-			if ["skok", "stetec", "pouzit"].any(func(q): return h.vst.ted(q)): sk += 1; h.rig.squash(.3 if sk % 2 else -.3); cam.shake = .15 + sk * .03; Zvuk.play("nitka", 1.5 - sk * .05, -6); Game.rumble(.2, .3, .1)
-	var x := player.global_position; var k := objev("kankal", x.x + 1.3, x.z + .9, VOID, "kankal"); k.play("mavnuti", .5); await rekni("lo_4"); await hud.skrtni()
+	await cekej(1.6); await rekni("lo_3"); await Pribeh.skubej(self, Hra.diff(6, 8, 10), 9.0)
+	var x := player.global_position; for h in hraci: if h.global_position.x > x.x: x = h.global_position
+	var k := objev("kankal", x.x + 1.3, x.z + .9, VOID, "kankal"); k.play("mavnuti", .5); await rekni("lo_4"); await hud.skrtni()
 	for i in hraci.size(): n[i].strihni(9); hraci[i].rig.set_meta("nitky", false); hraci[i].rig.squash(-.4)
 	await cekej(.6); await rekni("lo_5"); await rekni("lo_6"); await dojdi(k, x.x + 3.4, .5, .5, 1.0); zmiz(k); herci.erase("kankal"); for q in n: q.queue_free()
 	await rekni("lo_7"); konec_sceny(); Zvuk.music("zamek"); set_flag("lou", true)

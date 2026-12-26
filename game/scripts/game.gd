@@ -12,7 +12,7 @@ const WORLDS := ["les", "mlyn", "jeskyne", "led", "zamek"]
 const WORLD_NAMES := ["Perníkový les", "Vodníkův mlýn", "Dračí jeskyně", "Ledové království", "Inkoustový zámek"]
 const HATS := ["", "cep_papirova", "cep_kvetiny", "cep_muchomurka", "cep_kuchar", "cep_zajic", "cep_namornik", "cep_carodej", "cep_rytir", "cep_ledova", "cep_drak", "cep_koruna", "cep_duha"]
 const HAT_COST := [0, 2, 5, 8, 11, 15, 19, 23, 27, 31, 35, 40, 45]
-var set_ := {"obtiznost": 0, "hudba": .7, "zvuky": .9, "hlas": 1.0, "kvalita": 1, "pomoc_smer": true, "titulky": true, "vibrace": true, "cela_obrazovka": true, "aktualizace": true, "rozlozeni": {}, "ovladac": ""}
+var set_ := {"obtiznost": 0, "hudba": .7, "zvuky": .9, "hlas": 1.0, "kvalita": 1, "pomoc_smer": true, "titulky": true, "vibrace": true, "cela_obrazovka": true, "aktualizace": true, "rozlozeni": {}, "ovladac": "", "sc": []}
 var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "stranky": [], "bonusy": [], "zapnuto": [], "honicka": 0, "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false, "stripky": [], "volni": [], "vek": {}}
 ## Stupeň si volí každé dítě zvlášť: -1 = nejmenší … 2 = hrdina. Hádanky a nepřátelé se řídí nejvyšším z nich.
 const STUPNE := ["Nejmenší", "Pohádka", "Dobrodružství", "Hrdina"]
@@ -198,21 +198,23 @@ func rumble(w: float, s: float, t: float) -> void:
 
 func load_all() -> void:
 	if test: return
-	if FileAccess.file_exists(SAVE):
-		var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
-		if d is Dictionary:
-			for k in d.get("nastaveni", {}): if set_.has(k): set_[k] = d.nastaveni[k]
-			for k in d.get("postup", {}): if save.has(k): save[k] = d.postup[k]
+	for f: String in [SAVE, SAVE + ".bak"]:      # poškozený soubor nahradí poslední záloha
+		var d = JSON.parse_string(FileAccess.get_file_as_string(f)) if FileAccess.file_exists(f) else null
+		if d is Dictionary and d.get("nastaveni", {}) is Dictionary and d.get("postup", {}) is Dictionary:
+			for k in d.get("nastaveni", {}): if set_.has(k) and _typ(set_[k]) == _typ(d.nastaveni[k]): set_[k] = d.nastaveni[k]
+			for k in d.get("postup", {}): if save.has(k) and _typ(save[k]) == _typ(d.postup[k]): save[k] = d.postup[k]
 			if not save.vek is Dictionary: save.vek = {}
 			if not set_.rozlozeni is Dictionary: set_.rozlozeni = {}
 			set_.ovladac = str(set_.ovladac)
 			if not save.hrdina in DETI: save.hrdina = "kubik"
-			set_.obtiznost = clampi(int(set_.obtiznost), 0, 2); set_.kvalita = clampi(int(set_.kvalita), 0, 2); save.kapky = int(save.kapky)
+			set_.obtiznost = clampi(int(set_.obtiznost), 0, 2); set_.kvalita = clampi(int(set_.kvalita), 0, 2); save.kapky = int(save.kapky); return
+static func _typ(v: Variant) -> int: return TYPE_FLOAT if v is int else typeof(v)
 func store() -> void:
 	if test: return
 	var f := FileAccess.open(SAVE + ".tmp", FileAccess.WRITE)
 	if f == null: return
-	f.store_string(JSON.stringify({"nastaveni": set_, "postup": save}, " ")); f.close(); DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE + ".tmp"), ProjectSettings.globalize_path(SAVE))
+	f.store_string(JSON.stringify({"nastaveni": set_, "postup": save}, " ")); f.close(); if FileAccess.file_exists(SAVE): DirAccess.copy_absolute(ProjectSettings.globalize_path(SAVE), ProjectSettings.globalize_path(SAVE + ".bak"))
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE + ".tmp"), ProjectSettings.globalize_path(SAVE))
 ## Nastavení se použije hned, obraz jen když se opravdu změnil: nové vyhlazování znamená nové vyrovnávací paměti a překlad shaderů, na telefonu i vteřiny.
 var _obraz_ma := ""
 func apply_settings(hned := false) -> void:

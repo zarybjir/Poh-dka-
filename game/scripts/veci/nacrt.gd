@@ -36,6 +36,10 @@ func _bridge() -> Node3D:
 		var q := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(l / k * .86, .14, 1.9) if p.get("osa", "x") == "x" else Vector3(1.9, .14, l / k * .86); q.mesh = b; q.position = a * ((i + .5) * l / k) - Vector3.UP * .07; q.material_override = Mats.get_mat("hladka", true); n.add_child(q)
 	return n
 func paintable() -> bool: return visible
+## kdyz = náčrt se na zemi objeví, až když podmínka platí.
+func _objev() -> void:
+	var o := on(); if visible == o: return
+	visible = o; if o and L.time > 1.0: Zvuk.play("kresleni"); pop(1.25); L.burst(global_position + Vector3.UP * .6, Hra.c(p.barva), 20, "hvezda")
 func painted(q: Hrac) -> void:
 	if q.boj and done or done and L.time - _od < .5: return
 	if done and _stoji(): Zvuk.play("spatna_barva", 1.3, -6); return
@@ -96,6 +100,7 @@ func live(fx: bool, c := "") -> void:
 			if fx: Zvuk.play("oblacek")
 	flag(c == p.barva); if p.has("cas") and Game.diff == 2: _tl = p.cas
 func tick(dt: float) -> void:
+	if p.has("kdyz") and not done: _objev()
 	if done:
 		if bar == "b":
 			var h: float = p.get("h", 3.0); var per: float = 5.5; var k := fmod(t, per) / per; var y := h * (smoothstep(0.0, .28, k) - smoothstep(.72, .96, k)); var o := _b.position.y; _b.position.y = y; Fx.set_column(_w, .85, y); if near(9.0, 9.0): Zvuk.loop("gejzir", .5)

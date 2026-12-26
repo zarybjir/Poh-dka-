@@ -42,7 +42,7 @@ func _ready() -> void:
 	for i in Game.hraci.size(): var b := Ui.hbox(8); var kt := Ui.key("Y"); var kl := Ui.outlined(Ui.label("", 34), 12); b.add_child(kt); b.add_child(kl); b.visible = false; _top.add_child(b); _vyzvy.append([b, kt, kl])
 	_spol.position = Vector2(26, 20); _top.add_child(_spol)
 	_wh = PanelContainer.new(); _wh.add_theme_stylebox_override("panel", Ui.box("rec", 50, 26)); var h := Ui.hbox(18); _wh.add_child(h); h.add_child(Ui.icon("jiskra", 104)); _whl = Ui.label("", 38); _whl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _whl.custom_minimum_size = Vector2(700, 0); h.add_child(_whl); _whk = Ui.key("A", 74); _whk.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(_whk); _wh.visible = false; _wh.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); _wh.grow_vertical = Control.GROW_DIRECTION_BEGIN; _wh.position = Vector2(36, -36); _top.add_child(_wh); _wh.offset_bottom = -36
-	if Game.mobil: _wh.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); _wh.grow_horizontal = Control.GROW_DIRECTION_BOTH; _wh.grow_vertical = Control.GROW_DIRECTION_BEGIN; _wh.offset_left = 0; _wh.offset_right = 0; _wh.offset_bottom = -30
+	if Game.mobil: _whl.custom_minimum_size.x = 590; _wh.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); _wh.grow_horizontal = Control.GROW_DIRECTION_BOTH; _wh.grow_vertical = Control.GROW_DIRECTION_BEGIN; _wh.offset_left = 0; _wh.offset_right = 0; _wh.offset_bottom = -30
 	_sp = PanelContainer.new(); _sp.add_theme_stylebox_override("panel", Ui.box("rec", 50, 34)); var q := Ui.hbox(28); _sp.add_child(q); _spi = Ui.icon("sova", 190); q.add_child(_spi); var v := Ui.vbox(2); q.add_child(v); _spn = Ui.label("", 40, Color(.72, .25, .16), Ui.title()); v.add_child(_spn); _spl = Ui.label("", 44); _spl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _spl.custom_minimum_size = Vector2(1120, 130); v.add_child(_spl)
 	_vp = PanelContainer.new(); _vp.add_theme_stylebox_override("panel", Ui.box("rec", 50, 30)); _vl = Ui.label("", 46, Color(.36, .17, .22), Ui.title()); _vl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _vl.custom_minimum_size = Vector2(1240, 0); _vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _vp.add_child(_vl); _vp.set_anchors_preset(Control.PRESET_CENTER_TOP); _vp.grow_horizontal = Control.GROW_DIRECTION_BOTH; _vp.offset_top = 96; _vp.visible = false; root.add_child(_vp)
 	for i in 2: var b := ColorRect.new(); b.color = Color(.10, .06, .13); b.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.set_anchors_preset(Control.PRESET_TOP_WIDE if i == 0 else Control.PRESET_BOTTOM_WIDE); root.add_child(b); root.move_child(b, 0); _pr.append(b)
@@ -154,7 +154,7 @@ func dokresli(k: String, nutne := false) -> bool:
 ## Poslední stránka: děti nakreslí, co chtějí. Vrací true, když na ní něco je.
 func volna_stranka() -> bool:
 	if Game.test and not Game.args.has("kresli"): await get_tree().process_frame; return false
-	close_speech(); _wt = 0.0; _wh.visible = false; L._preskoc = false; var q := Dokreslovani.new(); q.L = L; q.volne = true; root.add_child(q); return await q.hotovo
+	close_speech(); _wt = 0.0; _wh.visible = false; L._preskoc = false; var q := Dokreslovani.new(); q.L = L; q.volne = true; root.add_child(q); var ok: bool = await q.hotovo; L._preskoc = false; return ok
 ## Slovní hádanka: h = {ob: [tři ikony], ok: index}
 func ask(k: String, h: Dictionary, dur: float) -> bool:
 	if Game.test: await get_tree().process_frame; return true
@@ -186,9 +186,10 @@ func boss(v: float) -> void:
 	_boss.visible = v > 0.0; create_tween().tween_property(_boss, "value", v, .4)
 func pause() -> void:
 	if Time.get_ticks_msec() - _od < 250: return
-	_od = Time.get_ticks_msec(); get_tree().paused = true; Zvuk.play("stranka"); _pause = Control.new(); Ui.full(_pause); _pause.theme = Ui.theme(); add_child(_pause); _pause_menu()
+	_fok = get_viewport().gui_get_focus_owner(); _od = Time.get_ticks_msec(); get_tree().paused = true; Zvuk.play("stranka"); _pause = Control.new(); Ui.full(_pause); _pause.theme = Ui.theme(); add_child(_pause); _pause_menu()
 ## Start nebo B pauzu zavře, v podnabídce vrátí o krok zpět.
 var _od := 0
+var _fok: Control             # co bylo vybrané před pauzou (hádanka, kartičky k dokreslení)
 func _input(e: InputEvent) -> void:
 	if _pause == null or e.is_echo() or Time.get_ticks_msec() - _od < 250 or _pause.get_children().any(func(q): return q is Vyber): return
 	if e.is_action_pressed("pauza") or e.is_action_pressed("ui_cancel"):
@@ -216,6 +217,7 @@ static func controls(done: Callable) -> Control: return Ovladani.new(done)
 func resume() -> void:
 	get_tree().paused = false; Game.store()
 	if _pause: _pause.queue_free(); _pause = null
+	if is_instance_valid(_fok) and _fok.is_inside_tree(): _fok.grab_focus()
 	if L: for h in L.hraci: h._buf = 0
 ## Konec Velké honičky: kolik metrů a rekord.
 func honicka(m: int, rekord: int, novy: bool) -> void:
