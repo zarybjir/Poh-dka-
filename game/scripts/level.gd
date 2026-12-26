@@ -104,7 +104,8 @@ func hole_at(x: float, z: float) -> bool: return ter.holes.has(Vector2i(floori(x
 func hole_level(x: float, z: float) -> float: return ter.holes.get(Vector2i(floori(x), floori(z)), NAN)
 func floor_pos(p: Vector3) -> Vector3: return Vector3(p.x, base_y(p.x, p.z), p.z)
 func kill_y(p: Vector3) -> float:
-	var h := hole_level(p.x, p.z); return h - .75 if not is_nan(h) else min_y - 3.0
+	var h := hole_level(p.x, p.z); return h - .75 if not is_nan(h) else propast.get(Vector2i(floori(p.x), floori(p.z)), min_y - 3.0)
+var propast := {}          # buňky, ve kterých se bublina objeví dřív než až pod nejnižší podlahou
 func surface(p: Vector3) -> String:
 	if absf(floor_at(p.x, p.z) - p.y) > .15: return "drevo"
 	var t: int = ter.cells.get(Vector2i(floori(p.x), floori(p.z)), [0, 0])[1]
@@ -158,7 +159,7 @@ func cond(e: String) -> bool:
 
 # ---------------------------------------------------------------- spuštění
 func prepare() -> void:     # běží ve vlákně
-	styl = Styly.S[Game.WORLDS[world]].duplicate(true); styl.svet = Game.WORLDS[world]; Mats.svet = styl.svet; styl.doba = clampi(int(id[2]) - 1, 0, 2); build(); ter.styl = styl; ter.build()
+	styl = Styly.S[Game.WORLDS[world]].duplicate(true); styl.svet = Game.WORLDS[world]; Mats.svet = styl.svet; styl.doba = clampi(int(id[2]) - 1, 0, 2); build(); useky = Useky.new(self); ter.styl = styl; ter.build()
 	for c in ter.cells: min_y = minf(min_y, ter.cells[c][0])
 	_scatter(); _water(); if Game.hraci.size() > 1: _zmer()
 func _ready() -> void:
@@ -186,6 +187,14 @@ func _ready() -> void:
 	if styl.get("tma", false): for h in hraci.slice(1): var l2 := OmniLight3D.new(); l2.light_color = Color(1, .85, .6); l2.light_energy = .8; l2.omni_range = 5.0; l2.position = Vector3(0, 1.6, 0); h.add_child(l2)
 	Zvuk.music(music if music != "" else Game.WORLDS[world]); Zvuk.ambient(Game.WORLDS[world]); hud.refresh(); ready_ = true; Pribeh.kamaradi(self); began()
 func began() -> void: pass
+# --- listy knihy: otevřená je vždy jedna strana, skok ji otočí
+var useky: Useky
+var strana := 0
+var list_t := 0.0
+var list_kdo: ListKnihy = null
+func otoc() -> void: strana = 1 - strana; Zvuk.play("stranka", randf_range(1.05, 1.2), -2)
+func skocil(h: Hrac) -> void:
+	if world == 4 and hraci.size() == 1: for q in get_tree().get_nodes_in_group("listy"): if q.global_position.distance_to(h.global_position) < 9.0: otoc(); return
 var _ryba := Vector3(-8, -2, 0)     # velryba pod ledem: x, z, úhel
 func _process(dt: float) -> void:
 	time += dt
@@ -204,7 +213,7 @@ func _process(dt: float) -> void:
 func _sleduj(dt: float) -> void:
 	var zivi := hraci.filter(func(h): return not h.dead and h.nosic == null)
 	if hraci.size() == 1:
-		if not player.dead: cam.target = cam.target.lerp(player.global_position + player.dir * (.8 if not player.frozen else 0.0), 1.0 if time < .1 else minf(1, dt * 6.0))
+		if not player.dead: cam.target = cam.target.lerp(player.global_position + player.dir * (0.0 if player.frozen else 2.6 if player.skl > 0.0 or player.dlouhy else .8), 1.0 if time < .1 else minf(1, dt * 6.0))
 		return
 	if zivi.is_empty(): zivi = hraci
 	var mn := Vector2(1e9, 1e9); var mx := -mn; var y := 0.0

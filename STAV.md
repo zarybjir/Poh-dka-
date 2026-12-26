@@ -15,6 +15,7 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 
 ## Ověřeno
 - Automatický hráč: 15 úrovní × 3 obtížnosti, u61 a u62, všechny úrovně i pro 2 nebo 3 hráče. Bot si doplňuje srdíčka, výsledek proto neříká nic o náročnosti pro děti. Po poslední kontrole znovu: u11 a u22, u52, u53 (i ve dvou a třech), u23, u42.
+- Úseky s vlastním pohybem světa (24, `scripts/useky.gd`): automat je hraje jako součást úrovní. Prošel všech 15 úrovní na obtížnosti Dobrodružství, většinu i na lehčí a těžší, všechny ve dvou nebo ve třech, a stupeň Nejmenší ve všech světech. Ve více hráčích automat v 5-2 předává barvu kamarádovi přímo, plácnutí samo nezkouší. V 4-3 na nejtěžší obtížnosti ho jednou ze tří pokusů zdržela kutálející se koule.
 - Stupeň Nejmenší: bot, který jen drží směr a neskáče, projde všech 15 úrovní. Nošení na zádech: 1-1, 1-2, 1-3, 2-1, 2-3, 3-3, 4-1, 4-3 ve dvou, 4-3 i ve třech, s různými stupni.
 - Ovladače: `--obrazovka=ovladace` (12 kontrol s vloženými stisky: přidání hráče, rozložení, výměna zařízení, nabídky).
 - Aktualizace na místním serveru: přechod na novou verzi a návrat od verze, která se nespustí.

@@ -49,6 +49,11 @@ var _vy := 0.0
 var _col: CollisionShape3D
 var _shp: CapsuleShape3D
 var _busy := 0.0
+var odraz := 0            # kolikátý odraz od želé po sobě (na zemi se nuluje)
+var odrazu := 0
+var skl := 0.0             # rychlost skluzu po břiše, 0 = neklouže
+var dlouhy := false        # letí skokem ze skluzu
+var _skl_hit := []
 var bosa := 0.0           # kolik sekund ještě skáče naboso (výš)
 var _op := 0.0             # stojí na proudu vody
 var _bub: MeshInstance3D
@@ -191,28 +196,34 @@ func _physics_process(dt: float) -> void:
 	else: _coy -= dt
 	# dřep
 	var want := ctl and vst.drzi("drep") and held == null and _grab == null
+	var drepl := want and not crouch
 	if want != crouch and (want or not _low()): _set_crouch(want)
 	if _grab: _grab_move(w); return
+	_skluz(w, dt, fl, drepl, want)
 	# rychlost
-	var sp := (CROUCH if crouch else SPEED * (.88 if held else 1.0)); var tv := w * sp; var hv := Vector3(velocity.x, 0, velocity.z)
+	var sp := (CROUCH if crouch and fl else SPEED * (.88 if held else 1.18 if odraz > 0 and not fl else 1.0)); var tv := w * sp; var hv := Vector3(velocity.x, 0, velocity.z)
 	var acc := (38.0 if fl else 20.0)
 	ice = fl and L.slippery(global_position)
 	if ice: acc = 5.0 if iv.length() > .1 else 2.2
-	hv = hv.move_toward(tv + (wind if not fl or wind.length() > 1.0 else Vector3.ZERO), acc * dt)
+	if skl > 0.0: hv = dir * skl
+	elif dlouhy and not fl: hv = hv.move_toward((w.normalized() if w.length() > .2 else hv.normalized()) * SKL * .96, 9.0 * dt)
+	else: hv = hv.move_toward(tv + (wind if not fl or wind.length() > 1.0 else Vector3.ZERO), acc * dt)
 	if um < 0 and not fl: hv = _navod(hv)
 	velocity.x = hv.x; velocity.z = hv.z
-	if w.length() > .15: dir = w.normalized()
+	if w.length() > .15 and skl <= 0.0: dir = w.normalized()
 	# svislý pohyb
 	if _buf > 0 and _coy > 0 and ctl and not (crouch and _low()): jump()
 	if not fl:
 		if velocity.y > 0 and not vst.drzi("skok") and _vy > 0: velocity.y -= 26.0 * dt; 
 		velocity.y = maxf(-17.0, velocity.y - (G_UP if velocity.y > 0 else G_DN) * dt); _air += dt
-	else: _vy = 0
+	else: _vy = 0; odraz = 0
 	var pv := velocity.y; floor_snap_length = 0.0 if _op > 0.0 else .25; move_and_slide()
 	if is_on_floor() and _air > .12:
 		rig.squash(-clampf(-pv * .02, .05, .25)); Zvuk.play("dopad", randf_range(.95, 1.05), -8 if pv > -9 else -3)
 		if pv < -8: L.dust(global_position, 5)
-	if is_on_floor() or _op > 0.0: _air = 0.0
+	if is_on_floor() or _op > 0.0:
+		if dlouhy and _air > .15: dlouhy = false; if want and iv.length() > .1: skl = minf(SKL, Vector2(velocity.x, velocity.z).length() + .6); _skl_hit = []
+		_air = 0.0
 	_push(w, dt, ctl)
 	if ctl:
 		if vst.ted("stetec"): swing()
@@ -228,11 +239,11 @@ func _assist(w: Vector3) -> Vector3:
 	if absf(d) < lim: a = q
 	return Vector3(cos(a), 0, sin(a)) * l
 func jump(v := JUMP) -> void:
-	_dop = []
-	if um < 0 and (L.hole_at(global_position.x + dir.x, global_position.z + dir.z) or _pod(global_position + dir * .9) < -1.5): _doskok(dir)
+	_dop = []; dlouhy = skl > 3.6; L.skocil(self)
+	if um < 0 and (L.hole_at(global_position.x + dir.x, global_position.z + dir.z) or _pod(global_position + dir * .9) < -1.5): _doskok(dir, 5.0 if dlouhy else 1.4, 1.0, 30 if dlouhy else 14)
 	if bosa > 0.0: v *= 1.27
 	velocity.y = v; _vy = v; _buf = 0; _coy = 0; _air = .13; rig.squash(.22); Zvuk.play("skok", randf_range(.95, 1.08), -4); L.dust(global_position, 3)
-func bounce(v: float) -> void: _dop = []; velocity.y = v; _vy = 0; _coy = 0; _air = .13; rig.squash(.35)
+func bounce(v: float) -> void: _dop = []; dlouhy = false; skl = 0.0; velocity.y = v; _vy = 0; _coy = 0; _air = .13; rig.squash(.35)
 func _low() -> bool:
 	if not crouch: return false
 	var q := PhysicsShapeQueryParameters3D.new(); var s := SphereShape3D.new(); s.radius = .24; q.shape = s; q.transform.origin = global_position + Vector3(0, .74, 0); q.collision_mask = 1 | 8; q.exclude = [get_rid()]
@@ -240,6 +251,24 @@ func _low() -> bool:
 func _set_crouch(c: bool) -> void:
 	crouch = c; _shp.height = .57 if c else 1.0; _col.position.y = .285 if c else .5
 	if c: Zvuk.play("drep", 1, -8)
+## Peřiny: rozběh a dřep = skluz po břiše. Je dvakrát rychlejší než běh, zahání kaňky a skok z něj doletí přes 5 metrů.
+const SKL := 8.6
+func _skluz(w: Vector3, dt: float, fl: bool, drepl: bool, want: bool) -> void:
+	if L.world != 3: return
+	var r := Vector2(velocity.x, velocity.z).length()
+	if drepl and fl and r > 2.6 and w.length() > .3: skl = SKL; _skl_hit = []; dir = Vector3(velocity.x, 0, velocity.z).normalized(); Zvuk.play("led_klouzani", 1.15); rig.squash(-.2)
+	if skl <= 0.0: return
+	if not fl and _coy <= 0.0: skl = 0.0; dlouhy = true; return      # sjel z hrany: letí dál
+	skl -= dt * (1.4 if L.slippery(global_position) else 5.5)
+	if w.length() > .3: dir = dir.slerp(w.normalized(), minf(1.0, dt * 3.2)).normalized() if dir.dot(w.normalized()) > -.95 else dir
+	if not want and not _low() or skl < 2.4 or is_on_wall() and get_wall_normal().dot(dir) < -.6: skl = 0.0; return
+	if _low(): skl = maxf(skl, 3.5)
+	if Engine.get_physics_frames() % 4 == 0: L.dust(global_position - dir * .4, 2)
+	if skl > 4.0:
+		inv = maxf(inv, .12)
+		for e in L.enemies.duplicate():
+			if is_instance_valid(e) and not e.dead and not e in _skl_hit and (e is Nepritel or e is Boss and e.weak > 0.0) and e.global_position.distance_to(global_position) < .95 + e.radius: _skl_hit.append(e); e.brushed(self); L.cam.shake = maxf(L.cam.shake, .3)
+	if um < 0 and fl and _pod(global_position + dir * .75) < -1.5: jump(); _vy = 0
 # --- bedny
 func _push(w: Vector3, dt: float, ctl: bool) -> void:
 	if not ctl or held or not is_on_floor() or w.length() < .4 or crouch: _push_t = 0; return
@@ -345,15 +374,17 @@ func _veden(w: Vector3) -> Vector3:
 	elif a < -1.5:
 		var dira: bool = a < -13.0 or L.hole_at(global_position.x + d.x * .55, global_position.z + d.z * .55)
 		if not _doskok(d) and not (dira and _doskok(d, 4.5)): return Vector3.ZERO if dira else w      # na zem dole se dá seběhnout
+		if L.hraci.size() > 1 and not _dop.is_empty() and _dop[0] is AnimatableBody3D and _dop[0].collision_layer == 64: _dop = []; return Vector3.ZERO      # zavřený list: počká, až se otevře
 		if _pod(global_position + d * .2) < -1.5: _skoc_sam()      # odráží se až na hraně
 	return w
 func _skoc_sam() -> void: if _buf <= 0.0: jump(); _vy = 0
 ## Najde místo dopadu ve směru d: [těleso, bod v jeho souřadnicích]. Skok nejmenších se na něj sám navede.
 var _dop := []
-func _doskok(d: Vector3, dolu := 1.4) -> bool:
-	_dop = []; var od := -1.0; var po_ := 0.0; var tel: Node3D = null; var y := 0.0
-	for i in 14:
-		var l := .9 + i * .25; var q := global_position + d * l; var r := PhysicsRayQueryParameters3D.create(q + Vector3.UP * 1.5, q + Vector3.DOWN * dolu, 1 | 8 | 16, [get_rid()]); var v := get_world_3d().direct_space_state.intersect_ray(r); var ok: bool = not v.is_empty() and v.normal.y > .7 and v.position.y - global_position.y < 1.0
+func _doskok(d: Vector3, dolu := 1.4, nahoru := 1.0, kroku := 14, od_l := .9) -> bool:
+	_dop = []; var ne: Array[RID] = [get_rid()]; var na := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * .3, global_position + Vector3.DOWN * .4, 1, ne)); if na and na.collider.get_parent() is ListKnihy: ne.append(na.rid)      # list, ze kterého skáče, se právě zavírá
+	var od := -1.0; var po_ := 0.0; var tel: Node3D = null; var y := 0.0
+	for i in kroku:
+		var l := od_l + i * .25; var q := global_position + d * l; var r := PhysicsRayQueryParameters3D.create(q + Vector3.UP * (nahoru + .5), q + Vector3.DOWN * dolu, 1 | 8 | 16 | 64, ne); var v := get_world_3d().direct_space_state.intersect_ray(r); var ok: bool = not v.is_empty() and v.normal.y > .7 and v.position.y - global_position.y < nahoru
 		if ok and od < 0.0: od = l; tel = v.collider; y = v.position.y
 		if ok and v.collider == tel: po_ = l
 		elif od > 0.0: break
@@ -365,7 +396,7 @@ func _navod(hv: Vector3) -> Vector3:
 	var c: Vector3 = (_dop[0] as Node3D).to_global(_dop[1]); var h := global_position.y - c.y; var vy := velocity.y; var tl: float
 	if vy > 0.0: tl = vy / G_UP + sqrt(maxf(0.0, 2.0 * (h + vy * vy / (2.0 * G_UP)) / G_DN))
 	else: tl = (vy + sqrt(maxf(0.0, vy * vy + 2.0 * G_DN * h))) / G_DN
-	var v := (c - global_position) / maxf(tl, .06); v.y = 0; return v.limit_length(6.6)
+	var v := (c - global_position) / maxf(tl, .06); v.y = 0; return v.limit_length(9.6 if dlouhy else 6.6)
 func _nearest(f: Callable, r: float) -> Vec:
 	var best: Vec = null; var bd := r
 	for t in L.things:
@@ -441,6 +472,7 @@ func ztrata(od := 1) -> bool:
 	return false
 func hurt(from: Vector3, dmg := 1) -> void:
 	if inv > 0 or dead or L.finished or frozen or nosic: return
+	skl = 0.0; dlouhy = false
 	hits += 1; hearts -= dmg if um >= 0 else 0; inv = po(2.4, 1.8, 1.4); rig.play("au", .45); Zvuk.play("au"); Game.rumble(.4, .6, .2); L.cam.shake = .5; L.hud.refresh()
 	var d := global_position - from; d.y = 0; velocity = d.normalized() * 5.0 + Vector3.UP * 5.0; _busy = .22; _vy = 0; _grab = null
 	if held: drop(false)
@@ -468,7 +500,7 @@ func _let(dt: float) -> void:
 	if _za_t > doba and (_za.is_on_floor() or _za_t > doba + 4.0): var s := _za.global_position; var s2 := _za.safe; _za = null; _z_bubliny(_za_plne); global_position = s + Vector3.UP * .35; safe = s if L.safe_at(s) else s2; reset_physics_interpolation()
 func _do_bubliny(kam := safe) -> void:
 	if nosic: nosic = null; process_physics_priority = 0
-	dead = true; _kam = null; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.enabled = true; h.global_position = kam
+	dead = true; skl = 0.0; dlouhy = false; odraz = 0; _kam = null; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.enabled = true; h.global_position = kam
 	_bub.visible = true; rig.pose = "bublina"; rig.visible = true; _col.disabled = true; Zvuk.play("navrat")
 func _z_bubliny(plne: bool) -> void:
 	_bub.visible = false; dead = false; _col.disabled = false; inv = 1.5; velocity = Vector3.ZERO; _vy = 0; Zvuk.play("prasknuti"); if plne: hearts = max_hearts
@@ -504,7 +536,8 @@ func _anim(i: float, _dt: float) -> void:
 	rig.visible = inv <= 0 or fmod(inv, .2) > .08 or inv > 5
 	if _push_t > .05 and _crate_ahead(dir): return
 	if L.finished: rig.pose = "jasa"
-	elif not is_on_floor() and _air > .06: rig.pose = "nese" if held else ("skok" if velocity.y > 0 else "pad")
+	elif not is_on_floor() and _air > .06: rig.pose = "nese" if held else ("skluz" if dlouhy else "skok" if velocity.y > 0 else "pad")
+	elif skl > 0.0: rig.pose = "skluz"
 	elif crouch: rig.pose = "drep"
 	elif held: rig.pose = "nese"
 	else: rig.pose = "beh"

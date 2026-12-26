@@ -77,7 +77,7 @@ func jump(x: float, z: float, tol := .6, tmax := 3.0, na: Node3D = null) -> void
 			if p().dead or ((p().is_on_floor() or p()._op > 0.0) and t > .15): break
 		Input.action_release("skok"); stop(); while p().dead: await tick()
 		for i in 4: await tick()
-		if Vector2(pos().x - x, pos().z - z).length() < tol + .25: return
+		if Vector2(pos().x - x, pos().z - z).length() < tol + .25 or na and p().is_on_floor() and absf(pos().y - na.global_position.y) < .3 and Vector2(pos().x - x, pos().z - z).length() < 1.1: return
 		if vzdej and Vector2(pos().x - s.x, pos().z - s.z).length() > 3.0: return
 		if Vector2(pos().x - s.x, pos().z - s.z).length() > 1.2 or pos().y < s.y - .5:
 			if leze: return
@@ -122,9 +122,13 @@ func uprav(v: Vec, c: String) -> void:
 		var e := Vector2(q.x, q.z) + o * a; if L.is_floor(e.x, e.y) and absf(L.floor_at(e.x, e.y) - q.y) < .3 and e.distance_to(Vector2(pos().x, pos().z)) < w.distance_to(Vector2(pos().x, pos().z)): w = e
 	if w == Vector2.INF: var e := Vector2(pos().x - q.x, pos().z - q.z); w = Vector2(q.x, q.z) + e.limit_length(a + .2)
 	await go(w.x, w.y, .3)
+	if not p().ma(c) and not p().prijme(c):      # má plno: barvu převezme kamarád, který má místo
+		for h in L.hraci: if h != p() and h.prijme(c): var z: Dictionary = h.zas; h.zas = p().zas; p().zas = z; h.set_color(h.zas.keys()[0]); p().set_color(""); break
 	for i in 6:
 		if fail != "" or v.bar != st: return
 		for k in 20: if p()._swing > 0: await tick()
+		if i > 0: for k in 8: _move((v.global_position - pos()) * Vector3(1, 0, 1)); await tick()      # o krok blíž
+		stop()
 		await face(v.global_position.x, v.global_position.z); if p().color != c: p().vyber(c)
 		await tick(); await tap("stetec"); await wait(.6)
 	if v.bar == st: bad("nejde upravit %s barvou %s, paleta %s" % [st, c, p().zas])

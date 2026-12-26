@@ -59,7 +59,7 @@ func _process(dt: float) -> void:
 			r("telo", Vector3(-.05, 0, 0)); r("noha_l", Vector3(-.75, 0, 0)); r("noha_p", Vector3(.35, 0, 0)); r("ruka_l", Vector3(-.4, 0, 2.2)); r("ruka_p", Vector3(-.4, 0, -2.2)); r("predlokti_l", Vector3(-.4, 0, 0)); r("predlokti_p", Vector3(-.4, 0, 0)); r("hlava", Vector3(-.18, 0, 0))
 		"pad":
 			var f := sin(_t * 18.0) * .3; r("noha_l", Vector3(-.35 + f * .3, 0, .1)); r("noha_p", Vector3(.2 - f * .3, 0, -.1)); r("ruka_l", Vector3(0, 0, 1.75 + f)); r("ruka_p", Vector3(0, 0, -1.75 - f)); r("hlava", Vector3(.15, 0, 0))
-		"drep":
+		"drep", "skluz":
 			y = -.17; r("telo", Vector3(.55, 0, 0)); r("hlava", Vector3(-.45, 0, 0)); r("noha_l", Vector3(-1.1 + a * .5 * sp, 0, .2)); r("noha_p", Vector3(-1.1 - a * .5 * sp, 0, -.2)); r("ruka_l", Vector3(-1.0 - a * .5 * sp, 0, .15)); r("ruka_p", Vector3(-1.0 + a * .5 * sp, 0, -.15)); r("predlokti_l", Vector3(-.5, 0, 0)); r("predlokti_p", Vector3(-.5, 0, 0))
 		"tlaci":
 			r("telo", Vector3(.42, 0, 0)); r("hlava", Vector3(-.2, 0, 0)); r("ruka_l", Vector3(-1.75, 0, .05)); r("ruka_p", Vector3(-1.75, 0, -.05)); r("noha_l", Vector3(a * .8 * sp, 0, 0)); r("noha_p", Vector3(-a * .8 * sp, 0, 0))

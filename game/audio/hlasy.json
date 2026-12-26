@@ -1262,5 +1262,65 @@
  "vez_1": {
   "kdo": "jiskra",
   "text": "Menší se může svézt! U kamaráda podrž tlačítko a vezmi ho na záda."
+ },
+ "zele_1": {
+  "kdo": "jiskra",
+  "text": "Želé pruží! Skoč na něj a samo tě vynese nahoru."
+ },
+ "zele_2": {
+  "kdo": "jiskra",
+  "text": "Každý další odraz je vyšší. Zkus to třikrát za sebou."
+ },
+ "zele_3": {
+  "kdo": "jiskra",
+  "text": "Skákej z jednoho želé na druhé a nedotkni se země. Pak vyletíš nejvýš."
+ },
+ "talir_1": {
+  "kdo": "jiskra",
+  "text": "Pozor, porcelán praská! Utíkej a nezastavuj se."
+ },
+ "talir_2": {
+  "kdo": "jiskra",
+  "text": "Tenhle porcelán je tenoučký. Přikrč se a jdi po špičkách."
+ },
+ "talir_3": {
+  "kdo": "jiskra",
+  "text": "Vlevo se jde po špičkách, vpravo se skáče. Vyber si."
+ },
+ "skrab_1": {
+  "kdo": "jiskra",
+  "text": "Cesta je schovaná pod černou barvou. Mávni štětcem a seškrábni ji."
+ },
+ "skrab_2": {
+  "kdo": "jiskra",
+  "text": "Pospěš si, vyškrábaná cesta zase zčerná."
+ },
+ "skrab_3": {
+  "kdo": "jiskra",
+  "text": "Tady cestu vidět není. Kapky ti napoví, kde škrábat."
+ },
+ "skluz_1": {
+  "kdo": "jiskra",
+  "text": "Rozběhni se a přikrč se. Po peřinách pojedeš po břiše!"
+ },
+ "skluz_2": {
+  "kdo": "jiskra",
+  "text": "Když skočíš při klouzání, doletíš mnohem dál."
+ },
+ "skluz_3": {
+  "kdo": "jiskra",
+  "text": "Klouzej, skoč a klouzej dál. Tlačítko pro dřep drž pořád."
+ },
+ "list_1": {
+  "kdo": "jiskra",
+  "text": "Každý skok otočí listy v knize. Skoč a další se otevře."
+ },
+ "list_2": {
+  "kdo": "jiskra",
+  "text": "Listy se stejným obrázkem jsou otevřené spolu. Mezi nimi neskákej, jen přejdi."
+ },
+ "list_3": {
+  "kdo": "jiskra",
+  "text": "Listy se tu otáčejí samy. Počkej, až zašustí, a skoč."
  }
 }

@@ -26,6 +26,21 @@ Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hr
 | 5-2 Věž s hodinami | **Den a noc**: ručička přepíná, na hvězdy se dá šlapat jen v noci; NIC → NOC | věž se pod hráčem maže | Kaňkal: „Jsem jen tečka.“ | den a noc |
 | 5-3 Inkoustový trůn | KONEC → NEKONEC | písmena jako obři, ruce loutkaře | Vypravěč je slovo KONEC | tma, pak úsvit |
 
+## Každý svět se hýbe jinak
+Hmota světa určuje i to, jak se v něm dítě pohybuje. Pohyb se nikde nevysvětluje předem: první úsek je bezpečný a má jen jednu novinku, druhý ji zopakuje těžší nebo spojí s něčím dalším. Kód je v `game/scripts/pohyb/`, úseky ve `game/scripts/useky.gd`.
+
+| Svět | Hmota | Co je jinak | Na začátku úrovně | Na konci úrovně | Před bossem |
+|---|---|---|---|---|---|
+| 1 dort | želé | odráží; druhý a třetí odraz bez dotyku země je vyšší (2,2 / 3 / 4 m) | 1-2 schody z želé | 1-1 tři lekce, 1-2 řetěz po želé, které po odrazu roztaje | 1-3 studna |
+| 2 porcelán | talíře na tyčkách | praskají pod nohama: přeběhnout; tenké unesou jen dřep | 2-1 přeběh, 2-2 pole s volbou cesty | 2-1 klikatá, 2-2 dvě cesty (tiše, nebo skokem) | 2-3 talíře nahoru |
+| 3 škrabací obrázek | černá vrstva | cestu přes tmu je třeba vyškrábat štětcem, po chvíli zčerná | 3-1 čárkovaný obrys napovídá, 3-2 vzhůru | 3-1 bez obrysu, vedou jen kapky, 3-2 mezi dílky se skáče | 3-3 spěch |
+| 4 peřiny | hladká látka | rozběh a dřep = skluz po břiše, zahání kaňky; skok ze skluzu doletí 4 až 5 m | 4-1 první skluz, 4-2 tunelem | 4-1 tři skoky po sobě, 4-2 let dolů | 4-3 kuželky |
+| 5 knihy | listy | každý skok otočí listy, sudé a liché se střídají; po stejných se přechází | 5-1 střídání, 5-2 schody | 5-1 dvojice, 5-2 vír | 5-3 před trůnem |
+
+- Ve více hráčích by si děti otáčely listy navzájem pod nohama. Proto se tam otáčejí samy po 3,2 s, předem zašustí a zavírají se se zpožděním 1 s.
+- Podle stupně dítěte se mění, jak dlouho talíř vydrží (1,5 / 1,05 / 0,8 s) a cesta svítí (14 / 9 / 6,5 s) a jak široké jsou mezery. Nejmenším se odraz i skok ze skluzu navádí sám.
+- Před každým úsekem je kontrolní bod.
+
 ## Zvraty
 
 1. Kaňkal není zloděj: na začátku přestřihne nitky a celou dobu pomáhá (1-1, 3-2, 5-2).

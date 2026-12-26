@@ -49,7 +49,7 @@ static func _bot(m: Main, l: Level) -> void:
 		var bo: Boss = l.get("boss_"); for h in l.hraci: h.global_position = l.floor_pos(bo.c + Vector3(-3.0, 0, h.por)) + Vector3.UP * .1; h.safe = h.global_position
 		for q in ["r", "b", "y"]: l.player.zas[q] = 3
 		b.boss(bo)
-	else: l.solve(b)
+	else: l.useky.projdi(b)
 	var t0 := Time.get_ticks_msec(); var lim := float(Game.args.get("limit", "900"))
 	while not l.finished and b.fail == "" and l.time < lim: await m.get_tree().physics_frame
 	b.release(); if l.has_node("stin"): print("VYSLEDEK hracu=%d bublin=%d preneseno=%d neseni=%d" % [l.hraci.size(), l.get_node("stin").bubliny, b.preneseno, l.get_node("stin").neseni])

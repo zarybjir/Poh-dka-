@@ -67,3 +67,4 @@ Každá postava visí na nitkách role, kterou jí Vypravěč napsal. Děti ji v
 - 2026-12-26: Každý hráč si volí ovladač a rozložení Xbox nebo Nintendo (přání uživatele). Kdo se přidá pravým tlačítkem, má rozložení Nintendo nastavené rovnou.
 - 2026-12-26: Souboj s bossem má tři dějství, každé změní pravidla. Dřív boss opakoval jeden vzorec až do konce.
 - 2026-12-26: Každý svět je z jiné hmoty, kterou dítě zná z domova (podnět uživatele: „Prostředí mi připadá dost generické“): les = dort a sladkosti, mlýn = porcelán s cibulákem, jeskyně = škrabací obrázek a pastelky, led = peřiny a pletení, zámek = knihy. Dřív měly všechny stejnou trávu, stěny, bránu, kašnu a lampu, lišila se jen barva.
+- 2026-12-26: Každý svět má vlastní způsob pohybu odvozený z hmoty (nápad uživatele: „prostředí by mohlo vyžadovat jiné vzorce pohybu“). 24 úseků, dva v každé běžné úrovni a jeden před bossem, v 1-1 jen jeden na konci. Tabulka v PARTITURA.md.
