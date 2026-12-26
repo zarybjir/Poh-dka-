@@ -1,6 +1,6 @@
 **Ztracené barvy** je pohádková 3D plošinovka s hádankami pro děti od 6 let, s mladším sourozencem i od 3, pro jednoho až tři hráče u jedné obrazovky. Skřítek Kaňkal rozlil v knize pohádek inkoust a barvy zmizely. Anička, Kubík a Lucinka je vracejí kouzelným štětcem.
 
-5 světů, 15 úrovní, 5 soubojů s bossy, tajné stránky, bonusy a 4 obtížnosti. Každé dítě má svou.
+5 světů, každý z jiné hmoty (dort, porcelán, škrabací obrázek, peřiny, knihy), 15 úrovní, 5 soubojů s bossy, tajné stránky, bonusy a 4 obtížnosti. Každé dítě má svou.
 
 ## Instalace (SteamOS, Lenovo Legion Go S, Steam Deck, jiný Linux x86_64)
 V režimu plochy otevřít Konsole a vložit:

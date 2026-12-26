@@ -2,6 +2,20 @@
 
 Vlněné děti v papírovém světě, kde je inkoust živel. Krajina jsou natržené vrstvy papíru, kaňky mokrý lesklý inkoust, obloha je vidět v odrazech a na vyhlídkách. Každá úroveň má **jednu věc, kterou by dítě druhý den popsalo jednou větou**. Musí být obří, mít nápad, světlo a pohyb, a patřit do příběhu.
 
+## Hmoty světů
+
+| Svět | Stěny | Zem | Cesta | Brána, kašna, lampa, bedna | Porost |
+|---|---|---|---|---|---|
+| les | patra dortu, krém, stékající poleva | pistáciový krém se zdobením | sušenky | cukrové hole, čokoládová fontána, vafle | lízátka, cukrová vata, dortíky, želé |
+| mlyn | naskládané talíře, cibulák | porcelán s modrou malbou | krajka na modrém ubrusu | komíny ze šálků, čajník, lžičky, plechovka na čaj | šálky, konvice, lžičky, kostky cukru |
+| jeskyne | černá plocha s duhovými vrypy | klikyháky | vyškrábaná duha | voskovky a pastelky, kelímek se štětci, krabička pastelek | obří pastelky, hobliny z ořezávátka (ne v aréně, mají barvu ohně) |
+| led | naskládané peřiny s kanafasem | prošívaná deka s knoflíky | led, záplaty | pletené sloupky a jehlice, hrnek kakaa, dárek | pletené smrky, polštáře, klubka |
+| zamek | hřbety a ořízky knih | popsané stránky | červená stužka | stohy knih a pera, kalamář, balík knih | knihy, papírky |
+
+- Povrch a stěny počítá `shaders/hmoty.gdshaderinc` z polohy ve světě, tvar řezu stěny je v `Teren.REZ`. Svět si hmotu volí v `Styly.S.<svět>.hmota`.
+- Věc s vlastní podobou pro svět se jmenuje `<věc>__<svět>.glb`, `Mats.model` ji najde sám. Modely: `tools/modely/svety.py`.
+- V jeskyni nesmí být zem úplně černá, jinak na ní zmizí kaňky.
+
 | Úroveň | Věta, kterou si hráč odnese | Kde |
 |---|---|---|
 | 1-1 | „Za kopcem stálo pero velké jako věž a z něj kapal inkoust.“ | vyhlídka na schodech |

@@ -2,7 +2,7 @@ extends Node3D
 ## Náhled modelů skutečným stínováním hry. MODELY="a,b,c" STYL=les ROZESTUP=2 UHEL=38 OTOC=0 OUT=x.png [ANIM=chuze T=0.3]
 func ev(k: String, d: String) -> String: return OS.get_environment(k) if OS.has_environment(k) else d
 func _ready() -> void:
-	var st: Dictionary = Styly.S[ev("STYL", "les")].duplicate(); st.mlha_y = -50.0
+	Mats.svet = ev("STYL", "les"); var st: Dictionary = Styly.S[ev("STYL", "les")].duplicate(); st.mlha_y = -50.0
 	var we := WorldEnvironment.new(); we.environment = Styly.environment(st); add_child(we); add_child(Styly.sun(st))
 	var L := ev("MODELY", "").split(","); var g := float(ev("ROZESTUP", "2")); var cols := int(ev("SLOUPCU", str(ceili(sqrt(L.size() * 1.6))))); var rows := ceili(float(L.size()) / cols)
 	var fl := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(200, 200); fl.mesh = pm

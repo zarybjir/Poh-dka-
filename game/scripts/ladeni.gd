@@ -18,9 +18,14 @@ static func run(m: Main) -> void:
 	for s: String in Game.args.get("mista", "%s:%s" % [Game.args.get("x", str(l.start_p.x)), Game.args.get("z", str(l.start_p.z))]).split(","):
 		var q := s.split(":"); var x := float(q[0]); var z := float(q[1]); l.player.global_position = Vector3(x, float(q[2]) if q.size() > 2 else maxf(l.floor_at(x, z), -3.0), z); l.player.inv = 99; l.player.frozen = true; l.player.set_physics_process(false); l.player.rig.visible = true; l.cam.jump_to(l.player.global_position); l.cam.target = l.player.global_position
 		if Game.args.has("vez") and l.hraci.size() > 1: l.hraci[1].global_position = l.player.global_position; l.player.vezmi(l.hraci[1])
+		if Game.args.has("bez_nepratel"): for en in l.enemies: en.queue_free()
+		if Game.args.has("bez"): for qq in l.ter.get_children(): if (Game.args.bez == "porost") == (qq is MultiMeshInstance3D) and qq is GeometryInstance3D: qq.visible = false
 		if Game.args.has("hadanka"): Game.test = false; l.hud.ask(Game.args.hadanka, Hadanky.H[Game.args.hadanka], 1.0)
 		if Game.args.has("lampa") and not l.lamps.is_empty(): l.lamps[0].global_position = l.player.global_position + Vector3(.5, .4, 0)
-		await m.get_tree().create_timer(float(Game.args.get("cas", ".7"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_%d.png" % n if n > 0 else ".png")); print("KRESLENI ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " volání, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, " tis. trojúhelníků, paměť ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576, " MB"); n += 1
+		for i in 3: await RenderingServer.frame_post_draw
+		RenderingServer.render_loop_enabled = false; await m.get_tree().create_timer(float(Game.args.get("cas", ".7"))).timeout; RenderingServer.render_loop_enabled = true; for i in 3: await RenderingServer.frame_post_draw
+		m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_%d.png" % n if n > 0 else ".png")); var zm := Time.get_ticks_msec(); for i in 6: await RenderingServer.frame_post_draw
+		print("KRESLENI ", (Time.get_ticks_msec() - zm) / 6, " ms, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " volání, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, " tis. trojúhelníků, paměť ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576, " MB"); n += 1
 	# --chuze=x:z,x:z [--pouzij=x:z] --serie=počet --krok=s : hráč projde body a snímá se to
 	if Game.args.has("chuze"):
 		RenderingServer.render_loop_enabled = false; l.player.frozen = false; l.player.set_physics_process(true); var b := Bot.new(); b.L = l; l.add_child(b); _projdi(b); Game.args.volej = "began" if Game.args.has("serie") else ""

@@ -158,7 +158,7 @@ func cond(e: String) -> bool:
 
 # ---------------------------------------------------------------- spuštění
 func prepare() -> void:     # běží ve vlákně
-	styl = Styly.S[Game.WORLDS[world]].duplicate(true); styl.svet = Game.WORLDS[world]; styl.doba = clampi(int(id[2]) - 1, 0, 2); build(); ter.styl = styl; ter.build()
+	styl = Styly.S[Game.WORLDS[world]].duplicate(true); styl.svet = Game.WORLDS[world]; Mats.svet = styl.svet; styl.doba = clampi(int(id[2]) - 1, 0, 2); build(); ter.styl = styl; ter.build()
 	for c in ter.cells: min_y = minf(min_y, ter.cells[c][0])
 	_scatter(); _water(); if Game.hraci.size() > 1: _zmer()
 func _ready() -> void:
@@ -440,7 +440,7 @@ func finish() -> void:
 func ended() -> void: pass
 
 # ---------------------------------------------------------------- porost a voda
-const NIZKE := ["trs_travy", "trs_kytky", "trs_jetel", "kaminky", "papirky"]
+const NIZKE := ["trs_travy", "trs_kytky", "trs_jetel", "kaminky", "papirky", "pusinky", "cukr", "hobliny", "knofliky"]
 func _scatter() -> void:
 	var r := RandomNumberGenerator.new(); r.seed = hash(id); var pos := {}; var big: Array[Vector2] = []
 	var put := func(list: Array, x: float, y: float, z: float, s: float):
@@ -455,7 +455,7 @@ func _scatter() -> void:
 		elif r.randf() < .30 and not _reserved(p, 1.2): put.call(styl.blizko, p.x, h - .02, p.y, 1.0)
 		if r.randf() < styl.get("hustota_venku", .5): put.call(styl.trava, c.x + r.randf(), h, c.y + r.randf(), 1.0)
 	# v aréně bosse rostou jen nízké věci, aby nezakryly varovné kruhy
-	var bo: Boss = get("boss_"); var bs := Vector2(1e6, 0); var nizke: Array = styl.trava.filter(func(q): return q[0] in NIZKE)
+	var bo: Boss = get("boss_"); var bs := Vector2(1e6, 0); var nizke: Array = styl.trava.filter(func(q): return q[0] in NIZKE and q[0] != "hobliny")      # hobliny mají barvu ohnivých pruhů
 	if bo: bs = Vector2(bo.p.stred[0], bo.p.stred[1]) if bo.p.has("stred") else Vector2(bo.position.x, bo.position.z)
 	keys = ter.cells.keys(); keys.sort()
 	for c: Vector2i in keys:

@@ -51,7 +51,10 @@ static func apply(n: Node, vzdy := false, jm := "") -> void:
 	for c in n.get_children(): apply(c, vzdy, jm)
 
 static var _scn := {}
+## Svět, ve kterém se staví: věc může mít vlastní podobu, model <věc>__<svět> (tools/modely/svety.py).
+static var svet := ""
 static func model(nm: String, vzdy := false) -> Node3D:
+	if svet != "" and has(nm + "__" + svet): nm += "__" + svet
 	if not _scn.has(nm):
 		var p := "res://models/%s.glb" % nm
 		_scn[nm] = load(p) if ResourceLoader.exists(p) else null
@@ -67,6 +70,7 @@ static func has(nm: String) -> bool: return ResourceLoader.exists("res://models/
 ## Sloučená síť modelu pro MultiMesh (s materiály).
 static var _mm := {}
 static func mesh(nm: String) -> Mesh:
+	if svet != "" and has(nm + "__" + svet): nm += "__" + svet
 	if _mm.has(nm): return _mm[nm]
 	var r := model(nm); var out := ArrayMesh.new(); var st := {}
 	_collect(r, Transform3D.IDENTITY, st)

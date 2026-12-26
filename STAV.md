@@ -1,5 +1,5 @@
 # Stav prací
-Stav: hra je hotová a vydaná. Poslední velká změna: vlastní obtížnost pro každé dítě, nošení na zádech, výběr ovladače a rozložení, souboje s bossy ve třech dějstvích (2026-12-26)
+Stav: hra je hotová a vydaná. Poslední velká změna: vlastní obtížnost pro každé dítě, nošení na zádech, výběr ovladače a rozložení, souboje s bossy ve třech dějstvích, každý svět z vlastní hmoty (2026-12-26)
 
 ## Proměna vzhledu (rozhodnutí)
 Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, příze, pletenina, šála podle barvy hráče. Kaňky = mokrý lesklý inkoust.

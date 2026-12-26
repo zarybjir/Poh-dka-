@@ -3,6 +3,8 @@ render_mode diffuse_lambert, specular_disabled;
 #include "ton.gdshaderinc"
 #include "odlesk.gdshaderinc"
 #include "hlubina.gdshaderinc"
+#include "hmoty.gdshaderinc"
+uniform int hmota = 0;
 uniform sampler2D t_zaklad : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_cesta : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_dlazba : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -28,10 +30,13 @@ void fragment() {
 		vec3 big = texture(g_sum, wp.xz * .021).rgb;
 		vec3 g = trirovina(t_zaklad, wp, n, .22) * odstin_zaklad * mix(vec3(.88, .95, .92), vec3(1.08, 1.03, .92), big.r) * mix(odstin_venku, vec3(1.), m.a);
 		vec3 c = texture(t_cesta, wp.xz * .24).rgb * odstin_cesta; float lm = smoothstep(.55, .59, m.r + r) * (1. - smoothstep(.76, .80, m.r + r)); c = mix(c, lem_cesty.rgb * (.8 + .4 * s.r), lm * lem_cesty.a); vec3 d = texture(t_dlazba, wp.xz * .26).rgb;
+		if (hmota > 0) { vec3 od2 = mix(odstin_venku, vec3(1.), m.a) * mix(.92, 1.06, big.r); if (n.y > .75) { g = vrsek_zaklad(hmota, wp.xz, s, g) * od2; c = vrsek_cesta(hmota, wp.xz, s, c); d = vrsek_dlazba(hmota, wp.xz, s, d); } else g = (hmota == 1 ? S(1., .97, .95) : hmota == 2 ? S(.90, .72, .34) : hmota == 3 ? duha(wp.x * .035 - wp.z * .028 + s.b * .3) : hmota == 4 ? S(.95, .95, 1.) : S(.62, .20, .26)) * od2; }
 		float kc = smoothstep(.46, .54, m.r + r) * step(.5, n.y), kd = smoothstep(.46, .54, m.b + r * .6) * step(.5, n.y);
 		float ed = smoothstep(.30, .46, m.r + r) * (1. - kc);  // tmavší lem trávy u cesty
 		if (led > .5 && kc > .01) c = mix(c, hlubina(wp, VIEW, INV_VIEW_MATRIX), .86);
 		a = mix(g * (1. - ed * .22), c, kc); a = mix(a, d, kd); zr = mix(mix(lesk.x, lesk.y, kc), lesk.z, kd) * step(.9, n.y); ao = mix(.62, 1., smoothstep(0., 1., m.g)) * mix(.80, 1., COLOR.g);
+	} else if (hmota > 0) {
+		vec3 s = texture(g_sum, vec2(wp.x + wp.z, wp.y) * .13).rgb; a = stena(hmota, wp.x + wp.z, wp.y - .003, COLOR.b * 2., COLOR.a * 2., n, s); ao = COLOR.g;
 	} else {              // stěna = stoh natržených papírů, každý má svou barvu, světlý roztřepený okraj a stín pod ním
 		float vr = floor(COLOR.b * 42.5 + .5), t = COLOR.a, k = vr * .17; vec3 s = texture(g_sum, vec2(wp.x - wp.z, wp.y * .4 + vr * .37) * .22).rgb;
 		a = k < 1. ? mix(v0, v1, k) : k < 2. ? mix(v1, v2, k - 1.) : k < 3. ? mix(v2, v3, k - 2.) : mix(v3, v4, clamp(k - 3., 0., 1.));

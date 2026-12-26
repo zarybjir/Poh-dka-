@@ -134,6 +134,7 @@ func build() -> void:
 	for k in ["odstin_zaklad", "odstin_bok", "odstin_venku", "odstin_cesta", "lem_cesty", "roztrepeni", "lesk", "led"]:
 		if styl.has(k): mt.set_shader_parameter(k, styl[k])
 	var vv: Array = styl.get("vrstvy", []); for i in vv.size(): mt.set_shader_parameter("v%d" % i, vv[i])
+	mt.set_shader_parameter("hmota", int(styl.get("hmota", 0)))
 	mt.set_shader_parameter("mapa", ImageTexture.create_from_image(mapa_img)); mt.set_shader_parameter("mapa_rect", Vector4(_ox, _oz, 1.0 / _w, 1.0 / _h))
 	for k in _bufs:
 		var u: Buf = _bufs[k]
@@ -189,6 +190,7 @@ func _off(p: Vector3, y: float) -> float:
 func _wall(u: Buf, a: Vector3, b: Vector3, h: float, hp: float, hn: float) -> void:
 	var ga := _grad(a, h); var gb := _grad(b, h)
 	if (b - a).cross(Vector3.UP).dot(ga + gb) < 0.0: var t := a; a = b; b = t; t = ga; ga = gb; gb = t
+	if int(styl.get("hmota", 0)) > 0: _stena(u, a, b, ga, gb, h, hp, hn); return
 	var n := maxi(1, roundi((h - hp) / VRST)); var bot: float = styl.get("dno", -5.0); var ph := roundi((float(styl.get("vrch", 0.0)) - h) / VRST); var oa_ := 0.0; var ob_ := 0.0
 	for i in n:                                      # vrstvy papíru: každá trčí jinak daleko a má mezi sebou římsu
 		var ya := h - (h - hp) * (float(i) / n); var yb := h - (h - hp) * (float(i + 1) / n); var wa := _n.get_noise_2d(a.x * 60.0, a.z * 60.0 + i * 37.0) * .07; var wb := _n.get_noise_2d(b.x * 60.0, b.z * 60.0 + i * 37.0) * .07; var l := absi(ph + i) % 40
@@ -198,13 +200,49 @@ func _wall(u: Buf, a: Vector3, b: Vector3, h: float, hp: float, hn: float) -> vo
 		var p0 := Vector3(a.x, ya + ta, a.z) + ga * ea; var p1 := Vector3(b.x, yb + wb, b.z) + gb * eb; var p2 := Vector3(b.x, ya + tb, b.z) + gb * eb; var p3 := Vector3(a.x, yb + wa, a.z) + ga * ea
 		if i > 0: _q(u, Vector3(a.x, ya + ta, a.z) + ga * oa_, Vector3(b.x, ya + tb, b.z) + gb * ob_, p2, p0, Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP, Color(0, g0, l * 6 / 255.0, .0), Color(0, g0, l * 6 / 255.0, .0))
 		_q(u, p0, p2, p1, p3, ga, gb, gb, ga, Color(0, g0, l * 6 / 255.0, 0), Color(0, g1, l * 6 / 255.0, 1)); oa_ = ea; ob_ = eb
+	_previs(u, a, b, ga, gb, h, hp, hn, _off(a, h), _off(b, h))
+## Stěna z hmoty světa: řez se opakuje po metru výšky, takže patra navazují i přes různě vysoké terasy.
+## Body řezu [hloubka pod celým metrem, vyložení], hladke = zaoblené normály.
+const REZ := {
+	1: [[0, .02], [.33, .02], [.36, .11], [.44, .11], [.47, .02], [.83, .02], [.86, .09], [.94, .09], [.97, .02], [1, .02]],
+	2: [[0, .17], [.03, .18], [.09, .08], [.28, .0], [.5, -.02], [.5, .17], [.53, .18], [.59, .08], [.78, .0], [1, -.02]],
+	3: [[0, .07], [.5, .07], [.5, .0], [1, .0]],
+	4: [[0, .0], [.05, .10], [.13, .17], [.25, .20], [.37, .17], [.45, .10], [.5, .0], [.55, .10], [.63, .17], [.75, .20], [.87, .17], [.95, .10], [1, .0]],
+	5: [[0, .10], [.047, .10], [.047, .02], [.313, .02], [.313, .10], [.396, .10], [.396, .02], [.604, .02], [.604, .10], [.687, .10], [.687, .02], [.953, .02], [.953, .10], [1, .10]],
+}
+func _vylozeni(r: Array, t: float) -> float:
+	for i in range(1, r.size()): if t <= r[i][0] and r[i][0] > r[i - 1][0]: return lerpf(r[i - 1][1], r[i][1], (t - r[i - 1][0]) / (r[i][0] - r[i - 1][0]))
+	return r[-1][1]
+func _stena(u: Buf, a: Vector3, b: Vector3, ga: Vector3, gb: Vector3, h: float, hp: float, hn: float) -> void:
+	var hm: int = styl.hmota; var r: Array = REZ[hm]; var hladke := hm in [1, 4]; var cov := maxf(_f(a.x, a.z, hn), _f(b.x, b.z, hn)) if hn < 9000.0 else 0.0; var volna := cov <= .12
+	var body: Array = [[h, _vylozeni(r, ceilf(h) - h)]]; var m := ceilf(h)      # [výška, vyložení] shora dolů
+	var zady := ga.dot(Kamera.DIR) < -.2 and gb.dot(Kamera.DIR) < -.2      # odvrácená stěna: kamera se neotáčí, stačí rovná
+	while m > hp and not zady:
+		for q in r:
+			var y: float = m - q[0]
+			if y < h - .001 and y > hp + .001 and not (q[0] == 1 and hm != 2 and hm != 3): body.append([y, q[1]])
+		m -= 1.0
+	body.append([hp, _vylozeni(r, ceilf(hp + .0001) - hp)]); var no: Array = []
+	for i in body.size() - 1: var dy: float = body[i][0] - body[i + 1][0]; var d: float = body[i + 1][1] - body[i][1]; no.append(Vector2(dy, d).normalized() if dy > .0005 or absf(d) > .0005 else Vector2(1, 0))
+	var mx := clampf((h - hp) * .5, 0, 1) if volna else 0.0
+	for i in body.size() - 1:
+		var y0: float = body[i][0]; var y1: float = body[i + 1][0]; var o0: float = body[i][1]; var o1: float = body[i + 1][1]; var n0: Vector2 = no[i]; var n1: Vector2 = no[i]
+		if hladke and i > 0 and n0.dot(no[i - 1]) > .1: n0 = (n0 + no[i - 1]).normalized()
+		if hladke and i < no.size() - 1 and n1.dot(no[i + 1]) > .1: n1 = (n1 + no[i + 1]).normalized()
+		var c0 := Color(0, .72 + .28 * (y0 - hp) / (h - hp), clampf((h - y0) * .5, 0, 1) if volna else 1.0, mx); var c1 := Color(0, .72 + .28 * (y1 - hp) / (h - hp), clampf((h - y1) * .5, 0, 1) if volna else 1.0, mx)
+		_q(u, Vector3(a.x, y0, a.z) + ga * o0, Vector3(b.x, y0, b.z) + gb * o0, Vector3(b.x, y1, b.z) + gb * o1, Vector3(a.x, y1, a.z) + ga * o1, ga * n0.x + Vector3.UP * n0.y, gb * n0.x + Vector3.UP * n0.y, gb * n1.x + Vector3.UP * n1.y, ga * n1.x + Vector3.UP * n1.y, c0, c1)
+	if not volna: return
+	var o: float = body[0][1]; var C := Color(1, 1, 0); var U := Vector3.UP
+	if o > .0: _q(u, a + U * .004, b + U * .004, b + gb * o + U * .004, a + ga * o + U * .004, U, U, U, U, C, C)
+	if hm == 1 or hm == 3: _previs(u, a, b, ga, gb, h, hp, hn, o - .05, o - .05)
+func _previs(u: Buf, a: Vector3, b: Vector3, ga: Vector3, gb: Vector3, h: float, hp: float, hn: float, za: float, zb: float) -> void:
 	# převis: jen kde nad hranou nestojí další patro
 	var cov := maxf(_f(a.x, a.z, hn), _f(b.x, b.z, hn)) if hn < 9000.0 else 0.0
 	if cov > .12 or h - hp < .2: return
 	var pv: float = styl.get("previs", 1.0)
 	if pv <= 0.0: return
 	var da := (.10 + .16 * absf(_n.get_noise_2d(a.x * 190.0, a.z * 190.0) * 2.2)) * pv; var db := (.10 + .16 * absf(_n.get_noise_2d(b.x * 190.0, b.z * 190.0) * 2.2)) * pv
-	var oa := _off(a, h) + .09; var ob := _off(b, h) + .09; var U := Vector3.UP
+	var oa := za + .09; var ob := zb + .09; var U := Vector3.UP
 	var a0 := a + U * .012; var b0 := b + U * .012; var a1 := a + ga * oa * .75 - U * .015; var b1 := b + gb * ob * .75 - U * .015
 	var a2 := a + ga * (oa + .03) - U * .09; var b2 := b + gb * (ob + .03) - U * .09; var a3 := a + ga * (oa - .01) - U * (.09 + da); var b3 := b + gb * (ob - .01) - U * (.09 + db)
 	var n1a := (ga * .5 + U).normalized(); var n1b := (gb * .5 + U).normalized(); var n2a := (ga + U * .35).normalized(); var n2b := (gb + U * .35).normalized()
