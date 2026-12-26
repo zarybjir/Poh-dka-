@@ -16,17 +16,20 @@ zkus() {
   for _ in $(seq 60); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
   adb root > /dev/null; sleep 3; adb wait-for-device
   adb shell settings put secure immersive_mode_confirmations confirmed
-  adb install "$A" | tail -1; adb logcat -c; adb shell am start -W -n "$(adb shell cmd package resolve-activity --brief $H | tail -1 | tr -d '\r')" | tail -2
-  local tich=0 pred=0 n
-  for i in $(seq 40); do
+  sleep 25; adb install "$A" | tail -1; local act; act="$(adb shell cmd package resolve-activity --brief $H | tail -1 | tr -d '\r')"
+  local tich=0 pred=0 n start=1; adb logcat -c; adb logcat -G 8M; adb shell am start -W -n "$act" | grep Time
+  for i in $(seq 44); do
     sleep 5; adb exec-out screencap -p > "$D/$g-$(printf %02d "$i").png"; adb logcat -d > "$L"
     grep -q "stránku příběhu" "$L" && { ok=0; break; }
+    if [ -z "$(adb shell pidof $H)" ] && [ $start -lt 3 ]; then
+      echo "--- start $start skončil sám"; n=$(grep -oE "Start proc [0-9]+:$H" "$L" | tail -1 | grep -oE "[0-9]+" | head -1)
+      awk -v p="$n" '$3==p' "$L" | tail -45 | cut -c20-220; grep -E "ActivityTaskManager|ActivityManager|WindowManager: .*relaunch|Config changes" "$L" | grep -E "relaunch|Config|died|ztracene" | cut -c1-260 | tail -12
+      start=$((start + 1)); adb logcat -c; adb shell am start -W -n "$act" | grep Time; continue
+    fi
     n=$(grep -c "res://dot" "$L"); if [ "$n" = "$pred" ]; then tich=$((tich + 1)); else tich=0; pred=$n; fi; [ $tich -ge 14 ] && break      # minuta ticha
   done
   sleep 8; local p; p=$(adb shell pidof $H | tr -d '\r'); echo "proces po konci: ${p:-žádný}"
   grep -E " [VDIWEF] (godot|Godot)" "$L" | grep -v "RID\|leaked" | grep -E "Vulkan|res://|ERROR|SCRIPT|SHADER|at:|MainLoop" | cut -c32-250 | awk '!v[$0]++' | head -70
-  [ $ok = 0 ] || { echo "--- proč hra skončila"; grep -E "ztracenebarvy|ActivityManager.*(died|Kill|ANR)|lowmemorykiller|DEBUG +:|libc +:|tombstone|FATAL|Fatal signal|AndroidRuntime" "$L" | grep -v "GodotActivity\|PackageManager\|dex2oat" | cut -c1-230 | head -70; }
-  [ $ok = 0 ] || [ -z "$p" ] || adb shell debuggerd -b "$p" | grep -vE "^$|^ABI|^Build" | grep -A9 -E "GLThread|RenderThread|VkThread|Vk|WorkerThread 0|\"Thread-" | cut -c1-170 | head -90
   grep -qE "CHYBA|FATAL EXC|Fatal signal|SCRIPT ERROR|SHADER ERROR" "$L" && ok=1
   python3 - "$D/$g" << 'P'
 import sys, glob, io, base64
