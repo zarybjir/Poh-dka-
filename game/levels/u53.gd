@@ -85,7 +85,7 @@ func _nekonec(r: Array) -> void:
 	scena(Vector3(61.4, 2.0, -3.0)); zoom = 40.0; await cekej(.5); for q in sok + pis: q.visible = false
 	await kon.nekonec(); Zvuk.music("zaver"); malba.splash(Vector3(58, 0, 0), 80.0, 26.0); create_tween().tween_property(_slunce, "light_energy", 2.6, dl(2.5)); create_tween().tween_property(_slunce, "light_color", Color(1, .84, .66), dl(2.5)); create_tween().tween_property(_env.environment, "ambient_light_energy", 1.0, dl(2.5)); await rekni("s53_9"); await rekni("s53_10")
 	# druhý zvrat: Jiskra je začátek, protějšek slova konec
-	cam.focus = jiskra.global_position; zoom = 17.0; create_tween().tween_property(jiskra, "scale", Vector3.ONE * 1.7, dl(1.2)).set_trans(Tween.TRANS_BACK); Zvuk.play("promena"); burst(jiskra.global_position, Color(1, .9, .5), 40, "hvezda"); await rekni("ji_1"); await rekni("ji_2"); cam.focus = Vector3(61.4, 2.0, -3.0); zoom = 36.0; await rekni("ji_3"); await rekni("ji_4")
+	cam.focus = jiskra.global_position; zoom = 11.0; create_tween().tween_property(jiskra, "scale", Vector3.ONE * 1.7, dl(1.2)).set_trans(Tween.TRANS_BACK); Zvuk.play("promena"); burst(jiskra.global_position, Color(1, .9, .5), 40, "hvezda"); await rekni("ji_1"); await rekni("ji_2"); cam.focus = Vector3(61.4, 2.0, -3.0); zoom = 36.0; await rekni("ji_3"); await rekni("ji_4")
 	var k: Rig = herci.get("kankal"); var n: Nitky = get_meta("ka_nit"); if is_instance_valid(n): n.strihni(9)
 	if is_instance_valid(k): k.set_meta("nitky", false); await dojdi(k, 62.4, 2.0, .7, .6); cam.focus = Vector3(60, 1.5, 0); zoom = 27.0; await rekni("kankal_4"); await stripek("u53", k); k.pose = "jasa"
 	for g in r + pra: if is_instance_valid(g): g.pose = "jasa"
