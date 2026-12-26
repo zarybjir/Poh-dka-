@@ -65,6 +65,18 @@
 "hash": "c2268973b5c48ab3",
 "zdroj": "gemini"
 },
+"brat_1": {
+"cer": 0.0,
+"delka": 5.44,
+"hash": "4f73eb6932c0b9a7",
+"zdroj": "gemini"
+},
+"brat_plno": {
+"cer": 0.0,
+"delka": 3.5,
+"hash": "6ff4f4bb79019a71",
+"zdroj": "gemini"
+},
 "brcal_1": {
 "cer": 0.0,
 "delka": 7.1,
@@ -383,6 +395,36 @@
 "hash": "8709813cbb71ed81",
 "zdroj": "gemini"
 },
+"kap_1": {
+"cer": 0.0,
+"delka": 3.58,
+"hash": "00cc211279f97fe1",
+"zdroj": "gemini"
+},
+"kap_2": {
+"cer": 0.0,
+"delka": 5.98,
+"hash": "cff5c7299523baa2",
+"zdroj": "gemini"
+},
+"kap_3": {
+"cer": 0.0,
+"delka": 7.94,
+"hash": "f8e9f5863c3282fb",
+"zdroj": "gemini"
+},
+"kap_4": {
+"cer": 0.0,
+"delka": 6.88,
+"hash": "59fc2e44f0f09ef9",
+"zdroj": "gemini"
+},
+"kap_4b": {
+"cer": 0.0,
+"delka": 5.57,
+"hash": "e4dce7a38bc93864",
+"zdroj": "gemini"
+},
 "lava_1": {
 "cer": 0.0,
 "delka": 3.52,
@@ -545,6 +587,12 @@
 "hash": "b226200e766a2102",
 "zdroj": "gemini"
 },
+"pijak_1": {
+"cer": 0.0,
+"delka": 4.43,
+"hash": "1e01b6e15c437158",
+"zdroj": "gemini"
+},
 "pomoc_anicka": {
 "cer": 0.0,
 "delka": 3.65,
@@ -561,6 +609,12 @@
 "cer": 0.0,
 "delka": 2.88,
 "hash": "af2ecdf994327792",
+"zdroj": "gemini"
+},
+"prem_1": {
+"cer": 0.0,
+"delka": 4.59,
+"hash": "570a35cf7bc8a869",
 "zdroj": "gemini"
 },
 "princezna_1": {
@@ -1463,6 +1517,12 @@
 "hash": "3c26dd669eb25d72",
 "zdroj": "gemini"
 },
+"u41_prem": {
+"cer": 0.0,
+"delka": 5.79,
+"hash": "d3a925c7128eb4b3",
+"zdroj": "gemini"
+},
 "u41_snehulak": {
 "cer": 0.0,
 "delka": 3.2,
@@ -1521,6 +1581,12 @@
 "cer": 0.0,
 "delka": 3.0,
 "hash": "43cc9c7ceedd11d9",
+"zdroj": "gemini"
+},
+"u43_prem": {
+"cer": 0.0,
+"delka": 6.46,
+"hash": "58b90cb43b180562",
 "zdroj": "gemini"
 },
 "u43_princezna": {
@@ -1599,6 +1665,18 @@
 "cer": 0.0,
 "delka": 2.87,
 "hash": "f1791acc13c385a3",
+"zdroj": "gemini"
+},
+"u52_prem": {
+"cer": 0.0,
+"delka": 4.68,
+"hash": "311ba5391496f539",
+"zdroj": "gemini"
+},
+"u52_prem2": {
+"cer": 0.0,
+"delka": 4.36,
+"hash": "e762d967d5db1ce3",
 "zdroj": "gemini"
 },
 "u52_stonek": {

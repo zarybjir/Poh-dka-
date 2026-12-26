@@ -17,9 +17,13 @@ func klouze() -> bool: return p.get("druh", "") == "led" or bar == "b"
 func paintable() -> bool: return L.ma_paletu() and p.get("druh", "") != "led" and not moving and not floating
 func painted(q: Hrac) -> void:
 	if q.boj or L.time - _od < .5 or q.color == "" and bar == "": return
-	var c := q.color; var st := bar; _od = L.time
-	if st != "": _odbarvi(); q.pridej(st); Zvuk.play("vysati", 1.3, -4); L.burst(global_position + Vector3.UP * .8, Hra.c(st), 12)
-	if c != "" and c != st: q.utrat(c); obarvi(c)
+	var st := bar; var r := q.smichej(st); _od = L.time
+	if r[0] == st: nope(); return
+	if not q.prijme(r[1]): nope(); L.jiskra_say("brat_plno"); return
+	if st != "": _odbarvi()
+	if r[1] != "": q.pridej(r[1]); Zvuk.play("vysati", 1.3, -4); L.burst(global_position + Vector3.UP * .8, Hra.c(r[1]), 12)
+	if r[2] != "": q.utrat(r[2])
+	if r[0] != "": obarvi(r[0])
 var _od := -9.0
 func obarvi(c: String) -> void:
 	bar = c; Mats.tint(m, Color.WHITE.lerp(Hra.c(c), .75)); Zvuk.play("rozliti", 1.3, -6); L.burst(global_position + Vector3.UP * .8, Hra.c(c), 18); flag_barva(); pop(1.12)

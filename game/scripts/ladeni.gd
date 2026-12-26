@@ -78,6 +78,7 @@ static func screen(m: Main) -> void:
 		"sceny": Fotograf.sceny(m); return
 		"zaver": k = Kniha.new(); k.start_ = "zaver"
 		"kniha": k = Kniha.new(); k.w = int(Game.args.get("svet", "0"))
+		"kapitola": k = Kniha.new(); k.start_ = "kapitola"; k.w = int(Game.args.get("svet", "0")); for i in 3: Game.save.pismena["u%d%d" % [k.w + 1, i + 1]] = [0, 2]
 		"cepice": k = _cepice()
 		"satna": k = Kniha.new(); k.start_ = "satna"
 		"album": k = Kniha.new(); k.start_ = "album"; Game.save.stranky = ["u11", "u12", "u21", "u23", "u31"]; Game.save.kapky = 340; Game.save.zapnuto = ["duha"]

@@ -69,8 +69,9 @@ func _ready() -> void:
 	max_hearts = Hra.diff(5, 4, 3); hearts = max_hearts
 	_bub = MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = .85; s.height = 1.7; _bub.mesh = s; var bm := ShaderMaterial.new(); bm.shader = preload("res://shaders/bublina.gdshader"); _bub.material_override = bm; _bub.position.y = .5; _bub.visible = false; _bub.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_bub)
 func set_color(c: String) -> void:
-	color = c; var b := brush.find_child("barva", true, false) if brush else null
-	if b: Mats.tint(b, Hra.c(c)); 
+	color = c; if c != "": saje = ""
+	var b := brush.find_child("barva", true, false) if brush else null
+	if b: Mats.tint(b, Hra.c(c) if saje == "" else Hra.c(saje).lerp(Color.WHITE, .55))
 	if L and L.hud: L.hud.refresh()
 
 # --- paleta: barvy se nosí s sebou, vybírají a míchají přímo u postavy
@@ -98,6 +99,21 @@ func utrat(c: String) -> void:
 	if int(zas.get(c, 0)) > 0: zas[c] -= 1
 	elif Game.Z_CEHO.has(c): for q in Game.Z_CEHO[c]: zas[q] = maxi(0, int(zas.get(q, 0)) - 1)
 	set_color(color if ma(color) else "")
+var saje := ""             # prázdná sklenička, kterou má vybranou: tuhle barvu bude brát z věcí
+## Co udělá mávnutí s věcí barvy st: [nová barva věci, co se vrátí na paletu, co se z ní vezme].
+## Barva, která ve věci je, se z ní vezme. Barva, která v ní chybí, se do ní přidá. Co smíchat nejde, to se vymění.
+## cil = správná barva věci. V Pohádce suchý štětec pozná sám, co do ní nepatří.
+func smichej(st: String, cil := "") -> Array:
+	var z: Array = Game.Z_CEHO.get(st, []); var c := color
+	if c == "" and saje in z: c = saje
+	elif c == "" and Game.diff == 0 and cil in z: c = z[1 - z.find(cil)]
+	elif c == "" and saje != "" and saje != st and st != "": return [st, "", ""]
+	if c in z: return [z[1 - z.find(c)], c, ""]
+	if c == "" or c == st: return ["", st, ""]
+	if Game.MIX.has(st + c): return [Game.MIX[st + c], "", c]
+	return [c, st, c]
+## Vejde se barva zpátky na paletu? Ve více hráčích nese každý jen jednu.
+func prijme(c: String) -> bool: return c == "" or not spolu() or Game.Z_CEHO.has(c) or unese(c)
 const KOLO := ["r", "o", "y", "g", "b", "p"]      # smíchaná barva leží na kole mezi těmi, ze kterých vznikla
 static func uhel(i: int) -> float: return -PI / 2 + i * PI / 3
 func dalsi() -> void:
@@ -105,8 +121,12 @@ func dalsi() -> void:
 	for k in 6:
 		var c: String = KOLO[(i + 1 + k) % 6]
 		if ma(c): vyber(c); return
-	Zvuk.play("spatna_barva", 1.2, -6)
+	vyber(["r", "y", "b"][(["r", "y", "b"].find(saje) + 1) % 3])      # nic nemá: přepíná, co bude brát
 func vyber(c: String) -> void:
+	if not ma(c) and c in ["r", "y", "b"]:      # prázdná sklenička: štětec bude tuhle barvu brát z věcí
+		saje = c; set_color(""); Zvuk.play("vysati", 1.7, -10)
+		if L.world >= 3: L.jiskra_say("brat_1", true)
+		return
 	if not ma(c):
 		Zvuk.play("spatna_barva", 1.2, -4)
 		if Game.Z_CEHO.has(c): L.hint_color(c)

@@ -1,5 +1,5 @@
 # Stav prací
-Stav: hra je hotová a vydaná. Poslední velká změna: paleta barev, příběh ve střípcích, nutná spolupráce, zvraty v závěru, hlasy z Gemini (2026-12-26)
+Stav: hra je hotová a vydaná. Poslední velká změna: ubírání barev z věcí (4-1, 4-3, 5-2), paleta barev, příběh ve střípcích, nutná spolupráce, zvraty v závěru, hlasy z Gemini (2026-12-26)
 
 ## Proměna vzhledu (rozhodnutí)
 Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, příze, pletenina, šála podle barvy hráče. Kaňky = mokrý lesklý inkoust.

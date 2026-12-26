@@ -16,6 +16,7 @@ func _ready() -> void:
 	_bk.custom_minimum_size = Vector2(1760, 1100); _bk.size = Vector2(1760, 1100); _root.add_child(_bk); var bt := TextureRect.new(); bt.texture = load("res://ui/kniha.png"); bt.size = _bk.size; _bk.add_child(bt); _root.resized.connect(_place); _place.call_deferred(); Zvuk.music("menu"); Zvuk.ambient("")
 	if start_ == "uvod" or (not Game.save.uvod and start_ == "" and not Game.test): story(["uvod_1", "uvod_2", "uvod_3", "uvod_4"], func(): Game.save.uvod = true; Game.store(); page())
 	elif start_ == "zaver": story(["zaver_1", "zaver_2", "zaver_3"], func(): Game.save.zaver = true; Game.store(); w = 4; Main.I.menu())
+	elif start_ == "kapitola": kapitola()
 	elif start_ == "satna": wardrobe()
 	elif start_ == "album": album()
 	elif start_ == "stripky": stripky()
@@ -68,6 +69,45 @@ func story(ids: Array, done: Callable) -> void:
 			if t > .5 and (Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("skok") or Input.is_action_just_pressed("pouzit")): break
 			if t > dur + 1.8 and t > l.text.length() / pis + 1.5: break
 	Zvuk.hush(); done.call()
+## Závěr kapitoly: obrázek světa se vybarví před očima, přibudou tři dokončené stránky a vypravěč otiskne své oblíbené slovo.
+## Slovo KONEC ho prozrazuje (viz 5-3). Ve čtvrté kapitole mu ho Kaňkal škrtne.
+func kapitola() -> void:
+	_mode = "kapitola"; _clear(); var tk := _tok; Zvuk.music("vitezstvi"); Zvuk.play("stranka"); var v := "kap_%d" % (w + 1)
+	var pic := _pic("svet_%d" % (w + 1), Rect2(80, 220, 770, 620), false); _bk.add_child(pic); var ma: ShaderMaterial = pic.material; _lab(Game.WORLD_NAMES[w], Rect2(80, 90, 760, 110), 78, Ui.title(), Color(.55, .16, .14))
+	var y := 96.0; var st := []
+	for i in range(1, 4):
+		var id := "u%d%d" % [w + 1, i]; var r := Control.new(); r.position = Vector2(935, y); r.size = Vector2(730, 190); r.pivot_offset = Vector2(150, 95); r.scale = Vector2.ZERO; _bk.add_child(r); r.add_child(_pic(id, Rect2(0, 0, 280, 186), true)); var l := Ui.label(NAMES[id], 40); l.position = Vector2(300, 0); l.size = Vector2(430, 100); l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.add_child(l)
+		var got: Array = Game.save.pismena.get(id, [])
+		for q in 3: var t := Ui.icon("pismeno_" + Hud.LET(id, q), 74); t.position = Vector2(300 + q * 80, 104); t.modulate = Color.WHITE if (q in got or float(q) in got) else Color(.25, .2, .3, .28); r.add_child(t)
+		st.append(r); y += 206
+	var b := Ui.button("Další kapitola", func(): Main.I.book(w + 1)); b.position = Vector2(1130, 950); b.visible = false; _bk.add_child(b)
+	await get_tree().create_timer(.9).timeout; if tk != _tok: return
+	Zvuk.play("rozliti"); create_tween().tween_method(func(x: float): ma.set_shader_parameter("barva", x), 0.0, 1.0, 2.6)
+	for r: Control in st:
+		await get_tree().create_timer(.45).timeout; if tk != _tok: return
+		create_tween().tween_property(r, "scale", Vector2.ONE, .35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); Zvuk.play("kapka", 1.0 + st.find(r) * .25)
+	await get_tree().create_timer(.9).timeout; if tk != _tok: return
+	await _rekni(v, Rect2(935, 716, 730, 220), tk); if tk != _tok: return
+	var ko := _lab("KONEC", Rect2(150, 400, 640, 220), 165, Ui.title(), Color(.72, .10, .12)); ko.add_theme_color_override("font_outline_color", Color(1, .97, .88)); ko.add_theme_constant_override("outline_size", 34); ko.autowrap_mode = TextServer.AUTOWRAP_OFF; ko.pivot_offset = Vector2(320, 110); ko.rotation = -.14; ko.scale = Vector2.ONE * 2.6; ko.modulate.a = 0.0
+	var tw := create_tween(); tw.tween_property(ko, "modulate:a", 1.0, .08); tw.parallel().tween_property(ko, "scale", Vector2.ONE, .22).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); await tw.finished; Zvuk.play("razitko")
+	var o := _bk.position; var tr := create_tween(); for i in 6: tr.tween_property(_bk, "position", o + Vector2(randf_range(-9, 9), randf_range(-9, 9)) * (1.0 - i / 6.0), .035)
+	tr.tween_property(_bk, "position", o, .03); await tr.finished; if tk != _tok: return
+	if w == 3:
+		await get_tree().create_timer(.7).timeout; if tk != _tok: return
+		var li := Line2D.new(); li.width = 26.0; li.default_color = Color("2a1c66"); li.begin_cap_mode = Line2D.LINE_CAP_ROUND; li.end_cap_mode = Line2D.LINE_CAP_ROUND; li.joint_mode = Line2D.LINE_JOINT_ROUND; _bk.add_child(li); Zvuk.play("skrt")
+		for q in [[140, 600], [800, 430], [210, 560], [790, 500], [300, 640]]: li.add_point(Vector2(q[0], q[1])); await get_tree().create_timer(.07).timeout; if tk != _tok: return
+		var po := _lab("pokračování příště", Rect2(90, 850, 760, 100), 66, Ui.title(), Color("2a1c66")); po.rotation = -.03; await _rekni("kap_4b", Rect2(935, 716, 730, 220), tk); if tk != _tok: return
+	b.visible = true; b.grab_focus()
+var _veta: Label
+## Věta se píše spolu s hlasem, tlačítko ji přeskočí.
+func _rekni(id: String, r: Rect2, tk: int) -> void:
+	if _veta: _veta.queue_free()
+	_veta = _lab(Zvuk.text(id), r, 42, Ui.font("baloo-2", 600), Ui.INK if Zvuk.who(id) == "vypravec" else Color("2a1c66"), HORIZONTAL_ALIGNMENT_LEFT); _veta.visible_characters = 0; var dur := maxf(Zvuk.say(id), 1.6); var x := 0.0; var pis := clampf(_veta.text.length() / maxf(dur - .4, 1.0), 10.0, 34.0)
+	while x < dur + .4:
+		await get_tree().process_frame; if tk != _tok: return
+		x += get_process_delta_time(); _veta.visible_characters = int(x * pis)
+		if x > .5 and (Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("skok") or Input.is_action_just_pressed("pouzit")): break
+	_veta.visible_characters = -1; Zvuk.hush()
 ## Šatna: hrdina a čepice za zlatá písmena.
 func wardrobe() -> void:
 	_clear(); _mode = "satna"; var st := Game.stars(); _lab("Šatna", Rect2(80, 80, 760, 100), 80, Ui.title(), Color(.55, .16, .14)); var vp := SubViewportContainer.new(); vp.stretch = true; vp.position = Vector2(150, 190); vp.size = Vector2(620, 640); vp.mouse_filter = Control.MOUSE_FILTER_IGNORE; _bk.add_child(vp)

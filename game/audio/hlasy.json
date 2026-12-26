@@ -1166,5 +1166,57 @@
  "ji_4": {
   "kdo": "jiskra",
   "text": "Konec a začátek patří k sobě. Tak se pohádky vyprávějí pořád dokola."
+ },
+ "brat_1": {
+  "kdo": "jiskra",
+  "text": "Prázdná sklenička barvu nabírá. Mávnutím ji vezmeš z věci zpátky."
+ },
+ "brat_plno": {
+  "kdo": "jiskra",
+  "text": "Paleta je obsazená. Nejdřív barvu někde použij."
+ },
+ "pijak_1": {
+  "kdo": "jiskra",
+  "text": "Piják vysál paletu. Dál pomůžou jen barvy, které jsou v místnosti."
+ },
+ "u41_prem": {
+  "kdo": "jiskra",
+  "text": "Vypravěč přemaloval gejzír na fialovo. Vezmi z něj červenou, bude se hodit na oheň."
+ },
+ "u43_prem": {
+  "kdo": "jiskra",
+  "text": "Všechno je tu přemalované a barvu není kde nabrat. Co jedné věci přebývá, to druhé chybí."
+ },
+ "u52_prem": {
+  "kdo": "jiskra",
+  "text": "Stonek má být zelený, ale chybí mu modrá. Kde by mohla být?"
+ },
+ "u52_prem2": {
+  "kdo": "jiskra",
+  "text": "Z téhle zelené má být fialová. Co vzít a co přidat?"
+ },
+ "prem_1": {
+  "kdo": "vypravec",
+  "text": "Fialový gejzír. Tak se mi ta pohádka líbí víc."
+ },
+ "kap_1": {
+  "kdo": "vypravec",
+  "text": "A les se zase zazelenal. Konec první kapitoly."
+ },
+ "kap_2": {
+  "kdo": "vypravec",
+  "text": "Voda je zase modrá. Konec druhé kapitoly. Konec… To je krásné slovo."
+ },
+ "kap_3": {
+  "kdo": "vypravec",
+  "text": "Pod horou je světlo i teplo. Konec třetí kapitoly. A k tomu největšímu konci už moc nechybí."
+ },
+ "kap_4": {
+  "kdo": "vypravec",
+  "text": "V ledovém paláci svítá. Konec čtvrté kapitoly! Konec! Konec!"
+ },
+ "kap_4b": {
+  "kdo": "kankal",
+  "text": "Škrt! Kdepak, žádný konec. Pokračování příště!"
  }
 }

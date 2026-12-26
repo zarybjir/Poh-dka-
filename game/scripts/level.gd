@@ -336,6 +336,7 @@ var _pal := false
 var _pal_z := false
 func _paletu() -> bool: _pal_z = true; _pal = things.any(func(t): return t is Kalisek); return _pal
 func upust_barvu(c: String, q: Vector3) -> void:
+	if things.any(func(t): return is_instance_valid(t) and t is Pijak and q.x > t.global_position.x and q.x < float(t.p.az)): return      # za pijákem vychází barvy přesně
 	if is_floor(q.x, q.z): pridej(BarvaKapka, q.x, q.z, {"barva": c, "y": floor_at(q.x, q.z)})
 ## Hráč nabral barvu: první kalíšek a první dvojice barev mají nápovědu.
 func nabral(h: Hrac) -> void:

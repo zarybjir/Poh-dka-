@@ -47,7 +47,11 @@ func go(x: float, z: float, tol := .22, tmax := 14.0) -> void:
 		if p().ice: _move(((d * 1.7).limit_length(3.6) - p().velocity * Vector3(1, 0, 1)).limit_length(1.0))     # na ledě brzdí předem
 		else: _move(d.normalized() * s)
 		await tick(); t += get_physics_process_delta_time(); stuck = stuck + 1 if pos().distance_to(last) < .004 else 0.0; last = pos()
-		if t > tmax: stop(); bad("nedošel na %.1f %.1f" % [x, z]); return
+		if stuck > 24.0 and not p().ice:
+			stuck = 0.0; var bok := Vector3(-d.z, 0, d.x).normalized()
+			if not L.is_floor(pos().x + bok.x, pos().z + bok.z): bok = -bok
+			_move(bok); for i in 22: await tick()      # stojí o překážku: ukročí stranou
+		if t > tmax: stop(); bad("nedošel na %.1f %.1f, rychlost %s, vstup %s, led %s" % [x, z, p().velocity, p().frozen, p().ice]); return
 	stop(); for i in 3: await tick()
 func path(b: Array) -> void: for q in b: await go(q[0], q[1])
 ## Skok s dopadem na x,z.
@@ -101,6 +105,20 @@ func brush(x: float, z: float) -> void:
 		await vyber(c)
 	await tap("stetec"); await wait(.4)
 	if c != "" and _chce(x, z) != "" and _dob < 14: _dob += 1; await brush(x, z)      # zásah nebo úhyb mách přerušil
+## Jedno mávnutí barvou c (nebo prázdnou skleničkou c) po věci v: barvu z ní vezme, nebo ji přidá.
+func uprav(v: Vec, c: String) -> void:
+	if fail != "": return
+	var st: String = v.bar; var q := v.global_position; var a := {"p": 2.0, "g": 1.7}.get(st, 1.2) as float; var w := Vector2.INF
+	for o: Vector2 in [Vector2(0, 1), Vector2(0, -1), Vector2(-1, 0), Vector2(1, 0)]:
+		var e := Vector2(q.x, q.z) + o * a; if L.is_floor(e.x, e.y) and absf(L.floor_at(e.x, e.y) - q.y) < .3 and e.distance_to(Vector2(pos().x, pos().z)) < w.distance_to(Vector2(pos().x, pos().z)): w = e
+	if w == Vector2.INF: var e := Vector2(pos().x - q.x, pos().z - q.z); w = Vector2(q.x, q.z) + e.limit_length(a + .2)
+	await go(w.x, w.y, .3)
+	for i in 6:
+		if fail != "" or v.bar != st: return
+		for k in 20: if p()._swing > 0: await tick()
+		await face(v.global_position.x, v.global_position.z); if p().color != c: p().vyber(c)
+		await tick(); await tap("stetec"); await wait(.6)
+	if v.bar == st: bad("nejde upravit %s barvou %s, paleta %s" % [st, c, p().zas])
 ## Barva, kterou potřebuje věc na x,z.
 func _chce(x: float, z: float) -> String:
 	for t in L.things:
@@ -152,6 +170,8 @@ func namichej(c: String) -> void:
 		return
 	var h := L.hraci[1]; var a := _kal(z[0]); var b := _kal(z[1]); if a == null or b == null: return
 	await _spolu()
+	if L.things.any(func(t): return is_instance_valid(t) and t is Pijak and (h.global_position.x - t.global_position.x) * (pos().x - t.global_position.x) < 0.0):      # ať nepřejde piják až s barvou
+		stin().posli(h, pos().x + .8, pos().z); await until(func(): return stin().hotov(h), 8.0, "druhý hráč přes piják")
 	for i in 4:
 		if h.ma(z[1]) and p().ma(z[0]): break
 		var wb := _strana(b)
@@ -160,7 +180,7 @@ func namichej(c: String) -> void:
 		await until(func(): return stin().hotov(h), 20.0, "druhý hráč u kalíšku " + z[1])
 	if p().ma(z[0]): await vyber(z[0])
 	# sejdou se stranou od věcí
-	var m := Vector2.ZERO; var bd := 1e9
+	var m := Vector2(pos().x, pos().z); var bd := 1e9
 	for i in range(-4, 5):
 		for j in range(-4, 5):
 			var q := Vector2(floorf(pos().x) + .5 + i, floorf(pos().z) + .5 + j); if not L.is_floor(q.x, q.y) or absf(L.floor_at(q.x, q.y) - pos().y) > .2: continue
@@ -298,7 +318,7 @@ func melody(m: Melodie) -> void:
 	await go(m.global_position.x, m.global_position.z + 2.0, .6); var k := 0
 	while not m.done and fail == "":
 		k += 1
-		if k > 3: bad("melodie"); return
+		if k > 5: bad("melodie"); return
 		await until(func(): return not m.p.get("_prvni", true) or m.done, 4.0, "ukázka"); await until(func(): return not m.playing, 15.0, "konec ukázky")
 		for n in m.seq():
 			if m.playing: break

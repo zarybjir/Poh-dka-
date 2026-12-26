@@ -15,7 +15,7 @@ Každá postava visí na nitkách role, kterou jí Vypravěč napsal. Děti ji v
 
 ## Hra
 - Pohyb: chůze a běh, skok (proměnná výška), dřep a plazení, tlačení a tahání beden, zvednutí / nesení / hod, použití (páky, postavy), štětec (barvení, zahnání kaněk), dupnutí na nepřítele.
-- Barvy se sbírají na paletu: červená, modrá, žlutá, od každé nejvýš 3 dávky. Klepnutí přepne barvu, podržení otevře kolo, kde se dvě základní smíchají: zelená = modrá+žlutá, oranžová = červená+žlutá, fialová = červená+modrá. Barva z vybarvené věci jde vzít zpět. Každá barva má i značku kvůli barvosleposti: červená jablko, modrá kapka, žlutá hvězda, zelená list, oranžová plamen, fialová obláček.
+- Barvy se sbírají na paletu: červená, modrá, žlutá, od každé nejvýš 3 dávky. Klepnutí přepne barvu, podržení otevře kolo, kde se dvě základní smíchají: zelená = modrá+žlutá, oranžová = červená+žlutá, fialová = červená+modrá. Barva jde z věci i brát: barva, která ve věci je, se mávnutím vezme na paletu, barva, která v ní chybí, se přidá (fialová − modrá = červená). Vybrat jde i prázdná sklenička, ta jen bere. Než hráč mávne, ukáže se u něj výsledek. Od 4. světa jsou věci přemalované na špatnou barvu a bublina nad nimi ukazuje správnou. Piják na podlaze vysaje paletu, takže se místnost řeší jen barvami, které v ní jsou, a kdo je z ní vynese, tomu se vrátí do původních věcí. Každá barva má i značku kvůli barvosleposti: červená jablko, modrá kapka, žlutá hvězda, zelená list, oranžová plamen, fialová obláček.
 - O tom, čím se náčrt stane, rozhoduje barva: červená pruží (muchomůrka), modrá zvedá (vodní výtah), žlutá svítí a nese (most), zelená roste (stonek), oranžová hřeje (oheň, taje led), fialová se vznáší (obláček). Barvit jde i bedny.
 - Sběr: kapky barvy (běžné), v každé úrovni 3 zlatá písmena (skrytá), za ně kloboučky v šatně.
 - Nepřátelé: kaňka, létavka (inkoustový netopýr), pichlouš (ostny, nedá se na něj dupnout), plivník (stojí a plive), tlustokaňka (rozdělí se), kalamářník (kalamář se štítem zepředu). Zahnaný nepřítel se změní v motýla nebo květinu.
@@ -55,6 +55,8 @@ Každá postava visí na nitkách role, kterou jí Vypravěč napsal. Děti ji v
 - 2026-12-25: Proměna vzhledu: vlna, papír, inkoust jako živel, jedna dominanta v každé úrovni.
 - 2026-12-25: Hlasy modelem Supertonic 3 (váhy OpenRAIL-M, zdarma, ve hře jsou jen nahrávky). MOSS-TTS zamítnut: krátké í, useknutá slova. OmniVoice zamítnut: podmínka NC. Každá věta se mluví zvlášť, vybírá a dolaďuje podle měření: délka samohlásek, konce slov, pauzy jen u interpunkce, rovné tempo, melodie konce věty.
 - 2026-12-26: Paleta místo jedné barvy na štětci: barvy se sbírají, přepínají, míchají u postavy a berou zpět (přání uživatele).
+- 2026-12-26: Barva se z věci dá brát po složkách a tím se věc opraví (nápad uživatele). Zavádí se v 4-1, rozvíjí v 4-3 a 5-2. Příběhový důvod: Vypravěč věci přemaloval.
+- 2026-12-26: Každá kapitola má závěrečnou stránku, kde se svět vybarví a vypravěč otiskne KONEC (podnět uživatele).
 - 2026-12-26: Úkoly postav vycházejí z příběhu a každý dá střípek (přání uživatele). Původní úkoly typu „najdi mrkev“ zrušeny.
 - 2026-12-26: Ve více hráčích je spolupráce nutná (přání uživatele).
 - 2026-12-26: Hlasy z Gemini TTS (`tools/zvuk/gemini.py`), schválené poslechem. Podmínky Gemini API (znění od 23. 3. 2026) zakazují použití v aplikacích pro děti do 18 let a neříkají, zda to platí i pro předem namluvené soubory. Uživatel o tom ví a rozhodl hlasy zveřejnit. Hra službu za běhu nevolá. Náhradní cesta: `tools/zvuk/hlasy.py` (Supertonic 3), nahrávky jsou v commitu c9c6a68.

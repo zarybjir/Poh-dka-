@@ -1,7 +1,8 @@
 class_name Nacrt
 extends Vec
 ## Náčrt, který ožije jakoukoli barvou: barva určí, čím se stane. p.barva = co je na něm předkreslené (doporučená barva, jen ta nastaví příznak).
-## Mávnutí stejnou barvou nebo prázdným štětcem barvu vrátí zpátky na paletu, jiná barva ji vymění.
+## Barva, která v něm je, se mávnutím vezme zpátky na paletu, barva, která v něm chybí, se přidá (Hrac.smichej).
+## start = barva, na kterou ho Vypravěč přemaloval. Bublina nad ním pak ukazuje správnou.
 ## barva r pružicí houba (v), b gejzír (h), y most ze světla (delka, osa), g stonek, o oheň, p obláček (body, rychlost).
 var done := false
 var bar := ""              # barva, kterou náčrt právě má
@@ -22,10 +23,12 @@ func setup() -> void:
 		"o": var s := Mats.model("ohniste"); gh.add_child(s); reach = .4
 		"p": var s := Mats.model("oblacek"); gh.add_child(s); reach = 1.0; s.position.y = .12
 	# V Pohádce náčrt ukáže barvu, v těžších obtížnostech jen tvar věci
-	var vi: bool = Game.diff == 0 or p.get("ukaz", false); L.sketchify(gh, Hra.c(c) if vi else Color(1, .97, .88))
+	var vi: bool = Game.diff == 0 or p.get("ukaz", p.has("start")); L.sketchify(gh, Hra.c(c) if vi else Color(1, .97, .88))
 	if vi: _ic = L.icon(self, c, p.get("ikona_y", 1.7))
 	else: _ic = Node3D.new(); add_child(_ic); _ic.position.y = p.get("ikona_y", 1.7); L.bubble_icon(self, "?", 0.0); var q := get_child(get_child_count() - 1); remove_child(q); _ic.add_child(q)
 	if c == "y": _ic.position += _ax() * .5
+	if p.get("start", "") != "":      # Vypravěč ji přemaloval: má špatnou barvu a bublina ukazuje správnou
+		live(false, p.start)
 func _ax() -> Vector3: return Vector3.RIGHT * signf(p.get("delka", 4.0)) if p.get("osa", "x") == "x" else Vector3.BACK * signf(p.get("delka", 4.0))
 func _bridge() -> Node3D:
 	var n := Node3D.new(); var l: float = absf(p.get("delka", 4.0)); var k := maxi(2, roundi(l / .8)); var a := _ax()
@@ -37,11 +40,24 @@ func painted(q: Hrac) -> void:
 	if q.boj and done or done and L.time - _od < .5: return
 	if done and _stoji(): Zvuk.play("spatna_barva", 1.3, -6); return
 	if q.color == "" and not done: nope(); L.jiskra_say("bez_barvy"); return
-	var c := q.color; var st := bar
-	if done: _undo(); L.burst(global_position + Vector3.UP * .7, Hra.c(st), 16); Zvuk.play("vysati", 1.3, -4); q.pridej(st); _od = L.time
-	if c == "" or c == st: return
-	q.utrat(c); live(true, c)
-	if c != p.barva and Game.diff == 0: L.wrong(self)
+	var st := bar; var r := q.smichej(st, p.barva)
+	if r[0] == st: nope(); Zvuk.play("spatna_barva", 1.3, -6); return
+	if not q.prijme(r[1]): nope(); L.jiskra_say("brat_plno"); return
+	if q.spolu() and _kdo == q and Game.Z_CEHO.has(r[0]) and r[1] == "" and st != "": nope(); L.jiskra_say("paleta_spolu"); return      # druhou barvu přidá někdo jiný
+	if done: _undo(); _od = L.time
+	if r[1] != "": L.burst(global_position + Vector3.UP * .7, Hra.c(r[1]), 16); Zvuk.play("vysati", 1.3, -4); q.pridej(r[1])
+	if r[2] != "": q.utrat(r[2])
+	_kdo = q if st == "" else null
+	if r[0] == "": return
+	live(true, r[0])
+	if r[1] == "" and st != "": L.hud.mix(r[0], Game.Z_CEHO[r[0]][0], Game.Z_CEHO[r[0]][1])
+	if r[0] != p.barva and st == "" and Game.diff == 0: L.wrong(self)
+var _kdo: Hrac             # kdo na prázdný náčrt dal první barvu
+## Vrátí věc do stavu, v jakém ji hráč našel (piják).
+func znovu() -> void:
+	if bar == p.get("start", "") or done and _stoji(): return
+	if done: _undo()
+	_kdo = null; if p.get("start", "") != "": live(false, p.start)
 var _od := -9.0
 ## Stojí na ní někdo? Pak se pod ním věc nesmí ztratit.
 func _stoji() -> bool:
@@ -49,29 +65,35 @@ func _stoji() -> bool:
 	return L.hraci.any(func(h): var d: Vector3 = h.global_position - global_position; return not h.dead and (d.y > .5 and Vector2(d.x, d.z).length() < 1.6 or bar == "p" and _pl.jede(h) or bar == "y" and absf(d.y) < .5 and not L.is_floor(h.global_position.x, h.global_position.z) and Vector2(d.x, d.z).length() < l + 1.0))
 func live(fx: bool, c := "") -> void:
 	if c == "": c = p.barva
-	bar = c; done = true; _od = L.time; _ic.visible = false; gh.visible = false
+	bar = c; done = true; _od = L.time; _ic.visible = p.has("start") and c != p.barva; if p.has("start"): reach = {"p": 1.0, "g": .8}.get(c, .5)
+	gh.visible = false
 	if fx: Zvuk.play("rozliti", 1.2, -4); L.burst(global_position + Vector3.UP * .6, Hra.c(c), 22); L.malba.splash(global_position, p.get("malba", 9.0)); Game.rumble(.2, .4, .2)
 	match c:
 		"r":
-			_hb = Houba.new(); _hb.L = L; _hb.p = {"v": p.get("v", 12.2)}; add_child(_hb); _hb.setup(); _hb.pop(1.4); Zvuk.play("skok_houba", 1.2)
+			_hb = Houba.new(); _hb.L = L; _hb.p = {"v": p.get("v", 12.2)}; add_child(_hb); _hb.setup(); _hb.pop(1.4)
+			if fx: Zvuk.play("skok_houba", 1.2)
 		"b":
 			_w = Fx.column(.8, 1.0); add_child(_w); _b = AnimatableBody3D.new(); _b.sync_to_physics = false; _b.collision_layer = 0; var cs := CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = .95; s.height = .3; cs.shape = s; cs.position.y = -.15; _b.add_child(cs); add_child(_b); t = 0
 		"y":
 			m = _bridge(); add_child(m); var i := 0
 			for q in m.get_children(): q.material_override = Fx.glow_mat(Color(1, .84, .3), 1.0, false); q.scale = Vector3.ONE * .01; var tw := create_tween(); tw.tween_interval(i * .07); tw.tween_property(q, "scale", Vector3.ONE, .3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); i += 1
-			var l: float = absf(p.get("delka", 4.0)); _b = solid(Vector3(l, .3, 1.9) if p.get("osa", "x") == "x" else Vector3(1.9, .3, l), _ax() * l * .5 - Vector3.UP * .15, 1); Zvuk.play("most", 1.3)
+			var l: float = absf(p.get("delka", 4.0)); _b = solid(Vector3(l, .3, 1.9) if p.get("osa", "x") == "x" else Vector3(1.9, .3, l), _ax() * l * .5 - Vector3.UP * .15, 1)
+			if fx: Zvuk.play("most", 1.3)
 		"g":
-			m = model("stonek"); var sy: float = float(p.get("h", 3.0)) / 4.0; m.scale = Vector3(1, .02, 1); var tw := create_tween(); tw.tween_property(m, "scale", Vector3(1, sy, 1), .9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); Zvuk.play("stonek_roste")
+			m = model("stonek"); var sy: float = float(p.get("h", 3.0)) / 4.0; m.scale = Vector3(1, .02, 1); var tw := create_tween(); tw.tween_property(m, "scale", Vector3(1, sy, 1), .9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			if fx: Zvuk.play("stonek_roste")
 			for i in 5:
 				var q := part("list_%d" % (i + 1)); var o := Vector3(cos(i * 1.257) * 1.1, .8 * (i + 1) * sy, sin(i * 1.257) * 1.1)
 				if q: var r := q.position; var c0 := Mats.center(q); o = Vector3(c0.x, r.y * sy if r.y > .1 else c0.y * sy, c0.z)
 				solid(Vector3(1.15, .16, 1.15), o - Vector3.UP * .08, 1)
 		"o":
 			m = model("ohniste"); var f := part("plamen"); if f: f.scale = Vector3.ONE * .01; create_tween().tween_property(f, "scale", Vector3.ONE, .5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			var li := OmniLight3D.new(); li.light_color = Color(1, .6, .25); li.light_energy = 2.5; li.omni_range = 6; li.position.y = 1.0; add_child(li); Zvuk.play("ohen", 1.0, -4)
+			var li := OmniLight3D.new(); li.light_color = Color(1, .6, .25); li.light_energy = 2.5; li.omni_range = 6; li.position.y = 1.0; add_child(li)
+			if fx: Zvuk.play("ohen", 1.0, -4)
 		"p":
-			_pl = Plosina.new(); _pl.L = L; _pl.p = p.duplicate(); _pl.p.erase("kdyz"); if not _pl.p.has("body"): _pl.p.body = [[global_position.x, global_position.y + 2.6, global_position.z]]
-			_pl.p.model = "oblacek"; _pl.p.cekani = p.get("cekani", 1.4); add_child(_pl); _pl.top_level = true; _pl.global_position = global_position + Vector3.UP * .12; _pl.setup(); Zvuk.play("oblacek")
+			_pl = Plosina.new(); _pl.L = L; _pl.p = p.duplicate(); _pl.p.erase("kdyz"); if not _pl.p.has("body"): _pl.p.body = [[global_position.x, global_position.y + (.9 if c != p.barva else 2.6), global_position.z]]
+			_pl.p.model = "oblacek"; _pl.p.cekani = p.get("cekani", 1.4); add_child(_pl); _pl.top_level = true; _pl.global_position = global_position + Vector3.UP * .12; _pl.setup(); Mats.tint(_pl.m, Color.WHITE.lerp(Hra.c("p"), .55))
+			if fx: Zvuk.play("oblacek")
 	flag(c == p.barva); if p.has("cas") and Game.diff == 2: _tl = p.cas
 func tick(dt: float) -> void:
 	if done:

@@ -17,7 +17,23 @@ func _tx(c: String) -> Texture2D:
 func _draw() -> void:
 	if L == null or L.player == null or not L.ma_paletu(): return
 	if L.hraci.size() == 1: _zasoba(L.player, Vector2(66, 312), 1.0)
+	for h in L.hraci: if h.pal < 0.0 and not h.dead and not L.talking: _nahled(h)
 	for h in L.hraci: if _k.get(h, 0.0) > .01: _kolo(h, _k[h])
+## U obarvené věci ukáže, co s ní mávnutí udělá: fialová − modrá = červená.
+func _nahled(h: Hrac) -> void:
+	var v: Vec = null; var d := 2.3
+	for t in L.things:
+		if not is_instance_valid(t) or not (t is Nacrt or t is Bedna) or t.bar == "" or not t.visible or absf(t.global_position.y - h.global_position.y) > 1.2: continue
+		var e := Vector2(t.global_position.x - h.global_position.x, t.global_position.z - h.global_position.z).length(); if e < d: d = e; v = t
+	if v == null: return
+	var r := h.smichej(v.bar, v.p.get("barva", "")); if r[0] == v.bar or r[0] == "": return
+	var o: Vector2 = L.hud._to_ui(L.cam.unproject_position(h.global_position + Vector3.UP * 2.5)); var ubrat: bool = r[1] != "" and r[2] == ""; if r[1] != "" and r[2] != "": return
+	var c: Array = [v.bar, r[1] if ubrat else r[2], r[0]]; var b := StyleBoxFlat.new(); b.bg_color = Color(1, .97, .88, .94); b.set_corner_radius_all(34); b.border_color = Ui.INK; b.set_border_width_all(4); draw_style_box(b, Rect2(o - Vector2(142, 36), Vector2(284, 72)))
+	for i in 3: var q := o + Vector2((i - 1) * 96.0, 0); draw_circle(q, 27, Ui.INK); draw_circle(q, 23, Hra.c(c[i])); draw_texture_rect(_tx(c[i]), Rect2(q - Vector2.ONE * 16, Vector2.ONE * 32), false)
+	for i in 2:
+		var q := o + Vector2(i * 96.0 - 48.0, 0); draw_line(q - Vector2(10, 5 if i == 1 else 0), q + Vector2(10, -5 if i == 1 else 0), Ui.INK, 6.0)
+		if i == 1: draw_line(q - Vector2(10, -5), q + Vector2(10, 5), Ui.INK, 6.0)
+		elif not ubrat: draw_line(q - Vector2(0, 10), q + Vector2(0, 10), Ui.INK, 6.0)
 ## Sklenička: tvar barvy, výška hladiny podle počtu porcí.
 func _sklo(q: Vector2, c: String, n: int, s: float, vyb: bool) -> void:
 	var w := 58.0 * s; var v := 78.0 * s; var r := Rect2(q - Vector2(w, v) * .5, Vector2(w, v)); var b := StyleBoxFlat.new(); b.bg_color = Color(1, .97, .88, .92); b.set_corner_radius_all(int(16 * s)); b.border_color = Ui.INK if not vyb else Color("ff8f2e"); b.set_border_width_all(int((8 if vyb else 4) * s)); draw_style_box(b, r)
@@ -27,14 +43,14 @@ func _sklo(q: Vector2, c: String, n: int, s: float, vyb: bool) -> void:
 	draw_texture_rect(_tx(c), Rect2(q - Vector2.ONE * 23 * s, Vector2.ONE * 46 * s), false, Color(1, 1, 1, 1.0 if n > 0 else .35))
 func _zasoba(h: Hrac, q: Vector2, s: float) -> void:
 	var i := 0
-	for c in ["r", "y", "b"]: _sklo(q + Vector2(i * 70 * s, 0), c, h.zas.get(c, 0), s, h.color == c or Game.Z_CEHO.get(h.color, []).has(c)); i += 1
+	for c in ["r", "y", "b"]: _sklo(q + Vector2(i * 70 * s, 0), c, h.zas.get(c, 0), s, h.color == c or h.saje == c or Game.Z_CEHO.get(h.color, []).has(c)); i += 1
 func _kolo(h: Hrac, k: float) -> void:
 	var v := get_viewport_rect().size; var o: Vector2 = L.hud._to_ui(L.cam.unproject_position(h.global_position + Vector3.UP * .6)); o = o.clamp(Vector2(230, 230), size - Vector2(230, 230)); var R := 168.0 * (1.0 - pow(1.0 - k, 3.0))
 	draw_circle(o, R + 66, Color(.16, .09, .18, .38 * k)); draw_arc(o, R + 66, 0, TAU, 72, Color(1, .97, .88, .85 * k), 6.0, true)
 	for i in [1, 3, 5]:      # spojnice: z čeho se barva míchá
 		var a := o + Vector2.from_angle(Hrac.uhel(i)) * R; for j in [i - 1, i + 1]: draw_line(a, o + Vector2.from_angle(Hrac.uhel(j)) * R, Color(1, .97, .88, .5 * k), 5.0, true)
 	for i in 6:
-		var c: String = Hrac.KOLO[i]; var ma := h.ma(c); var cil: bool = c == h.pal_c or h.pal_c == "" and c == h.color; var q := o + Vector2.from_angle(Hrac.uhel(i)) * R; var r := (58.0 if i % 2 == 0 else 48.0) * k * (1.18 + sin(_t * 9.0) * .03 if cil else 1.0)
+		var c: String = Hrac.KOLO[i]; var ma := h.ma(c); var cil: bool = c == h.pal_c or h.pal_c == "" and c == (h.color if h.color != "" else h.saje); var q := o + Vector2.from_angle(Hrac.uhel(i)) * R; var r := (58.0 if i % 2 == 0 else 48.0) * k * (1.18 + sin(_t * 9.0) * .03 if cil else 1.0)
 		draw_circle(q, r + 6, Color("ff8f2e") if cil else Ui.INK); draw_circle(q, r, Hra.c(c) if ma else Color(.80, .77, .72)); draw_texture_rect(_tx(c), Rect2(q - Vector2.ONE * r * .68, Vector2.ONE * r * 1.36), false, Color(1, 1, 1, 1.0 if ma else .28))
 		var n := h.porci(c); for j in n: var e := q + Vector2((j - (n - 1) * .5) * 20.0, r - 4); draw_circle(e, 8.5, Ui.INK); draw_circle(e, 6.0, Color(1, .97, .88))
 	var c: String = h.pal_c if h.pal_c != "" else h.color

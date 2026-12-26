@@ -212,6 +212,6 @@ func results() -> void:
 		ls.add_child(t); t.scale = Vector2.ZERO; t.pivot_offset = Vector2(100, 100); var tw := create_tween(); tw.tween_interval(.3 + i * .3); tw.tween_property(t, "scale", Vector2.ONE, .4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); if i in got or float(i) in got: tw.tween_callback(Zvuk.play.bind("kapka", 1.0 + i * .25))
 	var dr := Ui.hbox(12); dr.add_child(Ui.icon("kapka", 84)); dr.add_child(Ui.label("%d" % L.drops_n, 56)); v.add_child(dr)
 	var b := Ui.hbox(24); v.add_child(b); var i := Game.ORDER.find(L.id)
-	var nx := Ui.button("Závěr příběhu", func(): Main.I.ending()) if L.id == "u53" else Ui.button("Další stránka", func(): Main.I.play(Game.ORDER[i + 1])) if i >= 0 and i + 1 < Game.ORDER.size() and (i % 3) < 2 else Ui.button("Zpět do knihy", func(): Main.I.book(L.world + (1 if i % 3 == 2 and L.world < 4 else 0)))
+	var nx := Ui.button("Závěr příběhu", func(): Main.I.ending()) if L.id == "u53" else Ui.button("Další stránka", func(): Main.I.play(Game.ORDER[i + 1])) if i >= 0 and i + 1 < Game.ORDER.size() and (i % 3) < 2 else Ui.button("Závěr kapitoly", func(): Main.I.kapitola(L.world)) if i % 3 == 2 and L.world < 4 else Ui.button("Zpět do knihy", func(): Main.I.book(L.world))
 	b.add_child(nx); if i % 3 < 2: b.add_child(Ui.button("Kniha", func(): Main.I.book(L.world)))
 	b.add_child(Ui.button("Znovu", func(): Main.I.play(L.id))); await get_tree().create_timer(.8).timeout; if is_instance_valid(nx): nx.grab_focus()

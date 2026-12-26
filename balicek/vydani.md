@@ -22,7 +22,7 @@ Verze vydané před 25. 12. 2026 to ještě neumějí, je potřeba je jednou zno
 | Pohyb | levá páčka, směrový kříž | WASD, šipky |
 | Skok, potvrzení | A | mezerník |
 | Skrčení | B, LT | Ctrl, C |
-| Štětec | X, RT | F, J |
+| Štětec: obarvit věc nebo z ní barvu vzít | X, RT | F, J |
 | Použít, zvednout, položit, chytit bednu (tlačit i táhnout) | Y | E, K |
 | Barvy: klepnutí přepne, podržení otevře kolo a míchá | RB | Q |
 | Nápověda | LB | H, Tab |

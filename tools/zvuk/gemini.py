@@ -27,14 +27,14 @@ P = {  # postava: (hlas, popis pro režii)
  "kral_led": ("Enceladus", "a frozen ice king. Cold, tired, whispery deep male voice, sorrowful"),
  "pernicek": ("Zephyr", "a small gingerbread boy. Light, cheerful, childlike voice"),
  "anicka": ("Aoede", "Anička, a dreamy eight-year-old girl. High, gentle child voice"), "kubik": ("Laomedeia", "Kubík, a five-year-old little boy. High child voice, earnest"), "lucinka": ("Kore", "Lucinka, a confident ten-year-old girl. Brave girl's voice")}
-DETI = [[(j, [f"{k}_{j}" for k in ("pomoc", "d1", "d2", "d3")]) for j in ("anicka", "lucinka")], [("kubik", [f"{k}_kubik" for k in ("pomoc", "d1", "d2", "d3")]), ("vodnik", ["brcal_1", "brcal_2"])]]; HOTOVE = {i for d in DETI for _, L in d for i in L}      # vlastní dávky
+DETI = [[(j, [f"{k}_{j}" for k in ("pomoc", "d1", "d2", "d3")]) for j in ("anicka", "lucinka")], [("kubik", [f"{k}_kubik" for k in ("pomoc", "d1", "d2", "d3")]), ("vodnik", ["brcal_1", "brcal_2"])]]; PRIDANE = [[("jiskra", ["brat_1", "brat_plno", "pijak_1", "u41_prem", "u43_prem", "u52_prem", "u52_prem2"])], [("vypravec", ["prem_1"])], [("vypravec", ["kap_1", "kap_2", "kap_3", "kap_4"])], [("kankal", ["kap_4b"])]]; HOTOVE = {i for d in DETI + PRIDANE for _, L in d for i in L}      # vlastní dávky
 OPRAVY = [[("jiskra", ["u53_pecete", "sk21_3"]), ("jezibaba", ["st_u13", "volni_2"])], [("zaba", ["st_u21", "had_tecka"])]]      # model je vynechal nebo změnil
 DOTOCENE = {"lo_1", "lo_2", "ji_3"}      # přibyly později, vlastní dávka, aby se neposílalo znovu všechno
 def davky():
     v = {k: [i for i, h in H.items() if h["kdo"] == k and i not in HOTOVE] for k in P}; pozd = [i for i in v["vypravec"] if i in DOTOCENE]; v["vypravec"] = [i for i in v["vypravec"] if i not in DOTOCENE]; D = [[("vypravec", pozd)]]
     for k, n in (("vypravec", 2), ("jiskra", 4)): L = v[k]; q = -(-len(L)//n); D += [[(k, L[i:i+q])] for i in range(0, len(L), q)]
     D += [[(k, v[k])] for k in "kankal jezibaba zaba mysak".split()]
-    return D + [[(a, v[a]), (b, v[b])] for a, b in (("sova", "zajic"), ("permonik", "princezna"), ("snehulak", "jezek"), ("medved", "kral_led"), ("drak", "rak"), ("vodnik", "pernicek"))] + DETI + OPRAVY
+    return D + [[(a, v[a]), (b, v[b])] for a, b in (("sova", "zajic"), ("permonik", "princezna"), ("snehulak", "jezek"), ("medved", "kral_led"), ("drak", "rak"), ("vodnik", "pernicek"))] + DETI + OPRAVY + PRIDANE
 def otisk(d): return hashlib.sha1(json.dumps([(P[k][0], [H[i]["text"] for i in L]) for k, L in d]).encode()).hexdigest()[:10]
 def ucet(t=None):
     f = f"{TMP}/ucet.json"; d = json.load(open(f)) if os.path.exists(f) else []

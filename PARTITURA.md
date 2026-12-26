@@ -34,6 +34,18 @@ Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hr
 4. Vypravěč je slovo KONEC (5-3).
 5. Jiskra není víla, je začátek. Konec se bál, protože začátek neznal (náznak v 5-1, odhalení po 5-3).
 
+## Jak se rozvíjí barvy
+1. Svět 1: jedna barva, jeden účinek (červená pruží).
+2. Svět 2: dvě barvy na paletě, míchání u postavy (modrá + žlutá = zelená), barva i na bednu.
+3. Svět 3: světlo odhalí, co obarvit. Fialová a oranžová.
+4. Svět 4: Vypravěč věci přemaloval, barva se z nich bere. 4-1: z fialového gejzíru červená na oheň. 4-3: čtyři věci a žádný kalíšek, barvy se mezi nimi přelévají a vyjdou přesně (`u43.gd`, pole T).
+5. Svět 5: 5-2 dvě patra, kde se z jedné věci bere a do druhé přidává. Různé barvy dají i jiné cesty nahoru, to je v pořádku.
+
+Místnost s pijákem musí mít v přemalovaných věcech přesně tolik barev, kolik jich řešení potřebuje. Zahnané kaňky v ní barvu neupustí.
+
+## Závěry kapitol
+Po bossovi 1. až 4. světa se otevře závěrečná stránka (`Kniha.kapitola`): obrázek světa se vybarví, přibudou tři dokončené stránky a vypravěč otiskne slovo KONEC. Pokaždé ho říká radši (věty `kap_1` až `kap_4`), protože sám tím slovem je. Po čtvrté kapitole mu ho Kaňkal škrtne a připíše „pokračování příště“. Pátý svět má vlastní závěr NEKONEC.
+
 ## Tajemství a bonusy
 
 **Druhá slova.** Klamná písmena nejsou chyba, jsou to tajemství. Místo „špatně“ se stane něco veselého, slovo se pak vrátí a hádanka jde dořešit.
