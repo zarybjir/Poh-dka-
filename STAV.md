@@ -1,5 +1,5 @@
 # Stav prací
-Stav: hra je hotová a vydaná včetně nových hlasů (249 vět, model Supertonic 3)
+Stav: hra je hotová a vydaná. Poslední velká změna: paleta barev, příběh ve střípcích, nutná spolupráce, zvraty v závěru (2026-12-26)
 
 ## Proměna vzhledu (rozhodnutí)
 Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, příze, pletenina, šála podle barvy hráče. Kaňky = mokrý lesklý inkoust.
@@ -24,3 +24,6 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Poslech hlasů, efektů a hudby (posouzeno jen měřením).
 - Hra s dětmi: obtížnost, srozumitelnost hádanek.
 - Víc skutečných ovladačů najednou.
+
+## Čeká na rozhodnutí uživatele
+- Hlasy z Gemini (schválené poslechem): použití ve hře pro děti není podle podmínek služby jisté, proto ve hře nejsou. Viz SPEC.md, Rozhodnutí.

@@ -36,6 +36,7 @@ class Papir:
             x += tres*(math.sin(i*.21+f[0])+.6*math.sin(i*.53+f[1])); y += tres*(math.sin(i*.19+f[2])+.6*math.sin(i*.47+f[3])); q = w*.5*(1+.16*math.sin(i*.11+f[1])); d.ellipse((x-q, y-q, x+q, y+q), fill=255)
         s._vosk(np.asarray(m.filter(ImageFilter.GaussianBlur(.8)), float)/255, c, tl)
     def _vosk(s, m, c, tl):
+        if s.sk and c == "k": c = (250, 236, 206)      # na tmavé skále světlé obrysy
         k = np.clip((m*(.62+tl*1.15)+s.zr*.42-.42)*1.7, 0, 1)*np.clip(m*1.6, 0, 1)*.94; s.a = np.maximum(s.a, k); s.o = s.o*(1-k[..., None])+np.array(B[c] if isinstance(c, str) else c, float)*k[..., None]
     def vypln(s, b, c, uhel=-40, krok=11, w=12, tl=.62, hl=True):
         v = s._hladce(b, True) if hl else b+[b[0]]; m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).polygon([tuple(q) for q in v], fill=255); m = np.asarray(m.filter(ImageFilter.MaxFilter(5)), float)/255

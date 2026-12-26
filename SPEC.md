@@ -5,7 +5,8 @@ Pohádková izometrická 3D plošinovka s hádankami pro děti od 6 let, s volit
 
 ## Příběh
 Skřítek Kaňkal rozlil v kouzelné knize pohádek inkoust a barvy z ní zmizely. Tři děti, Anička, Kubík a Lucinka, vstoupí do knihy s kouzelným štětcem,
-provází je světluška Jiskra. Barvy se vracejí stránku po stránce. Zvrat: Kaňkal je tečka, která nechtěla udělat za pohádkou konec, a hodný Vypravěč je slovo KONEC. Děti ho přepíšou na NEKONEC.
+provází je světluška Jiskra. Barvy se vracejí stránku po stránce. Kaňkal je tečka, která nechtěla udělat za pohádkou konec, a hodný Vypravěč je slovo KONEC. Děti ho přepíšou na NEKONEC. Jiskra je začátek.
+Každá postava visí na nitkách role, kterou jí Vypravěč napsal. Děti ji vysvobodí a dostanou střípek, dětskou kresbu s kouskem příběhu. Patnáct střípků (album) dohromady vypráví, kdo pohádku nakreslil a proč se nikdy nedočkala konce.
 
 ## Prostředí
 - Godot 4.7.1, Forward+ (Vulkan), GDScript. Nativní Linux x86_64, bez závislostí.
@@ -13,14 +14,15 @@ provází je světluška Jiskra. Barvy se vracejí stránku po stránce. Zvrat: 
 - Vzhled: vlněné děti v papírovém světě, kde je inkoust živel. Krajina z vrstveného papíru, kaňky z mokrého lesklého inkoustu, voda odráží oblohu i stavby. Svět se před hráčem dokresluje a Vypravěč ho odkresluje. Nevybarvená místa jsou tužkový náčrt, barva se rozlévá od hráče a od vyřešených hádanek.
 
 ## Hra
-- Pohyb: chůze a běh, skok (proměnná výška), dřep a plazení, tlačení beden, zvednutí / nesení / hod, použití (páky, postavy), štětec (barvení, zahnání kaněk), dupnutí na nepřítele.
-- Štětec se namáčí v kalíšcích: červená, modrá, žlutá. Dvě barvy se smíchají: zelená = modrá+žlutá, oranžová = červená+žlutá, fialová = červená+modrá. Vědro s vodou štětec vymyje. Každá barva má i značku kvůli barvosleposti: červená jablko, modrá kapka, žlutá hvězda, zelená list, oranžová plamen, fialová obláček.
-- Náčrty ožijí správnou barvou: červená = pružicí muchomůrka, modrá = vodní gejzír (výtah), žlutá = most ze světla, zelená = fazolový stonek (schody z listů), oranžová = oheň (taje led, zapaluje), fialová = obláček (pohyblivá plošina).
+- Pohyb: chůze a běh, skok (proměnná výška), dřep a plazení, tlačení a tahání beden, zvednutí / nesení / hod, použití (páky, postavy), štětec (barvení, zahnání kaněk), dupnutí na nepřítele.
+- Barvy se sbírají na paletu: červená, modrá, žlutá, od každé nejvýš 3 dávky. Klepnutí přepne barvu, podržení otevře kolo, kde se dvě základní smíchají: zelená = modrá+žlutá, oranžová = červená+žlutá, fialová = červená+modrá. Barva z vybarvené věci jde vzít zpět. Každá barva má i značku kvůli barvosleposti: červená jablko, modrá kapka, žlutá hvězda, zelená list, oranžová plamen, fialová obláček.
+- O tom, čím se náčrt stane, rozhoduje barva: červená pruží (muchomůrka), modrá zvedá (vodní výtah), žlutá svítí a nese (most), zelená roste (stonek), oranžová hřeje (oheň, taje led), fialová se vznáší (obláček). Barvit jde i bedny.
 - Sběr: kapky barvy (běžné), v každé úrovni 3 zlatá písmena (skrytá), za ně kloboučky v šatně.
 - Nepřátelé: kaňka, létavka (inkoustový netopýr), pichlouš (ostny, nedá se na něj dupnout), plivník (stojí a plive), tlustokaňka (rozdělí se), kalamářník (kalamář se štítem zepředu). Zahnaný nepřítel se změní v motýla nebo květinu.
 - Světy, každý 3 úrovně, třetí končí bossem: 1 Perníkový les (Velká kaňka), 2 Vodníkův mlýn (vodník Brčál), 3 Dračí jeskyně (drak Škvárek), 4 Ledové království (král Rampouch), 5 Inkoustový zámek (Kaňkal).
 - Hádanky: desky a bedny, páky v kombinaci, barvy a míchání, opakování melodie, tvary do otvorů, počítání, doplnění řady, zrcadla a paprsek, posuv po ledu, ozubená kola, vybarvení všech políček jedním tahem, slovní hádanky sovy s obrázkovou odpovědí, úkoly pro postavy.
 - Obtížnost: Pohádka (6 let: 5 srdíček, pád nic nestojí, pomalí a řidší nepřátelé, kratší hádanky, automatické nápovědy, přichytávání směru), Dobrodružství (4 srdíčka), Hrdina (3 srdíčka, pád stojí srdíčko, více a rychlejší nepřátelé, delší hádanky). Hra nikdy nekončí, návrat je ke kašně barev (kontrolní bod).
+- Dva a tři hráči: každý nese jednu základní barvu, míchá se plácnutím. Dveře pro všechny, dvojité desky a těžké bedny jeden hráč nezvládne.
 - Vše důležité je namluvené, protože šestileté dítě nemusí číst. Nápovědu lze vyvolat tlačítkem.
 
 ## Mimo rozsah
@@ -52,3 +54,7 @@ provází je světluška Jiskra. Barvy se vracejí stránku po stránce. Zvrat: 
 - 2026-12-25: Hra pro 1 až 3 hráče na jedné obrazovce (přání uživatele).
 - 2026-12-25: Proměna vzhledu: vlna, papír, inkoust jako živel, jedna dominanta v každé úrovni.
 - 2026-12-25: Hlasy modelem Supertonic 3 (váhy OpenRAIL-M, zdarma, ve hře jsou jen nahrávky). MOSS-TTS zamítnut: krátké í, useknutá slova. OmniVoice zamítnut: podmínka NC. Každá věta se mluví zvlášť, vybírá a dolaďuje podle měření: délka samohlásek, konce slov, pauzy jen u interpunkce, rovné tempo, melodie konce věty.
+- 2026-12-26: Paleta místo jedné barvy na štětci: barvy se sbírají, přepínají, míchají u postavy a berou zpět (přání uživatele).
+- 2026-12-26: Úkoly postav vycházejí z příběhu a každý dá střípek (přání uživatele). Původní úkoly typu „najdi mrkev“ zrušeny.
+- 2026-12-26: Ve více hráčích je spolupráce nutná (přání uživatele).
+- 2026-12-26: Hlasy z Gemini TTS uživatel schválil poslechem, ve vydané hře ale nejsou. Podmínky Gemini API (znění od 23. 3. 2026) zakazují použití v aplikacích pro děti do 18 let a neříkají, zda to platí i pro předem namluvené soubory. Repozitář je veřejný. Do rozhodnutí uživatele mluví Supertonic 3.

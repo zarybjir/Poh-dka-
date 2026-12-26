@@ -13,17 +13,18 @@
 "znamka": 0.855
 },
 "barva_b": {
-"body": 2.03,
+"body": 1.04,
 "cer": 0.0,
-"delka": 3.1,
+"delka": 3.05,
 "dlouhe": 1.0,
-"hash": "fe8ab033c130aea7",
-"konce": 0.86,
-"nerovnost": 0.03,
-"rozsah": 10.95,
-"tempo": 4.51,
-"vzhuru": 0,
-"znamka": 0.835
+"hash": "eabbe0d35d05bc52",
+"konce": 0.83,
+"nerovnost": 0.08,
+"posun": 1,
+"rozsah": 11.33,
+"tempo": 4.5,
+"vzhuru": 1,
+"znamka": 1.967
 },
 "barva_g": {
 "body": 3.58,
@@ -39,44 +40,46 @@
 "znamka": 0.769
 },
 "barva_o": {
-"body": 4.01,
-"cer": 0.0,
-"delka": 4.75,
+"body": 0.83,
+"cer": 0.028,
+"delka": 4.38,
 "dlouhe": 1.0,
-"hash": "95ebcad5cc4e6cc3",
+"hash": "f7e7c3171fe45ac6",
 "konce": 1.0,
-"nerovnost": 0.14,
-"posun": 1,
-"rozsah": 7.81,
-"tempo": 4.7,
+"nerovnost": 0.19,
+"posun": 2,
+"rozsah": 7.66,
+"tempo": 4.56,
 "vzhuru": 0,
-"znamka": 0.148
+"znamka": 0.207
 },
 "barva_p": {
-"body": 3.73,
+"body": 1.31,
 "cer": 0.0,
-"delka": 4.77,
-"dlouhe": 0.83,
-"hash": "6724f6b858b12dac",
-"konce": 0.83,
-"nerovnost": 0.19,
-"rozsah": 7.49,
-"tempo": 4.84,
+"delka": 4.87,
+"dlouhe": 1.0,
+"hash": "887a65c65d37d8ff",
+"konce": 1.0,
+"nerovnost": 0.28,
+"posun": 1,
+"rozsah": 6.59,
+"tempo": 4.65,
 "vzhuru": 0,
-"znamka": 1.288
+"znamka": 0.201
 },
 "barva_r": {
-"body": 2.44,
+"body": 0.99,
 "cer": 0.0,
-"delka": 3.59,
+"delka": 3.36,
 "dlouhe": 1.0,
-"hash": "cec91c6d49f4a47d",
-"konce": 0.86,
-"nerovnost": 0.11,
-"rozsah": 5.46,
-"tempo": 4.61,
+"hash": "01d5c86a5e3b5743",
+"konce": 0.83,
+"nerovnost": 0.15,
+"posun": 1,
+"rozsah": 10.88,
+"tempo": 4.52,
 "vzhuru": 0,
-"znamka": 0.646
+"znamka": 0.577
 },
 "barva_y": {
 "body": 1.57,
@@ -483,58 +486,6 @@
 "vzhuru": 0,
 "znamka": 0.295
 },
-"had_drak": {
-"body": 1.72,
-"cer": 0.0,
-"delka": 6.33,
-"dlouhe": 1.0,
-"hash": "7443198db9f4e34a",
-"konce": 0.93,
-"nerovnost": 0.12,
-"rozsah": 8.39,
-"tempo": 5.01,
-"vzhuru": 0,
-"znamka": 0.259
-},
-"had_hreben": {
-"body": 2.23,
-"cer": 0.0,
-"delka": 3.9,
-"dlouhe": 1.0,
-"hash": "7f939a4cc85b7464",
-"konce": 1.0,
-"nerovnost": 0.08,
-"rozsah": 8.31,
-"tempo": 4.08,
-"vzhuru": 0,
-"znamka": 0.087
-},
-"had_kniha": {
-"body": 0.78,
-"cer": 0.0,
-"delka": 7.04,
-"dlouhe": 1.0,
-"hash": "70a289c518fc0788",
-"konce": 1.0,
-"nerovnost": 0.1,
-"rozsah": 8.75,
-"tempo": 3.82,
-"vzhuru": 0,
-"znamka": 0.049
-},
-"had_ryba": {
-"body": 2.06,
-"cer": 0.058,
-"delka": 7.94,
-"dlouhe": 1.0,
-"hash": "5451d69871650551",
-"konce": 0.93,
-"nerovnost": 0.1,
-"rozsah": 7.92,
-"tempo": 4.43,
-"vzhuru": 0,
-"znamka": 0.707
-},
 "honicka_1": {
 "body": 1.56,
 "cer": 0.0,
@@ -772,19 +723,6 @@
 "tempo": 4.39,
 "vzhuru": 0,
 "znamka": 0.282
-},
-"lez_5": {
-"body": 1.53,
-"cer": 0.023,
-"delka": 4.4,
-"dlouhe": 1.0,
-"hash": "eb7e991ae08668b5",
-"konce": 1.0,
-"nerovnost": 0.14,
-"rozsah": 15.18,
-"tempo": 4.6,
-"vzhuru": 0,
-"znamka": 0.354
 },
 "mix_g": {
 "body": 0.63,
@@ -1088,19 +1026,6 @@
 "vzhuru": 0,
 "znamka": 0.862
 },
-"ruka_2": {
-"body": 3.62,
-"cer": 0.0,
-"delka": 4.08,
-"dlouhe": 1.0,
-"hash": "aee3f14b71385b23",
-"konce": 0.88,
-"nerovnost": 0.18,
-"rozsah": 12.15,
-"tempo": 4.98,
-"vzhuru": 0,
-"znamka": 0.676
-},
 "ruka_3": {
 "body": 0.8,
 "cer": 0.0,
@@ -1362,19 +1287,6 @@
 "tempo": 4.68,
 "vzhuru": 0,
 "znamka": 0.179
-},
-"s53_2": {
-"body": 0.87,
-"cer": 0.0,
-"delka": 2.99,
-"dlouhe": 1.0,
-"hash": "6fe761d20841d60c",
-"konce": 1.0,
-"nerovnost": 0.0,
-"rozsah": 10.38,
-"tempo": 4.0,
-"vzhuru": 0,
-"znamka": 0.0
 },
 "s53_3": {
 "body": 1.92,
@@ -2109,17 +2021,18 @@
 "znamka": 0.36
 },
 "u11_zajic": {
-"body": 1.32,
+"body": 0.33,
 "cer": 0.0,
-"delka": 3.47,
+"delka": 4.24,
 "dlouhe": 1.0,
-"hash": "f3dc3242b4f980da",
-"konce": 0.89,
-"nerovnost": 0.13,
-"rozsah": 3.95,
-"tempo": 4.6,
+"hash": "1d48303b6a24fe1f",
+"konce": 1.0,
+"nerovnost": 0.24,
+"posun": 1,
+"rozsah": 6.69,
+"tempo": 4.79,
 "vzhuru": 0,
-"znamka": 0.76
+"znamka": 0.216
 },
 "u12_hadanka": {
 "body": 2.31,
@@ -2149,18 +2062,18 @@
 "znamka": 0.438
 },
 "u12_kalisek": {
-"body": 1.84,
-"cer": 0.0,
-"delka": 4.94,
+"body": 1.07,
+"cer": 0.023,
+"delka": 4.76,
 "dlouhe": 1.0,
-"hash": "929844064ac6dc47",
-"konce": 0.7,
-"nerovnost": 0.19,
-"posun": 1,
-"rozsah": 7.12,
-"tempo": 4.64,
+"hash": "d9acfa7ceb6e5f3a",
+"konce": 1.0,
+"nerovnost": 0.2,
+"posun": 2,
+"rozsah": 8.1,
+"tempo": 4.72,
 "vzhuru": 0,
-"znamka": 1.098
+"znamka": 0.196
 },
 "u12_melodie": {
 "body": 2.15,
@@ -2175,19 +2088,6 @@
 "tempo": 4.58,
 "vzhuru": 0,
 "znamka": 1.78
-},
-"u12_plosina": {
-"body": 0.96,
-"cer": 0.026,
-"delka": 4.05,
-"dlouhe": 1.0,
-"hash": "ba97841f8398d079",
-"konce": 0.96,
-"nerovnost": 0.13,
-"rozsah": 10.73,
-"tempo": 4.73,
-"vzhuru": 0,
-"znamka": 0.457
 },
 "u12_rosa": {
 "body": 1.12,
@@ -2281,17 +2181,18 @@
 "znamka": 0.69
 },
 "u21_gejzir": {
-"body": 0.93,
-"cer": 0.028,
-"delka": 4.1,
+"body": 1.76,
+"cer": 0.025,
+"delka": 4.31,
 "dlouhe": 1.0,
-"hash": "755a485b19e238f8",
-"konce": 1.0,
-"nerovnost": 0.15,
-"rozsah": 7.79,
-"tempo": 4.77,
+"hash": "0f53ff409210734f",
+"konce": 0.6,
+"nerovnost": 0.2,
+"posun": 1,
+"rozsah": 6.5,
+"tempo": 4.34,
 "vzhuru": 0,
-"znamka": 0.207
+"znamka": 2.05
 },
 "u21_kola": {
 "body": 1.59,
@@ -2320,17 +2221,18 @@
 "znamka": 1.35
 },
 "u21_zelena": {
-"body": 3.7,
+"body": 2.14,
 "cer": 0.0,
-"delka": 4.54,
+"delka": 7.18,
 "dlouhe": 1.0,
-"hash": "f896fcfdc5151fc2",
-"konce": 0.81,
-"nerovnost": 0.1,
-"rozsah": 9.69,
-"tempo": 4.72,
+"hash": "b344ea703effb7b5",
+"konce": 0.92,
+"nerovnost": 0.29,
+"posun": 1,
+"rozsah": 5.88,
+"tempo": 4.32,
 "vzhuru": 0,
-"znamka": 0.898
+"znamka": 0.579
 },
 "u22_bedna": {
 "body": 1.56,
@@ -2716,17 +2618,18 @@
 "znamka": 0.766
 },
 "u41_snehulak": {
-"body": 1.42,
+"body": 0.8,
 "cer": 0.0,
-"delka": 3.33,
+"delka": 4.64,
 "dlouhe": 1.0,
-"hash": "4f1f5c61f667ef8e",
+"hash": "a6d6a0eebb1b038c",
 "konce": 1.0,
-"nerovnost": 0.12,
-"rozsah": 5.41,
-"tempo": 4.5,
+"nerovnost": 0.15,
+"posun": 1,
+"rozsah": 7.27,
+"tempo": 4.78,
 "vzhuru": 0,
-"znamka": 0.169
+"znamka": 0.05
 },
 "u41_vitr": {
 "body": 0.94,

@@ -15,7 +15,7 @@ func build() -> void:
 	dej(Napoveda, 8, 0, {"veta": "u31_lucerna", "nez": "so"}); dej(Napoveda, 28, 0, {"veta": "u31_podstavec", "nez": "so"}); dej(Napoveda, 38, 0, {"veta": "u31_vozik"}); dej(Napoveda, 70, 0, {"veta": "u31_bedny", "nez": "d1&d2"})
 	for q in [[11.4, 0], [13.9, .9], [16.4, -.4], [18.9, .7], [21.6, .2]]: sk.append(dej(Skryta, q[0], q[1], {}))
 	dej(Skryta, 16.4, -3.0, {}); so = dej(Sokl, 31, -2.8, {"model": "podstavec", "chce": "lucerna", "id": "so"}); dej(Brana, 33.5, .5, {"kdyz": "so"})
-	dej(Vzkaz, 28.6, -3.85, {"stripek": "u31", "svetlo": true, "rot": 0, "vys": 1.5, "r": 3.4})
+	dej(Vzkaz, 28.6, -3.85, {"stripek": "u31", "svetlo": true, "rot": 0, "vys": 1.75, "r": 3.4})
 	# vozík po kolejích nad propastí
 	var T := [[44.2, .5], [50, .5], [50, -4.5], [58, -4.5], [58, 1.5], [65.4, 1.5]]
 	voz = dej(Plosina, T[0][0], T[0][1], {"model": "vozik", "meritko": 1.25, "jizda": true, "rychlost": 3.0, "body": T.slice(1).map(func(q): return [q[0], 0.0, q[1]])})

@@ -26,6 +26,14 @@ Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hr
 | 5-2 Věž s hodinami | **Den a noc**: ručička přepíná, na hvězdy se dá šlapat jen v noci; NIC → NOC | věž se pod hráčem maže | Kaňkal: „Jsem jen tečka.“ | den a noc |
 | 5-3 Inkoustový trůn | KONEC → NEKONEC | písmena jako obři, ruce loutkaře | Vypravěč je slovo KONEC | tma, pak úsvit |
 
+## Zvraty
+
+1. Kaňkal není zloděj: na začátku přestřihne nitky a celou dobu pomáhá (1-1, 3-2, 5-2).
+2. Vypravěč, který radil, drží nitky a začne lhát (4-3, 5-1).
+3. Vypravěč pověsí na nitky i hrdinu: postava jde sama, ovladač jen škube. Přestřihne je Kaňkal (5-3).
+4. Vypravěč je slovo KONEC (5-3).
+5. Jiskra není víla, je začátek. Konec se bál, protože začátek neznal (náznak v 5-1, odhalení po 5-3).
+
 ## Tajemství a bonusy
 
 **Druhá slova.** Klamná písmena nejsou chyba, jsou to tajemství. Místo „špatně“ se stane něco veselého, slovo se pak vrátí a hádanka jde dořešit.
