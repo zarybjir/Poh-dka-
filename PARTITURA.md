@@ -41,6 +41,19 @@ Hmota světa určuje i to, jak se v něm dítě pohybuje. Pohyb se nikde nevysv�
 - Podle stupně dítěte se mění, jak dlouho talíř vydrží (1,5 / 1,05 / 0,8 s) a cesta svítí (14 / 9 / 6,5 s) a jak široké jsou mezery. Nejmenším se odraz i skok ze skluzu navádí sám.
 - Před každým úsekem je kontrolní bod.
 
+## Kde se dokresluje
+Každá postava přišla o věc, kterou jí kdysi někdo z dětí nakreslil. Nitky jí dorostou, dokud ji nemá zpátky.
+
+| Úroveň | Kdo | Co chybí | Nápověda |
+|---|---|---|---|
+| 1-1 | zajíc | kapsa na mrkev | dětská kresba u cesty |
+| 1-2 | sova | brýle | kresba, sova nevidí na hádanku |
+| 1-3 | ježibaba | kuchařská čepice | chce péct, ne strašit |
+| 3-1 | permoník | plamen v lucerně | kresba objevená světlem na skále |
+| 4-1 | sněhulák | šála | klepe se, i když led roztál |
+| 4-3 | král Rampouch | srdce | uprostřed souboje, hned po prvním dějství |
+| 5-3 | děti samy | cokoli | prázdná stránka na konci, kresba zůstane v knize |
+
 ## Zvraty
 
 1. Kaňkal není zloděj: na začátku přestřihne nitky a celou dobu pomáhá (1-1, 3-2, 5-2).

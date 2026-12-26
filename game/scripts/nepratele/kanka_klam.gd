@@ -19,6 +19,6 @@ func _physics_process(_dt: float) -> void:
 	if boss.active and boss.weak <= 0 and not boss.L.talking and Vector2(d.x, d.z).length() < radius + .2 and absf(d.y) < height * .7: h.hurt(global_position)
 func brushed(h: Hrac) -> void:
 	if boss.weak <= 0: Zvuk.play("stit", .8); h.velocity = -h.dir * 5.0; return
-	Zvuk.play("spatna_barva"); boss.L.hint = "bk_1"; boss.L.jiskra_say("bk_1", true); die()
+	Zvuk.play("spatna_barva"); boss.L.rada("bk_1", "boss"); boss.L.jiskra_say("bk_1", true); die()
 func stomped(_h: Hrac) -> void: pass
 func die() -> void: dead = true; gone = true; boss.L.enemies.erase(self); boss.L.burst(global_position + Vector3.UP, Color("4a3b86"), 30); Zvuk.play("prasknuti", .7); queue_free()

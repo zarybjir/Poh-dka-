@@ -47,7 +47,11 @@ func _enter_tree() -> void:
 	if args.has("obtiznost"): set_.obtiznost = int(args.obtiznost)
 	if args.has("veky"): var vk: PackedStringArray = args.veky.split(","); for i in mini(vk.size(), hraci.size()): save.vek[hraci[i].h] = int(vk[i])
 	process_mode = Node.PROCESS_MODE_ALWAYS
-func _ready() -> void: apply_settings()
+## Měření spouštění: --casy vypisuje, co kolik trvalo.
+var _cas0 := 0
+func cas(co: String) -> void:
+	if args.has("casy"): var n := Time.get_ticks_msec(); print("res://cas %6d ms  +%5d  %s" % [n, n - _cas0, co]); _cas0 = n
+func _ready() -> void: cas("jádro"); apply_settings()
 ## Přizpůsobení rozlišení 3D obrazu: měří čas grafiky a drží ho pod 60 snímky za sekundu. Rozhraní zůstává ostré.
 var _sc := 1.0
 var _gt := 0.0
@@ -82,7 +86,7 @@ func _mobil_tempo(dt: float) -> void:
 	var f := _gn / _gt; _gt = 0; _gn = 0; tempo = "%.0f snímků/s, obraz %.0f %%" % [f, _sc * 100.0]
 	if _pred_f > 0.0:
 		if f < _pred_f * 1.06: _dost = true; _scale(_pred_sc)
-		_pred_f = 0.0
+		_pred_f = 0.0; set_["sc"] = [int(set_.kvalita), _sc, _dost]      # příště se začne rovnou tady
 	_slabe = _slabe + 1 if f < 50.0 else 0
 	if _slabe >= 2 and not _dost and _sc > .45: _slabe = 0; _pred_f = f; _pred_sc = _sc; _scale(maxf(.45, _sc - (.14 if f < 32.0 else .08)))
 ## Klepnutí na obrazovku mimo tlačítka: krátce stiskne akci.
@@ -209,14 +213,24 @@ func store() -> void:
 	var f := FileAccess.open(SAVE + ".tmp", FileAccess.WRITE)
 	if f == null: return
 	f.store_string(JSON.stringify({"nastaveni": set_, "postup": save}, " ")); f.close(); DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE + ".tmp"), ProjectSettings.globalize_path(SAVE))
-func apply_settings() -> void:
-	var v := get_viewport(); var q: int = set_.kvalita
-	Engine.max_fps = 0 if test else 60; RenderingServer.viewport_set_measure_render_time(v.get_viewport_rid(), not test); _scale(minf(_sc, [.67, 1.0, 1.0][q]) if _sc < .99 and q > 0 else [.67, 1.0, 1.0][q]); v.fsr_sharpness = .4
+## Nastavení se použije hned, obraz jen když se opravdu změnil: nové vyhlazování znamená nové vyrovnávací paměti a překlad shaderů, na telefonu i vteřiny.
+var _obraz_ma := ""
+func apply_settings(hned := false) -> void:
+	if not mobil or hned or _obraz_ma == "": _obraz()      # na mobilu až po zavření nastavení (Ui.settings)
+	settings_changed.emit()
+func _obraz() -> void:
+	var k := "%d %s" % [int(set_.kvalita), set_.cela_obrazovka]; if k == _obraz_ma: return
+	_obraz_ma = k; var v := get_viewport(); var q: int = set_.kvalita
+	Engine.max_fps = 0 if test else 60; RenderingServer.viewport_set_measure_render_time(v.get_viewport_rid(), not test)
+	if mobil:
+		v.fsr_sharpness = .4; _dost = false; _pred_f = 0.0; _slabe = 0; v.msaa_3d = Viewport.MSAA_DISABLED if q == 0 else Viewport.MSAA_2X; v.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA; v.mesh_lod_threshold = [5.0, 3.0, 1.5][q]; var zn: Array = set_.get("sc", []); var s0: float = [.62, .78, 1.0][q]
+		if zn.size() == 3 and int(zn[0]) == q: s0 = clampf(zn[1], .45, s0); _dost = zn[2]
+		_scale(s0); RenderingServer.directional_shadow_atlas_set_size([1536, 2048, 2048][q], true); RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
+		return
+	_scale(minf(_sc, [.67, 1.0, 1.0][q]) if _sc < .99 and q > 0 else [.67, 1.0, 1.0][q]); v.fsr_sharpness = .4
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.screen_space_aa = [Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA, Viewport.SCREEN_SPACE_AA_SMAA][q]
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096][q], true)
 	if not test and not mobil and DisplayServer.get_name() != "headless": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if set_.cela_obrazovka else DisplayServer.WINDOW_MODE_WINDOWED)
-	if mobil: _dost = false; _pred_f = 0.0; _slabe = 0; v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA; v.mesh_lod_threshold = [5.0, 3.0, 1.5][q]; _scale([.62, .78, 1.0][q]); RenderingServer.directional_shadow_atlas_set_size([1536, 2048, 2048][q], true); RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
-	settings_changed.emit()
 ## Bonusy: klíč, název, obrázek, potřebné stránky, cena v kapkách (0 = jen stránky), druh (prep = přepínač, hra = spustí se), popis.
 const BONUSY := [
 	["duha", "Duhový štětec", "cep_duha", 2, 120, "prep", "Za štětcem zůstává duha."],

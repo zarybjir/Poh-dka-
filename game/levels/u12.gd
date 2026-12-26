@@ -22,7 +22,7 @@ func build() -> void:
 	for i in 5: if i % 2 == 0 or Game.diff == 2: dej(Zvonek, 42 + i * 1.9, -9.2 + (.9 if i % 2 else 0.0), {"ton": i, "skupina": "s"})
 	dej(Brana, 46.5, 1.5, {"osa": "z", "kdyz": "mel"}); dej(Kasna, 43.2, 6.6)
 	b1 = dej(Bedna, 48.5, 5.5, {}); b2 = dej(Bedna, 47.5, 3.5, {"od": 1}); 
-	s2 = dej(Npc, 60, 1.6 if Game.diff == 0 else 2.6, {"model": "sova", "vyska": .9, "reci": ["sova_u12"], "hadanka": "had_nitka", "po": ["sova_ano"], "id": "had", "stripek": "u12"}); dej(Brana, 63.5, 4.5, {"kdyz": "had"})
+	s2 = dej(Npc, 60, 1.6 if Game.diff == 0 else 2.6, {"model": "sova", "vyska": .9, "reci": ["sova_u12"], "hadanka": "had_nitka", "dokresli": "u12", "dil": ["dar_bryle"], "vidi": ["sova_vidi"], "po": ["sova_ano"], "id": "had", "stripek": "u12"}); dej(Brana, 63.5, 4.5, {"kdyz": "had"}); dej(Predloha, 57.6, 7.6, {"k": "u12"})
 	dej(Kalisek, 70.5, 3.4, {"barva": "r"}); n3 = dej(Nacrt, 68, -2.6, {"barva": "r", "id": "n3", "v": 12.2}); dej(Plosina, 71.2, -6.5, {"model": "list_plosina", "meritko": 1.25, "body": [[75.8, 7.5, -6.5]], "rychlost": 1.6})
 	dej(Pismeno, 22.8, -4.6, {"cislo": 0, "y": 2.5}); dej(Pismeno, 50, -12.2, {"cislo": 1, "znak": "E"}); ros = dej(Slovo, 82.6, -8.2, {"slovo": "ROSA", "cil": "KOSA", "id": "kosa", "model_z": "rosa", "model_do": "kosa", "vec": [0, 0, 0], "pis": [0, 2.3, 0], "kol_z": [[1.2, .8, .9, 0, .4, 0]], "po": _kosa, "znovu": true, "tajne": {"B": ["BOSA", Taj.bosa.bind(self)]}}); dej(Stranka, 81, -12); pk = dej(Nosit, 78.4, -3.0, {"model": "pismeno_K", "odstin": "ff7a4d"}); dej(Brana, 84.5, -6.5, {"druh": "trny", "kdyz": "kosa"}); dej(Napoveda, 80.6, -6.5, {"veta": "u12_rosa", "nez": "kosa"})
 	dej(Nosit, 78.2, -9.6, {"model": "pismeno_B", "odstin": "ff7a4d"})

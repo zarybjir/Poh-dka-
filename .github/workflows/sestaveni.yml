@@ -96,6 +96,9 @@ jobs:
           mkdir -p ~/.config/godot
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_HOME_17_X64" "$ANDROID_HOME" > ~/.config/godot/editor_settings-4.7.tres
 
+      - name: Vykreslovač na procesoru pro překlad shaderů
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libvulkan1 >/dev/null || true
+
       - name: Mezipaměť importu
         uses: actions/cache@v4
         with:

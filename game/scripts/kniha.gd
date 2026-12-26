@@ -62,7 +62,8 @@ func _input(e: InputEvent) -> void:
 func story(ids: Array, done: Callable) -> void:
 	_mode = "pribeh"; Zvuk.music("menu" if ids[0].begins_with("uvod") else "zaver")
 	for id in ids:
-		_clear(); var tk := _tok; var pic := _pic(id, Rect2(70, 110, 790, 860), true); _bk.add_child(pic); var m: ShaderMaterial = pic.material; create_tween().tween_method(func(v: float): m.set_shader_parameter("barva", v), 0.0 if id != "uvod_2" else 1.0, 1.0 if id not in ["uvod_2", "uvod_3"] else 0.0, 3.0)
+		_clear(); var tk := _tok; var pic := _pic(id, Rect2(70, 110, 790, 860), true); _bk.add_child(pic); if id == "zaver_2" and Pribeh.vlastni(): var vk := Pribeh.kresba("vlastni", 430.0); vk.position = Vector2(330, 520); vk.rotation = .07; pic.add_child(vk)
+		var m: ShaderMaterial = pic.material; create_tween().tween_method(func(v: float): m.set_shader_parameter("barva", v), 0.0 if id != "uvod_2" else 1.0, 1.0 if id not in ["uvod_2", "uvod_3"] else 0.0, 3.0)
 		var l := _lab(Zvuk.text(id), Rect2(950, 200, 610, 560), 46, Ui.font("baloo-2", 600), Ui.INK, HORIZONTAL_ALIGNMENT_LEFT); l.visible_characters = 0; var k := Ui.key("Dál" if Game.mobil and not Game.pad else Game.key("skok"), 64); k.position = Vector2(1580, 900); _bk.add_child(k); Zvuk.play("stranka"); var dur := maxf(Zvuk.say(id), 2.0); var t := 0.0; var pis := clampf(l.text.length() / maxf(dur - .4, 1.0), 10.0, 34.0)   # text se píše s hlasem
 		while tk == _tok:
 			await get_tree().process_frame; t += get_process_delta_time(); l.visible_characters = int(t * pis); k.modulate.a = .5 + .5 * sin(t * 5.0)
@@ -155,10 +156,11 @@ func stripky() -> void:
 		for e in [["normal", "karta"], ["focus", "karta_f"], ["hover", "karta_f"], ["pressed", "karta_f"], ["disabled", "tlac_v"]]: b.add_theme_stylebox_override(e[0], Ui.box(e[1], 30, 6))
 		_bk.add_child(b)
 		if not mam: var o := Ui.label("?", 60, Color(.45, .35, .3, .5), Ui.title()); o.size = b.size; o.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; o.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; b.add_child(o); continue
-		var k := Pribeh.kresba(id, 172.0); k.position = Vector2(34, 10); b.add_child(k); if prvni == null: prvni = b
+		var ob := "vlastni" if id == "u53" and Pribeh.vlastni() else id      # na poslední stránce je kresba dětí
+		var k := Pribeh.kresba(ob, 172.0); k.position = Vector2(34, 10); b.add_child(k); if prvni == null: prvni = b
 		b.focus_entered.connect(func():
 			for c in vel.get_children(): c.queue_free()
-			var v := Pribeh.kresba(id, 700.0); v.rotation = -.02; vel.add_child(v); tx.text = Zvuk.text("st_" + id); Zvuk.play("menu_pohyb", 1, -6))
+			var v := Pribeh.kresba(ob, 700.0); v.rotation = -.02; vel.add_child(v); tx.text = Zvuk.text("st_" + id); Zvuk.play("menu_pohyb", 1, -6))
 		b.mouse_entered.connect(func(): b.grab_focus()); b.pressed.connect(func(): Zvuk.hush(); Zvuk.say("st_" + id))
 	if prvni == null: tx.position.y = 420; tx.text = "Zatím tu žádný není. Střípek řekne každý, kdo se zbaví nitek."
 	var zp := Ui.button("Zpět do alba", album, 38); zp.position = Vector2(1130, 940); zp.custom_minimum_size.y = 82; _bk.add_child(zp); await get_tree().process_frame

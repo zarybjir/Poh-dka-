@@ -8,9 +8,12 @@ var light: OmniLight3D
 func setup() -> void:
 	m = model(p.get("model", "jablko")); key = p.get("klic", p.get("model", "jablko")); home = global_position; reach = .15
 	if p.has("odstin"): Mats.tint(m, Color(p.odstin))
-	if p.get("svetlo", false): light = OmniLight3D.new(); light.light_color = Color(1, .82, .45); light.light_energy = 2.2; light.omni_range = 5.5; light.position.y = .5; light.shadow_enabled = false; add_child(light); if L.styl.get("tma", false): L.lamps.append(self)
+	if p.get("svetlo", false): light = OmniLight3D.new(); light.light_color = Color(1, .82, .45); light.light_energy = 2.2; light.omni_range = 5.5; light.position.y = .5; light.shadow_enabled = false; add_child(light); if L.styl.get("tma", false) and not p.has("zhasla"): L.lamps.append(self)
+	if p.has("zhasla"): enabled = false; light.light_energy = 0.0; part("svetlo").visible = false
+## Lucerna dostala plamínek.
+func rozsvit() -> void: L.kresli(part("svetlo"), .6); create_tween().tween_property(light, "light_energy", 2.2, .6); L.lamps.append(self); enabled = true; pop(1.4)
 func pl() -> Hrac: return kdo if is_instance_valid(kdo) else super()
-func can_use(q: Hrac) -> bool: return q.held == null and not used and visible
+func can_use(q: Hrac) -> bool: return q.held == null and enabled and not used and visible
 func use(q: Hrac) -> void: q.pick(self)
 func picked() -> void: enabled = false; flag()
 func dropped(d: Vector3, thr: bool) -> void:

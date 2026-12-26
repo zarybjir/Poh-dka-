@@ -10,7 +10,12 @@ func _ready() -> void:
 	_cover = CanvasLayer.new(); _cover.layer = 50; add_child(_cover); _cr = Control.new(); Ui.full(_cr); _cr.mouse_filter = Control.MOUSE_FILTER_IGNORE; _cover.add_child(_cr); _cr.theme = Ui.theme()
 	if Game.args.has("uroven") or Game.args.has("bot"): Ladeni.run(self); return
 	if Game.args.has("obrazovka"): Ladeni.screen(self); return
+	if Game.args.has("casy"): _casy(); return
 	menu()
+## Změří start do titulku a načtení úrovně (--casy=u11).
+func _casy() -> void:
+	Game.cas("hlavní scéna"); await menu(); Game.cas("titulek"); for i in 3: await get_tree().process_frame
+	Game.cas("tři snímky"); await play(Game.args.casy if Game.args.casy.begins_with("u") else "u11"); Game.cas("úroveň odkrytá"); await get_tree().create_timer(1.0).timeout; Game.cas("sekunda hry, %d snímků/s" % Engine.get_frames_per_second()); get_tree().quit()
 var _bezi := false
 ## Přechod smí běžet jen jeden, druhé stisknutí se zahodí.
 func _smi() -> bool:
@@ -38,10 +43,10 @@ func play(id: String) -> void:
 	if not _smi(): return
 	await cover(true, id); var l := make(id); var th := WorkerThreadPool.add_task(l.prepare)
 	while not WorkerThreadPool.is_task_completed(th): await get_tree().process_frame
-	WorkerThreadPool.wait_for_task_completion(th); Game.last_level = id; swap(l); for i in 6: await get_tree().process_frame
+	WorkerThreadPool.wait_for_task_completion(th); Game.cas("příprava ve vlákně"); Game.last_level = id; swap(l); Game.cas("vložení do scény"); for i in 6: await get_tree().process_frame
 	await cover(false); _bezi = false
 func ending() -> void: if _smi(): await cover(true); var k := Kniha.new(); k.start_ = "zaver"; swap(k); await cover(false); _bezi = false
-func menu() -> void: if _smi(): await cover(true); swap(Titul.new()); await cover(false); _bezi = false
+func menu() -> void: if _smi(): await cover(true); Game.cas("krytí"); swap(Titul.new()); Game.cas("scéna titulku"); await cover(false); _bezi = false
 func album() -> void: if _smi(): await cover(true); var k := Kniha.new(); k.start_ = "album"; swap(k); await cover(false); _bezi = false
 func kapitola(w: int) -> void: if _smi(): await cover(true); var k := Kniha.new(); k.w = w; k.start_ = "kapitola"; swap(k); await cover(false); _bezi = false
 func book(w := 0) -> void: if _smi(): await cover(true); var k := Kniha.new(); k.w = w; swap(k); await cover(false); _bezi = false

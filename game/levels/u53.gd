@@ -60,7 +60,7 @@ func _vybarvi() -> void:
 	boss_._sh.visible = false; if is_instance_valid(boss_._ic): boss_._ic.visible = false
 	var k := boss_.rig; herci["kankal"] = k; scena(boss_.global_position + Vector3.UP * .6); zoom = 23.0; await cekej(.4); await rekni("kankal_1"); boss_.colorize(); k = boss_.rig; herci["kankal"] = k; k.pose = "stoj"; malba.splash(boss_.global_position, 60.0, 20.0); Zvuk.play("rozliti"); await cekej(1.0); await rekni("kankal_2"); await rekni("kankal_3"); cam.focus = Vector3(58, 1, .5); zoom = 0.0; await rekni("s53_3")
 	Zvuk.music("ticho"); create_tween().tween_property(_slunce, "light_energy", .5, dl(2.0)); create_tween().tween_property(_env.environment, "ambient_light_energy", .45, dl(2.0)); await rekni("s53_4"); cam.focus = Vector3(60.6, 1.5, -2.6); zoom = 34.0; await kon.vstan(); await rekni("s53_5"); var n := Nitky.na(self, k, 3, 15.0, 1.2); k.set_meta("nitky", true); k.pose = "nitky"; Zvuk.play("nitka", .6); await cekej(.5)
-	var tw := create_tween(); tw.tween_property(k, "global_position", Vector3(68.4, 2.2, -1.0), dl(1.2)).set_trans(Tween.TRANS_BACK); await tw.finished; konec_sceny(); set_meta("ka_nit", n); kon.zacni(); jiskra_say("s53_6"); for h in hraci: h.hearts = h.max_hearts
+	var tw := create_tween(); tw.tween_property(k, "global_position", Vector3(68.4, 2.2, -1.0), dl(1.2)).set_trans(Tween.TRANS_BACK); await tw.finished; konec_sceny(); set_meta("ka_nit", n); kon.zacni(); jiskra_say("s53_6"); rada("s53_6", "ruce"); for h in hraci: h.hearts = h.max_hearts
 	hud.refresh(); await _az("ruce"); await cekej(1.0); await _pismena()
 func _az(f: String) -> void: while not get_flag(f): await get_tree().physics_frame
 ## Vysvobozené postavy: kdo řekl svůj střípek, ten přijde pomoct.
@@ -80,17 +80,21 @@ func _pismena() -> void:
 	for i in 2:
 		var g := objev(j[i], 50.6 + i * 1.6, 4.4 + i * 1.6, VOID, j[i]); g.rotation.y = .6; r.append(g); await cekej(.3); await rekni("d3_" + j[i]); g.play("hod", .5); pis.append(pridej(Nosit, 53.6 + i * 2.0, 4.6 + i * 1.0, {"model": "pismeno_" + ["N", "E"][i], "odstin": "ff7a4d", "svetlo": true})); burst(pis[-1].global_position + Vector3.UP * .5, Color(1, .8, .4), 16, "hvezda"); Zvuk.play("hod")
 	cam.focus = Vector3(58, 1, -2.0); zoom = 33.0; for i in 2: sok.append(pridej(Sokl, 54.6 + i * 1.7, -2.2 - i * 1.7, {"chce": "pismeno_" + ["N", "E"][i], "id": "ne%d" % i}))
-	await rekni("s53_8"); konec_sceny(); jiskra_say("s53_12"); await _az("ne0"); await _az("ne1"); await _nekonec(r)
+	await rekni("s53_8"); konec_sceny(); jiskra_say("s53_12"); rada("s53_12", "ne0&ne1"); await _az("ne0"); await _az("ne1"); await _nekonec(r)
 func _nekonec(r: Array) -> void:
 	scena(Vector3(61.4, 2.0, -3.0)); zoom = 40.0; await cekej(.5); for q in sok + pis: q.visible = false
 	await kon.nekonec(); Zvuk.music("zaver"); malba.splash(Vector3(58, 0, 0), 80.0, 26.0); create_tween().tween_property(_slunce, "light_energy", 2.6, dl(2.5)); create_tween().tween_property(_slunce, "light_color", Color(1, .84, .66), dl(2.5)); create_tween().tween_property(_env.environment, "ambient_light_energy", 1.0, dl(2.5)); await rekni("s53_9"); await rekni("s53_10")
 	# druhý zvrat: Jiskra je začátek, protějšek slova konec
 	cam.focus = jiskra.global_position; zoom = 11.0; create_tween().tween_property(jiskra, "scale", Vector3.ONE * 1.7, dl(1.2)).set_trans(Tween.TRANS_BACK); Zvuk.play("promena"); burst(jiskra.global_position, Color(1, .9, .5), 40, "hvezda"); await rekni("ji_1"); await rekni("ji_2"); cam.focus = Vector3(61.4, 2.0, -3.0); zoom = 36.0; await rekni("ji_3"); await rekni("ji_4")
 	var k: Rig = herci.get("kankal"); var n: Nitky = get_meta("ka_nit"); if is_instance_valid(n): n.strihni(9)
-	if is_instance_valid(k): k.set_meta("nitky", false); await dojdi(k, 62.4, 2.0, .7, .6); cam.focus = Vector3(60, 1.5, 0); zoom = 27.0; await rekni("kankal_4"); await stripek("u53", k); k.pose = "jasa"
+	if is_instance_valid(k): k.set_meta("nitky", false); await dojdi(k, 62.4, 2.0, .7, .6); cam.focus = Vector3(60, 1.5, 0); zoom = 27.0; await rekni("kankal_4"); await stripek("u53", k); k.pose = "jasa"; await _posledni_stranka()
 	for g in r + pra: if is_instance_valid(g): g.pose = "jasa"
 	for i in 3: fountain(Vector3(56 + i * 3, 1.5, 1)); await cekej(.3)
 	_usvit(); set_flag("konec", true); konec_sceny(); get_tree().create_timer(22.0, false).timeout.connect(func(): if not finished: finish())      # k cíli se dá dojít, ale není to nutné
+## V knize zbyla prázdná stránka. Co na ní bude, vymyslí děti.
+func _posledni_stranka() -> void:
+	await rekni("stranka_1"); if not await hud.volna_stranka(): return
+	hud.karta("vlastni"); await rekni("stranka_2"); hud.karta(""); await cekej(.3)
 ## Po závěru kamera klesne: NEKONEC proti rozsvícenému stolu, inkoust se rozpíjí do barev.
 func _usvit() -> void:
 	ps.zaver(58, .5); var v := {"x": 58.0, "y": 0.0, "z": .5, "hory": 0}; add_child(Obzor.new(self, v)); cam.vyhledy.append([Vector3(58, 0, .5), 15.0, 3.0, 40.0, 4.8])

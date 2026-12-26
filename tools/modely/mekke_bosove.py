@@ -136,6 +136,7 @@ def rampouch():
     p = Postava(); p.uzel("telo", (0, 0, .03)); p.uzel("hlava", (0, 0, 1.66)); LE = mal("#a5daf7", "#4f97dd", "#e2f6ff", sum_=0, z=(0, 2.1)); PL = mal("#5a55c8", "#3b3a9c", "#7a74e6", sum_=0, z=(.4, 1.7)); SN = mal("#e4ecf8", "#b4c8ea", "#f0f5fc", sum_=0); ZLA = mal("#ffd04a", "#f0a22c", "#ffe88f", sum_=0)
     sp = lambda g: (lambda P: g(P*[1, 1.28, 1])*.85); t = un(.06, sp(cara([(0, 0, .06), (0, 0, .45), (0, 0, .95), (0, 0, 1.32), (0, 0, 1.60)], [.045, .135, .30, .42, .30], .10)), kap((.27, -.02, 1.0), (.33, -.03, .66), .11, .025), kap((-.24, -.05, .90), (-.27, -.07, .50), .10, .022), kap((-.31, -.05, 1.16), (-.34, -.06, .88), .085, .02))
     di = srdce2(0, 1.275, 1.12); hl(p, "telo", roz(.006, t, nafoukni(di, .006)), (-.55, -.45, -.02), (.55, .45, 1.95), LE, .034, .45, .3); p.uzel("srdce", (0, 0, 1.275), "telo")
+    p.uzel("dar_srdce", (0, 0, 1.275), "telo"); hl(p, "dar_srdce", pru(.03, nafoukni(di, -.022), nafoukni(t, .012)), (-.35, -.5, .9), (.35, .5, 1.65), mal("#f0463e", "#c22a38", "#ff8a70", sum_=0), .022, .6, 0, "hladka.ciste.svit")      # srdce od Aničky
     ka = np.linspace(0, 2*np.pi, 41); ob_ = [] # obrys srdce: prázdné místo má oblý okraj a tmavý vnitřek
     for a in ka: r_ = np.linspace(.4, .0, 400); q_ = np.stack([r_*math.sin(a), 0*r_, 1.26+r_*math.cos(a)], 1); ob_.append(q_[np.argmax(di(q_) < 0)])
     ob_ = A(ob_); ob_[-1] = ob_[0]; dy = lambda y: np.tile([0, y*1., 0], (len(ob_), 1)); L_ = [paprsek(t, ob_+dy(-2*z), dy(z), 3.) for z in (1, -1)]; L_[0][-1] = L_[0][0]; L_[1][-1] = L_[1][0]

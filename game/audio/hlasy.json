@@ -165,7 +165,7 @@
  },
  "sova_u12": {
   "kdo": "sova",
-  "text": "Hú, hú. Ptám se každého, kdo jde kolem. Mám to tak napsané."
+  "text": "Hú, hú. Mám tu napsanou hádanku. Jenže ji nepřečtu, všechno je rozmazané."
  },
  "sova_ano": {
   "kdo": "sova",
@@ -301,7 +301,7 @@
  },
  "u42_bedna": {
   "kdo": "jiskra",
-  "text": "Ledová bedna klouže, dokud do něčeho nenarazí. Dostaň ji na desku."
+  "text": "Ledová bedna klouže, dokud do něčeho nenarazí. Dostaň ji na desku. Páka ji vždycky vrátí zpátky."
  },
  "u42_bedna2": {
   "kdo": "jiskra",
@@ -417,7 +417,7 @@
  },
  "permonik_2": {
   "kdo": "permonik",
-  "text": "Vezmi si moji lucernu a posviť si. Kresba je na druhém konci jeskyně."
+  "text": "I moje lucerna zhasla. Něco z ní zmizelo a bez toho nesvítí."
  },
  "permonik_u33": {
   "kdo": "permonik",
@@ -916,8 +916,8 @@
   "text": "VLEK! Vlku, vlku, svez nás kousek!"
  },
  "stranka_1": {
-  "kdo": "jiskra",
-  "text": "To je vytržená stránka! Někdo ji z knihy vyškubl schválně."
+  "kdo": "kankal",
+  "text": "Hele, jedna stránka zůstala prázdná. Co na ní bude, vymyslíš ty."
  },
  "lava_1": {
   "kdo": "jiskra",
@@ -995,13 +995,9 @@
   "kdo": "zajic",
   "text": "Vidíš? Ruka se mi sama zvedla a mrkev je pryč."
  },
- "u11_nitky": {
-  "kdo": "jiskra",
-  "text": "Podívej, co má nad hlavou. Nitky! Mávni na ně štětcem."
- },
  "zajic_5": {
   "kdo": "zajic",
-  "text": "Já ji držím! A klíč od brány mám celou dobu v kapse."
+  "text": "Kapsa! Mrkev drží a nikam nepadá. A podívej, byl v ní i klíč od brány!"
  },
  "st_u11": {
   "kdo": "zajic",
@@ -1021,7 +1017,7 @@
  },
  "jezibaba_3": {
   "kdo": "jezibaba",
-  "text": "To se mi ulevilo. Já k té troubě vůbec nechtěla."
+  "text": "To se mi ulevilo! Já děti nikdy nepekla. Já dětem peču!"
  },
  "st_u13": {
   "kdo": "jezibaba",
@@ -1322,5 +1318,69 @@
  "list_3": {
   "kdo": "jiskra",
   "text": "Listy se tu otáčejí samy. Počkej, až zašustí, a skoč."
+ },
+ "dok_co": {
+  "kdo": "jiskra",
+  "text": "Podívej se na starou kresbu. Co na té naší chybí?"
+ },
+ "dok_co2": {
+  "kdo": "jiskra",
+  "text": "Něco tu někdo vygumoval. Co by to mohlo být?"
+ },
+ "dok_barva": {
+  "kdo": "jiskra",
+  "text": "A jakou barvu to mělo?"
+ },
+ "dok_tah": {
+  "kdo": "jiskra",
+  "text": "Teď to nakresli. Veď štětec po čárkách."
+ },
+ "dok_ne": {
+  "kdo": "jiskra",
+  "text": "Tohle tam nebylo. Zkus něco jiného."
+ },
+ "dok_nitky": {
+  "kdo": "jiskra",
+  "text": "Nitky hned dorostly. Stříhat nestačí! Musíme opravit, co Vypravěč v pohádce změnil."
+ },
+ "dok_rada": {
+  "kdo": "jiskra",
+  "text": "Tady ještě něco chybí. Promluv si s tím, kdo má nad hlavou vykřičník, a dokresli to."
+ },
+ "predloha": {
+  "kdo": "jiskra",
+  "text": "Kousek staré kresby! Takhle to děti nakreslily doopravdy. Zapamatuj si, co na ní je."
+ },
+ "u11_mrkev": {
+  "kdo": "jiskra",
+  "text": "Mrkev leží nahoře na skále. Vyskoč pro ni a přines ji zajícovi."
+ },
+ "u11_kapsa": {
+  "kdo": "jiskra",
+  "text": "Takhle ji ztratí pokaždé. Nemá ji kam dát!"
+ },
+ "sova_vidi": {
+  "kdo": "sova",
+  "text": "Hú! Zase vidím! Tak dobře poslouchej."
+ },
+ "permonik_3": {
+  "kdo": "permonik",
+  "text": "Zdař Bůh, už zase hoří! Vezmi si ji a posviť si. Kresba je na druhém konci jeskyně."
+ },
+ "snehulak_z": {
+  "kdo": "snehulak",
+  "text": "Led je pryč, děkuju. Ale pořád se klepu. Kolem krku mi něco chybí."
+ },
+ "ramp_5": {
+  "kdo": "kral_led",
+  "text": "Buší. Slyšíš? Ono zase buší."
+ },
+ "stranka_2": {
+  "kdo": "vypravec",
+  "text": "Tohle bych nikdy nevymyslel. To je ta nejlepší stránka z celé knihy."
+ },
+ "tecky_s": {
+  "kdo": "jiskra",
+  "text": "Každá tečka má svůj podstavec. Polož je vedle té třetí."
  }
 }

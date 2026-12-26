@@ -120,6 +120,62 @@ static func _ovladace(m: Main) -> void:
 	tl.call(0, JOY_BUTTON_B); over.call("a na Xboxu totéž tlačítko znamená zpět", Input.is_action_pressed("ui_cancel") and not Input.is_action_pressed("skok")); tl.call(0, JOY_BUTTON_B, false)
 	var o := Ovladani.new(func(): pass); m.add_child(o); await t.process_frame; Game.posledni = "joy1"; var d0: String = Game.hraci[0].d; var z: Array = Vstup.zarizeni(); var cil: String = z[(z.find(d0) + 1) % z.size()]; o._dalsi(0)
 	over.call("výměna zařízení: %s → %s, nikdo nemá stejné" % [d0, Game.hraci[0].d], Game.hraci[0].d == cil and Game.hraci[0].d != Game.hraci[1].d); t.quit()
+## Zkouška dokreslování ve skutečné úrovni: --obrazovka=kresleni [--klic=u11] [--jen=volna]. Vybírá se tlačítky ovladače, obtahuje se páčkou a potom prstem.
+static func _kresleni(m: Main) -> void:
+	Game.test = true; Game.args.kresli = true; Game.pad = not Game.args.has("mobil"); var t := m.get_tree(); var cekej := func(s: float): await t.create_timer(s).timeout
+	var over := func(co: String, ok: bool): print("res://krs ", "OK     " if ok else "CHYBA  ", co, "  [%.1f s]" % (Time.get_ticks_msec() / 1000.0))
+	RenderingServer.render_loop_enabled = false      # kreslí se jen snímky
+	var sn := func(co: String): if Game.args.has("snimek"): RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_%s.png" % co)); RenderingServer.render_loop_enabled = false
+	var tl := func(b: int): for on in [true, false]: var e := InputEventJoypadButton.new(); e.device = 0; e.button_index = b; e.pressed = on; Input.parse_input_event(e); await t.create_timer(.1).timeout
+	var osa := func(v: Vector2): for i in 2: var e := InputEventJoypadMotion.new(); e.device = 0; e.axis = [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y][i]; e.axis_value = v[i]; Input.parse_input_event(e)
+	var prst := func(p: Vector2, dolu: Variant):
+		var e: InputEventMouse = InputEventMouseMotion.new() if dolu == null else InputEventMouseButton.new(); e.position = m.get_viewport().get_screen_transform() * p; e.global_position = e.position
+		if dolu == null: e.button_mask = MOUSE_BUTTON_MASK_LEFT
+		else: e.button_index = MOUSE_BUTTON_LEFT; e.pressed = dolu
+		Input.parse_input_event(e)
+	var panel := func() -> Dokreslovani: var q := m.find_children("*", "Dokreslovani", true, false).filter(func(x): return not x.is_queued_for_deletion()); return q[0] if q.size() > 0 else null
+	var k: String = Game.args.get("klic", "u11"); var l := Main.make(k if k != "u43" else "u11"); l.prepare(); m.swap(l); await cekej.call(.8); while l.talking or not l.ready_: await cekej.call(.1)
+	if Game.args.get("jen", "") != "volna":
+		var n: Npc = null; for q in l.things: if q is Npc and q.p.get("dokresli", "") == k: n = q
+		if n == null: l.hud.dokresli(k)      # postava přijde až později, zkouší se jen papír
+		else:
+			var c := n.global_position + Vector3(1.4, .1, 1.2); l.player.global_position = c; l.cam.snap() if l.cam.has_method("snap") else null
+			if k == "u11": l.player.pick(l.get("mrkev")); l.player.held = null; n.place(l.get("mrkev"))
+			else: n.dokresli()
+		for i in 40: if panel.call() == null: await cekej.call(.1)
+		var d: Dokreslovani = panel.call(); over.call("%s: papír se otevřel" % k, d != null); await cekej.call(.8); over.call("předloha je zatím skrytá", not d.ma_predlohu); await sn.call("vyber")
+		var spatna: Button = d._dole.get_children().filter(func(b): return b.get_meta("i") != 0)[0]; spatna.grab_focus(); await tl.call(JOY_BUTTON_A); over.call("špatná karta zešedne a výběr pokračuje", spatna.disabled and d._krok == "co")
+		if n:
+			await tl.call(JOY_BUTTON_B); await cekej.call(.6); over.call("odejít jde, hra pokračuje a postava čeká", panel.call() == null and not l.talking and n.ceka and not n._busy); await sn.call("ceka"); l.set_flag("pr_" + k, true); over.call("k postavě se dá vrátit", n.can_use(l.player)); n.use(l.player)
+			for i in 40: if panel.call() == null: await cekej.call(.1)
+			d = panel.call(); await cekej.call(.8); over.call("předloha je vidět", d.ma_predlohu); await sn.call("predloha")
+		for kr in ["co", "barva"]:
+			if d._krok != kr: continue
+			if kr == "barva": await sn.call("barva")
+			(d._dole.get_children().filter(func(b): return b.get_meta("i") == 0)[0] as Button).grab_focus(); await tl.call(JOY_BUTTON_A); await cekej.call(.5)
+		over.call("obtahuje se", d._krok == "tah"); await cekej.call(.2); var t0 := d._z; var uz := false
+		var pulka: float = d._t.reduce(func(o, q): return o + q.d, 0.0) * .5
+		while is_instance_valid(d) and d._krok == "tah" and d._z - t0 < 25.0 and d._t.reduce(func(o, q): return o + q.s, 0.0) < pulka:
+			var i := d._tah(0); if i < 0: break
+			var q: Dictionary = d._t[i]; osa.call((d._bod(q, q.s + 16.0) - d._bod(q, q.s)).normalized()); await t.process_frame
+		osa.call(Vector2.ZERO); over.call("páčkou nakreslil půlku za %.1f s" % (d._z - t0), d._z - t0 < 25.0); await sn.call("tah"); t0 = d._z
+		while is_instance_valid(d) and d._krok == "tah" and d._z - t0 < 25.0:
+			var i := d._tah(0); if i < 0: break
+			var q: Dictionary = d._t[i]; var o := d._pap.get_global_position(); if not uz: uz = true; prst.call(o + d._bod(q, q.s), true)
+			prst.call(o + d._bod(q, q.s + 40.0) + Vector2(12, -9), null); await t.process_frame
+		prst.call(Vector2.ZERO, false); over.call("prstem dokončil zbytek", d._krok == "konec"); await cekej.call(1.2); await sn.call("hotovo"); await cekej.call(1.0); over.call("papír se zavřel", panel.call() == null)
+		if n: await cekej.call(1.0); await sn.call("ve_hre"); for i in 60: if not n.done and not l.hud.find_child("Hadanka*", true, false): await cekej.call(.1)
+		if n: over.call("postava je volná nebo dává hádanku", n.hotova and not n.ceka)
+	if k == "u11":
+		await cekej.call(1.5); var ok := [null]; var otevri := func(): ok[0] = await l.hud.volna_stranka()
+		otevri.call(); await cekej.call(1.0); var d: Dokreslovani = panel.call(); over.call("prázdná stránka", d != null and d.volne); var o := d._pap.get_global_position()
+		for q in [[Vector2(300, 560), 0], [Vector2(720, 330), 1]]:
+			d._pc = [0, 3][q[1]]; prst.call(o + q[0] + Vector2(120, 0), true); for i in 60: prst.call(o + q[0] + Vector2.from_angle(i * TAU / 58.0) * 120.0, null); await t.process_frame
+			prst.call(o + q[0], false); await cekej.call(.1)
+		over.call("prstem dva tahy", d._tahy.size() == 2)
+		if not Game.args.has("mobil"): var e := InputEventJoypadButton.new(); e.device = 0; e.button_index = JOY_BUTTON_A; e.pressed = true; Input.parse_input_event(e); osa.call(Vector2(1, .4)); await cekej.call(.5); osa.call(Vector2.ZERO); e = e.duplicate(); e.pressed = false; Input.parse_input_event(e); await cekej.call(.1); over.call("ovladačem třetí", d._tahy.size() == 3 and d._tahy[2].get_point_count() > 5); await tl.call(JOY_BUTTON_B); over.call("dá se vzít zpět", d._tahy.size() == 2)
+		await sn.call("volna"); RenderingServer.render_loop_enabled = true; d._uloz(); await cekej.call(1.0); over.call("uložená kresba jde načíst", ok[0] == true and (Pribeh.vlastni() != null or DisplayServer.get_name() == "headless"))
+	t.quit()
 ## Projde nabídky skutečnými stisky tlačítek ovladače a z každého kroku uloží snímek: --kroky=a,a,dolu,cekej3,...
 static func _pruchod(m: Main) -> void:
 	m.menu(); var i := 0; var B := {"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y, "dolu": JOY_BUTTON_DPAD_DOWN, "nahoru": JOY_BUTTON_DPAD_UP, "vlevo": JOY_BUTTON_DPAD_LEFT, "vpravo": JOY_BUTTON_DPAD_RIGHT, "start": JOY_BUTTON_START, "lb": JOY_BUTTON_LEFT_SHOULDER}
@@ -140,10 +196,16 @@ static func _cepice() -> Node:
 	var o := Node3D.new(); var e := WorldEnvironment.new(); e.environment = Styly.environment(Styly.S.les); o.add_child(e); o.add_child(Styly.sun(Styly.S.les)); var c := Camera3D.new(); o.add_child(c); c.position = Vector3(8.0, 3.2, 30); c.fov = 10.6; c.current = true; var i := 0
 	for h: String in Game.HATS.slice(1): for k in 3: var r := Rig.new(["anicka", "kubik", "lucinka"][k]); r.pose = "stoj"; o.add_child(r); r.hat(h); r.position = Vector3(1.4 * (i / 3), 1.0 + k * 1.7, 0); r.rotation.y = .4; i += 1
 	return o
+## Postavy s tím, co jim děti dokreslily.
+static func _dary() -> Node:
+	var o := Node3D.new(); var e := WorldEnvironment.new(); e.environment = Styly.environment(Styly.S.les); o.add_child(e); o.add_child(Styly.sun(Styly.S.les)); var c := Camera3D.new(); o.add_child(c); c.position = Vector3(4.2, 2.6, 24); c.look_at_from_position(c.position, Vector3(4.2, .95, 0)); c.fov = 8.6; c.current = true; var i := 0
+	for k: Array in [["zajic", .5, ""], ["sova", 1.7, ""], ["jezibaba", 3.3, "cep_kuchar"], ["snehulak", 5.0, ""], ["rampouch", 7.2, ""]]: var r := Rig.new(k[0]); r.pose = "stoj"; o.add_child(r); r.position.x = k[1]; r.rotation.y = .3; if k[2] != "": r.hat(k[2])
+	return o
 static func screen(m: Main) -> void:
 	var k: Node
 	match Game.args.obrazovka:
 		"pruchod": _pruchod(m); return
+		"kresleni": _kresleni(m); return
 		"ovladace": Game.test = true; _ovladace(m); return
 		"dotyk": _dotyk(m); return
 		"ikony": Fotograf.ikony(m); return
@@ -152,6 +214,7 @@ static func screen(m: Main) -> void:
 		"kniha": k = Kniha.new(); k.w = int(Game.args.get("svet", "0"))
 		"kapitola": k = Kniha.new(); k.start_ = "kapitola"; k.w = int(Game.args.get("svet", "0")); for i in 3: Game.save.pismena["u%d%d" % [k.w + 1, i + 1]] = [0, 2]
 		"cepice": k = _cepice()
+		"dary": k = _dary()
 		"satna": k = Kniha.new(); k.start_ = "satna"
 		"album": k = Kniha.new(); k.start_ = "album"; Game.save.stranky = ["u11", "u12", "u21", "u23", "u31"]; Game.save.kapky = 340; Game.save.zapnuto = ["duha"]
 		"stripky": k = Kniha.new(); k.start_ = "stripky"; Game.save.stripky = ["u11", "u12", "u13", "u21", "u22"]

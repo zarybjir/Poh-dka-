@@ -15,7 +15,7 @@ func nova_faze(f: int) -> void:
 	if f < 2: return
 	barvou = false; _led = MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 1.55; s.height = 3.4; _led.mesh = s; var sm := ShaderMaterial.new(); sm.shader = preload("res://shaders/bublina.gdshader"); _led.material_override = sm; _led.set_instance_shader_parameter("odstin", Hra.c("b")); _led.set_instance_shader_parameter("plna", 1.0); _led.position.y = 1.4; add_child(_led)
 	_ic = Ikona.new(); add_child(_ic); _ic.position.y = 3.7; _ic.setup(Game.SHAPE.b, 1.0)
-func init() -> void: radius = 1.0; height = 2.5; barvou = true
+func init() -> void: rig.set_meta("dil", true); rig.m.find_child("dar_srdce", true, false).visible = false; radius = 1.0; height = 2.5; barvou = true
 func act(dt: float) -> void:
 	match st:
 		"cekej":
@@ -55,4 +55,7 @@ func lustr() -> void:
 	weak = 0.0; hit()
 func outro() -> void:
 	rig.pose = "smutny"; if Game.test and not Game.args.has("sceny"): return
-	L.scena(global_position + Vector3.UP); L.zoom = 24.0; L.herci["kral_led"] = rig; await L.rekni("ramp_1"); await L.rekni("ramp_2"); await L.rekni("ramp_3"); rig.pose = "spi"; Zvuk.play("dopad"); L.cam.shake = .4; await L.cekej(.5); await L.rekni("ramp_4"); L.konec_sceny()
+	L.scena(global_position + Vector3.UP); L.zoom = 24.0; L.herci["kral_led"] = rig; await L.rekni("ramp_1"); await _srdce(); await L.rekni("ramp_5"); await L.rekni("ramp_2"); await L.rekni("ramp_3"); rig.pose = "spi"; Zvuk.play("dopad"); L.cam.shake = .4; await L.cekej(.5); await L.rekni("ramp_4"); L.konec_sceny()
+## Vypravěč mu vygumoval srdce. Děti ho dokreslí podle vzpomínky princezny.
+func _srdce() -> void:
+	await L.hud.dokresli("u43", true); L.zoom = 15.0; await L.cekej(.3); var s: Node3D = rig.m.find_child("dar_srdce", true, false); L.kresli(s, 1.0); L.burst(global_position + Vector3.UP * 1.3, Color(1, .45, .4), 26, "hvezda"); await L.cekej(1.2); L.zoom = 24.0; rig.pose = "jasa"; await L.cekej(.6); rig.pose = "smutny"

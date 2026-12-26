@@ -1,6 +1,6 @@
 **Ztracené barvy** je pohádková 3D plošinovka s hádankami pro děti od 6 let, s mladším sourozencem i od 3, pro jednoho až tři hráče u jedné obrazovky. Skřítek Kaňkal rozlil v knize pohádek inkoust a barvy zmizely. Anička, Kubík a Lucinka je vracejí kouzelným štětcem.
 
-5 světů, každý z jiné hmoty (dort, porcelán, škrabací obrázek, peřiny, knihy), a v každém se hraje jinak: po želé se skáče stále výš, porcelán praská a je třeba přeběhnout, cesta tmou se vyškrábe štětcem, po peřinách se klouže po břiše a listy knih se otáčejí s každým skokem. 15 úrovní, 5 soubojů s bossy, tajné stránky, bonusy a 4 obtížnosti. Každé dítě má svou.
+5 světů, každý z jiné hmoty (dort, porcelán, škrabací obrázek, peřiny, knihy), a v každém se hraje jinak: po želé se skáče stále výš, porcelán praská a je třeba přeběhnout, cesta tmou se vyškrábe štětcem, po peřinách se klouže po břiše a listy knih se otáčejí s každým skokem. Postavám chybí věci, které jim někdo z příběhu vyškrtl: děti je najdou na kresbě a samy dokreslí. 15 úrovní, 5 soubojů s bossy, tajné stránky, bonusy a 4 obtížnosti. Každé dítě má svou.
 
 ## Instalace (SteamOS, Lenovo Legion Go S, Steam Deck, jiný Linux x86_64)
 V režimu plochy otevřít Konsole a vložit:
@@ -53,4 +53,4 @@ Pro telefon nebo tablet se 64bitovým Androidem 7 a novějším a s Vulkanem. Je
 Obraz je proti Linuxu zjednodušený: méně rostlin, hrubší modely, bez zrcadlení ve vodě. Hra si sama snižuje rozlišení, když nestíhá. Naměřený počet snímků za sekundu je dole v okně Přestávka. Laděná je zatím hlavně první úroveň, další jdou hrát také. Automatické aktualizace se Androidu netýkají, nová verze se nainstaluje přes starou a postup zůstane. Kdyby ji telefon odmítl, je potřeba starou nejdřív odebrat a postup se tím smaže.
 
 ## Co není vyzkoušené
-Hra zatím neběžela na skutečném Legion Go S ani na skutečném telefonu. Plynulost, ovladač a zvuk jsou ověřené jen na počítači bez grafické karty. Plynulosti pomůže Nastavení → Obraz → úsporný.
+Hra zatím neběžela na skutečném Legion Go S. Plynulost, ovladač a zvuk jsou ověřené jen na počítači bez grafické karty. Zrychlené spouštění pro Android zatím nebylo vyzkoušené na telefonu. Osm nových vět je zatím bez hlasu, jen jako text. Plynulosti pomůže Nastavení → Obraz → úsporný.

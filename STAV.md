@@ -1,5 +1,5 @@
 # Stav prací
-Stav: hra je hotová a vydaná. Poslední velká změna: vlastní obtížnost pro každé dítě, nošení na zádech, výběr ovladače a rozložení, souboje s bossy ve třech dějstvích, každý svět z vlastní hmoty (2026-12-26)
+Stav: hra je hotová a vydaná. Poslední velká změna: dokreslování chybějících věcí postavám, oprava mrkve v 1-1, rychlejší načítání (2026-12-26). Předtím: vlastní obtížnost pro každé dítě, nošení na zádech, výběr ovladače a rozložení, souboje s bossy ve třech dějstvích, každý svět z vlastní hmoty (2026-12-26)
 
 ## Proměna vzhledu (rozhodnutí)
 Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, příze, pletenina, šála podle barvy hráče. Kaňky = mokrý lesklý inkoust.
@@ -17,6 +17,8 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Automatický hráč: 15 úrovní × 3 obtížnosti, u61 a u62, všechny úrovně i pro 2 nebo 3 hráče. Bot si doplňuje srdíčka, výsledek proto neříká nic o náročnosti pro děti. Po poslední kontrole znovu: u11 a u22, u52, u53 (i ve dvou a třech), u23, u42.
 - Úseky s vlastním pohybem světa (24, `scripts/useky.gd`): automat je hraje jako součást úrovní. Prošel všech 15 úrovní na obtížnosti Dobrodružství, většinu i na lehčí a těžší, všechny ve dvou nebo ve třech, a stupeň Nejmenší ve všech světech. Ve více hráčích automat v 5-2 předává barvu kamarádovi přímo, plácnutí samo nezkouší. V 4-3 na nejtěžší obtížnosti ho jednou ze tří pokusů zdržela kutálející se koule.
 - Stupeň Nejmenší: bot, který jen drží směr a neskáče, projde všech 15 úrovní. Nošení na zádech: 1-1, 1-2, 1-3, 2-1, 2-3, 3-3, 4-1, 4-3 ve dvou, 4-3 i ve třech, s různými stupni.
+- Dokreslování: `--obrazovka=kresleni` projde čekání postavy, výběr, tah ovladačem i prstem, zavření a uložení vlastní kresby (u11, u12, u13, u31, u41, u43 a volná stránka). Automat v úrovních kreslení přeskakuje.
+- Doba načítání: `--casy=u11 [--mobil]` vypíše jednotlivé kroky, `--otisk` součty sítě terénu.
 - Ovladače: `--obrazovka=ovladace` (12 kontrol s vloženými stisky: přidání hráče, rozložení, výměna zařízení, nabídky).
 - Aktualizace na místním serveru: přechod na novou verzi a návrat od verze, která se nespustí.
 - Nabídky, výběr hráčů, příběh a pauza virtuálním ovladačem.
@@ -25,7 +27,8 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Android: dotyk vkládanými prsty (`--mobil --obrazovka=dotyk`, 18 kontrol), stejná zkouška v emulátoru Androidu 14 při každém pushi (`balicek/zkouska-android.sh`), a to přes OpenGL. Přes Vulkan hra v emulátoru naběhne, obraz ale emulátor nezobrazí ani u prázdného projektu. Mobilní podoba na počítači: `--rendering-method mobile -- --mobil`.
 
 ## Neověřeno
-- Skutečný telefon nebo tablet: plynulost, zahřívání, velikost tlačítek, zvuk. V přestávce je vidět počet snímků a rozlišení obrazu.
+- Hlasy osmi vět z 26. 12. (dok_nitky, dok_rada, snehulak_z, ramp_5, stranka_1, stranka_2, tecky_s, u42_bedna) chybějí, zatím jsou jen jako text; dávky 38 až 43 v `tools/zvuk/gemini.py`.
+- Telefon: uživatel hru spustil, první verze byla pomalá při spouštění a v nastavení. Po úpravě znovu nezkoušeno: plynulost, zahřívání, velikost tlačítek, zvuk. V přestávce je vidět počet snímků a rozlišení obrazu.
 - Skutečné Legion Go S: plynulost, ovladač, zvuk, přidání do Steamu.
 - Poslech hlasů, efektů a hudby (posouzeno jen měřením).
 - Hra s dětmi: obtížnost, srozumitelnost hádanek.

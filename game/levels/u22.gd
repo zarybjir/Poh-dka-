@@ -18,7 +18,7 @@ func build() -> void:
 	b1 = dej(Bedna, 30.5, .5, {"id": "w1"}); b2 = dej(Bedna, 30.5, -1.5, {"od": 1}); dej(Srdicko, 39.5, 5.6)
 	dej(Kasna, 38, -2.6, {})
 	v1 = dej(Plosina, 46.4, 0, {"model": "vor", "body": [[52.6, 0, 0]], "rychlost": 1.8, "jizda": true}); pa = dej(Nosit, 55.2, 3.4, {"model": "pismeno_A", "odstin": "ff7a4d"}); dej(Nosit, 56.4, 2.7, {"model": "pismeno_E", "odstin": "ff7a4d"}); dej(Stranka, 59.6, 1.2, {"kdyz": "taj"})
-	vlk = dej(Slovo, 58.4, -1.3, {"slovo": "VLK", "cil": "VLAK", "id": "vlak", "zmizi": true, "model_z": "vlk", "vec": [.4, -.5, -2.3], "pis": [.2, 2.2, -2.3], "mer_z": 1.0, "rot": -45, "po": func(): await rekni("u22_vlak"), "tajne": {"E": ["VLEK", Taj.vlek.bind(self, 57.0, .3)]}}); dej(Napoveda, 57.4, 0, {"veta": "u22_vlk", "nez": "vlak", "vzdy": true})
+	vlk = dej(Slovo, 58.4, -1.3, {"slovo": "VLK", "cil": "VLAK", "id": "vlak", "zmizi": true, "model_z": "vlk", "vec": [.4, -.5, -2.3], "pis": [.2, 2.2, -2.3], "mer_z": 1.0, "rot": -45, "po": func(): await rekni("u22_vlak"); rada("u22_vlak", "jizda"), "tajne": {"E": ["VLEK", Taj.vlek.bind(self, 57.0, .3)]}}); dej(Napoveda, 57.4, 0, {"veta": "u22_vlk", "nez": "vlak", "vzdy": true})
 	vla = dej(Vlak, 58.2, -3.6, {"y": 0.0, "kdyz": "vlak", "do": 107.4, "id": "jizda", "prekazky": [[70, "nahore"], [80, "dole"], [90, "nahore"], [99, "dole"]] if Game.diff < 2 else [[68, "nahore"], [74, "dole"], [80, "nahore"], [85, "nahore"], [90, "dole"], [95, "nahore"], [100, "dole"]]}); dej(Kasna, 55.0, -1.0, {}); dej(Kasna, 110.6, 1.0, {})
 	gz = dej(Nacrt, 125, 0, {"barva": "b", "h": 3.0, "id": "gz"}); dej(Kalisek, 123.6, 3.0, {"barva": "b"})
 	# řada tvarů: hvězda, kapka, hvězda, kapka, ?

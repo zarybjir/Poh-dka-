@@ -11,7 +11,13 @@ sed -i "s|^version/code=.*|version/code=$(( $(date +%s) / 60 ))|; s|^version/nam
 # KRESLIC: jiný vykreslovač, pro emulátor gl_compatibility
 Z="$K/game"
 if [ -n "${KRESLIC:-}" ]; then cp "$Z/project.godot" "$Z/../project.puvodni"; trap 'mv "$P.puvodni" "$P"; mv "$Z/../project.puvodni" "$Z/project.godot"' EXIT; sed -i "s|^renderer/rendering_method.mobile=.*|renderer/rendering_method.mobile=\"$KRESLIC\"|" "$Z/project.godot"; fi
-godot --headless --path "$Z" --export-release Android "$A" 2>&1 | grep -v -E '^$|savepack' | tail -40
+# Shadery předem přeložené do balíčku zkrátí první spuštění na telefonu. Překlad potřebuje opravdový vykreslovač (stačí Vulkan na procesoru), bez něj se sestaví běžná verze.
+if [ -z "${KRESLIC:-}" ] && command -v xvfb-run >/dev/null; then
+  sed -i "s|^shader_baker/enabled=.*|shader_baker/enabled=true|" "$P"
+  timeout 600 xvfb-run -a godot --path "$Z" --rendering-method mobile --export-release Android "$A" 2>&1 | grep -v -E '^$|savepack' | tail -40 || true
+  [ -s "$A" ] && echo "Shadery jsou v balíčku předem přeložené." || { echo "Sestavení s předem přeloženými shadery selhalo, následuje běžné."; sed -i "s|^shader_baker/enabled=.*|shader_baker/enabled=false|" "$P"; }
+fi
+[ -s "$A" ] || godot --headless --path "$Z" --export-release Android "$A" 2>&1 | grep -v -E '^$|savepack' | tail -40
 [ -s "$A" ] || { echo "Export pro Android selhal" >&2; exit 1; }
 S="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
 "$S/apksigner" verify --print-certs "$A"

@@ -59,7 +59,7 @@ func brushed(h: Hrac) -> void: h.velocity = -h.dir * 4.0
 func hurt_react() -> void: rig.play("au", .8); Zvuk.play("drak_rev"); go("cekej"); t = -1.0
 ## Poražený drak se jen bojí. Štětec mu srazí první písmeno ze jména.
 func outro() -> void:
-	tma(false); rig.pose = "smutny"; L.scena(global_position + Vector3.UP); L.zoom = 25.0; L.herci["drak"] = rig; await L.rekni("skvarek_1"); await L.rekni("skvarek_2"); L.konec_sceny(); _chran(99.0)
+	tma(false); rig.pose = "smutny"; L.scena(global_position + Vector3.UP); L.zoom = 25.0; L.herci["drak"] = rig; await L.rekni("skvarek_1"); await L.rekni("skvarek_2"); L.konec_sceny(); L.rada("skvarek_2", "rak"); _chran(99.0)
 	var s: Slovo = L.pridej(Slovo, global_position.x, global_position.z, {"slovo": "DRAK", "cil": "RAK", "srazit": true, "dosah": 2.4, "vec": [0, 0, 0], "pis": [0, 3.9, 0], "zmizi": true, "id": "rak", "po": _rak}); L.set_meta("slovo_rak", s)
 	while not L.get_flag("rak") or L.talking: await get_tree().physics_frame
 func _rak() -> void:

@@ -195,6 +195,7 @@ func _physics_process(dt: float) -> void:
 	if fl: _coy = po(.16, .1, .1)
 	else: _coy -= dt
 	# dřep
+	if ctl and held and vst.ted("drep") and is_on_floor(): drop(false)      # věc nejdřív položí
 	var want := ctl and vst.drzi("drep") and held == null and _grab == null
 	var drepl := want and not crouch
 	if want != crouch and (want or not _low()): _set_crouch(want)
@@ -431,8 +432,9 @@ func drop(thr: bool) -> void:
 func throw() -> void: rig.play("hod", .3); Zvuk.play("hod"); drop(true)
 # --- štětec
 func swing() -> void:
-	if held or crouch or _swing > 0: return
-	_swing = .36; _swing_hit = []; boj = L.nearest_enemy(global_position, 2.4) != null; rig.play("mavnuti", .36); Zvuk.play("stetec", randf_range(.95, 1.1)); L.stroke(self)
+	if crouch or _swing > 0: return
+	if held: drop(false)      # věc nejdřív položí
+	_swing = .36; _swing_hit = []; boj = L.enemies.any(func(e): return is_instance_valid(e) and not e.dead and _in_arc(e.global_position, 2.4)); rig.play("mavnuti", .36); Zvuk.play("stetec", randf_range(.95, 1.1)); L.stroke(self)
 	var e := L.nearest_enemy(global_position, 2.2)
 	if e: var d := e.global_position - global_position; d.y = 0; if d.length() > .1 and d.normalized().dot(dir) > -.2: dir = d.normalized()
 func _swing_upd(dt: float) -> void:
@@ -450,7 +452,7 @@ func _swing_upd(dt: float) -> void:
 		else: _swing_hit.append(t); t.painted(self)
 	if best and not _swing_hit.any(func(q): return is_instance_valid(q) and _single(q)): _swing_hit.append(best); best.painted(self)
 ## Z těchto věcí zasáhne jeden mách jen tu nejbližší.
-func _single(q: Object) -> bool: return q is Zvonek or q is Policko or q is Kalisek or q is Nacrt or q is Bedna or q is Npc or q is Brana
+func _single(q: Object) -> bool: return q is Zvonek or q is Policko or q is Kalisek or q is Nacrt or q is Bedna or q is Npc or q is Brana or q is KVybarveni
 func _in_arc(p: Vector3, r: float) -> bool:
 	var d := p - global_position
 	if absf(d.y) > 1.7: return false

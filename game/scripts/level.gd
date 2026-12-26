@@ -33,6 +33,7 @@ var time := 0.0
 var finished := false
 var talking := false
 var hint := ""
+var hint_nez := ""         # podmínka, po které rada neplatí
 var letters := {}
 var drops_n := 0
 var drops_all := 0
@@ -159,9 +160,9 @@ func cond(e: String) -> bool:
 
 # ---------------------------------------------------------------- spuštění
 func prepare() -> void:     # běží ve vlákně
-	styl = Styly.S[Game.WORLDS[world]].duplicate(true); styl.svet = Game.WORLDS[world]; Mats.svet = styl.svet; styl.doba = clampi(int(id[2]) - 1, 0, 2); build(); useky = Useky.new(self); ter.styl = styl; ter.build()
+	styl = Styly.S[Game.WORLDS[world]].duplicate(true); styl.svet = Game.WORLDS[world]; Mats.svet = styl.svet; styl.doba = clampi(int(id[2]) - 1, 0, 2); Game.cas("  styl"); build(); Game.cas("  věci"); useky = Useky.new(self); ter.styl = styl; Game.cas("  úseky"); ter.build(); Game.cas("  terén")
 	for c in ter.cells: min_y = minf(min_y, ter.cells[c][0])
-	_scatter(); _water(); if Game.hraci.size() > 1: _zmer()
+	_scatter(); Game.cas("  porost"); _water(); Game.cas("  voda"); if Game.hraci.size() > 1: _zmer()
 func _ready() -> void:
 	Hra.L = self
 	_env = WorldEnvironment.new(); _env.environment = Styly.environment(styl); add_child(_env); _slunce = Styly.sun(styl); add_child(_slunce); add_child(ter); add_child(malba); malba.setup(Rect2(ter.bounds))
@@ -208,7 +209,7 @@ func _process(dt: float) -> void:
 	if _sc > 0 and Input.is_action_just_pressed("pauza"): _preskoc = true; hud.advance.emit()
 	if Input.is_action_just_pressed("napoveda") and not talking and not finished: ask_hint()
 	_drops_upd()
-	if Game.diff == 0 and hint != "" and not talking: _stuck += dt; if _stuck > 75: _stuck = 0; ask_hint()
+	if Game.diff == 0 and hint != "" and not talking: _stuck += dt; if _stuck > 75: ask_hint()
 ## Kamera sleduje střed mezi hráči a podle rozestupu se oddálí. Kdo zůstane mimo obraz, toho bublina odnese k ostatním.
 func _sleduj(dt: float) -> void:
 	var zivi := hraci.filter(func(h): return not h.dead and h.nosic == null)
@@ -273,6 +274,7 @@ func respawned() -> void: _sbirej(true); for t in things: t.respawn()
 func _sbirej(vse := false) -> void: for t in things: if t is Nosit and not t.used and not hraci.any(func(h): return h.held == t) and t.enabled and t.global_position.distance_to(t.home) > .3 and (vse or not u(t.global_position, 3.0)): t.go_home()
 func to_checkpoint() -> void:
 	_sbirej(true)
+	for t in things: if t is Nacrt and t.p.has("start") and t.bar != t.p.barva: t.znovu()      # přemalované věci mají zase svou barvu
 	for t in things: if t is Bedna and not t.floating and not t.moving and t.global_position.distance_to(t.home) > .1 and not _on_plate(t): t.go_home()
 func _on_plate(b: Vec) -> bool:
 	for t in things: if t is Deska and t.v and t.global_position.distance_to(b.global_position) < .7: return true
@@ -348,7 +350,10 @@ func solved(v: Vec, r: float, far: bool) -> void:
 func wrong(_v: Vec) -> void:
 	_wrong += 1
 	if _wrong >= Hra.diff(2, 4, 99): _wrong = 0; ask_hint()
-func ask_hint() -> void: _stuck = 0; jiskra_say(hint if hint != "" else "jiskra_dal")
+func ask_hint() -> void: _stuck = 0; _plati(); jiskra_say(hint if hint != "" else "jiskra_dal")
+## Rada, kterou zopakuje tlačítko nápovědy, dokud neplatí nez.
+func rada(k: String, nez := "") -> void: hint = k; hint_nez = nez
+func _plati() -> void: if hint_nez != "" and cond(hint_nez): rada("")
 ## Paleta patří jen do úrovní, kde je kde nabrat barvu.
 func ma_paletu() -> bool: return _pal if _pal_z else _paletu()
 var _pal := false

@@ -18,14 +18,14 @@ func build() -> void:
 	dej(Brana, 24.5, .5, {"kdyz": "s1&s2" if Game.diff == 0 else "s1&s2&s3"})
 	nepritel("kanka", 17, 2); nepritel("pichlous", 14, -7, {"od": 1, "trasa": [[13, -6.5], [15, -6.5]]}); nepritel("kanka", 21, 4, {"od": 2}); nepritel("plivnik", 45, -1.6, {}); nepritel("kanka", 42, -21, {}); nepritel("letavka", 45, -20, {"od": 1})
 	# dlaždice: jedním tahem na vyšší obtížnosti
-	pl_ = dej(Policko, 29.5, -1.5, {"id": "dl", "jeden_tah": true, "mapa": ["S##", "###", "###"] if Game.diff == 0 else ["S###", "#.##", "####", "####"]}); dej(Brana, 38.5, .5, {"kdyz": "dl"})
+	pl_ = dej(Policko, 29.5, -1.5, {"id": "dl", "jeden_tah": true, "mapa": ["S##", "###", "###"] if Game.diff == 0 else ["#S##", "#.##", "####", "####"]}); dej(Brana, 38.5, .5, {"kdyz": "dl"})
 	dej(Kasna, 40.8, 1.8, {}); ka = dej(Kasna, 47.8, -26.8, {"dosah": 3.9})
 	jb = dej(Npc, 43.6, -28, {"model": "jezibaba", "vyska": 1.3, "reci": ["jezibaba_1", "jezibaba_2"], "samo": true, "id": "jezi", "rot": 0}); dej(Brana, 50.5, -23.5, {"kdyz": "jezi"})
 	rada_kapek(1, 0, 9, 0, 5); rada_kapek(14, -6, 14, -8, 2); rada_kapek(22, 4, 22, 6.5, 3); rada_kapek(26.5, -3.6, 35, -3.6, 5); rada_kapek(43, -4, 43, -8.5, 3); kap([[41.5, -11.5], [44, -13.5]]); rada_kapek(45, -26.5, 49, -26.5, 3); rada_kapek(70, -23.5, 73, -23.5, 3)
 	dej(Pismeno, 13, -9.2, {"cislo": 0}); dej(Pismeno, 44.3, -13.5, {"cislo": 1, "znak": "U"}); dej(Truhla, 36.6, -3.8, {"obsah": "pismeno", "cislo": 2, "kdyz": "dl"}); dej(Srdicko, 48.6, -17.8)
 	boss_ = BossKanka.new(); boss_.L = self; boss_.p = {"r": 8.4}; boss_.position = Vector3(62, 0, -23.5); enemies.append(boss_); dej(Srdicko, 60, -31.2); dej(Srdicko, 60, -15.8)
 	dej(Brana, 68.8, -23.5, {"kdyz": "boss"}); dej(Cil, 75, -23.5, {"kdyz": "volna"}); dvere_spolu(43, -6, [0, -1], {"sirka": 4.0}); dej(Stranka, 48, -13)
-	dej(Utikac, 7, -2.2, {"mista": [[7, -2.3], [19.5, -6.2], [36.4, 3.6], [44.6, -5.4], [45.4, -29.6]]})
+	dej(Predloha, 41.2, -20.6, {"k": "u13"}); dej(Utikac, 7, -2.2, {"mista": [[7, -2.3], [19.5, -6.2], [36.4, 3.6], [44.6, -5.4], [45.4, -29.6]]})
 func _process(dt: float) -> void:
 	super(dt)
 	if not _po and get_flag("boss") and u(Vector3(70.6, 0, -23.5), 1.6) and not talking: _po = true; _scena()
@@ -34,7 +34,7 @@ func _process(dt: float) -> void:
 func _scena() -> void:
 	scena(Vector3(72.6, .5, -23.6)); zoom = 23.0; if is_instance_valid(jb): jb.visible = false
 	var r := objev("jezibaba", 73.6, -24.6, VOID, "jezibaba"); await cekej(.4); await rekni("s13_1"); r.play("mavnuti", .6); await rekni("s13_2"); Zvuk.play("nitka", .6); var n := Nitky.na(self, r, 3, 15.0, 1.2); r.set_meta("nitky", true); r.pose = "nitky"; cam.shake = .25; await cekej(.5); await rekni("s13_3")
-	await dojdi(r, 72.6, -24.8, 1.0); n.queue_free(); r.queue_free(); herci.erase("jezibaba"); jz = pridej(Npc, 72.6, -24.8, {"model": "jezibaba", "vyska": 1.3, "nitky": 3, "strih": true, "po": ["jezibaba_3"], "id": "volna", "stripek": "u13"}); await rekni("s13_4"); konec_sceny()
+	await dojdi(r, 72.6, -24.8, 1.0); n.queue_free(); r.queue_free(); herci.erase("jezibaba"); jz = pridej(Npc, 72.6, -24.8, {"model": "jezibaba", "vyska": 1.3, "nitky": 3, "dokresli": "u13", "cepice": "cep_kuchar", "rovnou": true, "po": ["jezibaba_3"], "id": "volna", "stripek": "u13"}); await rekni("s13_4"); konec_sceny(); rada("visi_jiskra", "volna")
 func solve(b: Bot) -> void:
 	await b.go(12.5, -3); await b.jump(13.4, -6.2); await b.go(13.1, -8.4); await b.at(t[0], -.2, 1.0); await b.go(13.6, -5.6); await b.go(14, -3.4); await b.go(21.6, -2.6); await b.use(23, -2.6); await b.flag("s1")
 	await b.go(21.5, 4); await b.go(21.5, 6.6); await b.use(22, 7.6); await b.go(21.5, 3.4); await b.use(23, 3.4); await b.flag("s2")

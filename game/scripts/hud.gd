@@ -147,6 +147,14 @@ func karta(k: String) -> void:
 	_ka = Pribeh.kresba(k, 620.0); root.add_child(_ka); _ka.position = Vector2(root.size.x * .5 - 310.0, 110.0); _ka.pivot_offset = _ka.size * .5; _ka.rotation = -.03; _ka.scale = Vector2.ONE * .2
 	_ka.create_tween().tween_property(_ka, "scale", Vector2.ONE, .45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 func close_speech() -> void: _sp.visible = false; _vp.visible = false; _uklid_skrt()
+## Dokreslení chybějící věci (Dokreslovani). Vrací false, když děti odešly hledat předlohu.
+func dokresli(k: String, nutne := false) -> bool:
+	if Game.test and not Game.args.has("kresli"): await get_tree().process_frame; return true
+	close_speech(); _wt = 0.0; _wh.visible = false; L._preskoc = false; var q := Dokreslovani.new(); q.L = L; q.k = k; q.nutne = nutne; q.ma_predlohu = nutne or L.get_flag("pr_" + k); root.add_child(q); return await q.hotovo
+## Poslední stránka: děti nakreslí, co chtějí. Vrací true, když na ní něco je.
+func volna_stranka() -> bool:
+	if Game.test and not Game.args.has("kresli"): await get_tree().process_frame; return false
+	close_speech(); _wt = 0.0; _wh.visible = false; L._preskoc = false; var q := Dokreslovani.new(); q.L = L; q.volne = true; root.add_child(q); return await q.hotovo
 ## Slovní hádanka: h = {ob: [tři ikony], ok: index}
 func ask(k: String, h: Dictionary, dur: float) -> bool:
 	if Game.test: await get_tree().process_frame; return true

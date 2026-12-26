@@ -22,6 +22,8 @@ var _ox := 0
 var _oz := 0
 const VOID := -1000.0
 const VRST := .28        # tloušťka vrstvy papíru
+static var VR: float:      # jak vysoké vrstvy se opravdu staví, na mobilu méně
+	get: return .42 if Game.mobil else VRST
 
 func height(x: float, z: float) -> float:
 	var c = cells.get(Vector2i(floori(x), floori(z)))
@@ -98,12 +100,46 @@ func _fn(x: float, z: float, h: float) -> float:
 	return s + _n.get_noise_2d(x * 40.0, z * 40.0) * .10 if s > .02 and s < .98 else s
 
 class Buf:
-	var v := PackedVector3Array(); var n := PackedVector3Array(); var c := PackedColorArray()
-var _bufs := {}
-func _buf(x: float, z: float) -> Buf:
-	var k := Vector2i(floori(x / 16.0), floori(z / 24.0)) if not Game.mobil else Vector2i(floori(x / 12.0), floori(z / 12.0))
-	if not _bufs.has(k): _bufs[k] = Buf.new()
-	return _bufs[k]
+	var v := PackedVector3Array(); var n := PackedVector3Array(); var c := PackedColorArray(); var i := PackedInt32Array()
+	func bod(p: Vector3, q: Vector3, b: Color) -> void: v.append(p); n.append(q); c.append(b)
+## Síť se počítá po čtvercích (dílech) na všech jádrech zároveň. Pro každou buňku stačí nejnižší a nejvyšší soused: podle nich se pozná, kterých výšek se týká.
+var _dily := []             # [Rect2i buněk, hotová síť]
+var _vysky := []
+var _mn := PackedFloat32Array()
+var _mx := PackedFloat32Array()
+var _dno := -5.0
+func _priprav() -> void:
+	_mn.resize(_w * _h); _mx.resize(_w * _h); _mx.fill(VOID)
+	for z in range(1, _h - 1):
+		for x in range(1, _w - 1):
+			var i := z * _w + x; var a := _H[i]; var b := a
+			for q: int in [i - _w - 1, i - _w, i - _w + 1, i - 1, i + 1, i + _w - 1, i + _w, i + _w + 1]:
+				var h := _H[q]
+				if h < a: a = h
+				elif h > b: b = h
+			_mn[i] = a; _mx[i] = b
+	var d := Vector2i(12, 12) if Game.mobil else Vector2i(16, 24); _dily.clear()
+	for z in range(floori(float(_oz) / d.y), floori(float(_oz + _h) / d.y) + 1): for x in range(floori(float(_ox) / d.x), floori(float(_ox + _w) / d.x) + 1): _dily.append([Rect2i(x * d.x, z * d.y, d.x, d.y).intersection(Rect2i(_ox + 1, _oz + 1, _w - 2, _h - 2)), null])
+func _dil(k: int) -> void:
+	var r: Rect2i = _dily[k][0]; var u := Buf.new(); var vs := PackedFloat32Array()
+	for cz in range(r.position.y, r.end.y):
+		for cx in range(r.position.x, r.end.x):
+			var i := (cz - _oz) * _w + cx - _ox; var mx := _mx[i]
+			if mx == VOID: continue
+			var mn := _mn[i]
+			if mn == mx: _quad(u, cx, cz, mx); continue
+			vs.clear()      # výšky v sousedství odshora: jen u nich se tu obrys mění, stěna mezi nimi je vcelku
+			for q: int in [i - _w - 1, i - _w, i - _w + 1, i - 1, i, i + 1, i + _w - 1, i + _w, i + _w + 1]: if _H[q] != VOID and not vs.has(_H[q]): vs.append(_H[q])
+			vs.sort(); vs.reverse()
+			for li in vs.size():
+				var h := vs[li]
+				if h == mn: _quad(u, cx, cz, h)
+				else: _march(u, cx, cz, h, vs[li + 1] if li + 1 < vs.size() else minf(_dno, h - .1), vs[li - 1] if li > 0 else 9999.0)
+	if u.v.is_empty(): return
+	var ar := []; ar.resize(Mesh.ARRAY_MAX); ar[Mesh.ARRAY_VERTEX] = u.v; ar[Mesh.ARRAY_NORMAL] = u.n; ar[Mesh.ARRAY_COLOR] = u.c; ar[Mesh.ARRAY_INDEX] = u.i
+	var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar); _dily[k][1] = me
+## Spustí f(0 … n-1) na všech jádrech a počká.
+static func vsechna(f: Callable, n: int) -> void: WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(f, n, -1, true))
 
 func build() -> void:
 	_n.seed = styl.get("seed", 7); _n.frequency = .02; _n.fractal_octaves = 2
@@ -125,11 +161,8 @@ func build() -> void:
 	var hs := {}
 	for h in _H: hs[h] = true
 	hs.erase(VOID); var levels := hs.keys(); levels.sort()
-	var bottom: float = styl.get("dno", -5.0)
-	for li in levels.size():
-		var h: float = levels[li]; var hp: float = levels[li - 1] if li > 0 else bottom; var hn: float = levels[li + 1] if li + 1 < levels.size() else 9999.0
-		_level(h, minf(hp, h - .1), hn)
-	_mapa()
+	_vysky = levels; _dno = styl.get("dno", -5.0); Game.cas("    obrys"); _priprav(); Game.cas("    sousedé"); vsechna(_dil, _dily.size()); Game.cas("    síť, %d dílů" % _dily.size())
+	_mapa(); Game.cas("    mapa")
 	var mt := ShaderMaterial.new(); mt.shader = load("res://shaders/teren_mobil.gdshader" if Game.mobil else "res://shaders/teren.gdshader"); mat = mt
 	for k in ["zaklad", "cesta", "dlazba", "bok"]: mt.set_shader_parameter("t_" + k, Mats.tex(styl.get(k, {"zaklad": "trava", "cesta": "cesta", "dlazba": "kamen", "bok": "skala"}[k])))
 	for k in ["odstin_zaklad", "odstin_bok", "odstin_venku", "odstin_cesta", "lem_cesty", "roztrepeni", "lesk", "led"]:
@@ -137,40 +170,35 @@ func build() -> void:
 	var vv: Array = styl.get("vrstvy", []); for i in vv.size(): mt.set_shader_parameter("v%d" % i, vv[i])
 	mt.set_shader_parameter("hmota", int(styl.get("hmota", 0)))
 	mt.set_shader_parameter("mapa", ImageTexture.create_from_image(mapa_img)); mt.set_shader_parameter("mapa_rect", Vector4(_ox, _oz, 1.0 / _w, 1.0 / _h))
-	for k in _bufs:
-		var u: Buf = _bufs[k]
-		if u.v.is_empty(): continue
-		var ar := []; ar.resize(Mesh.ARRAY_MAX); ar[Mesh.ARRAY_VERTEX] = u.v; ar[Mesh.ARRAY_NORMAL] = u.n; ar[Mesh.ARRAY_COLOR] = u.c
-		var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar); me.surface_set_material(0, mt)
-		var mi := MeshInstance3D.new(); mi.mesh = me; add_child(mi)
-	_bufs.clear()
-	_collision()
+	for q in _dily: if q[1]: q[1].surface_set_material(0, mt); var mi := MeshInstance3D.new(); mi.mesh = q[1]; add_child(mi)
+	_dily.clear()
+	if Game.args.has("otisk"): _otisk()
+	Game.cas("    vložení"); _collision()
+## Otisk sítě a mapy: po úpravě výpočtu musí vyjít stejný.
+func _otisk() -> void:
+	var n := 0; var a := 0.0; var b := 0.0; var c := 0.0; var bo := 0
+	for m in get_children():
+		if not m is MeshInstance3D: continue
+		var ar: Array = m.mesh.surface_get_arrays(0); var v: PackedVector3Array = ar[0]; var nn: PackedVector3Array = ar[1]; var cc: PackedColorArray = ar[3]; bo += v.size(); var ix = ar[Mesh.ARRAY_INDEX]; if ix == null or ix.is_empty(): ix = range(v.size())
+		n += ix.size() / 3
+		for i in ix: var q := v[i]; a += q.x * q.y + q.z; b += nn[i].x * q.z + nn[i].y; c += cc[i].r + cc[i].g * q.x + cc[i].b
+	var f := FileAccess.open("user://mapa_%s.bin" % Game.args.get("jm", "x"), FileAccess.WRITE); f.store_buffer(mapa_img.get_data())
+	print("res://otisk %d trojúhelníků, %d bodů, součty %.1f %.1f %.1f" % [n, bo, a, b, c])
+func _quad(u: Buf, x: float, z: float, h: float) -> void:
+	var e := .02; var y := h - .004; var U := Vector3.UP; var C := Color(1, 1, 0)      # přesah kryje spáry
+	_q(u, Vector3(x - e, y, z - e), Vector3(x + 1 + e, y, z - e), Vector3(x + 1 + e, y, z + 1 + e), Vector3(x - e, y, z + 1 + e), U, U, U, U, C, C, C, C)
 
-func _level(h: float, hp: float, hn: float) -> void:
-	for cz in range(_oz + 1, _oz + _h - 1):
-		for cx in range(_ox + 1, _ox + _w - 1):
-			var full := true; var any := false; var cov := true
-			for dz in [-1, 0, 1]:
-				for dx in [-1, 0, 1]:
-					var q := _idx(cx + dx, cz + dz)
-					if q >= h: any = true
-					else: full = false
-					if q < hn: cov = false
-			if not any or cov: continue
-			if full: _quad(cx, cz, h)
-			else: _march(cx, cz, h, hp, hn)
-func _quad(x: float, z: float, h: float) -> void:
-	var u := _buf(x, z); var e := .02; var y := h - .004; var p := [Vector3(x - e, y, z - e), Vector3(x + 1 + e, y, z - e), Vector3(x + 1 + e, y, z + 1 + e), Vector3(x - e, y, z + 1 + e)]   # přesah kryje spáry
-	for i in [0, 1, 2, 0, 2, 3]: u.v.append(p[i]); u.n.append(Vector3.UP); u.c.append(Color(1, 1, 0))
-
-func _march(cx: int, cz: int, h: float, hp: float, hn: float) -> void:
-	var u := _buf(cx, cz); var st := 1.0 / SUB; var F := PackedFloat32Array(); F.resize((SUB + 1) * (SUB + 1))
+func _march(u: Buf, cx: int, cz: int, h: float, hp: float, hn: float) -> void:
+	var SUB := Teren.SUB
+	var st := 1.0 / SUB; var F := PackedFloat32Array(); F.resize((SUB + 1) * (SUB + 1))
 	for j in SUB + 1:
 		for i in SUB + 1: F[j * (SUB + 1) + i] = _fn(cx + i * st, cz + j * st, h) - .5
 	for j in SUB:
 		for i in SUB:
 			var x := cx + i * st; var z := cz + j * st
-			var f := [F[j * (SUB + 1) + i], F[j * (SUB + 1) + i + 1], F[(j + 1) * (SUB + 1) + i + 1], F[(j + 1) * (SUB + 1) + i]]
+			var o := j * (SUB + 1) + i; var f0 := F[o]; var f1 := F[o + 1]; var f2 := F[o + SUB + 2]; var f3 := F[o + SUB + 1]
+			if f0 < 0.0 and f1 < 0.0 and f2 < 0.0 and f3 < 0.0: continue
+			var f := [f0, f1, f2, f3]
 			var p := [Vector3(x, h, z), Vector3(x + st, h, z), Vector3(x + st, h, z + st), Vector3(x, h, z + st)]
 			var poly: Array[Vector3] = []; var cut: Array[Vector3] = []
 			for k in 4:
@@ -179,8 +207,11 @@ func _march(cx: int, cz: int, h: float, hp: float, hn: float) -> void:
 				if ins != ins2:
 					var c: Vector3 = p[k].lerp(p[k2], f[k] / (f[k] - f[k2])); poly.append(c); cut.append(c)
 			if poly.size() < 3: continue
-			for k in range(1, poly.size() - 1):
-				for q in [poly[0], poly[k], poly[k + 1]]: u.v.append(q); u.n.append(Vector3.UP); u.c.append(Color(1.0 - smoothstep(.28, .5, _f(q.x, q.z, hn)) if hn < 9000.0 else 1.0, 1, 0))
+			var kr := PackedFloat32Array(); var videt := hn > 9000.0      # co leží celé pod vyšším patrem, se nestaví
+			for q in poly: var w := _f(q.x, q.z, hn) if hn < 9000.0 else 0.0; kr.append(1.0 - smoothstep(.28, .5, w)); videt = videt or w < .62
+			if videt:
+				var m := u.v.size(); for k in poly.size(): u.bod(poly[k], Vector3.UP, Color(kr[k], 1, 0))
+				for k in range(1, poly.size() - 1): u.i.append(m); u.i.append(m + k); u.i.append(m + k + 1)
 			if cut.size() == 2: _wall(u, cut[0], cut[1], h, hp, hn)
 			elif cut.size() == 4: _wall(u, cut[0], cut[1], h, hp, hn); _wall(u, cut[2], cut[3], h, hp, hn)
 func _grad(p: Vector3, h: float) -> Vector3:
@@ -192,15 +223,17 @@ func _wall(u: Buf, a: Vector3, b: Vector3, h: float, hp: float, hn: float) -> vo
 	var ga := _grad(a, h); var gb := _grad(b, h)
 	if (b - a).cross(Vector3.UP).dot(ga + gb) < 0.0: var t := a; a = b; b = t; t = ga; ga = gb; gb = t
 	if int(styl.get("hmota", 0)) > 0: _stena(u, a, b, ga, gb, h, hp, hn); return
-	var n := maxi(1, roundi((h - hp) / VRST)); var bot: float = styl.get("dno", -5.0); var ph := roundi((float(styl.get("vrch", 0.0)) - h) / VRST); var oa_ := 0.0; var ob_ := 0.0
+	var bot: float = styl.get("dno", -5.0); var vr := VR
+	if ga.dot(Kamera.DIR) < -.2 and gb.dot(Kamera.DIR) < -.2: vr = 1000.0      # odvrácená stěna: kamera se neotáčí, stačí jedna plocha pro stín
+	var n := maxi(1, roundi((h - hp) / vr)); var ph := float(styl.get("vrch", 0.0)) - h; var oa_ := 0.0; var ob_ := 0.0; var ta := 0.0; var tb := 0.0; var U := Vector3.UP; var k := .5 if hp <= bot + .01 else 1.0
 	for i in n:                                      # vrstvy papíru: každá trčí jinak daleko a má mezi sebou římsu
-		var ya := h - (h - hp) * (float(i) / n); var yb := h - (h - hp) * (float(i + 1) / n); var wa := _n.get_noise_2d(a.x * 60.0, a.z * 60.0 + i * 37.0) * .07; var wb := _n.get_noise_2d(b.x * 60.0, b.z * 60.0 + i * 37.0) * .07; var l := absi(ph + i) % 40
-		var ea := _off(a, i * 1.7 + h) + i * .012; var eb := _off(b, i * 1.7 + h) + i * .012; var ta := 0.0 if i == 0 else _n.get_noise_2d(a.x * 60.0, a.z * 60.0 + (i - 1) * 37.0) * .07; var tb := 0.0 if i == 0 else _n.get_noise_2d(b.x * 60.0, b.z * 60.0 + (i - 1) * 37.0) * .07
-		if i == n - 1: wa = 0.0; wb = 0.0
-		var k := .5 if hp <= bot + .01 else 1.0; var g0 := clampf(.45 + .55 * (ya - hp) / maxf(h - hp, .01) * k + (1.0 - k) * .3, 0, 1); var g1 := clampf(.45 + .55 * (yb - hp) / maxf(h - hp, .01) * k + (1.0 - k) * .3, 0, 1)
+		var ya := h - (h - hp) * (float(i) / n); var yb := h - (h - hp) * (float(i + 1) / n); var wa := 0.0; var wb := 0.0; var l := absi(roundi((ph + i * vr) / VRST)) % 40
+		var ea := _off(a, i * 1.7 + h) + i * .012; var eb := _off(b, i * 1.7 + h) + i * .012
+		if i < n - 1: wa = _n.get_noise_2d(a.x * 60.0, a.z * 60.0 + i * 37.0) * .07; wb = _n.get_noise_2d(b.x * 60.0, b.z * 60.0 + i * 37.0) * .07
+		var g0 := clampf(.45 + .55 * (ya - hp) / maxf(h - hp, .01) * k + (1.0 - k) * .3, 0, 1); var g1 := clampf(.45 + .55 * (yb - hp) / maxf(h - hp, .01) * k + (1.0 - k) * .3, 0, 1); var c0 := Color(0, g0, l * 6 / 255.0, 0)
 		var p0 := Vector3(a.x, ya + ta, a.z) + ga * ea; var p1 := Vector3(b.x, yb + wb, b.z) + gb * eb; var p2 := Vector3(b.x, ya + tb, b.z) + gb * eb; var p3 := Vector3(a.x, yb + wa, a.z) + ga * ea
-		if i > 0: _q(u, Vector3(a.x, ya + ta, a.z) + ga * oa_, Vector3(b.x, ya + tb, b.z) + gb * ob_, p2, p0, Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP, Color(0, g0, l * 6 / 255.0, .0), Color(0, g0, l * 6 / 255.0, .0))
-		_q(u, p0, p2, p1, p3, ga, gb, gb, ga, Color(0, g0, l * 6 / 255.0, 0), Color(0, g1, l * 6 / 255.0, 1)); oa_ = ea; ob_ = eb
+		if i > 0: _q(u, Vector3(a.x, ya + ta, a.z) + ga * oa_, Vector3(b.x, ya + tb, b.z) + gb * ob_, p2, p0, U, U, U, U, c0, c0, c0, c0)
+		_q(u, p0, p2, p1, p3, ga, gb, gb, ga, c0, c0, Color(0, g1, l * 6 / 255.0, 1), Color(0, g1, l * 6 / 255.0, 1)); oa_ = ea; ob_ = eb; ta = wa; tb = wb
 	_previs(u, a, b, ga, gb, h, hp, hn, _off(a, h), _off(b, h))
 ## Stěna z hmoty světa: řez se opakuje po metru výšky, takže patra navazují i přes různě vysoké terasy.
 ## Body řezu [hloubka pod celým metrem, vyložení], hladke = zaoblené normály.
@@ -225,16 +258,16 @@ func _stena(u: Buf, a: Vector3, b: Vector3, ga: Vector3, gb: Vector3, h: float, 
 		m -= 1.0
 	body.append([hp, _vylozeni(r, ceilf(hp + .0001) - hp)]); var no: Array = []
 	for i in body.size() - 1: var dy: float = body[i][0] - body[i + 1][0]; var d: float = body[i + 1][1] - body[i][1]; no.append(Vector2(dy, d).normalized() if dy > .0005 or absf(d) > .0005 else Vector2(1, 0))
-	var mx := clampf((h - hp) * .5, 0, 1) if volna else 0.0
+	var mx := clampf((h - hp) * .5, 0, 1) if volna else 0.0; var sa := .20 * _f(a.x + ga.x * .5, a.z + ga.z * .5, hp); var sb := .20 * _f(b.x + gb.x * .5, b.z + gb.z * .5, hp)      # stín u paty jen tam, kde pod stěnou opravdu je zem
 	for i in body.size() - 1:
 		var y0: float = body[i][0]; var y1: float = body[i + 1][0]; var o0: float = body[i][1]; var o1: float = body[i + 1][1]; var n0: Vector2 = no[i]; var n1: Vector2 = no[i]
 		if hladke and i > 0 and n0.dot(no[i - 1]) > .1: n0 = (n0 + no[i - 1]).normalized()
 		if hladke and i < no.size() - 1 and n1.dot(no[i + 1]) > .1: n1 = (n1 + no[i + 1]).normalized()
-		var c0 := Color(0, .72 + .28 * (y0 - hp) / (h - hp), clampf((h - y0) * .5, 0, 1) if volna else 1.0, mx); var c1 := Color(0, .72 + .28 * (y1 - hp) / (h - hp), clampf((h - y1) * .5, 0, 1) if volna else 1.0, mx)
-		_q(u, Vector3(a.x, y0, a.z) + ga * o0, Vector3(b.x, y0, b.z) + gb * o0, Vector3(b.x, y1, b.z) + gb * o1, Vector3(a.x, y1, a.z) + ga * o1, ga * n0.x + Vector3.UP * n0.y, gb * n0.x + Vector3.UP * n0.y, gb * n1.x + Vector3.UP * n1.y, ga * n1.x + Vector3.UP * n1.y, c0, c1)
+		var t0 := 1.0 - smoothstep(0.0, .9, y0 - hp); var t1 := 1.0 - smoothstep(0.0, .9, y1 - hp); var h0 := clampf((h - y0) * .5, 0, 1) if volna else 1.0; var h1 := clampf((h - y1) * .5, 0, 1) if volna else 1.0
+		_q(u, Vector3(a.x, y0, a.z) + ga * o0, Vector3(b.x, y0, b.z) + gb * o0, Vector3(b.x, y1, b.z) + gb * o1, Vector3(a.x, y1, a.z) + ga * o1, ga * n0.x + Vector3.UP * n0.y, gb * n0.x + Vector3.UP * n0.y, gb * n1.x + Vector3.UP * n1.y, ga * n1.x + Vector3.UP * n1.y, Color(0, .92 - sa * t0, h0, mx), Color(0, .92 - sb * t0, h0, mx), Color(0, .92 - sb * t1, h1, mx), Color(0, .92 - sa * t1, h1, mx))
 	if not volna: return
 	var o: float = body[0][1]; var C := Color(1, 1, 0); var U := Vector3.UP
-	if o > .0: _q(u, a + U * .004, b + U * .004, b + gb * o + U * .004, a + ga * o + U * .004, U, U, U, U, C, C)
+	if o > .0: _q(u, a + U * .004, b + U * .004, b + gb * o + U * .004, a + ga * o + U * .004, U, U, U, U, C, C, C, C)
 	if hm == 1 or hm == 3: _previs(u, a, b, ga, gb, h, hp, hn, o - .05, o - .05)
 func _previs(u: Buf, a: Vector3, b: Vector3, ga: Vector3, gb: Vector3, h: float, hp: float, hn: float, za: float, zb: float) -> void:
 	# převis: jen kde nad hranou nestojí další patro
@@ -248,32 +281,41 @@ func _previs(u: Buf, a: Vector3, b: Vector3, ga: Vector3, gb: Vector3, h: float,
 	var a2 := a + ga * (oa + .03) - U * .09; var b2 := b + gb * (ob + .03) - U * .09; var a3 := a + ga * (oa - .01) - U * (.09 + da); var b3 := b + gb * (ob - .01) - U * (.09 + db)
 	var n1a := (ga * .5 + U).normalized(); var n1b := (gb * .5 + U).normalized(); var n2a := (ga + U * .35).normalized(); var n2b := (gb + U * .35).normalized()
 	var C1 := Color(1, 1, 0); var C2 := Color(1, .85, 0); var C3 := Color(1, .35, 0)
-	_q(u, a0, b0, b1, a1, U, U, n1b, n1a, C1, C1); _q(u, a1, b1, b2, a2, n1a, n1b, n2b, n2a, C1, C2); _q(u, a2, b2, b3, a3, n2a, n2b, gb, ga, C2, C3)
-func _q(u: Buf, a: Vector3, b: Vector3, c: Vector3, d: Vector3, na: Vector3, nb: Vector3, nc: Vector3, nd: Vector3, c0: Color, c1: Color) -> void:
-	u.v.append_array([a, b, c, a, c, d]); u.n.append_array([na, nb, nc, na, nc, nd]); u.c.append_array([c0, c0, c1, c0, c1, c1])
+	_q(u, a0, b0, b1, a1, U, U, n1b, n1a, C1, C1, C1, C1); _q(u, a1, b1, b2, a2, n1a, n1b, n2b, n2a, C1, C1, C2, C2); _q(u, a2, b2, b3, a3, n2a, n2b, gb, ga, C2, C2, C3, C3)
+func _q(u: Buf, a: Vector3, b: Vector3, c: Vector3, d: Vector3, na: Vector3, nb: Vector3, nc: Vector3, nd: Vector3, ca: Color, cb: Color, cc: Color, cd: Color) -> void:
+	var m := u.v.size(); u.bod(a, na, ca); u.bod(b, nb, cb); u.bod(c, nc, cc); u.bod(d, nd, cd); u.i.append(m); u.i.append(m + 1); u.i.append(m + 2); u.i.append(m); u.i.append(m + 2); u.i.append(m + 3)
 
 func _typ(x: int, z: int, t: int) -> float:
 	var c = cells.get(Vector2i(x, z)); return 1.0 if c != null and c[1] == t else 0.0
 func _mapa() -> void:
-	var s := 4; mapa_img = Image.create(_w * s, _h * s, false, Image.FORMAT_RGBA8); mapa_img.fill(Color(0, 1, 0, 0))
-	for z in range(_oz, _oz + _h):
-		for x in range(_ox, _ox + _w):
-			var h := _idx(x, z)
-			if h == VOID: continue
-			for j in s:
-				for i in s:
-					var px := x + (i + .5) / s; var pz := z + (j + .5) / s; var r := .75
-					var c := Color(0, 1, 0, 0); var x0 := floori(px - r); var x1 := floori(px + r); var z0 := floori(pz - r); var z1 := floori(pz + r)
-					for zz in range(z0, z1 + 1):
-						var wz := minf(pz + r, zz + 1.0) - maxf(pz - r, zz)
-						for xx in range(x0, x1 + 1):
-							var w := (minf(px + r, xx + 1.0) - maxf(px - r, xx)) * wz / (4.0 * r * r); var k = cells.get(Vector2i(xx, zz))
-							if k != null:
-								c.a += w
-								if k[1] == 1: c.r += w
-								elif k[1] == 2: c.b += w
-							if _idx(xx, zz) > h + .3: c.g -= w * 1.5
-					mapa_img.set_pixel((x - _ox) * s + i, (z - _oz) * s + j, c.clamp())
+	var rad := []; rad.resize(_h); vsechna(func(j: int): rad[j] = _mapa_radek(_oz + j), _h)
+	var b := PackedByteArray(); for q in rad: b.append_array(q)
+	mapa_img = Image.create_from_data(_w * 4, _h * 4, false, Image.FORMAT_RGBA8, b)
+func _mapa_radek(z: int) -> PackedByteArray:
+	var s := 4; var o := PackedByteArray(); o.resize(_w * s * s * 4); var ra := _w * s * 4; var r := .75
+	for i in _w * s * s: o[i * 4 + 1] = 255
+	for x in range(_ox, _ox + _w):
+		var h := _idx(x, z)
+		if h == VOID: continue
+		var ok := []; var neco := false      # sousedé: [typ buňky nebo -1, je výš]
+		for zz in range(z - 1, z + 2): for xx in range(x - 1, x + 2):
+			var k = cells.get(Vector2i(xx, zz)); var vys := _idx(xx, zz) > h + .3; ok.append([k[1] if k != null else -1, vys]); neco = neco or k != null or vys
+		if not neco: continue
+		for j in s:
+			var pz := (j + .5) / s
+			for i in s:
+				var px := (i + .5) / s; var c := Color(0, 1, 0, 0)
+				for v in range(floori(pz - r), floori(pz + r) + 1):
+					var wz := minf(pz + r, v + 1.0) - maxf(pz - r, v)
+					for w_ in range(floori(px - r), floori(px + r) + 1):
+						var w := (minf(px + r, w_ + 1.0) - maxf(px - r, w_)) * wz / (4.0 * r * r); var k: Array = ok[(v + 1) * 3 + w_ + 1]
+						if k[0] >= 0:
+							c.a += w
+							if k[0] == 1: c.r += w
+							elif k[0] == 2: c.b += w
+						if k[1]: c.g -= w * 1.5
+				var m := j * ra + ((x - _ox) * s + i) * 4; o[m] = clampi(int(c.r * 255.0), 0, 255); o[m + 1] = clampi(int(c.g * 255.0), 0, 255); o[m + 2] = clampi(int(c.b * 255.0), 0, 255); o[m + 3] = clampi(int(c.a * 255.0), 0, 255)
+	return o
 
 func _collision() -> void:
 	var body := StaticBody3D.new(); body.collision_layer = 1; body.collision_mask = 0; add_child(body)

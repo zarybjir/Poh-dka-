@@ -39,7 +39,7 @@ func veta() -> String: return ""            # začátek vět "<veta>_1" a "<veta
 func nova_faze(_f: int) -> void: pass
 func _zlom(f: int) -> void:
 	L.cam.shake = 1.1; Zvuk.play("boss_dopad", .7); L.burst(global_position + Vector3.UP * height * .5, Color("4a3b86"), 34); nova_faze(f)
-	if veta() != "": L.hint = "%s_%d" % [veta(), f]; L.jiskra_say(L.hint)
+	if veta() != "": L.rada("%s_%d" % [veta(), f], "boss"); L.jiskra_say(L.hint)
 func begin() -> void: L.hud.titul(nazev()); active = true; Zvuk.music(p.get("hudba", "boss")); L.hud.boss(1.0); started(); if Game.args.has("faze"): hp = hpm - ceili(int(Game.args.faze) * hpm / 3.0); L.hud.boss(float(hp) / hpm); nova_faze(faze())      # zkouška dějství
 func started() -> void: go("cekej")
 func go(s: String) -> void: st = s; t = 0.0

@@ -16,7 +16,7 @@ func build() -> void:
 	kulisa("vezicka_led", 25, -9.5, {"plocha": 3}); kulisa("lampa", 33, -3.4); kulisa("lampa", 57, -3.4); kulisa("palac_led", 70, -10, {"plocha": 5, "h": 3.25})
 	dej(Napoveda, 5, .5, {"veta": "u42_bedna", "nez": "d1"}); dej(Napoveda, 19, .5, {"veta": "u42_bedna2", "nez": "d2"}); dej(Napoveda, 37, .5, {"veta": "u42_kluziste"}); dej(Napoveda, 59, .5, {"veta": "u42_stonek", "nez": "st"}); dej(Napoveda, 67, .5, {"veta": "u42_zvonky", "nez": "mel"})
 	# 1. místnost: jeden náraz do kamene
-	bd.append(dej(Bedna, 8.5, -1.5, {"druh": "led"})); _kamen(14.5, -1.5); dej(Deska, 13.5, -1.5, {"id": "d1", "jen_bedna": true}); dej(Paka, 7, 4.3, {"reset": true, "dosah": 10.0}); dej(Brana, 17.6, .5, {"kdyz": "d1" if Game.diff == 0 else "d1&d1b"})
+	bd.append(dej(Bedna, 8.5, -1.5, {"druh": "led"})); _kamen(14.5, -1.5); dej(Deska, 13.5, -1.5, {"id": "d1", "jen_bedna": true}); dej(Paka, 7, 4.3, {"reset": true, "dosah": 14.0}); dej(Brana, 17.6, .5, {"kdyz": "d1" if Game.diff == 0 else "d1&d1b"})
 	if Game.diff > 0: bd.append(dej(Bedna, 15.5, 2.5, {"druh": "led"})); _kamen(8.5, 2.5); dej(Deska, 9.5, 2.5, {"id": "d1b", "jen_bedna": true})
 	# 2. místnost: dva nárazy, okraj místnosti bednu zastaví
 	bd.append(dej(Bedna, 21.5, -2.5, {"druh": "led", "id": "b2"})); _kamen(27.5, -2.5); _kamen(26.5, 3.5); dej(Deska, 26.5, 2.5, {"id": "d2", "jen_bedna": true}); dej(Paka, 20, 4.3, {"reset": true, "dosah": 10.0}); dej(Brana, 30.6, .5, {"kdyz": "d2"})
@@ -32,7 +32,7 @@ func build() -> void:
 	rada_kapek(0, .5, 5, .5, 3); rada_kapek(33, .5, 37, .5, 3); kap([[39.5, 0], [40, 2.4], [42, 2.4], [44, 1.2], [44, -2], [46, -2], [48, -2], [48, 2.4], [50, 2.6], [52, 1.4], [52.4, -1.4], [54.6, -.6]]); rada_kapek(57, .5, 61, .5, 3); rada_kapek(67, .5, 73, .5, 4); rada_kapek(76, .5, 80, .5, 3)
 	dej(Pismeno, 44, -5, {"cislo": 0}); tr = dej(Truhla, 82.6, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 29, -4.2, {}); dej(Cil, 121, .6); dej(Kasna, 88, 2.6, {"dosah": 3.0}); dej(Stranka, 116, -3.4, {"kdyz": "g3"}); dej(Napoveda, 86.6, .5, {"veta": "obrys_1", "nez": "ob1", "vzdy": true})
 	ob1 = dej(Obrys, 89.4, 1.6, {"id": "ob1"}); dk.append(dej(Deska, 94.4, -2.4, {"id": "g1", "odstin": "b9b0ff"})); dej(Brana, 98.5, .5, {"kdyz": "g1", "natrvalo": false})
-	ob2 = dej(Obrys, 101.4, 2.4, {"id": "ob2"}); dk.append(dej(Deska, 105, -3.6, {"id": "g2", "odstin": "b9b0ff"})); dej(Brana, 113.5, .5, {"kdyz": "g2" if Game.diff == 0 else "g2&g3", "natrvalo": false}); dej(Deska, 110.5, 2.5, {"id": "g3", "jen_bedna": Game.diff > 0}); b9 = dej(Bedna, 106.5, 2.5, {"od": 1}); rada_kapek(87, .5, 97, .5, 5); rada_kapek(100, .5, 112, .5, 5); dej(Srdicko, 112, -4)
+	ob2 = dej(Obrys, 101.4, 2.4, {"id": "ob2"}); dk.append(dej(Deska, 105, -3.6, {"id": "g2", "odstin": "b9b0ff"})); dej(Brana, 113.5, .5, {"kdyz": "g2" if Game.diff == 0 else "g2&g3", "natrvalo": false}); dej(Deska, 110.5, 2.5, {"id": "g3", "jen_bedna": Game.diff > 0, "drzi": Game.diff == 0}); b9 = dej(Bedna, 106.5, 2.5, {"od": 1}); rada_kapek(87, .5, 97, .5, 5); rada_kapek(100, .5, 112, .5, 5); dej(Srdicko, 112, -4)
 	dej(Vitr, 47, .5, {"w": 18.0, "d": 12.0, "sila": [0, 0.8], "strida": [2.0, 2.6], "kdyz": "vanice"}); dej(Vitr, 100, .5, {"w": 26.0, "d": 9.0, "sila": [0, .8], "strida": [2.0, 3.0], "kdyz": "vanice"})
 func _kamen(x: float, z: float) -> void: dej(Kulisa, x, z, {"model": "skala_snih", "kol": [.96, 1.2, .96], "meritko": .62})
 func _process(dt: float) -> void:

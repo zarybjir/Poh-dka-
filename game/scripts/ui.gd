@@ -77,4 +77,5 @@ static func settings(done: Callable) -> Control:
 	ch.call("Obraz", "kvalita", ["úsporný", "krásný", "nejkrásnější"]); ch.call("Pomoc se směrem chůze", "pomoc_smer", ["vypnuto", "zapnuto"]); ch.call("Titulky", "titulky", ["vypnuto", "zapnuto"]); ch.call("Vibrace", "vibrace", ["vypnuto", "zapnuto"])
 	if not Game.mobil: ch.call("Celá obrazovka", "cela_obrazovka", ["vypnuto", "zapnuto"])
 	if Aktualizace.slozka() != "" or Game.args.has("obrazovka") and not Game.mobil: ch.call("Automatické aktualizace", "aktualizace", ["vypnuto", "zapnuto"])
+	p.tree_exiting.connect(func(): Game.apply_settings.call_deferred(true))
 	v.add_child(button("Hotovo", func(): Game.store(); Aktualizace.zjisti(); done.call())); return p

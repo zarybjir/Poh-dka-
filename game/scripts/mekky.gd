@@ -228,7 +228,7 @@ func _kresli() -> void:
 		for q in [[u.bota_l, nl, .12], [u.bota_p, np, -.12]]: var f: P3 = q[1]; q[0].transform = Transform3D(Basis.from_euler(Vector3(clampf(((f.x.y - f0.y) * 3.2 - f.v.z * .06) / ve, -.7, .9), q[2], 0)), f.x)
 	if u.kridlo_l: var w := sin(_t * r._flap) * r._amp; for q in [["kridlo_l", w], ["kridlo_p", -w]]: var o: Transform3D = tr["_" + q[0]]; u[q[0]].transform = Transform3D(o.basis * Basis.from_euler(Vector3(0, 0, q[1])), o.origin)
 	for q in vis: var o: Transform3D = vis[q][1]; var e: Vector3 = vis[q][0].x; q.transform = Transform3D(o.basis * Basis.from_euler(e), o.origin)
-	if dar: var o := r.get_parent(); var je: bool = not (o and "done" in o and "p" in o and o.p.has("chce") and not o.done); for q in dar: q.visible = je
+	if dar and not r.has_meta("dil"): var o := r.get_parent(); var je: bool = not (o and "done" in o and "p" in o and o.p.has("chce") and not o.done); for q in dar: q.visible = je
 	var rad: bool = r.pose == "jasa"
 	for q in ["l", "p"]:
 		var o: Node3D = u["oko_" + q]; var h: Node3D = u["rad_" + q]; if h: h.visible = rad

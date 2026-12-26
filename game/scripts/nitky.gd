@@ -23,6 +23,11 @@ func strihni(n := 1) -> void:
 	for e in _b:
 		if n <= 0: break
 		if e[3] < 0.0: e[3] = 0.0; n -= 1; Zvuk.play("nitka", randf_range(.9, 1.15)); if Hra.L and is_instance_valid(e[0]): Hra.L.burst(e[0].global_position, Color(1, 1, 1), 8, "hvezda")
+## Nitky dorostou shora zpátky: dokud platí připsaná role, stříhat nestačí.
+var _dor := 0.0
+func dorost() -> void:
+	for e in _b: e[3] = -1.0; e[2].visible = true
+	Zvuk.play("nitka", .55); _dor = 1.0; create_tween().tween_property(self, "_dor", 0.0, .7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 func _process(dt: float) -> void:
 	_t += dt; var zije := false
 	for e in _b:
@@ -31,6 +36,7 @@ func _process(dt: float) -> void:
 		if e[3] >= 0.0: e[3] += dt
 		if e[3] > .7: m.visible = false; continue
 		zije = true; var a: Vector3 = e[0].global_transform * e[1]; var z: Vector3 = a + e[4]; z.x = lerpf(a.x, z.x, 1.0)
+		if _dor != 0.0: a = a.lerp(z, clampf(_dor, 0.0, .98))
 		if e[3] >= 0.0: a = a.lerp(z, smoothstep(0, .7, e[3])) + Vector3(sin(e[3] * 30.0), 0, cos(e[3] * 26.0)) * .25 * e[3]
 		var y := z - a; var x := y.cross(Vector3.FORWARD).normalized(); m.global_transform = Transform3D(Basis(x, y, x.cross(y).normalized()), (a + z) * .5)
 	visible = zije

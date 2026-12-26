@@ -166,8 +166,9 @@ def sova():
     for x, z in ((-.062, .33), (.062, .33), (0, .255), (-.075, .195), (.075, .195)): p.dej("telo", obly_pas(nafoukni(t, .004), [(x-.030, z+.012), (x, z-.014), (x+.030, z+.012)], .008, .001, n=3), ploch("#cf8a50"), M, 0)
     f = un(.045, ell((0, 0, .615), (.262, .228, .195)), *[cara([(s*.150, .0, .74), (s*.215, .0, .825), (s*.262, .005, .872)], [.075, .042, .012], .02) for s in (1, -1)]); hl(p, "hlava", f, (-.32, -.26, .40), (.32, .26, .91), HN, .020, .5)
     # obří brýle
-    for s, n in STR: p.dej("hlava", nalep(f, kruh(s*.118, .620, .108, .108, 24), .005, 4), ploch("#fff6dc"), M, 0); p.dej("hlava", hadice(okolo(f, s*.118, .620, .116, 25, .012), .0165, 7, 1, False, konec=False), mal("#f7b52c", "#e0912a", "#ffd866", sum_=0), M, 0)
-    p.dej("hlava", hadice([bod(nafoukni(f, .016), x, .632+.012*(1-abs(x)/.02)) for x in (-.02, 0, .02)], .014, 6, 2), mal("#f7b52c", sum_=0), M, 0)
+    p.uzel("dar_bryle", (0, -.2, .62), "hlava"); BR = mal("#e8443a", "#b52f3a", "#ff7a62", sum_=0)      # brýle od Kubíka
+    for s, n in STR: p.dej("hlava", nalep(f, kruh(s*.118, .620, .108, .108, 24), .005, 4), ploch("#fff6dc"), M, 0); p.dej("dar_bryle", hadice(okolo(f, s*.118, .620, .118, 25, .020), .0195, 7, 1, False, konec=False), BR, M, 0)
+    p.dej("dar_bryle", hadice([bod(nafoukni(f, .022), x, .632+.012*(1-abs(x)/.02)) for x in (-.02, 0, .02)], .017, 6, 2), BR, M, 0)
     oci(p, nafoukni(f, .006), .110, .618, .046, .064, lesk=1.15); hl(p, "hlava", cara([(0, -.215, .560), (0, -.258, .545), (0, -.262, .500)], [.030, .028, .008], .01), (-.06, -.32, .47), (.06, -.17, .62), mal("#ff9430", "#ef6f28", sum_=0), .010, .6, 0); pusa(p, f, .487, .036, .036, prohn=.06)
     for s in (1, -1): hl(p, "hlava", cara([(s*.045, -.205, .762), (s*.115, -.190, .788), (s*.205, -.140, .772)], [.012, .024, .010], .02), (s*.12-.13, -.27, .68), (s*.12+.13, -.07, .85), TM, .012, .5, 0)
     K = v3((.03, .02, .800)); p.uzel("v_cepicka", K, "hlava"); CE = mal("#2f8f9d", "#23707f", "#57b9c0", sum_=0); hl(p, "v_cepicka", un(.03, pru(.012, ell((.03, .02, .805), (.105, .100, .085)), rov((0, 0, .805), (0, 0, -1))), cara([(.035, .025, .87), (.060, .030, .925), (.105, .030, .940)], [.040, .026, .014], .02)), (-.10, -.10, .78), (.15, .15, .97), CE, .012, .5, 0); p.dej("v_cepicka", elip((.120, .030, .930), .028, sub=2), mal("#ffd866", sum_=0), M, 0); p.dej("v_cepicka", hadice([(.03+math.sin(a)*.104, .02-math.cos(a)*.099, .808) for a in np.linspace(0, 2*PI, 21)], .017, 6, 1, False, konec=False), mal("#57b9c0", sum_=0), M, 0)
@@ -204,6 +205,10 @@ def zajic():
         pl2 = lambda A0, A1, r0, r1: (lambda F: (lambda P: F(P*v3((1, 1.9, 1)))*.62))(kap(A0*[1, 1.9, 1], A1*[1, 1.9, 1], r0, r1)); e1 = pl2(a, b, .042, .058); e2 = pl2(b, c, .058, .026)
         hl(p, "v_ucho_"+n, e1, np.minimum(a, b)-.09, np.maximum(a, b)+.09, H, .014, .45, 0); hl(p, "v_spicka_"+n, e2, np.minimum(b, c)-.09, np.maximum(b, c)+.09, H, .014, .45, 0)
         for uz, e, A0, A1, r0, r1 in (("v_ucho_"+n, e1, a, b, .022, .034), ("v_spicka_"+n, e2, b, c, .034, .010)): d = norm((A1-A0)*[1, 0, 1]); q = v3((d[2], 0, -d[0])); O = [A0+q*r0, A1+q*r1, A1+d*r1*.6, A1-q*r1, A0-q*r0, A0-d*r0*.4]; p.dej(uz, nalep(e, [(o[0], o[2]) for o in O], .004, 3), ploch("#ff9f9c"), M, 0)
+    # kapsa od Aničky a mrkev v ní
+    p.uzel("dar_kapsa", (0, -.17, .19), "telo"); KA = mal("#3f7ad6", "#2c57a6", "#6a9fee", sum_=0); p.dej("dar_kapsa", nalep(t, [(-.098, .262), (0, .256), (.098, .262), (.094, .175), (.066, .118), (0, .104), (-.066, .118), (-.094, .175)], .024, 5), KA, M, 0); p.dej("dar_kapsa", hadice([bod(nafoukni(t, .024), x, .254-.006*(1-abs(x)/.098)) for x in np.linspace(-.094, .094, 9)], .010, 6, 2), mal("#a9cbff", sum_=0), M, 0)
+    p.uzel("dar_mrkev", (0, -.19, .25), "telo"); mk = bod(t, 0, .27); p.dej("dar_mrkev", elip((0, mk[1]+.012, .282), (.044, .034, .070), sub=3), mal("#ff8a2c", "#ee6a26", "#ffa850", sum_=0), M, 0)
+    for x, z in ((-.034, .392), (0, .410), (.034, .392)): p.dej("dar_mrkev", hadice([(x*.2, mk[1]+.012, .340), (x*.7, mk[1]+.004, .375), (x, mk[1]-.004, z+.015)], [.013, .015, .005], 6, 3), mal("#5fae3a", sum_=0), M, 0)
     pacicka(p, H, .046); bota(p, H, (.060, .115, .048), "#fff1d8"); hotovo(p, .3)
 def jezek():
     p = kostra(.13, .285, .52, ruka=(.092, -.215, .222), noha=(.070, -.03, .035)); KR = mal("#ffe2b8", "#f2c48e", sum_=0); HN = mal("#8a5a48", "#5f3c3c", "#a8735a", sum_=0)
@@ -256,9 +261,9 @@ def snehulak():
     K = v3((.015, .01, 1.075)); R = (4, -13, 0); T = rotm(R); p.uzel("v_hrnec", K, "hlava"); HR = mal("#e24b4b", "#b8323f", "#ff7a68", sum_=0); p.dej("v_hrnec", rot_t(hl_prof([(.165, -.02), (.190, -.018), (.196, -.002), (.176, .012), (.176, .07), (.172, .150), (.150, .175), (.06, .184), (0, .185)], 3), 26, K, R), HR, M, 0)
     for s in (1, -1): p.dej("v_hrnec", hadice([K+T @ v3(q) for q in ((s*.165, 0, .060), (s*.232, 0, .066), (s*.240, 0, .112), (s*.165, 0, .125))], .017, 7, 4), mal("#5b3a4c", sum_=0), M, 0)
     for a in (-34, 6, 44, 180, 130, -130): d = T @ v3((math.sin(math.radians(a)), -math.cos(math.radians(a)), 0)); c = K+T @ v3((0, 0, .092)); p.dej("v_hrnec", nalep(lambda P: np.linalg.norm(np.cross(P-K, T @ v3((0, 0, 1))), axis=1)-.176, kruh(0, 0, .024, .024, 12), .003, 1, smer=d, stred=c), ploch("#fff3dc"), M, 0)
-    MOD = ("#2f9fb5", "#ffd24a"); r_ = .158
-    for i in range(16): a0, a1 = 2*PI*i/16, 2*PI*(i+1)/16; p.dej("hlava", hadice([(math.sin(a)*r_, -math.cos(a)*r_*.96, .785) for a in np.linspace(a0, a1, 4)], .050, 9, 1, False, .85, nor=(0, 0, 1), konec=False), mal(MOD[i % 2], sum_=0), M, .2)
-    q = v3((.095, -.165, .775)); p.uzel("v_sala", q, "hlava"); C = krivka([q+[-.01, .02, .01], q+[.010, -.050, -.050], q+[.030, -.075, -.150], q+[.045, -.070, -.250]], 4)
+    MOD = ("#ff8f2e", "#e4502e"); r_ = .158; p.uzel("dar_sala", (0, 0, .785), "hlava")      # šála od Lucinky
+    for i in range(16): a0, a1 = 2*PI*i/16, 2*PI*(i+1)/16; p.dej("dar_sala", hadice([(math.sin(a)*r_, -math.cos(a)*r_*.96, .785) for a in np.linspace(a0, a1, 4)], .050, 9, 1, False, .85, nor=(0, 0, 1), konec=False), mal(MOD[i % 2], sum_=0), M, .2)
+    q = v3((.095, -.165, .775)); p.uzel("v_sala", q, "dar_sala"); C = krivka([q+[-.01, .02, .01], q+[.010, -.050, -.050], q+[.030, -.075, -.150], q+[.045, -.070, -.250]], 4)
     for i in range(6): p.dej("v_sala", hadice(C[i*2:i*2+3], .046, 9, 1, False, .42, nor=(.2, 1, .2)), mal(MOD[(i+1) % 2], sum_=0), M, 0)
     VE = mal("#8a5a3c", "#6b4230", sum_=0)
     for s, n in STR: q = v3(p.W)*[s, 1, 1]; p.dej("dlan_"+n, spoj(*[hadice([q+[0, 0, .015], q+[s*.004, y*.45, -.05], q+[s*.010, y, -.05-L]], [.020, .015, .007], 7, 3) for y, L in ((-.060, .045), (.004, .085), (.060, .040))]), VE, M, 0)

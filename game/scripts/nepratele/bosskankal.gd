@@ -18,7 +18,7 @@ func _next() -> void:
 	_ic = Ikona.new(); add_child(_ic); _ic.position.y = 2.75; _ic.setup(Game.SHAPE[want], 1.0); _sh.visible = true; _sh.set_instance_shader_parameter("odstin", Hra.c(want)); _sh.set_instance_shader_parameter("plna", 1.0)
 func act(dt: float) -> void:
 	match st:
-		"cekej" when faze() == 2: turn(to_pl()); if t > .6: rig.pose = "sedi"; weak = 999.0; go("nebojuje"); if not _rek: _rek = true; L.hint = "bn_1"; L.jiskra_say("bn_1")
+		"cekej" when faze() == 2: turn(to_pl()); if t > .6: rig.pose = "sedi"; weak = 999.0; go("nebojuje"); if not _rek: _rek = true; L.rada("bn_1", "boss"); L.jiskra_say("bn_1")
 		"nebojuje":
 			if fmod(t, Hra.diff(1.3, .95, .7)) < dt and t > 1.0: var s := Strela.new(); s.L = L; L.add_child(s); var q := pl().global_position + Vector3(randf_range(-1.6, 1.6), 0, randf_range(-1.6, 1.6)); q = clampa(q, .2); q.y = c.y; s.arc(q + Vector3.UP * 11.0, q, Hra.diff(1.7, 1.4, 1.15))
 			if t > 4.5 and not _rek2: _rek2 = true; L.hud.pas("bn_2", Zvuk.say("bn_2"))
