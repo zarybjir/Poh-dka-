@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # V emulátoru Androidu bez obrazovky vyzkouší postupně APK z parametrů, snímky a protokoly uloží do dist/zkouska/.
-# prazdny*.apk = kontrola samotného emulátoru, jen se vypíše. Ostatní musí projít dotykovou zkouškou (scripts/ladeni.gd, _dotyk).
+# APK musí projít dotykovou zkouškou (scripts/ladeni.gd, _dotyk). Zkouší se přes OpenGL: Vulkan emulátor na serveru nezobrazí ani u prázdného
+# projektu (Couldn't present to Vulkan queue, 26. 12. 2026). Vydaná verze používá Vulkan. V OpenGL jsou postavy černé (limit proměnných instancí).
 set -uo pipefail
 D="$(cd "$(dirname "$0")/.." && pwd)/dist/zkouska"; mkdir -p "$D"; T="$ANDROID_HOME/cmdline-tools/latest/bin"; O="system-images;android-34;default;x86_64"; H=cz.ztracenebarvy.hra
 (yes 2>/dev/null || true) | "$T/sdkmanager" --install emulator platform-tools "$O" > "$D/sdk.log" 2>&1 || { tail -5 "$D/sdk.log"; exit 1; }
@@ -14,7 +15,7 @@ timeout 180 adb wait-for-device || { tail -40 "$D/emulator.log"; exit 1; }
 for _ in $(seq 60); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
 adb root > /dev/null; sleep 3; adb wait-for-device; adb logcat -G 8M; adb shell settings put secure immersive_mode_confirmations confirmed; sleep 25
 zkus() {
-  local g L ok=1 max=60 start=1 act i p; g="$(basename "$1" .apk)"; L="$D/$g.txt"; case $g in prazdny*) max=5;; esac; echo "=== $g"
+  local g L ok=1 max=60 start=1 act i p; g="$(basename "$1" .apk)"; L="$D/$g.txt"; echo "=== $g"
   adb uninstall $H > /dev/null 2>&1; adb install "$1" | grep -iE "success|fail"; act="$(adb shell cmd package resolve-activity --brief $H | tail -1 | tr -d '\r')"
   adb logcat -c; adb shell am start -W -n "$act" | grep WaitTime
   for i in $(seq $max); do
@@ -39,7 +40,7 @@ for q in f:      # do protokolu jen snímky, které se liší
     except Exception as e: print("snímek nejde přečíst", q[-6:], e)
 for i, v in enumerate(o[::max(1, len(o) // 6)][:8]): print("SNIMEK", f"{i:02d}", base64.b64encode(v).decode())
 P
-  case $g in prazdny*) return 0;; esac; return $ok
+  return $ok
 }
 V=0; for a in "$@"; do zkus "$a" || V=1; done
 adb emu kill > /dev/null 2>&1; wait $E 2>/dev/null; exit $V

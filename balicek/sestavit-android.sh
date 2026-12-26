@@ -8,8 +8,8 @@ cp "$P" "$P.puvodni"; trap 'mv "$P.puvodni" "$P"' EXIT      # číslo verze mus�
 sed -i "s|^version/code=.*|version/code=$(( $(date +%s) / 60 ))|; s|^version/name=.*|version/name=\"$(date -u +%Y%m%d%H%M)\"|" "$P"
 # ZKOUSKA=1: sestavení pro emulátor, po spuštění projde dotykovou zkoušku (scripts/ladeni.gd, _dotyk)
 [ -z "${ZKOUSKA:-}" ] || sed -i 's|^architectures/arm64-v8a=.*|architectures/arm64-v8a=false|; s|^architectures/x86_64=.*|architectures/x86_64=true|; s|^screen/immersive_mode|command_line/extra_args="-- --obrazovka=dotyk"\n&|' "$P"
-# KRESLIC: jiný vykreslovač (gl_compatibility), PROJEKT: jiný projekt se stejným nastavením exportu (kontrola emulátoru)
-Z="$K/game"; if [ -n "${PROJEKT:-}" ]; then Z="$PROJEKT"; mkdir -p "$Z/ui"; cp "$P" "$Z/"; cp -r "$K/game/ui/android" "$Z/ui/"; fi
+# KRESLIC: jiný vykreslovač, pro emulátor gl_compatibility
+Z="$K/game"
 if [ -n "${KRESLIC:-}" ]; then cp "$Z/project.godot" "$Z/../project.puvodni"; trap 'mv "$P.puvodni" "$P"; mv "$Z/../project.puvodni" "$Z/project.godot"' EXIT; sed -i "s|^renderer/rendering_method.mobile=.*|renderer/rendering_method.mobile=\"$KRESLIC\"|" "$Z/project.godot"; fi
 godot --headless --path "$Z" --export-release Android "$A" 2>&1 | grep -v -E '^$|savepack' | tail -40
 [ -s "$A" ] || { echo "Export pro Android selhal" >&2; exit 1; }

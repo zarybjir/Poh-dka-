@@ -22,7 +22,7 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Nabídky, výběr hráčů, příběh a pauza virtuálním ovladačem.
 - Instalace skriptem z vydání a spuštění nainstalované hry (softwarové vykreslování).
 
-- Android: dotyk vkládanými prsty (`--mobil --obrazovka=dotyk`, 18 kontrol), stejná zkouška v emulátoru při každém pushi (`balicek/zkouska-android.sh`). Mobilní podoba na počítači: `--rendering-method mobile -- --mobil`.
+- Android: dotyk vkládanými prsty (`--mobil --obrazovka=dotyk`, 18 kontrol), stejná zkouška v emulátoru Androidu 14 při každém pushi (`balicek/zkouska-android.sh`), a to přes OpenGL. Přes Vulkan hra v emulátoru naběhne, obraz ale emulátor nezobrazí ani u prázdného projektu. Mobilní podoba na počítači: `--rendering-method mobile -- --mobil`.
 
 ## Neověřeno
 - Skutečný telefon nebo tablet: plynulost, zahřívání, velikost tlačítek, zvuk. V přestávce je vidět počet snímků a rozlišení obrazu.

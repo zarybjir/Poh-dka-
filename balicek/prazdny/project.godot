@@ -1,9 +1,0 @@
-config_version=5
-[application]
-config/name="Kontrola"
-run/main_scene="res://a.tscn"
-[display]
-window/handheld/orientation=4
-[rendering]
-renderer/rendering_method.mobile="mobile"
-textures/vram_compression/import_etc2_astc=true
