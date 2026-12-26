@@ -20,6 +20,7 @@ průlety kruhy, akrobacie a vzdušné souboje.
 - 5 horských oblastí: Hallstatt a Dachstein (léto), Großglockner (zima), Geirangerfjord (večer, fjordy), Zion (kaňony), Eiger a Lauterbrunnen.
 - Občasná hejna ptáků a paraglidisté (`birds.gd`). Ptáci nemají vliv na hru.
 - Kampaň s misemi: kruhy, závod, boj, akrobacie, doprovod, útok na pozemní cíle, závěrečný souboj.
+- Bitvy pro 1–2 hráče na rozdělené obrazovce: souboj, zabírání bodů, souboj armád, vlny, závod. Proti sobě i společně, libovolné přiřazení ovladačů.
 - Výcvik, volný let, časovka s duchem nejlepší jízdy, vlny nepřátel.
 - Rozpoznávání akrobatických prvků (přemet, výkrut, Immelmann, půlvýkrut s půlpřemetem, nožový let, let na zádech, souvrat, nízký průlet) a násobič.
 - Hangár: více letadel, vylepšení, zbarvení.

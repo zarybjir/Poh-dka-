@@ -5,6 +5,7 @@ Letecká hra nad skutečnými horami a městy pro Lenovo Legion Go S se systéme
 - Pět oblastí podle skutečných výškových a satelitních dat: Hallstatt a Dachstein, Großglockner v zimě, Geirangerfjord, Zion v Utahu a Eiger s údolím Lauterbrunnen. Každá měří 24,6 × 24,6 km.
 - New York a Dubaj podle skutečných půdorysů a výšek budov, ve dne i v noci, se šesti misemi.
 - Kampaň s 18 misemi: průlety kaňony, tratě s kruhy, závody, letecký den, doprovod, útok na pozemní cíle, vzdušné souboje a závěrečná vzducholoď.
+- Bitvy pro jednoho nebo dva hráče na jedné obrazovce: letecký souboj, zabírání bodů, souboj armád, vlny protivníků a závod kruhy. Proti sobě i společně, s letouny řízenými počítačem.
 - Čtrnáct časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
 - Akrobacie s rozpoznáním prvků a násobičem bodů.
 - Pět letadel, vylepšení a zbarvení.
@@ -43,6 +44,12 @@ Vydání se aktualizuje ručním spuštěním běhu **Sestavení** (Actions > Se
 | Pauza | Menu | Esc |
 
 V nastavení lze zvolit míru pomoci s řízením, obrácení výškovky, kvalitu obrazu a cílovou snímkovou frekvenci.
+
+### Dva hráči
+
+V nabídce **Bitva** se zvolí režim a potom **Výběr ovladačů**. Místo hráče obsadí stisk tlačítka A na kterémkoli připojeném ovladači nebo Enter na klávesnici. Vestavěné ovládání konzole nemá přednost. Každý hráč má vlastní letoun, barvu, směr osy Y a rozložení tlačítek. Místa se dají prohodit a ovladače vyměnit i v pauze. Odpojení ovladače hru zastaví a otevře výběr.
+
+Obrazovka se dělí pod sebe nebo vedle sebe. Hra ve dvou má vlastní nastavení grafiky, nastavení pro jednoho hráče zůstává beze změny.
 
 ## Vývoj
 

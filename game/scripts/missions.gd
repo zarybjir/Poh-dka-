@@ -165,6 +165,13 @@ static func by_id(id: String) -> Dictionary:
 	for a: Array in [CAMPAIGN, CITIES, RACES]:
 		for m: Dictionary in a: if m.id == id: return prep(m)
 	if id.begins_with("vlny_"): return endless(id.substr(5))
+	if id.begins_with("bitva_"):
+		# zkoušky: bitva_režim,oblast,hráčů,letounů v týmu,společně,počasí,výška slunce,noc
+		var q := id.substr(6).split(",")
+		var n := int(q[2]) if q.size() > 2 else 2
+		var st := []
+		for i in n: st.append({team = 0 if q.size() > 4 and q[4] == "1" else i, dev = -1, plane = ["p2", "p3"][i], paint = [2, 4][i], prefs = {}})
+		return battle({mode = q[0], size = int(q[3]) if q.size() > 3 else 2, ai = 1}, q[1], q[5] if q.size() > 5 else "polojasno", float(q[6]) if q.size() > 6 else 30.0, 235.0, q.size() > 7 and q[7] == "1", st)
 	if id.begins_with("volny_"):
 		# volny_oblast[,počasí,výška slunce,azimut,noc]
 		var q := id.substr(6).split(",")
@@ -187,6 +194,10 @@ static func endless(r: String) -> Dictionary:
 	s[2] = 900
 	return {id = "vlny_" + r, name = "Vlny protivníků", region = r, weather = w[0], sun_elev = w[1], sun_az = w[2], winter = REGIONS[r].winter, music = "combat_1", mode = "endless", lives = 1, start = s, medals = [0, 0, 0],
 		desc = "Každá vlna je početnější než předchozí. Let končí druhou ztrátou letounu.", phases = [{t = "endless", text = "Obrana vzdušného prostoru"}]}
+
+static func battle(b: Dictionary, r: String, wx: String, elev: float, az: float, night: bool, seats: Array) -> Dictionary:
+	var i: Dictionary = Battle.INFO[b.mode]
+	return {id = "", name = i.name, region = r, weather = wx, sun_elev = elev, sun_az = az, night = night, winter = REGIONS[r].winter, music = REGIONS[r].music, mode = "battle", battle = b, seats = seats, medals = [0, 0, 0], desc = i.desc, phases = []}
 
 static func free_flight(r: String, wx: String, elev: float, az: float, foes: int, night := false) -> Dictionary:
 	return {night = night, id = "", name = "Volný let", region = r, weather = wx, sun_elev = elev, sun_az = az, winter = REGIONS[r].winter, music = REGIONS[r].music, mode = "free", start = REGIONS[r].start, medals = [0, 0, 0], foes = foes, skill = 0.35,

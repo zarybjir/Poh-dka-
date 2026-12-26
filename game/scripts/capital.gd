@@ -53,7 +53,7 @@ class Part extends Node3D:
 			sim.fx.explosion(global_position, 3.0, false)
 			sim.fx.burner(self, Vector3.ZERO, 3.0)
 			sim.on_kill(self, by)
-			host.part_down()
+			host.part_down(by)
 
 func setup(s: Sim, k: String, st: Dictionary) -> void:
 	sim = s
@@ -105,12 +105,12 @@ func hit(dmg: float, at: Vector3, by: Node) -> void:
 	sim.fx.spark(at)
 	if hp <= 0.0: _die(by)
 
-func part_down() -> void:
+func part_down(by: Node = null) -> void:
 	hp -= max_hp / parts.size() * 0.9
 	var alive := 0
 	for p in parts: if not p.dead: alive += 1
 	sim.on_part_down(self, alive)
-	if alive == 0: _die(sim.player)
+	if alive == 0: _die(by if by else sim.player as Node)
 
 func _die(by: Node) -> void:
 	if dead: return
@@ -158,12 +158,12 @@ func step(dt: float) -> void:
 	for i in props.size():
 		var bb: Basis = props[i].get_meta("base")
 		props[i].transform.basis = bb * Basis(Vector3(0, 0, 1), _t * (22.0 if kind == "airship" else 45.0))
-	if team == 1:
+	if team == 1 or sim.mission is Battle:
 		_fire(dt)
 		if kind == "airship": _launch(dt)
 
 func _fire(dt: float) -> void:
-	var tg := sim.nearest_target(0, global_position, 1500.0 + radius)
+	var tg := sim.nearest_target(1 - team, global_position, 1500.0 + radius)
 	if tg == null: return
 	for i in turrets.size():
 		_cds[i] -= dt
@@ -186,6 +186,6 @@ func _launch(dt: float) -> void:
 	_launch_cd -= dt
 	if _launch_cd > 0.0 or parts.is_empty(): return
 	_launch_cd = lerpf(16.0, 9.0, skill)
-	var tg := sim.nearest_target(0, global_position, 3500.0)
+	var tg := sim.nearest_target(1 - team, global_position, 3500.0)
 	if tg and sim.can_missile():
 		sim.combat.fire_missile(global_position + Vector3(0, half.y + 6.0, 0), Vector3(0, 70, 0) + vel, tg, self, team, 30.0, 0.95, 230.0)

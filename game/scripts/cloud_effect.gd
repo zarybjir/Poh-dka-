@@ -22,7 +22,6 @@ var fog := Vector4.ZERO
 var overcast := 0.0
 var kind := Vector4(0, 1, 9, 0)
 var planes: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO]
-var veil := Texture2DRD.new()
 var expo := Vector4(1, 1, 0, 0) # přizpůsobení oka, základní expozice
 var shadow_rid: RID
 var far_shadow_rid: RID
@@ -41,7 +40,11 @@ var _s_rep: RID
 var _shape: RID
 var _detail: RID
 var _ubo: RID
-var _veil: RID
+# závoj pro průhledné věci je globální, dva pohledy se o něj dělí: každý ho přepíše těsně před jejich kreslením
+static var veil: Texture2DRD
+static var _veil: RID
+static var _veil_n := 0
+static var _clear: ImageTexture
 var _low := {}
 var _size := Vector2i.ZERO
 var _frame := 0
@@ -57,8 +60,15 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _rd:
 		for d: Dictionary in [_low, _sh]:
 			for v: RID in d.values(): _rd.free_rid(v)
-		for r: RID in [_s_lin, _s_rep, _shape, _detail, _ubo, _veil]:
+		for r: RID in [_s_lin, _s_rep, _shape, _detail, _ubo]:
 			if r.is_valid(): _rd.free_rid(r)
+		_veil_n -= 1
+		if _veil_n == 0:
+			# bez mraků (hangár) závoj nic nezakrývá
+			var im := Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
+			im.fill(Color.WHITE)
+			_clear = ImageTexture.create_from_image(im)
+			RenderingServer.global_shader_parameter_set("t_mrak", _clear)
 
 ## Jen pro ladění: překlad mraků ze zdrojového souboru za běhu.
 func reload_source(dir: String) -> void:
@@ -97,10 +107,12 @@ func _setup() -> void:
 	_shape = _tex3(shape_data, 128)
 	_detail = _tex3(detail_data, 32)
 	_ubo = _rd.uniform_buffer_create(128 + 16 * 19)
-	_veil = _mk(480, 300, RenderingDevice.DATA_FORMAT_R16G16_SFLOAT)
+	_veil_n += 1
+	if not _veil.is_valid(): _veil = _mk(480, 300, RenderingDevice.DATA_FORMAT_R16G16_SFLOAT)
 	_show_veil.call_deferred()
 
 func _show_veil() -> void:
+	if veil == null: veil = Texture2DRD.new()
 	veil.texture_rd_rid = _veil
 	RenderingServer.global_shader_parameter_set("t_mrak", veil)
 

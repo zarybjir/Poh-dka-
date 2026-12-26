@@ -15,6 +15,7 @@ uniform sampler2D t_foam : filter_linear_mipmap, repeat_enable;
 uniform vec3 det_mean[8];
 uniform float det_size[8];
 uniform vec3 cam_pos;
+uniform vec3 cam_pos2; // druhý hráč, jinak totéž místo
 uniform float lod_k = 2.6;
 uniform float winter = 0.0;      // 0 léto, 1 zima
 uniform float snow_line = 2700.0;
@@ -74,7 +75,7 @@ void vertex() {
 	vec2 p = base + g * cell;
 	float size = cell * 64.0;
 	float h0 = height_lin(p);
-	float d = distance(cam_pos, vec3(p.x, h0, p.y));
+	float d = min(distance(cam_pos, vec3(p.x, h0, p.y)), distance(cam_pos2, vec3(p.x, h0, p.y)));
 	float r = size * lod_k;
 	float k = clamp((d - r * 0.66) / (r * 0.28), 0.0, 1.0);
 	vec2 odd = fract(g * 0.5) * 2.0;

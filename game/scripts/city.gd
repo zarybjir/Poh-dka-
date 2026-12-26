@@ -208,22 +208,27 @@ var _last := Vector3(1e9, 0, 0)
 var _k := 1.0
 var _pos := 0
 
-func update_cam(c: Vector3) -> void:
+var _last2 := Vector3.INF
+func update_cam(c: Vector3, c2 := Vector3.INF) -> void:
 	if not ok: return
 	for m in mats: m.set_shader_parameter("wtime", fmod(world.wtime, 3600.0))
-	traffic.update_cam(c, _last.x > 1e8)
-	things.update_cam(c)
+	traffic.update_cam(c, _last.x > 1e8, c2)
+	things.update_cam(c, c2)
+	var two := c2.is_finite()
 	if _pos >= _far.size():
-		if c.distance_squared_to(_last) < 10000.0: return
+		if c.distance_squared_to(_last) < 10000.0 and (not two or c2.distance_squared_to(_last2) < 10000.0): return
 		_pos = 0
 	# dílky se kontrolují po částech, při skoku kamery všechny najednou
-	var n := _far.size() if c.distance_squared_to(_last) > 1e6 else 900
-	if _pos == 0: _last = c
+	var n := _far.size() if c.distance_squared_to(_last) > 1e6 or two and not c2.distance_squared_to(_last2) < 1e6 else 900
+	if _pos == 0:
+		_last = c
+		_last2 = c2
 	var p := Vector2(c.x, c.z)
+	var p2 := Vector2(c2.x, c2.z)
 	var end := mini(_pos + n, _far.size())
 	for i in range(_pos, end):
 		var q: Array = _far[i]
-		var on: bool = p.distance_to(q[1]) - float(q[2]) < float(q[3]) * _k
+		var on: bool = (minf(p.distance_to(q[1]), p2.distance_to(q[1])) if two else p.distance_to(q[1])) - float(q[2]) < float(q[3]) * _k
 		if on != q[4]:
 			q[4] = on
 			RenderingServer.instance_set_visible(q[0], on)

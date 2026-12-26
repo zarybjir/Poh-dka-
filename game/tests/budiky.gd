@@ -27,9 +27,12 @@ func _ready() -> void:
 		s.world = World.new()
 		s.world.region = Region.new()
 		s.time = 754.0
-		s.missiles_max = 4
-		s.missiles_left = 3
-		s.heat = 0.4
+		var q := Seat.new()
+		q.sim = s
+		s.seats.append(q)
+		q.missiles_max = 4
+		q.missiles_left = 3
+		q.heat = 0.4
 		var a := Aircraft.new()
 		a.sim = s
 		a.stats = Planes.stats(pl.id, {})
@@ -53,7 +56,7 @@ func _ready() -> void:
 		v.add_child(sun)
 		var g := Gauges.new()
 		a.model.add_child(g)
-		g.setup(s, a)
+		g.setup(q, a)
 		var cam := Camera3D.new()
 		cam.near = 0.06
 		cam.fov = 62.0

@@ -50,11 +50,15 @@ func _grid_mesh(n: int) -> ArrayMesh:
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m
 
-func update_cam(c: Vector3, force := false) -> void:
+var _c2 := Vector3.ZERO # druhý hráč; při hře jednoho totéž místo
+func update_cam(c: Vector3, force := false, c2 := Vector3.INF) -> void:
+	if not c2.is_finite(): c2 = c
 	mat.set_shader_parameter("cam_pos", c)
-	if not force and c.distance_squared_to(_last_cam) < 16.0:
+	mat.set_shader_parameter("cam_pos2", c2)
+	if not force and c.distance_squared_to(_last_cam) < 16.0 and c2.distance_squared_to(_c2) < 16.0:
 		return
 	_last_cam = c
+	_c2 = c2
 	_want.clear()
 	_select(LEVELS, 0, 0, c)
 	for k in _keys.keys():
@@ -116,7 +120,13 @@ func _select(l: int, x: int, z: int, c: Vector3) -> void:
 		var dz := maxf(maxf(z0 - c.z, c.z - z0 - s), 0.0)
 		var dy := maxf(maxf(mm.x - c.y, c.y - mm.y), 0.0)
 		var r := s * 0.5 * lod_k
-		if dx * dx + dy * dy + dz * dz < r * r:
+		var e := dx * dx + dy * dy + dz * dz
+		if _c2 != c:
+			dx = maxf(maxf(x0 - _c2.x, _c2.x - x0 - s), 0.0)
+			dz = maxf(maxf(z0 - _c2.z, _c2.z - z0 - s), 0.0)
+			dy = maxf(maxf(mm.x - _c2.y, _c2.y - mm.y), 0.0)
+			e = minf(e, dx * dx + dy * dy + dz * dz)
+		if e < r * r:
 			var x2 := x * 2
 			var z2 := z * 2
 			_select(l - 1, x2, z2, c)

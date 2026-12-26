@@ -12,7 +12,7 @@ const DIM := Color(0.66, 0.66, 0.62)
 
 static var _pos := {}
 
-var sim: Sim
+var sim: Seat
 var p: Aircraft
 var mats := {}
 var asi_max := 600.0
@@ -23,7 +23,7 @@ var _gmax := 0.0
 var _in := false
 var _cut: Array[ShaderMaterial] = []
 
-func setup(s: Sim, pl: Aircraft) -> void:
+func setup(s: Seat, pl: Aircraft) -> void:
 	sim = s
 	p = pl
 	if _pos.is_empty(): _pos = JSON.parse_string(FileAccess.get_file_as_string("res://models/aircraft/gauges.json"))

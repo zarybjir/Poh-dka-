@@ -12,6 +12,7 @@ uniform sampler2D t_n : filter_linear_mipmap_anisotropic, hint_normal;
 uniform sampler2D t_s : source_color, filter_linear_mipmap_anisotropic; // zasněžená podoba
 uniform float snowy = 0.0;
 uniform vec3 cam_pos;
+uniform vec3 cam_pos2;
 uniform float thr = 200.0;
 uniform float wtime = 0.0;
 uniform float wind = 1.0;
@@ -28,7 +29,7 @@ varying flat float seam; // vzdálenost, kde se strom prolne do ploché podoby
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
 	tint = INSTANCE_CUSTOM.y;
-	cdist = distance(o, cam_pos);
+	cdist = min(distance(o, cam_pos), distance(o, cam_pos2));
 	seam = thr * (0.9 + 0.2 * INSTANCE_CUSTOM.x);
 	crown = vec3(0.0, 1.0, 0.0);
 	if (cdist > seam * 1.08) {

@@ -61,7 +61,9 @@ func fire(p: Vector3, v: Vector3, team: int, dmg: float, owner_: Node, life := 1
 	bt.append(team)
 	bd.append(dmg)
 	bo.append(owner_)
-	if owner_ == sim.player: shots += 1
+	if owner_ is Aircraft and (owner_ as Aircraft).is_player:
+		shots += 1
+		sim.seat_of(owner_).shots += 1
 
 func fire_missile(p: Vector3, v: Vector3, target: Node3D, owner_: Node, team: int, dmg := 70.0, turn := 1.6, speed := 270.0) -> Missile:
 	var m := Missile.new()
@@ -83,13 +85,13 @@ func fire_missile(p: Vector3, v: Vector3, target: Node3D, owner_: Node, team: in
 	Sfx.play3d("missile_launch", p)
 	return m
 
-func drop_flare(p: Vector3, v: Vector3) -> void:
-	flares.append({pos = p, vel = v, life = 3.2, node = sim.fx.flare_node(p)})
+func drop_flare(p: Vector3, v: Vector3, team := 0) -> void:
+	flares.append({pos = p, vel = v, life = 3.2, team = team, node = sim.fx.flare_node(p)})
 	Sfx.play3d("flare_pop", p)
 
 ## Protiletadlový granát s časovaným výbuchem
-func fire_flak(at: Vector3, delay: float, dmg: float, r: float) -> void:
-	flak.append({pos = at, t = delay, dmg = dmg, r = r})
+func fire_flak(at: Vector3, delay: float, dmg: float, r: float, team := 1) -> void:
+	flak.append({pos = at, t = delay, dmg = dmg, r = r, team = team})
 
 func threat_to(a: Node3D) -> float:
 	var best := 1e9
@@ -117,10 +119,10 @@ func step(dt: float) -> void:
 		k.t -= dt
 		if k.t <= 0.0:
 			sim.fx.flak(k.pos)
-			for t: Node3D in sim.team_targets(0):
+			for t: Node3D in sim.team_targets(1 - int(k.team)):
 				var d: float = t.global_position.distance_to(k.pos)
 				if d < k.r: t.hit(k.dmg * (1.0 - d / k.r * 0.7), k.pos, null)
-				if t == sim.player and d < k.r * 3.0: sim.add_shake(0.5 * (1.0 - d / (k.r * 3.0)))
+				if t is Aircraft and (t as Aircraft).is_player and d < k.r * 3.0: sim.seat_of(t).add_shake(0.5 * (1.0 - d / (k.r * 3.0)))
 			flak.remove_at(i)
 		i -= 1
 
@@ -148,13 +150,13 @@ func _bullets(dt: float) -> void:
 				var a := p - (c - tv)
 				var d := (q - c) - a
 				var u := clampf(-a.dot(d) / maxf(d.length_squared(), 1e-6), 0.0, 1.0)
-				if bt[i] == 1 and t == sim.player and (a + d * u).length_squared() < 200.0: Sfx.play3d("bullet_whiz", c + a + d * u, -4.0)
+				if t is Aircraft and (t as Aircraft).is_player and (a + d * u).length_squared() < 200.0: Sfx.play3d("bullet_whiz", c + a + d * u, -4.0)
 				if (a + d * u).length_squared() < r * r and (not t.has_method("test_hit") or t.test_hit(c + a + d * u)):
 					var o: Node = bo[i] if is_instance_valid(bo[i]) else null
 					t.hit(bd[i], c + a + d * u, o)
-					if o == sim.player:
+					if o is Aircraft and (o as Aircraft).is_player:
 						hits += 1
-						sim.on_player_hit(t)
+						sim.on_player_hit(t, sim.seat_of(o))
 					gone = true
 					break
 			if not gone and q.y < reg.h_min + reg.h_rng and (i + Engine.get_process_frames()) % 2 == 0:
@@ -197,10 +199,10 @@ func _missiles(dt: float) -> void:
 		if has and m.see:
 			tp = m.target.global_position
 			for f in flares:
-				if (f.pos as Vector3).distance_to(m.pos) < 420.0 and (f.pos - m.pos).normalized().dot(m.vel.normalized()) > 0.6 and m.team != 0:
-					tp = f.pos
-					break
-				if m.team == 0 and f.get("team", 0) == 1 and (f.pos as Vector3).distance_to(m.pos) < 300.0:
+				if f.team == m.team: continue
+				# rakety protivníků AI se dají odvést snáz
+				var fd := (f.pos as Vector3).distance_to(m.pos)
+				if fd < (420.0 if m.team != 0 else 300.0) and (m.team == 0 or (f.pos - m.pos).normalized().dot(m.vel.normalized()) > 0.6):
 					tp = f.pos
 					break
 			var tv: Vector3 = m.target.vel if "vel" in m.target else Vector3.ZERO
@@ -220,7 +222,8 @@ func _missiles(dt: float) -> void:
 			var hit_big: bool = m.target.has_method("test_hit") and close.distance_to(c) < m.target.radius and m.target.test_hit(close)
 			if close.distance_to(c) < r or hit_big:
 				m.target.hit(m.dmg, close, m.owner if is_instance_valid(m.owner) else null)
-				if m.owner == sim.player: sim.on_player_hit(m.target)
+				var sh := sim.seat_of(m.owner)
+				if sh: sim.on_player_hit(m.target, sh)
 				np = close
 				boom = true
 		if sim.world.region.obstacle(np.x, np.z) > np.y: boom = true

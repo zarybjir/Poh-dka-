@@ -12,6 +12,7 @@ uniform sampler2D t_a : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D t_n : filter_linear_mipmap, repeat_disable;
 uniform float snowy = 0.0;
 uniform vec3 cam_pos;
+uniform vec3 cam_pos2;
 uniform float sh_dist = 420.0;
 uniform vec4 dist = vec4(200.0, 1200.0, 3200.0, 0.0); // síť, plná hustota, konec
 uniform int stride = 1;
@@ -60,7 +61,7 @@ void vertex() {
 		if (abs(c.x) > c.w + m.x || abs(c.y) > c.w + m.y) ok = false;
 	}
 	if (ok) {
-		vdist = distance(base, cam_pos);
+		vdist = min(distance(base, cam_pos), distance(base, cam_pos2));
 		float hs = tf(h2, 0u);
 		bool keep = ((cell.x | cell.y) & 1) == 0;
 		float thr = dist.x * (0.9 + 0.2 * hs);
@@ -87,7 +88,7 @@ void vertex() {
 				if (r * tot <= acc && w > 0.0) break;
 			}
 			float grow = (0.50 + 0.62 * tf(h, 24u)) * mix(1.0, 0.5, smoothstep(tree_line - 350.0, tree_line + 50.0, base.y)) * mix(0.75, 1.0, d);
-			vec3 v = IN_SHADOW_PASS ? sun_dir : normalize(cam_pos - (base + vec3(0.0, 10.0, 0.0)));
+			vec3 v = IN_SHADOW_PASS ? sun_dir : normalize(CAMERA_POSITION_WORLD - (base + vec3(0.0, 10.0, 0.0)));
 			float el = asin(clamp(v.y, -1.0, 1.0)) + (hs - 0.5) * 0.14;
 			int e = el < 0.43 ? 0 : (el < 1.05 ? 1 : 2);
 			float ee = e == 0 ? 0.1745 : (e == 1 ? 0.698 : 1.396);

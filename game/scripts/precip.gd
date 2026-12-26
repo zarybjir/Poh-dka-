@@ -18,6 +18,7 @@ var _near := 1.0
 var _strokes: Array[float] = []
 var _n := 0
 var dust := false
+var quiet := false # druhý hráč: bouřku řídí první
 var rush := 0.0 # nízký rychlý let 0..1, nastavuje kamera
 
 func setup(w: World) -> void:
@@ -69,7 +70,7 @@ func update_cam(c: Vector3, dt: float) -> void:
 	mat.set_shader_parameter("cam_pos", c)
 	mat.set_shader_parameter("fall_off", _off)
 	mat.set_shader_parameter("rel", fall - _vel)
-	if world.weather.get("over", 0.0) > 0.8 and world.winter < 0.5 and dt > 0.0: _storm(c, dt)
+	if world.weather.get("over", 0.0) > 0.8 and world.winter < 0.5 and dt > 0.0 and not quiet: _storm(c, dt)
 
 ## Bouřka: každý blesk má kanál od mraku k zemi, rozsvítí mrak kolem sebe a hrom dorazí podle vzdálenosti
 func _storm(c: Vector3, dt: float) -> void:
@@ -85,9 +86,10 @@ func _storm(c: Vector3, dt: float) -> void:
 	if _bolt:
 		_bolt.visible = flash > 0.0
 		_bmat.set_shader_parameter("power", flash)
-	world.clouds.flash = flash
-	world.clouds.bolt = Vector4(_top.x, _top.y, _top.z, flash)
-	world.env.tonemap_exposure = world.base_exposure * world.adapt * (1.0 + flash * _near * 0.25)
+	for e in world.eyes:
+		e.clouds.flash = flash
+		e.clouds.bolt = Vector4(_top.x, _top.y, _top.z, flash)
+		e.env.tonemap_exposure = world.base_exposure * e.adapt * (1.0 + flash * _near * 0.25)
 
 func warm(at: Vector3) -> void:
 	if mat == null or world.weather.get("over", 0.0) <= 0.8 or world.winter >= 0.5: return

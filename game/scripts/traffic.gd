@@ -131,9 +131,14 @@ func _load(k: int) -> Array:
 			o.append([raw.decode_u16(b + 22), hw, ls & 15, float(ls >> 4), fl, p])
 	return o
 
+var _c2 := Vector3.INF
 func _calc(c: Vector3, t: float) -> void:
 	var R := reach
 	var need := {}
+	if _c2.is_finite():
+		for z in range(int((_c2.z - R + 12288.0) / TILE), int((_c2.z + R + 12288.0) / TILE) + 1):
+			for x in range(int((_c2.x - R + 12288.0) / TILE), int((_c2.x + R + 12288.0) / TILE) + 1):
+				if x >= 0 and z >= 0 and x < 32 and z < 32: need[z * 32 + x] = true
 	for z in range(int((c.z - R + 12288.0) / TILE), int((c.z + R + 12288.0) / TILE) + 1):
 		for x in range(int((c.x - R + 12288.0) / TILE), int((c.x + R + 12288.0) / TILE) + 1):
 			if x >= 0 and z >= 0 and x < 32 and z < 32: need[z * 32 + x] = true
@@ -147,7 +152,12 @@ func _calc(c: Vector3, t: float) -> void:
 			var mx := (p[2] + p[5]) * 0.5 - c.x
 			var mz := (p[4] + p[7]) * 0.5 - c.z
 			var ln := p[1] - p[0]
-			if mx * mx + mz * mz > (R + ln) * (R + ln) or ln < 0.2: continue
+			if ln < 0.2: continue
+			if mx * mx + mz * mz > (R + ln) * (R + ln):
+				if not _c2.is_finite(): continue
+				mx += c.x - _c2.x
+				mz += c.z - _c2.z
+				if mx * mx + mz * mz > (R + ln) * (R + ln): continue
 			_road(r, p, ln, c, t, nb, fb, R)
 	_out = [nb, fb, t]
 
@@ -189,6 +199,7 @@ func _road(r: Array, p: PackedFloat32Array, ln: float, c: Vector3, t: float, nb:
 
 func _put(p: Vector3, d: Vector3, col: float, h: int, v: float, c: Vector3, R: float, nb: PackedFloat32Array, fb: PackedFloat32Array, mot: bool) -> void:
 	var e := p.distance_squared_to(c)
+	if _c2.is_finite(): e = minf(e, p.distance_squared_to(_c2))
 	if e > R * R: return
 	# taxi má barvu z modelu, ostatní typy podle náhody
 	var u := (h % 97) / 97.0
@@ -200,13 +211,14 @@ func _put(p: Vector3, d: Vector3, col: float, h: int, v: float, c: Vector3, R: f
 	if e < NEAR * NEAR: nb.append_array(arr)
 	else: fb.append_array(arr)
 
-func update_cam(c: Vector3, now: bool) -> void:
+func update_cam(c: Vector3, now: bool, c2 := Vector3.INF) -> void:
 	if _task >= 0:
 		if not now and not WorkerThreadPool.is_task_completed(_task): return
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 		_show()
-	if c.y - w.region.ground(c.x, c.z) > reach:
+	_c2 = c2
+	if c.y - w.region.ground(c.x, c.z) > reach and (not c2.is_finite() or c2.y - w.region.ground(c2.x, c2.z) > reach):
 		near_mm.visible_instance_count = 0
 		far_mm.visible_instance_count = 0
 		sh_mm.visible_instance_count = 0

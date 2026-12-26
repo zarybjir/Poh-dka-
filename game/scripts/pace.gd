@@ -31,11 +31,13 @@ var _changes: Array[String] = []
 var _pipe := 0
 var text := ""
 
-static func top() -> float: return [0.50, 0.59, 0.67, 0.77][Game.opt.quality]
-static func full() -> int: return [20, 28, 40, 56][Game.opt.quality]
+static func top() -> float: return [0.50, 0.59, 0.67, 0.77][Game.quality()]
+static func full() -> int: return [20, 28, 40, 56][Game.quality()]
 static func want() -> int: return Game.opt.fps if Game.opt.fps > 0 else 60
 const REV := 2 # po zrychlení hry se zvýší, aby se zapamatované nižší rozlišení nezdědilo a změřilo se znovu
-static func sig() -> String: return "%d_%d_%d_%d" % [Game.opt.quality, Game.opt.fps, Game.opt.view, REV]
+static func sig() -> String: return "%d_%d_%d_%d" % [Game.quality(), Game.opt.fps, Game.detail(), REV]
+
+static func _views() -> Array: return Game.views if not Game.views.is_empty() else [Game.get_viewport()]
 
 ## 40 snímků je pravidelných jen na displeji, kde se dělí beze zbytku (120 Hz)
 static func can40() -> bool:
@@ -44,7 +46,8 @@ static func can40() -> bool:
 
 func begin(w: World, r: String) -> void:
 	world = w
-	region = r
+	region = r + ("_2" if Game.duo else "")
+	r = region
 	_best()
 	var m: Dictionary = Game.opt.pace.get(r, {})
 	_flights[r] = _flights.get(r, 0) + 1
@@ -69,9 +72,9 @@ func apply() -> void:
 	_t = 0.0; _n = 0; _gpu = 0.0; _bad = 0; _good = 0
 	if world == null or not is_instance_valid(world): return
 	if Game.args.has("nofsr"): return
-	Game.get_viewport().scaling_3d_scale = s
+	for v: Viewport in _views(): v.scaling_3d_scale = s
 	Engine.max_fps = fps
-	if world.clouds: world.clouds.steps = steps
+	for e in world.eyes: if e.clouds: e.clouds.steps = steps
 
 func resumed(old_sig: String) -> void:
 	if old_sig != sig(): _best()
@@ -88,7 +91,8 @@ func _fit(g: float, budget: float, lo: float) -> float:
 	return maxf(x, lo)
 
 func frame(dt: float) -> void:
-	var gpu := RenderingServer.viewport_get_measured_render_time_gpu(Game.get_viewport().get_viewport_rid()) * 0.001
+	var gpu := 0.0
+	for v: Viewport in _views(): gpu += RenderingServer.viewport_get_measured_render_time_gpu(v.get_viewport_rid()) * 0.001
 	_record(dt, gpu)
 	if not Game.opt.auto_quality or not OS.has_feature("template") and not Game.args.has("pace"): return
 	if _wait > 0.0:
@@ -177,7 +181,7 @@ func finish() -> void:
 		"Grafika: %s, %s" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()],
 		"Ovladač: %s" % " ".join(OS.get_video_adapter_driver_info()),
 		"Procesor: %s, %d vláken" % [OS.get_processor_name(), OS.get_processor_count()],
-		"Obraz: %d x %d, %.0f Hz, kvalita %d, podrobnosti %d, rozlišení %.2f, mraky %d, limit %d" % [sz.x, sz.y, DisplayServer.screen_get_refresh_rate(), Game.opt.quality, Game.opt.view, s, steps, fps],
+		"Obraz: %d x %d, %.0f Hz, kvalita %d, podrobnosti %d, rozlišení %.2f, mraky %d, limit %d" % [sz.x, sz.y, DisplayServer.screen_get_refresh_rate(), Game.quality(), Game.detail(), s, steps, fps],
 		"Snímků: %d za %d s, průměr %.1f sn./s, nejhorší setina %.1f ms, nejdelší %.0f ms" % [n, int(_time), n / maxf(_time, 0.01), a[int(n * 0.99)] * 1000.0, a[n - 1] * 1000.0],
 		"Průměr: grafika %.1f ms, logika %.1f ms" % [g * 1000.0, _csum / n * 1000.0],
 		"Změny nastavení: %d" % _changes.size()])

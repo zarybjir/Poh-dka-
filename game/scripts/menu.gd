@@ -24,6 +24,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	call("_" + id)
 	if first: first.grab_focus.call_deferred()
+	elif get_viewport().gui_get_focus_owner(): get_viewport().gui_get_focus_owner().release_focus()
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.18)
 
@@ -136,20 +137,21 @@ func _main() -> void:
 	sp.custom_minimum_size.y = 40
 	v.add_child(sp)
 	var nxt := Missions.next_mission()
-	if not Game.save.tutorial: _btn(v, "Výcvik", func() -> void: app.start(Missions.by_id("vycvik")), 36)
-	else: _btn(v, "Pokračovat:  " + nxt.name, func() -> void: app.start(nxt), 36)
-	_btn(v, "Kampaň", func() -> void: app.go("campaign"), 36)
-	_btn(v, "Města", func() -> void: app.go("cities"), 36)
-	_btn(v, "Časovka", func() -> void: app.go("race"), 36)
-	_btn(v, "Vlny protivníků", func() -> void: app.go("endless"), 36)
-	_btn(v, "Volný let", func() -> void: app.go("free"), 36)
-	_btn(v, "Hangár", func() -> void: app.go("hangar"), 36)
-	_btn(v, "Nastavení", func() -> void: app.go("options"), 36)
-	if Game.save.tutorial: _btn(v, "Výcvik", func() -> void: app.start(Missions.by_id("vycvik")), 36)
-	_btn(v, "Autoři a zdroje", func() -> void: app.go("credits"), 36)
+	if not Game.save.tutorial: _btn(v, "Výcvik", func() -> void: app.start(Missions.by_id("vycvik")), 34)
+	else: _btn(v, "Pokračovat:  " + nxt.name, func() -> void: app.start(nxt), 34)
+	_btn(v, "Kampaň", func() -> void: app.go("campaign"), 34)
+	_btn(v, "Města", func() -> void: app.go("cities"), 34)
+	_btn(v, "Časovka", func() -> void: app.go("race"), 34)
+	_btn(v, "Vlny protivníků", func() -> void: app.go("endless"), 34)
+	_btn(v, "Bitva pro 1–2 hráče", func() -> void: app.go("battle"), 34)
+	_btn(v, "Volný let", func() -> void: app.go("free"), 34)
+	_btn(v, "Hangár", func() -> void: app.go("hangar"), 34)
+	_btn(v, "Nastavení", func() -> void: app.go("options"), 34)
+	if Game.save.tutorial: _btn(v, "Výcvik", func() -> void: app.start(Missions.by_id("vycvik")), 34)
+	_btn(v, "Autoři a zdroje", func() -> void: app.go("credits"), 34)
 	_btn(v, "Konec", func() -> void:
 		Game.store()
-		get_tree().quit(), 36)
+		get_tree().quit(), 34)
 	_credits_badge()
 	_hint(["accept", "Potvrdit"])
 	_version_label()
@@ -343,6 +345,99 @@ func _free() -> void:
 		if st.win > 0: m.winter = float(st.win - 1)
 		app.start(m), 42)
 	_hint(["accept", "Potvrdit", "back", "Zpět"])
+
+# ---------- bitva pro jednoho nebo dva hráče ----------
+const TIMES := [["Ráno", 9.0, 95.0], ["Dopoledne", 32.0, 140.0], ["Poledne", 52.0, 185.0], ["Odpoledne", 30.0, 235.0], ["Západ slunce", 6.0, 278.0], ["Noc", 38.0, 205.0]]
+func _battle_opts() -> Dictionary:
+	var o := {n = 1, mode = 0, coop = 0, size = 2, ai = 1, goal = 1, r = 0, w = 1, t = 3}
+	for k: String in o: if Game.opt.duo.has(k): o[k] = int(Game.opt.duo[k])
+	Game.opt.duo = o
+	return o
+
+func _battle() -> void:
+	_panel(52, 40, 976, 1070)
+	_panel(1060, 170, 780, 230)
+	_title("Bitva")
+	var o := _battle_opts()
+	var regs: Array = Missions.REGIONS.keys()
+	var wx: Array = Missions.WX.keys()
+	var v := _col(88, 190, 900, 2)
+	var d := Style.label("", 30, Color(Style.INK, 0.85), 400)
+	var sync := func() -> void: d.text = Battle.INFO[Battle.MODES[o.mode]].desc
+	_reglyph.append(sync)
+	var add := func(t: String, k: String, n: int, f: Callable) -> void:
+		_opt(v, t, f, func(x: int) -> void: o[k] = posmod(o[k] + x, n), 900)
+	add.call("Hráči", "n", 2, func() -> String: return ["Jeden", "Dva, rozdělená obrazovka"][o.n])
+	add.call("Režim", "mode", Battle.MODES.size(), func() -> String: return Battle.INFO[Battle.MODES[o.mode]].name)
+	add.call("Uspořádání", "coop", 2, func() -> String: return "Společně proti počítači" if o.coop == 1 or Battle.MODES[o.mode] == "waves" or o.n == 0 else "Proti sobě")
+	add.call("Velikost týmu", "size", 5, func() -> String:
+		var m: String = Battle.MODES[o.mode]
+		if m == "waves": return "Podle vlny"
+		if m == "race": return "Soupeři počítače: %d" % mini(o.size, 3)
+		var s := _team_size(o)
+		return "%d proti %d" % [s, s])
+	add.call("Úroveň počítače", "ai", 3, func() -> String: return ["Nízká", "Střední", "Vysoká"][o.ai])
+	add.call("Cíl", "goal", 3, func() -> String:
+		var m: String = Battle.MODES[o.mode]
+		var g: int = Battle.GOALS[m][o.goal]
+		return {"duel": "%d sestřelů", "zones": "%d bodů", "army": "Síla armády %d", "waves": "Návraty do boje: %d"}[m] % g if m != "race" else "První v cíli")
+	add.call("Oblast", "r", regs.size(), func() -> String: return Missions.REGIONS[regs[o.r]].name)
+	add.call("Počasí", "w", wx.size(), func() -> String: return Missions.WX[wx[o.w]])
+	add.call("Denní doba", "t", TIMES.size(), func() -> String: return TIMES[o.t][0])
+	_opt(v, "Rozdělení obrazovky", func() -> String: return ["Pod sebou", "Vedle sebe"][Game.opt.split_side], func(_x: int) -> void: Game.opt.split_side = 1 - Game.opt.split_side, 900)
+	_opt(v, "Grafika ve dvou", func() -> String: return QUAL[Game.opt.split_quality], func(x: int) -> void: Game.opt.split_quality = posmod(Game.opt.split_quality + x, 4), 900)
+	_btn(v, "Výběr ovladačů", func() -> void:
+		Game.store()
+		app.go("lobby"), 42)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.position = Vector2(1096, 196)
+	d.size = Vector2(710, 200)
+	add_child(d)
+	sync.call()
+	_hint(["accept", "Potvrdit", "back", "Zpět"])
+
+const QUAL := ["Nízká", "Střední", "Vysoká", "Velmi vysoká"]
+func _team_size(o: Dictionary) -> int:
+	return maxi(o.size, 2 if o.n == 1 and o.coop == 1 else 1)
+
+func _lobby() -> void:
+	_dim(0.45)
+	_title("Ovladače")
+	var l := Lobby.new()
+	var flying: bool = app.sim != null
+	var o := _battle_opts()
+	if flying:
+		l.paused = true
+		l.need = app.sim.seats.size()
+		l.team = app.sim.seats.map(func(q: Seat) -> int: return q.team)
+		for q: Seat in app.sim.seats:
+			l.slots.append({dev = q.dev, plane = q.player.stats.id, paint = 0, invert = q.prefs.get("invert", false), nintendo = q.prefs.get("nintendo", false), ready = false, row = 0})
+	else:
+		l.need = o.n + 1
+		var mode: String = Battle.MODES[o.mode]
+		l.team = [0, 0 if o.coop == 1 or mode == "waves" else 1]
+	set_meta("lobby", l)
+	add_child(l)
+	l.closed.connect(func() -> void: app.back())
+	l.done.connect(func(sl: Array) -> void:
+		if flying:
+			for i in sl.size():
+				var q: Seat = app.sim.seats[i]
+				q.dev = sl[i].dev
+				q.prefs = {invert = sl[i].invert, nintendo = sl[i].nintendo}
+				app.cur.seats[i].dev = q.dev
+				app.cur.seats[i].prefs = q.prefs
+			app.back()
+			return
+		var mode: String = Battle.MODES[o.mode]
+		var seats := []
+		for i in sl.size(): seats.append({dev = sl[i].dev, team = l.team[i], plane = sl[i].plane, paint = sl[i].paint, prefs = {invert = sl[i].invert, nintendo = sl[i].nintendo}})
+		var tm: Array = TIMES[o.t]
+		app.start(Missions.battle({mode = mode, size = _team_size(o) if mode != "race" else o.size, ai = o.ai, goal = Battle.GOALS[mode][o.goal]}, Missions.REGIONS.keys()[o.r], Missions.WX.keys()[o.w], tm[1], tm[2], o.t == 5, seats)))
+	var h := Style.label("Každý ovladač mění jen kartu svého hráče. Přiřazení se dá změnit i v pauze.", 28, Style.DIM)
+	h.position = Vector2(110, 180)
+	add_child(h)
+	_hint(["accept", "Přidání hráče a potvrzení", "back", "Zpět nebo uvolnění místa"])
 
 # ---------- hangár ----------
 var _pi := 0
@@ -555,6 +650,20 @@ func _process(dt: float) -> void:
 # ---------- rychlé volby před vzletem a v pauze ----------
 const VIEW := ["Základní", "Větší", "Velká", "Největší"]
 func _quick(v: Container, w: int) -> void:
+	if app.sim and app.sim.cfg.has("battle") or app.cur.has("battle"):
+		# osu Y a tlačítka má každý hráč vlastní, mění se u ovladačů
+		var k := "split_view" if Game.duo else "view"
+		_opt(v, "Vzdálenost podrobností", func() -> String: return VIEW[Game.opt[k]], func(d: int) -> void:
+			Game.opt[k] = posmod(Game.opt[k] + d, 4)
+			touched = Time.get_ticks_msec()
+			Game.apply_options(), w)
+		if Game.duo:
+			_opt(v, "Rozdělení obrazovky", func() -> String: return ["Pod sebou", "Vedle sebe"][Game.opt.split_side], func(_d: int) -> void:
+				Game.opt.split_side = 1 - Game.opt.split_side
+				touched = Time.get_ticks_msec()
+				if app.sim and app.sim.split: app.sim.split.layout(), w)
+		tree_exiting.connect(Game.store)
+		return
 	for r: Array in [["view", "Vzdálenost podrobností", [0, 1, 2, 3], VIEW], ["invert", "Invertovat osu Y", [false, true], ["Vypnuto", "Zapnuto"]], ["nintendo", "Tlačítka ovladače", [false, true], ["Xbox", "Nintendo"]]]:
 		_opt(v, r[1], func() -> String: return r[3][maxi((r[2] as Array).find(Game.opt[r[0]]), 0)], func(d: int) -> void:
 			Game.opt[r[0]] = r[2][posmod(maxi((r[2] as Array).find(Game.opt[r[0]]), 0) + d, r[2].size())]
@@ -582,6 +691,7 @@ func _pause() -> void:
 	var v := _col(88, 220, 760)
 	_btn(v, "Pokračovat", func() -> void: app.resume(), 42)
 	_btn(v, "Začít znovu", func() -> void: app.restart(), 42)
+	if app.sim.cfg.has("battle"): _btn(v, "Ovladače hráčů", func() -> void: app.go("lobby"), 42)
 	_btn(v, "Nastavení", func() -> void: app.go("options"), 42)
 	_btn(v, "Ukončit let", func() -> void: app.quit_flight(), 42)
 	var sp := Control.new()
@@ -591,8 +701,58 @@ func _pause() -> void:
 	_controls(Vector2(1110, 200))
 	_hint(["accept", "Potvrdit", "back", "Zpět do letu"])
 
+func _battle_result(r: Dictionary) -> void:
+	_dim(0.62)
+	var g: Dictionary = r.battle
+	var race: bool = g.mode == "race"
+	var v := _col(110, 110, 1500, 6)
+	v.add_child(Style.label(app.cur.name, 34, Style.ACC))
+	var t := "Remíza"
+	var col := Style.INK
+	if g.mode == "waves": t = "Dosažená vlna: %d" % g.wave
+	elif race: t = "Vítěz: %s" % _race_winner(g) if g.winner != -1 else "Bez vítěze"
+	elif g.winner >= 0:
+		t = "Vítězí " + Battle.TEAM[g.winner].to_lower()
+		col = Battle.COL[g.winner]
+	v.add_child(Style.label(t, 92, col, 600))
+	if not race and g.mode != "waves": v.add_child(Style.label("%s  %d : %d  %s" % [Battle.TEAM[0], int(g.pts[0]), int(g.pts[1]), Battle.TEAM[1]], 40, Style.INK))
+	for i in g.rows.size():
+		var q: Dictionary = g.rows[i]
+		var x: float = 110.0 + i * 850.0
+		var rows := [["Body", Style.num(q.score)]]
+		if race: rows += [["Čas", Style.time(q.time) if q.time > 0.0 else "Nedokončeno"], ["Kruhy", str(q.rings)], ["Vynechané kruhy", str(q.miss)]]
+		else: rows += [["Zničené cíle", str(q.kills)], ["Ztracené letouny", str(q.lost)], ["Přesnost", "%d %%" % int(q.acc) if q.acc >= 0.0 else "–"]]
+		_panel(x, 400, 800, 100.0 + rows.size() * 62.0)
+		var c := _col(x + 36, 420, 728, 0)
+		c.add_child(Style.label(q.name, 44, Battle.COL[q.team], 600))
+		for e: Array in rows:
+			var h := HBoxContainer.new()
+			h.custom_minimum_size.y = 62
+			var a := Style.label(e[0], 32, Style.DIM)
+			a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			h.add_child(a)
+			h.add_child(Style.label(e[1], 38, Style.INK, 600))
+			c.add_child(h)
+	var b := _col(88, 800, 700)
+	_btn(b, "Odveta", func() -> void: app.restart(), 40)
+	_btn(b, "Jiná bitva", func() -> void: app.quit_flight("battle"), 40)
+	_btn(b, "Do nabídky", func() -> void: app.quit_flight(), 40)
+
+func _race_winner(g: Dictionary) -> String:
+	var n := "počítač"
+	var bt := 1e9
+	if g.winner == -3: return n
+	for q: Dictionary in g.rows:
+		if q.time > 0.0 and q.time < bt:
+			bt = q.time
+			n = q.name
+	return n
+
 func _result() -> void:
 	var r: Dictionary = app.cur.result
+	if r.has("battle"):
+		_battle_result(r)
+		return
 	var m: Dictionary = app.cur
 	var bg := ColorRect.new()
 	bg.color = Color(0.02, 0.03, 0.04, 0.62)

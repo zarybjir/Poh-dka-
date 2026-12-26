@@ -117,7 +117,7 @@ func puffs(mat: ShaderMaterial, n: int, life: float, s0: float, s1: float, v: fl
 	return p
 
 func _far(at: Vector3) -> bool:
-	return sim.cam and sim.cam.global_position.distance_to(at) > 9000.0
+	return sim.near_cam(at) > 9000.0
 
 func explosion(at: Vector3, s: float, ground: bool) -> void:
 	if _far(at): return
@@ -136,9 +136,7 @@ func explosion(at: Vector3, s: float, ground: bool) -> void:
 		ground_burst(at, s)
 	flash(at, 14.0 * s)
 	Sfx.play3d("explosion_huge" if s > 3.5 else ("explosion_ground" if ground else "explosion_air"), at, 0.0 if s < 1.4 else 3.0)
-	if sim.cam:
-		var dist := sim.cam.global_position.distance_to(at)
-		sim.add_shake(clampf(1.1 * s * (1.0 - dist / (260.0 * s)), 0.0, 1.2))
+	sim.shake_at(at, 1.1 * s, 260.0 * s)
 
 func ground_burst(at: Vector3, s: float) -> void:
 	var wa := w.region.is_water(at.x, at.z) if absf(at.x) < 12000 and absf(at.z) < 12000 else false
@@ -195,7 +193,7 @@ func spark(at: Vector3) -> void:
 	Sfx.play3d("bullet_hit_metal", at)
 
 func ground_hit(at: Vector3, water: bool) -> void:
-	if sim.cam.global_position.distance_to(at) > 1600.0: return
+	if sim.near_cam(at) > 1600.0: return
 	if randf() > 0.6: return
 	var p := puffs(m_water if water else m_snow, 4, 1.3, 0.8, 5.0 if water else 4.0, 12.0, {dir = Vector3.UP, spread = 18.0, grav = Vector3(0, -8, 0), alpha = 0.6, box = 20.0})
 	p.global_position = at
@@ -203,16 +201,16 @@ func ground_hit(at: Vector3, water: bool) -> void:
 
 ## Tříšť z hladiny, prach nebo sníh zvířený velmi nízkým letem
 var _wash: Array[GPUParticles3D] = []
-func wash(a: Aircraft, agl: float, water: bool, on: bool) -> void:
+func wash(a: Aircraft, agl: float, water: bool, on: bool, seat := 0) -> void:
 	if DisplayServer.get_name() == "headless": return
-	if _wash.is_empty():
+	while _wash.size() < seat * 2 + 2:
 		for m: ShaderMaterial in [m_water, m_snow]:
 			var p := puffs(m, 300, 0.85, 0.35, 3.4, 11.0, {one = false, expl = 0.0, dir = Vector3.UP, spread = 62.0, grav = Vector3(0, -9.0, 0), alpha = 0.20, er = 5.5, inh = 0.62, damp = 1.0, fin = 0.12, box = 260.0})
 			p.emitting = false
 			_wash.append(p)
 	var k := 1.0 - smoothstep(7.0, 24.0, agl)
 	for i in 2:
-		var p := _wash[i]
+		var p := _wash[seat * 2 + i]
 		p.emitting = on and k > 0.05 and a.speed > 35.0 and (i == 0) == water
 		if not p.emitting: continue
 		p.amount_ratio = k

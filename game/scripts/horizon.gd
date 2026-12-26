@@ -9,6 +9,7 @@ const RINGS := 26
 const GROW := 1.145
 
 var region: Region
+var other: Horizon # druhý hráč: schované je jen to, co nevidí ani jeden
 var ready_ := false
 var eye := Vector3.ZERO
 var _tab := PackedFloat32Array() # [prstenec * BINS + směr] = největší převýšení k vzdálenosti blíž než prstenec
@@ -88,6 +89,9 @@ func _run(e: Vector3) -> void:
 
 ## Je celý kvádr pod čarou hřebenů?
 func hidden(x0: float, z0: float, size: float, top: float) -> bool:
+	return _hidden(x0, z0, size, top) and (other == null or other._hidden(x0, z0, size, top))
+
+func _hidden(x0: float, z0: float, size: float, top: float) -> bool:
 	if not ready_: return false
 	var dx := maxf(maxf(x0 - eye.x, eye.x - x0 - size), 0.0)
 	var dz := maxf(maxf(z0 - eye.z, eye.z - z0 - size), 0.0)

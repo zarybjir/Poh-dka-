@@ -251,13 +251,17 @@ func set_view(k: float) -> void:
 	_last = Vector3(1e9, 0, 0)
 
 var _tm := 0.0
-func update_cam(c: Vector3) -> void:
+var _c2 := Vector3.INF
+func update_cam(c: Vector3, c2 := Vector3.INF) -> void:
+	_c2 = c2
 	var now := w.wtime
 	step(clampf(now - _tm, 0.0, 0.1))
 	_tm = now
 	if _sets.is_empty(): return
 	for g: Dictionary in _sets:
-		for m: ShaderMaterial in g.mats: m.set_shader_parameter("cam", c)
+		for m: ShaderMaterial in g.mats:
+			m.set_shader_parameter("cam", c)
+			m.set_shader_parameter("cam2", c2 if c2.is_finite() else c)
 	if c.distance_squared_to(_last) > 90000.0:
 		_last = c
 		for g: Dictionary in _sets: _near(g, c)
@@ -272,15 +276,22 @@ func _near(g: Dictionary, c: Vector3) -> void:
 	var R: float = g.far * _k
 	(g.mats[1] as ShaderMaterial).set_shader_parameter("cut", Vector2(g.near, R))
 	var p := Vector2(c.x, c.z)
-	for t: Array in g.tiles: (t[0] as Node3D).visible = p.distance_to(t[1]) < R + 650.0
+	var two := _c2.is_finite()
+	var p2 := Vector2(_c2.x, _c2.z)
+	for t: Array in g.tiles: (t[0] as Node3D).visible = p.distance_to(t[1]) < R + 650.0 or two and p2.distance_to(t[1]) < R + 650.0
 	var rn: float = g.near + 60.0
 	var o := PackedFloat32Array()
-	for z in range(int((c.z - rn + 12288.0) / 768.0), int((c.z + rn + 12288.0) / 768.0) + 1):
-		for x in range(int((c.x - rn + 12288.0) / 768.0), int((c.x + rn + 12288.0) / 768.0) + 1):
-			if x < 0 or z < 0 or x > 31 or z > 31 or not g.buf.has(z * 32 + x): continue
-			var f: PackedFloat32Array = g.buf[z * 32 + x]
-			for i in range(0, f.size(), 12):
-				if absf(f[i + 3] - c.x) < rn and absf(f[i + 11] - c.z) < rn: o.append_array(f.slice(i, i + 12))
+	for e in (2 if two else 1):
+		var q := c if e == 0 else _c2
+		for z in range(int((q.z - rn + 12288.0) / 768.0), int((q.z + rn + 12288.0) / 768.0) + 1):
+			for x in range(int((q.x - rn + 12288.0) / 768.0), int((q.x + rn + 12288.0) / 768.0) + 1):
+				if x < 0 or z < 0 or x > 31 or z > 31 or not g.buf.has(z * 32 + x): continue
+				var f: PackedFloat32Array = g.buf[z * 32 + x]
+				for i in range(0, f.size(), 12):
+					if absf(f[i + 3] - q.x) >= rn or absf(f[i + 11] - q.z) >= rn: continue
+					# okolí obou hráčů se může překrývat, každá věc se kreslí jednou
+					if e == 1 and absf(f[i + 3] - c.x) < rn and absf(f[i + 11] - c.z) < rn: continue
+					o.append_array(f.slice(i, i + 12))
 	var mm: MultiMesh = g.mm
 	var n := o.size() / 12
 	if n > mm.instance_count: mm.instance_count = n + 64

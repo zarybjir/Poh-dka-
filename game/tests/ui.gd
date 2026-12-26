@@ -42,7 +42,12 @@ func _ready() -> void:
 				app.sim._cam_rot = pl.global_transform.basis.get_rotation_quaternion()
 				print("mrak v ", at, " hustota ", m.density(at), " teplota ", m.temp(at.y))
 			"fly":
-				while app.sim == null or app.sim.state == "intro": await get_tree().process_frame
+				# čekání na start se nekreslí, šetří čas
+				while app.sim == null or app.loading != null: await get_tree().process_frame
+				RenderingServer.render_loop_enabled = false
+				while app.sim.state == "intro": await get_tree().process_frame
+				RenderingServer.render_loop_enabled = true
+				print("let ", Time.get_ticks_msec())
 				app.sim.set_process(false)
 				for i in int(float(c[1]) * 60.0): app.sim.advance(1.0 / 60.0)
 				app.sim.set_process(true)
@@ -57,7 +62,11 @@ func _ready() -> void:
 					lim -= 1.0
 					await get_tree().process_frame
 				for i in 200: await get_tree().process_frame
-				print("doběhlo ", lim > 0.0)
+				print("doběhlo ", lim > 0.0, " vlna ", app.sim.mission.wave if is_instance_valid(app.sim) else -1)
+			"side": # rozdělení obrazovky: 0 pod sebou, 1 vedle sebe
+				Game.opt.split_side = int(c[1])
+				while app.sim == null: await get_tree().process_frame
+				app.sim.split.layout()
 			"cam":
 				app.sim.cam_mode = int(c[1])
 				for i in 14: await get_tree().process_frame
@@ -83,6 +92,26 @@ func _ready() -> void:
 				var pl: Node3D = app.sim.player
 				app.sim.fx.explosion(pl.global_position - pl.global_transform.basis.z * float(c[1]) + Vector3(18, 6, 0), float(c[2]), false)
 				for i in int(c[3]): await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"bitva": # obrazovka po bitvě: režim, vítěz
+				app.cur = Missions.battle({mode = c[1], size = 2}, "hallstatt", "polojasno", 30.0, 235.0, false, [])
+				app.cur.result = {win = true, battle = {mode = c[1], winner = int(c[2]), coop = false, pts = [10.0, 7.0], wave = 6, rows = [{name = "Hráč 1", team = 0, kills = 6, lost = 3, acc = 31.0, score = 4350, time = 143.2, miss = 1, rings = 27}, {name = "Hráč 2", team = 1, kills = 5, lost = 4, acc = 27.0, score = 3600, time = 151.7, miss = 0, rings = 28}]}}
+				app.stack.assign(["result"])
+				RenderingServer.render_loop_enabled = false
+				app._show()
+				for i in 14: await get_tree().process_frame
+				RenderingServer.render_loop_enabled = true
+				for i in 5: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"hraci": # výběr ovladačů s dvěma přihlášenými hráči
+				var lb: Lobby = app.screen.get_meta("lobby")
+				lb.join(0)
+				lb.join(-2)
+				lb.act(0, "ok")
+				lb._go = 1e9
+				for i in 5: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
 			"vysledek":
@@ -115,9 +144,12 @@ func _ready() -> void:
 				app.loading = null
 				n += 1
 			"obr":
+				RenderingServer.render_loop_enabled = false
 				app.stack.assign([c[1]])
 				app._show()
 				for i in 14: await get_tree().process_frame
+				RenderingServer.render_loop_enabled = true
+				for i in 5: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
 			"snap":
@@ -192,5 +224,6 @@ func _shot(a: Dictionary, n: int) -> void:
 		print("krok ", n)
 		return
 	await RenderingServer.frame_post_draw
+	print("kresleno ", Time.get_ticks_msec())
 	get_viewport().get_texture().get_image().save_png("%s/%s%d.png" % [a.get("out", "/tmp"), a.get("pre", "u"), n])
 	print("snímek ", n)

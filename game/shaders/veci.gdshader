@@ -10,13 +10,14 @@ uniform vec3 flood_c : source_color = vec3(1.0, 0.85, 0.65);
 uniform float flood_h = 100.0;
 uniform vec2 cut = vec2(-1.0, 1e9); // od, do: mimo tuto vzdálenost se kus nekreslí
 uniform vec3 cam;
+uniform vec3 cam2;
 varying vec3 wpos;
 varying vec3 wnor;
 varying flat float base_y;
 void vertex() {
 	vec4 w = MODEL_MATRIX * vec4(VERTEX, 1.0);
 	base_y = MODEL_MATRIX[3].y;
-	float dc = distance(cam, MODEL_MATRIX[3].xyz);
+	float dc = min(distance(cam, MODEL_MATRIX[3].xyz), distance(cam2, MODEL_MATRIX[3].xyz));
 	bool off = cut.y < 1e8 && (dc < cut.x || dc >= cut.y);
 	if (leaf > 0.0) { float k = max(VERTEX.y - 3.0, 0.0) * 0.02 + length(VERTEX.xz) * 0.035; vec2 q = vec2(sin(wtime * 1.7 + w.x * 0.21 + VERTEX.x), cos(wtime * 1.3 + w.z * 0.17 + VERTEX.z)) * k; w.xz += q; VERTEX.xz += q; }
 	wpos = w.xyz;

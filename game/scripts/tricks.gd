@@ -11,7 +11,7 @@ const NAMES := {
 	inverted = ["Let na zádech", 250], hammer = ["Souvrat", 700], low = ["Nízký průlet", 250], turn = ["Ostrá zatáčka", 250], close = ["Těsný průlet", 200],
 }
 var a: Aircraft
-var sim: Sim
+var sim: Seat
 var combo := 0
 var combo_t := 0.0
 var bank_pts := 0
@@ -43,7 +43,7 @@ var _last_half_cuban := -99.0
 var _low_cd := 0.0
 var _roll_dir0 := Vector3.FORWARD
 
-func setup(ac: Aircraft, s: Sim) -> void:
+func setup(ac: Aircraft, s: Seat) -> void:
 	a = ac
 	sim = s
 

@@ -270,44 +270,56 @@ func _quads(n: int) -> ArrayMesh:
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	return m
 
-func update_cam(c: Vector3) -> void:
+var _last2 := Vector3.INF
+func update_cam(c: Vector3, c2 := Vector3.INF) -> void:
 	if not ok: return
+	var two := c2.is_finite()
 	for m in [m1, m2, mm_mat]:
-		if m: (m as ShaderMaterial).set_shader_parameter("cam_pos", c)
+		if m:
+			(m as ShaderMaterial).set_shader_parameter("cam_pos", c)
+			(m as ShaderMaterial).set_shader_parameter("cam_pos2", c2 if two else c)
 	if mm_mat: mm_mat.set_shader_parameter("wtime", fmod(world.wtime, 3600.0))
-	_mesh_cells(c)
+	_mesh_cells([c, c2] if two else [c])
 	_thin_take(4 if world.wtime > 0.5 else 100000)
 	# prohledání okolí se dělí do několika snímků, aby žádný nebyl delší
-	var all := world.wtime <= 0.5 or c.distance_squared_to(_last) > 250000.0
+	var all := world.wtime <= 0.5 or c.distance_squared_to(_last) > 250000.0 or (two and (not _last2.is_finite() or c2.distance_squared_to(_last2) > 250000.0))
 	if _row < 0 or all:
-		if not all and c.distance_squared_to(_last) < 900.0: return
+		if not all and c.distance_squared_to(_last) < 900.0 and (not two or c2.distance_squared_to(_last2) < 900.0): return
 		_last = c
+		_last2 = c2
 		_seen.clear()
 		_row = 0
-	c = _last
+	var es: Array[Vector3] = [_last]
+	if two: es.append(_last2)
 	var seen := _seen
 	var r := int(ceil(dist.z / CH)) + 1
-	var cx := int(floor((c.x + Region.NEAR * 0.5) / CH))
-	var cz := int(floor((c.z + Region.NEAR * 0.5) / CH))
-	var z0_ := maxi(cz - r, 0) + _row
-	var z1_ := mini(cz + r, 63)
-	_row += 100 if all else 3
-	for z in range(z0_, mini(z0_ + (100 if all else 3) - 1, z1_) + 1):
+	var per := r * 2 + 1
+	var left := 1000 if all else 3 * es.size()
+	while _row < per * es.size() and left > 0:
+		var ei := _row / per
+		var q := es[ei]
+		var cx := int(floor((q.x + Region.NEAR * 0.5) / CH))
+		var z := int(floor((q.z + Region.NEAR * 0.5) / CH)) - r + _row % per
+		_row += 1
+		if z < 0 or z > 63: continue
+		left -= 1
 		for x in range(maxi(cx - r, 0), mini(cx + r, 63) + 1):
 			if has_[z * 64 + x] == 0: continue
 			var x0 := x * CH - Region.NEAR * 0.5
 			var z0 := z * CH - Region.NEAR * 0.5
-			var dx := maxf(maxf(x0 - c.x, c.x - x0 - CH), 0.0)
-			var dz := maxf(maxf(z0 - c.z, c.z - z0 - CH), 0.0)
-			if dx * dx + dz * dz > dist.z * dist.z: continue
 			var lo := _lohi[z * 64 + x].x
 			var hi := _lohi[z * 64 + x].y
-			var dy := maxf(maxf(lo - c.y, c.y - hi - 25.0), 0.0)
-			var d := sqrt(dx * dx + dz * dz + dy * dy)
+			var d := 1e9
+			for e in es:
+				var dx := maxf(maxf(x0 - e.x, e.x - x0 - CH), 0.0)
+				var dz := maxf(maxf(z0 - e.z, e.z - z0 - CH), 0.0)
+				var dy := maxf(maxf(lo - e.y, e.y - hi - 25.0), 0.0)
+				d = minf(d, sqrt(dx * dx + dz * dz + dy * dy))
 			if d > dist.z: continue
 			var lod := 1 if d < dist.y else 2
 			var sh := d < sh_dist + 40.0 and world.sun.shadow_enabled
 			var key := Vector3i(x, z, lod)
+			if ei > 0 and seen.has(key): continue
 			seen[key] = true
 			if _inst.has(key):
 				if _inst[key][1] != sh:
@@ -325,7 +337,7 @@ func update_cam(c: Vector3) -> void:
 			RenderingServer.instance_teleport(rid)
 			_inst[key] = [rid, sh, hi + 32.0, RID()]
 			_thin_start(key)
-	if maxi(cz - r, 0) + _row <= z1_: return
+	if _row < per * es.size(): return
 	_row = -1
 	for k in _inst.keys():
 		if not seen.has(k):
@@ -391,12 +403,10 @@ func tree_at(x: int, z: int) -> Dictionary:
 	var grow: float = (0.50 + 0.62 * f.call(h, 24)) * lerpf(1.0, 0.5, smoothstep(tree_line - 350.0, tree_line + 50.0, y)) * lerpf(0.75, 1.0, d)
 	return {p = Vector3(px, y - 0.35, pz), sp = sp, s = grow, yaw = f.call(h2, 24) * TAU, r = f.call(h2, 0), tint = f.call(h2, 4)}
 
-func _mesh_cells(c: Vector3) -> void:
+func _mesh_cells(es: Array) -> void:
 	if tri_mesh.is_empty(): return
 	var R := dist.x * 1.19 + 40.0
 	var r := int(ceil(R / MC)) + 1
-	var cx := int(floor((c.x + Region.NEAR * 0.5) / MC))
-	var cz := int(floor((c.z + Region.NEAR * 0.5) / MC))
 	var live := world.wtime > 0.5 # za letu se dlaždice počítají na jiném jádru
 	var took := 0
 	for k: Vector2i in _jobs.keys():
@@ -406,30 +416,34 @@ func _mesh_cells(c: Vector3) -> void:
 		_jobs.erase(k)
 		took += 1
 		if took >= 4: break # nejvýš čtyři hotové na snímek
-	var g := world.region.ground(c.x, c.z)
-	if c.y - g > R + 60.0: r = -1
 	# buňky, kde už jsou všechny stromy dál než hranice sítí, se nekreslí vůbec
 	for k: Vector2i in _cells:
-		var ex := maxf(absf((k.x + 0.5) * MC - Region.NEAR * 0.5 - c.x) - MC * 0.5 - 1.0, 0.0)
-		var ez := maxf(absf((k.y + 0.5) * MC - Region.NEAR * 0.5 - c.z) - MC * 0.5 - 1.0, 0.0)
-		var on := ex * ex + ez * ez < dist.x * dist.x * 1.42
+		var on := false
+		for c: Vector3 in es:
+			var ex := maxf(absf((k.x + 0.5) * MC - Region.NEAR * 0.5 - c.x) - MC * 0.5 - 1.0, 0.0)
+			var ez := maxf(absf((k.y + 0.5) * MC - Region.NEAR * 0.5 - c.z) - MC * 0.5 - 1.0, 0.0)
+			if ex * ex + ez * ez < dist.x * dist.x * 1.42: on = true
 		for n: MultiMeshInstance3D in _cells[k]: if n.visible != on: n.visible = on
-	for z in range(cz - r, cz + r + 1):
-		for x in range(cx - r, cx + r + 1):
-			var k := Vector2i(x, z)
-			if _cells.has(k) or _jobs.has(k) or x < 0 or z < 0 or x >= int(Region.NEAR / MC) or z >= int(Region.NEAR / MC): continue
-			var mx := (x + 0.5) * MC - Region.NEAR * 0.5 - c.x
-			var mz := (z + 0.5) * MC - Region.NEAR * 0.5 - c.z
-			if mx * mx + mz * mz > (R + MC) * (R + MC): continue
-			if not live:
-				_cells[k] = _build_cell(_cell_data(x, z))
-				continue
-			if _jobs.size() >= 10: return
-			var res := []
-			_jobs[k] = [WorkerThreadPool.add_task(_job.bind(x, z, res)), res]
-	if _cells.size() > 280 + int(R * R * 0.0016):
+	for c: Vector3 in es:
+		var cx := int(floor((c.x + Region.NEAR * 0.5) / MC))
+		var cz := int(floor((c.z + Region.NEAR * 0.5) / MC))
+		if c.y - world.region.ground(c.x, c.z) > R + 60.0: continue
+		for z in range(cz - r, cz + r + 1):
+			for x in range(cx - r, cx + r + 1):
+				var k := Vector2i(x, z)
+				if _cells.has(k) or _jobs.has(k) or x < 0 or z < 0 or x >= int(Region.NEAR / MC) or z >= int(Region.NEAR / MC): continue
+				var mx := (x + 0.5) * MC - Region.NEAR * 0.5 - c.x
+				var mz := (z + 0.5) * MC - Region.NEAR * 0.5 - c.z
+				if mx * mx + mz * mz > (R + MC) * (R + MC): continue
+				if not live:
+					_cells[k] = _build_cell(_cell_data(x, z))
+					continue
+				if _jobs.size() >= 10: return
+				var res := []
+				_jobs[k] = [WorkerThreadPool.add_task(_job.bind(x, z, res)), res]
+	if _cells.size() > (280 + int(R * R * 0.0016)) * es.size():
 		for k: Vector2i in _cells.keys():
-			if maxi(absi(k.x - cx), absi(k.y - cz)) > int(ceil(R / MC)) + 2:
+			if es.all(func(c: Vector3) -> bool: return maxi(absi(k.x - int(floor((c.x + Region.NEAR * 0.5) / MC))), absi(k.y - int(floor((c.z + Region.NEAR * 0.5) / MC)))) > int(ceil(R / MC)) + 2):
 				for n in _cells[k]: n.queue_free()
 				_cells.erase(k)
 

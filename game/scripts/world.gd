@@ -9,10 +9,29 @@ static var tex_dir := "res://textures"
 
 var region: Region
 var terrain: Terrain
-var env: Environment
+## Pohled jednoho hráče: vlastní expozice, historie mraků, zákryt hor, tráva a déšť kolem kamery
+class Eye:
+	var cam: Camera3D
+	var env: Environment
+	var clouds: CloudEffect
+	var precip: Precip
+	var cover: GroundCover
+	var horizon: Horizon
+	var adapt := 1.0      # přizpůsobení oka: ve stínu údolí nad 1, na sněhu a slunci pod 1
+	var adapt_to := 1.0
+	var adapt_t := 0.0
+	var glare := 0.0      # přímé slunce v místě kamery, 0 až 1
+	var pos := Vector3.INF
+	var vel := Vector3.ZERO
+var eyes: Array[Eye] = [Eye.new()]
+var env: Environment:
+	get: return eyes[0].env
+	set(v): eyes[0].env = v
 var we: WorldEnvironment
 var sun: DirectionalLight3D
-var clouds: CloudEffect
+var clouds: CloudEffect:
+	get: return eyes[0].clouds
+	set(v): eyes[0].clouds = v
 var mrak: Mrak
 var sky_mat: ShaderMaterial
 var mats: Array[ShaderMaterial] = []
@@ -41,18 +60,18 @@ var moon := false
 var city_glow := Vector3.ZERO # záře města odražená od ovzduší
 var common := {}
 var cam: Camera3D
-var precip: Precip
-var cover_: GroundCover
+var precip: Precip:
+	get: return eyes[0].precip
+	set(v): eyes[0].precip = v
+var cover_: GroundCover:
+	get: return eyes[0].cover
+	set(v): eyes[0].cover = v
 var props: Props
 var birds: Birds
-var horizon: Horizon
-var _hc := Vector3.INF
-var _hv := Vector3.ZERO
+var horizon: Horizon:
+	get: return eyes[0].horizon
+	set(v): eyes[0].horizon = v
 var base_exposure := 1.0
-var adapt := 1.0      # přizpůsobení oka: ve stínu údolí nad 1, na sněhu a slunci pod 1
-var _adapt_to := 1.0
-var _adapt_t := 0.0
-var glare := 0.0      # přímé slunce v místě kamery, 0 až 1
 
 const WEATHER := {
 	"jasno": {cover = 0.22, base = 3300.0, thick = 700.0, dens = 0.045, mie = 1.4e-5, fog = Vector3(0, 0, 100), over = 0.0, rain = 0.0, wind = 3.0, turb = 0.15, lift = 2.5, rough = 0.6},
@@ -383,7 +402,16 @@ func _city_ground() -> void:
 	terrain.setup(region, m, LOD[quality])
 
 func _clouds() -> void:
-	clouds = CloudEffect.new()
+	clouds = _cloud_effect()
+	we.compositor = _comp(clouds)
+
+func _comp(e: CloudEffect) -> Compositor:
+	var c := Compositor.new()
+	c.compositor_effects = [e]
+	return c
+
+func _cloud_effect() -> CloudEffect:
+	var clouds := CloudEffect.new()
 	clouds.shape_data = bin_file("cloud_shape_128.bin")
 	clouds.detail_data = bin_file("cloud_detail_32.bin")
 	clouds.sun_dir = sun_dir
@@ -416,9 +444,32 @@ func _clouds() -> void:
 		im.resize(96, 96, Image.INTERPOLATE_LANCZOS)
 		clouds.town_tex = ImageTexture.create_from_image(im)
 		clouds.town = Vector4(1.0, 0.86, 0.70, 3.2)
-	var c := Compositor.new()
-	c.compositor_effects = [clouds]
-	we.compositor = c
+	return clouds
+
+## Druhý pohled do téhož světa pro hru dvou hráčů na rozdělené obrazovce
+func split(cams: Array[Camera3D]) -> void:
+	for i in cams.size():
+		if i >= eyes.size():
+			var e := Eye.new()
+			eyes.append(e)
+			e.cover = GroundCover.new()
+			add_child(e.cover)
+			e.cover.view = VIEW_K[view]
+			if not region.city: e.cover.setup(self)
+			e.precip = Precip.new()
+			e.precip.quiet = true
+			add_child(e.precip)
+			e.precip.setup(self)
+			if DisplayServer.get_name() != "headless":
+				e.env = env.duplicate()
+				e.clouds = _cloud_effect()
+				cams[i].environment = e.env
+				cams[i].compositor = _comp(e.clouds)
+		eyes[i].cam = cams[i]
+		# tráva a kapky kolem jednoho hráče nejsou vidět v obraze druhého
+		for root: Node in [eyes[i].cover, eyes[i].precip]:
+			for v: VisualInstance3D in root.find_children("*", "VisualInstance3D", true, false): v.layers = 1 << (10 + i)
+		cams[i].cull_mask = 0xFFFFF & ~(3 << 10) | (1 << (10 + i))
 
 ## Dosah stínů podle vzdálenosti podrobností; první díl zůstává stejně jemný
 func _shadows() -> void:
@@ -449,7 +500,8 @@ func set_view(v: int) -> void:
 	terrain.set_lod(LOD[quality])
 	forest.set_view(k, sun.directional_shadow_max_distance)
 	if city: city.set_view(k, sun.directional_shadow_max_distance)
-	if not region.city: cover_.set_view(k)
+	if not region.city:
+		for e in eyes: e.cover.set_view(k)
 	for root: Node3D in [buildings, props]:
 		for g: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false):
 			if g.visibility_range_end <= 0.0: continue
@@ -461,29 +513,37 @@ func set_view(v: int) -> void:
 			# podrobná stavba končí přesně tam, kde začíná zjednodušená
 			g.visibility_range_end = b.y * (near if root == buildings and b.x <= 0.0 else full)
 
-func update(c: Vector3, dt: float) -> void:
+func update(c: Vector3, dt: float, c2 := Vector3.INF) -> void:
 	wtime += dt
 	cloud_off += Vector2(-wind.x, -wind.z) * dt * 1.5
 	if DisplayServer.get_name() == "headless": return
-	_adapt(c, dt)
-	if horizon == null:
-		horizon = Horizon.new()
-		horizon.setup(region)
-		terrain.horizon = horizon
-		forest.horizon = horizon
-	if dt > 0.0 and _hc.is_finite(): _hv = _hv.lerp((c - _hc) / dt, 0.3) if (c - _hc).length() < 30.0 else Vector3.ZERO
-	_hc = c
-	var fresh := horizon.update(c, _hv)
-	terrain.update_cam(c)
-	forest.update_cam(c)
+	var fresh := false
+	for i in (2 if c2.is_finite() and eyes.size() > 1 else 1):
+		var e := eyes[i]
+		var p := c if i == 0 else c2
+		_adapt(e, p, dt)
+		if e.horizon == null:
+			e.horizon = Horizon.new()
+			e.horizon.setup(region)
+			if i == 0:
+				terrain.horizon = horizon
+				forest.horizon = horizon
+			else: horizon.other = e.horizon
+		if dt > 0.0 and e.pos.is_finite(): e.vel = e.vel.lerp((p - e.pos) / dt, 0.3) if (p - e.pos).length() < 30.0 else Vector3.ZERO
+		e.pos = p
+		if e.horizon.update(p, e.vel): fresh = true
+		if not region.city: e.cover.update_cam(p)
+		if e.precip: e.precip.update_cam(p, dt)
+		e.clouds.off = cloud_off
+		e.clouds.time = wtime
+	terrain.update_cam(c, false, c2)
+	forest.update_cam(c, c2)
 	if fresh:
 		terrain.apply_hidden()
 		forest.apply_hidden()
-	if not region.city: cover_.update_cam(c)
-	if precip: precip.update_cam(c, dt)
 	if not region.city: props.step(dt)
 	birds.step(c, dt)
-	if city: city.update_cam(c)
+	if city: city.update_cam(c, c2)
 	(terrain.mat as ShaderMaterial).set_shader_parameter("wtime", fmod(wtime, 3600.0))
 	for m in mats: m.set_shader_parameter("cloud_off", cloud_off)
 	# materiály zničených letadel, které už nikdo jiný nedrží
@@ -494,27 +554,25 @@ func update(c: Vector3, dt: float) -> void:
 		while i >= 0:
 			if mats[i].get_reference_count() <= 1: mats.remove_at(i)
 			i -= 1
-	clouds.off = cloud_off
-	clouds.time = wtime
 
 ## Oko se přizpůsobuje světlu krajiny před kamerou: do stínu pomaleji, na světlo rychleji.
 ## Jas se odhaduje z mapy stínů hor, nečte se z obrazu, takže neblikají výbuchy ani mraky.
-func _adapt(c: Vector3, dt: float) -> void:
-	_adapt_t -= dt
-	if _adapt_t <= 0.0 or dt <= 0.0:
-		_adapt_t = 0.15
-		var cv := get_viewport().get_camera_3d()
-		_adapt_to = _measure(c, -cv.global_basis.z if cv else Vector3.FORWARD)
-		glare = region.sun_at(c, 60.0) * (1.0 - smoothstep(0.35, 0.8, in_cloud(c))) * (1.0 - float(weather.over)) * (0.3 if moon else 1.0)
+func _adapt(e: Eye, c: Vector3, dt: float) -> void:
+	e.adapt_t -= dt
+	if e.adapt_t <= 0.0 or dt <= 0.0:
+		e.adapt_t = 0.15
+		var cv := e.cam if e.cam else get_viewport().get_camera_3d()
+		e.adapt_to = _measure(c, -cv.global_basis.z if cv else Vector3.FORWARD)
+		e.glare = region.sun_at(c, 60.0) * (1.0 - smoothstep(0.35, 0.8, in_cloud(c))) * (1.0 - float(weather.over)) * (0.3 if moon else 1.0)
 		if c.y < float(weather.base):
 			var t := (float(weather.base) + float(weather.thick) * 0.35 - c.y) / maxf(sun_dir.y, 0.12)
-			glare *= 1.0 - 0.9 * smoothstep(0.98 - cover, 1.16 - cover, weather_cov(c.x + sun_dir.x * t, c.z + sun_dir.z * t))
-	if moon: adapt = 1.0
-	elif dt <= 0.0: adapt = _adapt_to
-	else: adapt = lerpf(adapt, _adapt_to, 1.0 - exp(-dt / (1.6 if _adapt_to > adapt else 0.7)))
-	env.tonemap_exposure = base_exposure * adapt
-	env.glow_hdr_threshold = 2.2 / env.tonemap_exposure
-	clouds.expo = Vector4(adapt, base_exposure, 0.0, 0.0)
+			e.glare *= 1.0 - 0.9 * smoothstep(0.98 - cover, 1.16 - cover, weather_cov(c.x + sun_dir.x * t, c.z + sun_dir.z * t))
+	if moon: e.adapt = 1.0
+	elif dt <= 0.0: e.adapt = e.adapt_to
+	else: e.adapt = lerpf(e.adapt, e.adapt_to, 1.0 - exp(-dt / (1.6 if e.adapt_to > e.adapt else 0.7)))
+	e.env.tonemap_exposure = base_exposure * e.adapt
+	e.env.glow_hdr_threshold = 2.2 / e.env.tonemap_exposure
+	e.clouds.expo = Vector4(e.adapt, base_exposure, 0.0, 0.0)
 
 func _measure(c: Vector3, f: Vector3) -> float:
 	var y := Vector3(0.3, 0.6, 0.1)
@@ -541,7 +599,8 @@ func _measure(c: Vector3, f: Vector3) -> float:
 	return clampf(pow(ref / exp(s / n), 0.50), 0.88 - 0.16 * maxf(deck, 0.0), 2.6)
 
 func _exit_tree() -> void:
-	if horizon: horizon.stop()
+	for e in eyes:
+		if e.horizon: e.horizon.stop()
 
 func weather_cov(x: float, z: float) -> float:
 	var s := weather_img.get_width()

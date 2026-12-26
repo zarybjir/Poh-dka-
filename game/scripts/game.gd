@@ -7,7 +7,8 @@ const OPTS := "user://nastaveni.json"
 var args := {}
 var save := {credits = 0, plane = "p1", owned = ["p1"], upgrades = {}, paint = {}, medals = {}, best = {}, tutorial = false, found = {}, stats = {flights = 0, kills = 0, rings = 0, tricks = 0, time = 0.0}}
 var opt := {quality = 2, auto_quality = true, fps = 60, assist = 1, aim = 1, invert = false, sens = 1.0, fov = 62.0, shake = 1.0, blur = false, gforce = true, rumble = true, deadzone = 0.12,
-	vol_master = 0.9, vol_music = 0.65, vol_sfx = 0.9, vol_voice = 1.0, subtitles = true, fullscreen = true, perf = false, view = 2, nintendo = false, pace = {}, difficulty = 1, units = 0, update = true}
+	vol_master = 0.9, vol_music = 0.65, vol_sfx = 0.9, vol_voice = 1.0, subtitles = true, fullscreen = true, perf = false, view = 2, nintendo = false, pace = {}, difficulty = 1, units = 0, update = true,
+	split_side = 0, split_quality = 1, split_view = 1, duo = {}, duo_seats = []}
 var using_pad := true
 var pad_kind := "xbox"
 var _pend := {}
@@ -69,8 +70,18 @@ func apply_options() -> void:
 
 ## Kvalita: 0 nízká, 1 střední, 2 vysoká, 3 velmi vysoká
 func apply_viewport() -> void:
-	var v := get_viewport()
-	var q: int = opt.quality
+	for v: Viewport in (views if not views.is_empty() else [get_viewport()] as Array[Viewport]): _apply_view(v)
+	# větší dosah stínů potřebuje větší mapu, jinak by byly hrubší
+	RenderingServer.directional_shadow_atlas_set_size(maxi([1024, 2048, 2048, 4096][quality()], 4096 if quality() >= 2 and detail() >= 1 else 1024), true)
+
+## Při hře dvou platí vlastní nastavení grafiky, hra jednoho zůstává beze změny
+var duo := false
+var views: Array[Viewport] = []
+func quality() -> int: return opt.split_quality if duo else opt.quality
+func detail() -> int: return opt.split_view if duo else opt.view
+
+func _apply_view(v: Viewport) -> void:
+	var q := quality()
 	v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
 	v.scaling_3d_scale = [0.50, 0.59, 0.67, 0.77][q]
 	v.fsr_sharpness = 0.12 # menší číslo = ostřejší
@@ -80,8 +91,6 @@ func apply_viewport() -> void:
 	v.use_debanding = true
 	v.mesh_lod_threshold = [3.0, 2.0, 1.0, 1.0][q]
 	v.positional_shadow_atlas_size = 1024
-	# větší dosah stínů potřebuje větší mapu, jinak by byly hrubší
-	RenderingServer.directional_shadow_atlas_set_size(maxi([1024, 2048, 2048, 4096][q], 4096 if q >= 2 and opt.view >= 1 else 1024), true)
 
 # ---------- ovládání ----------
 func _key(k: Key) -> InputEventKey:
@@ -151,7 +160,49 @@ func _curve(v: float) -> float:
 	return signf(v) * (a * 0.55 + a * a * a * 0.45)
 
 var resumed := -100
-func read_flight() -> Dictionary:
+## Ovladač jednoho hráče: -1 cokoli připojeného, -2 klávesnice, jinak konkrétní gamepad
+const PAD_AXIS := {pitch = JOY_AXIS_LEFT_Y, roll = JOY_AXIS_LEFT_X, look_x = JOY_AXIS_RIGHT_X, look_y = JOY_AXIS_RIGHT_Y}
+const PAD_BTN := {missile = JOY_BUTTON_A, flare = JOY_BUTTON_B, target = JOY_BUTTON_X, smoke = JOY_BUTTON_Y, camera = JOY_BUTTON_DPAD_RIGHT, brake = JOY_BUTTON_LEFT_STICK}
+const SWAP := {missile = JOY_BUTTON_B, flare = JOY_BUTTON_A, target = JOY_BUTTON_Y, smoke = JOY_BUTTON_X}
+func _dev_btn(dev: int, a: String, nin: bool) -> bool:
+	if dev == -2:
+		for e in InputMap.action_get_events(a):
+			if e is InputEventKey and Input.is_physical_key_pressed((e as InputEventKey).physical_keycode): return true
+		return false
+	return Input.is_joy_button_pressed(dev, SWAP[a] if nin and SWAP.has(a) else PAD_BTN[a])
+
+func _dev_axis(dev: int, neg: String, pos: String, ax: String) -> float:
+	if dev == -2: return float(_dev_btn(-2, pos, false)) - float(_dev_btn(-2, neg, false))
+	return Input.get_joy_axis(dev, PAD_AXIS[ax])
+
+func _read_dev(dev: int, pf: Dictionary, held: Dictionary) -> Dictionary:
+	var s: float = opt.sens
+	var nin: bool = pf.get("nintendo", false)
+	var p := _curve(_dev_axis(dev, "pitch_down", "pitch_up", "pitch")) * s
+	if pf.get("invert", false): p = -p
+	var r := {pitch = clampf(p, -1.0, 1.0), roll = clampf(_curve(_dev_axis(dev, "roll_left", "roll_right", "roll")) * s, -1.0, 1.0),
+		look = Vector2(_curve(_dev_axis(dev, "look_left", "look_right", "look_x")), _curve(_dev_axis(dev, "look_up", "look_down", "look_y")))}
+	if dev == -2:
+		r.yaw = _dev_axis(-2, "yaw_left", "yaw_right", "")
+		r.throttle = _dev_axis(-2, "throttle_down", "throttle_up", "")
+		r.fire = _dev_btn(-2, "fire", false)
+		r.boost = _dev_btn(-2, "boost", false)
+	else:
+		r.yaw = float(Input.is_joy_button_pressed(dev, JOY_BUTTON_RIGHT_SHOULDER)) - float(Input.is_joy_button_pressed(dev, JOY_BUTTON_LEFT_SHOULDER))
+		r.throttle = float(Input.is_joy_button_pressed(dev, JOY_BUTTON_DPAD_UP)) - float(Input.is_joy_button_pressed(dev, JOY_BUTTON_DPAD_DOWN))
+		r.fire = Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_RIGHT) > 0.35
+		r.boost = Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_LEFT) > 0.35
+	r.brake = _dev_btn(dev, "brake", nin)
+	var fresh := Engine.get_process_frames() - resumed < 4
+	for a: String in ["missile", "flare", "target", "camera", "smoke"]:
+		var on := _dev_btn(dev, a, nin)
+		r[a] = on and not held.get(a, false) and not fresh
+		held[a] = on
+	if fresh: r.fire = false
+	return r
+
+func read_flight(dev := -1, prefs := {}, held := {}) -> Dictionary:
+	if dev != -1: return _read_dev(dev, prefs, held)
 	var s: float = opt.sens
 	var p := _curve(Input.get_axis("pitch_down", "pitch_up")) * s
 	if opt.invert: p = -p
@@ -177,8 +228,12 @@ func glyph(a: String) -> String:
 	if using_pad and opt.nintendo: pad.merge({fire = "ZR", boost = "ZL", yaw = "L / R", tabs = "L / R", pause = "+"}, true)
 	return (pad if using_pad else kb).get(a, a)
 
-func rumble(weak: float, strong: float, t: float) -> void:
-	if not opt.rumble or not using_pad: return
+func rumble(weak: float, strong: float, t: float, dev := -1) -> void:
+	if not opt.rumble or dev == -2: return
+	if dev >= 0:
+		Input.start_joy_vibration(dev, weak, strong, t)
+		return
+	if not using_pad: return
 	for d in Input.get_connected_joypads(): Input.start_joy_vibration(d, weak, strong, t)
 
 ## Engine se při ukončování výjimečně zasekne ve vlastních vláknech. Uložené už je všechno,

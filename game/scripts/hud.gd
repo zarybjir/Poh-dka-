@@ -2,7 +2,7 @@ class_name Hud
 extends CanvasLayer
 ## Palubní údaje kreslené přes obraz.
 
-var sim: Sim
+var sim: Seat
 var c: Control
 var hit_mark := 0.0
 var hurt := 0.0
@@ -29,7 +29,7 @@ var hidden_ := false
 var _spd := 0.0
 var _glare := 0.0
 
-func setup(s: Sim) -> void:
+func setup(s: Seat) -> void:
 	sim = s
 	layer = 5
 	var pl := CanvasLayer.new()
@@ -65,7 +65,7 @@ func sun_glare(cam: Camera3D, dt := 0.0) -> void:
 	var at := Vector2(0.5, 0.5)
 	if not cam.is_position_behind(far):
 		at = cam.unproject_position(far) / cam.get_viewport().get_visible_rect().size
-		g = sim.world.glare * (1.0 - smoothstep(0.45, 0.85, maxf(absf(at.x - 0.5), absf(at.y - 0.5))))
+		g = sim.world.eyes[sim.idx].glare * (1.0 - smoothstep(0.45, 0.85, maxf(absf(at.x - 0.5), absf(at.y - 0.5))))
 	_glare = lerpf(_glare, g, 1.0 - exp(-dt * 6.0)) if dt > 0.0 else g
 	var s := sim.world.sun_col
 	post_mat.set_shader_parameter("sun_g", Vector4(at.x, at.y, _glare, 0.0))
@@ -222,7 +222,8 @@ func _draw() -> void:
 		_targets(S, C, p)
 		_ring(S, C, p)
 		if not sim.mission.marks.is_empty(): _marks(S, p)
-	_top(S, C)
+	if sim.mission is Battle: _battle(S, C, p)
+	else: _top(S, C)
 	# --- pravý dolní roh: zbraně ---
 	var x := S.x - 60.0
 	var y := S.y - 56.0
@@ -298,14 +299,15 @@ func _flight(S: Vector2, C: Vector2, p: Aircraft, K: float) -> void:
 			_ln(v + Vector2(0, -6), v + Vector2(0, -13), Color(Style.GRN, 0.8))
 	# rychlost a výška
 	var yl := C.y + 20
-	var xl := C.x - 520
+	var ox := minf(520.0, S.x * 0.5 - 190.0) # užší výřez při hře dvou
+	var xl := C.x - ox
 	var kmh := p.speed * 3.6 * K
 	_tx(Vector2(xl, yl), "%d" % int(kmh), 62, Style.RED if p.stalled else col, 2, 600)
 	_tx(Vector2(xl, yl + 30), "km/h" if K == 1.0 else "kt", 24, Style.HUD2, 2)
 	_tx(Vector2(xl, yl + 62), "%.1f g" % p.g_load, 26, Style.RED if absf(p.g_load) > float(p.stats.gmax) * 0.92 else Style.HUD2, 2)
 	var reg := sim.world.region
 	var agl := p.global_position.y - reg.surface(p.global_position.x, p.global_position.z)
-	var xr := C.x + 520
+	var xr := C.x + ox
 	var FT := 1.0 if K == 1.0 else 3.281
 	_tx(Vector2(xr, yl), "%d" % int(reg.real(p.global_position.y) * FT), 62, col, 0, 600)
 	_tx(Vector2(xr, yl + 30), "m n. m." if FT == 1.0 else "ft", 24, Style.HUD2)
@@ -320,7 +322,7 @@ func _flight(S: Vector2, C: Vector2, p: Aircraft, K: float) -> void:
 	var f := p.fwd()
 	var hd := fposmod(rad_to_deg(atan2(f.x, -f.z)), 360.0)
 	var y := 66.0
-	var W := 420.0
+	var W := 420.0 if S.x > 1500.0 else 150.0
 	for d in range(int(hd / 15.0) * 15 - 60, int(hd / 15.0) * 15 + 75, 15):
 		var dx := (d - hd) * W / 60.0
 		if absf(dx) > W: continue
@@ -408,6 +410,60 @@ func _ring(S: Vector2, C: Vector2, p: Aircraft) -> void:
 			_tx(up - Vector2(0, 14), "%.1f km" % (dist / 1000.0) if dist > 950 else "%d m" % int(dist), 26, col, 1)
 	else: _edge(S, C, d.pos, col, "")
 	if ring_flash > 0.0: c.draw_arc(C, 330.0 + (1.0 - ring_flash) * 260.0, 0, TAU, 96, Color(0.5, 1.0, 0.6, ring_flash * 0.5), 10.0 * ring_flash, true)
+
+## Stav bitvy: skóre týmů, čas, oblasti, vlastní bilance
+func _battle(S: Vector2, C: Vector2, p: Aircraft) -> void:
+	var m := sim.mission as Battle
+	var st: Dictionary = m.stat[sim.idx]
+	var y := 166.0
+	match m.mode:
+		"waves":
+			_tx(Vector2(60, 84), "Vlna %d" % m.wave, 52, Style.INK, 0, 600)
+			_tx(Vector2(60, 118), "Zbývá: %d     Návraty: %d" % [m._alive(), m.lives], 26, Style.ACC)
+		"race":
+			var pl := m.race_place(sim)
+			_tx(Vector2(60, 84), "%d. místo" % pl, 52, Style.GRN if pl == 1 else Style.INK, 0, 600)
+			_tx(Vector2(330, 84), Style.time(st.fin if st.fin > 0.0 else m.pt), 40, Style.INK)
+			_tx(Vector2(60, 118), "Kruhy %d / %d%s" % [sim.rings.next, sim.rings.data.size(), "     Přirážka %d s" % (st.miss * 5) if st.miss > 0 else ""], 26, Style.ACC)
+		_:
+			_tx(Vector2(60, 84), str(int(m.pts[0])), 56, Style.BLU, 0, 600)
+			_tx(Vector2(180, 84), ":", 44, Style.HUD2, 1)
+			_tx(Vector2(210, 84), str(int(m.pts[1])), 56, Style.ACC, 0, 600)
+			_tx(Vector2(330, 84), Style.time(m.left()), 40, Style.INK)
+			_tx(Vector2(60, 114), Battle.TEAM[sim.team], 24, Battle.COL[sim.team])
+			_tx(Vector2(330, 114), "ZBÝVÁ" if m.mode == "army" else "CÍL %d" % int(m.goal), 22, Style.HUD2)
+	if m.mode != "race":
+		_tx(Vector2(60, 150), "Zničeno %d     Ztráty %d" % [st.kills, st.lost], 26, Style.HUD2)
+		y = 200.0
+	for i in m.zones.size():
+		var z := m.zones[i]
+		var o := Vector2(82 + i * 66, y + 8)
+		var col: Color = Battle.COL[z.own] if z.own >= 0 else Style.INK
+		c.draw_circle(o, 24, Color(0.02, 0.04, 0.05, 0.5))
+		if z.own >= 0: c.draw_circle(o, 19, Color(col, 0.35))
+		c.draw_arc(o, 24, -PI / 2, -PI / 2 + TAU * absf(z.c), 40, Battle.COL[0 if z.c > 0.0 else 1], 5.0, true)
+		_tx(o + Vector2(0, 10), z.name, 30, col, 1, 600)
+		var w: Vector3 = z.pos + Vector3(0, 420, 0)
+		var here: bool = m.in_zone(z, p.global_position)
+		var q: Variant = _proj(w)
+		if here:
+			_tx(Vector2(C.x, S.y - 62), "Oblast %s" % z.name, 30, col, 1)
+			_bar(Vector2(C.x - 110, S.y - 48), Vector2(220, 7), absf(z.c), Battle.COL[0 if z.c > 0.0 else 1])
+		elif q != null and Rect2(Vector2.ZERO, S).grow(-30).has_point(q):
+			c.draw_circle(q, 21, Color(0.02, 0.04, 0.05, 0.45))
+			c.draw_arc(q, 21, 0, TAU, 36, Color(col, 0.9), 2.5, true)
+			_tx(q + Vector2(0, 9), z.name, 26, col, 1, 600)
+			_tx(q + Vector2(0, 46), "%.1f km" % (w.distance_to(p.global_position) / 1000.0), 21, Color(col, 0.85), 1)
+		else: _edge(S, C, w, col, z.name)
+	if m.mode == "army":
+		for t in 2:
+			var w: Vector3 = m.base[t] + Vector3(0, 120, 0)
+			var q: Variant = _proj(w)
+			if q != null and w.distance_to(p.global_position) > 900.0: _tx(q, "Základna  %.1f km" % (w.distance_to(p.global_position) / 1000.0), 24, Battle.COL[t], 1)
+	if _obj_t < _obj_hold and m.objective != "" and m.mode != "waves": _tx(Vector2(C.x, S.y * 0.18), m.objective, 32, Color(Style.INK, clampf((_obj_hold - _obj_t) * 1.5, 0.0, 1.0)), 1)
+	if p.dead:
+		_tx(Vector2(C.x, S.y * 0.44), "Letoun ztracen", 56, Style.INK, 1, 600)
+		_tx(Vector2(C.x, S.y * 0.44 + 46), "Návrat za %d s" % ceili(st.back) if st.back > 0.0 else "Návrat s další vlnou", 34, Style.ACC, 1)
 
 func _top(S: Vector2, C: Vector2) -> void:
 	_tx(Vector2(60, 84), Style.num(int(_shown_score)), 56, Style.INK.lerp(Style.ACC, score_pop * 0.7), 0, 600, 1.0 + score_pop / 7.0)

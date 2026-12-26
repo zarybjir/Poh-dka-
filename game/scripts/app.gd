@@ -53,7 +53,16 @@ func _ready() -> void:
 		if sim and sim.state == "play" and not Game.args.has("bot"): pause())
 	get_viewport().get_window().focus_entered.connect(func() -> void: _unfocused = false)
 	Input.joy_connection_changed.connect(func(_d: int, on: bool) -> void:
-		if not on and Game.using_pad and sim and sim.state == "play": pause())
+		if on: return
+		if screen and screen.has_meta("lobby"): (screen.get_meta("lobby") as Lobby).lost(_d)
+		if sim == null: return
+		if sim.cfg.has("battle"):
+			for q in sim.seats:
+				if q.dev != _d: continue
+				q.dev = Lobby.NONE
+				if sim.state == "play": pause()
+				if sim.state == "pause" and stack[-1] != "lobby": go("lobby")
+		elif Game.using_pad and sim.state == "play": pause())
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	if Game.args.has("mission"):
 		start(Missions.by_id(Game.args.mission))
@@ -83,6 +92,7 @@ func open_menu() -> void:
 	updater.confirm()
 
 func _clear_flight() -> void:
+	Game.duo = false
 	if sim:
 		sim.cleanup()
 		sim.queue_free()
@@ -132,7 +142,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			else: back()
 			get_viewport().set_input_as_handled()
 			return
-		if e.is_action_pressed("photo") and sim.state == "play":
+		if e.is_action_pressed("photo") and sim.state == "play" and sim.split == null:
 			open_photo()
 			get_viewport().set_input_as_handled()
 			return
@@ -150,7 +160,7 @@ func pause() -> void:
 	sim.state = "pause"
 	_pace_sig = Pace.sig()
 	get_tree().paused = true
-	sim.hud.visible = false
+	for q in sim.seats: q.hud.visible = false
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), true)
 	Sfx.voice.stream_paused = true
 	stack = ["pause"]
@@ -164,7 +174,7 @@ func resume() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), false)
 	Sfx.voice.stream_paused = false
 	get_tree().paused = false
-	sim.hud.visible = true
+	for q in sim.seats: q.hud.visible = true
 	sim.state = "play"
 	pace.resumed(_pace_sig)
 
@@ -184,7 +194,7 @@ func open_photo() -> void:
 		photo = null
 		resume())
 
-func quit_flight() -> void:
+func quit_flight(to := "") -> void:
 	if busy: return
 	busy = true
 	if sim and cur.get("mode", "") == "endless" and sim.state != "end":
@@ -199,6 +209,7 @@ func quit_flight() -> void:
 	await _fade(1.0)
 	await open_menu()
 	busy = false
+	if to != "": go(to)
 
 func restart() -> void:
 	start(cur)
@@ -215,6 +226,7 @@ func start(m: Dictionary) -> void:
 	stack = []
 	_show()
 	_clear_flight()
+	Game.duo = m.get("seats", []).size() > 1
 	Sfx.stop_flight()
 	Sfx.ambience("")
 	Sfx.music(m.get("music", "flight_alps"))
@@ -224,8 +236,8 @@ func start(m: Dictionary) -> void:
 	await get_tree().process_frame
 	if m.has("brief"): Sfx.say("brief_" + str(m.brief), true)
 	var cfg: Dictionary = m.duplicate(true)
-	cfg.quality = Game.opt.quality
-	cfg.view = Game.opt.view
+	cfg.quality = Game.quality()
+	cfg.view = Game.detail()
 	cfg.plane = Game.save.plane if not Game.args.has("plane") else Game.args.plane
 	cfg.upgrades = Game.upgrades(cfg.plane)
 	world = World.new()
@@ -235,8 +247,10 @@ func start(m: Dictionary) -> void:
 	var t0 := Time.get_ticks_msec()
 	await world.build(cfg, _progress)
 	await _progress(0.88, "Načítání zvuků")
-	var ps := Planes.stats(cfg.plane, cfg.upgrades)
-	await Sfx.finish_loading(ps.get("jet", false), str(ps.get("id", "")))
+	var fly: Array = cfg.get("seats", [{plane = cfg.plane}])
+	for i in fly.size():
+		var ps := Planes.stats(fly[i].plane, {})
+		await Sfx.finish_loading(ps.get("jet", false), str(ps.get("id", "")), i)
 	await _progress(0.90, "Příprava letounu")
 	# modely protivníků předem, aby se hra při jejich příletu nezastavila
 	if _keep.is_empty():
@@ -305,6 +319,7 @@ func _warmup() -> void:
 	var p := sim.player.global_position + sim.player.fwd() * 60.0
 	sim.cam.global_position = sim.player.global_position + Vector3(0, 3, 0)
 	sim.cam.look_at(p)
+	for q in sim.seats: q.cam.global_transform = sim.cam.global_transform
 	var f0: float = Game.opt.vol_sfx
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), true)
 	sim.fx.explosion(p, 1.0, false)
@@ -315,27 +330,27 @@ func _warmup() -> void:
 	sim.fx.add_child(tmp[1])
 	(tmp[1] as Node3D).global_position = p
 	tmp.append_array(sim.fx.burner(tmp[1], Vector3.ZERO, 1.0))
-	for m in sim.muzzle: m.visible = true
+	for q in sim.seats: for m in q.muzzle: m.visible = true
 	for f: String in _enemy_files(cur):
 		var e := (load(f) as PackedScene).instantiate() as Node3D
 		sim.add_child(e)
 		e.global_position = p + sim.player.fwd() * 40.0
 		Mats.convert(e, world)
 		tmp.append(e)
-	sim.hud.warm = true
+	for q in sim.seats: q.hud.warm = true
 	if world.birds: world.birds.warm(p)
 	if world.precip: world.precip.warm(p)
 	sim.combat.fire(p, Vector3(0, 0, 1), 0, 0.0, null, 0.2)
 	sim.combat.draw_tracers()
 	world.update(sim.cam.global_position, 0.0)
 	for i in 6: await get_tree().process_frame
-	sim.hud.warm = false
+	for q in sim.seats: q.hud.warm = false
 	if world.birds: world.birds.clear()
 	if world.precip and world.precip._bolt: world.precip._bolt.visible = false
-	for m in sim.muzzle: m.visible = false
+	for q in sim.seats: for m in q.muzzle: m.visible = false
 	for n in tmp: if is_instance_valid(n): n.queue_free()
 	sim.combat.bp.clear(); sim.combat.bv.clear(); sim.combat.bl.clear(); sim.combat.bt.clear(); sim.combat.bd.clear(); sim.combat.bo.clear()
-	sim.shake = 0.0
+	for q in sim.seats: q.shake = 0.0
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), false)
 	Game.opt.vol_sfx = f0
 
@@ -401,8 +416,13 @@ func _over(r: Dictionary) -> void:
 	sv.stats.rings += r.get("rings", 0)
 	sv.stats.time += r.time
 	for k in r.counts: sv.stats.tricks += r.counts[k]
+	if r.has("battle"):
+		var sum := 0
+		for q: Dictionary in r.battle.rows: sum += q.score
+		r.credits = int(sum * 0.08)
 	var id := str(cur.get("id", ""))
-	if cur.get("time_attack", false) and r.win:
+	if r.has("battle"): pass
+	elif cur.get("time_attack", false) and r.win:
 		r.time = sim.mission.final_t
 		r.medal = sim.mission.medal(r)
 		r.record = sim.ghost.save_if_best(r.time, sim.mission.splits)
@@ -421,7 +441,7 @@ func _over(r: Dictionary) -> void:
 		if r.medal > old: r.credits += [0, 600, 1000, 1600][r.medal] - [0, 600, 1000, 1600][old]
 		sv.medals[id] = maxi(old, r.medal)
 		if id == "vycvik": sv.tutorial = true
-	r.credits += int(r.score * (0.12 if r.win or cur.get("mode", "") == "endless" else 0.04))
+	if not r.has("battle"): r.credits += int(r.score * (0.12 if r.win or cur.get("mode", "") == "endless" else 0.04))
 	sv.credits += r.credits
 	pace.finish()
 	Game.store()
@@ -444,10 +464,10 @@ func _process(dt: float) -> void:
 	var live := sim != null and sim.state in ["play", "intro"] and loading == null and not get_tree().paused
 	if live: pace.frame(dt)
 	# vzdálenost podrobností se dá změnit i v pauze; krajina se přestaví, až se volba ustálí
-	if sim and world and world.view != Game.opt.view:
+	if sim and world and world.view != Game.detail():
 		_view_t += dt
 		if _view_t > 0.4:
-			world.set_view(Game.opt.view)
+			world.set_view(Game.detail())
 			world.update(sim.cam.global_position, 0.0)
 	else: _view_t = 0.0
 	perf.visible = live and (Game.opt.perf or Game.args.has("perf"))

@@ -88,7 +88,7 @@ func step(dt: float) -> void:
 		return
 	if not active: return
 	_cd -= dt
-	var tg := sim.nearest_target(0, global_position, 3600.0 if kind == "sam" else 3000.0)
+	var tg := sim.nearest_target(1 - team, global_position, 3600.0 if kind == "sam" else 3000.0)
 	if tg == null: return
 	var o := global_position + Vector3(0, 3, 0)
 	var tp := tg.global_position
@@ -111,7 +111,7 @@ func step(dt: float) -> void:
 		var aim: Vector3 = tp + tg.vel * eta
 		var e := lerpf(75.0, 28.0, skill) * (0.5 + dist / 2500.0)
 		aim += Vector3(randfn(0.0, e), randfn(0.0, e * 0.7), randfn(0.0, e))
-		sim.combat.fire_flak(aim, eta, 11.0, 42.0)
+		sim.combat.fire_flak(aim, eta, 11.0, 42.0, team)
 		Sfx.play3d("gun_tail_cannon", o, 4.0)
 		sim.fx.flash(o + d.normalized() * 4.0, 3.0)
 		_burst += 1

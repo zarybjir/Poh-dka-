@@ -145,7 +145,7 @@ func _ready() -> void:
 		if w.city: OS.delay_msec(12)
 		cam.position = p
 		w.wtime += dt
-		add.call("oko", func() -> void: w._adapt(p, dt))
+		add.call("oko", func() -> void: w._adapt(w.eyes[0], p, dt))
 		add.call("terén", func() -> void: w.terrain.update_cam(p))
 		add.call("les", func() -> void: w.forest.update_cam(p))
 		add.call("porost", func() -> void: w.cover_.update_cam(p))
@@ -289,7 +289,7 @@ func _boj(w: World) -> void:
 		s.mission.spawn_group({type = "fighter", n = 1})
 		print("VYKON přílet jednoho letadla ms ", (Time.get_ticks_usec() - ts) / 1000.0)
 	var at := s.player.global_position + s.player.fwd() * 80.0
-	for q: Array in [["ptáci", w.birds.warm.bind(at)], ["hejno", w.birds.spawn.bind(at, Vector3(0, 0, -80))], ["blesk", w.precip.strike.bind(at)], ["stopa", s.fx.warm_trail.bind(at)], ["jiskra", s.fx.spark.bind(at)], ["výbuch", s.fx.explosion.bind(at, 1.0, false)], ["výbuch 1.6", s.fx.explosion.bind(at, 1.6, false)], ["země", s.fx.explosion.bind(at, 2.2, true)], ["flak", s.fx.flak.bind(at)], ["zásah země", s.fx.ground_hit.bind(at, false)], ["světlice", s.combat.drop_flare.bind(at, Vector3.ZERO)], ["raketa", s.combat.fire_missile.bind(at, Vector3(0, 0, -200), null, s.player, 0)], ["oheň", s.fx.burner.bind(s.player, Vector3.ZERO, 1.0)], ["zvuk kovu", Sfx.play3d.bind("bullet_hit_metal", at)], ["zvuk zbraně", Sfx.gun3d.bind(s.player)], ["motor cizí", Sfx.engine.bind(s.player, 0.016, s)], ["vysílačka", Sfx.say.bind("target_destroyed", true)], ["trik", Sfx.play.bind("trick_ok", 0.0, 1.0)]]:
+	for q: Array in [["ptáci", w.birds.warm.bind(at)], ["hejno", w.birds.spawn.bind(at, Vector3(0, 0, -80))], ["blesk", w.precip.strike.bind(at)], ["stopa", s.fx.warm_trail.bind(at)], ["jiskra", s.fx.spark.bind(at)], ["výbuch", s.fx.explosion.bind(at, 1.0, false)], ["výbuch 1.6", s.fx.explosion.bind(at, 1.6, false)], ["země", s.fx.explosion.bind(at, 2.2, true)], ["flak", s.fx.flak.bind(at)], ["zásah země", s.fx.ground_hit.bind(at, false)], ["světlice", s.combat.drop_flare.bind(at, Vector3.ZERO)], ["raketa", s.combat.fire_missile.bind(at, Vector3(0, 0, -200), null, s.player, 0)], ["oheň", s.fx.burner.bind(s.player, Vector3.ZERO, 1.0)], ["zvuk kovu", Sfx.play3d.bind("bullet_hit_metal", at)], ["zvuk zbraně", Sfx.gun3d.bind(s.player)], ["motor cizí", Sfx.engine.bind(s.player, 0.016, s.seats[0])], ["vysílačka", Sfx.say.bind("target_destroyed", true)], ["trik", Sfx.play.bind("trick_ok", 0.0, 1.0)]]:
 		for k in 2:
 			ts = Time.get_ticks_usec()
 			(q[1] as Callable).call()
@@ -318,13 +318,13 @@ func _boj(w: World) -> void:
 		u.append(Time.get_ticks_usec())
 		s.combat.draw_tracers()
 		u.append(Time.get_ticks_usec())
-		s._camera(1.0 / 60.0)
+		s.seats[0]._camera(1.0 / 60.0)
 		u.append(Time.get_ticks_usec())
 		s.world.update(s.cam.global_position, 1.0 / 60.0)
 		u.append(Time.get_ticks_usec())
-		s._near_ground(1.0 / 60.0)
+		s.seats[0]._near_ground(1.0 / 60.0)
 		u.append(Time.get_ticks_usec())
-		Sfx.engine(s.player, 1.0 / 60.0, s)
+		Sfx.engine(s.player, 1.0 / 60.0, s.seats[0])
 		u.append(Time.get_ticks_usec())
 		for k in 6:
 			var nm: String = ["letadla", "střely", "kamera", "krajina", "blízkost", "motory"][k]

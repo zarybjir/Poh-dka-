@@ -18,6 +18,7 @@ uniform sampler2D t_wn_b : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_foam : filter_linear_mipmap, repeat_enable;
 uniform vec3 det_mean[8];
 uniform vec3 cam_pos;
+uniform vec3 cam_pos2;
 uniform float lod_k = 2.6;
 uniform float wind = 1.0;
 uniform float wet = 0.0;
@@ -39,7 +40,7 @@ float surf_h(vec2 p) {
 void vertex() {
 	float cell = MODEL_MATRIX[0].x;
 	vec2 g = VERTEX.xz, base = MODEL_MATRIX[3].xz, p = base + g * cell;
-	float size = cell * 64.0, h0 = height_lin(p), d = distance(cam_pos, vec3(p.x, h0, p.y)), r = size * lod_k;
+	float size = cell * 64.0, h0 = height_lin(p), d = min(distance(cam_pos, vec3(p.x, h0, p.y)), distance(cam_pos2, vec3(p.x, h0, p.y))), r = size * lod_k;
 	float k = clamp((d - r * 0.66) / (r * 0.28), 0.0, 1.0);
 	vec2 odd = fract(g * 0.5) * 2.0;
 	p = base + (g - odd * k) * cell;

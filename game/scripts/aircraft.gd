@@ -314,8 +314,9 @@ func _fall(dt: float) -> void:
 func hit(dmg: float, at: Vector3, by: Node) -> void:
 	if dead or god: return
 	hp -= dmg
-	last_hit_by = by
-	last_hit_t = _t
+	if by != null or not sim.mission is Battle:
+		last_hit_by = by
+		last_hit_t = _t
 	damaged.emit(self, dmg)
 	if dmg < 30.0: sim.fx.spark(at)
 	for m in mats: m.set_shader_parameter("soot", clampf(1.0 - hp / max_hp, 0.0, 1.0) * 0.85)

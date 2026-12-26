@@ -4,6 +4,7 @@ Letecká hra nad skutečnými horami a městy pro Lenovo Legion Go S se systéme
 - Dvě města podle skutečných půdorysů a výšek budov: New York a Dubaj, ve dne i v noci.
 - Kampaň s 18 misemi: průlety kaňony, tratě s kruhy, závody, letecký den, doprovod, útok na pozemní cíle, vzdušné souboje a závěrečná vzducholoď.
 - Šest misí nad městy, přístupných od začátku.
+- Bitvy pro jednoho nebo dva hráče na jedné obrazovce: letecký souboj, zabírání bodů, souboj armád, vlny protivníků a závod kruhy. Proti sobě i společně, s letouny řízenými počítačem.
 - Čtrnáct časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
 - Akrobacie s rozpoznáním prvků a násobičem bodů.
 - Pět letadel, vylepšení a zbarvení.
@@ -14,6 +15,10 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **Hra pro dva na jedné obrazovce.** Nová položka **Bitva** v hlavní nabídce. Obrazovka se dělí pod sebe nebo vedle sebe, hráči stojí proti sobě nebo na jedné straně. Režimy jdou hrát i v jednom proti počítači.
+- Pět režimů: **Letecký souboj** od 1 proti 1 do 4 proti 4, **Zabírání bodů** se třemi oblastmi, **Souboj armád** s bombardéry a bráněnými základnami, **Vlny protivníků** a **Závod kruhy**.
+- **Libovolné ovladače.** Hráč se přidá stiskem tlačítka na kterémkoli ovladači nebo na klávesnici. Každý má vlastní letoun, barvu, osu Y a rozložení tlačítek. Ovladače se dají prohodit a vyměnit i v pauze, odpojení hru zastaví.
+- Hra ve dvou má vlastní nastavení grafiky. Nastavení pro jednoho hráče se nemění.
 - **Let do mraků.** Mraky mají objem a dá se do nich vletět. Uvnitř mizí krajina i konce křídel, světlo se mění podle hustoty mraku a letoun na mraky vrhá stín s duhovým kruhem.
 - Mraky ovlivňují let: v jádru kupy je silný stoupavý proud, na okraji klesavý, uvnitř poryvy. Pod bodem mrazu se na křídlech tvoří námraza, která zhoršuje vztlak a zvyšuje odpor. V teplejším vzduchu zase odtaje.
 - Mrak je i úkryt. Protivníci v něm letoun nevidí, pamatují si jen poslední polohu a rakety ztrácejí cíl. Totéž platí pro hráče.

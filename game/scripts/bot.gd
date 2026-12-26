@@ -2,15 +2,15 @@ class_name Bot
 extends RefCounted
 ## Automatický pilot pro testy: prolétá kruhy, útočí a plní akrobacii.
 
-var sim: Sim
+var sim: Seat
 var p: Pilot
 var t := 0.0
 var _trick_t := 0.0
 
-func setup(s: Sim) -> void:
+func setup(s: Seat) -> void:
 	sim = s
 	p = Pilot.new()
-	p.setup(s.player, s, 0.95)
+	p.setup(s.player, s.sim, 0.95)
 	p.min_agl = 55.0
 
 func control(dt: float) -> void:
@@ -23,6 +23,18 @@ func control(dt: float) -> void:
 	var fire := false
 	var m := sim.mission
 	var ph: String = m.ph.get("t", "")
+	if m is Battle:
+		var bt := m as Battle
+		ph = "rings" if bt.mode == "race" else "kill"
+		if bt.mode == "zones":
+			# bez soupeře poblízku letí obsadit oblast
+			var z := bt.zone_for(a.global_position, sim.team, sim.idx * 64)
+			var near := sim.sim.nearest_target(1 - sim.team, a.global_position, 1500.0)
+			if near == null and not z.is_empty():
+				p.steer(p.avoid((z.pos + Vector3(sin(t * 0.4) * 300.0, 330.0, cos(t * 0.4) * 300.0) - a.global_position).normalized()))
+				a.throttle = 0.8
+				sim.fire_guns(false, dt)
+				return
 	if ph == "tutorial": ph = {"rings": "rings", "guns": "kill", "missile": "kill", "trick": "tricks"}.get(Mission.TUT[m.tut_i].c, "wiggle")
 	if ph == "rings" and sim.rings and sim.rings.next < sim.rings.data.size():
 		var d := sim.rings.current()
@@ -58,7 +70,7 @@ func control(dt: float) -> void:
 		if tg:
 			p.target = tg
 			p.mode = "attack"
-			p.a.team = 0
+			p.a.team = sim.team
 			var sp := a.stats.duplicate()
 			p.think(dt)
 			a.stats = sp

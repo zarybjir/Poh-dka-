@@ -17,7 +17,7 @@ var subtitle := ""
 var speaker := ""
 var sub_t := 0.0
 var loops := {}
-var _gun_on := false
+var _gun_on := {}
 var _guns3d := {}
 var _last3 := {}
 var time := 0.0
@@ -89,7 +89,8 @@ func _load_step(n: int) -> void:
 		if not streams.has(p) and ResourceLoader.load_threaded_request(p) == OK: _wait.append(p)
 
 ## Volá se při načítání mise: počká na zbylé zvuky a připraví smyčky, které zazní až za letu
-func finish_loading(jet: bool, sample: String) -> void:
+func finish_loading(jet: bool, sample: String, seat := 0) -> void:
+	_suf = "" if seat == 0 else "#2"
 	while not (_todo.is_empty() and _wait.is_empty()):
 		var t0 := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - t0 < 30 and not (_todo.is_empty() and _wait.is_empty()):
@@ -100,7 +101,7 @@ func finish_loading(jet: bool, sample: String) -> void:
 	l.append_array(["lock_beep", "lock_tone"])
 	l.append_array(["engine_jet"] if jet else (["engine_small"] if sample == "p1" else ["engine_radial_low", "engine_radial_mid", "engine_radial_high"]))
 	for k in l:
-		if loops.has(k): continue
+		if loops.has(k + _suf): continue
 		var p := loop(k, "Motor" if k.begins_with("engine") else "Efekty")
 		p.stop()
 		await get_tree().process_frame
@@ -151,8 +152,10 @@ func play3d(k: String, at: Vector3, db := 0.0) -> void:
 	p.global_position = at
 	p.play()
 
+## Smyčky druhého hráče mají vlastní přehrávače, klíč nese příponu
+var _suf := ""
 func loop(k: String, bus := "Efekty") -> AudioStreamPlayer:
-	if loops.has(k): return loops[k]
+	if loops.has(k + _suf): return loops[k + _suf]
 	var p := AudioStreamPlayer.new()
 	p.bus = bus
 	var s := stream(k)
@@ -165,7 +168,7 @@ func loop(k: String, bus := "Efekty") -> AudioStreamPlayer:
 	p.stream = s
 	p.volume_db = -80.0
 	add_child(p)
-	loops[k] = p
+	loops[k + _suf] = p
 	if s: p.play()
 	return p
 
@@ -176,7 +179,8 @@ func _loop_vol(k: String, lin: float, pitch := 1.0, bus := "Efekty") -> void:
 	p.volume_db = lerpf(p.volume_db, vol(k) + linear_to_db(maxf(lin, 0.0001)), 0.25)
 	p.pitch_scale = clampf(pitch, 0.3, 3.0)
 
-func engine(a: Aircraft, _dt: float, sim: Sim) -> void:
+func engine(a: Aircraft, _dt: float, sim: Seat) -> void:
+	_suf = "" if sim.idx == 0 else "#2"
 	var on := 0.0 if a.gone or a.dead else 1.0
 	var sp: float = a.speed / float(a.stats.vmax)
 	var load_ := a.throttle * 0.75 + sp * 0.25 + (0.28 if a.in_boost and a.boost > 0.0 else 0.0)
@@ -200,21 +204,21 @@ func engine(a: Aircraft, _dt: float, sim: Sim) -> void:
 	var wet := 0.5 if sim.world.weather.rain > 0.0 and sim.world.winter < 0.5 else 0.0
 	wet = maxf(wet, on * a.mist * (0.10 + 0.22 * sp))
 	if wet > 0.02 or loops.has("rain_loop"): _loop_vol("rain_loop", wet, 1.0 + 0.25 * a.mist)
-	_enemy_loops(a)
+	if sim.idx == 0: _enemy_loops(sim.sim)
 	var bo := a.in_boost and a.boost > 0.0 and on > 0.0
-	if bo != _boost_was:
-		_boost_was = bo
+	if bo != _boost_was.get(_suf, false):
+		_boost_was[_suf] = bo
 		play("boost_on" if bo else "boost_off", -5.0)
 	var th := sim.combat.threat_to(a)
 	if th < 2500.0 and on > 0.0:
-		_beep_t -= _dt
-		if _beep_t <= 0.0:
-			_beep_t = clampf(th / 2600.0, 0.12, 0.8)
+		_beep_t[_suf] = _beep_t.get(_suf, 0.0) - _dt
+		if _beep_t[_suf] <= 0.0:
+			_beep_t[_suf] = clampf(th / 2600.0, 0.12, 0.8)
 			play("warning_missile", -4.0)
 	if a.updraft > 1.5 and on > 0.0:
-		_vario_t -= _dt
-		if _vario_t <= 0.0:
-			_vario_t = clampf(0.9 - a.updraft * 0.09, 0.15, 0.9)
+		_vario_t[_suf] = _vario_t.get(_suf, 0.0) - _dt
+		if _vario_t[_suf] <= 0.0:
+			_vario_t[_suf] = clampf(0.9 - a.updraft * 0.09, 0.15, 0.9)
 			play("thermal_vario", -12.0, 0.8 + a.updraft * 0.08)
 	# nejbližší protivník a průlety
 	for e in _guns3d.keys():
@@ -224,22 +228,27 @@ func engine(a: Aircraft, _dt: float, sim: Sim) -> void:
 	for e in sim.enemies:
 		if e is Aircraft and not e.dead:
 			var d := e.global_position.distance_to(a.global_position)
-			var was: float = e.get_meta("pd", 1e9)
-			e.set_meta("pd", d)
+			var was: float = e.get_meta("pd" + str(sim.idx), 1e9)
+			e.set_meta("pd" + str(sim.idx), d)
 			if was < 110.0 and d > was and not e.get_meta("fly", false):
 				e.set_meta("fly", true)
 				play3d("flyby", e.global_position, 2.0)
 			elif d > 400.0: e.set_meta("fly", false)
-var _boost_was := false
+var _boost_was := {}
 var _eng3 := {}
 ## Motory protivníků: nejvýš pět nejbližších
-func _enemy_loops(p: Aircraft) -> void:
+func _enemy_loops(sim: Sim) -> void:
 	var l: Array = []
-	for arr: Array in [p.sim.enemies, p.sim.allies, p.sim.rivals]:
+	var p := sim.player
+	var near := func(e: Node3D) -> float:
+		var d := 1e12
+		for s in sim.seats: d = minf(d, e.global_position.distance_squared_to(s.player.global_position))
+		return d
+	for arr: Array in [sim.enemies, sim.allies, sim.rivals]:
 		for e: Node3D in arr:
-			if e == p or e.gone or not (e is Aircraft or e is Capital) or e in l: continue
-			if e.global_position.distance_squared_to(p.global_position) < 2.2e6: l.append(e)
-	l.sort_custom(func(x: Node3D, y: Node3D) -> bool: return x.global_position.distance_squared_to(p.global_position) < y.global_position.distance_squared_to(p.global_position))
+			if sim.is_seat(e) or e.gone or not (e is Aircraft or e is Capital) or e in l: continue
+			if near.call(e) < 2.2e6: l.append(e)
+	l.sort_custom(func(x: Node3D, y: Node3D) -> bool: return near.call(x) < near.call(y))
 	l.resize(mini(l.size(), 5))
 	for e in _eng3.keys():
 		if not is_instance_valid(e) or not e in l:
@@ -269,8 +278,8 @@ func _enemy_loops(p: Aircraft) -> void:
 		var d: Vector3 = e.global_position - p.global_position
 		var vr: float = (e.vel - p.vel).dot(d.normalized())
 		(_eng3[e] as AudioStreamPlayer3D).pitch_scale = clampf(340.0 / (340.0 + vr), 0.6, 1.7) * (0.8 if e is Capital else 1.0)
-var _beep_t := 0.0
-var _vario_t := 0.0
+var _beep_t := {}
+var _vario_t := {}
 
 func gun3d(a: Node3D) -> void:
 	if _guns3d.has(a):
@@ -290,11 +299,12 @@ func gun3d(a: Node3D) -> void:
 	p.play()
 	_guns3d[a] = [p, time]
 
-func player_gun(on: bool, cannon: bool) -> void:
+func player_gun(on: bool, cannon: bool, seat := 0) -> void:
+	_suf = "" if seat == 0 else "#2"
 	var k := "gun_loop_cannon" if cannon else "gun_loop_mg"
 	var p := loop(k)
-	if on != _gun_on:
-		_gun_on = on
+	if on != _gun_on.get(_suf, false):
+		_gun_on[_suf] = on
 		if on:
 			p.volume_db = vol(k) - 2.0
 			p.play()
@@ -303,13 +313,15 @@ func player_gun(on: bool, cannon: bool) -> void:
 			play("gun_tail_cannon" if cannon else "gun_tail_mg", -3.0)
 
 func lock_stop() -> void:
-	for k in ["lock_beep", "lock_tone"]: if loops.has(k): (loops[k] as AudioStreamPlayer).stop()
+	for k in ["lock_beep", "lock_tone", "lock_beep#2", "lock_tone#2"]: if loops.has(k): (loops[k] as AudioStreamPlayer).stop()
 
-func lock_tone(st: int) -> void:
+func lock_tone(st: int, seat := 0) -> void:
+	_suf = "" if seat == 0 else "#2"
 	_loop_vol("lock_beep", 0.30 if st == 1 else 0.0)
 	_loop_vol("lock_tone", 0.30 if st == 2 else 0.0)
 
 func ambience(k: String) -> void:
+	_suf = ""
 	for a in ["alpine_valley", "winter_wind", "fjord", "mesto", "hangar_room"]:
 		if a != k and loops.has(a): (loops[a] as AudioStreamPlayer).volume_db = -80.0
 	if k != "":
@@ -322,12 +334,12 @@ func stop_flight() -> void:
 		var p: AudioStreamPlayer = loops[k]
 		p.volume_db = -80.0
 		p.stop()
-	_gun_on = false
+	_gun_on.clear()
 	for e in _guns3d.values(): if is_instance_valid(e[0]): (e[0] as Node).queue_free()
 	_guns3d.clear()
 	for e in _eng3.values(): if is_instance_valid(e): (e as Node).queue_free()
 	_eng3.clear()
-	_boost_was = false
+	_boost_was.clear()
 	voice_q.clear()
 	voice.stop()
 	subtitle = ""

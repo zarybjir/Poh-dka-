@@ -134,7 +134,7 @@ func precompute(sun: Vector3) -> void:
 	t_far_normal = ImageTexture.create_from_image(im)
 	var ground_tex := _near_tex
 	if city: _near_tex = _top_tex # stíny a otevřenost ulic počítají s domy
-	var sh_im := _run("r32", 0, NEAR, 4096 if Game.opt.quality >= 2 else 2048, sun, Image.FORMAT_RF)
+	var sh_im := _run("r32", 0, NEAR, 4096 if Game.quality() >= 2 else 2048, sun, Image.FORMAT_RF)
 	sh_im.convert(Image.FORMAT_RH)
 	t_shadow = ImageTexture.create_from_image(sh_im)
 	shadow_img = sh_im

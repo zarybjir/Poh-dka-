@@ -68,8 +68,8 @@ static func stats(id: String, upg: Dictionary) -> Dictionary:
 	s.lock_range = 2400.0 + 300.0 * po
 	return s
 
-static func apply_paint(a: Aircraft, id: String) -> void:
-	paint_mats(a.mats, Game.save.paint.get(id, 0))
+static func apply_paint(a: Aircraft, id: String, i := -1) -> void:
+	paint_mats(a.mats, Game.save.paint.get(id, 0) if i < 0 else i)
 
 static func paint_mats(mats: Array[ShaderMaterial], i: int) -> void:
 	for m in mats:

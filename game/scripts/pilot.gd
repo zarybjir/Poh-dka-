@@ -99,8 +99,7 @@ func think(dt: float) -> void:
 	if ev < 900.0 and _flare_cd < 0.0 and a.stats.get("flares", 0) > 0 and randf() < dt * (0.5 + skill):
 		a.stats.flares -= 1
 		_flare_cd = 5.0
-		sim.combat.drop_flare(a.global_position, a.vel * 0.6 + Vector3(0, -12, 0))
-		sim.combat.flares[-1].team = 1
+		sim.combat.drop_flare(a.global_position, a.vel * 0.6 + Vector3(0, -12, 0), a.team)
 	if leader and is_instance_valid(leader) and not leader.dead and mode == "form":
 		var gp := leader.global_transform * form_off
 		var d := gp - a.global_position
