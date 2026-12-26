@@ -14,6 +14,22 @@ uniform float snowy = 0.0;
 uniform vec3 cam_pos;
 uniform vec3 cam_pos2;
 uniform float sh_dist = 420.0;
+uniform vec4 dal[2];            // konec prvního dílu stínů: rovina napříč záběrem
+uniform vec4 zaber[10];         // roviny záběru obou hráčů, normály ven
+uniform float bez_blizko = 0.0; // 1 = v dosahu nejjemnějšího dílu stínů není země ani koruna
+/// Může stín stromu dopadnout do záběru? Strom se posouvá po směru světla; když je za rovinou a ještě se vzdaluje, nemůže.
+bool stin_vidi(vec3 c, float r, bool blizko) {
+	bool a = true, b = true;
+	if (blizko) {
+		a = !(dot(dal[0].xyz, c) - dal[0].w > r && dot(dal[0].xyz, sun_dir) <= 0.0);
+		b = !(dot(dal[1].xyz, c) - dal[1].w > r && dot(dal[1].xyz, sun_dir) <= 0.0);
+	}
+	for (int i = 0; i < 5; i++) {
+		if (dot(zaber[i].xyz, c) - zaber[i].w > r && dot(zaber[i].xyz, sun_dir) <= 0.0) a = false;
+		if (dot(zaber[i + 5].xyz, c) - zaber[i + 5].w > r && dot(zaber[i + 5].xyz, sun_dir) <= 0.0) b = false;
+	}
+	return a || b;
+}
 uniform vec4 dist = vec4(200.0, 1200.0, 3200.0, 0.0); // síť, plná hustota, konec
 uniform int stride = 1;
 uniform int side = 64; // míst na stranu dlaždice
@@ -59,6 +75,13 @@ void vertex() {
 		vec4 c = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(base + vec3(0.0, 20.0, 0.0), 1.0));
 		vec2 m = 34.0 * (abs(vec2(PROJECTION_MATRIX[0][0], PROJECTION_MATRIX[1][1])) + abs(PROJECTION_MATRIX[2][3]));
 		if (abs(c.x) > c.w + m.x || abs(c.y) > c.w + m.y) ok = false;
+	}
+	if (ok && IN_SHADOW_PASS && bez_blizko > -0.5) {
+		// stromy, jejichž stín nikde není vidět: nemají na co ho vrhat, míří mimo záběr, nebo stojí celé ve stínu hor
+		bool blizko = abs(PROJECTION_MATRIX[0][0]) > 0.01;
+		if (bez_blizko > 0.5 && blizko) ok = false;
+		else if (!stin_vidi(base + vec3(0.0, 16.0, 0.0), 26.0, blizko)) ok = false;
+		else if (sun_vis(base + vec3(0.0, 42.0, 0.0)) <= 0.0) ok = false;
 	}
 	if (ok) {
 		vdist = min(distance(base, cam_pos), distance(base, cam_pos2));

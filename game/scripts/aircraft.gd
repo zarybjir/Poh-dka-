@@ -59,6 +59,8 @@ var smoke: Trail
 var burners: Array[GPUParticles3D] = []
 var vapors: Array[Trail] = []
 var smoke_on := false
+var skody := Skody.new()
+var _thin: Array[GPUParticles3D] = [] # slabý dým poškozeného motoru
 
 const G := 9.81
 
@@ -88,6 +90,8 @@ func _load_model() -> void:
 		model.add_child(m)
 	bind_model(model)
 	mats = Mats.convert(model, sim.world, stats.get("mat", {}))
+	skody.setup(sim, self, model, p)
+	mats.append_array(skody.mats)
 	_make_discs()
 	if sim.world.moon or sim.world.night > 0.3: _nav_lights()
 
@@ -267,6 +271,7 @@ func step(dt: float) -> void:
 	if is_player:
 		q_cmd += _turb.y * tq * 0.035 + _gust.y * 0.012
 		r_cmd += _turb.x * tq * 0.16 + _gust.x * 0.075
+	r_cmd += skody.side * 0.22 * clampf(vr * 0.5, 0.0, 1.3) # chybějící kus křídla letadlo naklání
 	var resp: float = stats.get("resp", 6.0)
 	var k := 1.0 - exp(-dt * resp)
 	omega.x = lerpf(omega.x, q_cmd, k)
@@ -309,6 +314,7 @@ func _fall(dt: float) -> void:
 	if global_position.y < sim.world.region.surface(global_position.x, global_position.z) + 1.0:
 		gone = true
 		sim.fx.explosion(global_position, 2.2 if radius < 9.0 else 5.0, true)
+		sim.fx.wreck(self)
 		visible = false
 
 func hit(dmg: float, at: Vector3, by: Node) -> void:
@@ -319,6 +325,7 @@ func hit(dmg: float, at: Vector3, by: Node) -> void:
 		last_hit_t = _t
 	damaged.emit(self, dmg)
 	if dmg < 30.0: sim.fx.spark(at)
+	skody.hit(dmg, at, by, hp / max_hp)
 	for m in mats: m.set_shader_parameter("soot", clampf(1.0 - hp / max_hp, 0.0, 1.0) * 0.85)
 	if hp <= 0.0: kill(at)
 
@@ -328,6 +335,13 @@ func kill(_at: Vector3) -> void:
 	hp = 0.0
 	spin = Vector3(randf_range(-0.8, 0.5), randf_range(-0.6, 0.6), randf_range(2.0, 5.0) * (1 if randf() > 0.5 else -1))
 	sim.fx.explosion(global_position, 1.6 if radius < 9.0 else 4.0, false)
+	# při výbuchu se letadlo často rozlomí
+	var side := "L" if randf() < 0.5 else "R"
+	if randf() < 0.65:
+		skody.lose(side)
+		spin.z = absf(spin.z) * (1.3 if side == "L" else -1.3)
+	if randf() < 0.35: skody.lose("F")
+	if skody.lost.is_empty(): sim.fx.plates(global_position, vel * 0.8, 10)
 	on_fire = true
 	destroyed.emit(self)
 
@@ -354,6 +368,8 @@ func visual(dt: float) -> void:
 	_trails(dt)
 
 func _trails(dt: float) -> void:
+	if not on_fire and hp < max_hp * 0.62 and _thin.is_empty() and not dead:
+		_thin = sim.fx.burner(self, Vector3(0, 0, -radius * 0.35) if exhausts.is_empty() else to_local(exhausts[0].global_position), 0.42, false)
 	if on_fire and burners.is_empty():
 		var off := Vector3(0, 0, -radius * 0.35) if exhausts.is_empty() else to_local(exhausts[0].global_position)
 		burners = sim.fx.burner(self, off, clampf(radius / 5.0, 0.8, 3.0))
@@ -371,6 +387,16 @@ func _trails(dt: float) -> void:
 	var amt := absf(g_load) > 3.8 and speed > 60.0 and not dead
 	for i in vapors.size():
 		vapors[i].feed(tips[i].global_position, amt, dt)
+
+## Oprava všeho, co je na letadle vidět i cítit
+func repair() -> void:
+	hp = max_hp
+	on_fire = false
+	for b in burners + _thin: if is_instance_valid(b): b.queue_free()
+	burners.clear()
+	_thin.clear()
+	skody.reset()
+	for m in mats: m.set_shader_parameter("soot", 0.0)
 
 func free_fx() -> void:
 	for t: Trail in vapors + [smoke]:

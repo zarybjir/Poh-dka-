@@ -18,6 +18,7 @@ var _perf_t := 0.0
 var _view_t := 0.0
 var _pace_sig := ""
 var photo: Photo
+var pending := {} # mise pro dva, která čeká na výběr ovladačů
 var updater: Updater
 var fade: ColorRect
 var busy := false # probíhá přechod mezi obrazovkami
@@ -199,9 +200,11 @@ func quit_flight(to := "") -> void:
 	busy = true
 	if sim and cur.get("mode", "") == "endless" and sim.state != "end":
 		# předčasně ukončené vlny: rekord i odměna zůstávají
-		var id := str(cur.get("id", ""))
-		Game.save.best[id] = maxf(Game.save.best.get(id, 0.0), sim.score)
-		Game.save.credits += int(sim.score * 0.12)
+		var id := str(cur.get("id", "")) + ("_dva" if sim.seats.size() > 1 else "")
+		var sum := 0
+		for q in sim.seats: sum += q.score
+		Game.save.best[id] = maxf(Game.save.best.get(id, 0.0), sum)
+		Game.save.credits += int(sum * 0.12)
 	pace.finish()
 	Game.store()
 	Sfx.voice.stream_paused = false
@@ -330,6 +333,7 @@ func _warmup() -> void:
 	sim.fx.add_child(tmp[1])
 	(tmp[1] as Node3D).global_position = p
 	tmp.append_array(sim.fx.burner(tmp[1], Vector3.ZERO, 1.0))
+	tmp.append_array(sim.fx.warm_wreck(sim.player, p + sim.player.fwd() * 20.0))
 	for q in sim.seats: for m in q.muzzle: m.visible = true
 	for f: String in _enemy_files(cur):
 		var e := (load(f) as PackedScene).instantiate() as Node3D
@@ -421,6 +425,8 @@ func _over(r: Dictionary) -> void:
 		for q: Dictionary in r.battle.rows: sum += q.score
 		r.credits = int(sum * 0.08)
 	var id := str(cur.get("id", ""))
+	var best_id := id + ("_dva" if sim.seats.size() > 1 else "") # ve dvou se vede vlastní rekord
+	if sim.seats[0].wing: r.wing = sim.seats[0].wing.kills
 	if r.has("battle"): pass
 	elif cur.get("time_attack", false) and r.win:
 		r.time = sim.mission.final_t
@@ -430,12 +436,12 @@ func _over(r: Dictionary) -> void:
 		if b == 0.0 or r.time < b: sv.best[id] = r.time
 	elif cur.get("mode", "") == "endless":
 		r.wave = sim.mission.wave
-		r.record = r.score > sv.best.get(id, 0.0)
-		sv.best[id] = maxf(sv.best.get(id, 0.0), r.score)
+		r.record = r.score > sv.best.get(best_id, 0.0)
+		sv.best[best_id] = maxf(sv.best.get(best_id, 0.0), r.score)
 		r.win = false
 	elif r.win and id != "":
-		r.record = r.score > sv.best.get(id, 0.0)
-		sv.best[id] = maxf(sv.best.get(id, 0.0), r.score)
+		r.record = r.score > sv.best.get(best_id, 0.0)
+		sv.best[best_id] = maxf(sv.best.get(best_id, 0.0), r.score)
 	var old: int = int(sv.medals.get(id, 0))
 	if r.win and id != "":
 		if r.medal > old: r.credits += [0, 600, 1000, 1600][r.medal] - [0, 600, 1000, 1600][old]

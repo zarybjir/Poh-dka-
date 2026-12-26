@@ -15,6 +15,11 @@ var spark_mesh: QuadMesh
 var lights: Array[OmniLight3D] = []
 var _li := 0
 var muzzle: Array[MeshInstance3D] = []
+var _pieces: Array[Dictionary] = [] # padající odtržené části
+var _wrecks: Array[Node3D] = []
+var _marks: Array[Decal] = []
+var _plate_mesh: Mesh
+static var _burn: ImageTexture
 
 func setup(s: Sim) -> void:
 	sim = s
@@ -115,6 +120,188 @@ func puffs(mat: ShaderMaterial, n: int, life: float, s0: float, s1: float, v: fl
 	add_child(p)
 	if p.one_shot: p.finished.connect(p.queue_free)
 	return p
+
+## Odtržená část letadla: stejná síť, ze které shader nechá jen utržený kus
+func piece(body: MeshInstance3D, mats: Array[ShaderMaterial], kus: int, cut: Vector4, v: Vector3) -> void:
+	if _pieces.size() > 10: return
+	var n := Node3D.new()
+	add_child(n)
+	var ab := body.get_aabb()
+	var c := Vector3(-lerpf(cut.x, ab.size.x * 0.5, 0.5) if kus == 1 else (lerpf(cut.y, ab.size.x * 0.5, 0.5) if kus == 2 else 0.0), lerpf(cut.z, ab.end.y, 0.5) if kus == 3 else 0.0, lerpf(cut.w, ab.end.z, 0.6) if kus == 3 else 0.0)
+	n.global_transform = body.global_transform * Transform3D(Basis.IDENTITY, c)
+	var mi := MeshInstance3D.new()
+	mi.mesh = body.mesh
+	mi.position = -c
+	n.add_child(mi)
+	for i in mats.size():
+		var m: ShaderMaterial = mats[i].duplicate()
+		m.shader = load("res://shaders/lit_skoda.gdshader")
+		m.set_shader_parameter("kus", kus)
+		m.set_shader_parameter("rez", cut)
+		w.register(m)
+		mi.set_surface_override_material(i, m)
+	var t := Trail.new()
+	add_child(t)
+	t.setup(w, Color(0.16, 0.15, 0.14, 0.5), 0.25, 2.2, 2.4)
+	_pieces.append({n = n, v = v, w = Vector3(randf_range(-7, 7), randf_range(-3, 3), randf_range(-9, 9)), t = 0.0, trail = t})
+
+## Drobné kusy plechu
+func plates(at: Vector3, v: Vector3, n: int) -> void:
+	if _far(at): return
+	if _plate_mesh == null:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for q: Vector3 in [Vector3(-0.22, 0, -0.14), Vector3(0.18, 0.05, -0.18), Vector3(0.05, -0.05, 0.2), Vector3(0.18, 0.05, -0.18), Vector3(0.26, -0.02, 0.12), Vector3(0.05, -0.05, 0.2)]: st.add_vertex(q)
+		st.generate_normals()
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.36, 0.36, 0.35)
+		m.metallic = 0.7
+		m.roughness = 0.45
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		st.set_material(m)
+		_plate_mesh = st.commit()
+	var p := GPUParticles3D.new()
+	p.amount = n
+	p.lifetime = 3.0
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.fixed_fps = 0
+	p.visibility_aabb = AABB(Vector3.ONE * -300.0, Vector3.ONE * 600.0)
+	var pm := ParticleProcessMaterial.new()
+	pm.direction = v.normalized() if v.length() > 1.0 else Vector3.UP
+	pm.spread = 16.0
+	pm.initial_velocity_min = v.length() * 0.75
+	pm.initial_velocity_max = v.length() * 1.02 + 6.0
+	pm.gravity = Vector3(0, -9.8, 0)
+	pm.damping_min = 6.0
+	pm.damping_max = 22.0
+	pm.particle_flag_rotate_y = true
+	pm.angle_min = -180.0
+	pm.angle_max = 180.0
+	pm.angular_velocity_min = -900.0
+	pm.angular_velocity_max = 900.0
+	pm.scale_min = 0.5
+	pm.scale_max = 1.8
+	p.process_material = pm
+	p.draw_pass_1 = _plate_mesh
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.global_position = at
+	p.emitting = true
+
+## Pohyb trosek; volá se jen za letu, takže v pauze stojí
+func step(dt: float) -> void:
+	for i in range(_pieces.size() - 1, -1, -1):
+		var e := _pieces[i]
+		var n: Node3D = e.n
+		e.t += dt
+		e.v += (Vector3(0, -9.81, 0) - (e.v as Vector3) * 0.32) * dt
+		var b := n.global_transform.basis * Basis.from_euler((e.w as Vector3) * dt)
+		n.global_transform = Transform3D(b.orthonormalized(), n.global_position + (e.v as Vector3) * dt)
+		(e.trail as Trail).feed(n.global_position, e.t < 5.0, dt)
+		var gy := w.region.surface(n.global_position.x, n.global_position.z)
+		if n.global_position.y < gy + 0.3 or e.t > 25.0:
+			if e.t <= 25.0: ground_hit(n.global_position, w.region.is_water(n.global_position.x, n.global_position.z))
+			(e.trail as Trail).finish()
+			n.queue_free()
+			_pieces.remove_at(i)
+
+static func _burn_tex() -> ImageTexture:
+	if _burn == null:
+		var ns := FastNoiseLite.new()
+		ns.frequency = 0.035
+		ns.fractal_octaves = 4
+		var N := 192
+		var im := Image.create(N, N, true, Image.FORMAT_RGBA8)
+		for y in N:
+			for x in N:
+				var p := Vector2(x + 0.5, y + 0.5) / N * 2.0 - Vector2.ONE
+				var r := p.length()
+				var a := p.angle()
+				# paprsky vyvrženého materiálu
+				var ray := ns.get_noise_2d(cos(a) * 90.0, sin(a) * 90.0) * 0.5
+				var k := r + ns.get_noise_2d(x, y) * 0.35 - ray * 0.45 * r
+				var al := smoothstep(0.88, 0.22, k) * smoothstep(1.0, 0.86, r)
+				var c := lerpf(0.10, 0.028, smoothstep(0.75, 0.25, k)) + ns.get_noise_2d(x * 3.0, y * 3.0) * 0.03
+				im.set_pixel(x, y, Color(c * 1.12, c, c * 0.88, clampf(al, 0.0, 0.94)))
+		im.generate_mipmaps()
+		_burn = ImageTexture.create_from_image(im)
+	return _burn
+
+## Spálená zem po dopadu
+func scorch(at: Vector3, size: float) -> void:
+	if DisplayServer.get_name() == "headless" or w.region.is_water(at.x, at.z): return
+	var d := Decal.new()
+	d.texture_albedo = _burn_tex()
+	d.size = Vector3(size * 2.0, size * 1.6, size * 2.0)
+	d.upper_fade = 0.6
+	d.lower_fade = 0.6
+	d.distance_fade_enabled = true
+	d.distance_fade_begin = 3500.0
+	d.distance_fade_length = 1500.0
+	add_child(d)
+	var n := w.region.normal(at.x, at.z)
+	var x := n.cross(Vector3.FORWARD).normalized()
+	d.global_transform = Transform3D(Basis(x, n, x.cross(n)) * Basis(Vector3.UP, randf() * TAU), Vector3(at.x, w.region.surface(at.x, at.z), at.z))
+	_marks.append(d)
+	if _marks.size() > 14: (_marks.pop_front() as Decal).queue_free()
+
+## Vrak na místě dopadu: ohořelý trup bez křídel, hoří a kouří
+func wreck(a: Aircraft) -> void:
+	var at := a.global_position
+	if DisplayServer.get_name() == "headless" or _far(at) or w.region.is_water(at.x, at.z) or a.skody.body == null: return
+	scorch(at, clampf(a.radius * 2.0, 9.0, 24.0))
+	var n := Node3D.new()
+	add_child(n)
+	var up := w.region.normal(at.x, at.z)
+	var f := a.fwd().slide(up)
+	f = (f if f.length() > 0.1 else Vector3.FORWARD.slide(up)).normalized()
+	n.global_position = Vector3(at.x, w.region.surface(at.x, at.z) + 0.25, at.z)
+	n.look_at(n.global_position + f, up)
+	n.global_transform.basis *= Basis.from_euler(Vector3(randf_range(-0.28, -0.12), 0.0, randf_range(-0.5, 0.5)))
+	var body := a.skody.body
+	var mi := MeshInstance3D.new()
+	mi.mesh = body.mesh
+	n.add_child(mi)
+	var h := body.get_aabb().size.x * 0.5
+	var cut := Vector4(h * randf_range(0.25, 0.8), h * randf_range(0.25, 0.8), 1e6, 0.0)
+	for i in a.skody.mats.size():
+		var m: ShaderMaterial = a.skody.mats[i].duplicate()
+		m.shader = load("res://shaders/lit_skoda.gdshader")
+		m.set_shader_parameter("rez", cut)
+		m.set_shader_parameter("soot", 0.92)
+		w.register(m)
+		mi.set_surface_override_material(i, m)
+	var ps := burner(n, Vector3(0, 0.6, -0.5), 1.5)
+	var tw := create_tween()
+	tw.tween_interval(28.0)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(ps[1]): ps[1].emitting = false)
+	tw.tween_interval(40.0)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(ps[0]): ps[0].emitting = false)
+	_wrecks.append(n)
+	if _wrecks.size() > 5: (_wrecks.pop_front() as Node3D).queue_free()
+
+## Trosky a spáleniště vykreslené předem za načítací obrazovkou; uklízí se spolu s ostatními zkušebními uzly
+func warm_wreck(a: Aircraft, at: Vector3) -> Array[Node]:
+	var out: Array[Node] = []
+	if a.skody.body == null: return out
+	plates(at, Vector3(0, 0, -1), 2)
+	var mi := MeshInstance3D.new()
+	mi.mesh = a.skody.body.mesh
+	for i in a.skody.mats.size(): mi.set_surface_override_material(i, a.skody.mats[i])
+	add_child(mi)
+	mi.global_position = at
+	out.append(mi)
+	var d := Decal.new()
+	d.texture_albedo = _burn_tex()
+	d.size = Vector3(400, 4000, 400)
+	add_child(d)
+	d.global_position = at
+	out.append(d)
+	return out
 
 func _far(at: Vector3) -> bool:
 	return sim.near_cam(at) > 9000.0

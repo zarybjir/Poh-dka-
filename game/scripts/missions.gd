@@ -162,6 +162,11 @@ static func _region_route(r: String, id: String, agl: float) -> Array:
 
 static func by_id(id: String) -> Dictionary:
 	if id == "vycvik": return prep(TUTORIAL)
+	if id.begins_with("dva_"):
+		# zkoušky: mise pro dva hráče
+		var m := by_id(id.substr(4))
+		m.seats = [{team = 0, dev = -1, plane = "p2", paint = 2, prefs = {}}, {team = 0, dev = -1, plane = "p3", paint = 4, prefs = {}}]
+		return m
 	for a: Array in [CAMPAIGN, CITIES, RACES]:
 		for m: Dictionary in a: if m.id == id: return prep(m)
 	if id.begins_with("vlny_"): return endless(id.substr(5))

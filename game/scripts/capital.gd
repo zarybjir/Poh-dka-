@@ -28,6 +28,7 @@ var _t := 0.0
 var _bank := 0.0
 var _launch_cd := 8.0
 var on_fire := false
+var skody := Skody.new()
 var _spin := Vector3.ZERO
 
 class Part extends Node3D:
@@ -77,6 +78,7 @@ func setup(s: Sim, k: String, st: Dictionary) -> void:
 		m.set_surface_override_material(0, StandardMaterial3D.new())
 		model.add_child(m)
 	Mats.convert(model, sim.world, st.get("mat", {}))
+	if kind != "airship": skody.setup(sim, self, model, st.model)
 	for n: Node in model.find_children("*", "Node3D", true, false):
 		var nm := String(n.name)
 		if nm.begins_with("Turret"): turrets.append(n)
@@ -103,6 +105,7 @@ func hit(dmg: float, at: Vector3, by: Node) -> void:
 	if not parts.is_empty(): dmg *= 0.12 # pancíř, rozhodují slabá místa
 	hp -= dmg
 	sim.fx.spark(at)
+	skody.hit(dmg * 1.6, at, by, 1.0)
 	if hp <= 0.0: _die(by)
 
 func part_down(by: Node = null) -> void:
@@ -122,6 +125,7 @@ func _die(by: Node) -> void:
 		get_tree().create_timer(i * 0.35).timeout.connect(func() -> void:
 			if is_instance_valid(self) and not gone:
 				sim.fx.explosion(global_transform * (half * Vector3(randf_range(-.6, .6), randf_range(-.3, .3), randf_range(-.8, .8))), 3.5 if kind != "airship" else 6.0, false))
+	skody.lose("L" if randf() < 0.5 else "R")
 	sim.fx.burner(self, Vector3(0, 0, 0), 3.0 if kind != "airship" else 9.0)
 	destroyed.emit(self)
 	sim.on_kill(self, by)
@@ -135,6 +139,7 @@ func step(dt: float) -> void:
 		if global_position.y < sim.world.region.obstacle(global_position.x, global_position.z) + half.y * 0.5:
 			gone = true
 			for i in 5: sim.fx.explosion(global_position + Vector3(randf_range(-1, 1) * half.x, 2, randf_range(-1, 1) * half.z), 5.0, true)
+			sim.fx.scorch(global_position, half.x * 1.7)
 			visible = false
 		return
 	if route.size() > 0:

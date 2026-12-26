@@ -13,6 +13,13 @@ func _ready() -> void:
 	var yaw := deg_to_rad(float(a.get("yaw", "5")))
 	var f := Vector3(sin(yaw), 0, -cos(yaw))
 	var dt := 1.0 / 60.0
+	if a.has("okraj"): # náhodné místo u osluněného okraje lesa
+		seed(int(a.okraj))
+		for i in 200000:
+			p = Vector3(randf_range(-9000, 9000), 0, randf_range(-9000, 9000))
+			var e := p + Vector3(sin(yaw), 0, -cos(yaw)) * 140.0
+			if w.region.mask(p.x, p.z).r < 0.1 and w.region.mask(e.x, e.z).r > 0.6 and w.region.sun_at(e + Vector3(0, w.region.ground(e.x, e.z) + 5.0, 0)) > 0.9 and not w.region.is_water(p.x, p.z): break
+		print("místo ", p)
 	p.y = w.region.surface(p.x, p.z) + float(a.get("agl", "50"))
 	cam.position = p
 	cam.rotation.y = -yaw
@@ -78,7 +85,7 @@ func _ready() -> void:
 			w.forest.visible = false
 			for k in w.forest._inst: RenderingServer.instance_set_visible(w.forest._inst[k][0], false)
 		for b: String in ["vše"] + Array(String(a.get("bez", "")).split(",", false)):
-			if w.city:
+			if w.city and not b == "dva":
 				match b:
 					"domy": for q: Array in w.city._far: if q[3] in City.REACH: RenderingServer.instance_set_visible(q[0], false)
 					"silnice": w.city.m_road.shader = load("res://shaders/_nic.gdshader")
@@ -102,6 +109,15 @@ func _ready() -> void:
 					for k in w.forest._inst: RenderingServer.instance_set_visible(w.forest._inst[k][0], false)
 				"teren":
 					for r in w.terrain._pool: RenderingServer.instance_set_visible(r, false)
+			if b.begins_with("dosah"): # dosah stínů stromů v mapě stínů
+				w.forest.sh_dist = float(b.substr(5))
+				w.forest._last = Vector3(1e9, 0, 0)
+				for m in [w.forest.m1, w.forest.m2]: m.set_shader_parameter("sh_dist", w.forest.sh_dist)
+			if b.begins_with("vsechny"): Game.args["vsechny_stiny"] = "1"
+			if b.begins_with("usporne"): Game.args.erase("vsechny_stiny")
+			if b == "domky": w.buildings.visible = false
+			if b == "rekvizity": w.props.visible = false
+			if b == "dva": w.sun.directional_shadow_max_distance = 39.0
 			print("STAV ", b)
 			# --bez=shA,shB,shA,shB: střídá verze shaderu terénu (shaders/_A.gdshader), aby kolísání stroje nezkreslilo srovnání
 			if b.begins_with("sh"): (w.terrain.mat as ShaderMaterial).shader = load("res://shaders/_%s.gdshader" % b.substr(2))
@@ -111,7 +127,7 @@ func _ready() -> void:
 				w.terrain.set_lod(float(b.substr(3)))
 				w.update(cam.position, 0.0)
 			for i in int(a.get("n", "5")):
-				w.update(cam.position, 0.016)
+				w.update(cam.position, 0.0 if a.has("snimky") else 0.016)
 				await get_tree().process_frame
 				await RenderingServer.frame_post_draw
 			print("ZAKRYTO terén ", w.terrain.hidden_n, "/", w.terrain._keys.size(), " les ", w.forest.hidden_n, "/", w.forest._inst.size())

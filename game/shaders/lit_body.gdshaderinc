@@ -29,7 +29,24 @@ void vertex() {
 #ifdef CUT
 uniform vec4 cut = vec4(0.0); // střed a poloměr skryté oblasti v souřadnicích dílu
 #endif
+#ifdef SKODA
+uniform vec4 dira[12];  // průstřely: místo na trupu a poloměr
+uniform int dir_n = 0;
+uniform vec4 rez = vec4(1e6, 1e6, 1e6, 0.0); // kde končí levé a pravé křídlo, výška směrovky a odkud dozadu platí
+uniform int kus = 0;    // 0 letadlo bez odtržených částí, 1 až 3 jen odtržená část
+#endif
 void fragment() {
+#ifdef SKODA
+	float okraj = 1e6; // vzdálenost od místa odtržení, záporná je pryč
+	{
+		float z = (vnoise(lpos.zy * vec2(3.1, 5.0) + 3.0) - 0.5) * 0.55 + (vnoise(lpos.zy * 11.0) - 0.5) * 0.16;
+		float zf = (vnoise(lpos.zx * vec2(3.1, 5.0)) - 0.5) * 0.45;
+		vec3 e = vec3(rez.x + lpos.x + z, rez.y - lpos.x + z, lpos.z > rez.w ? rez.z - lpos.y + zf : 1e6);
+		if (kus == 0) okraj = min(e.x, min(e.y, e.z));
+		else okraj = -(kus == 1 ? e.x : (kus == 2 ? e.y : e.z));
+		if (okraj < 0.0) discard;
+	}
+#endif
 #ifdef CUT
 	// válec napříč kabinou, užší než rám, aby z něj nic neubíral
 	vec3 cd = lpos - cut.xyz;
@@ -47,6 +64,37 @@ void fragment() {
 	a.rgb = mix(a.rgb, vec3(0.018, 0.016, 0.015), s * 0.9);
 	METALLIC = metallic * mr.b * (1.0 - s);
 	ROUGHNESS = clamp(mix(roughness * mr.g, 0.9, s), 0.06, 1.0);
+#ifdef SKODA
+	// průstřel: tmavý otvor, ohnutý holý plech kolem a sražený kouř dozadu
+	for (int i = 0; i < dir_n; i++) {
+		vec3 d = lpos - dira[i].xyz;
+		float R = dira[i].w;
+		if (abs(d.x) > R * 3.5 || abs(d.y) > R * 3.5 || abs(d.z) > R * 7.0) continue;
+		float zub = (vnoise((lpos.xz + lpos.y) * 2.2 / R) - 0.5) * 0.7 + (vnoise((lpos.zy - lpos.x) * 5.0 / R) - 0.5) * 0.35;
+		float q = length(d) / R;
+		float hal = length(vec3(d.xy, d.z * (d.z > 0.0 ? 0.42 : 1.0))) / R + zub;
+		float saze = smoothstep(2.9, 0.9, hal) * 0.75;
+		a.rgb = mix(a.rgb, vec3(0.02, 0.018, 0.016), saze);
+		METALLIC *= 1.0 - saze; ROUGHNESS = mix(ROUGHNESS, 0.9, saze);
+		float plech = smoothstep(1.32, 1.12, q + zub) * smoothstep(0.62, 0.78, q + zub * 0.8);
+		a.rgb = mix(a.rgb, vec3(0.34, 0.34, 0.33) * (0.45 + 0.9 * vnoise(lpos.xz * 9.0 / R + lpos.y * 5.0)), plech * 0.9);
+		METALLIC = mix(METALLIC, 0.85, plech); ROUGHNESS = mix(ROUGHNESS, 0.42, plech);
+		float dno = smoothstep(0.80, 0.62, q + zub * 0.8);
+		a.rgb *= 1.0 - dno * 0.985; METALLIC *= 1.0 - dno; ROUGHNESS = mix(ROUGHNESS, 1.0, dno);
+	}
+	if (okraj < 2.0) {
+		float o = smoothstep(1.3, 0.1, okraj + (n - 0.5) * 0.7) * 0.85;
+		a.rgb = mix(a.rgb, vec3(0.022, 0.02, 0.018), o);
+		METALLIC *= 1.0 - o; ROUGHNESS = mix(ROUGHNESS, 0.9, o);
+		float hrana = smoothstep(0.11, 0.03, okraj);
+		a.rgb = mix(a.rgb, vec3(0.42), hrana); METALLIC = mix(METALLIC, 0.9, hrana); ROUGHNESS = mix(ROUGHNESS, 0.4, hrana);
+	}
+	if (!FRONT_FACING) {
+		// vnitřek: podkladová barva, žebra a stíny mezi nimi
+		float z = smoothstep(0.42, 0.5, abs(fract(lpos.x * 2.6) - 0.5)) + smoothstep(0.44, 0.5, abs(fract(lpos.z * 1.9) - 0.5));
+		a.rgb = mix(vec3(0.050, 0.055, 0.032), vec3(0.012), clamp(z, 0.0, 1.0)); METALLIC = 0.0; ROUGHNESS = 0.8;
+	}
+#endif
 	ROUGHNESS = mix(ROUGHNESS, ROUGHNESS * 0.45, wetness);
 	if (snowy > 0.0) {
 		float k = smoothstep(0.35, 0.7, wnor.y + (vnoise(wpos.xz * 1.3) - 0.5) * 0.25) * snowy;

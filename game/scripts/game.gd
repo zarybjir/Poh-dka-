@@ -8,7 +8,7 @@ var args := {}
 var save := {credits = 0, plane = "p1", owned = ["p1"], upgrades = {}, paint = {}, medals = {}, best = {}, tutorial = false, found = {}, stats = {flights = 0, kills = 0, rings = 0, tricks = 0, time = 0.0}}
 var opt := {quality = 2, auto_quality = true, fps = 60, assist = 1, aim = 1, invert = false, sens = 1.0, fov = 62.0, shake = 1.0, blur = false, gforce = true, rumble = true, deadzone = 0.12,
 	vol_master = 0.9, vol_music = 0.65, vol_sfx = 0.9, vol_voice = 1.0, subtitles = true, fullscreen = true, perf = false, view = 2, nintendo = false, pace = {}, difficulty = 1, units = 0, update = true,
-	split_side = 0, split_quality = 1, split_view = 1, duo = {}, duo_seats = []}
+	split_side = 0, split_quality = 1, split_view = 1, duo = {}, duo_seats = [], wingman = true}
 var using_pad := true
 var pad_kind := "xbox"
 var _pend := {}
@@ -118,6 +118,7 @@ func _actions() -> void:
 		missile = [_btn(JOY_BUTTON_A), _key(KEY_F)], flare = [_btn(JOY_BUTTON_B), _key(KEY_C)], target = [_btn(JOY_BUTTON_X), _key(KEY_T)], smoke = [_btn(JOY_BUTTON_Y), _key(KEY_G)],
 		throttle_up = [_btn(JOY_BUTTON_DPAD_UP), _key(KEY_R)], throttle_down = [_btn(JOY_BUTTON_DPAD_DOWN), _key(KEY_V)], brake = [_btn(JOY_BUTTON_LEFT_STICK), _key(KEY_X)],
 		camera = [_btn(JOY_BUTTON_DPAD_RIGHT), _key(KEY_B)], photo = [_btn(JOY_BUTTON_DPAD_LEFT), _key(KEY_P)],
+		wing = [_btn(JOY_BUTTON_RIGHT_STICK)], order_0 = [_key(KEY_1)], order_1 = [_key(KEY_2)], order_2 = [_key(KEY_3)],
 		look_left = [_axis(JOY_AXIS_RIGHT_X, -1.0), _key(KEY_J)], look_right = [_axis(JOY_AXIS_RIGHT_X, 1.0), _key(KEY_L)], look_up = [_axis(JOY_AXIS_RIGHT_Y, -1.0), _key(KEY_I)], look_down = [_axis(JOY_AXIS_RIGHT_Y, 1.0), _key(KEY_K)],
 		pause = [_btn(JOY_BUTTON_START), _key(KEY_ESCAPE)], back = [_btn(JOY_BUTTON_B), _key(KEY_ESCAPE)], accept = [_btn(JOY_BUTTON_A), _key(KEY_ENTER)],
 		tab_l = [_btn(JOY_BUTTON_LEFT_SHOULDER), _key(KEY_Q)], tab_r = [_btn(JOY_BUTTON_RIGHT_SHOULDER), _key(KEY_E)],
@@ -162,7 +163,7 @@ func _curve(v: float) -> float:
 var resumed := -100
 ## Ovladač jednoho hráče: -1 cokoli připojeného, -2 klávesnice, jinak konkrétní gamepad
 const PAD_AXIS := {pitch = JOY_AXIS_LEFT_Y, roll = JOY_AXIS_LEFT_X, look_x = JOY_AXIS_RIGHT_X, look_y = JOY_AXIS_RIGHT_Y}
-const PAD_BTN := {missile = JOY_BUTTON_A, flare = JOY_BUTTON_B, target = JOY_BUTTON_X, smoke = JOY_BUTTON_Y, camera = JOY_BUTTON_DPAD_RIGHT, brake = JOY_BUTTON_LEFT_STICK}
+const PAD_BTN := {missile = JOY_BUTTON_A, flare = JOY_BUTTON_B, target = JOY_BUTTON_X, smoke = JOY_BUTTON_Y, camera = JOY_BUTTON_DPAD_RIGHT, brake = JOY_BUTTON_LEFT_STICK, wing = JOY_BUTTON_RIGHT_STICK}
 const SWAP := {missile = JOY_BUTTON_B, flare = JOY_BUTTON_A, target = JOY_BUTTON_Y, smoke = JOY_BUTTON_X}
 func _dev_btn(dev: int, a: String, nin: bool) -> bool:
 	if dev == -2:
@@ -193,6 +194,13 @@ func _read_dev(dev: int, pf: Dictionary, held: Dictionary) -> Dictionary:
 		r.fire = Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_RIGHT) > 0.35
 		r.boost = Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_LEFT) > 0.35
 	r.brake = _dev_btn(dev, "brake", nin)
+	r.wing = dev != -2 and _dev_btn(dev, "wing", nin)
+	r.order = -1
+	if dev == -2:
+		for k in 3:
+			var on := _dev_btn(-2, "order_%d" % k, false)
+			if on and not held.get("o%d" % k, false): r.order = k
+			held["o%d" % k] = on
 	var fresh := Engine.get_process_frames() - resumed < 4
 	for a: String in ["missile", "flare", "target", "camera", "smoke"]:
 		var on := _dev_btn(dev, a, nin)
@@ -213,6 +221,7 @@ func read_flight(dev := -1, prefs := {}, held := {}) -> Dictionary:
 		fire = Input.is_action_pressed("fire"), boost = Input.is_action_pressed("boost"), brake = Input.is_action_pressed("brake"),
 		missile = Input.is_action_just_pressed("missile"), flare = Input.is_action_just_pressed("flare"), target = Input.is_action_just_pressed("target"),
 		camera = Input.is_action_just_pressed("camera"), smoke = _smoke,
+		wing = Input.is_action_pressed("wing"), order = 0 if Input.is_action_just_pressed("order_0") else (1 if Input.is_action_just_pressed("order_1") else (2 if Input.is_action_just_pressed("order_2") else -1)),
 		look = Vector2(_curve(Input.get_axis("look_left", "look_right")), _curve(Input.get_axis("look_up", "look_down"))),
 	}
 	_smoke = false
@@ -223,8 +232,8 @@ func read_flight(dev := -1, prefs := {}, held := {}) -> Dictionary:
 
 ## Popisek ovladače pro nápovědu
 func glyph(a: String) -> String:
-	var pad := {fire = "RT", boost = "LT", missile = "A", flare = "B", target = "X", smoke = "Y", yaw = "LB / RB", throttle = "kříž nahoru / dolů", brake = "stisk levé páčky", stick = "levá páčka", look = "pravá páčka", pause = "Menu", camera = "kříž vpravo", photo = "kříž vlevo", accept = "A", back = "B", tabs = "LB / RB"}
-	var kb := {fire = "mezerník", boost = "Shift", missile = "F", flare = "C", target = "T", smoke = "G", yaw = "Q / E", throttle = "R / V", brake = "X", stick = "W A S D", look = "I J K L", pause = "Esc", camera = "B", photo = "P", accept = "Enter", back = "Esc", tabs = "Q / E"}
+	var pad := {fire = "RT", boost = "LT", missile = "A", flare = "B", target = "X", smoke = "Y", yaw = "LB / RB", throttle = "kříž nahoru / dolů", brake = "stisk levé páčky", wing = "stisk pravé páčky", stick = "levá páčka", look = "pravá páčka", pause = "Menu", camera = "kříž vpravo", photo = "kříž vlevo", accept = "A", back = "B", tabs = "LB / RB"}
+	var kb := {fire = "mezerník", boost = "Shift", missile = "F", flare = "C", target = "T", smoke = "G", yaw = "Q / E", throttle = "R / V", brake = "X", wing = "1 / 2 / 3", stick = "W A S D", look = "I J K L", pause = "Esc", camera = "B", photo = "P", accept = "Enter", back = "Esc", tabs = "Q / E"}
 	if using_pad and opt.nintendo: pad.merge({fire = "ZR", boost = "ZL", yaw = "L / R", tabs = "L / R", pause = "+"}, true)
 	return (pad if using_pad else kb).get(a, a)
 

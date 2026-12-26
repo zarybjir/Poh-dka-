@@ -70,6 +70,10 @@ func setup(s: Sim, c: Dictionary) -> void:
 			for q in s.seats: humans += int(q.team == t)
 			for i in maxi(size - humans, 0): slots.append({team = t, n = humans + i, wait = 0.0, a = null})
 		for k in slots: _launch(k)
+	elif mode == "waves" and s.seats.size() == 1 and Game.opt.wingman:
+		var w := Wingman.new()
+		w.setup(s.seats[0])
+		w.launch()
 	objective = INFO[mode].text
 
 ## Pořadí hráče ve vlastním týmu; na stejné místo v sestavě nesmí nastoupit letoun počítače
@@ -110,6 +114,15 @@ func _launch(k: Dictionary) -> void:
 	Planes.paint_mats(a.mats, 2 if k.team == 0 else 4)
 	k.a = a
 	k.wait = 0.0
+	# první letouny počítače v týmu létají jako křídelníci hráčů
+	if not k.has("seat"):
+		k.seat = null
+		if Game.opt.wingman: for q in sim.seats: if q.team == k.team and q.wing == null and k.seat == null:
+			k.seat = q
+			var w := Wingman.new()
+			w.own = false
+			w.setup(q)
+	if k.seat: k.seat.wing.adopt(a)
 
 func begin() -> void:
 	sim.state = "play"
@@ -120,9 +133,6 @@ func begin() -> void:
 		q.hud.objective(objective)
 		if q.rings: q.rings.active = true
 	if mode == "waves": _next_wave()
-
-func tell(tx: String, col := Style.INK, only := -1) -> void:
-	for q in sim.seats: if only < 0 or q.idx == only: q.hud.message(tx, col)
 
 # ---------- průběh ----------
 func step(dt: float) -> void:
@@ -196,6 +206,11 @@ func killed(t: Node3D, by: Variant) -> void:
 
 func _loss(t: Node3D, by: Node) -> void:
 	var s := sim.seat_of(by)
+	var w := sim.wing_of(by)
+	if w and w.s.team != t.team:
+		w.kills += 1
+		w.s.add_score(int(t.worth) if "worth" in t else 300)
+		w.s.hud.message("Křídelník: %s" % t.label, Style.GRN)
 	if s and s.team != t.team:
 		var n := int(t.worth) if "worth" in t else 300
 		n *= maxi(1, s.tricks.combo)
@@ -221,7 +236,7 @@ func _brain() -> void:
 	var busy := {}
 	for p in sim.pilots: if p.target and is_instance_valid(p.target) and p.mode == "attack": busy[p.target] = busy.get(p.target, 0) + 1
 	for p in sim.pilots:
-		if p.a.dead: continue
+		if p.a.dead or sim.wing_of(p.a): continue
 		var t := p.a.team
 		var best: Node3D = null
 		var bd := 1e9

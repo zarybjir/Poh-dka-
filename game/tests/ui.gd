@@ -7,6 +7,7 @@ func _ready() -> void:
 	Game.save.medals = {kruhy = 3, prvni = 2, prejezd = 1}
 	Game.save.owned = ["p1", "p2"]
 	var app: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	if a.has("mission"): RenderingServer.render_loop_enabled = false # načítání se nekreslí, šetří čas
 	add_child(app)
 	for i in 6: await get_tree().process_frame
 	var n := 0
@@ -152,6 +153,60 @@ func _ready() -> void:
 				for i in 5: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
+			"skoda":
+				# poškození za letu: zásahy vlastního letounu, sestřel před ním; počet zásahů, čas po sestřelu, odstup
+				while app.sim == null or app.loading != null: await get_tree().process_frame
+				RenderingServer.render_loop_enabled = false
+				while app.sim.state == "intro": await get_tree().process_frame
+				var sm: Sim = app.sim
+				sm.set_process(false)
+				var pl: Aircraft = sm.player
+				for i in int(c[1]): pl.hit(pl.max_hp * 0.075, pl.global_transform * Vector3(randf_range(-5, 5), 0.3, randf_range(-3, 4)), null)
+				var fo := sm.spawn_plane("fighter", pl.global_transform * Vector3(7, 4, -float(c[3])), pl.global_transform.basis * Vector3(0.45, 0.0, -1), 1, 0.4, pl)
+				for i in 6: fo.hit(9.0, fo.global_transform * Vector3(randf_range(-4, 4), 0.3, 0), pl)
+				for i in 30: sm.advance(1.0 / 60.0)
+				if fo.skody.lost.is_empty(): fo.skody.lose("L")
+				fo.kill(fo.global_position)
+				RenderingServer.render_loop_enabled = true
+				var st_ := int(float(c[2]) * 15.0)
+				for i in st_ + 2:
+					if i < st_: for k in 2: sm.advance(1.0 / 30.0)
+					sm.render(1.0 / 15.0)
+					await get_tree().process_frame
+				if c.size() > 4:
+					# kamera u sestřeleného letounu
+					sm.render(0.01)
+					sm.cam.global_position = fo.global_position + Vector3(-9, 5, 13).rotated(Vector3.UP, fo.global_rotation.y)
+					sm.cam.look_at(fo.global_position, Vector3.UP)
+					sm.hud.hidden_ = true
+				await _shot(a, n)
+				n += 1
+			"vrak":
+				# trosky na zemi: výška kamery nad vrakem, vzdálenost, počet snímků
+				var sm: Sim = app.sim
+				var pl: Aircraft = sm.player
+				var q := pl.global_position + pl.fwd() * Vector3(1, 0, 1) * 600.0
+				for i in 60:
+					if sm.world.region.normal(q.x, q.z).y > 0.9 and not sm.world.region.is_water(q.x, q.z) and sm.world.region.mask(q.x, q.z).r < 0.2: break
+					q += Vector3(randf_range(-160, 160), 0, randf_range(-160, 160))
+				q.y = sm.world.region.surface(q.x, q.z)
+				var fo := sm.spawn_plane("fighter", q + Vector3(0, 40, 0), Vector3(1, -0.6, 0.2), 1, 0.4, pl)
+				fo.vel = Vector3(60, -30, 10)
+				fo.kill(fo.global_position)
+				var cp := q + Vector3(-float(c[2]) + 40.0, float(c[1]), float(c[2]) * 0.3)
+				for i in int(c[3]):
+					RenderingServer.render_loop_enabled = i > int(c[3]) - 12
+					if i > 5 and i < int(c[3]) - 12: for k in 4: sm.advance(1.0 / 20.0)
+					sm.advance(1.0 / 20.0)
+					pl.global_position = cp + Vector3(0, 300, 0)
+					pl.god = true
+					sm.cam.global_position = cp
+					sm.cam.look_at(q + Vector3(45, 6, 5), Vector3.UP)
+					sm.world.update(cp, 1.0 / 20.0)
+					await get_tree().process_frame
+				print("vrak ", fo.gone if is_instance_valid(fo) else true, " dekály ", sm.fx.find_children("*", "Decal", true, false).size())
+				await _shot(a, n)
+				n += 1
 			"snap":
 				await _shot(a, n)
 				n += 1
@@ -223,6 +278,9 @@ func _shot(a: Dictionary, n: int) -> void:
 	if DisplayServer.get_name() == "headless":
 		print("krok ", n)
 		return
+	if not RenderingServer.render_loop_enabled:
+		RenderingServer.render_loop_enabled = true
+		for i in 4: await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	print("kresleno ", Time.get_ticks_msec())
 	get_viewport().get_texture().get_image().save_png("%s/%s%d.png" % [a.get("out", "/tmp"), a.get("pre", "u"), n])

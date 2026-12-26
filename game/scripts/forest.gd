@@ -270,6 +270,55 @@ func _quads(n: int) -> ArrayMesh:
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	return m
 
+## Údaje, podle kterých se do mapy stínů nekreslí stromy, jejichž stín není nikde vidět
+var no_near := false
+func _shadow_view(c: Vector3, c2: Vector3) -> void:
+	if not world.sun.shadow_enabled: return
+	var pl: Array[Vector4] = []
+	var dal: Array[Vector4] = []
+	var clear := true
+	for i in 2:
+		var e: World.Eye = world.eyes[mini(i, world.eyes.size() - 1)]
+		var cam := e.cam if e.cam else get_viewport().get_camera_3d()
+		if cam == null: return
+		var f := cam.get_frustum() # blízká, vzdálená, levá, horní, pravá, dolní
+		for k: int in [0, 2, 3, 4, 5]: pl.append(Vector4(f[k].normal.x, f[k].normal.y, f[k].normal.z, f[k].d))
+		var fw := -cam.global_transform.basis.z
+		dal.append(Vector4(fw.x, fw.y, fw.z, fw.dot(cam.global_position) + 42.0))
+		# roh záběru v hloubce prvního dílu stínů je dál než jeho střed
+		var sz := cam.get_viewport().get_visible_rect().size
+		var t := tan(deg_to_rad(cam.fov) * 0.5)
+		var reach := 38.0 * sqrt(1.0 + t * t * (1.0 + pow(sz.x / maxf(sz.y, 1.0), 2.0)))
+		if clear and (i == 0 or world.eyes.size() > 1): clear = _clear(c if i == 0 else c2, reach + 12.0)
+	no_near = clear
+	if Game.args.has("vsechny_stiny"):
+		for m in [m1, m2]: m.set_shader_parameter("bez_blizko", -1.0)
+		return
+	for m in [m1, m2]:
+		m.set_shader_parameter("zaber", pl)
+		m.set_shader_parameter("dal", dal)
+		m.set_shader_parameter("bez_blizko", 1.0 if clear else 0.0)
+
+## Je kolem kamery volno, tedy žádná země ani koruna stromu blíž než r?
+func _clear(c: Vector3, r: float) -> bool:
+	var reg := world.region
+	if maxf(absf(c.x), absf(c.z)) > Region.NEAR * 0.5 - 200.0: return false
+	if c.y - reg.ground(c.x, c.z) - 38.0 < r: return false
+	var top := -1e9
+	for j in 2:
+		for i in 2:
+			var q := world.terrain._mm(0, int((c.x + (i * 2 - 1) * r + Region.FAR * 0.5) / 192.0), int((c.z + (j * 2 - 1) * r + Region.FAR * 0.5) / 192.0))
+			top = maxf(top, q.y)
+	if c.y - top - 38.0 > r: return true
+	var st := r / 3.0
+	for j in range(-3, 4):
+		for i in range(-3, 4):
+			var h := Vector2(i, j).length() * st - st * 0.7
+			if h > r: continue
+			var g := maxf(c.y - reg.ground(c.x + i * st, c.z + j * st) - 38.0, 0.0)
+			if maxf(h, 0.0) * maxf(h, 0.0) + g * g < r * r: return false
+	return true
+
 var _last2 := Vector3.INF
 func update_cam(c: Vector3, c2 := Vector3.INF) -> void:
 	if not ok: return
@@ -279,6 +328,7 @@ func update_cam(c: Vector3, c2 := Vector3.INF) -> void:
 			(m as ShaderMaterial).set_shader_parameter("cam_pos", c)
 			(m as ShaderMaterial).set_shader_parameter("cam_pos2", c2 if two else c)
 	if mm_mat: mm_mat.set_shader_parameter("wtime", fmod(world.wtime, 3600.0))
+	_shadow_view(c, c2 if two else c)
 	_mesh_cells([c, c2] if two else [c])
 	_thin_take(4 if world.wtime > 0.5 else 100000)
 	# prohledání okolí se dělí do několika snímků, aby žádný nebyl delší

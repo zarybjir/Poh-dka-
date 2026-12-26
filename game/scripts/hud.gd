@@ -50,12 +50,12 @@ func setup(s: Seat) -> void:
 	add_child(c)
 	c.draw.connect(_draw)
 
-func message(m: String, col := Style.INK) -> void:
+func message(m: String, col := Style.INK, hold := 2.6) -> void:
 	for x in _msgs:
 		if x.m == m:
-			x.t = 2.6
+			x.t = hold
 			return
-	_msgs.append({m = m, t = 2.6, c = col})
+	_msgs.append({m = m, t = hold, c = col})
 	if _msgs.size() > 4: _msgs.pop_front()
 
 ## Oslnění: slunce v záběru, které nezakrývá hora ani mrak
@@ -240,6 +240,11 @@ func _draw() -> void:
 	_bar(Vector2(150, S.y - 101), Vector2(240, 12), p.throttle, Style.INK)
 	_tx(Vector2(60, S.y - 54), "POSÍLENÍ", 24, Style.HUD2)
 	_bar(Vector2(150, S.y - 69), Vector2(240, 12), p.boost, Style.BLU)
+	if sim.wing:
+		var w := sim.wing
+		_tx(Vector2(60, S.y - 156), "KŘÍDELNÍK", 24, Style.HUD2)
+		_tx(Vector2(214, S.y - 156), w.state_text(), 26, Style.GRN if w.alive() else Style.HUD2)
+		if w.alive(): _bar(Vector2(60, S.y - 148), Vector2(330, 4), w.a.hp / w.a.max_hp, Style.GRN)
 	_radar(Vector2(S.x - 170, 190), 118.0, p)
 	# --- akrobacie ---
 	if _trick_t > 0.0:
@@ -361,6 +366,10 @@ func _targets(S: Vector2, C: Vector2, p: Aircraft) -> void:
 				if sim.lock_t > 0.02 and sim.weapons:
 					c.draw_arc(v, r + 14 + (1.0 - sim.lock_t) * 40.0, -PI / 2, -PI / 2 + TAU * sim.lock_t, 48, Style.RED if sim.locked else Style.ACC, 3.0, true)
 					if sim.locked: _tx(v + Vector2(0, -r - 26), "ZAMĚŘENO", 26, Style.RED, 1, 600)
+			if sim.wing and sim.wing.target == e:
+				# cíl přidělený křídelníkovi
+				var k := v + Vector2(r + 14, -r + 2)
+				c.draw_colored_polygon(PackedVector2Array([k + Vector2(0, 8), k + Vector2(-9, -8), k + Vector2(9, -8)]), Style.GRN)
 			if d < 1500.0 and sim.weapons:
 				var lp: Variant = _proj(sim.lead_point(e))
 				if lp != null:

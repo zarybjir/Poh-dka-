@@ -37,6 +37,7 @@ Vydání se aktualizuje ručním spuštěním běhu **Sestavení** (Actions > Se
 | Raketa | A | F |
 | Světlice | B | C |
 | Další cíl | X | T |
+| Křídelník: útok na cíl nebo krytí, podržení: formace | stisk pravé páčky | 1 krytí, 2 útok, 3 formace |
 | Dýmovnice | Y | G |
 | Rozhlížení | pravá páčka | I J K L |
 | Kamera | kříž vpravo | B |

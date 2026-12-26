@@ -33,6 +33,7 @@ var cam_mode := 0
 var gauges: Gauges
 var cam_dist := 1.0
 var bot: Bot
+var wing: Wingman # křídelník, kterému tento hráč velí
 var missiles_max := 4
 var missiles_left := 4
 var flares_left := 6
@@ -175,6 +176,9 @@ func _input_player(dt: float) -> void:
 	if i.missile: launch()
 	if i.flare: flare()
 	if i.target: cycle_target()
+	if wing and not player.dead:
+		if i.order >= 0: wing.give(i.order)
+		else: wing.button(i.wing, dt)
 
 func fire_guns(on: bool, dt: float) -> void:
 	missile_cd -= dt
@@ -390,7 +394,7 @@ func _collide() -> void:
 			add_shake(0.35)
 	if world.buildings and world.buildings.has_method("hit_test") and world.buildings.hit_test(p): crash()
 	for e in enemies + allies:
-		if e == player or e.gone or e.dead or e in rivals: continue
+		if e == player or e.gone or e.dead or e in rivals or (wing and e == wing.a): continue
 		var r: float = e.radius * 0.6 + 3.0
 		if e is Capital:
 			if (e as Capital).test_hit(p):
@@ -405,8 +409,9 @@ func crash() -> void:
 	player.dead = true
 	player.gone = true
 	player.hp = 0.0
-	player.visible = false
 	fx.explosion(player.global_position, 2.4, true)
+	fx.wreck(player)
+	player.visible = false
 	Sfx.play("crash")
 	_buzz(1.0, 1.0, 0.7)
 	player.destroyed.emit(player)
@@ -416,13 +421,9 @@ func respawn(p: Vector3, dir: Vector3) -> void:
 	player.dead = false
 	player.gone = false
 	player.visible = true
-	player.on_fire = false
-	for b in player.burners: b.queue_free()
-	player.burners.clear()
-	player.hp = player.max_hp
+	player.repair()
 	player.boost = 1.0
 	player.throttle = 0.8
-	for m in player.mats: m.set_shader_parameter("soot", 0.0)
 	player.spawn(p, dir, float(player.stats.vmax) * 0.7)
 	missiles_left = maxi(missiles_left, missiles_max / 2)
 	flares_left = maxi(flares_left, 3)

@@ -21,6 +21,7 @@ var _flare_cd := 0.0
 var _ext := 0.0
 var passive := false
 var leader: Aircraft
+var assist_fire: Node3D # cíl, na který se ve formaci střílí společně s velitelem
 var form_off := Vector3.ZERO
 var speed_want := 0.0
 var min_agl := 90.0
@@ -100,13 +101,25 @@ func think(dt: float) -> void:
 		a.stats.flares -= 1
 		_flare_cd = 5.0
 		sim.combat.drop_flare(a.global_position, a.vel * 0.6 + Vector3(0, -12, 0), a.team)
+	var close := false
 	if leader and is_instance_valid(leader) and not leader.dead and mode == "form":
-		var gp := leader.global_transform * form_off
+		# místo ve formaci se drží podle vodorovného směru letu, takže výkrut velitele s ním nemává
+		var f := leader.vel.normalized()
+		var r := f.cross(Vector3.UP).normalized()
+		var gp := leader.global_position + r * form_off.x + Vector3.UP * form_off.y - f * form_off.z
 		var d := gp - a.global_position
-		want = (leader.vel * 2.2 + d).normalized()
-		var along := d.dot(leader.fwd())
-		throttle = clampf(leader.throttle + along * 0.02, 0.1, 1.0)
-		a.in_boost = along > 60.0
+		want = (leader.vel * lerpf(2.2, 1.1, clampf(d.length() / 400.0, 0.0, 1.0)) + d + (leader.vel - a.vel) * 0.9).normalized()
+		var along := d.dot(f)
+		throttle = clampf(leader.throttle + along * 0.02 + (leader.speed - a.speed) * 0.06, 0.05, 1.0)
+		a.in_boost = along > 60.0 and a.boost > 0.05
+		a.in_brake = along < -40.0 and a.speed > leader.speed
+		close = d.length() < 90.0
+		if assist_fire and is_instance_valid(assist_fire) and not assist_fire.dead:
+			var to := assist_fire.global_position - a.global_position
+			var eta := to.length() / float(a.stats.get("bullet_v", 850.0))
+			var tv: Vector3 = assist_fire.vel if "vel" in assist_fire else Vector3.ZERO
+			var dir := (to + (tv - a.vel) * eta + Vector3(0, 4.9 * eta * eta, 0)).normalized()
+			if a.fwd().angle_to(dir) < 0.12 and to.length() < 1100.0 and sim.can_fire(a): _shoot(dir, dt)
 	elif mode == "attack" and not passive and is_instance_valid(target) and not target.dead:
 		var r := _attack(dt)
 		want = r[0]
@@ -129,6 +142,11 @@ func think(dt: float) -> void:
 		throttle = 1.0
 	a.throttle = move_toward(a.throttle, throttle, dt * 1.2)
 	steer(want, lerpf(0.75, 1.15, skill))
+	if close and a.in_pitch < 0.7:
+		# vedle velitele přebírá jeho náklon
+		var lb := leader.global_transform.basis
+		var ob := a.global_transform.basis
+		if lb.y.y > 0.1 and ob.y.y > 0.1: a.in_roll = clampf((atan2(-lb.x.y, lb.y.y) - atan2(-ob.x.y, ob.y.y)) * 1.8 + a.in_roll * 0.25, -1.0, 1.0)
 	if a.speed > vmax * 1.15: a.throttle = 0.2
 
 func _attack(dt: float) -> Array:

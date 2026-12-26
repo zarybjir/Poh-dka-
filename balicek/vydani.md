@@ -15,6 +15,10 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **Křídelník s rozkazy.** V bojových misích, ve volném letu s protivníky, ve vlnách i v bitvách letí po boku křídelník. Krátký stisk pravé páčky ho pošle na zaměřený cíl, další stisk ho vrátí ke krytí, podržení ho zařadí do těsné formace, ve které střílí společně s velitelem. Na klávesnici platí 1 krytí, 2 útok, 3 formace. Po ztrátě se po chvíli vrátí. Vypnout se dá v nastavení.
+- **Mise ve dvou.** Bojové mise, vlny protivníků a volný let jdou letět na rozdělené obrazovce, druhý hráč letí jako křídelník prvního. V seznamu misí se volba přepíná tlačítky LB a RB. Mise splněné ve dvou se počítají do kampaně, rekordy se vedou zvlášť.
+- **Viditelné poškození.** Zásahy zanechávají průstřely a ohořelá místa, těžký zásah utrhne konec křídla nebo směrovku a letoun se pak naklání. Sestřelené letouny se lámou, trosky padají samostatně, na zemi zůstává hořící vrak a spáleniště.
+- **Rychlejší stíny lesa.** Hra už nepočítá stíny stromů, které v záběru nejsou vidět. Obraz se nemění. Po aktualizaci si hra výkon změří znovu.
 - **Hra pro dva na jedné obrazovce.** Nová položka **Bitva** v hlavní nabídce. Obrazovka se dělí pod sebe nebo vedle sebe, hráči stojí proti sobě nebo na jedné straně. Režimy jdou hrát i v jednom proti počítači.
 - Pět režimů: **Letecký souboj** od 1 proti 1 do 4 proti 4, **Zabírání bodů** se třemi oblastmi, **Souboj armád** s bombardéry a bráněnými základnami, **Vlny protivníků** a **Závod kruhy**.
 - **Libovolné ovladače.** Hráč se přidá stiskem tlačítka na kterémkoli ovladači nebo na klávesnici. Každý má vlastní letoun, barvu, osu Y a rozložení tlačítek. Ovladače se dají prohodit a vyměnit i v pauze, odpojení hru zastaví.
@@ -84,6 +88,7 @@ Stahuje se přibližně 1,2 GB. Skript nepotřebuje práva správce. Hru uloží
 | Raketa | A | F |
 | Světlice | B | C |
 | Další cíl | X | T |
+| Křídelník: útok na cíl nebo krytí, podržení: formace | stisk pravé páčky | 1 krytí, 2 útok, 3 formace |
 | Dýmovnice | Y | G |
 | Rozhlížení | pravá páčka | I J K L |
 | Kamera | kříž vpravo | B |

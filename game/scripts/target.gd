@@ -68,6 +68,7 @@ func hit(dmg: float, _at: Vector3, by: Node) -> void:
 		if kind == "balloon": visible = false
 		else:
 			sim.fx.burner(self, Vector3(0, 1.5, 0), 1.6)
+			sim.fx.scorch(global_position, radius * 2.4)
 			for m in Mats.convert(model, sim.world): pass
 			for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 				for i in mi.mesh.get_surface_count():

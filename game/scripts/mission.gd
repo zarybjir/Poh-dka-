@@ -22,7 +22,7 @@ var need := 0
 var rivals: Array[Rival] = []
 var place := 1
 var failed := ""
-var _respawn_t := -1.0
+var _back := {} # hráč -> čas do návratu
 var trick_need := {}
 var tut_i := 0
 var tut_t := 0.0
@@ -31,6 +31,23 @@ var lap_times: Array[float] = []
 var splits: Array[float] = []
 var final_t := 0.0 # výsledný čas tratě včetně penalizací
 var _boss_t := -1.0
+
+func tell(tx: String, col := Style.INK, only := -1) -> void:
+	for q in sim.seats: if only < 0 or q.idx == only: q.hud.message(tx, col)
+func goal_text(tx: String, hold := 9.0) -> void:
+	for q in sim.seats: q.hud.objective(tx, hold)
+
+## Má let smysl s křídelníkem? Jen tam, kde se bojuje a nezávodí.
+## Dá se letět ve dvou?
+static func fits(c: Dictionary) -> bool:
+	return fights(c) or c.get("mode", "") in ["free", "endless"]
+
+static func fights(c: Dictionary) -> bool:
+	if c.get("time_attack", false) or not c.get("weapons", true): return false
+	for p: Dictionary in c.get("phases", []):
+		if int(p.get("rivals", 0)) > 0: return false
+		if p.t in ["kill", "escort", "boss", "endless"] or p.has("ambush") or (p.t == "free" and int(c.get("foes", 0)) > 0): return true
+	return false
 
 func setup(s: Sim, c: Dictionary) -> void:
 	sim = s
@@ -68,10 +85,22 @@ func setup(s: Sim, c: Dictionary) -> void:
 	sim.player.spawn(pos, dir, float(sim.player.stats.vmax) * 0.72)
 	sim.allies.append(sim.player)
 	sim.checkpoint = {pos = pos, dir = dir}
+	for q in sim.seats:
+		if q.idx == 0: continue
+		# druhý hráč letí jako křídelník prvního
+		var r := dir.cross(Vector3.UP).normalized()
+		q.player.spawn(pos + r * 70.0 * q.idx - dir * 60.0 * q.idx, dir, float(q.player.stats.vmax) * 0.72)
+		sim.allies.append(q.player)
+		q.checkpoint = sim.checkpoint
+	if sim.seats.size() > 1: for q in sim.seats: q.player.label = "Hráč %d" % (q.idx + 1)
+	elif fights(cfg) and Game.opt.wingman:
+		var w := Wingman.new()
+		w.setup(sim.seats[0])
+		w.launch()
 	sim.weapons = c.get("weapons", true)
 
 func begin() -> void:
-	sim.hud.count = -1
+	for q in sim.seats: q.hud.count = -1
 	if not rivals.is_empty() or cfg.get("time_attack", false): Sfx.play("countdown_go")
 	sim.state = "play"
 	_next()
@@ -89,14 +118,14 @@ func _next() -> void:
 		return
 	ph = phases[pi]
 	objective = ph.get("text", "")
-	sim.hud.objective(objective)
+	goal_text(objective)
 	if ph.has("say"): Sfx.say(ph.say, true, 0 if ph.say == "boss" else -1)
 	if ph.has("music"): Sfx.music(ph.music)
 	match ph.t:
 		"rings":
 			sim.rings.active = true
 			limit = ph.get("limit", 0.0)
-			if not rivals.is_empty(): sim.hud.message("Start")
+			if not rivals.is_empty(): tell("Start")
 		"kill":
 			spawned.clear()
 			queue = (ph.get("waves", [ph.get("spawn", [])]) as Array).duplicate(true)
@@ -174,7 +203,7 @@ func spawn_group(g: Dictionary) -> void:
 				if maxf(absf(p.x), absf(p.z)) > 10500.0: p = pl.global_position + (Vector3(-p.x, 0, -p.z)).normalized() * 2200.0
 				p.y = maxf(maxf(reg.obstacle(p.x, p.z) + 350.0, pl.global_position.y + randf_range(-50, 250)), 0.0)
 			p += Vector3((i - n * 0.5) * 60.0, i * 18.0, i * 40.0)
-			var e := sim.spawn_plane(g.type, p, (pl.global_position - p).normalized() * Vector3(1, 0, 1), 1, skill() + float(g.get("skill", 0.0)), sim.player)
+			var e := sim.spawn_plane(g.type, p, (pl.global_position - p).normalized() * Vector3(1, 0, 1), 1, skill() + float(g.get("skill", 0.0)), sim.seats[i % sim.seats.size()].player)
 			if g.get("target", "") == "escort" and escort:
 				(e.get_meta("pilot") as Pilot).target = escort if i % 2 == 0 else sim.player
 			spawned.append(e)
@@ -214,10 +243,13 @@ func step(dt: float) -> void:
 			_phase_done()
 			return
 	if failed != "": return
-	if _respawn_t > 0.0:
-		_respawn_t -= dt
-		if _respawn_t <= 0.0: _do_respawn()
-		return
+	for q in sim.seats:
+		if not _back.has(q): continue
+		_back[q] -= dt
+		if _back[q] > 0.0: continue
+		_back.erase(q)
+		_do_respawn(q)
+	if _back.size() == sim.seats.size(): return
 	match ph.get("t", ""):
 		"rings":
 			var r := sim.rings
@@ -297,7 +329,7 @@ func _discover() -> void:
 		var d: Vector3 = p - m.p
 		if d.x * d.x + d.z * d.z < m.r * m.r and d.y < 700.0:
 			f[m.name] = true
-			sim.hud.message("Objeveno: " + Landmarks.text(m), Style.ACC)
+			tell("Objeveno: " + Landmarks.text(m), Style.ACC)
 			Sfx.play("unlock", -4.0)
 			sim.add_score(150)
 	progress = "Objevená místa: %d / %d" % [f.size(), marks.size()]
@@ -307,12 +339,13 @@ func _endless() -> void:
 	wave += 1
 	spawned.clear()
 	if wave > 1:
-		sim.player.hp = minf(sim.player.hp + sim.player.max_hp * 0.3, sim.player.max_hp)
-		sim.missiles_left = mini(sim.missiles_left + 2, sim.missiles_max)
-		sim.flares_left += 2
+		for q in sim.seats:
+			if not q.player.dead: q.player.hp = minf(q.player.hp + q.player.max_hp * 0.3, q.player.max_hp)
+			q.missiles_left = mini(q.missiles_left + 2, q.missiles_max)
+			q.flares_left += 2
 		sim.add_score(250 * wave)
 	Sfx.say("wave_start", true)
-	sim.hud.objective("Vlna %d" % wave)
+	goal_text("Vlna %d" % wave)
 	cfg.skill = clampf(0.2 + wave * 0.055, 0.2, 0.95)
 	var budget := 2 + wave
 	if wave % 5 == 0:
@@ -332,7 +365,7 @@ func _endless() -> void:
 		if _alive() > 9: break
 
 func _phase_done() -> void:
-	sim.hud.message("Splněno")
+	tell("Splněno")
 	Sfx.play("checkpoint")
 	sim.add_score(500)
 	_next()
@@ -355,7 +388,7 @@ func _ring(i: int, gold: bool) -> void:
 
 func _ring_miss(_i: int) -> void:
 	streak = 0
-	sim.hud.message("Kruh vynechán")
+	tell("Kruh vynechán")
 	Sfx.play("ring_miss")
 	Sfx.say("ring_missed")
 	splits.append(NAN) # mezičasy drží pořadí kruhů
@@ -398,21 +431,26 @@ func on_kill(t: Node3D) -> void:
 func on_ally_down(t: Node3D) -> void:
 	if t == escort: _fail("Doprovázený letoun byl sestřelen")
 
-func on_player_down() -> void:
+func on_player_down(q: Seat) -> void:
 	var lives: int = cfg.get("lives", 2)
 	if ph.get("t", "") in ["free", "tutorial"] or cfg.get("time_attack", false): lives = 9999
-	if sim.respawns < lives:
-		_respawn_t = 2.6
-		sim.hud.message("Letoun ztracen. Zbývající pokusy: %d" % (lives - sim.respawns - 1) if lives < 100 else "Letoun ztracen")
+	var used := _back.size()
+	for o in sim.seats: used += o.respawns
+	if sim.seats.size() > 1: lives += 1 # ve dvou společná zásoba pokusů
+	if used < lives:
+		_back[q] = 2.6
+		var who := "" if sim.seats.size() < 2 else q.player.label + ": "
+		tell(who + ("Letoun ztracen. Zbývající pokusy: %d" % (lives - used - 1) if lives < 100 else "Letoun ztracen"))
+	elif not _back.is_empty() or sim.seats.any(func(o: Seat) -> bool: return not o.player.dead): tell("Bez dalšího návratu do této mise", Style.RED, q.idx)
 	else: _fail("Letoun zničen")
 	streak = 0
 
-func _do_respawn() -> void:
+func _do_respawn(s: Seat) -> void:
 	var reg := sim.world.region
 	var p: Vector3 = sim.checkpoint.pos
 	var d: Vector3 = sim.checkpoint.dir
-	if ph.get("t", "") != "rings":
-		var q := sim.player.global_position
+	if ph.get("t", "") != "rings" or s.idx > 0:
+		var q := s.player.global_position
 		var c := Vector3(-q.x, 0, -q.z).normalized()
 		p = q + c * 300.0
 		d = c
@@ -432,7 +470,7 @@ func _do_respawn() -> void:
 			lift = maxf(lift, h if k < 6 else h * 0.6)
 		p.y += minf(lift, 400.0)
 		d = (tp - p).normalized() if tp.distance_to(p) > 50.0 else d
-	sim.respawn(p, d)
+	s.respawn(p, d)
 	if cfg.get("time_attack", false): pt += 5.0
 
 func _fail(why: String) -> void:
@@ -477,7 +515,7 @@ func _tut_show() -> void:
 	var tx: String = d.text
 	for k: String in ["throttle", "stick", "yaw", "boost", "brake", "fire", "missile", "target", "flare"]: tx = tx.replace("{%s}" % k, "[" + Game.glyph(k) + "]")
 	objective = tx.replace("klávesou ", "")
-	sim.hud.objective(objective, 99.0)
+	goal_text(objective, 99.0)
 	Sfx.say("tut_" + str(d.say), true)
 	match d.c:
 		"rings":

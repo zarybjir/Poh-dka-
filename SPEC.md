@@ -65,3 +65,6 @@ průlety kruhy, akrobacie a vzdušné souboje.
 - 2026-12-26: Budovy měst skládá shader ze záznamů v texturách, protože miliony stěn jako běžné sítě by se do paměti nevešly.
 - 2026-12-26: Městské mise jsou přístupné od začátku, mimo postup kampaně.
 - 2026-12-26: Tvar mraků počítá shader i procesor (`scripts/mrak.gd`) stejným vzorcem, aby proudění, námraza a viditelnost odpovídaly tomu, co je vidět.
+- 2026-12-26: Křídelníka řídí stejný umělý pilot jako protivníky, rozkazy mu jen mění cíl a režim. Jeho sestřely se počítají veliteli bez násobku, aby zapnutý křídelník nebral medaile.
+- 2026-12-26: Mise ve dvou používají běžné mise s druhým místem ve stejném týmu. Tratě, závody a časovky zůstávají pro jednoho.
+- 2026-12-26: Průstřely a utržené části počítá shader z bodů a rovin řezu, modely letadel zůstávají beze změny.

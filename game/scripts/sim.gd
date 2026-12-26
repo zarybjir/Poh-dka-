@@ -148,9 +148,11 @@ func is_seat(n: Node) -> bool: return n is Aircraft and (n as Aircraft).is_playe
 
 func player_down(s: Seat) -> void:
 	if mission is Battle: (mission as Battle).seat_down(s)
-	else: mission.on_player_down()
+	else: mission.on_player_down(s)
 
-func add_score(n: int) -> void: seats[0].add_score(n)
+## Odměna za splněný úkol se ve dvou dělí
+func add_score(n: int) -> void:
+	for q in seats: q.add_score(n / seats.size())
 func respawn(p: Vector3, d: Vector3) -> void: seats[0].respawn(p, d)
 ## Otřes z výbuchu slábne se vzdáleností od každého hráče zvlášť
 func shake_at(at: Vector3, s: float, reach: float) -> void:
@@ -178,9 +180,20 @@ func add_enemy(n: Node3D) -> void:
 	enemies.append(n)
 
 func spawn_plane(type: String, p: Vector3, dir: Vector3, team: int, skill: float, tgt: Node3D = null) -> Aircraft:
+	return spawn_ai(Planes.enemy(type), p, dir, team, skill, tgt)
+
+## Koho mají protivníci v misi napadnout: při letu ve dvou bližšího hráče
+func prey(at: Vector3) -> Aircraft:
+	var b := seats[0].player
+	for q in seats:
+		if q.team != 0 or q.player.dead: continue
+		if b.dead or q.player.global_position.distance_squared_to(at) < b.global_position.distance_squared_to(at): b = q.player
+	return b
+
+func spawn_ai(st: Dictionary, p: Vector3, dir: Vector3, team: int, skill: float, tgt: Node3D = null) -> Aircraft:
 	var a := Aircraft.new()
 	add_child(a)
-	a.setup(self, Planes.enemy(type))
+	a.setup(self, st)
 	a.team = team
 	a.spawn(p, dir, float(a.stats.vmax) * 0.75)
 	a.worth = a.stats.get("worth", 200)
@@ -253,16 +266,30 @@ func on_kill(t: Node3D, by: Node) -> void:
 	if t.team != 1:
 		mission.on_ally_down(t)
 		return
-	if by == player or by == null and player.last_hit_t >= -98.0:
-		kills += 1
-		var c := maxi(1, tricks.combo)
-		add_score(int(t.worth) * c)
-		hud.kill(t.label, int(t.worth) * c)
+	var q := seat_of(by)
+	if q == null and by == null and player.last_hit_t >= -98.0: q = seats[0]
+	var w := wing_of(by)
+	if w:
+		# sestřel křídelníka se počítá veliteli, ale bez násobku za akrobacii
+		w.kills += 1
+		var n := int(t.worth)
+		w.s.add_score(n)
+		w.s.hud.kill("Křídelník: " + t.label, n)
+	if q:
+		q.kills += 1
+		var c := maxi(1, q.tricks.combo)
+		q.add_score(int(t.worth) * c)
+		q.hud.kill(t.label, int(t.worth) * c)
 		if t.kind == "air": Sfx.say("target_destroyed")
 	mission.on_kill(t)
 
+func wing_of(n: Variant) -> Wingman:
+	if n == null or not is_instance_valid(n): return null
+	for q in seats: if q.wing and q.wing.a == n: return q.wing
+	return null
+
 func on_part_down(c: Capital, alive: int) -> void:
-	hud.message("Slabé místo zničeno. Zbývá: %d" % alive if alive > 0 else c.label + " padá")
+	mission.tell("Slabé místo zničeno. Zbývá: %d" % alive if alive > 0 else c.label + " padá")
 	if c.kind == "airship":
 		if alive == 2: Sfx.say("boss", true, 3)
 		elif alive == 0: Sfx.say("boss", true, 4)
@@ -312,10 +339,12 @@ func _tick(h: float) -> void:
 	for q in seats:
 		p0.append(q.player.global_position)
 		q.player.step(h)
+	if state == "play": for q in seats: if q.wing: q.wing.step(h)
 	for p in pilots: p.think(h) if state != "intro" else null
 	for e in enemies + allies:
 		if not is_seat(e) and not e.gone and not e in rivals: e.step(h)
 	combat.step(h)
+	fx.step(h)
 	for q in seats: q.tick(h, p0[q.idx])
 	if state == "play": mission.step(h)
 	elif state == "end":
@@ -344,7 +373,12 @@ func finish(win: bool, extra := {}) -> void:
 		q.player.in_roll = 0.0
 		q.player.in_yaw = 0.0
 	Sfx.lock_stop()
-	var r := {win = win, score = score, time = time, kills = kills, tricks = tricks.total, counts = tricks.counts, shots = combat.shots, hits = combat.hits, respawns = respawns}
+	var r := {win = win, score = 0, time = time, kills = 0, tricks = tricks.total, counts = tricks.counts, shots = combat.shots, hits = combat.hits, respawns = 0}
+	for q in seats:
+		r.score += q.score
+		r.kills += q.kills
+		r.respawns += q.respawns
+	if seats.size() > 1: r.rows = seats.map(func(q: Seat) -> Dictionary: return {name = q.player.label, score = q.score, kills = q.kills, lost = q.respawns})
 	if rings: r.merge({rings = rings.n_pass, rings_total = rings.data.size()})
 	if not mission.rivals.is_empty(): r.place = mission.place
 	r.merge(extra)
