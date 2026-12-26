@@ -33,3 +33,6 @@ static func radek() -> String:
 	if s.begins_with("stahovani") and _pid > 0 and OS.is_process_running(_pid): return t + "\nStahuje se nová verze."
 	if s == "malo-mista": return t + "\nNa novou verzi není dost volného místa."
 	return t
+## Engine se po konci hry občas zasekne při čekání na své pracovní vlákno. Uloženo už je, proces se proto po chvíli ukončí zvenku.
+static func pojistka() -> void:
+	if OS.get_name() == "Linux": OS.create_process("/bin/sh", ["-c", "sleep 5; kill -9 %d 2>/dev/null" % OS.get_process_id()])

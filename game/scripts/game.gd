@@ -235,4 +235,4 @@ func unlocked(id: String) -> bool:   # u11..u53
 	if args.has("vse"): return true
 	var i := ORDER.find(id); return i <= 0 or save.hotovo.has(ORDER[i - 1])
 const ORDER := ["u11", "u12", "u13", "u21", "u22", "u23", "u31", "u32", "u33", "u41", "u42", "u43", "u51", "u52", "u53"]
-func _exit_tree() -> void: Aktualizace.konec()
+func _exit_tree() -> void: Aktualizace.konec(); Aktualizace.pojistka()
