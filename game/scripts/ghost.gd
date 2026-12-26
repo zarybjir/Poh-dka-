@@ -11,6 +11,7 @@ var best := 0.0
 var _acc := 0.0
 var _i := 0
 var node: Node3D
+var mat: ShaderMaterial
 
 func setup(s: Sim, key: String) -> void:
 	sim = s
@@ -25,6 +26,7 @@ func setup(s: Sim, key: String) -> void:
 			node = (load(Planes.stats(d.plane, {}).model) as PackedScene).instantiate()
 			add_child(node)
 			var m := ShaderMaterial.new()
+			mat = m
 			m.shader = load("res://shaders/ghost.gdshader")
 			for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 				mi.material_override = m
@@ -49,6 +51,8 @@ func _process(dt: float) -> void:
 		var q0 := Quaternion(old[a + 4], old[a + 5], old[a + 6], old[a + 7])
 		var q1 := Quaternion(old[b + 4], old[b + 5], old[b + 6], old[b + 7])
 		node.global_transform = Transform3D(Basis(q0.slerp(q1, f)), Vector3(old[a + 1], old[a + 2], old[a + 3]).lerp(Vector3(old[b + 1], old[b + 2], old[b + 3]), f))
+		# u letadla zmizí, aby nezakrýval výhled; za tmy svítí slaběji
+		mat.set_shader_parameter("sila", minf(1.0, 0.5 / sim.world.base_exposure) * smoothstep(12.0, 45.0, node.global_position.distance_to(sim.player.global_position)))
 
 func split_delta(i: int, t: float) -> float:
 	return t - float(old_splits[i]) if i < old_splits.size() else NAN

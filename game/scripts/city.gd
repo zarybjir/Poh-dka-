@@ -59,12 +59,13 @@ func setup(w: World) -> void:
 	var rb := Region._zst(d + "cesty.zst", nr * 32)
 	var t := _wide(rb.duplicate(), nr * 4, 4)
 	m_road.set_shader_parameter("t_rec", t)
-	for c: Array in roads.chunks: _chunk(c, m_road, ROAD_REACH[int(c[1])], false)
+	for c: Array in roads.chunks: _chunk(c, m_road, ROAD_REACH[int(c[1])], _raised(c)) # mosty a nadjezdy vrhají stín
 	if ResourceLoader.exists("res://shaders/body.gdshader") and world.night > 0.0:
 		m_pts = _mat("body")
 		var nl := int(roads.lights)
 		m_pts.set_shader_parameter("t_rec", _wide(Region._zst(d + "svetla.zst", nl * 8), nl, 1))
 		for c: Array in roads.light_tiles: _chunk([c[0], 0, c[1], c[2], 380, 1160, 380, 1160, -5.0, 500.0], m_pts, 26000.0, false)
+	if Game.args.has("casy"): print("dílků silnic se stínem ", stiny, " z ", roads.chunks.size())
 	traffic = Traffic.new()
 	add_child(traffic)
 	traffic.setup(w, rb, roads, _mat("auto", false))
@@ -174,6 +175,19 @@ func _quads(n: int) -> RID:
 	RenderingServer.mesh_add_surface_from_arrays(m, RenderingServer.PRIMITIVE_TRIANGLES, a, [], {}, RenderingServer.ARRAY_FLAG_USES_EMPTY_VERTEX_ARRAY)
 	_idx[n] = m
 	return m
+
+## Vede dílek silnic vysoko nad zemí? Jen takové vrhají stín.
+func _raised(c: Array) -> bool:
+	if int(c[1]) > 2: return false
+	var ox := int(c[0]) % NT * TILE - Region.NEAR * 0.5 - PAD
+	var oz := int(c[0]) / NT * TILE - Region.NEAR * 0.5 - PAD
+	var h := -1e9
+	for j in 5:
+		for i in 5: h = maxf(h, world.region.ground(ox + lerpf(c[4], c[5], i / 4.0), oz + lerpf(c[6], c[7], j / 4.0)))
+	if float(c[9]) < h + 6.0: return false
+	stiny += 1
+	return true
+var stiny := 0
 
 func _chunk(c: Array, m: ShaderMaterial, reach: float, shadow: bool) -> void:
 	var tx := int(c[0]) % NT

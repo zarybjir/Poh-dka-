@@ -30,7 +30,7 @@ void fragment() {
 	vec3 a = COLOR.rgb;
 	float g = vnoise(vec2(UV.x, UV.y * 0.3) * 0.9) * 0.6 + vnoise(UV * 0.13 + 7.0) * 0.4;
 	a *= mix(1.0, 0.74 + 0.5 * g, 1.0 - leaf);
-	ROUGHNESS = li > 1.5 ? 0.3 : clamp(li, 0.05, 1.0); METALLIC = li > 1.5 ? 0.0 : UV2.y * 0.85; SPECULAR = 0.45;
+	ROUGHNESS = li > 1.5 ? 0.3 : clamp(li, 0.05, 1.0); METALLIC = li > 1.5 ? 0.0 : abs(UV2.y) * 0.85; SPECULAR = 0.45;
 	if (leaf > 0.0) { ROUGHNESS = 0.9; SPECULAR = 0.12; }
 	ALBEDO = a;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
@@ -39,5 +39,5 @@ void fragment() {
 	EMISSION = a * L / PI * (1.0 - METALLIC * 0.7);
 	if (li > 1.5) { float bl = li > 4.5 && li < 5.5 ? smoothstep(0.0, 0.1, fract(wtime / 1.6)) * smoothstep(0.6, 0.4, fract(wtime / 1.6)) + 0.1 : 1.0; EMISSION += lamp_kind(li) * bl * (noc * svit + 0.06 * (1.0 - noc)); }
 	AO = canyon(wpos, wpos.xz, base_y) * mix(1.0, 0.75 + 0.25 * smoothstep(0.0, 3.0, wpos.y - base_y), leaf);
-	v_sun = city_sun(wpos, wpos.xz, dist);
+	v_sun = city_sun(wpos, wpos.xz, dist) * (UV2.y < -0.005 && leaf < 0.5 ? 0.0 : 1.0); // příčníky pod mostovkou
 }

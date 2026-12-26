@@ -47,7 +47,7 @@ def stavba(dal=False):
         R = np.arange(-517, 518, 11.5); retez(m, R[np.abs(np.abs(R) - VEZ) > 5], yk, v, A(.82, .92, 1.))
     if not dal:
         pricniky(m, U, y - .5, -14.6, 14.6, 1.5, .4, OCEL)
-        for v in (-9, 0, 9): m.pruty(body(U[:-1:4], y[:-1:4] - 1.2, v), body(U[4::4], y[4::4] - 1.2, v), .35, .9, OCEL) if len(U[:-1:4]) == len(U[4::4]) else m.pruty(body(U[::4][:-1], y[::4][:-1] - 1.2, v), body(U[::4][1:], y[::4][1:] - 1.2, v), .35, .9, OCEL)
+        for v in (-9, 0, 9): m.pruty(body(U[:-1:4], y[:-1:4] - 1.2, v), body(U[4::4], y[4::4] - 1.2, v), .35, .9, stin(OCEL)) if len(U[:-1:4]) == len(U[4::4]) else m.pruty(body(U[::4][:-1], y[::4][:-1] - 1.2, v), body(U[::4][1:], y[::4][1:] - 1.2, v), .35, .9, stin(OCEL))
         # lávka pro pěší nad vozovkou (dřevo), u věží se dělí
         W = U[::4]; k = np.abs(np.abs(W) - VEZ) > 9; DR = (srgb('#8d7a60'), .9, 0.)
         for a, b in ((-527, -VEZ - 12), (-VEZ + 12, VEZ - 12), (VEZ + 12, 527)):

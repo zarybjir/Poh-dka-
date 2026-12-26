@@ -48,7 +48,8 @@ def deska_mostu(m, U, y, v0, v1, mat, t=.6, spodek=TMAVY_KOV, obruba=None):
     m.grid('pevne', np.stack([body(U, y - t, v1), body(U, y, v1)]), None, b); m.grid('pevne', np.stack([body(U, y, v0), body(U, y - t, v0)]), None, b)
     for i, k in ((0, -1), (-1, 1)):
         a, c = (v0, v1) if k < 0 else (v1, v0); m.quad('pevne', A(U[i], y[i] - t, a), A(U[i], y[i] - t, c), A(U[i], y[i], c), A(U[i], y[i], a), None, b[0], b[1:])
-def pricniky(m, U, y, v0, v1, h, w, mat): m.pruty(body(U, y - h / 2, v0), body(U, y - h / 2, v1), w, h, mat, konce=True)
+def stin(mat): return (mat[0], mat[1], -mat[2] - .01)   # zaporna kovovost = trvale ve stinu mostovky (veci.gdshader)
+def pricniky(m, U, y, v0, v1, h, w, mat): m.pruty(body(U, y - h / 2, v0), body(U, y - h / 2, v1), w, h, stin(mat), konce=True)
 def ven(m, id, nazev, y, dal, extra):
     M = MOSTY[id]; m.otoc(math.atan2(M['e'][1], M['e'][0])); m.uloz(id + ('_dal' if dal else ''))
 def zapis_most(id, nazev, H, repl, kol):
@@ -98,4 +99,4 @@ def viadukt_ocel(m, U, yf, w, mat, mr, dal, dole=-3., vrstvy=1, dy=0., vyn=()):
     for v in (-w * .62, w * .62): nosnik(m, U, yf(U) - 3.6, yf(U) - 1.1, v, mr, .5, .3, .25, 'W', 3)
     P = U[::2]; P = P[[all(abs(p - a) > b for a, b in vyn) for p in P]]; P = P[yf(P) > 6]
     for v in (-w * .62, w * .62): m.pruty(body(P, 0 * P + dole, v), body(P, yf(P) - 1, v), 1., 1., mat)
-    m.pruty(body(P, yf(P) - 4.2, -w * .62), body(P, yf(P) - 4.2, w * .62), .8, 1.2, mat)
+    m.pruty(body(P, yf(P) - 4.2, -w * .62), body(P, yf(P) - 4.2, w * .62), .8, 1.2, stin(mat))
