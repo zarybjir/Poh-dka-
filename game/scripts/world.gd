@@ -347,7 +347,7 @@ static var _det_n: Texture2DArray
 static var _relief: Texture2DArray
 static var _det_mean := PackedVector3Array()
 static var _det_size := PackedFloat32Array()
-const LAYERS := ["rock_cliff", "rock_slab", "grass_alpine", "forest_floor", "snow", "ice", "asphalt", "grass_rocky"]
+const LAYERS := ["rock_cliff", "rock_scree", "grass_alpine", "forest_floor", "snow", "ice", "asphalt", "grass_rocky"]
 
 static func _load_layers() -> void:
 	if _det_a: return
@@ -362,7 +362,7 @@ static func _load_layers() -> void:
 		var e: Dictionary = info.layers[l]
 		var m: Array = e.mean_linear
 		_det_mean.append(Vector3(m[0], m[1], m[2]))
-		_det_size.append(e.tile_m)
+		_det_size.append(8.0 if l == "rock_scree" else float(e.tile_m))
 	var rl: Array[Image] = []
 	for f in ["stena_a", "stena_b", "skala_c"]: rl.append((load("res://textures/relief_%s.png" % f) as Texture2D).get_image())
 	_relief = Texture2DArray.new()

@@ -51,6 +51,10 @@ func _ready() -> void:
 				print("let ", Time.get_ticks_msec())
 				app.sim.set_process(false)
 				for i in int(float(c[1]) * 60.0): app.sim.advance(1.0 / 60.0)
+				if c.size() > 2: # jen odehrát, bez snímku
+					app.sim.set_process(true)
+					RenderingServer.render_loop_enabled = false
+					continue
 				app.sim.set_process(true)
 				for i in 8: await get_tree().process_frame
 				await _shot(a, n)
@@ -124,6 +128,14 @@ func _ready() -> void:
 				for i in 5: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
+			"dva": # start pro dva hráče z výběru ovladačů
+				var lb: Lobby = app.screen.get_meta("lobby")
+				lb.join(0)
+				lb.join(-2)
+				for q: Dictionary in lb.slots: q.ready = true
+				lb._go = 0.1
+				while app.sim == null or app.loading != null: await get_tree().process_frame
+				print("start pro dva: místa ", app.sim.seats.size(), " týmy ", app.sim.seats.map(func(q: Seat) -> int: return q.player.team), " ", app.cur.name, " úsek ", app.cur.get("front", app.cur.get("taz", "?")))
 			"vysledek":
 				# obrazovka s výsledkem bez letu: mise, výhra
 				var w_ := c[2] == "win"
@@ -300,7 +312,10 @@ func _ready() -> void:
 				n += 1
 			"end":
 				app.sim.finish(c[1] == "win", {reason = "Zkouška"})
+				RenderingServer.render_loop_enabled = false
 				for i in 90: await get_tree().process_frame
+				RenderingServer.render_loop_enabled = true
+				for i in 4: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
 			"menu":
@@ -313,8 +328,12 @@ func _ready() -> void:
 				var q := c[1].split(",")
 				app.open_replay(q[0])
 				await get_tree().process_frame
-				app.replay.seek(app.replay.t0 + float(q[1]))
-				for i in 14: await get_tree().process_frame
+				RenderingServer.render_loop_enabled = false
+				if q.size() > 2: app.replay.seek(app.replay.rec.kills[int(q[2])].t - 2.0)
+				else: app.replay.seek(app.replay.t0 + float(q[1]))
+				for i in 60 if q.size() > 2 else 8: await get_tree().process_frame
+				RenderingServer.render_loop_enabled = true
+				for i in 6: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
 			"pause":

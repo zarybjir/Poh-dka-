@@ -505,7 +505,7 @@ void fragment() {
 			float gl = dot(alb, vec3(0.3, 0.6, 0.1));
 			vec3 gc = mix(vec3(gl), alb, 0.96) * mix(1.0, pow(min(0.085 / max(gl, 0.01), 1.0), 0.6), 0.9);
 			alb = mix(alb, max(gc, vec3(0.004)) * vec3(1.08, 1.0, 0.88), wg);
-			if (podzim > 0.0) alb = mix(alb, dot(alb, vec3(0.3, 0.6, 0.1)) * vec3(1.62, 1.05, 0.40), wg * podzim * (0.30 + 0.45 * vnoise(p / 90.0)) * smoothstep(podzim_y - 700.0, podzim_y + 500.0, wp.y + 260.0));
+			if (podzim > 0.0) alb = mix(alb, dot(alb, vec3(0.3, 0.6, 0.1)) * vec3(1.42, 1.06, 0.50), wg * podzim * (0.22 + 0.38 * vnoise(p / 90.0)) * smoothstep(podzim_y - 700.0, podzim_y + 500.0, wp.y + 260.0));
 		}
 		vec3 a = alb * c;
 		// zem pod lesem je tmavá
