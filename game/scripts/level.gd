@@ -182,7 +182,13 @@ func _ready() -> void:
 	_make_drops(); add_child(cam); add_child(Odraz.new(self))
 	for v: Dictionary in _vyhledy: v.y = v.get("y", base_y(v.x, v.z)); add_child(Obzor.new(self, v)); cam.vyhledy.append([Vector3(v.get("kam_x", v.x), v.y, v.z), v.r, v.get("sklon", 7.0), v.get("odstup", 34.0), v.get("zdvih", 3.6)])
 	cam.rusi = func() -> bool: return enemies.any(func(e): return is_instance_valid(e) and not e.dead and e.visible and e.global_position.distance_to(cam.target) < 5.5)
-	cam.jump_to(start_p); cam.current = true
+	cam.stale = Game.test and not Game.args.has("ukazky") or id == "u61"; cam.smi = func() -> bool: return not talking and _sc == 0 and not player.dead and not finished
+	cam.hybe = func() -> bool: return hraci.any(func(h): return h.vst.pohyb().length() > .3 or h.vst.drzi("skok"))
+	cam.zaber = func(o: bool) -> void:      # bonusová honička běží, tam hráče nezastavuje
+		if _sc == 0: hud.pruhy(o)
+		if not id.begins_with("u6") and (o or not talking): mraz(o)
+		if o and not id.begins_with("u6"): await get_tree().create_timer(Kamera.ZABER_MIN, false).timeout; if not talking and cam.focus == null: mraz(false)
+	cam.jump_to(start_p); cam.current = true; if cam._zab_t > 0.0: cam.zaber.call(true)
 	malba.splash(start_p, 12.0, 14.0, 1.0)
 	if styl.get("tma", false): var l := OmniLight3D.new(); l.light_color = Color(1, .85, .6); l.light_energy = 1.3; l.omni_range = 6.5; l.position = Vector3(0, 1.6, 0); player.add_child(l)
 	if styl.get("tma", false): for h in hraci.slice(1): var l2 := OmniLight3D.new(); l2.light_color = Color(1, .85, .6); l2.light_energy = .8; l2.omni_range = 5.0; l2.position = Vector3(0, 1.6, 0); h.add_child(l2)

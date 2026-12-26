@@ -93,7 +93,8 @@ static func _dotyk(m: Main) -> void:
 	l.scena(); var hot := [false]; var rec := func(): await l.rekni("u11_skok"); hot[0] = true
 	rec.call(); await cekej.call(.4); await klep.call(s * Vector2(.3, .4)); await cekej.call(.2); await klep.call(s * Vector2(.3, .4)); await cekej.call(.3); over.call("klepnutí posune rozhovor", hot[0]); l.konec_sceny()
 	prst.call(0, pk, true); prst.call(0, pk + Vector2(90, 0), true, true); await cekej.call(.2); l.scena(); await cekej.call(.2); over.call("scéna pustí páčku až s prstem, postava stojí", h.velocity.length() < .3); prst.call(0, pk, false); l.konec_sceny()
-	Game._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await cekej.call(.5); over.call("gesto Zpět otevře pauzu", t.paused); Game._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await cekej.call(.5); over.call("a znovu ji zavře", not t.paused)
+	Game._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await cekej.call(.5); over.call("gesto Zpět otevře pauzu", t.paused); var od := Time.get_ticks_msec(); while Time.get_ticks_msec() - od < 600: await t.process_frame      # skutečný čas: zaseknutý snímek emulátoru by jinak spolkl prodlevu proti dvojímu stisku
+	Game._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await cekej.call(.5); over.call("a znovu ji zavře", not t.paused)
 	var k := Kniha.new(); k.start_ = "uvod"; m.swap(k); await cekej.call(1.0); var tk := k._tok; await klep.call(s * .5); await cekej.call(.3); over.call("klepnutí obrátí stránku příběhu", k._tok > tk)
 	t.quit()
 ## Zkouška ovladačů s vloženými stisky: --obrazovka=ovladace
@@ -243,5 +244,10 @@ static func _kamera(m: Main) -> void:
 	Game.pad = true; packa.call(.35); await cekej.call(3.2); over.call("páčka mimo střed kameru nedrží", L.cam.look.length() < .01)
 	packa.call(1.0); await cekej.call(.3); over.call("rozhlédnutí dál funguje", L.cam.look.x > .5)
 	packa.call(0.0); await cekej.call(3.0); over.call("po puštění je kamera na středu", L.cam.look.length() < .01 and absf((L.cam._p - L.player.global_position).dot(Kamera.right())) < 1.3)
+	var v: Array = [L.player.global_position, 6.0, 6.0, 30.0, 4.0]; L.cam.stale = false; L.cam.vyhledy = [v]; await cekej.call(1.6); over.call("vyhlídka: záběr zešikma, postava počká", L.cam.pitch < 15.0 and L.player.frozen)
+	await cekej.call(1.0); over.call("po chvíli jde hrát", not L.player.frozen); await cekej.call(5.0); over.call("kamera se vrátí sama, i když postava stojí", L.cam.pitch > 37.0)
+	await cekej.call(1.0); over.call("podruhé se neukáže", L.cam.pitch > 37.0)
+	L.cam.vyhledy = [v.slice(0, 5)]; await cekej.call(.6); L.scena(c); await cekej.call(2.6); over.call("rozhovor záběr přeruší", L.cam.pitch > 36.0 and L.player.frozen)
+	L.konec_sceny(); await cekej.call(1.6); over.call("a po něm se záběr dokončí", L.cam.pitch < 15.0); await cekej.call(7.0); over.call("pak je volno", L.cam.pitch > 37.0 and not L.player.frozen)
 	if Game.mobil: packa.call(1.0); await cekej.call(.2); Game.pad = false; await cekej.call(.2); over.call("při dotyku se páčka neposlouchá", L.cam.look == Vector2.ZERO)
 	t.quit()
