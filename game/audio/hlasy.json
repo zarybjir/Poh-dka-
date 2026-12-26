@@ -1169,7 +1169,7 @@
  },
  "u43_prem": {
   "kdo": "jiskra",
-  "text": "Všechno je tu přemalované a barvu není kde nabrat. Co jedné věci přebývá, to druhé chybí."
+  "text": "Všechno je tu přemalované. Vezmi barvu z věci, které přebývá, a dej ji té, které chybí."
  },
  "u52_prem": {
   "kdo": "jiskra",
@@ -1177,7 +1177,7 @@
  },
  "u52_prem2": {
   "kdo": "jiskra",
-  "text": "Z téhle zelené má být fialová. Co vzít a co přidat?"
+  "text": "Tohle je zelené, ale má to být fialové. Vezmi žlutou a přidej červenou."
  },
  "prem_1": {
   "kdo": "vypravec",
