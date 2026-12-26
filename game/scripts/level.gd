@@ -205,11 +205,22 @@ func _process(dt: float) -> void:
 		var c := cam.target + Vector3(sin(time * .11) * 5.0, 0, cos(time * .16) * 2.2 - .6); var v := Vector2(c.x - _ryba.x, c.z - _ryba.y); var u := lerp_angle(_ryba.z, v.angle(), 1.0 - exp(-dt * .5)); var r := clampf(v.length() * .5, .8, 6.0); _ryba = Vector3(_ryba.x + cos(u) * r * dt, _ryba.y + sin(u) * r * dt, u); ter.mat.set_shader_parameter("ryba", Vector4(_ryba.x, _ryba.y, u, 12.0))
 	if not Game.args.has("odstup"): cam.odst = zoom if zoom > 0.0 else 31.0 if enemies.any(func(e): return is_instance_valid(e) and e is Boss and e.active and not e.dead) else 21.5 if Game.mobil else 24.5
 	_sleduj(dt)
-	cam.look = Input.get_vector("pohled_l", "pohled_p", "pohled_d", "pohled_n", .25)
+	_rozhled(dt)
 	if _sc > 0 and Input.is_action_just_pressed("pauza"): _preskoc = true; hud.advance.emit()
 	if Input.is_action_just_pressed("napoveda") and not talking and not finished: ask_hint()
 	_drops_upd()
 	if Game.diff == 0 and hint != "" and not talking: _stuck += dt; if _stuck > 75: ask_hint()
+## Rozhlédnutí pravou páčkou. Páčka, která se v klidu nevrací na střed, by kameru držela stranou: stálá malá výchylka se proto po chvíli odečte. Při hraní dotykem se páčky neposlouchají.
+var _klid := Vector2.ZERO
+var _drzi := Vector2.ZERO
+var _drzi_t := 0.0
+func _rozhled(dt: float) -> void:
+	if Game.mobil and not Game.pad: cam.look = Vector2.ZERO; return
+	var v := Input.get_vector("pohled_l", "pohled_p", "pohled_d", "pohled_n", 0.0)
+	if v.distance_to(_drzi) > .06: _drzi = v; _drzi_t = 0.0
+	_drzi_t += dt
+	if _drzi_t > 2.5 and _drzi.length() < .6: _klid = _drzi
+	var u := v - _klid; var d := u.length(); cam.look = u / d * minf(1.0, (d - .3) / .6) if d > .3 else Vector2.ZERO
 ## Kamera sleduje střed mezi hráči a podle rozestupu se oddálí. Kdo zůstane mimo obraz, toho bublina odnese k ostatním.
 func _sleduj(dt: float) -> void:
 	var zivi := hraci.filter(func(h): return not h.dead and h.nosic == null)
@@ -346,7 +357,14 @@ func fly_to_hud(p: Vector3, what: String) -> void: hud.fly(cam.unproject_positio
 ## Hádanka vyřešená: rozlije barvu; když je cíl daleko, kamera ho ukáže.
 func solved(v: Vec, r: float, far: bool) -> void:
 	malba.splash(v.global_position, r); Zvuk.play("rozliti", 1.0, -3); _stuck = 0
-	if far and not Game.test and not player.dead and not talking: cam.focus = v.global_position; mraz(true); await get_tree().create_timer(1.9, false).timeout; cam.focus = null; if not talking: mraz(false)
+	if far and (not Game.test or Game.args.has("ukazky")) and not player.dead and not talking and not vidno(v.global_position): _ukaz(v.global_position)
+## Kamera krátce ukáže místo mimo obraz. Filmové pruhy dají najevo, že se dívá schválně; rozhovor nebo další ukázka ji převezme.
+var _uk := 0
+func _ukaz(p: Vector3) -> void:
+	_uk += 1; var k := _uk; cam.focus = p; mraz(true); hud.pruhy(true); await get_tree().create_timer(1.9, false).timeout
+	if k != _uk or not is_inside_tree(): return
+	if _sc == 0: cam.focus = null; hud.pruhy(false)
+	if not talking: mraz(false)
 func wrong(_v: Vec) -> void:
 	_wrong += 1
 	if _wrong >= Hra.diff(2, 4, 99): _wrong = 0; ask_hint()

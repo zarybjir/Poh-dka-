@@ -208,6 +208,7 @@ static func screen(m: Main) -> void:
 		"kresleni": _kresleni(m); return
 		"ovladace": Game.test = true; _ovladace(m); return
 		"dotyk": _dotyk(m); return
+		"kamera": _kamera(m); return
 		"ikony": Fotograf.ikony(m); return
 		"sceny": Fotograf.sceny(m); return
 		"zaver": k = Kniha.new(); k.start_ = "zaver"
@@ -226,3 +227,21 @@ static func screen(m: Main) -> void:
 		"uvod": k = Kniha.new(); k.start_ = "uvod"
 		_: Game.save.zaver = Game.args.has("zaver_po"); k = Titul.new()
 	m.swap(k); await m.get_tree().create_timer(float(Game.args.get("cas", "1.5"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek); m.get_tree().quit()
+## Kamera: ukázka brány nesmí přerušit rozhovor, páčka mimo střed nesmí obraz držet stranou.
+static func _kamera(m: Main) -> void:
+	Game.test = true; m.play("u11"); var t := m.get_tree()
+	while Hra.L == null or not Hra.L.ready_ or Hra.L.time < 1.5: await t.process_frame
+	var L: Level = Hra.L; var over := func(n: String, ok: bool) -> void: print("res://kmr ", "OK     " if ok else "CHYBA  ", n)
+	var cekej := func(s: float) -> void: await t.create_timer(s, false).timeout
+	var a := L.player.global_position; var b := a + Vector3(14, 0, 0)
+	L._ukaz(b); await cekej.call(.5); over.call("ukázka míří na bránu", L.cam.focus == b and L.player.frozen)
+	await cekej.call(1.8); over.call("po ukázce se kamera vrátí", L.cam.focus == null and not L.player.frozen)
+	L._ukaz(b); await cekej.call(.6); var c := a + Vector3(1, 0, 0); L.scena(c); await cekej.call(1.8); over.call("rozhovor během ukázky si kameru nechá", L.cam.focus == c and L.player.frozen)
+	L.konec_sceny(); over.call("po rozhovoru je volno", L.cam.focus == null and not L.player.frozen)
+	L._ukaz(b); await cekej.call(1.0); L._ukaz(c); await cekej.call(1.3); over.call("druhou ukázku neutne první", L.cam.focus == c); await cekej.call(1.0); over.call("i druhá skončí", L.cam.focus == null)
+	var packa := func(x: float) -> void: var e := InputEventJoypadMotion.new(); e.device = 0; e.axis = JOY_AXIS_RIGHT_X; e.axis_value = x; Input.parse_input_event(e)
+	Game.pad = true; packa.call(.35); await cekej.call(3.2); over.call("páčka mimo střed kameru nedrží", L.cam.look.length() < .01)
+	packa.call(1.0); await cekej.call(.3); over.call("rozhlédnutí dál funguje", L.cam.look.x > .5)
+	packa.call(0.0); await cekej.call(3.0); over.call("po puštění je kamera na středu", L.cam.look.length() < .01 and absf((L.cam._p - L.player.global_position).dot(Kamera.right())) < 1.3)
+	if Game.mobil: packa.call(1.0); await cekej.call(.2); Game.pad = false; await cekej.call(.2); over.call("při dotyku se páčka neposlouchá", L.cam.look == Vector2.ZERO)
+	t.quit()
