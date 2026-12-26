@@ -32,6 +32,7 @@ uniform vec4 cut = vec4(0.0); // střed a poloměr skryté oblasti v souřadnic�
 #ifdef SKODA
 uniform vec4 dira[12];  // průstřely: místo na trupu a poloměr
 uniform int dir_n = 0;
+uniform bool kabina = false; // pohled z kabiny tohoto letadla
 uniform vec4 rez = vec4(1e6, 1e6, 1e6, 0.0); // kde končí levé a pravé křídlo, výška směrovky a odkud dozadu platí
 uniform int kus = 0;    // 0 letadlo bez odtržených částí, 1 až 3 jen odtržená část
 #endif
@@ -45,6 +46,8 @@ void fragment() {
 		if (kus == 0) okraj = min(e.x, min(e.y, e.z));
 		else okraj = -(kus == 1 ? e.x : (kus == 2 ? e.y : e.z));
 		if (okraj < 0.0) discard;
+		// z kabiny se nesmí ukázat vnitřek vlastního trupu, rub je vidět jen v utrženém konci
+		if (kabina && !FRONT_FACING && okraj > 1.2) discard;
 	}
 #endif
 #ifdef CUT

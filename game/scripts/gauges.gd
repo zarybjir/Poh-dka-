@@ -22,6 +22,7 @@ var _v := {}
 var _gmax := 0.0
 var _in := false
 var _cut: Array[ShaderMaterial] = []
+var _skin: Array[ShaderMaterial] = [] # povrch vlastního letadla
 
 func setup(s: Seat, pl: Aircraft) -> void:
 	sim = s
@@ -69,6 +70,7 @@ func setup(s: Seat, pl: Aircraft) -> void:
 ## Oči jsou obvykle uvnitř pilotovy helmy, která zevnitř není vidět. Kde jsou posunuté mimo ni (stats.eye),
 ## se v pohledu z kabiny hlava a ramena nevykreslují, jinak by při rozhlížení zasahovaly do obrazu.
 func _hide_pilot() -> void:
+	_skin = p.skody.mats
 	if not p.stats.has("eye"): return
 	var c := p.model.find_child("CockpitCam", true, false) as Node3D
 	var body := p.model.find_child("Body", true, false) as MeshInstance3D
@@ -92,6 +94,7 @@ func _rel(n: Node3D) -> Transform3D:
 func cockpit(on: bool) -> void:
 	if on == _in: return
 	_in = on
+	for m in _skin: m.set_shader_parameter("kabina", on)
 	for m in _cut:
 		var c: Vector4 = m.get_shader_parameter("cut")
 		c.w = 0.36 if on else 0.0
