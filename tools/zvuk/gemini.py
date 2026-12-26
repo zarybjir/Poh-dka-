@@ -1,0 +1,139 @@
+"""České hlasy z Gemini TTS (bezplatná vrstva). Jedna žádost = víc vět jedné postavy (dvojice umí jen model gemini-3.1-flash-tts-preview; gemini-3.8-flash-lite-tts čte nahlas i pokyny, nehodí se), nahrávka se podle rozpoznaných slov rozstříhá na věty.
+  python gemini.py davky                vypíše dávky a co v nich chybí
+  python gemini.py namluv 1 2 [--model=…]   pošle dávky (ukládá surový zvuk do $ZVUK_TMP/gemini, stejná dávka se neposílá dvakrát)
+  python gemini.py strihej [1 2]        rozstříhá a uloží game/audio/hlasy/<id>.ogg, vypíše věty, kterým rozpoznávač nerozumí
+  python gemini.py evidence             po střihu obnoví záznamy pro kontrola.py
+Do služby jdou jen texty z hlasy.json. Klíč doplňuje prostředí (GEMINI_API_KEY). Útrata se počítá v ucet.json, nad STROP se nic neposílá."""
+import base64, difflib, hashlib, json, os, re, sys, unicodedata, urllib.error, urllib.request
+STROP = 2.2; CENA = 9e-6; TMP = os.environ.get("ZVUK_TMP", os.path.expanduser("~/.cache/ztracene-barvy-zvuk")) + "/gemini"; os.makedirs(TMP, exist_ok=True)
+AUDIO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../game/audio"); H = json.load(open(f"{AUDIO}/hlasy.json"))
+P = {  # postava: (hlas, popis pro režii)
+ "vypravec": ("Charon", "the narrator, a kind old grandfather telling a bedtime story. Warm, deep, expressive, playful, unhurried; when interrupted he is offended, near the end he becomes dark and then moved"),
+ "jiskra": ("Leda", "Jiskra, a tiny glowing fairy who guides children. Bright, warm, cheerful girlish voice, encouraging, calm clear pace"),
+ "kankal": ("Puck", "Kaňkal, a small ink goblin, cheeky rascal with a soft heart. Young, slightly raspy, higher male voice, sincere and quiet when he confides"),
+ "jezibaba": ("Gacrux", "a very old granny, over eighty. Creaky, cracked, raspy, trembling elderly voice, sly but kind-hearted, slower pace"),
+ "sova": ("Vindemiatrix", "a wise old owl. Slow, soft, low female voice, hooting on 'hú', riddles told mysteriously"),
+ "zajic": ("Achird", "an unlucky but kind hare. Young, higher, friendly male voice, sighing"),
+ "zaba": ("Zubenelgenubi", "a fat old frog. Croaky, throaty, comical voice"),
+ "mysak": ("Sadachbia", "a tiny quick mouse. Very high, squeaky, eager voice"),
+ "permonik": ("Rasalgethi", "a jolly little old miner dwarf with a thick beard. Hearty, slightly croaky older male voice"),
+ "snehulak": ("Umbriel", "a polite, embarrassed snowman. Soft, good-natured male voice with a slight cold"),
+ "jezek": ("Iapetus", "a small snuffling hedgehog. Shy, good-hearted, slightly breathy male voice"),
+ "princezna": ("Achernar", "a young, delicate, noble ice princess. Quiet, tender female voice"),
+ "vodnik": ("Algenib", "an old grumpy water goblin. Deep, gurgling male voice, mysterious"),
+ "drak": ("Fenrir", "a huge dragon who is actually terrified. Deep, booming but frightened male voice"),
+ "rak": ("Autonoe", "a tiny little crab, relieved and shy. Small, high, thin voice"),
+ "medved": ("Alnilam", "a big sleepy bear. Very deep, slow, grumbling male voice, first eager, then full and sleepy"),
+ "kral_led": ("Enceladus", "a frozen ice king. Cold, tired, whispery deep male voice, sorrowful"),
+ "pernicek": ("Zephyr", "a small gingerbread boy. Light, cheerful, childlike voice"),
+ "anicka": ("Aoede", "Anička, a dreamy eight-year-old girl. High, gentle child voice"), "kubik": ("Laomedeia", "Kubík, a five-year-old little boy. High child voice, earnest"), "lucinka": ("Kore", "Lucinka, a confident ten-year-old girl. Brave girl's voice")}
+DETI = [[(j, [f"{k}_{j}" for k in ("pomoc", "d1", "d2", "d3")]) for j in ("anicka", "lucinka")], [("kubik", [f"{k}_kubik" for k in ("pomoc", "d1", "d2", "d3")]), ("vodnik", ["brcal_1", "brcal_2"])]]; HOTOVE = {i for d in DETI for _, L in d for i in L}      # vlastní dávky
+OPRAVY = [[("jiskra", ["u53_pecete", "sk21_3"]), ("jezibaba", ["st_u13", "volni_2"])], [("zaba", ["st_u21", "had_tecka"])]]      # model je vynechal nebo změnil
+DOTOCENE = {"lo_1", "lo_2", "ji_3"}      # přibyly později, vlastní dávka, aby se neposílalo znovu všechno
+def davky():
+    v = {k: [i for i, h in H.items() if h["kdo"] == k and i not in HOTOVE] for k in P}; pozd = [i for i in v["vypravec"] if i in DOTOCENE]; v["vypravec"] = [i for i in v["vypravec"] if i not in DOTOCENE]; D = [[("vypravec", pozd)]]
+    for k, n in (("vypravec", 2), ("jiskra", 4)): L = v[k]; q = -(-len(L)//n); D += [[(k, L[i:i+q])] for i in range(0, len(L), q)]
+    D += [[(k, v[k])] for k in "kankal jezibaba zaba mysak".split()]
+    return D + [[(a, v[a]), (b, v[b])] for a, b in (("sova", "zajic"), ("permonik", "princezna"), ("snehulak", "jezek"), ("medved", "kral_led"), ("drak", "rak"), ("vodnik", "pernicek"))] + DETI + OPRAVY
+def otisk(d): return hashlib.sha1(json.dumps([(P[k][0], [H[i]["text"] for i in L]) for k, L in d]).encode()).hexdigest()[:10]
+def ucet(t=None):
+    f = f"{TMP}/ucet.json"; d = json.load(open(f)) if os.path.exists(f) else []
+    if t: d.append(t); json.dump(d, open(f, "w"))
+    return sum(x[1] for x in d)*CENA
+def zadost(d, model):
+    dva = len(d) > 1; T = "\n\n".join((f"{k}: " if dva else "") + H[i]["text"] for k, L in d for i in L)
+    prof = "\n".join(f"{k + ' – ' if dva else 'Character in a Czech fairy-tale game for children: '}{P[k][1]}." for k, _ in d)
+    txt = f"# AUDIO PROFILE\n{prof}\n\n# DIRECTOR'S NOTES\nNative Czech speaker, standard Czech pronunciation, natural lively Czech intonation, every line acted with the emotion of its text. Fluent phrasing, no odd pauses inside sentences. The lines are separate game cues: leave a clear pause of about one second between paragraphs. Speak only the transcript, exactly once, then stop.\n\n# TRANSCRIPT\n{T}"
+    h = lambda k: {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": P[k][0]}}}
+    sc = {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [{"speaker": k, **h(k)} for k, _ in d]}} if dva else h(d[0][0])
+    b = {"contents": [{"role": "user", "parts": [{"text": txt}]}], "generationConfig": {"responseModalities": ["AUDIO"], "maxOutputTokens": int(400 + len(T)/6*25), "speechConfig": {"languageCode": "cs-CZ", **sc}}}
+    r = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", json.dumps(b).encode(), {"Content-Type": "application/json", "x-goog-api-key": os.environ.get("GEMINI_API_KEY", "dummy")})
+    return json.load(urllib.request.urlopen(r, timeout=600))
+def namluv(cisla, model):
+    D = davky()
+    for n in cisla:
+        d = D[n-1]; f = f"{TMP}/{otisk(d)}"
+        if os.path.exists(f + ".wav"): print(n, "už je"); continue
+        if ucet() > STROP: print("strop útraty"); return
+        try: o = zadost(d, model)
+        except urllib.error.HTTPError as e: print(n, model, e.code, re.sub(r"\s+", " ", e.read().decode())[:400]); return
+        except Exception as e: print(n, model, repr(e)[:200]); return
+        t = o.get("usageMetadata", {}).get("candidatesTokenCount", 0)
+        try: c = o["candidates"][0]; a = b"".join(base64.b64decode(q["inlineData"]["data"]) for q in c["content"]["parts"] if "inlineData" in q)
+        except Exception: ucet([n, t]); print(n, "bez zvuku", str(o)[:300]); continue
+        if a[:4] == b"RIFF": open(f + ".wav", "wb").write(a)
+        else:
+            import wave
+            with wave.open(f + ".wav", "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(a)
+        json.dump({"davka": d, "model": model, "konec": c.get("finishReason")}, open(f + ".json", "w")); print(n, model, len(a)//48000, "s", c.get("finishReason"), "celkem $%.3f" % ucet([n, t]), flush=True)
+holy = lambda s: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", s.lower()).encode("ascii", "ignore").decode())
+def slova(f):
+    """Rozpoznaná slova s časy, výsledek se uloží vedle nahrávky."""
+    if os.path.exists(f + ".slova"): return json.load(open(f + ".slova"))
+    from faster_whisper import WhisperModel; m = WhisperModel(os.path.dirname(TMP) + "/tts/whisper", device="cpu", compute_type="int8", cpu_threads=int(os.environ.get("VLAKEN", "2")))
+    import librosa, numpy as np; from faster_whisper import WhisperModel; m = WhisperModel(os.path.dirname(TMP) + "/tts/whisper", device="cpu", compute_type="int8", cpu_threads=int(os.environ.get("VLAKEN", "2")))
+    y, _ = librosa.load(f + ".wav", sr=16000); e = np.sqrt(np.convolve(y*y, np.ones(320)/320, "same"))[::160]; w = []; a = 0      # úseky do 24 s, řez v nejdelším tichu; v celku rozpoznávač po anglických pokynech vynechává
+    while a < len(e) - 20:
+        b = len(e)
+        if b - a > 2400:
+            q = e[a+1200:a+2400] < .006; nej = (0, 1200); k = 0
+            while k < len(q):
+                n = k
+                while n < len(q) and q[n]: n += 1
+                if n - k > nej[0]: nej = (n - k, (n + k)//2)
+                k = max(n, k + 1)
+            b = a + 1200 + nej[1]
+        s, _ = m.transcribe(np.pad(y[a*160:b*160], (0, 8000)), language="cs", word_timestamps=True, beam_size=1, condition_on_previous_text=False, vad_filter=False); w += [(q.word.strip(), float(q.start) + a/100, float(q.end) + a/100) for z in s for q in z.words]; a = b
+    json.dump(w, open(f + ".slova", "w")); return w
+def zkrat(y, SR, nej=.65):
+    """Tiché úseky uvnitř věty delší než nej (s) zkrátí na tuto délku."""
+    import numpy as np; e = np.sqrt(np.convolve(y*y, np.ones(882)/882, "same")); t = e < max(e.max()*.012, .003); d = np.flatnonzero(np.diff(np.concatenate([[0], t.astype(int), [0]]))); v = []; p = 0; x = int(.02*SR); r = np.linspace(0, 1, x)
+    for a, b in zip(d[::2], d[1::2]):
+        if a == 0 or b >= len(y) - 1 or b - a <= nej*SR: continue
+        a, b = a + int(nej*SR/2), b - int(nej*SR/2); q = y[p:a + x].copy(); q[-x:] = q[-x:]*(1 - r) + y[b - x:b]*r if b - x >= a else q[-x:]; v.append(q); p = b
+    return np.concatenate(v + [y[p:]])
+def zacatek(y, SR):
+    """Odřízne nádech a šum před první hlasitou slabikou, nechá 70 ms."""
+    import numpy as np; w = int(.03*SR); e = np.sqrt(np.convolve(y*y, np.ones(w)/w, "same")); return y[max(0, int(np.argmax(e > e.max()*10**(-26/20))) - int(.07*SR)):]
+def evidence(ids):
+    """Záznam pro kontrola.py, ať hlídá chybějící a zastaralé věty."""
+    import soundfile as sf; from postavy import otisk as o; C = f"{AUDIO}/hlasy/_hash.json"; O = {k: v for k, v in json.load(open(C)).items() if k in H} if os.path.exists(C) else {}
+    for i in ids: q = sf.info(f"{AUDIO}/hlasy/{i}.ogg"); O[i] = {"hash": o(H[i]["kdo"], H[i]["text"], i), "delka": round(q.frames/q.samplerate, 2), "cer": 0.0, "zdroj": "gemini"}
+    json.dump(O, open(C, "w"), ensure_ascii=False, indent=0, sort_keys=True)
+def strihej(cisla, zapis=True):
+    import numpy as np, librosa; from dsp import SR, hlasitost, okraje, orez, uloz
+    D = davky(); spatne = []
+    for n in cisla:
+        d = D[n-1]; f = f"{TMP}/{otisk(d)}"
+        if not os.path.exists(f + ".wav"): continue
+        x, _ = librosa.load(f + ".wav", sr=SR); w = slova(f); ids = [i for _, L in d for i in L]; e = np.sqrt(np.convolve(x*x, np.ones(882)/882, "same"))[::220] + 1e-6; dt = 220/SR
+        A = "".join(holy(H[i]["text"]) for i in ids); B = "".join(holy(q[0]) for q in w); kde = [k for k, q in enumerate(w) for _ in holy(q[0])]; mapa = {}
+        for a, b, l in difflib.SequenceMatcher(None, A, B, autojunk=False).get_matching_blocks(): mapa.update({a + j: kde[b + j] for j in range(l)})
+        # hranice mezi větami: nejdelší ticho mezi posledním slovem jedné a prvním slovem druhé
+        def ticho(a, b):
+            q = e[int(max(0, a)/dt):int(max(b, .1)/dt)]; t = q < max(q.min()*2.2, .004); nej = (0, int(np.argmin(q))); k = 0
+            while k < len(t):
+                m = k
+                while m < len(t) and t[m]: m += 1
+                if m - k > nej[0]: nej = (m - k, (m + k)//2)
+                k = max(m, k + 1)
+            return max(0, a) + nej[1]*dt
+        z = next((w[mapa[j]][1] for j in range(12) if j in mapa), 0.); meze = [ticho(z - 1.3, z + .2) if z > .8 else 0.]; p = 0      # před první větou bývají přečtené pokyny
+        for i in ids[:-1]:
+            p += len(holy(H[i]["text"])); l = next((mapa[j] for j in range(p-1, max(p-14, -1), -1) if j in mapa), None); r = next((mapa[j] for j in range(p, min(p+14, len(A))) if j in mapa), None)
+            if l is None or r is None: meze.append(None); continue
+            a, b = w[l][2] - .35, w[r][1] + .35; meze.append(ticho(min(a, b - .2), b))
+        z = next((w[mapa[j]][2] for j in range(len(A)-1, len(A)-12, -1) if j in mapa), len(x)/SR); meze.append(ticho(z - .1, z + 1.2) if len(x)/SR - z > 1.3 else len(x)/SR); p = 0      # za poslední větou občas přidá vlastní
+        for j, i in enumerate(ids):
+            t = holy(H[i]["text"]); shoda = sum((p + k) in mapa for k in range(len(t)))/len(t); p += len(t)
+            if meze[j] is None or meze[j+1] is None or meze[j+1] - meze[j] < .3: spatne.append(i); print(n, i, "nenalezeno"); continue
+            y = orez(x[int(meze[j]*SR):int(meze[j+1]*SR)].astype(float), -44, .03); y = zkrat(zacatek(y, SR), SR); T = len(y)/SR; rych = len(t)/T
+            if shoda < .8 or not 5 < rych < 21: spatne.append(i); print(n, i, "shoda %.2f, %.1f s, %.0f písmen/s" % (shoda, T, rych), H[i]["text"][:60])
+            if zapis and shoda >= .55: uloz(hlasitost(okraje(np.pad(y - y.mean(), (0, int(.06*SR))), .008, .05), -18, -1.5), f"hlasy/{i}.ogg", 4)
+    print("ke kontrole:", *spatne)
+if __name__ == "__main__":
+    a = [q for q in sys.argv[2:] if not q.startswith("--")]; D = davky(); c = [int(q) for q in a] or list(range(1, len(D) + 1)); model = next((q[8:] for q in sys.argv if q.startswith("--model=")), "gemini-3.8-flash-tts"); k = (sys.argv[1:] or ["davky"])[0]
+    if k == "davky": [print(j + 1, otisk(d), "hotovo" if os.path.exists(f"{TMP}/{otisk(d)}.wav") else "chybí", *(f"{q}:{len(L)} vět, {sum(len(H[i]['text']) for i in L)} znaků" for q, L in d)) for j, d in enumerate(D)]
+    elif k == "namluv": namluv(c, model)
+    elif k == "strihej": strihej(c)
+    elif k == "evidence": evidence(list(H))

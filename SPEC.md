@@ -57,4 +57,4 @@ Každá postava visí na nitkách role, kterou jí Vypravěč napsal. Děti ji v
 - 2026-12-26: Paleta místo jedné barvy na štětci: barvy se sbírají, přepínají, míchají u postavy a berou zpět (přání uživatele).
 - 2026-12-26: Úkoly postav vycházejí z příběhu a každý dá střípek (přání uživatele). Původní úkoly typu „najdi mrkev“ zrušeny.
 - 2026-12-26: Ve více hráčích je spolupráce nutná (přání uživatele).
-- 2026-12-26: Hlasy z Gemini TTS uživatel schválil poslechem, ve vydané hře ale nejsou. Podmínky Gemini API (znění od 23. 3. 2026) zakazují použití v aplikacích pro děti do 18 let a neříkají, zda to platí i pro předem namluvené soubory. Repozitář je veřejný. Do rozhodnutí uživatele mluví Supertonic 3.
+- 2026-12-26: Hlasy z Gemini TTS (`tools/zvuk/gemini.py`), schválené poslechem. Podmínky Gemini API (znění od 23. 3. 2026) zakazují použití v aplikacích pro děti do 18 let a neříkají, zda to platí i pro předem namluvené soubory. Uživatel o tom ví a rozhodl hlasy zveřejnit. Hra službu za běhu nevolá. Náhradní cesta: `tools/zvuk/hlasy.py` (Supertonic 3), nahrávky jsou v commitu c9c6a68.

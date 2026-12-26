@@ -117,7 +117,6 @@ Efekty, které tu nejsou uvedené, vznikly výpočtem v tools/zvuk/efekty.py.
 
 ## České hlasy
 
-Všechny věty namluvil počítač. Postavy jsou směsi přednastavených hlasů modelu, žádná nenapodobuje konkrétního člověka. Pro postavy jsou upravené (výška, tempo, melodie konců vět, bublání).
+Všechny věty namluvil počítač: **Gemini TTS**, Google (modely gemini-3.8-flash-tts a gemini-3.1-flash-tts-preview, bezplatná vrstva), přednastavené hlasy služby, žádný nenapodobuje konkrétního člověka. Nahrávky jsou rozstříhané na věty, mají zkrácené dlouhé pauzy a srovnanou hlasitost. Google si podle podmínek nenárokuje vlastnictví výstupu. Podmínky Gemini API: https://ai.google.dev/gemini-api/terms
 
-- Model řeči **Supertonic 3**, Supertone: váhy OpenRAIL-M, kód MIT, https://huggingface.co/Supertone/supertonic-3 (model ve hře není, jen hotové nahrávky)
-- Kontrola srozumitelnosti (ve hře není): Whisper large-v3-turbo, OpenAI, MIT; wav2vec2-lv-60-espeak-cv-ft, Meta, Apache License 2.0; espeak-ng v balíčku piper-tts a Praat v balíčku praat-parselmouth, GPL 3
+- Kontrola srozumitelnosti (ve hře není): Whisper large-v3-turbo, OpenAI, MIT
