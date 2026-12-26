@@ -19,7 +19,7 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 - **Tažení.** Nová položka v hlavní nabídce pro jednoho i dva hráče. Mapa oblasti je rozdělená na jedenáct úseků s frontou, která se posouvá podle výsledků bitev. Protivník mezitím chystá vlastní útoky, takže se před každým letem volí mezi útokem a obranou. Letiště dodávají letouny, sklady a údolí zásoby, stanice odhalují záměry protivníka. Ubíhají dny, mění se počasí i roční období. Sedm oblastí, tři obtížnosti, postup se ukládá po každé bitvě.
 - **Vzlet a přistání.** Letiště v horských údolích a letadlová loď s brzdicími lany a katapulty. Podvozek se vysouvá sám, sestup ukazují světla u dráhy, po dosednutí přijde hodnocení. Zastavení na dráze opraví letoun a doplní rakety i během mise. Šest nových misí a volba začátku na dráze ve volném letu.
-- **Záznam letu.** Po letu i v pauze se dá celý let přehrát z filmových kamer, zpomalit, přetočit nebo si kameru vést ručně. Poslední sestřel mise se ukáže zpomaleně, dá se to vypnout v nastavení.
+- **Záznam letu.** Po letu i v pauze se dá celý let přehrát z filmových kamer, zpomalit, přetočit nebo si kameru vést ručně. Poslední sestřel mise se ukáže zpomaleně i s výbuchem a odletujícími kusy, dá se to vypnout v nastavení.
 - **Podzim a zima.** Zlaté modříny, zbarvené listnáče a borůvčí na podzim, zasněžená údolí v zimě. Volba je ve volném letu, období mají i některé tratě a mise.
 - **Denní výzva.** Každý den jiná trať, směr, počasí, období a letoun, stejné pro všechny. Počítá se nejlepší čas dne a řada dnů s výzvou.
 - **Krajina reaguje na nízký let.** Nad hladinou zůstává brázda a tříšť, ze země se zvedá prach nebo sníh, z korun stromů listí.

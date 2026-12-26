@@ -338,6 +338,47 @@ func _ready() -> void:
 				for i in 6: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
+			"sestrel": # celá mise bez kreslení, pak zpomalený poslední sestřel tak, jak ho ukáže hra
+				while app.sim == null or app.loading != null:
+					await get_tree().process_frame
+				RenderingServer.render_loop_enabled = false
+				app.sim.set_process(false)
+				# první skutečný sestřel ukončí misi vítězstvím; celá by bez grafické karty trvala dlouho
+				while app.sim.state != "end":
+					for i in 60:
+						app.sim.advance(1.0 / 60.0)
+						if app.sim.rec.kills.is_empty(): continue
+						for k in 24: app.sim.advance(1.0 / 60.0)
+						if app.sim.state != "end": app.sim.finish(true)
+						break
+					await get_tree().process_frame
+					print("odehráno ", app.sim.time, " s, ", Time.get_ticks_msec())
+				app.sim.set_process(true)
+				print("konec mise ", Time.get_ticks_msec())
+				for i in 120: if app.replay == null: await get_tree().process_frame
+				print("přehrávání ", Time.get_ticks_msec())
+				if app.replay == null:
+					print("CHYBA: záběr se nespustil, výhra ", app.cur.get("result", {}).get("win", "?"))
+					continue
+				var rp: Replay = app.replay
+				var kt: float = rp.rec.kills[-1].t
+				var real := 0.0
+				for x: float in [-1.6, -0.35, 0.06, 0.35, 0.8, 1.6]:
+					while is_instance_valid(rp) and rp.t - kt < x:
+						if rp.t - kt > x - 0.25 or rp.t > kt - 0.25: RenderingServer.render_loop_enabled = true
+						if rp.t > kt - 0.5 and rp.t < kt + 1.0: real += get_process_delta_time()
+						await get_tree().process_frame
+					if not is_instance_valid(rp): break
+					print("sestřel %+.2f s, rychlost %.2f, částice %.2f, kamera od cíle %.0f m" % [rp.t - kt, rp.speed, app.sim.fx.rate, rp.cam.global_position.distance_to(rp.rec.pos(rp.rec.kills[-1].who, rp.t))])
+					await _shot(a, n)
+					n += 1
+				print("1,5 s záznamu trvalo ", real, " s")
+				while app.replay != null: await get_tree().process_frame
+				RenderingServer.render_loop_enabled = true
+				print("po záběru: částice ", app.sim.fx.rate, " stav ", app.sim.state)
+				for i in 12: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
 			"pause":
 				app.pause()
 				for i in 4: await get_tree().process_frame

@@ -110,6 +110,7 @@ func _process(dt: float) -> void:
 	var want := 0.3 if slow else 1.0
 	if _shot.get("kind", "") == "kill" and not manual and t > _shot.k - 0.55 and t < _shot.k + 1.1: want = 0.26
 	speed = move_toward(speed, want, dt * 3.5)
+	sim.fx.set_rate(speed)
 	advance(dt * speed)
 	_black.color.a = maxf(_black.color.a - dt * 4.0, 0.0)
 	_title.text = "Poslední sestřel" if brief else ("Záznam letu   %s / %s" % [Style.time(t - t0), Style.time(t1 - t0)] + ("   zpomaleně" if slow else ""))
@@ -146,6 +147,7 @@ func seek(x: float) -> void:
 	_shot = {}
 	sim.combat.clear()
 	for k: int in _puppet.keys(): _drop(k)
+	sim.fx.wipe()
 	_ei = 0
 	while _ei < rec.events.size() and rec.events[_ei][0] < t: _ei += 1
 	# trosky a spáleniště z dřívějška
@@ -377,6 +379,8 @@ func finish() -> void:
 		if not (sim.is_seat(n) or n in sim.enemies or n in sim.allies): n.visible = false
 	sim.combat.clear()
 	sim.combat.ghost = false
+	sim.fx.wipe()
+	sim.fx.set_rate(1.0)
 	for q in sim.seats:
 		for m in q.muzzle: m.visible = false
 		Sfx.player_gun(false, false, q.idx)

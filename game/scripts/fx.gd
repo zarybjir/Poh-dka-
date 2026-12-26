@@ -102,6 +102,7 @@ func _puff_mat(s0: float, s1: float, v: float, opts: Dictionary) -> ParticleProc
 
 func puffs(mat: ShaderMaterial, n: int, life: float, s0: float, s1: float, v: float, opts := {}) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
+	_tempo(p)
 	p.amount = maxi(1, n)
 	p.lifetime = life
 	p.one_shot = opts.get("one", true)
@@ -161,6 +162,7 @@ func plates(at: Vector3, v: Vector3, n: int) -> void:
 		st.set_material(m)
 		_plate_mesh = st.commit()
 	var p := GPUParticles3D.new()
+	_tempo(p)
 	p.amount = n
 	p.lifetime = 3.0
 	p.one_shot = true
@@ -334,6 +336,38 @@ func ground_burst(at: Vector3, s: float) -> void:
 	d.global_position = at
 	d.emitting = true
 
+## Rychlost všech částic: zpomalený záznam zpomalí i oheň, kouř a jiskry
+var rate := 1.0
+func set_rate(k: float) -> void:
+	if is_equal_approx(k, rate): return
+	rate = k
+	for p: GPUParticles3D in get_tree().get_nodes_in_group("castice"): p.speed_scale = k
+	for t in _flashes: if t.is_valid(): t.set_speed_scale(k)
+
+## Skok v čase: zmizí kouř, stopy i odletující kusy z jiné chvíle
+func wipe() -> void:
+	for e in _pieces:
+		if is_instance_valid(e.n): (e.n as Node3D).queue_free()
+		if is_instance_valid(e.trail): (e.trail as Trail).finish()
+	_pieces.clear()
+	for p: GPUParticles3D in get_tree().get_nodes_in_group("castice"):
+		if p.one_shot:
+			p.visible = false
+			p.queue_free()
+		else:
+			var em := p.emitting
+			p.restart()
+			p.emitting = em
+	for r: Trail in get_tree().get_nodes_in_group("stopy"): r.wipe()
+	for t in _flashes: t.kill()
+	_flashes.clear()
+	for l in lights: l.visible = false
+
+func _tempo(p: GPUParticles3D) -> void:
+	p.speed_scale = rate
+	p.add_to_group("castice")
+
+var _flashes: Array[Tween] = []
 func flash(at: Vector3, e: float) -> void:
 	var l := lights[_li]
 	_li = (_li + 1) % lights.size()
@@ -341,6 +375,9 @@ func flash(at: Vector3, e: float) -> void:
 	l.visible = true
 	l.light_energy = e * minf(1.0, 0.45 / w.base_exposure) # za tmy je expozice delší
 	var t := create_tween()
+	t.set_speed_scale(rate)
+	_flashes = _flashes.filter(func(x: Tween) -> bool: return x.is_valid())
+	_flashes.append(t)
 	t.tween_property(l, "light_energy", 0.0, 0.45).set_ease(Tween.EASE_OUT)
 	t.tween_callback(func() -> void: l.visible = false)
 
@@ -362,6 +399,7 @@ func _spark_mat(v: float) -> ParticleProcessMaterial:
 
 func sparks(at: Vector3, n: int, v: float) -> void:
 	var p := GPUParticles3D.new()
+	_tempo(p)
 	p.amount = maxi(n, 1)
 	p.lifetime = 0.8
 	p.one_shot = true
@@ -427,6 +465,7 @@ func wash(a: Aircraft, agl: float, water: bool, on: bool, seat := 0) -> void:
 ## Listí a jehličí zvednuté z korun: drobné otáčející se lístky
 func _leaves() -> GPUParticles3D:
 	var p := GPUParticles3D.new()
+	_tempo(p)
 	p.amount = 520
 	p.lifetime = 3.4
 	p.fixed_fps = 0

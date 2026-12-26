@@ -31,6 +31,7 @@ func setup(w: World, c: Color, width0: float, width1: float, life_: float, glow 
 	cast_shadow = SHADOW_CASTING_SETTING_OFF
 	custom_aabb = AABB(Vector3.ONE * -30000, Vector3.ONE * 60000)
 	top_level = true
+	add_to_group("stopy")
 	global_transform = Transform3D.IDENTITY
 
 func feed(p: Vector3, on: bool, dt: float) -> void:
@@ -82,6 +83,12 @@ func _build(head: Vector3, ha: float) -> void:
 	arr[Mesh.ARRAY_TEX_UV] = uv
 	arr[Mesh.ARRAY_TEX_UV2] = uv2
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arr)
+
+func wipe() -> void:
+	pts.clear()
+	ages.clear()
+	alph.clear()
+	am.clear_surfaces()
 
 func finish() -> void:
 	ended = true
