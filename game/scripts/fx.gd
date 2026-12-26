@@ -245,6 +245,7 @@ func scorch(at: Vector3, size: float) -> void:
 	var x := n.cross(Vector3.FORWARD).normalized()
 	d.global_transform = Transform3D(Basis(x, n, x.cross(n)) * Basis(Vector3.UP, randf() * TAU), Vector3(at.x, w.region.surface(at.x, at.z), at.z))
 	_marks.append(d)
+	if sim.rec: sim.rec.ev("show", [d])
 	if _marks.size() > 14: (_marks.pop_front() as Decal).queue_free()
 
 ## Vrak na místě dopadu: ohořelý trup bez křídel, hoří a kouří
@@ -282,6 +283,7 @@ func wreck(a: Aircraft) -> void:
 	tw.tween_callback(func() -> void:
 		if is_instance_valid(ps[0]): ps[0].emitting = false)
 	_wrecks.append(n)
+	if sim.rec: sim.rec.ev("show", [n])
 	if _wrecks.size() > 5: (_wrecks.pop_front() as Node3D).queue_free()
 
 ## Trosky a spáleniště vykreslené předem za načítací obrazovkou; uklízí se spolu s ostatními zkušebními uzly
@@ -307,6 +309,7 @@ func _far(at: Vector3) -> bool:
 	return sim.near_cam(at) > 9000.0
 
 func explosion(at: Vector3, s: float, ground: bool) -> void:
+	if sim.rec: sim.rec.ev("boom", [at, s, ground])
 	if _far(at): return
 	var f := puffs(m_fire, 16, 1.1 + s * 0.25, 3.4 * s, 10.5 * s, 14.0 * s, {er = 1.9 * s, aspeed = 1.0, damp = 9.0, alpha = 1.0, fin = 0.01})
 	f.global_position = at
@@ -375,6 +378,7 @@ func sparks(at: Vector3, n: int, v: float) -> void:
 	p.emitting = true
 
 func spark(at: Vector3) -> void:
+	if sim.rec: sim.rec.ev("spark", [at])
 	if _far(at): return
 	sparks(at, 7, 22.0)
 	Sfx.play3d("bullet_hit_metal", at)
@@ -386,25 +390,121 @@ func ground_hit(at: Vector3, water: bool) -> void:
 	p.global_position = at
 	p.emitting = true
 
-## Tříšť z hladiny, prach nebo sníh zvířený velmi nízkým letem
+## Co zvíří velmi nízký let: tříšť z hladiny, prach nebo sníh ze země, listí a sníh z korun stromů
 var _wash: Array[GPUParticles3D] = []
+var _track := [Vector4.ZERO, Vector4.ZERO]
+var _track_k := Vector2.ZERO
 func wash(a: Aircraft, agl: float, water: bool, on: bool, seat := 0) -> void:
 	if DisplayServer.get_name() == "headless": return
-	while _wash.size() < seat * 2 + 2:
+	var winter := w.winter > 0.5
+	while _wash.size() < seat * 3 + 3:
 		for m: ShaderMaterial in [m_water, m_snow]:
-			var p := puffs(m, 300, 0.85, 0.35, 3.4, 11.0, {one = false, expl = 0.0, dir = Vector3.UP, spread = 62.0, grav = Vector3(0, -9.0, 0), alpha = 0.20, er = 5.5, inh = 0.62, damp = 1.0, fin = 0.12, box = 260.0})
+			var p := puffs(m, 420, 1.05, 0.35, 4.2, 12.0, {one = false, expl = 0.0, dir = Vector3.UP, spread = 64.0, grav = Vector3(0, -8.0, 0), alpha = 0.24, er = 6.0, inh = 0.58, damp = 1.2, fin = 0.12, box = 260.0})
 			p.emitting = false
 			_wash.append(p)
-	var k := 1.0 - smoothstep(7.0, 24.0, agl)
-	for i in 2:
-		var p := _wash[seat * 2 + i]
-		p.emitting = on and k > 0.05 and a.speed > 35.0 and (i == 0) == water
+		_wash.append(puffs(m_snow, 260, 2.2, 0.5, 5.0, 7.0, {one = false, expl = 0.0, dir = Vector3.UP, spread = 80.0, grav = Vector3(0, -3.0, 0), alpha = 0.26, er = 8.0, inh = 0.35, damp = 1.6, fin = 0.12, box = 260.0}) if winter else _leaves())
+		_wash[-1].emitting = false
+	var at := a.global_position + a.fwd() * 5.0
+	var inside := maxf(absf(at.x), absf(at.z)) < 12000.0
+	var wood := 0.0 if water or not inside else w.region.mask(at.x, at.z).r
+	var fast := on and a.speed > 30.0
+	var near := 1.0 - smoothstep(7.0, 26.0, agl)
+	var tops := (1.0 - smoothstep(24.0, 46.0, agl)) * smoothstep(0.15, 0.5, wood)
+	var k := [near if water else 0.0, near * (1.0 - tops) if not water else 0.0, tops]
+	for i in 3:
+		var p := _wash[seat * 3 + i]
+		p.emitting = fast and k[i] > 0.05
 		if not p.emitting: continue
-		p.amount_ratio = k
-		var at := a.global_position + a.fwd() * 5.0
-		p.global_position = Vector3(at.x, w.region.obstacle(at.x, at.z) + 0.4, at.z)
+		p.amount_ratio = k[i]
+		p.global_position = Vector3(at.x, w.region.obstacle(at.x, at.z) + (0.4 if i < 2 else 13.0), at.z)
+	# brázda na hladině se dopočítá přímo ve vzhledu vody
+	var f := Vector2(a.vel.x, a.vel.z).normalized()
+	_track[seat] = Vector4(at.x, at.z, f.x, f.y)
+	_track_k[seat] = move_toward(_track_k[seat], near if water and fast else 0.0, 0.05)
+	w.terrain.mat.set_shader_parameter("stopa_a" if seat == 0 else "stopa_b", _track[seat])
+	w.terrain.mat.set_shader_parameter("stopa_k", _track_k)
+
+## Listí a jehličí zvednuté z korun: drobné otáčející se lístky
+func _leaves() -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.amount = 520
+	p.lifetime = 3.4
+	p.fixed_fps = 0
+	p.interpolate = false
+	p.randomness = 0.5
+	p.visibility_aabb = AABB(Vector3.ONE * -260.0, Vector3.ONE * 520.0)
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ParticleProcessMaterial.new()
+	m.direction = Vector3.UP
+	m.spread = 75.0
+	m.initial_velocity_min = 4.0
+	m.initial_velocity_max = 15.0
+	m.inherit_velocity_ratio = 0.42
+	m.gravity = Vector3(w.wind.x * 0.4, -2.4, w.wind.z * 0.4)
+	m.damping_min = 2.0
+	m.damping_max = 5.0
+	m.angle_min = -180.0
+	m.angle_max = 180.0
+	m.angular_velocity_min = -420.0
+	m.angular_velocity_max = 420.0
+	m.particle_flag_rotate_y = true
+	m.turbulence_enabled = true
+	m.turbulence_noise_strength = 3.0
+	m.turbulence_noise_scale = 6.0
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	m.emission_sphere_radius = 8.0
+	m.scale_min = 0.5
+	m.scale_max = 1.3
+	var g := Gradient.new()
+	if w.autumn > 0.5:
+		g.offsets = PackedFloat32Array([0.0, 0.35, 0.7, 1.0])
+		g.colors = PackedColorArray([Color(0.62, 0.34, 0.03), Color(0.55, 0.20, 0.03), Color(0.68, 0.46, 0.05), Color(0.36, 0.13, 0.03)])
+	else:
+		g.offsets = PackedFloat32Array([0.0, 0.6, 1.0])
+		g.colors = PackedColorArray([Color(0.10, 0.15, 0.03), Color(0.16, 0.20, 0.05), Color(0.24, 0.18, 0.08)])
+	var gt := GradientTexture1D.new()
+	gt.gradient = g
+	m.color_initial_ramp = gt
+	p.process_material = m
+	var q := QuadMesh.new()
+	q.size = Vector2(0.26, 0.16) if w.autumn > 0.5 else Vector2(0.18, 0.08)
+	var s := StandardMaterial3D.new()
+	s.vertex_color_use_as_albedo = true
+	s.cull_mode = BaseMaterial3D.CULL_DISABLED
+	s.roughness = 0.8
+	s.backlight_enabled = true
+	s.backlight = Color(0.5, 0.4, 0.2)
+	s.albedo_texture = _leaf_tex()
+	s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	q.material = s
+	p.draw_pass_1 = q
+	add_child(p)
+	return p
+
+static var _leaf: ImageTexture
+static func _leaf_tex() -> ImageTexture:
+	if _leaf: return _leaf
+	var im := Image.create(32, 20, false, Image.FORMAT_RGBA8)
+	for y in 20:
+		for x in 32:
+			var u := (x + 0.5) / 32.0
+			var v := absf((y + 0.5) / 10.0 - 1.0)
+			var h := 0.95 * pow(sin(PI * pow(u, 0.75)), 0.8)
+			im.set_pixel(x, y, Color(1, 1, 1, 1.0 if v < h else 0.0) * Color(1, 1, 1) if v > 0.12 else Color(0.72, 0.72, 0.72, 1.0 if v < h else 0.0))
+	im.generate_mipmaps()
+	_leaf = ImageTexture.create_from_image(im)
+	return _leaf
+
+## Obláček z pneumatik při dosednutí
+func tyre(at: Vector3, v: Vector3) -> void:
+	if sim.rec: sim.rec.ev("tyre", [at, v])
+	if _far(at): return
+	var k := puffs(m_smoke, 12, 1.1, 0.4, 2.6, 3.0, {damp = 3.0, alpha = 0.5, fin = 0.05, grav = Vector3(w.wind.x * 0.1, 0.8, w.wind.z * 0.1)})
+	k.global_position = at + v * 0.02
+	k.emitting = true
 
 func flak(at: Vector3) -> void:
+	if sim.rec: sim.rec.ev("flak", [at])
 	if _far(at): return
 	var f := puffs(m_fire, 3, 0.35, 1.5, 6.0, 3.0, {alpha = 1.0, fin = 0.01, aspeed = 0.6})
 	f.global_position = at

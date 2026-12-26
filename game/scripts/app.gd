@@ -18,6 +18,7 @@ var _perf_t := 0.0
 var _view_t := 0.0
 var _pace_sig := ""
 var photo: Photo
+var replay: Replay
 var pending := {} # mise pro dva, která čeká na výběr ovladačů
 var updater: Updater
 var fade: ColorRect
@@ -135,7 +136,7 @@ func _show() -> void:
 	if hangar: hangar.focus(s)
 
 func _unhandled_input(e: InputEvent) -> void:
-	if photo: return
+	if photo or replay: return
 	if sim and sim.state in ["play", "pause"]:
 		if e.is_action_pressed("pause"):
 			if sim.state == "play": pause()
@@ -195,6 +196,41 @@ func open_photo() -> void:
 		photo = null
 		resume())
 
+## Záznam letu z pauzy nebo z výsledků; po skončení se vrátí stejná obrazovka
+func open_replay(from: String) -> void:
+	if busy or replay or sim == null: return
+	stack = []
+	_show()
+	if from == "pause":
+		get_tree().paused = false
+		AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), false)
+	replay = Replay.new()
+	add_child(replay)
+	replay.setup(sim)
+	await replay.closed
+	replay.queue_free()
+	replay = null
+	if from == "pause":
+		get_tree().paused = true
+		AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), true)
+	stack = [from]
+	_show()
+
+## Zpomalený záběr sestřelu, kterým mise skončila
+func _last_kill() -> void:
+	var r := sim.rec
+	if not Game.opt.last_kill or r.kills.is_empty() or DisplayServer.get_name() == "headless": return
+	var k: Dictionary = r.kills[-1]
+	var mine := false
+	for q in sim.seats: if k.by == r.index(q.player) or q.wing and q.wing.a and k.by == r.index(q.wing.a): mine = true
+	if not mine or r.clock - k.t > 5.0 or not r.pos(k.who, k.t).is_finite(): return
+	replay = Replay.new()
+	add_child(replay)
+	replay.setup(sim, k.t - 2.4, k.t + 1.9, true)
+	await replay.closed
+	replay.queue_free()
+	replay = null
+
 func quit_flight(to := "") -> void:
 	if busy: return
 	busy = true
@@ -242,7 +278,8 @@ func start(m: Dictionary) -> void:
 	cfg.quality = Game.quality()
 	cfg.view = Game.detail()
 	cfg.plane = Game.save.plane if not Game.args.has("plane") else Game.args.plane
-	cfg.upgrades = Game.upgrades(cfg.plane)
+	if cfg.get("stock", false) and not Game.args.has("plane"): cfg.plane = m.plane # denní výzva má letoun předepsaný
+	cfg.upgrades = {} if cfg.get("stock", false) else Game.upgrades(cfg.plane)
 	world = World.new()
 	updater.flying = true
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -427,13 +464,24 @@ func _over(r: Dictionary) -> void:
 	var id := str(cur.get("id", ""))
 	var best_id := id + ("_dva" if sim.seats.size() > 1 else "") # ve dvou se vede vlastní rekord
 	if sim.seats[0].wing: r.wing = sim.seats[0].wing.kills
-	if r.has("battle"): pass
+	if cur.has("tazeni"):
+		var d: Dictionary = sv.tazeni
+		var lost := 0
+		for q: Dictionary in r.battle.rows: lost += int(q.lost)
+		var won: bool = r.battle.winner == 0
+		r.front = Tazeni.apply(d, int(cur.tazeni.i), won, r.kills, lost)
+		r.credits += 300 if won else 0
+		if int(d.over) == 1:
+			r.credits += [3000, 4500, 6500][int(d.diff)]
+			sv.tazeni_v = int(sv.get("tazeni_v", 0)) + 1
+	elif r.has("battle"): pass
 	elif cur.get("time_attack", false) and r.win:
 		r.time = sim.mission.final_t
 		r.medal = sim.mission.medal(r)
 		r.record = sim.ghost.save_if_best(r.time, sim.mission.splits)
 		var b: float = sv.best.get(id, 0.0)
 		if b == 0.0 or r.time < b: sv.best[id] = r.time
+		if cur.has("day"): r.streak = Game.daily_done(cur.day)
 	elif cur.get("mode", "") == "endless":
 		r.wave = sim.mission.wave
 		r.record = r.score > sv.best.get(best_id, 0.0)
@@ -454,7 +502,10 @@ func _over(r: Dictionary) -> void:
 	if Game.args.has("mission"):
 		print("VÝSLEDEK ", r)
 	var s0 := sim
-	await get_tree().create_timer(3.2).timeout
+	await get_tree().create_timer(2.2).timeout
+	if sim == null or sim != s0: return
+	if r.win: await _last_kill()
+	else: await get_tree().create_timer(1.0).timeout
 	if sim == null or sim != s0: return
 	cur.result = r
 	stack = ["result"]

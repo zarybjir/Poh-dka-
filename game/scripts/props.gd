@@ -10,6 +10,7 @@ var cabins: Array[Dictionary] = []
 var falls: Array[ShaderMaterial] = []
 var _mist: ShaderMaterial
 var sock: Node3D
+var radars: Array[Node] = []
 var cable: Array[Vector3] = []
 var t := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -19,6 +20,10 @@ func setup(world: World) -> void:
 	reg = w.region
 	if DisplayServer.get_name() == "headless": return
 	_rng.seed = 7
+	for f in w.fields:
+		if f.deck: _ship(f)
+		_papi(f)
+	if reg.city: return # město má vlastní vybavení
 	if reg.meta.has("airfield"): _airfield(reg.meta.airfield)
 	_boats()
 	if reg.id == "hallstatt": _cable(Vector2(5600, -920), Vector2(4830, 700), 5)
@@ -115,6 +120,76 @@ func _airfield(a: Dictionary) -> void:
 		x.visibility_range_end = 2500.0
 		add_child(x)
 
+## Letadlová loď
+func _ship(f: Field) -> void:
+	var n := _glb("carrier")
+	if n == null: return
+	add_child(n)
+	n.global_transform = f.ship
+	var tm := w.terrain.mat as ShaderMaterial
+	tm.set_shader_parameter("lod_a", Vector4(f.ship.origin.x, f.ship.origin.z, f.ship.basis.x.x, f.ship.basis.x.z))
+	tm.set_shader_parameter("lod_on", 1.0)
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false): m.extra_cull_margin = 20.0
+	if w.night > 0.4:
+		# palubní reflektory z nástavby: přistávací pruh, příď a samotná věž
+		for q: Array in [[Vector3(18, 34, 6), Vector3(-10, 17, 62), 55.0, 1.0], [Vector3(18, 34, -16), Vector3(-14, 17, -48), 55.0, 1.0], [Vector3(18, 36, -4), Vector3(-14, 17, 4), 58.0, 0.55], [Vector3(-2, 19, 4), Vector3(24, 32, -4), 40.0, 0.35]]:
+			var l := SpotLight3D.new()
+			n.add_child(l)
+			l.position = q[0]
+			l.basis = Basis.looking_at(q[1] - q[0], Vector3.UP)
+			l.spot_angle = q[2]
+			l.spot_range = 150.0
+			l.spot_attenuation = 0.8
+			l.spot_angle_attenuation = 0.7
+			l.light_color = Color(1.0, 0.82, 0.58)
+			l.light_energy = 32.0 * float(q[3]) * w.night
+			l.light_specular = 0.4
+			l.shadow_enabled = false
+	for i in 3: radars.append(n.find_child("Radar_%d" % (i + 1), true, false))
+
+## Sestupová světla vedle bodu dotyku; na lodi optický systém s pohyblivou koulí
+func _papi(f: Field) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var add := func(p: Vector3, a: float, k: float, c := Color.WHITE) -> void:
+		for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			st.set_color(c)
+			st.set_uv(q)
+			st.set_uv2(Vector2(a, k))
+			st.add_vertex(p)
+	if f.deck:
+		if f.lens == Vector3.INF: return
+		for i in 5:
+			for s: float in [-1.0, 1.0]: add.call(f.lens + f.right * s * (1.6 + i * 0.7), 0.0, 1.0, Color(0.05, 1.0, 0.25))
+		add.call(f.lens, 0.0, 2.0)
+		for i in 18:
+			# osa a okraje přistávacího pruhu
+			for s: float in [-1.0, 0.0, 1.0]: add.call(f.pos + f.dir * f.length * (i / 17.0 - 0.5) + f.right * f.width * 0.5 * s + Vector3(0, 0.15, 0), 0.0, 3.0, Color(0.35, 0.34, 0.3) if s != 0.0 else Color(0.25, 0.4, 0.9))
+	else:
+		for s: float in [-1.0, 1.0]:
+			for i in 4:
+				var p := f.pos + f.dir * (f.aim() - f.length * 0.5) + f.right * s * (f.width * 0.5 + 8.0 + i * 5.0)
+				p.y = reg.ground(p.x, p.z) + 0.7
+				add.call(p, f.slope + [-0.9, -0.35, 0.35, 0.9][3 - i], 0.0)
+		for i in 11:
+			# práh zelený, konec červený
+			var x := f.right * (i / 10.0 - 0.5) * f.width
+			for e: float in [-1.0, 1.0]:
+				var p := f.pos + f.dir * e * f.length * 0.5 + x
+				p.y = reg.ground(p.x, p.z) + 0.45
+				add.call(p, 0.0, 3.0, Color(0.05, 0.9, 0.2) if e < 0.0 else Color(0.9, 0.04, 0.02))
+	var n := MeshInstance3D.new()
+	n.mesh = st.commit()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/papi.gdshader")
+	m.set_shader_parameter("smer", f.dir)
+	m.set_shader_parameter("jas", 0.5 if w.moon else 1.6)
+	m.set_shader_parameter("dal", 0.55 * smoothstep(0.3, 1.0, w.night))
+	n.material_override = w.register(m)
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.extra_cull_margin = 30.0
+	add_child(n)
+
 func _boats() -> void:
 	var ws: Array = reg.meta.get("water", [])
 	var spots: Array[Array] = []
@@ -138,7 +213,7 @@ func _boats() -> void:
 		boats.append({n = n, p = s[0], a = _rng.randf() * TAU, y = float(s[1]), v = 6.0 if s[2] else (2.5 if kind == "boat_sail" else 4.0), tn = 0.0, look = 260.0 if s[2] else 90.0, ph = _rng.randf() * 9.0, sail = kind == "boat_sail"})
 
 func _open(p: Vector2, r: float) -> bool:
-	if not reg.is_water(p.x, p.y): return false
+	if not w.sail(p.x, p.y, 60.0): return false
 	for k in 8:
 		var q := p + Vector2.from_angle(k * TAU / 8.0) * r
 		if not reg.is_water(q.x, q.y): return false
@@ -315,6 +390,7 @@ func _fall(c: Vector2, off: float, foam: Texture2D, wid: float) -> void:
 func step(dt: float) -> void:
 	t += dt
 	for m in falls: m.set_shader_parameter("wtime", fmod(w.wtime, 3600.0))
+	for i in radars.size(): if radars[i]: (radars[i] as Node3D).rotation.y = -t * [0.6, 0.95, 1.7][i]
 	if sock: sock.global_rotation.y = atan2(-w.wind.z, w.wind.x) + sin(t * 1.3) * 0.12 + sin(t * 3.1) * 0.05
 	for b in boats:
 		b.tn -= dt
@@ -322,9 +398,9 @@ func step(dt: float) -> void:
 			b.tn = 0.4
 			var f := Vector2.from_angle(b.a) * float(b.look)
 			b.turn = 0.0
-			if not reg.is_water(b.p.x + f.x, b.p.y + f.y) or maxf(absf(b.p.x + f.x), absf(b.p.y + f.y)) > 11500.0:
+			if not w.sail(b.p.x + f.x, b.p.y + f.y) or maxf(absf(b.p.x + f.x), absf(b.p.y + f.y)) > 11500.0:
 				var l := Vector2.from_angle(b.a - 0.9) * float(b.look)
-				b.turn = -0.12 if reg.is_water(b.p.x + l.x, b.p.y + l.y) else 0.12
+				b.turn = -0.12 if w.sail(b.p.x + l.x, b.p.y + l.y) else 0.12
 		b.a += float(b.get("turn", 0.0)) * dt
 		b.p += Vector2.from_angle(b.a) * float(b.v) * dt
 		var n: Node3D = b.n

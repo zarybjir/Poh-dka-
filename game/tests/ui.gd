@@ -106,6 +106,15 @@ func _ready() -> void:
 				for i in 5: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
+			"taz": # taz:oblast,odehraných bitev[,hráčů]: stav tažení a snímky mapy
+				var q := c[1].split(",")
+				var d := Tazeni.fresh(q[0], 1, int(q[2]) if q.size() > 2 else 1, 77)
+				for i in int(q[1]):
+					var x := Tazeni.reach(d, 0)
+					Tazeni.apply(d, x[i % x.size()], i % 4 != 2, 5, 1)
+				if i_(q, 3) == 1: d.over = 1
+				d.seen = true
+				Game.save.tazeni = d
 			"hraci": # výběr ovladačů s dvěma přihlášenými hráči
 				var lb: Lobby = app.screen.get_meta("lobby")
 				lb.join(0)
@@ -214,7 +223,9 @@ func _ready() -> void:
 				n += 1
 			"nizko":
 				# rychlý let zadanou výšku nad zemí ve směru letu: výška, počet kroků
-				while app.sim == null or app.sim.state == "intro": await get_tree().process_frame
+				while app.sim == null or app.loading != null: await get_tree().process_frame
+				RenderingServer.render_loop_enabled = false
+				while app.sim.state == "intro": await get_tree().process_frame
 				var a_: Aircraft = app.sim.player
 				var hd: Vector3 = a_.fwd()
 				hd.y = 0.0
@@ -232,13 +243,44 @@ func _ready() -> void:
 					var bq := Basis.looking_at(hd, Vector3.UP)
 					a_.global_transform = Transform3D(bq, q)
 					a_.vel = hd * float(a_.stats.vmax)
-					app.sim._cam_rot = bq.get_rotation_quaternion()
-					app.sim._near_ground(1.0 / 60.0)
-					app.sim._camera(1.0 / 60.0)
+					app.sim.seats[0]._cam_rot = bq.get_rotation_quaternion()
+					app.sim.seats[0]._near_ground(1.0 / 60.0)
+					app.sim.seats[0]._camera(1.0 / 60.0)
 					app.sim.world.update(app.sim.cam.global_position, 1.0 / 60.0)
-					if i > int(c[2]) - 14: await get_tree().process_frame
+					if i > int(c[2]) - 24: RenderingServer.render_loop_enabled = true
+					if i > int(c[2]) - 24: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
+			"pris":
+				# přistání s botem: vzdálenosti k bodu dotyku, 0 = zastavení; záporná = pohled zboku ve stejné vzdálenosti
+				while app.sim == null or app.loading != null: await get_tree().process_frame
+				RenderingServer.render_loop_enabled = false
+				while app.sim.state == "intro": await get_tree().process_frame
+				app.sim.set_process(false)
+				var al: Aircraft = app.sim.player
+				for dd in c[1].split(","):
+					var dist := absf(float(dd))
+					for i in 60 * 400:
+						app.sim.advance(1.0 / 60.0)
+						if app.sim.state != "play": break
+						var fl: Field = app.sim.mission._land_field()
+						if fl == null: continue
+						var ah := fl.aim() - fl.local(al.global_position).x
+						if dist > 0.0 and ah < dist and ah > dist - 120.0 and app.sim.seats[0].bot._leg == 1: break
+						if dist == 0.0 and al.gear.field and al.speed < 14.0: break
+					for i in 90: app.sim.seats[0]._camera(1.0 / 30.0)
+					app.sim.set_process(true)
+					RenderingServer.render_loop_enabled = true
+					for i in 10: await get_tree().process_frame
+					app.sim.set_process(false)
+					if dd.begins_with("-"):
+						var side := al.global_position + al.global_transform.basis.x * 9.0 - al.global_transform.basis.z * 7.0 + Vector3(0, 0.6, 0)
+						app.sim.cam.global_transform = Transform3D(Basis.looking_at(al.global_position - side, Vector3.UP), side)
+						app.sim.world.update(side, 1.0 / 60.0)
+						for i in 4: await get_tree().process_frame
+					await _shot(a, n)
+					n += 1
+					RenderingServer.render_loop_enabled = false
 			"faze":
 				# přeskočí na další fázi mise
 				for e: Node3D in app.sim.enemies.duplicate(): e.queue_free()
@@ -264,6 +306,17 @@ func _ready() -> void:
 			"menu":
 				app.open_menu()
 				for i in 20: await get_tree().process_frame
+			"fokus":
+				var fo := get_viewport().gui_get_focus_owner()
+				print("fokus ", app.stack, " ", (fo.tooltip_text if fo is Button and (fo as Button).text == "" else fo.get("text")) if fo else "nic", " ", fo.name if fo else "", " ", fo.global_position if fo else "")
+			"zaznam": # zaznam:odkud,sekunda: přehrávání záznamu letu
+				var q := c[1].split(",")
+				app.open_replay(q[0])
+				await get_tree().process_frame
+				app.replay.seek(app.replay.t0 + float(q[1]))
+				for i in 14: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
 			"pause":
 				app.pause()
 				for i in 4: await get_tree().process_frame
@@ -287,3 +340,5 @@ func _shot(a: Dictionary, n: int) -> void:
 	print("kresleno ", Time.get_ticks_msec())
 	get_viewport().get_texture().get_image().save_png("%s/%s%d.png" % [a.get("out", "/tmp"), a.get("pre", "u"), n])
 	print("snímek ", n)
+
+func i_(q: PackedStringArray, k: int) -> int: return int(q[k]) if q.size() > k else 0

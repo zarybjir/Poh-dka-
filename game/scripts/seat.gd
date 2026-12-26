@@ -110,10 +110,13 @@ func setup() -> void:
 	player.team = team
 	player.assist = prefs.get("assist", Game.opt.assist)
 	Planes.apply_paint(player, id, def.get("paint", -1))
+	player.gear = Gear.new()
+	player.gear.setup(player, self)
 	gauges = Gauges.new()
 	player.model.add_child(gauges)
 	gauges.setup(self, player)
 	missiles_max = st.get("missiles", 4)
+	missiles_max += int(sim.cfg.get("extra_missiles", 0))
 	missiles_left = missiles_max
 	flares_left = st.get("flares", 6)
 	for g in player.guns:
@@ -325,13 +328,14 @@ func _player_env(dt: float) -> void:
 	# varování před terénem
 	var sp := maxf(player.speed, 20.0)
 	var ahead := p + player.vel * 2.6
-	pull_up = p.y > world.region.obstacle(p.x, p.z) and ahead.y < world.region.obstacle(ahead.x, ahead.z) + 8.0 and player.vel.y < -sp * 0.10 or world.region.raycast(p, player.vel / sp, sp * 2.4) > 0.0
+	var landing: bool = player.gear.field != null or (player.gear.ext > 0.5 and player.gear.near and player.gear.dist < 2600.0 and not player.gear.k.get("fixed", false)) or (player.gear.near and player.gear.dist < 1500.0 and player.throttle < 0.6)
+	pull_up = not landing and p.y > world.region.obstacle(p.x, p.z) and ahead.y < world.region.obstacle(ahead.x, ahead.z) + 8.0 and player.vel.y < -sp * 0.10 or world.region.raycast(p, player.vel / sp, sp * 2.4) > 0.0
 	_warn_t -= dt
 	if pull_up and _warn_t < 0.0:
 		_warn_t = 0.8
 		Sfx.play("warning_pullup", -4.0)
 		if agl < 60.0: Sfx.say("low_altitude")
-	if player.stalled and player.speed < float(player.stats.vstall) * 1.2: Sfx.say("stall")
+	if player.stalled and not player.gear.field and player.speed < float(player.stats.vstall) * 1.2: Sfx.say("stall")
 	# přetížení
 	if Game.opt.gforce:
 		black = clampf(black + (maxf(player.g_load - 6.8, 0.0) * 0.20 - 0.35) * dt, 0.0, 0.85)
@@ -359,6 +363,13 @@ func _player_env(dt: float) -> void:
 func _collide() -> void:
 	var p := player.global_position
 	var reg := world.region
+	for f in world.fields:
+		if f.deck and f.blocks(p):
+			last_cause = "srážka"
+			crash()
+			return
+	var gr := player.gear
+	if gr.field or (gr.near and gr.near.over(p) and p.y > gr.near.height(p)): return # podvozek řeší dotyk sám
 	var h := reg.obstacle(p.x, p.z)
 	var b := player.global_transform.basis
 	var lowest := h
@@ -424,6 +435,7 @@ func respawn(p: Vector3, dir: Vector3) -> void:
 	player.repair()
 	player.boost = 1.0
 	player.throttle = 0.8
+	player.gear.reset()
 	player.spawn(p, dir, float(player.stats.vmax) * 0.7)
 	missiles_left = maxi(missiles_left, missiles_max / 2)
 	flares_left = maxi(flares_left, 3)
@@ -474,7 +486,7 @@ func _near_ground(dt: float) -> void:
 		_pass_cd = 0.7
 		Sfx.play("near_pass", lerpf(-3.0, -15.0, clampf(_clr / 48.0, 0.0, 1.0)), randf_range(0.85, 1.2))
 	_clr = c
-	fx.wash(player, agl, reg.is_water(p.x, p.z), on, idx)
+	fx.wash(player, agl, reg.is_water(p.x, p.z), on and player.gear.field == null, idx)
 
 ## Svislý úhel záběru podle tvaru výřezu, aby široký pruh nebyl roztažený a úzký výřez neukazoval málo
 func _fit(f: float) -> float:
@@ -532,7 +544,11 @@ func _camera(dt: float) -> void:
 		cam.global_position = t.origin + o + b * nz
 		cam.global_transform.basis = b * look * Basis(Vector3.RIGHT, -0.055)
 	var gy := world.region.obstacle(cam.global_position.x, cam.global_position.z) + 1.5
+	for f in world.fields: if f.deck and cam_mode != 1 and f.over(cam.global_position): gy = maxf(gy, f.pos.y + 1.5)
 	if cam.global_position.y < gy: cam.global_position.y = gy
+
+## Kamera hned za letadlem, bez dojíždění
+func snap_cam() -> void: _cam_rot = player.global_transform.basis.get_rotation_quaternion()
 
 func _on_damage(_a: Aircraft, d: float) -> void:
 	hud.hurt = minf(hud.hurt + d * 0.03, 1.0)

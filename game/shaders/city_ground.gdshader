@@ -26,6 +26,7 @@ uniform float ny = 1.0;
 uniform int quality = 2;
 uniform vec3 sun_col = vec3(1.0);
 uniform vec3 water_deep : source_color = vec3(0.012, 0.045, 0.05);
+#include "hladina.gdshaderinc"
 varying vec3 wp;
 
 float water_h(vec2 p) { return h_range.x + textureLod(t_water, p / NEAR_SIZE + 0.5, 0.0).r * h_range.y; }
@@ -92,6 +93,8 @@ void fragment() {
 		vec2 wv = (nA * 0.45 * f1 + nB * 0.35 * f1 * f1 + nC * 0.45 + nD * 0.3) * 0.15 * wind * gust * mix(0.55, 1.0, calm);
 		float nearw = 1.0 - smoothstep(40.0, 420.0, vd);
 		wv += ((texture(t_wn_b, (p + vec2(wtime * 0.9, -wtime * 0.5)) / 6.3).rg * 2.0 - 1.0) * 0.6 + nB) * 0.075 * nearw;
+		vec3 st = stopa(p, stopa_a, stopa_k.x) + stopa(p, stopa_b, stopa_k.y);
+		wv += st.xy;
 		vec3 wn = normalize(vec3(wv.x, 1.0, wv.y));
 		float depth = clamp(sd * 0.22, 0.0, 14.0) * (ny > 0.5 ? 1.0 : 0.55) + 0.2;
 		vec3 sea = ny > 0.5 ? vec3(0.018, 0.034, 0.030) : vec3(0.006, 0.048, 0.066);
@@ -124,11 +127,15 @@ void fragment() {
 				}
 				pt = t; t += max((s.y - h) * 0.7, 5.0 + t * 0.03) * (0.85 + 0.3 * dith);
 			}
+			if (lod_on > 0.0 && distance(p, lod_a.xy) < 900.0) {
+				vec4 lo = lod_odraz(p, r);
+				if (lo.x > 0.0) refl = vec4(vec3(0.24, 0.26, 0.27) * (sky_amb * 0.8 + sun_col * max(dot(lo.yzw, sun_dir), 0.0) / PI) * mix(1.0, 0.5, noc), 1.0);
+			}
 		}
 		float foam = texture(t_foam, p / 13.0 + wv).r;
 		float shore = (1.0 - smoothstep(0.0, 1.6 + foam * 2.0, sd)) * 0.55;
 		float fl = texture(t_foam, vec2(p.x + p.y * 0.35, p.y * 0.42) / 23.0 + wv * 0.6).r * smoothstep(0.42, 0.75, vnoise(p / vec2(46.0, 17.0)));
-		float fm = clamp(shore * smoothstep(0.35, 0.7, foam) + smoothstep(0.50, 0.85, fl) * mix(0.05, 0.22, smoothstep(0.9, 1.6, wind)) * (1.0 - smoothstep(180.0, 900.0, vd)), 0.0, 1.0);
+		float fm = clamp(shore * smoothstep(0.35, 0.7, foam) + smoothstep(0.50, 0.85, fl) * mix(0.05, 0.22, smoothstep(0.9, 1.6, wind)) * (1.0 - smoothstep(180.0, 900.0, vd)) + st.z, 0.0, 1.0);
 		ALBEDO = mix(col, vec3(0.7), fm);
 		ROUGHNESS = mix(mix(0.05, 0.15, 1.0 - f1) * (0.7 + 0.5 * gust), 0.7, fm);
 		SPECULAR = 0.35; METALLIC = 0.0;

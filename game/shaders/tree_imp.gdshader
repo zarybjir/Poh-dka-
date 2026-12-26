@@ -7,6 +7,8 @@ uniform float noc = 0.0;
 vec3 lamp_light(vec3 wp, float h) { vec3 g = sqrt(texture(t_glow, wp.xz / NEAR_SIZE + 0.5).rgb); return g * 7.0 * noc * exp(-h / 9.0); }
 
 #include "tree_common.gdshaderinc"
+#include "podzim.gdshaderinc"
+varying flat vec4 lis;
 #include "lit_light.gdshaderinc"
 uniform sampler2D t_a : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D t_n : filter_linear_mipmap, repeat_disable;
@@ -53,6 +55,7 @@ varying vec4 ml;
 varying flat float seam;
 varying float csh; // stín mraků je proti stromu obrovský, stačí ve vrcholech
 void vertex() {
+	lis = vec4(0.0);
 	// dlaždice nemá žádné vrcholy, jen pořadová čísla: místo v mřížce a roh čtverce
 	int nr = VERTEX_ID >> 2, corner = VERTEX_ID & 3;
 	vec2 uv0 = vec2(corner == 1 || corner == 2 ? 1.0 : 0.0, corner > 1 ? 1.0 : 0.0);
@@ -137,6 +140,7 @@ void vertex() {
 			hgt = clamp((wp.y - base.y) / (z.y * S * 0.9), 0.0, 1.0);
 			rot = vec2(cos(yaw), sin(yaw));
 			tint = tf(h2, 4u);
+			lis = jesen(sp, tf(h2, 12u), tint);
 		} else ok = false;
 	}
 	wpos = wp;
@@ -159,6 +163,7 @@ void fragment() {
 	vec3 t = normalize(n.rgb * 2.0 - 1.0);
 	t = vec3(t.x * rot.x + t.z * rot.y, t.y, -t.x * rot.y + t.z * rot.x);
 	if (!FRONT_FACING) {}
+	if (lis.a > 0.0) a.rgb = obarvi(a.rgb, lis);
 	a.rgb = mix(a.rgb, vec3(0.60, 0.65, 0.71), snowy * 0.38 * smoothstep(0.10, 0.65, t.y) * n.a);
 	NORMAL = normalize((VIEW_MATRIX * vec4(t, 0.0)).xyz);
 	float self_ = mix(0.42, 1.0, smoothstep(0.05, 0.75, hgt));

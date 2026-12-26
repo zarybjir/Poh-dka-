@@ -197,7 +197,7 @@ func _lamps(dir: String) -> void:
 	if ny: _group("semafor", sig, 160.0, 700.0)
 
 func _open(p: Vector2, r: float) -> bool:
-	if not w.region.is_water(p.x, p.y): return false
+	if not w.sail(p.x, p.y, 60.0): return false
 	for k in 8:
 		var q := p + Vector2.from_angle(k * TAU / 8.0) * r
 		if maxf(absf(q.x), absf(q.y)) > 11900.0 or not w.region.is_water(q.x, q.y): return false
@@ -237,9 +237,9 @@ func step(dt: float) -> void:
 		if b.tn <= 0.0:
 			b.tn = 0.8
 			b["turn"] = 0.0
-			if not w.region.is_water(b.p.x + f.x * b.look, b.p.y + f.y * b.look) or maxf(absf(b.p.x), absf(b.p.y)) > 11700.0:
+			if not w.sail(b.p.x + f.x * b.look, b.p.y + f.y * b.look) or maxf(absf(b.p.x), absf(b.p.y)) > 11700.0:
 				var l := Vector2(sin(b.a - 0.8), -cos(b.a - 0.8)) * float(b.look)
-				b["turn"] = -1.0 if w.region.is_water(b.p.x + l.x, b.p.y + l.y) else 1.0
+				b["turn"] = -1.0 if w.sail(b.p.x + l.x, b.p.y + l.y) else 1.0
 		b.a += float(b.get("turn", 0.0)) * dt * minf(4.0 / sqrt(float(b.look)), 0.5)
 		b.p += f * float(b.v) * dt
 		var n: Node3D = b.n

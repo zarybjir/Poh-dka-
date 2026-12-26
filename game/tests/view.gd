@@ -6,7 +6,7 @@ func _ready() -> void:
 	add_child(w)
 	var t0 := Time.get_ticks_msec()
 	RenderingServer.render_loop_enabled = false
-	await w.build({region = a.get("region", "hallstatt"), weather = a.get("weather", "polojasno"), sun_elev = float(a.get("elev", "35")), sun_az = float(a.get("az", "215")), winter = float(a.get("winter", "0")), quality = int(a.get("q", "2")), snow_line = float(a.get("snow", "2700")), night = a.has("noc")})
+	await w.build({region = a.get("region", "hallstatt"), weather = a.get("weather", "polojasno"), sun_elev = float(a.get("elev", "35")), sun_az = float(a.get("az", "215")), winter = float(a.get("winter", "0")), autumn = float(a.get("autumn", "0")), quality = int(a.get("q", "2")), snow_line = float(a.get("snow", "2700")), night = a.has("noc")})
 	RenderingServer.render_loop_enabled = true
 	print("build ms ", Time.get_ticks_msec() - t0, " sun_col ", w.sun_col, " amb ", w.amb, " exp ", w.env.tonemap_exposure)
 	var cam := Camera3D.new()

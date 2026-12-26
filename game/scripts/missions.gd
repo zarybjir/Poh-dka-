@@ -108,17 +108,41 @@ const CITIES := [
 		phases = [{t = "kill", text = "Zničení bezpilotních letounů", waves = [[{type = "drone", n = 4}], [{type = "drone", n = 4, dist = 2800.0}, {type = "fighter", n = 1, dist = 3200.0}], [{type = "drone", n = 3}, {type = "fighter", n = 2, dist = 3200.0}]]}]},
 ]
 
+## Vzlety a přistání, přístupné od začátku
+const LANDINGS := [
+	{id = "pr_obertraun", name = "Přistání v Obertraunu", region = "hallstatt", weather = "jasno", sun_elev = 24.0, sun_az = 232.0, music = "flight_alps", weapons = false, approach = 4200.0, off = 160.0, lives = 3,
+		desc = "Sestup údolím k dráze letiště Obertraun. Vedle dráhy svítí sestupová světla: dvě bílá a dvě červená znamenají správný úhel, samá bílá vysokou polohu a samá červená nízkou.", medals = [0, 1700, 2150],
+		phases = [{t = "land", text = "Přistání a zastavení na dráze"}]},
+	{id = "pr_okruh", name = "Vzlet a návrat", region = "eiger", autumn = 1.0, weather = "polojasno", sun_elev = 30.0, sun_az = 200.0, music = "flight_alps", weapons = false, start_field = 0, lives = 3,
+		desc = "Vzlet z Interlakenu, stoupání nad jezera a návrat na stejnou dráhu.", medals = [0, 2300, 2700],
+		phases = [{t = "takeoff", text = "Vzlet a stoupání", up = 350.0}, {t = "land", text = "Návrat a přistání na dráze"}]},
+	{id = "pr_zima", name = "Ferleiten v zimě", region = "glockner", weather = "sněžení", sun_elev = 18.0, sun_az = 170.0, music = "flight_winter", weapons = false, approach = 4500.0, off = -120.0, lives = 3,
+		desc = "Přistání v hlubokém údolí za sněžení a poryvů větru.", medals = [0, 1700, 2150],
+		phases = [{t = "land", text = "Přistání a zastavení na dráze"}]},
+	{id = "pr_lod", name = "Paluba v zálivu", region = "newyork", weather = "polojasno", sun_elev = 22.0, sun_az = 250.0, music = "flight_fjord", weapons = false, approach = 4000.0, off = 100.0, lives = 3,
+		desc = "Letadlová loď kotví v zálivu před Manhattanem. Letoun na úhlové palubě zachytí brzdicí lano. Po minutí lan je potřeba přidat plný tah a přiblížení opakovat.", medals = [0, 1600, 2100],
+		phases = [{t = "land", text = "Přistání na palubě a zachycení lana"}]},
+	{id = "pr_lod_noc", name = "Noční paluba", region = "dubaj", weather = "jasno", night = true, sun_elev = 40.0, sun_az = 200.0, music = "flight_fjord", weapons = false, start_field = 0, lives = 3,
+		desc = "Vzlet katapultem a návrat na palubu v noci. Sestup vede optický systém na levé straně paluby.", medals = [0, 2200, 2650],
+		phases = [{t = "takeoff", text = "Start katapultem a stoupání", up = 250.0}, {t = "land", text = "Návrat na palubu"}]},
+	{id = "pr_lod_fjord", name = "Paluba ve fjordu", region = "geiranger", weather = "bouře", sun_elev = 22.0, sun_az = 230.0, music = "combat_2", weapons = false, approach = 3600.0, field = 1, off = -80.0, lives = 3,
+		desc = "Loď kotví mezi stěnami Geirangerfjordu. Přistání za bouře a silných poryvů.", medals = [0, 1500, 2000],
+		phases = [{t = "land", field = 1, text = "Přistání na palubě"}]},
+]
+## Plochy k přistání podle oblasti, první má pořadí 0
+const FIELDS := {"hallstatt": ["Obertraun"], "glockner": ["Ferleiten"], "geiranger": ["Eidsvatnet", "Letadlová loď"], "eiger": ["Interlaken"], "zion": ["Rockville Bench"], "newyork": ["Letadlová loď"], "dubaj": ["Letadlová loď"]}
+
 const RACES := [
 	{id = "cas_jezero", name = "Okruh na jezeře", region = "hallstatt", weather = "jasno", sun_elev = 30.0, sun_az = 145.0, route = LAKE_LOOP, count = 14, laps = 2, closed = true, start_o = 900.0, medals = [0, 0, 0],
 		desc = "Dva okruhy nízko nad hladinou. Průhledný letoun ukazuje nejlepší dosavadní jízdu."},
 	{id = "cas_mraky", name = "Nad mořem mraků", region = "hallstatt", weather = "moře", sun_elev = 16.0, sun_az = 235.0, route = MRAKY, count = 24, desc = "Trať stoupá nad hladinu mraků a zase se do ní noří. V mraku vede k dalšímu kruhu jen značka na displeji."},
-	{id = "cas_gosau", name = "Gosau – Hallstatt", region = "hallstatt", weather = "polojasno", sun_elev = 20.0, sun_az = 240.0, route = GOSAU, count = 26, desc = "Od Gosauských jezer přes ledovec Hallstätter Gletscher a zpět dolů k jezeru."},
+	{id = "cas_gosau", name = "Gosau – Hallstatt", region = "hallstatt", autumn = 1.0, weather = "polojasno", sun_elev = 20.0, sun_az = 240.0, route = GOSAU, count = 26, desc = "Od Gosauských jezer přes ledovec Hallstätter Gletscher a zpět dolů k jezeru."},
 	{id = "cas_pasterze", name = "Pasterze", region = "glockner", weather = "jasno", sun_elev = 22.0, sun_az = 200.0, route = PASTERZE, count = 24, desc = "Údolím vzhůru na ledovec a přes sedlo k přehradám."},
 	{id = "cas_hochtor", name = "Hochtor", region = "glockner", weather = "polojasno", sun_elev = 12.0, sun_az = 230.0, route = FUSCHER, count = 26, desc = "Podél vysokohorské silnice z Fuschského údolí do Heiligenblutu."},
 	{id = "cas_fjord", name = "Fjord", region = "geiranger", weather = "jasno", sun_elev = 18.0, sun_az = 270.0, route = FJORD, count = 28, weave = 120.0, desc = "Celá délka fjordu od severu až do Geirangeru."},
 	{id = "cas_eidsdal", name = "Eidsdal", region = "geiranger", weather = "zataženo", sun_elev = 30.0, sun_az = 180.0, route = EIDSDAL, count = 28, desc = "Údolím k útesům a prudce dolů na hladinu fjordu."},
-	{id = "cas_zion", name = "Zion", region = "zion", weather = "jasno", sun_elev = 20.0, sun_az = 250.0, route = "zion_canyon", agl = 48.0, count = 26, desc = "Celý kaňon Zion od Springdale k Temple of Sinawava."},
-	{id = "cas_lauterbrunnen", name = "Lauterbrunnen", region = "eiger", weather = "jasno", sun_elev = 30.0, sun_az = 200.0, route = "lauterbrunnen", agl = 55.0, count = 28, desc = "Celé údolí mezi stěnami od Zweilütschinen pod Schmadribach."},
+	{id = "cas_zion", name = "Zion", region = "zion", autumn = 1.0, weather = "jasno", sun_elev = 20.0, sun_az = 250.0, route = "zion_canyon", agl = 48.0, count = 26, desc = "Celý kaňon Zion od Springdale k Temple of Sinawava."},
+	{id = "cas_lauterbrunnen", name = "Lauterbrunnen", region = "eiger", winter = 1.0, weather = "jasno", sun_elev = 30.0, sun_az = 200.0, route = "lauterbrunnen", agl = 55.0, count = 28, desc = "Celé údolí mezi stěnami od Zweilütschinen pod Schmadribach."},
 	{id = "cas_jungfrau", name = "Jungfraujoch", region = "eiger", weather = "jasno", sun_elev = 17.0, sun_az = 255.0, route = "jungfraujoch", agl = 110.0, count = 26, desc = "Po Velkém Aletschském ledovci do sedla a prudce dolů přes severní stěny."},
 	{id = "cas_eastriver", name = "East River", region = "newyork", weather = "jasno", sun_elev = 34.0, sun_az = 150.0, route = "mosty", count = 28, desc = "Od Sochy Svobody po hladině pod čtyřmi mosty až k Randallovu ostrovu."},
 	{id = "cas_pristav", name = "Newyorský přístav", region = "newyork", weather = "polojasno", night = true, sun_elev = 35.0, sun_az = 200.0, route = "pristav", count = 26, desc = "Noční trať kolem Sochy Svobody, po řece Hudson a mezi věžemi dolního Manhattanu."},
@@ -131,13 +155,61 @@ const RACE_T := {"cas_mraky": [230, 180, 150], "cas_jezero": [300, 236, 198], "c
 const TUTORIAL := {id = "vycvik", name = "Výcvik", region = "hallstatt", weather = "jasno", sun_elev = 40.0, sun_az = 160.0, music = "flight_alps", start = [2300, -7600, 550, 175], medals = [0, 0, 0],
 	desc = "Základy řízení, průlety kruhy, střelba a akrobacie. Letoun lze ztratit bez omezení počtu pokusů.", phases = [{t = "tutorial", text = ""}]}
 
+## Tratě pro denní výzvu navíc k časovkám: [oblast, trasa, název, výška nad zemí]
+const DAY_EXTRA := [
+	["eiger", "eiger_nordwand", "Pod severní stěnou Eigeru", 80.0], ["eiger", "sefinental", "Sefinental", 70.0], ["eiger", "luetschine", "Lütschinental", 70.0], ["eiger", "rottal", "Rottal pod Jungfrau", 80.0],
+	["zion", "narrows", "The Narrows", 60.0], ["zion", "parunuweap", "Parunuweap", 55.0], ["zion", "left_fork", "Levá větev North Creek", 60.0], ["zion", "right_fork", "Pravá větev North Creek", 60.0], ["zion", "pine_creek", "Pine Creek", 60.0],
+	["newyork", "manhattan", "Kolem Manhattanu", 0.0]]
+
+static func today() -> String: return Time.get_date_string_from_system()
+
+## Denní výzva: trať, směr, počasí, denní doba a letoun vylosované z data, pro všechny stejné
+static func daily(day := "") -> Dictionary:
+	if day == "": day = today()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("hřebeny " + day)
+	for i in 3: rng.randi()
+	var n := rng.randi() % (RACES.size() + DAY_EXTRA.size())
+	var d: Dictionary
+	if n < RACES.size(): d = (RACES[n] as Dictionary).duplicate(true)
+	else:
+		var x: Array = DAY_EXTRA[n - RACES.size()]
+		d = {region = x[0], route = x[1], name = x[2], count = 26}
+		if x[3] > 0.0: d.agl = x[3]
+	var line: String = d.name
+	var city: bool = d.region in ["newyork", "dubaj"]
+	var wx: Array = {"zion": ["jasno", "polojasno", "kupy", "opar", "bouře"], "dubaj": ["jasno", "polojasno", "opar"], "newyork": ["jasno", "polojasno", "kupy", "zataženo", "bouře"], "glockner": ["jasno", "polojasno", "kupy", "sněžení", "zataženo"]}.get(d.region, ["jasno", "polojasno", "kupy", "opar", "zataženo", "bouře"])
+	# roční období: v horách jaro až zima, ve městech bez sněhu
+	var se := rng.randi() % 3
+	d.autumn = 1.0 if se == 1 and d.region not in ["dubaj", "glockner"] else 0.0
+	d.winter = 1.0 if d.region == "glockner" or (se == 2 and d.region in ["hallstatt", "geiranger", "eiger"]) else 0.0
+	if d.winter > 0.5: wx = ["jasno", "polojasno", "kupy", "sněžení", "zataženo"]
+	if d.get("id", "") != "cas_mraky": d.weather = wx[rng.randi() % wx.size()]
+	var tod := rng.randi() % 4
+	d.sun_elev = [9.0, 28.0, 46.0, 11.0][tod]
+	d.sun_az = [105.0, 150.0, 195.0, 262.0][tod]
+	d.night = city and rng.randf() < 0.4
+	if d.night: d.sun_elev = 38.0
+	var rev: bool = not d.get("closed", false) and rng.randf() < 0.5
+	var pl: Dictionary = Planes.PLAYER[rng.randi() % Planes.PLAYER.size()]
+	d.plane = pl.id
+	d.stock = true # bez vylepšení, podmínky jsou stejné pro všechny
+	d.rev = rev
+	d.id = "den_" + day
+	d.day = day
+	d.name = "Denní výzva"
+	d.medal_v = float(pl.vmax)
+	d.line = "%s%s  ·  %s, %s  ·  %s" % [line, " v opačném směru" if rev else "", "podzim" if d.autumn > 0.5 else ("zima" if d.winter > 0.5 else "léto"), WX[d.weather].to_lower() + (", noc" if d.night else ""), Planes.stats(pl.id, {}).name]
+	d.desc = "Trať, počasí i letoun se mění každý den. Dnes: %s. Letoun je bez vylepšení a počítá se nejlepší čas dne." % d.line
+	return d
+
 static func race(m: Dictionary) -> Dictionary:
 	var d := m.duplicate(true)
 	var ph := {t = "rings", text = "Průlet tratí v nejkratším čase", count = d.count, route = d.route}
-	for k: String in ["laps", "closed", "weave", "agl"]: if d.has(k): ph[k] = d[k]
+	for k: String in ["laps", "closed", "weave", "agl", "rev"]: if d.has(k): ph[k] = d[k]
 	if d.has("start_o"): ph.start = d.start_o
 	d.merge({music = "race", weapons = false, time_attack = true, medal_by = "time", phases = [ph]})
-	d.medals = RACE_T[d.id]
+	d.medals = RACE_T.get(d.id, [0, 0, 0])
 	return d
 
 static func prep(m: Dictionary) -> Dictionary:
@@ -162,14 +234,27 @@ static func _region_route(r: String, id: String, agl: float) -> Array:
 
 static func by_id(id: String) -> Dictionary:
 	if id == "vycvik": return prep(TUTORIAL)
+	if id == "den" or id.begins_with("den_"): return prep(daily(id.substr(4)))
 	if id.begins_with("dva_"):
 		# zkoušky: mise pro dva hráče
 		var m := by_id(id.substr(4))
 		m.seats = [{team = 0, dev = -1, plane = "p2", paint = 2, prefs = {}}, {team = 0, dev = -1, plane = "p3", paint = 4, prefs = {}}]
 		return m
-	for a: Array in [CAMPAIGN, CITIES, RACES]:
+	for a: Array in [CAMPAIGN, CITIES, LANDINGS, RACES]:
 		for m: Dictionary in a: if m.id == id: return prep(m)
 	if id.begins_with("vlny_"): return endless(id.substr(5))
+	if id.begins_with("tazeni_"):
+		# zkoušky: tazeni_oblast,úsek,hráčů[,den]
+		var q := id.substr(7).split(",")
+		var d := Tazeni.fresh(q[0], 1, int(q[2]), 7)
+		if q.size() > 3: d.day = int(q[3])
+		if Tazeni.fight(d, int(q[1])).is_empty():
+			for i in d.own.size() - 1: if i != int(q[1]): d.own[i] = 0
+		if Tazeni.fight(d, int(q[1])).is_empty(): d.own[Tazeni.near(d, int(q[1]))[0]] = 1 - int(d.own[int(q[1])])
+		Game.save.tazeni = d
+		var st := []
+		for i in int(q[2]): st.append({team = 0, dev = -1, plane = ["p2", "p3"][i], prefs = {}})
+		return Tazeni.mission(d, int(q[1]), st)
 	if id.begins_with("bitva_"):
 		# zkoušky: bitva_režim,oblast,hráčů,letounů v týmu,společně,počasí,výška slunce,noc
 		var q := id.substr(6).split(",")
@@ -189,7 +274,7 @@ static func next_mission() -> Dictionary:
 
 static func after(id: String) -> Dictionary:
 	if id == "vycvik": return prep(CAMPAIGN[0])
-	for a: Array in [CAMPAIGN, CITIES]:
+	for a: Array in [CAMPAIGN, CITIES, LANDINGS]:
 		for i in a.size() - 1: if a[i].id == id: return prep(a[i + 1])
 	return {}
 

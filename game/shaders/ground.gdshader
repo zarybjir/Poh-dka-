@@ -15,6 +15,9 @@ uniform float cell = 9.0;
 uniform float range_ = 280.0;
 uniform float vscale = 1.0;
 uniform float winter = 0.0;
+uniform float podzim = 0.0;
+uniform vec4 draha = vec4(0.0); // letiště: střed a směr dráhy
+uniform vec2 draha_r = vec2(0.0); // polovina délky a šířky bez kamení a keřů
 uniform float snow_line = 2700.0;
 uniform float rock_own = 0.0;
 uniform vec3 rock_tint = vec3(1.0);
@@ -46,6 +49,8 @@ void vertex() {
 	vec2 uv = p / NEAR_SIZE + 0.5;
 	vec4 mk = textureLod(t_masks, uv, 0.0);
 	ok = ok && mk.b < 0.40 && mk.a < 0.42;
+	vec2 dq = p - draha.xy;
+	ok = ok && !(abs(dot(dq, draha.zw)) < draha_r.x && abs(dot(dq, vec2(-draha.w, draha.z))) < draha_r.y);
 	float d = distance(p, cam_pos.xz);
 	float s = 1.0 - smoothstep(range_ * 0.72, range_ * 0.97, d);
 	ok = ok && s > 0.02;
@@ -131,6 +136,7 @@ void fragment() {
 		n = normalize(tn.rgb * 2.0 - 1.0);
 		n = normalize(vec3(n.x * rot.x + n.z * rot.y, n.y + 0.25, -n.x * rot.y + n.z * rot.x));
 		a = mix(vec3(dot(t.rgb, vec3(0.3, 0.6, 0.1))), t.rgb, rock_own > 0.5 ? 0.45 : 0.85) * tone * mix(0.5, 1.1, tn.a);
+		if (podzim > 0.0 && rock_own < 0.5) a = mix(a, dot(a, vec3(0.3, 0.6, 0.1)) * mix(vec3(2.3, 0.72, 0.30), vec3(2.2, 1.35, 0.25), fract(uvr.x * 3.7 + uvr.z)), podzim * 0.8);
 		occ *= mix(0.5, 1.0, tn.a);
 		EMISSION = a * (ml.rgb + amb_col * 0.5 * tn.a * mix(0.4, 1.0, ml.w));
 		ROUGHNESS = 0.95;

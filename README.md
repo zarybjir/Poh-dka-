@@ -46,6 +46,16 @@ Vydání se aktualizuje ručním spuštěním běhu **Sestavení** (Actions > Se
 
 V nastavení lze zvolit míru pomoci s řízením, obrácení výškovky, kvalitu obrazu a cílovou snímkovou frekvenci.
 
+Podvozek se ovládá sám. Vysune se při pomalém letu u letiště nebo lodi a po vzletu se zasune. Po dosednutí brzdí stisk levé páčky nebo X.
+
+### Přehrávání záznamu
+
+Záznam se otevírá z pauzy a z obrazovky s výsledkem. Ovládání je popsané přímo na obrazovce.
+
+### Tažení
+
+Na mapě se volí úsek na frontě. Útokem se úsek získává, obranou drží. Červená šipka ukazuje chystaný útok protivníka, vidět je se stanicí nebo po zaplacení průzkumu. Zásoby se dají použít na posilu, rakety navíc nebo opevnění. Útok na velitelství protivníka je možný od sedmi obsazených úseků.
+
 ### Dva hráči
 
 V nabídce **Bitva** se zvolí režim a potom **Výběr ovladačů**. Místo hráče obsadí stisk tlačítka A na kterémkoli připojeném ovladači nebo Enter na klávesnici. Vestavěné ovládání konzole nemá přednost. Každý hráč má vlastní letoun, barvu, směr osy Y a rozložení tlačítek. Místa se dají prohodit a ovladače vyměnit i v pauze. Odpojení ovladače hru zastaví a otevře výběr.

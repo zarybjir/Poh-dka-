@@ -39,6 +39,11 @@ func _build() -> void:
 		for k in ["t_albedo", "t_normal", "t_det_a", "det_mean", "snow_line", "vscale", "rock_own", "rock_tint", "winter"]:
 			m.set_shader_parameter(k, tm.get_shader_parameter(k))
 		m.set_shader_parameter("shrub", shrub)
+		if w.region.meta.has("airfield"):
+			var af: Dictionary = w.region.meta.airfield
+			var hd := deg_to_rad(float(af.heading))
+			m.set_shader_parameter("draha", Vector4(af.x, af.z, sin(hd), -cos(hd)))
+			m.set_shader_parameter("draha_r", Vector2(float(af.length) * 0.5 + 60.0, 34.0))
 		m.set_shader_parameter("cell", cell)
 		m.set_shader_parameter("range_", cell * n * 0.5)
 		if shrub:

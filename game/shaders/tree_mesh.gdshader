@@ -11,6 +11,8 @@ uniform sampler2D t_a : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D t_n : filter_linear_mipmap_anisotropic, hint_normal;
 uniform sampler2D t_s : source_color, filter_linear_mipmap_anisotropic; // zasněžená podoba
 uniform float snowy = 0.0;
+#include "podzim.gdshaderinc"
+varying flat vec4 lis;
 uniform vec3 cam_pos;
 uniform vec3 cam_pos2;
 uniform float thr = 200.0;
@@ -29,6 +31,7 @@ varying flat float seam; // vzdálenost, kde se strom prolne do ploché podoby
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
 	tint = INSTANCE_CUSTOM.y;
+	lis = jesen(int(INSTANCE_CUSTOM.z + 0.5), INSTANCE_CUSTOM.w, tint);
 	cdist = min(distance(o, cam_pos), distance(o, cam_pos2));
 	seam = thr * (0.9 + 0.2 * INSTANCE_CUSTOM.x);
 	crown = vec3(0.0, 1.0, 0.0);
@@ -65,6 +68,7 @@ void fragment() {
 	gx *= cap; gy *= cap;
 	vec4 a = textureGrad(t_a, UV, gx, gy);
 	if (a.a * (1.0 + max(log2(max(g.x, g.y) + 1e-5), 0.0) * 0.25) < 0.5) discard;
+	if (lis.a > 0.0) a.rgb = obarvi(a.rgb, lis);
 	if (snowy > 0.0) {
 		// sníh leží na větvích obrácených vzhůru, spodní strany a kmen zůstávají tmavé
 		float up = abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);

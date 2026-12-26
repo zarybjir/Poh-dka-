@@ -39,6 +39,7 @@ var _prune := 8.0
 var sun_dir := Vector3(0.4, 0.7, 0.3).normalized()
 var weather := {}
 var winter := 0.0
+var autumn := 0.0 # zbarvené listí a modříny
 var wind := Vector3(4, 0, 2)
 var wtime := 0.0
 var cover := 0.4
@@ -67,6 +68,7 @@ var cover_: GroundCover:
 	get: return eyes[0].cover
 	set(v): eyes[0].cover = v
 var props: Props
+var fields: Array[Field] = [] # místa k přistání
 var birds: Birds
 var horizon: Horizon:
 	get: return eyes[0].horizon
@@ -104,6 +106,7 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 		if progress.is_valid(): await progress.call(p, s)
 	weather = WEATHER[cfg.get("weather", "polojasno")].duplicate()
 	winter = cfg.get("winter", 0.0)
+	autumn = cfg.get("autumn", 0.0) if winter < 0.5 and cfg.region != "dubaj" else 0.0
 	var se: float = cfg.get("sun_elev", 38.0)
 	moon = cfg.get("night", false)
 	if moon:
@@ -120,6 +123,7 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	await step.call(0.05, "Načítání výškových dat")
 	region = Region.new()
 	region.load_region(cfg.region)
+	fields = Field.all(region)
 	var wx: String = cfg.get("weather", "polojasno")
 	if CLOUD_AT.has(wx):
 		weather.base = region.up(CLOUD_AT[wx].get(region.id, weather.base))
@@ -153,7 +157,7 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 		buildings.setup(self)
 	props = Props.new()
 	add_child(props)
-	if not region.city: props.setup(self)
+	props.setup(self)
 	if DisplayServer.get_name() != "headless":
 		birds = Birds.new()
 		add_child(birds)
@@ -221,7 +225,7 @@ func _common() -> void:
 		sun_col *= Vector3(0.80, 0.93, 1.12)
 		amb = amb * Vector3(0.8, 0.95, 1.2) + city_glow + Vector3(0.0022, 0.0034, 0.0062)
 	common = {
-		t_noise = noise_tex(),
+		t_noise = noise_tex(), podzim = autumn,
 		amb_col = amb * lerpf(1.0, 0.35, winter),
 		t_height = region.t_height, t_far_height = region.t_far_height, t_shadow = region.t_shadow, t_far_shadow = region.t_far_shadow,
 		t_masks = region.t_masks, t_gi = region.t_gi,
@@ -229,6 +233,31 @@ func _common() -> void:
 		gi_sun = Vector3(sun_col.x, sun_col.y * 0.93, sun_col.z * 0.82) / PI * lerpf(0.36, 0.78, winter) * (1.0 - cover * 0.35), t_weather = t_weather, h_range = Vector2(region.h_min, region.h_rng), sun_dir = sun_dir,
 		cloud_a = Vector4(weather.base, weather.thick, cover, 0.82 * (1.0 - weather.over)), cloud_off = cloud_off,
 	}
+
+## Barva podzimního listí a podíl zbarvených stromů: rgb násobí jas listu
+const LEAF := {
+	"birch_a": Vector4(2.45, 1.72, 0.20, 1.0), "beech_a": Vector4(2.20, 1.16, 0.20, 0.97),
+	"spruce_c": Vector4(2.45, 1.62, 0.16, 0.62), "spruce_b": Vector4(2.40, 1.58, 0.16, 0.16), "pine_a": Vector4(2.50, 1.64, 0.16, 0.42)}
+func leaf_colors(names: Array[String]) -> Array[Vector4]:
+	var o: Array[Vector4] = []
+	for n in names:
+		var c: Vector4 = LEAF.get(n, Vector4.ZERO)
+		match region.id:
+			"newyork": if n == "beech_a": c = Vector4(2.35, 0.86, 0.20, 0.98)
+			"zion": # topoly u řeky a osiky, borovice zůstávají
+				if n == "beech_a": c = Vector4(2.50, 1.62, 0.18, 1.0)
+				elif n != "birch_a": c = Vector4.ZERO
+			"geiranger": # mezi břízami nejsou modříny
+				if n == "birch_a": c = Vector4(2.45, 1.50, 0.20, 0.97)
+				else: c = Vector4.ZERO
+			"glockner": if n == "spruce_b": c.w = 0.24
+		o.append(c)
+	return o
+
+## Barva zalesněných svahů z dálky: dole listnáče, výš modříny; w = pokrytí
+func far_leaves() -> Array:
+	return {"hallstatt": [Vector4(2.2, 1.1, 0.25, 0.42), Vector4(2.4, 1.36, 0.2, 0.20), 1050.0], "eiger": [Vector4(2.2, 1.1, 0.25, 0.36), Vector4(2.4, 1.36, 0.2, 0.26), 1150.0], "glockner": [Vector4(2.3, 1.4, 0.2, 0.24), Vector4(2.4, 1.36, 0.2, 0.36), 1400.0],
+		"geiranger": [Vector4(2.3, 1.45, 0.25, 0.60), Vector4(2.3, 1.35, 0.25, 0.85), 420.0], "zion": [Vector4(2.4, 1.6, 0.2, 0.40), Vector4(1.0, 1.0, 1.0, 0.0), 1450.0]}.get(region.id, [Vector4(2.2, 0.95, 0.25, 0.8), Vector4(2.2, 0.95, 0.25, 0.8), 9000.0])
 
 ## Materiál dostane společné textury a bude se mu obnovovat posun mraků.
 func register(m: ShaderMaterial) -> ShaderMaterial:
@@ -366,6 +395,11 @@ func _terrain(cfg: Dictionary) -> void:
 	m.set_shader_parameter("t_wn_b", _load_tex("water_normal_b"))
 	m.set_shader_parameter("t_foam", _load_tex("foam"))
 	m.set_shader_parameter("winter", winter)
+	if autumn > 0.0:
+		var fl := far_leaves()
+		m.set_shader_parameter("podzim_dole", fl[0])
+		m.set_shader_parameter("podzim_nahore", fl[1])
+		m.set_shader_parameter("podzim_y", region.up(fl[2]))
 	m.set_shader_parameter("snow_line", region.up(cfg.get("snow_line", 2700.0)))
 	m.set_shader_parameter("vscale", region.vscale)
 	m.set_shader_parameter("wet", weather.rain * (1.0 - winter))
@@ -383,6 +417,8 @@ func _terrain(cfg: Dictionary) -> void:
 	m.set_shader_parameter("strata", rk[0])
 	m.set_shader_parameter("stain", rk[1])
 	m.set_shader_parameter("rock_tint", rk[2])
+	var vy: float = {"hallstatt": 1250.0, "glockner": 1500.0, "geiranger": 420.0, "eiger": 1250.0}.get(region.id, -9999.0)
+	if vy > -9000.0: m.set_shader_parameter("udoli_y", region.up(vy))
 	m.set_shader_parameter("rock_own", rk[3] if rk.size() > 3 else 0.0) # pískovec si nechává barvu ze snímku
 	terrain = Terrain.new()
 	add_child(terrain)
@@ -513,6 +549,15 @@ func set_view(v: int) -> void:
 			# podrobná stavba končí přesně tam, kde začíná zjednodušená
 			g.visibility_range_end = b.y * (near if root == buildings and b.x <= 0.0 else full)
 
+## Voda, na kterou smí lodní provoz: mimo okolí letadlové lodi a jejího přiblížení
+func sail(x: float, z: float, m := 0.0) -> bool:
+	if not region.is_water(x, z): return false
+	for f in fields:
+		if not f.deck: continue
+		var q := f.ship.affine_inverse() * Vector3(x, f.ship.origin.y, z)
+		if absf(q.x) < 120.0 + m and q.z > -260.0 - m and q.z < 900.0 + m: return false
+	return true
+
 func update(c: Vector3, dt: float, c2 := Vector3.INF) -> void:
 	wtime += dt
 	cloud_off += Vector2(-wind.x, -wind.z) * dt * 1.5
@@ -541,7 +586,7 @@ func update(c: Vector3, dt: float, c2 := Vector3.INF) -> void:
 	if fresh:
 		terrain.apply_hidden()
 		forest.apply_hidden()
-	if not region.city: props.step(dt)
+	props.step(dt)
 	birds.step(c, dt)
 	if city: city.update_cam(c, c2)
 	(terrain.mat as ShaderMaterial).set_shader_parameter("wtime", fmod(wtime, 3600.0))

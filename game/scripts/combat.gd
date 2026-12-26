@@ -33,6 +33,7 @@ var mm: MultiMesh
 var shots := 0
 var hits := 0
 const MAXB := 900
+var ghost := false # přehrávání záznamu: střely nic nezasahují
 
 func setup(s: Sim) -> void:
 	sim = s
@@ -61,6 +62,9 @@ func fire(p: Vector3, v: Vector3, team: int, dmg: float, owner_: Node, life := 1
 	bt.append(team)
 	bd.append(dmg)
 	bo.append(owner_)
+	if ghost: return
+	var st := sim.seat_of(owner_)
+	if sim.rec: sim.rec.ev("shot", [p, v, team, life, st.idx if st else -1])
 	if owner_ is Aircraft and (owner_ as Aircraft).is_player:
 		shots += 1
 		sim.seat_of(owner_).shots += 1
@@ -86,6 +90,7 @@ func fire_missile(p: Vector3, v: Vector3, target: Node3D, owner_: Node, team: in
 	return m
 
 func drop_flare(p: Vector3, v: Vector3, team := 0) -> void:
+	if sim.rec: sim.rec.ev("flare", [p, v, team])
 	flares.append({pos = p, vel = v, life = 3.2, team = team, node = sim.fx.flare_node(p)})
 	Sfx.play3d("flare_pop", p)
 
@@ -98,6 +103,17 @@ func threat_to(a: Node3D) -> float:
 	for m in missiles:
 		if m.target == a: best = minf(best, m.pos.distance_to(a.global_position))
 	return best
+
+## Odstraní všechny střely, rakety a světlice ve vzduchu
+func clear() -> void:
+	bp.clear(); bv.clear(); bl.clear(); bt.clear(); bd.clear(); bo.clear()
+	for m in missiles:
+		if is_instance_valid(m.node): m.node.queue_free()
+		m.trail.finish()
+	missiles.clear()
+	for f in flares: if is_instance_valid(f.node): f.node.queue_free()
+	flares.clear()
+	flak.clear()
 
 func step(dt: float) -> void:
 	_bullets(dt)
@@ -127,9 +143,10 @@ func step(dt: float) -> void:
 		i -= 1
 
 func _bullets(dt: float) -> void:
-	var tg0 := sim.team_targets(0)
+	var tg0: Array[Node3D] = []
 	var tg1: Array[Node3D] = []
-	for e in sim.team_targets(1):
+	if not ghost: tg0 = sim.team_targets(0)
+	if not ghost: for e in sim.team_targets(1):
 		if e is Capital:
 			for q in (e as Capital).parts: if not q.dead: tg1.append(q)
 		tg1.append(e)

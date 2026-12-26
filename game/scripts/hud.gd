@@ -268,6 +268,7 @@ func _draw() -> void:
 		var r := Rect2(C.x - minf(sz.x, 1100) * 0.5 - 20, S.y - 90 - sz.y, minf(sz.x, 1100) + 40, sz.y + 16)
 		c.draw_rect(r, Color(0, 0, 0, 0.45))
 		c.draw_multiline_string(f, Vector2(C.x - 550, r.position.y + 34), line, HORIZONTAL_ALIGNMENT_CENTER, 1100, 32, -1, Style.INK)
+	if not p.gone and sim.state == "play": _field(S, C, p, K)
 	if border > 0.0 and fmod(t, 1.0) < 0.7: _tx(Vector2(C.x, S.y * 0.36), "OKRAJ OBLASTI  –  OBRAT", 44, Style.RED, 1, 600)
 	if sim.combat.threat_to(p) < 2500.0 and fmod(t, 0.4) < 0.26: _tx(Vector2(C.x, S.y * 0.655), "RAKETA", 46, Style.RED, 1, 600)
 
@@ -342,6 +343,58 @@ func _flight(S: Vector2, C: Vector2, p: Aircraft, K: float) -> void:
 		var ang := atan2(l.x, -l.z)
 		var v := Vector2(sin(ang), -cos(ang))
 		c.draw_arc(C, 250, v.angle() - 0.22, v.angle() + 0.22, 16, Color(Style.RED, h.t * 0.8), 9.0, true)
+
+## Podvozek, vedení na přistání a značka letiště
+func _field(S: Vector2, C: Vector2, p: Aircraft, K: float) -> void:
+	var g := p.gear
+	if g.near == null: return
+	var f := g.near
+	var goal: bool = sim.mission.ph.get("t", "") == "land"
+	if goal and sim.mission._land_field(): f = sim.mission._land_field()
+	if g.field:
+		if g.on_cat: _tx(Vector2(C.x, S.y * 0.70), "Katapult připraven, start plným tahem", 32, Style.ACC, 1)
+		elif g.served: _tx(Vector2(C.x, S.y * 0.70), "Vzlet: plný tah, přitažení od %d %s" % [int(float(p.stats.vstall) * 1.1 * 3.6 * K), "km/h" if K == 1.0 else "kt"], 28, Style.HUD2, 1)
+		return
+	var need := p.hp < p.max_hp * 0.5 or (sim.weapons and sim.missiles_left == 0) or goal
+	var d := f.pos.distance_to(p.global_position)
+	if need or d < 3500.0 and g.ext > 0.5 or sim.mission.ph.get("t", "") == "free" and d < 7000.0:
+		var q: Variant = _proj(f.pos + Vector3(0, 12, 0))
+		if q != null and d > 700.0 and Rect2(Vector2.ZERO, S).grow(-30).has_point(q):
+			var v: Vector2 = q
+			var up := v - Vector2(0, 46)
+			_ln(up, v, Color(Style.BLU, 0.6), 1.5)
+			_tx(up - Vector2(0, 10), "%s   %.1f km" % [f.name, d / 1000.0], 24, Style.BLU, 1)
+		elif q == null or d > 700.0: if goal or need: _edge(S, C, f.pos, Style.BLU, "%.1f" % (d / 1000.0))
+	if g.ext > 0.02 and not g.k.get("fixed", false): _tx(Vector2(C.x, S.y * 0.70), "PODVOZEK" + ("" if g.ext >= 1.0 else "  …"), 24, Style.GRN if g.ext >= 1.0 else Style.ACC, 1)
+	var l := f.local(p.global_position)
+	var ahead := f.aim() - l.x
+	if goal and ahead > 1500.0 and absf(l.z) > 160.0:
+		# začátek přímého úseku před dráhou
+		var gp := f.path(Field.FINAL)
+		var q: Variant = _proj(gp)
+		if q != null and Rect2(Vector2.ZERO, S).grow(-30).has_point(q):
+			c.draw_arc(q, 20.0, 0, TAU, 40, Style.ACC, 2.5, true)
+			_tx(q - Vector2(0, 30), "začátek sestupu", 22, Style.ACC, 1)
+	if d > 6500.0 or ahead < 30.0 or absf(l.z) > ahead * 0.6 or p.vel.dot(f.dir) < 0.0 or not (goal or g.ext > 0.5 or g.k.get("fixed", false) and p.speed < float(p.stats.vmax) * 0.65): return
+	# odchylka od sestupové osy: svislice osa dráhy, vodorovná úhel sestupu
+	var o := Vector2(C.x, S.y * 0.80)
+	var R := 62.0
+	c.draw_circle(o, R + 10.0, Color(0.02, 0.04, 0.05, 0.42))
+	c.draw_arc(o, R + 10.0, 0, TAU, 64, Color(Style.INK, 0.4), 2.0, true)
+	for i: float in [-1.0, -0.5, 0.5, 1.0]:
+		c.draw_circle(o + Vector2(i * R * 0.8, 0), 2.2, Color(Style.INK, 0.5))
+		c.draw_circle(o + Vector2(0, i * R * 0.8), 2.2, Color(Style.INK, 0.5))
+	var dx := clampf(rad_to_deg(atan2(-l.z, ahead)) / 4.0, -1.0, 1.0) * R * 0.8
+	var dy := clampf((f.glide(p.global_position) - f.slope) / 1.6, -1.0, 1.0) * R * 0.8
+	var ok := absf(dx) < R * 0.2 and absf(dy) < R * 0.3
+	_ln(o + Vector2(dx, -R * 0.8), o + Vector2(dx, R * 0.8), Style.GRN if absf(dx) < R * 0.2 else Style.ACC, 3.0)
+	_ln(o + Vector2(-R * 0.8, dy), o + Vector2(R * 0.8, dy), Style.GRN if absf(dy) < R * 0.3 else Style.ACC, 3.0)
+	c.draw_circle(o, 3.5, Style.GRN if ok else Style.INK)
+	var vr := float(p.stats.vstall) * 1.25
+	var fast := p.speed > vr * 1.35
+	_tx(o + Vector2(R + 26, 8), "%d %s" % [int(vr * 3.6 * K), "km/h" if K == 1.0 else "kt"], 28, Style.RED if fast or p.speed < vr * 0.85 else Style.GRN)
+	_tx(o + Vector2(R + 26, 32), "rychlost sestupu", 21, Style.HUD2)
+	_tx(o + Vector2(-R - 26, 8), "%.1f km" % (ahead / 1000.0), 28, Style.INK, 2)
 
 func _targets(S: Vector2, C: Vector2, p: Aircraft) -> void:
 	var tl := sim.all_targets()

@@ -47,12 +47,20 @@ func layout() -> void:
 	if DisplayServer.get_name() == "headless": px = cs
 	var side: bool = Game.opt.split_side == 1
 	for i in views.size():
-		var sz := Vector2((cs.x - LINE) * 0.5, cs.y) if side else Vector2(cs.x, (cs.y - LINE) * 0.5)
+		var sz := cs if _solo and i == 0 else Vector2((cs.x - LINE) * 0.5, cs.y) if side else Vector2(cs.x, (cs.y - LINE) * 0.5)
 		rects[i].position = (Vector2(sz.x + LINE, 0) if side else Vector2(0, sz.y + LINE)) * i
 		rects[i].size = sz
 		views[i].size = Vector2i((sz * px / cs).round())
 		# ukazatele se kreslí na větší plátno, aby se do užšího výřezu vešly
 		views[i].size_2d_override = Vector2i((sz * (640.0 / sz.y if not side else 1200.0 / sz.x)).round())
+
+## Přehrávání záznamu: celý obraz patří prvnímu výřezu
+var _solo := false
+func solo(on: bool) -> void:
+	_solo = on
+	rects[1].visible = not on
+	views[1].render_target_update_mode = SubViewport.UPDATE_DISABLED if on else SubViewport.UPDATE_ALWAYS
+	layout()
 
 func _exit_tree() -> void:
 	get_tree().root.size_changed.disconnect(layout)

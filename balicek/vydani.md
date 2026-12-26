@@ -5,6 +5,8 @@ Letecká hra nad skutečnými horami a městy pro Lenovo Legion Go S se systéme
 - Kampaň s 18 misemi: průlety kaňony, tratě s kruhy, závody, letecký den, doprovod, útok na pozemní cíle, vzdušné souboje a závěrečná vzducholoď.
 - Šest misí nad městy, přístupných od začátku.
 - Bitvy pro jednoho nebo dva hráče na jedné obrazovce: letecký souboj, zabírání bodů, souboj armád, vlny protivníků a závod kruhy. Proti sobě i společně, s letouny řízenými počítačem.
+- Dynamické tažení s mapou a frontou pro jednoho nebo dva hráče.
+- Vzlety a přistání na letištích i na letadlové lodi, záznam letu a denní výzva.
 - Čtrnáct časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
 - Akrobacie s rozpoznáním prvků a násobičem bodů.
 - Pět letadel, vylepšení a zbarvení.
@@ -15,6 +17,13 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **Tažení.** Nová položka v hlavní nabídce pro jednoho i dva hráče. Mapa oblasti je rozdělená na jedenáct úseků s frontou, která se posouvá podle výsledků bitev. Protivník mezitím chystá vlastní útoky, takže se před každým letem volí mezi útokem a obranou. Letiště dodávají letouny, sklady a údolí zásoby, stanice odhalují záměry protivníka. Ubíhají dny, mění se počasí i roční období. Sedm oblastí, tři obtížnosti, postup se ukládá po každé bitvě.
+- **Vzlet a přistání.** Letiště v horských údolích a letadlová loď s brzdicími lany a katapulty. Podvozek se vysouvá sám, sestup ukazují světla u dráhy, po dosednutí přijde hodnocení. Zastavení na dráze opraví letoun a doplní rakety i během mise. Šest nových misí a volba začátku na dráze ve volném letu.
+- **Záznam letu.** Po letu i v pauze se dá celý let přehrát z filmových kamer, zpomalit, přetočit nebo si kameru vést ručně. Poslední sestřel mise se ukáže zpomaleně, dá se to vypnout v nastavení.
+- **Podzim a zima.** Zlaté modříny, zbarvené listnáče a borůvčí na podzim, zasněžená údolí v zimě. Volba je ve volném letu, období mají i některé tratě a mise.
+- **Denní výzva.** Každý den jiná trať, směr, počasí, období a letoun, stejné pro všechny. Počítá se nejlepší čas dne a řada dnů s výzvou.
+- **Krajina reaguje na nízký let.** Nad hladinou zůstává brázda a tříšť, ze země se zvedá prach nebo sníh, z korun stromů listí.
+- Lesy na březích se odrážejí v jezerech i s korunami stromů.
 - **Křídelník s rozkazy.** V bojových misích, ve volném letu s protivníky, ve vlnách i v bitvách letí po boku křídelník. Krátký stisk pravé páčky ho pošle na zaměřený cíl, další stisk ho vrátí ke krytí, podržení ho zařadí do těsné formace, ve které střílí společně s velitelem. Na klávesnici platí 1 krytí, 2 útok, 3 formace. Po ztrátě se po chvíli vrátí. Vypnout se dá v nastavení.
 - **Mise ve dvou.** Bojové mise, vlny protivníků a volný let jdou letět na rozdělené obrazovce, druhý hráč letí jako křídelník prvního. V seznamu misí se volba přepíná tlačítky LB a RB. Mise splněné ve dvou se počítají do kampaně, rekordy se vedou zvlášť.
 - **Viditelné poškození.** Zásahy zanechávají průstřely a ohořelá místa, těžký zásah utrhne konec křídla nebo směrovku a letoun se pak naklání. Sestřelené letouny se lámou, trosky padají samostatně, na zemi zůstává hořící vrak a spáleniště.

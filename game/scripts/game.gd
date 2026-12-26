@@ -8,7 +8,7 @@ var args := {}
 var save := {credits = 0, plane = "p1", owned = ["p1"], upgrades = {}, paint = {}, medals = {}, best = {}, tutorial = false, found = {}, stats = {flights = 0, kills = 0, rings = 0, tricks = 0, time = 0.0}}
 var opt := {quality = 2, auto_quality = true, fps = 60, assist = 1, aim = 1, invert = false, sens = 1.0, fov = 62.0, shake = 1.0, blur = false, gforce = true, rumble = true, deadzone = 0.12,
 	vol_master = 0.9, vol_music = 0.65, vol_sfx = 0.9, vol_voice = 1.0, subtitles = true, fullscreen = true, perf = false, view = 2, nintendo = false, pace = {}, difficulty = 1, units = 0, update = true,
-	split_side = 0, split_quality = 1, split_view = 1, duo = {}, duo_seats = [], wingman = true}
+	split_side = 0, split_quality = 1, split_view = 1, duo = {}, duo_seats = [], wingman = true, last_kill = true}
 var using_pad := true
 var pad_kind := "xbox"
 var _pend := {}
@@ -57,6 +57,21 @@ func store() -> void:
 func upgrades(id: String) -> Dictionary:
 	if not save.upgrades.has(id): save.upgrades[id] = {}
 	return save.upgrades[id]
+
+## Splněná denní výzva: počet dní v řadě a úklid starých záznamů
+func daily_done(day: String) -> int:
+	var d: Dictionary = save.get("daily", {last = "", streak = 0})
+	if d.last != day:
+		var gap := Time.get_unix_time_from_datetime_string(day) - Time.get_unix_time_from_datetime_string(d.last) if d.last != "" else 0
+		d.streak = int(d.streak) + 1 if gap > 0 and gap < 100000 else 1
+		d.last = day
+	save.daily = d
+	for k: String in save.best.keys():
+		if k.begins_with("den_") and k != "den_" + day:
+			save.best.erase(k)
+			save.medals.erase(k)
+			DirAccess.remove_absolute("user://duch_%s.bin" % k)
+	return d.streak
 
 func apply_options() -> void:
 	for b: Array in [["Master", "vol_master"], ["Hudba", "vol_music"], ["Efekty", "vol_sfx"], ["Hlas", "vol_voice"]]:

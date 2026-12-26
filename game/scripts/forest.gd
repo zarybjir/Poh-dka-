@@ -75,6 +75,7 @@ func setup(w: World) -> void:
 		if w.winter > 0.5 and names[i] in ["beech_a", "birch_a"]: s = [0.0, 0, 1]
 		spec.append(Vector4(s[0], base_h[i], w.region.up(s[1]), w.region.up(s[2])))
 	var snowy := w.winter > 0.5
+	var leaf: Array[Vector4] = w.leaf_colors(names)
 	for k in 2:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/tree_imp.gdshader")
@@ -82,6 +83,7 @@ func setup(w: World) -> void:
 		_town(m)
 		m.set_shader_parameter("t_a", w._load_tex("tree_imp_snow_albedo" if snowy else "tree_imp_albedo"))
 		m.set_shader_parameter("snowy", 1.0 if snowy else 0.0)
+		m.set_shader_parameter("podzim_c", leaf)
 		m.set_shader_parameter("t_n", w._load_tex("tree_imp_normal"))
 		m.set_shader_parameter("view_xy", xy)
 		m.set_shader_parameter("view_sz", sz)
@@ -131,6 +133,7 @@ func setup(w: World) -> void:
 		mm_mat.set_shader_parameter("t_a", w._load_tex("tree_mid_albedo"))
 		if snowy: mm_mat.set_shader_parameter("t_s", w._load_tex("tree_mid_snow_albedo"))
 		mm_mat.set_shader_parameter("snowy", 1.0 if snowy else 0.0)
+		mm_mat.set_shader_parameter("podzim_c", leaf)
 		mm_mat.set_shader_parameter("t_n", w._load_tex("tree_mid_normal"))
 		mm_mat.set_shader_parameter("thr", dist.x)
 		mm_mat.set_shader_parameter("wind", clampf(w.weather.wind / 5.0, 0.3, 2.0))
@@ -451,7 +454,7 @@ func tree_at(x: int, z: int) -> Dictionary:
 		sp = i
 		if r <= acc: break
 	var grow: float = (0.50 + 0.62 * f.call(h, 24)) * lerpf(1.0, 0.5, smoothstep(tree_line - 350.0, tree_line + 50.0, y)) * lerpf(0.75, 1.0, d)
-	return {p = Vector3(px, y - 0.35, pz), sp = sp, s = grow, yaw = f.call(h2, 24) * TAU, r = f.call(h2, 0), tint = f.call(h2, 4)}
+	return {p = Vector3(px, y - 0.35, pz), sp = sp, s = grow, yaw = f.call(h2, 24) * TAU, r = f.call(h2, 0), tint = f.call(h2, 4), j = f.call(h2, 12)}
 
 func _mesh_cells(es: Array) -> void:
 	if tri_mesh.is_empty(): return
@@ -508,7 +511,7 @@ func _cell_data(x: int, z: int) -> Dictionary:
 			if t.is_empty() or tri_mesh[t.sp] == null: continue
 			if not by.has(t.sp): by[t.sp] = PackedFloat32Array()
 			var b := Basis(Vector3.UP, t.yaw).scaled(Vector3.ONE * t.s)
-			by[t.sp].append_array([b.x.x, b.y.x, b.z.x, t.p.x, b.x.y, b.y.y, b.z.y, t.p.y, b.x.z, b.y.z, b.z.z, t.p.z, t.r, t.tint, 0.0, 0.0])
+			by[t.sp].append_array([b.x.x, b.y.x, b.z.x, t.p.x, b.x.y, b.y.y, b.z.y, t.p.y, b.x.z, b.y.z, b.z.z, t.p.z, t.r, t.tint, float(t.sp), t.j])
 	return by
 
 func _build_cell(by: Dictionary) -> Array:

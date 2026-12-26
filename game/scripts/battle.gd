@@ -47,7 +47,7 @@ func setup(s: Sim, c: Dictionary) -> void:
 		if q.team != s.seats[0].team: coop = false
 		stat.append({kills = 0, lost = 0, back = -1.0, god = 0.0, fin = -1.0, miss = 0})
 		q.player.label = "Hráč %d" % (q.idx + 1) if s.seats.size() > 1 else "Hráč"
-	var a: Array = ARENA[c.region]
+	var a: Array = b.get("arena", ARENA[c.region])
 	var h := deg_to_rad(float(a[2]))
 	axis = Vector3(sin(h), 0, -cos(h))
 	center = Vector3(a[0], _high(a[0], a[1], 1500.0), a[1])
@@ -68,7 +68,7 @@ func setup(s: Sim, c: Dictionary) -> void:
 		for t in 2:
 			var humans := 0
 			for q in s.seats: humans += int(q.team == t)
-			for i in maxi(size - humans, 0): slots.append({team = t, n = humans + i, wait = 0.0, a = null})
+			for i in maxi((size if t == 0 else int(b.get("foes", size))) - humans, 0): slots.append({team = t, n = humans + i, wait = 0.0, a = null})
 		for k in slots: _launch(k)
 	elif mode == "waves" and s.seats.size() == 1 and Game.opt.wingman:
 		var w := Wingman.new()
@@ -150,7 +150,9 @@ func step(dt: float) -> void:
 		"zones": _zones_step(dt)
 		"army": _army_step(dt)
 		"waves":
-			if _alive() == 0 and pt > 3.0: _next_wave()
+			if _alive() == 0 and pt > 3.0:
+				if b.has("need") and wave >= int(b.need): _end(0)
+				else: _next_wave()
 		"race":
 			_race_step(dt)
 			return
@@ -446,7 +448,7 @@ func _next_wave() -> void:
 			q.missiles_left = mini(q.missiles_left + 2, q.missiles_max)
 			q.flares_left += 2
 	Sfx.say("wave_start", true)
-	for q in sim.seats: q.hud.objective("Vlna %d" % wave)
+	for q in sim.seats: q.hud.objective(("Vlna %d z %d" % [wave, int(b.need)]) if b.has("need") else "Vlna %d" % wave)
 	var sk := clampf(skill() - 0.25 + wave * 0.05, 0.15, 0.95)
 	var budget := 1 + int(ceil((1.0 + wave) * (1.0 if sim.seats.size() < 2 else 1.6)))
 	var f := axis.rotated(Vector3.UP, randf() * TAU)

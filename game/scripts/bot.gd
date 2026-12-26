@@ -36,6 +36,10 @@ func control(dt: float) -> void:
 				sim.fire_guns(false, dt)
 				return
 	if ph == "tutorial": ph = {"rings": "rings", "guns": "kill", "missile": "kill", "trick": "tricks"}.get(Mission.TUT[m.tut_i].c, "wiggle")
+	if ph == "land" or ph == "takeoff" or a.gear.field:
+		_field(dt, a, ph)
+		sim.fire_guns(false, dt)
+		return
 	if ph == "rings" and sim.rings and sim.rings.next < sim.rings.data.size():
 		var d := sim.rings.current()
 		var o: Vector3 = a.global_position - d.pos
@@ -97,6 +101,68 @@ func control(dt: float) -> void:
 		p.mode = "route"
 		p.think(dt)
 	sim.fire_guns(fire and sim.weapons, dt)
+
+## Vzlet, přiblížení a dosednutí
+var _leg := 0
+func _field(dt: float, a: Aircraft, ph: String) -> void:
+	var g := a.gear
+	var vs: float = a.stats.vstall
+	if g.field:
+		_leg = 0
+		a.in_roll = 0.0
+		var to := -g.field.local(a.global_position).z * 0.04 + rad_to_deg(Vector2(a.fwd().x, a.fwd().z).angle_to(Vector2(g.field.dir.x, g.field.dir.z))) * 0.10
+		if ph == "land":
+			a.throttle = 0.0 if not g.field.deck or g.hooked or a.speed < 20.0 or not g.landed else 1.0
+			a.in_brake = not g.field.deck
+			a.in_pitch = 0.0
+			a.in_yaw = clampf(to, -1.0, 1.0)
+		elif g.served:
+			a.throttle = 1.0
+			a.in_pitch = 0.6 if a.speed > vs * 1.12 else 0.0
+			a.in_yaw = clampf(to, -1.0, 1.0) if not g.field.deck else 0.0
+		return
+	if ph == "takeoff":
+		a.throttle = 1.0
+		p.steer(p.avoid((a.vel.normalized() * Vector3(1, 0, 1) + Vector3(0, 0.22 if a.speed > vs * 1.4 else 0.06, 0)).normalized()))
+		return
+	var f: Field = sim.mission._land_field()
+	var l := f.local(a.global_position)
+	var ahead := f.aim() - l.x # metry do bodu dotyku
+	var gp := a.global_position
+	if _leg == 0:
+		# odlet na začátek přiblížení, na místě vyhovuje rovnou
+		var far := f.path(4200.0) + Vector3(0, 90, 0)
+		if ahead > 700.0 and gp.distance_to(f.path(clampf(ahead, 0.0, 4500.0))) < maxf(ahead * 0.13, 200.0) and a.vel.dot(f.dir) > 0.0 or Vector2(gp.x - far.x, gp.z - far.z).length() < 450.0: _leg = 1
+		p.steer(p.avoid((far - gp).normalized()))
+		a.throttle = 0.7
+		return
+	var h := gp.y - f.pos.y - g.stand(0.0)
+	var v0 := vs * (1.35 if ahead > 1300.0 else 1.2)
+	a.throttle = clampf(0.38 + (v0 - a.speed) * 0.09, 0.0, 1.0)
+	a.in_brake = a.speed > v0 * 1.25
+	var look := ahead - 170.0
+	var tp := f.path(look)
+	if look < 0.0: tp += f.dir * -look
+	tp.y += g.stand(0.0) * 0.5
+	if f.deck:
+		# na loď se drží sestupová rovina až nad palubu, před zádí není kam klesnout
+		look = ahead - maxf(110.0, a.speed * 2.4)
+		tp = f.path(maxf(look, 0.0)) + f.dir * maxf(-look, 0.0)
+		tp.y = f.path(maxf(look, 0.0)).y + g.stand(0.0) + clampf((f.path(maxf(ahead, 0.0)).y + g.stand(0.0) - gp.y) * 4.0, -16.0, 24.0)
+	elif ahead > 250.0: tp.y += clampf((f.path(ahead).y - gp.y) * 1.2, -40.0, 40.0)
+	var want := tp - gp
+	if h < (2.0 if f.deck else 6.0) and ahead < (40.0 if f.deck else 400.0):
+		want = Vector3(f.dir.x, -0.010 - h * 0.008, f.dir.z) - f.right * l.z * 0.01
+		if not f.deck: a.throttle = 0.0
+	want = want.normalized()
+	want += (want - a.vel.normalized()) * 1.5
+	p.steer(want.normalized(), 1.0)
+	if ahead < 320.0 and ahead > -200.0:
+		# těsně před dosednutím jen drobné náklony
+		var b := a.global_transform.basis
+		var tilt := clampf(-(l.z * 0.02 + a.vel.dot(f.right) * 0.05), -0.16, 0.16)
+		a.in_roll = clampf((tilt - atan2(-b.x.y, b.y.y)) * 2.5, -1.0, 1.0)
+	if ahead < -500.0 or (f.deck and ahead < -90.0): _leg = 0
 
 var _tphase := ""
 var _tacc := 0.0

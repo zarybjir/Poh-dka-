@@ -68,3 +68,7 @@ průlety kruhy, akrobacie a vzdušné souboje.
 - 2026-12-26: Křídelníka řídí stejný umělý pilot jako protivníky, rozkazy mu jen mění cíl a režim. Jeho sestřely se počítají veliteli bez násobku, aby zapnutý křídelník nebral medaile.
 - 2026-12-26: Mise ve dvou používají běžné mise s druhým místem ve stejném týmu. Tratě, závody a časovky zůstávají pro jednoho.
 - 2026-12-26: Průstřely a utržené části počítá shader z bodů a rovin řezu, modely letadel zůstávají beze změny.
+- 2026-12-26: Záznam letu ukládá polohy a události dvacetkrát za sekundu a přehrává je v téže scéně, takže nevyžaduje video ani opakovaný výpočet letu.
+- 2026-12-26: Podzim barví koruny a svahy přímo ve vzhledu stromů a země. Žádná oblast kvůli tomu nemá druhou sadu textur.
+- 2026-12-26: Stav tažení je jeden slovník v uložené hře (`scripts/tazeni.gd`), bitvy používají stávajících pět režimů. Vyváženost hlídá `tests/tazeni.tscn`.
+- 2026-12-26: Mapy tažení vznikají z herních dat nástrojem `tools/mapy_tazeni.py`.

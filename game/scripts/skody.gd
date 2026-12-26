@@ -98,6 +98,7 @@ func hit(dmg: float, at: Vector3, by: Node, hp: float) -> void:
 		elif c.y > 0.6 and not fin.is_empty() and randf() < 0.5: lose("F")
 
 func _hole(p: Vector3, r: float) -> void:
+	if sim.rec: sim.rec.wound("hole", [host, p, r])
 	if holes.size() < MAX: holes.append(Vector4(p.x, p.y, p.z, r))
 	else:
 		holes[_i] = Vector4(p.x, p.y, p.z, r)
@@ -121,6 +122,7 @@ func _tip(s: String) -> float:
 func lose(s: String, fly := true) -> void:
 	if body == null or lost.has(s): return
 	lost[s] = true
+	if sim.rec: sim.rec.wound("lose", [host, s])
 	var ab := body.get_aabb()
 	match s:
 		"L": cut.x = _tip("L")

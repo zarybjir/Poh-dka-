@@ -172,6 +172,25 @@ func _hmax(lv: Array) -> void:
 	for l in lv.size():
 		var n := 512 >> l
 		for i in n * n: hm.append(lv[l][i * 2 + 1])
+	if not city:
+		# les přidává dlaždicím výšku korun
+		var mi := masks_img.duplicate() as Image
+		if not mi.has_mipmaps(): mi.generate_mipmaps()
+		var k := int(round(log(mi.get_width() / 128.0) / log(2.0)))
+		var off := mi.get_mipmap_offset(k)
+		var dat := mi.get_data()
+		var bpp := 4 if mi.get_format() == Image.FORMAT_RGBA8 else 3
+		for z in 128:
+			for x in 128: if dat[off + (z * 128 + x) * bpp] > 1: hm[(z + 192) * 512 + x + 192] += 26.0
+		var a := 0
+		for l in range(1, lv.size()):
+			var n := 512 >> l
+			var b := a + n * n * 4
+			for z in n:
+				for x in n:
+					var q := a + (z * 2) * n * 2 + x * 2
+					hm[b + z * n + x] = maxf(maxf(hm[q], hm[q + 1]), maxf(hm[q + n * 2], hm[q + n * 2 + 1]))
+			a = b
 	t_hmax = ImageTexture.create_from_image(Image.create_from_data(512, 512, true, Image.FORMAT_RF, hm.to_byte_array()))
 
 func _mk_tex(n: int, data: PackedByteArray) -> RID:

@@ -65,6 +65,10 @@ func setup(s: Sim, c: Dictionary) -> void:
 			sim.rings = Rings.new()
 			sim.add_child(sim.rings)
 			sim.rings.setup(sim, p.route, p.count, p)
+			if c.has("medal_v"):
+				# časy denní výzvy podle délky trati a rychlosti letounu
+				var tm: float = sim.rings.track() / float(c.medal_v)
+				c.medals = [tm * 2.0, tm * 1.34, tm * 1.10]
 			sim.rings.passed.connect(_ring)
 			sim.rings.missed.connect(_ring_miss)
 			sim.rings.finished.connect(func() -> void:
@@ -92,12 +96,50 @@ func setup(s: Sim, c: Dictionary) -> void:
 		q.player.spawn(pos + r * 70.0 * q.idx - dir * 60.0 * q.idx, dir, float(q.player.stats.vmax) * 0.72)
 		sim.allies.append(q.player)
 		q.checkpoint = sim.checkpoint
+	_field_start(c)
 	if sim.seats.size() > 1: for q in sim.seats: q.player.label = "Hráč %d" % (q.idx + 1)
 	elif fights(cfg) and Game.opt.wingman:
 		var w := Wingman.new()
 		w.setup(sim.seats[0])
 		w.launch()
 	sim.weapons = c.get("weapons", true)
+
+## Start na zemi (start_field = pořadí dráhy) nebo na přiblížení (approach = vzdálenost v metrech)
+func _field_start(c: Dictionary) -> void:
+	var fs := sim.world.fields
+	if fs.is_empty(): return
+	if c.has("start_field"):
+		var f := fs[clampi(int(c.start_field), 0, fs.size() - 1)]
+		for q in sim.seats: q.player.gear.place(f, q.idx)
+	elif c.has("approach"):
+		var f := fs[clampi(int(c.get("field", 0)), 0, fs.size() - 1)]
+		var d: float = c.approach
+		var side: float = c.get("off", 0.0)
+		var ad := f.dir.rotated(Vector3.UP, f.bend)
+		var at := f.path(d) + f.right * side
+		at.y = maxf(at.y + 40.0, sim.world.region.obstacle(at.x, at.z) + 120.0)
+		for q in sim.seats:
+			q.player.spawn(at + f.right * 60.0 * q.idx, ad, float(q.player.stats.vstall) * 2.0)
+			q.player.throttle = 0.5
+		sim.checkpoint = {pos = at, dir = ad}
+
+## Letoun po přistání stojí
+var landings: Array[Dictionary] = []
+func on_landing(q: Seat, r: Dictionary) -> void:
+	landings.append(r)
+	q.add_score(int(r.points) * 20)
+	var k := "pristani_" + str(r.field)
+	Game.save.best[k] = maxi(int(Game.save.best.get(k, 0)), int(r.points))
+	if ph.get("t", "") != "land" or failed != "": return
+	var f := _land_field()
+	if f and q.player.gear.field == f:
+		landed = r
+		_phase_done()
+
+var landed := {}
+func _land_field() -> Field:
+	var fs := sim.world.fields
+	return null if fs.is_empty() else fs[clampi(int(ph.get("field", 0)), 0, fs.size() - 1)]
 
 func begin() -> void:
 	for q in sim.seats: q.hud.count = -1
@@ -307,6 +349,15 @@ func step(dt: float) -> void:
 			progress = "Vlna %d   Zbývá: %d" % [wave, _alive()]
 			if _alive() == 0 and pt > 3.0: _endless()
 		"tutorial": _tutorial(dt)
+		"takeoff":
+			var g := sim.player.gear
+			var up := sim.player.global_position.y - sim.world.region.surface(sim.player.global_position.x, sim.player.global_position.z)
+			progress = "Rychlost pro vzlet %d km/h" % int(float(sim.player.stats.vstall) * 1.15 * 3.6) if g.field else "Výška %d / %d m" % [int(up), int(ph.get("up", 150))]
+			if g.field == null and up >= float(ph.get("up", 150)): _phase_done()
+		"land":
+			var f := _land_field()
+			var g := sim.player.gear
+			progress = "Stání na dráze" if g.field else "%s   %.1f km" % [f.name, f.pos.distance_to(sim.player.global_position) / 1000.0]
 		"free":
 			_discover()
 			var foes: int = cfg.get("foes", 0)
@@ -449,6 +500,11 @@ func _do_respawn(s: Seat) -> void:
 	var reg := sim.world.region
 	var p: Vector3 = sim.checkpoint.pos
 	var d: Vector3 = sim.checkpoint.dir
+	if ph.get("t", "") == "land" and cfg.has("approach"):
+		s.respawn(p, d)
+		s.player.throttle = 0.5
+		s.player.vel = d * float(s.player.stats.vstall) * 2.0
+		return
 	if ph.get("t", "") != "rings" or s.idx > 0:
 		var q := s.player.global_position
 		var c := Vector3(-q.x, 0, -q.z).normalized()

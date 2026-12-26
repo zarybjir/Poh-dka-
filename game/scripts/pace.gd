@@ -34,7 +34,7 @@ var text := ""
 static func top() -> float: return [0.50, 0.59, 0.67, 0.77][Game.quality()]
 static func full() -> int: return [20, 28, 40, 56][Game.quality()]
 static func want() -> int: return Game.opt.fps if Game.opt.fps > 0 else 60
-const REV := 3 # po zrychlení hry se zvýší, aby se zapamatované nižší rozlišení nezdědilo a změřilo se znovu
+const REV := 4 # po zrychlení hry se zvýší, aby se zapamatované nižší rozlišení nezdědilo a změřilo se znovu
 static func sig() -> String: return "%d_%d_%d_%d" % [Game.quality(), Game.opt.fps, Game.detail(), REV]
 
 static func _views() -> Array: return Game.views if not Game.views.is_empty() else [Game.get_viewport()]

@@ -12,6 +12,7 @@ var allies: Array[Node3D] = []
 var combat: Combat
 var fx: Fx
 var mission: Mission
+var rec: Recorder # záznam letu
 var time := 0.0
 var state := "intro" # intro, play, end, photo, pause
 var end_t := 0.0
@@ -111,6 +112,8 @@ var last_cause: String:
 func setup(w: World, c: Dictionary) -> void:
 	world = w
 	cfg = c
+	rec = Recorder.new()
+	rec.setup(self)
 	var defs: Array = cfg.get("seats", [{}])
 	for i in defs.size():
 		var s := Seat.new()
@@ -260,6 +263,7 @@ func on_player_hit(_t: Node3D, s: Seat) -> void:
 	Sfx.play("ui_move", -14.0, 1.7)
 
 func on_kill(t: Node3D, by: Node) -> void:
+	rec.kill(t, by)
 	if mission is Battle:
 		(mission as Battle).killed(t, by)
 		return
@@ -295,7 +299,7 @@ func on_part_down(c: Capital, alive: int) -> void:
 		elif alive == 0: Sfx.say("boss", true, 4)
 
 func _process(dt: float) -> void:
-	if state == "pause" or state == "photo": return
+	if state in ["pause", "photo", "replay"]: return
 	dt = _even(minf(dt, 0.05))
 	advance(dt)
 	render(dt)
@@ -327,7 +331,7 @@ func advance(dt: float) -> void:
 			for q in seats: q.control(sdt)
 		elif state == "intro":
 			for q in seats:
-				q.player.throttle = 0.75
+				q.player.throttle = 0.75 if q.player.gear.field == null else 0.0
 				q.player.in_pitch = 0.0
 				q.player.in_roll = 0.0
 				q.player.in_yaw = 0.0
@@ -346,6 +350,10 @@ func _tick(h: float) -> void:
 	combat.step(h)
 	fx.step(h)
 	for q in seats: q.tick(h, p0[q.idx])
+	if state == "play" and not rec.started:
+		rec.started = true
+		rec.on = true
+	if state == "play" or state == "end" and end_t < 3.0: rec.step(h)
 	if state == "play": mission.step(h)
 	elif state == "end":
 		end_t += h
@@ -359,7 +367,7 @@ func _tick(h: float) -> void:
 				arr.remove_at(i)
 				for k in range(pilots.size() - 1, -1, -1):
 					if pilots[k].a == e: pilots.remove_at(k)
-				e.queue_free()
+				if rec == null or not rec.keep(e): e.queue_free()
 			i -= 1
 
 func finish(win: bool, extra := {}) -> void:

@@ -14,6 +14,8 @@ var n_pass := 0
 var n_miss := 0
 var active := false
 var curve: Curve3D
+var laps_n := 1
+func track() -> float: return curve.get_baked_length() * laps_n # celková délka
 var closed := false
 var lights: Array[ShaderMaterial] = []
 const R := 20.0
@@ -69,10 +71,14 @@ static func make_curve(reg: Region, pts: Array, closed := false) -> Curve3D:
 func setup(s: Sim, pts: Array, count: int, opts := {}) -> void:
 	sim = s
 	closed = opts.get("closed", false)
+	if opts.get("rev", false):
+		pts = pts.duplicate()
+		pts.reverse()
 	curve = make_curve(s.world.region, pts, closed)
 	var L := curve.get_baked_length()
 	var start: float = opts.get("start", 600.0)
 	var laps: int = opts.get("laps", 1)
+	laps_n = laps
 	var per := count
 	for lap in laps:
 		for i in per:

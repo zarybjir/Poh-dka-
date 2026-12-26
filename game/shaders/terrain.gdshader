@@ -18,6 +18,11 @@ uniform vec3 cam_pos;
 uniform vec3 cam_pos2; // druhý hráč, jinak totéž místo
 uniform float lod_k = 2.6;
 uniform float winter = 0.0;      // 0 léto, 1 zima
+uniform float podzim = 0.0;      // zbarvené lesy, traviny a keře
+uniform vec4 podzim_dole = vec4(0.0);
+uniform vec4 podzim_nahore = vec4(0.0);
+uniform float podzim_y = 1000.0;
+uniform float udoli_y = -9000.0; // výška, pod kterou je rovné dno údolí loukou, i když je na snímku šedé
 uniform float snow_line = 2700.0;
 uniform float wet = 0.0;
 uniform float wind = 1.0;
@@ -213,6 +218,15 @@ vec4 bushes(vec2 p, float dens, float px) {
 	return vec4(c, d * c, ks * smoothstep(1.0 + aa, 1.0 - aa, length(s)) * (1.0 - c));
 }
 
+// Výška korun nad zemí pro odraz v hladině: les není hladký povrch, má špičaté vrcholky
+float koruny(vec2 p) {
+	if (max(abs(p.x), abs(p.y)) > NEAR_SIZE * 0.5 - 40.0) return 0.0;
+	float m = textureLod(t_masks, p / NEAR_SIZE + 0.5, 0.0).r;
+	return m < 0.2 ? 0.0 : smoothstep(0.2, 0.6, m) * (5.0 + 21.0 * vnoise(p / 5.5));
+}
+
+#include "hladina.gdshaderinc"
+
 vec3 macro_albedo(vec2 p) {
 	float w = near_w(p);
 	vec3 c = vec3(0.0);
@@ -225,7 +239,12 @@ vec3 macro_albedo(vec2 p) {
 		ny = ny * vscale / sqrt(dot(sn, sn) + ny * ny * vscale * vscale);
 		f *= smoothstep(0.62, 0.77, ny);
 		a = mix(a, rock_col(a), smoothstep(0.80, 0.62, ny));
-		c += w * mix(a, vec3(0.026, 0.037, 0.016) * (0.7 + 0.6 * vnoise(p / 9.0)), smoothstep(0.1, 0.6, f) * 0.85);
+		vec3 fr = vec3(0.026, 0.037, 0.016) * (0.7 + 0.6 * vnoise(p / 9.0));
+		if (podzim > 0.0) {
+			vec4 pc = mix(podzim_dole, podzim_nahore, smoothstep(-110.0, 110.0, height_lin(p) - podzim_y));
+			fr = mix(fr, 0.034 * pc.rgb, podzim * smoothstep(0.62 - pc.a * 0.62, 0.86 - pc.a * 0.62, vnoise(p / 13.0) * 0.45 + vnoise(p / 58.0 + 11.0) * 0.55));
+		}
+		c += w * mix(a, fr, smoothstep(0.1, 0.6, f) * 0.85);
 	}
 	if (w < 1.0) c += (1.0 - w) * textureLod(t_far_albedo, p / FAR_SIZE + 0.5, 0.0).rgb;
 	return c;
@@ -293,6 +312,8 @@ void fragment() {
 		// zblízka drobné vlnky, podle kterých je při nízkém letu poznat rychlost
 		float nearw = 1.0 - smoothstep(40.0, 420.0, vd);
 		wv += ((texture(t_wn_b, (p + vec2(wtime * 0.9, -wtime * 0.5)) / 6.3).rg * 2.0 - 1.0) * 0.6 + nB) * 0.075 * nearw;
+		vec3 st = stopa(p, stopa_a, stopa_k.x) + stopa(p, stopa_b, stopa_k.y);
+		wv += st.xy;
 		vec3 wn = normalize(vec3(wv.x, 1.0, wv.y));
 		float rough = mix(0.05, 0.16, 1.0 - f1) * (0.7 + 0.5 * gust);
 		vec3 trans = exp(-depth * vec3(0.42, 0.13, 0.11));
@@ -311,8 +332,11 @@ void fragment() {
 			float pt = 0.0;
 			int lv = 2;
 			vec2 rs = step(0.0, r.xz), ri = 1.0 / (abs(r.xz) + 1e-5);
+			float th = -1.0;
+			bool sky = false;
 			for (int i = 0; i < steps; i++) {
 				vec3 s = vec3(p.x, wl, p.y) + r * t;
+				if (s.y > h_range.x + h_range.y + 26.0) { sky = true; break; }
 				// nad nejvyšším místem dlaždice paprsek přeskočí na její konec
 				float cs = 192.0 * float(1 << lv);
 				vec2 cq = (s.xz + FAR_SIZE * 0.5) / cs;
@@ -320,27 +344,37 @@ void fragment() {
 					vec2 ex = abs(floor(cq) + rs - cq) * cs * ri;
 					t += min(ex.x, ex.y) + 1.0;
 					pt = t;
+					if (t > FAR_SIZE) { sky = true; break; }
 					lv = min(lv + 1, 5);
 					continue;
 				}
 				if (lv > 0) { lv--; continue; }
 				float h = height_lin(s.xz);
+				if (s.y - h < 26.0) h += koruny(s.xz);
 				if (h > s.y) {
 					float a = pt, b = t;
-					for (int j = 0; j < 4; j++) { float m = (a + b) * 0.5; vec3 x = vec3(p.x, wl, p.y) + r * m; if (height_lin(x.xz) > x.y) b = m; else a = m; }
-					vec3 x = vec3(p.x, wl, p.y) + r * b;
-					vec3 c = macro_albedo(x.xz);
-					vec2 rn = textureLod(t_normal, x.xz / NEAR_SIZE + 0.5, 1.0).rg * 2.0 - 1.0;
-					vec3 hn = normalize(vec3(rn.x, 0.7, rn.y));
-					c = mix(c, vec3(0.8, 0.84, 0.9), snow_cover(x, hn, 0.0));
-					float vis = sun_vis(x) * cloud_shadow(x);
-					vec3 lit = c * (sky_amb * 1.15 + sun_col * vis * max(dot(hn, sun_dir), 0.0) / PI);
-					float haze = 1.0 - exp(-b / 26000.0);
-					refl = vec4(mix(lit, sky_amb * 0.8, haze), 1.0);
+					for (int j = 0; j < 4; j++) { float m = (a + b) * 0.5; vec3 x = vec3(p.x, wl, p.y) + r * m; if (height_lin(x.xz) + koruny(x.xz) > x.y) b = m; else a = m; }
+					th = b;
 					break;
 				}
-				if (s.y > h_range.x + h_range.y) break;
 				pt = t; t += max((s.y - h) * 0.7, 9.0 + t * kst) * (0.85 + 0.3 * dith);
+			}
+			// když paprsku dojdou kroky těsně nad břehem, zrcadlí se břeh, ne obloha
+			if (th < 0.0 && !sky) th = t;
+			if (th > 0.0) {
+				vec3 x = vec3(p.x, wl, p.y) + r * th;
+				vec3 c = macro_albedo(x.xz);
+				vec2 rn = textureLod(t_normal, x.xz / NEAR_SIZE + 0.5, 1.0).rg * 2.0 - 1.0;
+				vec3 hn = normalize(vec3(rn.x, 0.7, rn.y));
+				c = mix(c, vec3(0.8, 0.84, 0.9), snow_cover(x, hn, 0.0));
+				float vis = sun_vis(x) * cloud_shadow(x);
+				vec3 lit = c * (sky_amb * 1.15 + sun_col * vis * max(dot(hn, sun_dir), 0.0) / PI);
+				float haze = 1.0 - exp(-th / 26000.0);
+				refl = vec4(mix(lit, sky_amb * 0.8, haze), 1.0);
+			}
+			if (lod_on > 0.0 && distance(p, lod_a.xy) < 900.0) {
+				vec4 lo = lod_odraz(p, r);
+				if (lo.x > 0.0 && (th < 0.0 || lo.x < th)) refl = vec4(vec3(0.24, 0.26, 0.27) * (sky_amb * 0.8 + sun_col * max(dot(lo.yzw, sun_dir), 0.0) * sun_vis(vec3(p.x, wl, p.y)) / PI), 1.0);
 			}
 		}
 		RADIANCE = refl;
@@ -351,7 +385,7 @@ void fragment() {
 		// řídké chomáče pěny unášené větrem v pruzích
 		float fl = texture(t_foam, vec2(p.x + p.y * 0.35, p.y * 0.42) / 23.0 + wv * 0.6).r * smoothstep(0.42, 0.75, vnoise(p / vec2(46.0, 17.0)));
 		caps += smoothstep(0.50, 0.85, fl) * mix(0.07, 0.26, smoothstep(0.9, 1.6, wind)) * (1.0 - smoothstep(180.0, 900.0, vd));
-		float fm = clamp(shore * smoothstep(0.35, 0.7, foam) + caps, 0.0, 1.0) * (1.0 - winter * 0.5);
+		float fm = clamp(shore * smoothstep(0.35, 0.7, foam) + caps + st.z, 0.0, 1.0) * (1.0 - winter * 0.5);
 		ALBEDO = mix(col, vec3(0.75), fm);
 		ROUGHNESS = mix(rough, 0.7, fm);
 		SPECULAR = 0.35;
@@ -382,6 +416,15 @@ void fragment() {
 		float wf = forest * (1.0 - steep * 0.7);
 		float sum = wr + ws + wg + wf + 1e-4;
 		wr /= sum; ws /= sum; wg /= sum; wf /= sum;
+		float dno = smoothstep(0.955, 0.99, nc.y) * (1.0 - smoothstep(udoli_y - 350.0, udoli_y, wp.y)) * (sd == 0.0 ? 1.0 : smoothstep(8.0, 26.0, -sd)) * (wr + ws);
+		if (dno > 0.01) {
+			// štěrkové plochy a zástavba ze snímku se na dně údolí mění v louku s prošlapanou hlínou
+			float hl = smoothstep(0.52, 0.72, vnoise(p / 34.0) * 0.6 + vnoise(p / 9.0) * 0.4);
+			alb = mix(alb, clamp(lum, 0.035, 0.12) * mix(vec3(0.98, 1.12, 0.46), vec3(1.25, 1.0, 0.62), hl * 0.8), dno * 0.92);
+			float mv = (wr + ws) * min(dno * 1.4, 1.0);
+			float q0 = 1.0 - mv / max(wr + ws, 1e-4);
+			wr *= q0; ws *= q0; wg += mv * (1.0 - hl * 0.7); wf += mv * hl * 0.7;
+		}
 		alb = mix(alb, rock_col(alb), clamp((wr + ws) * 1.15, 0.0, 1.0)); // skála a suť bez zelené
 		vec3 c = vec3(1.0); vec3 nr = vec3(0.0, 0.0, 0.9);
 		// pod souvislým sněhem není z povrchu nic vidět
@@ -462,6 +505,7 @@ void fragment() {
 			float gl = dot(alb, vec3(0.3, 0.6, 0.1));
 			vec3 gc = mix(vec3(gl), alb, 0.96) * mix(1.0, pow(min(0.085 / max(gl, 0.01), 1.0), 0.6), 0.9);
 			alb = mix(alb, max(gc, vec3(0.004)) * vec3(1.08, 1.0, 0.88), wg);
+			if (podzim > 0.0) alb = mix(alb, dot(alb, vec3(0.3, 0.6, 0.1)) * vec3(1.62, 1.05, 0.40), wg * podzim * (0.30 + 0.45 * vnoise(p / 90.0)) * smoothstep(podzim_y - 700.0, podzim_y + 500.0, wp.y + 260.0));
 		}
 		vec3 a = alb * c;
 		// zem pod lesem je tmavá
@@ -476,12 +520,20 @@ void fragment() {
 			a *= mix(1.0, 0.35 + 1.3 * smoothstep(0.2, 0.8, k0), fc);
 			mnr += vec2(k0 - k1, k0 - k2) * 2.6 * fc;
 		}
+		if (podzim > 0.0 && forest > 0.02) {
+			// les z dálky: skupiny listnáčů a modřínů
+			vec4 pc = mix(podzim_dole, podzim_nahore, smoothstep(-110.0, 110.0, wp.y - podzim_y + (vnoise(p / 160.0) - 0.5) * 240.0));
+			float pn = vnoise(p / 13.0) * 0.45 + vnoise(p / 58.0 + 11.0) * 0.55;
+			float pk = smoothstep(0.62 - pc.a * 0.62, 0.86 - pc.a * 0.62, pn) * forest * podzim;
+			a = mix(a, (dot(a, vec3(0.3, 0.6, 0.1)) + 0.004) * pc.rgb, pk);
+		}
 		// keře: v poušti skoro všude na mírných svazích, v horách ostrůvky kleče na loukách
 		float bd = (1.0 - forest) * (1.0 - snow) * (1.0 - smoothstep(1800.0, 3600.0, vd)) * VIDET(4500.0, 7000.0) * step(sd, -3.0);
 		if (bd > 0.02) bd *= rock_own > 0.5 ? smoothstep(0.66, 0.80, nc.y) * (0.25 + 0.6 * vnoise(p / 95.0)) : wg * smoothstep(0.50, 0.72, vnoise(p / 120.0) * 0.7 + vnoise(p / 37.0) * 0.3) * 0.6;
 		if (bd > 0.02) {
 			vec4 bu = bushes(p, bd, vdist * 0.0013);
 			vec3 bc = (rock_own > 0.5 ? vec3(0.074, 0.070, 0.030) : vec3(0.026, 0.040, 0.017)) * (0.65 + 0.8 * vnoise(p * 0.9));
+			if (podzim > 0.0 && rock_own < 0.5) bc = mix(bc, vec3(0.115, 0.030, 0.014) * (0.6 + 0.9 * vnoise(p * 0.7)), podzim * 0.75); // borůvčí
 			float bf = 1.0 - smoothstep(1300.0, 3400.0, vd);
 			a = mix(a, bc, bu.x * bf);
 			a *= 1.0 - 0.6 * bu.w * bf * smoothstep(0.0, 0.25, dot(n, sun_dir));

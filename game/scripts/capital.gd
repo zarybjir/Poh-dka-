@@ -167,6 +167,12 @@ func step(dt: float) -> void:
 		_fire(dt)
 		if kind == "airship": _launch(dt)
 
+func spin_props(dt: float) -> void:
+	_t += dt
+	for i in props.size():
+		var bb: Basis = props[i].get_meta("base")
+		props[i].transform.basis = bb * Basis(Vector3(0, 0, 1), _t * (22.0 if kind == "airship" else 45.0))
+
 func _fire(dt: float) -> void:
 	var tg := sim.nearest_target(1 - team, global_position, 1500.0 + radius)
 	if tg == null: return

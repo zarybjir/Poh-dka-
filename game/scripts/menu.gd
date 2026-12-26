@@ -54,10 +54,10 @@ func _dim(a: float) -> void:
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(r)
 
-func _panel(x: float, y: float, w: float, h: float) -> void:
+func _panel(x: float, y: float, w: float, h: float, a := 0.72) -> void:
 	var p := Panel.new()
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.02, 0.03, 0.04, 0.72)
+	s.bg_color = Color(0.02, 0.03, 0.04, a)
 	p.add_theme_stylebox_override("panel", s)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.position = Vector2(x, y)
@@ -134,20 +134,18 @@ func _main() -> void:
 	v.add_child(t)
 	v.add_child(Style.label("Letecká hra nad skutečnými horami a městy", 32, Style.DIM))
 	var sp := Control.new()
-	sp.custom_minimum_size.y = 40
+	sp.custom_minimum_size.y = 14
 	v.add_child(sp)
 	var nxt := Missions.next_mission()
 	if not Game.save.tutorial: _btn(v, "Výcvik", func() -> void: app.start(Missions.by_id("vycvik")), 34)
 	else: _btn(v, "Pokračovat:  " + nxt.name, func() -> void: app.start(nxt), 34)
 	_btn(v, "Kampaň", func() -> void: app.go("campaign"), 34)
-	_btn(v, "Města", func() -> void: app.go("cities"), 34)
-	_btn(v, "Časovka", func() -> void: app.go("race"), 34)
-	_btn(v, "Vlny protivníků", func() -> void: app.go("endless"), 34)
+	_btn(v, "Další mise a závody", func() -> void: app.go("more"), 34)
+	_btn(v, "Tažení pro 1–2 hráče", func() -> void: app.go("mapa" if Game.save.get("tazeni", {}).has("own") else "tazeni"), 34)
 	_btn(v, "Bitva pro 1–2 hráče", func() -> void: app.go("battle"), 34)
 	_btn(v, "Volný let", func() -> void: app.go("free"), 34)
 	_btn(v, "Hangár", func() -> void: app.go("hangar"), 34)
 	_btn(v, "Nastavení", func() -> void: app.go("options"), 34)
-	if Game.save.tutorial: _btn(v, "Výcvik", func() -> void: app.start(Missions.by_id("vycvik")), 34)
 	_btn(v, "Autoři a zdroje", func() -> void: app.go("credits"), 34)
 	_btn(v, "Konec", func() -> void:
 		Game.store()
@@ -170,6 +168,24 @@ func _version_label() -> void:
 
 # ---------- seznam misí ----------
 func _campaign() -> void: _list("Kampaň", Missions.CAMPAIGN, true)
+func _landings() -> void: _list("Vzlety a přistání", Missions.LANDINGS, false)
+func _more() -> void:
+	_shade(1250)
+	_title("Další mise a závody")
+	var v := _col(88, 210, 1000, 8)
+	var dy := Missions.prep(Missions.daily())
+	var bt: float = Game.save.best.get(dy.id, 0.0)
+	_btn(v, "Denní výzva" + ("    " + Style.time(bt) if bt > 0.0 else ""), func() -> void: app.start(dy), 42)
+	v.add_child(_ind(Style.label(dy.line, 28, Style.DIM)))
+	for r: Array in [["cities", "Města", "Šest misí nad New Yorkem a Dubají", Missions.CITIES], ["landings", "Vzlety a přistání", "Letiště v údolích a letadlová loď", Missions.LANDINGS],
+			["race", "Časovka", "Čtrnáct tratí s duchem nejlepší jízdy", Missions.RACES], ["endless", "Vlny protivníků", "Obrana proti sílícím vlnám", []]]:
+		var n := 0
+		for m: Dictionary in r[3]: n += int(int(Game.save.medals.get(m.id, 0)) > 0)
+		_btn(v, r[1] + ("    %d / %d" % [n, (r[3] as Array).size()] if (r[3] as Array).size() > 0 else ""), func() -> void: app.go(r[0]), 42)
+		v.add_child(_ind(Style.label(r[2], 28, Style.DIM)))
+	_btn(v, "Výcvik", func() -> void: app.start(Missions.by_id("vycvik")), 42)
+	v.add_child(_ind(Style.label("Základy řízení, střelby a akrobacie", 28, Style.DIM)))
+	_hint(["accept", "Potvrdit", "back", "Zpět"])
 func _cities() -> void: _list("Města", Missions.CITIES, false)
 func _race() -> void: _list("Časovka", Missions.RACES, false)
 
@@ -350,13 +366,19 @@ func _free() -> void:
 	_title("Volný let")
 	var v := _col(88, 230, 860)
 	var regs: Array = Missions.REGIONS.keys()
+	var starts: Array[Callable] = []
 	var wx: Array = Missions.WX.keys()
 	var tms := [["Ráno", 9.0, 95.0], ["Dopoledne", 32.0, 140.0], ["Poledne", 52.0, 185.0], ["Odpoledne", 30.0, 235.0], ["Západ slunce", 6.0, 278.0], ["Noc", 38.0, 205.0]]
-	var st := {r = 0, w = 1, t = 3, e = 0, win = 0}
-	_opt(v, "Oblast", func() -> String: return Missions.REGIONS[regs[st.r]].name, func(d: int) -> void: st.r = posmod(st.r + d, regs.size()))
+	var st := {r = 0, w = 1, t = 3, e = 0, win = 0, s = 0}
+	_opt(v, "Oblast", func() -> String: return Missions.REGIONS[regs[st.r]].name, func(d: int) -> void:
+		st.r = posmod(st.r + d, regs.size())
+		st.s = 0
+		for f in starts: f.call())
+	var sb := _opt(v, "Začátek letu", func() -> String: return "Ve vzduchu" if st.s == 0 else Missions.FIELDS[regs[st.r]][st.s - 1], func(d: int) -> void: st.s = posmod(st.s + d, Missions.FIELDS[regs[st.r]].size() + 1))
+	starts.append(func() -> void: sb.focus_exited.emit())
 	_opt(v, "Počasí", func() -> String: return Missions.WX[wx[st.w]], func(d: int) -> void: st.w = posmod(st.w + d, wx.size()))
 	_opt(v, "Denní doba", func() -> String: return tms[st.t][0], func(d: int) -> void: st.t = posmod(st.t + d, tms.size()))
-	_opt(v, "Roční období", func() -> String: return ["Podle oblasti", "Léto", "Zima"][st.win], func(d: int) -> void: st.win = posmod(st.win + d, 3))
+	_opt(v, "Roční období", func() -> String: return ["Podle oblasti", "Léto", "Podzim", "Zima"][st.win], func(d: int) -> void: st.win = posmod(st.win + d, 4))
 	_opt(v, "Hráči", func() -> String: return "Dva, rozdělená obrazovka" if pair else "Jeden", func(_d: int) -> void: pair = not pair)
 	_opt(v, "Protivníci", func() -> String: return ["Žádní", "Několik", "Mnoho"][st.e], func(d: int) -> void: st.e = posmod(st.e + d, 3))
 	var sp := Control.new()
@@ -365,7 +387,9 @@ func _free() -> void:
 	_btn(v, "Vzlet", func() -> void:
 		var r: String = regs[st.r]
 		var m := Missions.free_flight(r, wx[st.w], tms[st.t][1], tms[st.t][2], st.e, st.t == 5)
-		if st.win > 0: m.winter = float(st.win - 1)
+		if st.win > 0: m.winter = 1.0 if st.win == 3 else 0.0
+		if st.win == 2: m.autumn = 1.0
+		if st.s > 0: m.start_field = st.s - 1
 		_fly(m), 42)
 	_hint(["accept", "Potvrdit", "back", "Zpět"])
 
@@ -378,7 +402,7 @@ func _battle_opts() -> Dictionary:
 	return o
 
 func _battle() -> void:
-	_panel(52, 40, 976, 1070)
+	_panel(52, 40, 976, 1070, 0.88)
 	_panel(1060, 170, 780, 230)
 	_title("Bitva")
 	var o := _battle_opts()
@@ -472,6 +496,165 @@ func _lobby() -> void:
 	h.position = Vector2(110, 180)
 	add_child(h)
 	_hint(["accept", "Přidání hráče a potvrzení", "back", "Zpět nebo uvolnění místa"])
+
+# ---------- tažení ----------
+static var _tz := {r = 0, d = 1, n = 0}
+func _tazeni() -> void:
+	_panel(52, 40, 976, 1070, 0.88)
+	_title("Tažení")
+	var regs: Array = Tazeni.MAPS.keys()
+	var v := _col(88, 200, 900, 4)
+	var map := Mapa.new()
+	map.position = Vector2(1080, 150)
+	map.size = Vector2(760, 760)
+	add_child(map)
+	var show_ := func() -> void: map.show_state(Tazeni.fresh(regs[_tz.r], _tz.d, _tz.n + 1, 1), false)
+	_reglyph.append(show_)
+	_opt(v, "Oblast", func() -> String: return Missions.REGIONS[regs[_tz.r]].name, func(x: int) -> void: _tz.r = posmod(_tz.r + x, regs.size()), 900)
+	_opt(v, "Obtížnost", func() -> String: return Tazeni.DIFF[_tz.d], func(x: int) -> void: _tz.d = posmod(_tz.d + x, 3), 900)
+	_opt(v, "Hráči", func() -> String: return ["Jeden", "Dva, rozdělená obrazovka"][_tz.n], func(x: int) -> void: _tz.n = posmod(_tz.n + x, 2), 900)
+	_btn(v, "Začít tažení", func() -> void:
+		Game.save.tazeni = Tazeni.fresh(regs[_tz.r], _tz.d, _tz.n + 1)
+		Game.store()
+		app.stack = ["main", "mapa"]
+		app._show(), 42)
+	var t := Style.label("Oblast je rozdělená na jedenáct úseků a každý z nich přináší něco jiného: letouny, zásoby nebo zprávy o protivníkovi. Výsledek bitvy posune frontu. Protivník mezitím chystá vlastní útok, proto se před každým letem volí mezi útokem a obranou.\n\nTažení končí obsazením velitelství. Ubíhají při něm dny, mění se počasí i roční období. Postup se ukládá po každé bitvě.", 31, Color(Style.INK, 0.86), 400)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size.x = 880
+	v.add_child(_ind(t))
+	show_.call()
+	_hint(["accept", "Potvrdit", "back", "Zpět"])
+
+static var _at := -1 # naposledy zvolený úsek
+func _mapa() -> void:
+	var d: Dictionary = Game.save.tazeni
+	_dim(0.35)
+	_panel(52, 40, 780, 1070, 0.88)
+	var v := _col(88, 64, 708, 6)
+	v.add_child(Style.label(Missions.REGIONS[d.region].name, 60, Style.INK, 600))
+	v.add_child(Style.label("Den %d  ·  %s  ·  %s  ·  %s" % [int(d.day), Tazeni.TIMES[int(d.phase)][0].to_lower(), Tazeni.season_name(d), Missions.WX[d.wx].to_lower()], 30, Style.DIM))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 34)
+	for q: Array in [["Letouny", int(d.planes[0]), Battle.COL[0]], ["Protivník", int(d.planes[1]), Battle.COL[1]], ["Zásoby", int(d.sup), Style.INK]]:
+		var c := VBoxContainer.new()
+		c.add_theme_constant_override("separation", -8)
+		c.add_child(Style.label(str(q[1]), 54, q[2], 600))
+		c.add_child(Style.label(q[0], 26, Style.DIM))
+		h.add_child(c)
+	v.add_child(h)
+	var box := VBoxContainer.new()
+	box.custom_minimum_size = Vector2(708, 330)
+	box.add_theme_constant_override("separation", 4)
+	var map := Mapa.new()
+	map.position = Vector2(878, 40)
+	map.size = Vector2(960, 960)
+	add_child(map)
+	map.show_state(d, int(d.over) == 0)
+	if int(d.over) != 0:
+		v.add_child(Style.label("Vítězství" if int(d.over) == 1 else "Porážka", 84, Style.GRN if int(d.over) == 1 else Style.RED, 600))
+		v.add_child(Style.label("Bitvy: %d vyhraných, %d prohraných\nZničené cíle: %d\nZtracené letouny: %d" % [int(d.won), int(d.lost), int(d.kills), int(d.down)], 34))
+		_btn(v, "Nové tažení", func() -> void: app.go("tazeni"), 42)
+	else:
+		v.add_child(box)
+		var fill := func(i: int) -> void:
+			_at = i
+			for c in box.get_children(): c.queue_free()
+			_sector(box, d, i)
+		map.picked.connect(fill)
+		map.pressed.connect(func(i: int) -> void:
+			_at = i
+			app.go("usek"))
+		_btn(v, "Průzkum  –  zásoby %d" % Tazeni.COST.pruzkum if not d.seen else "Cíl útoku protivníka je známý", func() -> void:
+			if Tazeni.buy(d, "pruzkum"):
+				Game.store()
+				app._show(), 34).disabled = d.seen or int(d.sup) < Tazeni.COST.pruzkum
+		_btn(v, "Ukončit a začít jiné tažení", func() -> void: app.go("tazeni"), 34)
+		if _at < 0 or _at >= d.own.size():
+			_at = Tazeni.threatened(d) if d.seen else Tazeni.reach(d, 0)[0]
+		first = map.buttons[_at]
+		fill.call(_at)
+	var lg := _col(88, 850, 708, 0)
+	for i in mini(d.log.size(), 5):
+		var l := Style.label(d.log[i], 26, Color(Style.INK, 0.80 - i * 0.12))
+		l.clip_text = true
+		l.custom_minimum_size.x = 700
+		lg.add_child(l)
+	_hint(["accept", "Zvolit úsek", "back", "Zpět"])
+
+func _sector(box: Container, d: Dictionary, i: int) -> void:
+	var s := Tazeni.sec(d, i)
+	var own := int(d.own[i])
+	box.add_child(Style.label(s.name, 48, Battle.COL[own], 600))
+	var k: Dictionary = Tazeni.KIND[s.kind]
+	var st := "%s  ·  %s" % [k.name, "vlastní úsek" if own == 0 else "drží protivník"]
+	if int(d.fort[i]) > 0: st += "  ·  opevnění %d" % int(d.fort[i])
+	box.add_child(Style.label(st, 28, Style.DIM))
+	var g := Style.label(k.gain, 30, Style.INK, 400)
+	g.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	g.custom_minimum_size.x = 700
+	box.add_child(g)
+	var f := Tazeni.fight(d, i)
+	var t := ""
+	var col := Style.INK
+	if not f.is_empty():
+		t = "%s:  %s" % ["Útok" if f.att else "Obrana", Battle.INFO[f.b.mode].name.to_lower()]
+		if not f.att:
+			if d.seen and Tazeni.threatened(d) == i:
+				t += "\nNa tento úsek míří útok protivníka."
+				col = Style.RED
+			elif not d.seen: t += "\nMožný cíl útoku protivníka."
+			else: t += "\nÚtok sem nesměřuje, let má povahu hlídky."
+		elif d.seen and int(d.plan.get("from", -1)) == i: t += "\nOdtud se chystá útok. Obsazením úseku útok odpadne."
+	elif own == 1 and i == d.own.size() - 1 and Tazeni.near(d, i).any(func(x: int) -> bool: return int(d.own[x]) == 0): t = "Útok na velitelství je možný, až bude obsazeno %d úseků." % Tazeni.HQ
+	else: t = "Úsek neleží na frontě."
+	var l := Style.label(t, 30, col)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 700
+	box.add_child(l)
+
+func _usek() -> void:
+	var d: Dictionary = Game.save.tazeni
+	var i := _at
+	var f := Tazeni.fight(d, i)
+	_dim(0.35)
+	_panel(52, 40, 900, 1070, 0.88)
+	var v := _col(88, 70, 820, 6)
+	var map := Mapa.new()
+	map.position = Vector2(1000, 40)
+	map.size = Vector2(840, 840)
+	add_child(map)
+	map.show_state(d, false)
+	map.sel = i
+	_sector(v, d, i)
+	if not f.is_empty():
+		var m := Tazeni.mission(d, i, [])
+		var ds := Style.label(m.desc + "\n", 29, Color(Style.INK, 0.82), 400)
+		ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ds.custom_minimum_size.x = 800
+		v.add_child(ds)
+		if f.b.mode in ["duel", "zones", "army"]: v.add_child(Style.label("Letouny v bitvě:  %d proti %d" % [f.b.size, f.b.foes], 32))
+		_btn(v, "Vzlet" if int(d.n) == 1 else "Výběr ovladačů a vzlet", func() -> void: _sortie(d, i), 46)
+	var buy := func(k: String) -> void:
+		var pr: Array = Tazeni.PREP[k]
+		var got := Tazeni.bought(d, k)
+		var b := _btn(v, "%s  –  %s" % [pr[0], "připraveno" if got else "zásoby %d z %d" % [Tazeni.COST[k], int(d.sup)]], func() -> void:
+			if Tazeni.buy(d, k, i):
+				Game.store()
+				app._show(), 36)
+		b.disabled = got or int(d.sup) < Tazeni.COST[k] or (k == "opevneni" and int(d.fort[i]) >= 2)
+		v.add_child(_ind(Style.label(pr[1], 27, Style.DIM)))
+	if not f.is_empty():
+		if f.b.mode in ["duel", "zones", "army"]: buy.call("posila")
+		if f.b.mode != "race": buy.call("rakety")
+	if int(d.own[i]) == 0: buy.call("opevneni")
+	_btn(v, "Zpět na mapu", func() -> void: app.back(), 36)
+	_hint(["accept", "Potvrdit", "back", "Zpět"])
+
+func _sortie(d: Dictionary, i: int) -> void:
+	if int(d.n) > 1:
+		app.pending = Tazeni.mission(d, i, [])
+		app.go("lobby")
+	else: app.start(Tazeni.mission(d, i, [{plane = Game.save.plane, team = 0}]))
 
 # ---------- hangár ----------
 var _pi := 0
@@ -634,6 +817,7 @@ func _options() -> void:
 	head.call("Let")
 	pick.call("assist", "Řízení", [2, 1, 0], ["Zjednodušené", "Standardní", "Bez asistence"])
 	pick.call("difficulty", "Obtížnost protivníků", [0, 1, 2], ["Nízká", "Střední", "Vysoká"])
+	pick.call("last_kill", "Zpomalený poslední sestřel", [true, false], ["Zapnuto", "Vypnuto"])
 	pick.call("wingman", "Křídelník řízený počítačem", [true, false], ["Zapnuto", "Vypnuto"])
 	pick.call("aim", "Pomoc při míření", [0, 1, 2], ["Vypnuto", "Mírná", "Silná"])
 	pick.call("gforce", "Účinky přetížení", [true, false], ["Zapnuto", "Vypnuto"])
@@ -735,6 +919,7 @@ func _pause() -> void:
 	_btn(v, "Pokračovat", func() -> void: app.resume(), 42)
 	_btn(v, "Začít znovu", func() -> void: app.restart(), 42)
 	if app.sim.cfg.has("battle") or Game.duo: _btn(v, "Ovladače hráčů", func() -> void: app.go("lobby"), 42)
+	_btn(v, "Záznam letu", func() -> void: app.open_replay("pause"), 42)
 	_btn(v, "Nastavení", func() -> void: app.go("options"), 42)
 	_btn(v, "Ukončit let", func() -> void: app.quit_flight(), 42)
 	var sp := Control.new()
@@ -752,7 +937,10 @@ func _battle_result(r: Dictionary) -> void:
 	v.add_child(Style.label(app.cur.name, 34, Style.ACC))
 	var t := "Remíza"
 	var col := Style.INK
-	if g.mode == "waves": t = "Dosažená vlna: %d" % g.wave
+	if r.has("front"):
+		t = "Bitva vyhraná" if g.winner == 0 else "Bitva prohraná"
+		col = Style.GRN if g.winner == 0 else Style.RED
+	elif g.mode == "waves": t = "Dosažená vlna: %d" % g.wave
 	elif race: t = "Vítěz: %s" % _race_winner(g) if g.winner != -1 else "Bez vítěze"
 	elif g.winner >= 0:
 		t = "Vítězí " + Battle.TEAM[g.winner].to_lower()
@@ -776,9 +964,15 @@ func _battle_result(r: Dictionary) -> void:
 			h.add_child(a)
 			h.add_child(Style.label(e[1], 38, Style.INK, 600))
 			c.add_child(h)
-	var b := _col(88, 800, 700)
-	_btn(b, "Odveta", func() -> void: app.restart(), 40)
-	_btn(b, "Jiná bitva", func() -> void: app.quit_flight("battle"), 40)
+	var b := _col(88, 760, 700)
+	if r.has("front"):
+		# výsledek na frontě
+		var fr := _col(960, 760, 880, 4)
+		for t2: String in r.front: fr.add_child(Style.label(t2, 34, Style.INK))
+		_btn(b, "Mapa tažení", func() -> void: app.quit_flight("mapa"), 40)
+	else: _btn(b, "Odveta", func() -> void: app.restart(), 40)
+	_btn(b, "Záznam letu", func() -> void: app.open_replay("result"), 40)
+	if not r.has("front"): _btn(b, "Jiná bitva", func() -> void: app.quit_flight("battle"), 40)
 	_btn(b, "Do nabídky", func() -> void: app.quit_flight(), 40)
 
 func _race_winner(g: Dictionary) -> String:
@@ -827,6 +1021,7 @@ func _result() -> void:
 	for q: Dictionary in r.get("rows", []): rows.append([q.name, "%s bodů, %d cílů" % [Style.num(q.score), q.kills]])
 	if r.get("wing", 0) > 0: rows.append(["Cíle křídelníka", str(r.wing)])
 	if r.tricks > 0: rows.append(["Akrobacie", Style.num(r.tricks)])
+	if r.get("streak", 0) > 0: rows.append(["Denní výzva v řadě", "%d. den" % r.streak])
 	rows.append(["Získané kredity", "+" + Style.num(r.credits)])
 	_panel(1040, 150, 740, 60.0 + rows.size() * 66.0)
 	var t := _col(1080, 180, 660, 0)
@@ -844,4 +1039,5 @@ func _result() -> void:
 		if m.has("seats") and Mission.fits(nx): nx.seats = m.seats
 		app.start(nx), 40)
 	_btn(b, "Opakovat", func() -> void: app.restart(), 40)
+	_btn(b, "Záznam letu", func() -> void: app.open_replay("result"), 40)
 	_btn(b, "Do nabídky", func() -> void: app.quit_flight(), 40)

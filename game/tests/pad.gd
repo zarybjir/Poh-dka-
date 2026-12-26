@@ -66,7 +66,7 @@ func _ready() -> void:
 	Input.action_release("pitch_up")
 	await wait(0.3)
 	await btn(JOY_BUTTON_START)
-	for i in 5: await btn(JOY_BUTTON_DPAD_DOWN)
+	for i in 6: await btn(JOY_BUTTON_DPAD_DOWN) # Pokračovat, Začít znovu, Záznam, Nastavení, Ukončit, první volba
 	await btn(JOY_BUTTON_DPAD_RIGHT)
 	ok("pauza: osa Y zpět", Game.opt.invert == false)
 	await btn(JOY_BUTTON_DPAD_DOWN)

@@ -60,6 +60,7 @@ var burners: Array[GPUParticles3D] = []
 var vapors: Array[Trail] = []
 var smoke_on := false
 var skody := Skody.new()
+var gear: Gear # podvozek má jen letoun hráče
 var _thin: Array[GPUParticles3D] = [] # slabý dým poškozeného motoru
 
 const G := 9.81
@@ -192,6 +193,11 @@ func step(dt: float) -> void:
 	if dead:
 		_fall(dt)
 		return
+	if gear:
+		gear.step(dt)
+		if gear.field:
+			gear.roll(dt)
+			return
 	var b := global_transform.basis.orthonormalized()
 	var pos := global_position
 	var w := sim.world
@@ -224,7 +230,7 @@ func step(dt: float) -> void:
 	var thr := (throttle * throttle * 0.25 + throttle * 0.75) * (1.0 + (0.75 if boosting else 0.0)) * health
 	var thrust := A * thr * (1.35 - 0.5 * minf(speed / vmax, 2.0)) * (0.6 + 0.4 * rho)
 	var drag := A * 0.85 / (vmax * vmax) * speed * speed * rho * (1.0 + (2.2 if in_brake else 0.0))
-	drag *= 1.0 + 0.30 * ice
+	drag *= 1.0 + 0.30 * ice + (0.35 * gear.ext if gear and gear.parts.size() > 0 else 0.0)
 	drag += absf(lift) * absf(aoa) * 0.42 + (speed * speed * 0.0009 * rho if stalled else 0.0)
 	var side := -beta * 0.35 * G * vr * vr
 	var acc := Vector3(0, -G, 0)
@@ -284,6 +290,7 @@ func step(dt: float) -> void:
 		omega += b.inverse() * ax * (0.6 - eff) * 2.0 * dt
 	b = b * Basis.from_euler(omega * dt)
 	global_transform = Transform3D(b.orthonormalized(), pos + vel * dt)
+	if gear: gear.touch(dt)
 	if stats.get("jet", false) == false and hp < max_hp * 0.35: on_fire = true
 	elif hp < max_hp * 0.3: on_fire = true
 
@@ -365,6 +372,7 @@ func visual(dt: float) -> void:
 			"AileronR": n.transform.basis = bb * Basis(Vector3.RIGHT, -_surf_state.z * 0.35)
 			"Rudder": n.transform.basis = bb * Basis(Vector3.UP, _surf_state.y * 0.4)
 			_: n.transform.basis = bb * Basis(Vector3.RIGHT, -_surf_state.x * 0.4)
+	if gear: gear.visual()
 	_trails(dt)
 
 func _trails(dt: float) -> void:
@@ -392,6 +400,7 @@ func _trails(dt: float) -> void:
 func repair() -> void:
 	hp = max_hp
 	on_fire = false
+	if sim.rec: sim.rec.wound("repair", [self])
 	for b in burners + _thin: if is_instance_valid(b): b.queue_free()
 	burners.clear()
 	_thin.clear()
