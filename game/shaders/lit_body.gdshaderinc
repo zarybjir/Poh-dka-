@@ -17,6 +17,7 @@ uniform float soot = 0.0;
 uniform float snowy = 0.0;
 uniform float wetness = 0.0;
 uniform float vc = 0.0;
+uniform float okna = 0.0; // noční svit oken vesnických domů
 varying vec3 wpos;
 varying vec3 wnor;
 varying vec3 lpos;
@@ -59,5 +60,11 @@ void fragment() {
 	vec4 ml = mountain_light(wpos, wnor);
 	AO *= mix(0.42, 1.0, ml.w);
 	EMISSION = emission * texture(t_e, UV).rgb + a.rgb * ml.rgb * (1.0 - METALLIC * 0.6);
+	if (okna > 0.0 && mr.g < 0.35 && UV.x < 0.93) {
+		// okna se rozsvěcejí po místnostech, část domů spí
+		vec2 dum = floor(wpos.xz / 24.0), mist = floor(vec2(dot(wpos.xz, vec2(0.7, 0.71)) / 3.1, wpos.y / 2.8));
+		float h = hash12(mist + dum * 7.3);
+		EMISSION += step(0.52, h) * mix(vec3(1.0, 0.55, 0.22), vec3(1.0, 0.78, 0.50), fract(h * 37.0)) * okna * (0.6 + 0.7 * fract(h * 91.0));
+	}
 	v_sun = sun_vis(wpos) * cloud_shadow(wpos);
 }

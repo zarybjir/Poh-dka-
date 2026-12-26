@@ -46,7 +46,7 @@ func _process(dt: float) -> void:
 	roll += Input.get_axis("yaw_right", "yaw_left") * dt * 0.8
 	var c := sim.player.global_position + pan
 	var p := c + b * Vector3(0, 0, dist)
-	p.y = maxf(p.y, sim.world.region.surface(p.x, p.z) + 1.5)
+	p.y = maxf(p.y, sim.world.region.obstacle(p.x, p.z) + 1.5)
 	sim.cam.global_transform = Transform3D(b, p)
 	sim.cam.fov = fov
 	sim.player.model.visible = true

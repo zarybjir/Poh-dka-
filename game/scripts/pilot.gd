@@ -66,7 +66,7 @@ func avoid(dir: Vector3) -> Vector3:
 	var worst := 0.0
 	for k: float in [0.9, 2.0, 3.6, 5.5]:
 		var q := p + (v / sp * 0.55 + dir * 0.45) * sp * k
-		var need := reg.surface(q.x, q.z) + min_agl * (0.6 + 0.4 * minf(k, 2.0)) - q.y
+		var need := reg.obstacle(q.x, q.z) + min_agl * (0.6 + 0.4 * minf(k, 2.0)) - q.y
 		if need > 0.0: worst = maxf(worst, need / (sp * k))
 	if worst > 0.0:
 		var up := clampf(worst * 2.2, 0.0, 2.2)
@@ -74,8 +74,8 @@ func avoid(dir: Vector3) -> Vector3:
 		var h := Vector3(dir.x, 0, dir.z).normalized()
 		if worst > 0.45:
 			var r := h.cross(Vector3.UP)
-			var gl := reg.surface(p.x - r.x * 700.0 + h.x * 700.0, p.z - r.z * 700.0 + h.z * 700.0)
-			var gr := reg.surface(p.x + r.x * 700.0 + h.x * 700.0, p.z + r.z * 700.0 + h.z * 700.0)
+			var gl := reg.obstacle(p.x - r.x * 700.0 + h.x * 700.0, p.z - r.z * 700.0 + h.z * 700.0)
+			var gr := reg.obstacle(p.x + r.x * 700.0 + h.x * 700.0, p.z + r.z * 700.0 + h.z * 700.0)
 			h = (h + r * (0.9 if gr < gl else -0.9)).normalized()
 		return Vector3(h.x, maxf(dir.y, 0.0) + up, h.z).normalized()
 	return dir
@@ -116,7 +116,7 @@ func think(dt: float) -> void:
 		want = (route[ri] - a.global_position).normalized()
 		throttle = 0.6 if speed_want <= 0.0 else clampf(0.55 + (speed_want - a.speed) * 0.04, 0.05, 1.0)
 	else:
-		want = (Vector3(cos(t * 0.12), 0.0, sin(t * 0.12)) + Vector3(0, (sim.world.region.surface(a.global_position.x, a.global_position.z) + 500.0 - a.global_position.y) * 0.002, 0)).normalized()
+		want = (Vector3(cos(t * 0.12), 0.0, sin(t * 0.12)) + Vector3(0, (sim.world.region.obstacle(a.global_position.x, a.global_position.z) + 500.0 - a.global_position.y) * 0.002, 0)).normalized()
 	# okraj oblasti
 	var pp := a.global_position
 	if maxf(absf(pp.x), absf(pp.z)) > 11500.0: want = (Vector3(-pp.x, 0, -pp.z).normalized() + want * 0.3).normalized()

@@ -173,7 +173,7 @@ func _marks(S: Vector2, p: Aircraft) -> void:
 	for m in sim.mission.marks:
 		var q: Vector3 = m.p + Vector3(0, 40, 0)
 		var d := q.distance_to(p.global_position)
-		var mx := 14000.0 if m.kind == "peak" else 5000.0
+		var mx := 14000.0 if m.kind in ["peak", "stavba"] else 5000.0
 		if d > mx or d < 250.0: continue
 		var s: Variant = _proj(q)
 		if s == null or s.x < 80 or s.x > S.x - 80 or s.y < 150 or s.y > S.y - 200: continue

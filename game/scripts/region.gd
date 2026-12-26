@@ -41,8 +41,14 @@ var t_hmax: ImageTexture
 var _rd: RenderingDevice
 var _near_tex: RID
 var _far_tex: RID
+var _top_tex: RID
 var _samp: RID
 var _shader := {}
+# města: výšky včetně střech, letecký podklad a pokrytí
+var city := false
+var top_raw: PackedByteArray
+var t_city: ImageTexture
+var t_zem: ImageTexture
 
 ## Skutečná nadmořská výška -> výška ve hře a zpět
 func up(h: float) -> float: return vbase + (h - vbase) * vscale
@@ -87,7 +93,12 @@ func load_region(rid: String) -> void:
 	t_water = ImageTexture.create_from_image(Image.create_from_data(1024, 1024, false, Image.FORMAT_R16, wl_raw))
 	if FileAccess.file_exists(d + "far_water_level.zst"):
 		t_far_water = ImageTexture.create_from_image(Image.create_from_data(1024, 1024, false, Image.FORMAT_R16, _zst(d + "far_water_level.zst", 1024 * 1024 * 2)))
-	t_albedo = _tex(d + "albedo")
+	city = FileAccess.file_exists(d + "budovy.json")
+	if city:
+		top_raw = _zst(d + "mesto_vyska.zst", N * N * 2)
+		t_city = ImageTexture.create_from_image(Image.create_from_data(N, N, false, Image.FORMAT_R16, top_raw))
+		if DisplayServer.get_name() != "headless": t_zem = _zem(d)
+	else: t_albedo = _tex(d + "albedo")
 	t_far_albedo = _tex(d + "far_albedo")
 	t_masks = _tex(d + "masks")
 	masks_img = t_masks.get_image()
@@ -111,6 +122,7 @@ func precompute(sun: Vector3) -> void:
 	_samp = _rd.sampler_create(ss)
 	_near_tex = _mk_tex(N, raw)
 	_far_tex = _mk_tex(FN, far_raw)
+	if city: _top_tex = _mk_tex(N, top_raw)
 	var f: RDShaderFile = load("res://shaders/precompute.glsl")
 	for v in ["f32", "r32", "u8"]:
 		_shader[v] = _rd.shader_create_from_spirv(f.get_spirv(v))
@@ -120,27 +132,47 @@ func precompute(sun: Vector3) -> void:
 	im = _run("u8", 1, FAR, 2048, sun, Image.FORMAT_RGBA8)
 	im.generate_mipmaps()
 	t_far_normal = ImageTexture.create_from_image(im)
+	var ground_tex := _near_tex
+	if city: _near_tex = _top_tex # stíny a otevřenost ulic počítají s domy
 	var sh_im := _run("r32", 0, NEAR, 4096 if Game.opt.quality >= 2 else 2048, sun, Image.FORMAT_RF)
 	sh_im.convert(Image.FORMAT_RH)
 	t_shadow = ImageTexture.create_from_image(sh_im)
 	shadow_img = sh_im
 	shadow_img.resize(1024, 1024, Image.INTERPOLATE_NEAREST)
-	gi_img = _run("u8", 3, NEAR, 1024, sun, Image.FORMAT_RGBA8)
+	gi_img = _run("u8", 3, NEAR, 2048 if city else 1024, sun, Image.FORMAT_RGBA8)
 	t_gi = ImageTexture.create_from_image(gi_img)
+	if city: gi_img.resize(1024, 1024, Image.INTERPOLATE_BILINEAR)
+	_near_tex = ground_tex
 	t_far_shadow = ImageTexture.create_from_image(_run("r32", 0, FAR, 1024, sun, Image.FORMAT_RF))
 	minmax = _run("f32", 2, FAR, 512, sun, Image.FORMAT_RGBAF)
 	_build_pyramid()
-	# nejvyšší místa dlaždic pro rychlé odrazy na vodě
-	var hm := PackedFloat32Array()
-	for l in mm_levels.size():
-		var n := 512 >> l
-		for i in n * n: hm.append(mm_levels[l][i * 2 + 1])
-	t_hmax = ImageTexture.create_from_image(Image.create_from_data(512, 512, true, Image.FORMAT_RF, hm.to_byte_array()))
+	if city:
+		# odrazy na vodě hledají i domy, obálky dílů terénu ne
+		var keep := mm_levels.duplicate()
+		var kt := _near_tex
+		_near_tex = _top_tex
+		minmax = _run("f32", 2, FAR, 512, sun, Image.FORMAT_RGBAF)
+		_near_tex = kt
+		_build_pyramid()
+		var hi := mm_levels.duplicate()
+		mm_levels.assign(keep)
+		keep = hi
+		_hmax(keep)
+	else: _hmax(mm_levels)
 	for r: RID in _shader.values(): _rd.free_rid(r)
-	for r: RID in [_near_tex, _far_tex, _samp]: _rd.free_rid(r)
+	for r: RID in [_near_tex, _far_tex, _samp, _top_tex]:
+		if r.is_valid(): _rd.free_rid(r)
 	_rd.free()
 	_rd = null
 	_shader.clear()
+
+func _hmax(lv: Array) -> void:
+	# nejvyšší místa dlaždic pro rychlé odrazy na vodě
+	var hm := PackedFloat32Array()
+	for l in lv.size():
+		var n := 512 >> l
+		for i in n * n: hm.append(lv[l][i * 2 + 1])
+	t_hmax = ImageTexture.create_from_image(Image.create_from_data(512, 512, true, Image.FORMAT_RF, hm.to_byte_array()))
 
 func _mk_tex(n: int, data: PackedByteArray) -> RID:
 	var tf := RDTextureFormat.new()
@@ -179,7 +211,7 @@ func _run(variant: String, mode: int, size: float, n: int, sun: Vector3, fmt: in
 	while y < n:
 		var pc := PackedFloat32Array([sun.x, sun.y, sun.z, 0.0, h_min, h_rng, size, float(n)]).to_byte_array()
 		pc.append_array(PackedInt32Array([mode]).to_byte_array())
-		pc.append_array(PackedFloat32Array([float(y), 0.0, 0.0]).to_byte_array())
+		pc.append_array(PackedFloat32Array([float(y), 1.0 if city else 0.0, 0.0]).to_byte_array())
 		var cl := _rd.compute_list_begin()
 		_rd.compute_list_bind_compute_pipeline(cl, pipe)
 		_rd.compute_list_bind_uniform_set(cl, uset, 0)
@@ -252,12 +284,105 @@ func mask(x: float, z: float) -> Color:
 func is_water(x: float, z: float) -> bool:
 	return mask(x, z).b > 0.5
 
+## Nejvyšší bod v místě včetně střech, bez měst totéž co terén
+func roof(x: float, z: float) -> float:
+	if not city or maxf(absf(x), absf(z)) >= 12200.0: return ground(x, z)
+	var u := clampi(int((x / NEAR + 0.5) * N), 0, N - 1)
+	var v := clampi(int((z / NEAR + 0.5) * N), 0, N - 1)
+	return maxf(top_raw.decode_u16((v * N + u) * 2) / 65535.0 * 1000.0 - 20.0, ground(x, z))
+
+## Podklad města 16384² složený z osmi dílů. V souborech je WebP, v grafické paměti BC1.
+func _zem(d: String) -> ImageTexture:
+	var im: Array[Image] = []
+	im.resize(8)
+	var id_ := WorkerThreadPool.add_group_task(func(i: int) -> void:
+		var q := Image.new()
+		q.load_webp_from_buffer(FileAccess.get_file_as_bytes(d + "zem_%d.bin" % i))
+		q.convert(Image.FORMAT_RGBA8)
+		q.generate_mipmaps()
+		im[i] = q, 8, 4)
+	WorkerThreadPool.wait_for_group_task_completion(id_)
+	var rd := RenderingServer.create_local_rendering_device()
+	var f: RDShaderFile = load("res://shaders/bc1.glsl")
+	var sh := rd.shader_create_from_spirv(f.get_spirv())
+	var pipe := rd.compute_pipeline_create(sh)
+	var smp := rd.sampler_create(RDSamplerState.new())
+	var W := 4096 # bloků na šířku celého podkladu
+	var tot := 0
+	for l in 15: tot += maxi(W >> l, 1) * maxi(W >> l, 1) * 8
+	var out := PackedByteArray()
+	for i in 8:
+		var tf := RDTextureFormat.new()
+		tf.width = im[i].get_width()
+		tf.height = im[i].get_height()
+		tf.mipmaps = im[i].get_mipmap_count() + 1
+		tf.format = RenderingDevice.DATA_FORMAT_R8G8B8A8_UNORM
+		tf.usage_bits = RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_CAN_UPDATE_BIT
+		var tx := rd.texture_create(tf, RDTextureView.new(), [im[i].get_data()])
+		im[i] = null
+		for l in 11:
+			var bw := 2048 >> l
+			var bh := 1024 >> l
+			var buf := rd.storage_buffer_create(bw * bh * 8)
+			var u0 := RDUniform.new()
+			u0.uniform_type = RenderingDevice.UNIFORM_TYPE_SAMPLER_WITH_TEXTURE
+			u0.add_id(smp)
+			u0.add_id(tx)
+			var u1 := RDUniform.new()
+			u1.uniform_type = RenderingDevice.UNIFORM_TYPE_STORAGE_BUFFER
+			u1.binding = 1
+			u1.add_id(buf)
+			var us := rd.uniform_set_create([u0, u1], sh, 0)
+			var pc := PackedInt32Array([l, bw, bh, 0]).to_byte_array()
+			var cl := rd.compute_list_begin()
+			rd.compute_list_bind_compute_pipeline(cl, pipe)
+			rd.compute_list_bind_uniform_set(cl, us, 0)
+			rd.compute_list_set_push_constant(cl, pc, pc.size())
+			rd.compute_list_dispatch(cl, int(ceil(bw / 8.0)), int(ceil(bh / 8.0)), 1)
+			rd.compute_list_end()
+			rd.submit()
+			rd.sync()
+			var data := rd.buffer_get_data(buf)
+			_rows_l[l * 2 + i % 2] = data
+			rd.free_rid(us)
+			rd.free_rid(buf)
+		rd.free_rid(tx)
+		if i % 2 == 1:
+			var ty := i / 2
+			for l in 11:
+				var bw := 2048 >> l
+				var bh := 1024 >> l
+				var a: PackedByteArray = _rows_l[l * 2]
+				var b: PackedByteArray = _rows_l[l * 2 + 1]
+				var o := PackedByteArray()
+				for y in bh:
+					o.append_array(a.slice(y * bw * 8, (y + 1) * bw * 8))
+					o.append_array(b.slice(y * bw * 8, (y + 1) * bw * 8))
+				_parts[l * 4 + ty] = o
+	_rows_l.clear()
+	for l in 11:
+		for ty in 4: out.append_array(_parts[l * 4 + ty])
+	# nejmenší úrovně: jeden blok z poslední spočítané
+	var last := out.slice(out.size() - 8)
+	while out.size() < tot: out.append_array(last)
+	_parts.clear()
+	for r: RID in [pipe, sh, smp]: rd.free_rid(r)
+	rd.free()
+	return ImageTexture.create_from_image(Image.create_from_data(16384, 16384, true, Image.FORMAT_DXT1, out))
+
+var _rows_l := {}
+var _parts := {}
+
 ## Povrch včetně vodní hladiny
 func surface(x: float, z: float) -> float:
 	var g := ground(x, z)
 	if maxf(absf(x), absf(z)) < 12000.0 and is_water(x, z):
 		return maxf(g, water_level(x, z))
 	return g
+
+## Povrch, kterému se má let vyhnout: ve městě střechy
+func obstacle(x: float, z: float) -> float:
+	return maxf(roof(x, z), surface(x, z)) if city else surface(x, z)
 
 ## Přímé slunce v bodě: 0 ve stínu hor, 1 na světle
 func sun_at(p: Vector3, soft := 40.0) -> float:
@@ -285,14 +410,14 @@ func raycast(o: Vector3, d: Vector3, maxd: float) -> float:
 	var prev := 0.0
 	while t < maxd:
 		var p := o + d * t
-		var c := p.y - ground(p.x, p.z)
+		var c := p.y - (roof(p.x, p.z) if city else ground(p.x, p.z))
 		if c < 0.0:
 			var a := prev
 			var b := t
 			for i in 8:
 				var m := (a + b) * 0.5
 				var q := o + d * m
-				if q.y < ground(q.x, q.z): b = m
+				if q.y < (roof(q.x, q.z) if city else ground(q.x, q.z)): b = m
 				else: a = m
 			return a
 		prev = t

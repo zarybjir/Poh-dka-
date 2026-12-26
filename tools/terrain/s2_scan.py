@@ -7,8 +7,9 @@ S2 = 'https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com/'
 TILES = {'hallstatt': ['33/T/UN', '33/T/VN', '33/U/UP', '33/U/VP'], 'glockner': ['33/T/UN', '33/T/UM', '32/T/QT', '32/T/QS'],
          'geiranger': ['32/V/LP', '32/V/MP', '32/V/LQ', '32/V/MQ'],
          'eiger': ['32/T/MS', '32/T/LS', '32/T/MT', '32/T/LT'],
-         'zion': ['12/S/TG', '12/S/UG', '12/S/TF', '12/S/UF']}
-MONTHS = {'hallstatt': (7, 8, 9), 'glockner': (7, 8, 9), 'geiranger': (7, 8, 9), 'eiger': (7, 8, 9), 'zion': (5, 6, 7)}      # zion: sun 65-73 deg, before/around the solstice
+         'zion': ['12/S/TG', '12/S/UG', '12/S/TF', '12/S/UF'],
+         'newyork': ['18/T/WL', '18/T/WK', '18/T/XL', '18/T/XK'], 'dubaj': ['40/R/CN', '40/R/BN', '40/R/CP', '40/R/BP']}
+MONTHS = {'hallstatt': (7, 8, 9), 'glockner': (7, 8, 9), 'geiranger': (7, 8, 9), 'eiger': (7, 8, 9), 'zion': (5, 6, 7), 'newyork': (6, 7), 'dubaj': (5, 6)}      # zion: sun 65-73 deg, before/around the solstice
 YEARS = range(2019, 2027)
 os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif', GDAL_HTTP_MAX_RETRY='5', GDAL_HTTP_RETRY_DELAY='2',
                   CURL_CA_BUNDLE='/root/.ccr/ca-bundle.crt', AWS_NO_SIGN_REQUEST='YES', GDAL_CACHEMAX='256', VSI_CACHE='TRUE')
@@ -36,6 +37,7 @@ def score(r, pre):
                 res[nm] = dict(valid=float(v.mean()), cloud=float(np.isin(a, (3, 8, 9, 10)).sum() / max(v.sum(), 1)), snow=float((a == 11).sum() / max(v.sum(), 1)), dark=float((a == 2).sum() / max(v.sum(), 1)))
     except Exception as e:
         print('ERR', n, str(e)[:100]); return None
+    if 'red' not in meta['assets']: return None
     a = meta['assets']['red']; rb = (a.get('raster:bands') or [{}])[0]
     return dict(pre=pre, name=n, date=p['datetime'][:10], az=p['view:sun_azimuth'], el=p['view:sun_elevation'], epsg=p['proj:epsg'],
                 scale=rb.get('scale'), offset=rb.get('offset'), base=p.get('s2:processing_baseline'), **{f'{k}_{q}': v for k, d in res.items() for q, v in d.items()})

@@ -35,7 +35,7 @@ func control(dt: float) -> void:
 		if along > 150.0 and sim.world.region.raycast(a.global_position, dir, (ap - a.global_position).length()) > 0.0:
 			var off := sim.rings.curve.get_closest_offset(a.global_position)
 			var f := sim.rings.path_at(off + a.speed * 2.6)
-			f.y = maxf(f.y, sim.world.region.surface(f.x, f.z) + 60.0)
+			f.y = maxf(f.y, sim.world.region.obstacle(f.x, f.z) + 60.0)
 			dir = (f - a.global_position).normalized()
 		# korekce boční rychlosti
 		dir = (dir - (a.vel.normalized() - dir) * 0.6).normalized()
@@ -80,7 +80,7 @@ func control(dt: float) -> void:
 		a.in_boost = true
 		a.in_brake = fmod(t, 6.0) > 4.0
 		if fmod(t, 5.0) < dt and Mission.TUT[m.tut_i].c == "flare": sim.flare()
-		if a.global_position.y - sim.world.region.surface(a.global_position.x, a.global_position.z) < 260.0 or a.fwd().y < -0.3: p.steer(p.avoid(Vector3(a.fwd().x, 0.4, a.fwd().z).normalized()))
+		if a.global_position.y - sim.world.region.obstacle(a.global_position.x, a.global_position.z) < 260.0 or a.fwd().y < -0.3: p.steer(p.avoid(Vector3(a.fwd().x, 0.4, a.fwd().z).normalized()))
 	else:
 		p.mode = "route"
 		p.think(dt)
@@ -89,7 +89,7 @@ func control(dt: float) -> void:
 var _tphase := ""
 var _tacc := 0.0
 func _tricks(dt: float, a: Aircraft) -> void:
-	var agl := a.global_position.y - sim.world.region.surface(a.global_position.x, a.global_position.z)
+	var agl := a.global_position.y - sim.world.region.obstacle(a.global_position.x, a.global_position.z)
 	var b := a.global_transform.basis
 	a.assist = 1
 	var need: Array = sim.mission.trick_need.keys()

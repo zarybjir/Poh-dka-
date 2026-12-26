@@ -460,7 +460,7 @@ func _player_env(dt: float) -> void:
 	# varování před terénem
 	var sp := maxf(player.speed, 20.0)
 	var ahead := p + player.vel * 2.6
-	pull_up = p.y > world.region.surface(p.x, p.z) and ahead.y < world.region.surface(ahead.x, ahead.z) + 8.0 and player.vel.y < -sp * 0.10 or world.region.raycast(p, player.vel / sp, sp * 2.4) > 0.0
+	pull_up = p.y > world.region.obstacle(p.x, p.z) and ahead.y < world.region.obstacle(ahead.x, ahead.z) + 8.0 and player.vel.y < -sp * 0.10 or world.region.raycast(p, player.vel / sp, sp * 2.4) > 0.0
 	_warn_t -= dt
 	if pull_up and _warn_t < 0.0:
 		_warn_t = 0.8
@@ -483,7 +483,7 @@ func _player_env(dt: float) -> void:
 	if m > 12050.0:
 		var c := Vector3(-p.x, 0, -p.z).normalized()
 		var np := p + c * 200.0
-		for k in 10: np.y = maxf(np.y, world.region.surface(np.x + c.x * k * 120.0, np.z + c.z * k * 120.0) + 120.0 - k * 6.0)
+		for k in 10: np.y = maxf(np.y, world.region.obstacle(np.x + c.x * k * 120.0, np.z + c.z * k * 120.0) + 120.0 - k * 6.0)
 		player.spawn(np, c, player.speed)
 		_cam_rot = player.global_transform.basis.get_rotation_quaternion()
 	for ms in combat.missiles:
@@ -495,11 +495,11 @@ var _tree_t := 0.0
 func _collide() -> void:
 	var p := player.global_position
 	var reg := world.region
-	var h := reg.surface(p.x, p.z)
+	var h := reg.obstacle(p.x, p.z)
 	var b := player.global_transform.basis
 	var lowest := h
 	for q: Vector3 in [p + b.x * 4.0, p - b.x * 4.0, p - b.z * 3.5]:
-		lowest = maxf(lowest, reg.surface(q.x, q.z) - (q.y - p.y))
+		lowest = maxf(lowest, reg.obstacle(q.x, q.z) - (q.y - p.y))
 	if p.y < lowest + 1.3:
 		var n := reg.normal(p.x, p.z) if not reg.is_water(p.x, p.z) else Vector3.UP
 		var into := -player.vel.dot(n)
@@ -602,11 +602,11 @@ func _near_ground(dt: float) -> void:
 	var reg := world.region
 	var p := player.global_position
 	var side := player.vel.cross(Vector3.UP).normalized() * 55.0
-	var agl := p.y - reg.surface(p.x, p.z)
+	var agl := p.y - reg.obstacle(p.x, p.z)
 	var c := agl
 	for s: float in [-1.0, 1.0]:
 		# stěna po straně: čím výš nad letadlo sahá, tím je blíž
-		var over_ := reg.surface(p.x + side.x * s, p.z + side.z * s) - p.y
+		var over_ := reg.obstacle(p.x + side.x * s, p.z + side.z * s) - p.y
 		c = minf(c, 55.0 + clampf(-over_, 0.0, 400.0) * 0.8)
 	var on := not player.gone and state in ["play", "end"]
 	var sp := smoothstep(0.42, 0.95, player.speed / float(player.stats.vmax))
@@ -670,7 +670,7 @@ func _camera(dt: float) -> void:
 		var o := b * look * Vector3(0, L * 0.30, dist)
 		cam.global_position = t.origin + o + b * nz
 		cam.global_transform.basis = b * look * Basis(Vector3.RIGHT, -0.055)
-	var gy := world.region.surface(cam.global_position.x, cam.global_position.z) + 1.5
+	var gy := world.region.obstacle(cam.global_position.x, cam.global_position.z) + 1.5
 	if cam.global_position.y < gy: cam.global_position.y = gy
 
 func cleanup() -> void:

@@ -307,7 +307,7 @@ func lock_tone(st: int) -> void:
 	_loop_vol("lock_tone", 0.30 if st == 2 else 0.0)
 
 func ambience(k: String) -> void:
-	for a in ["alpine_valley", "winter_wind", "fjord", "hangar_room"]:
+	for a in ["alpine_valley", "winter_wind", "fjord", "mesto", "hangar_room"]:
 		if a != k and loops.has(a): (loops[a] as AudioStreamPlayer).volume_db = -80.0
 	if k != "":
 		var p := loop(k)

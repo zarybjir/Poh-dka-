@@ -57,18 +57,25 @@ func _build() -> void:
 			_add(n, cell, _ball(0), m, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
 		mats.append(m)
 
+var _turn := 0
+var _last_c := Vector3(1e9, 0, 0)
 func update_cam(c: Vector3) -> void:
 	if mats.is_empty(): return
 	visible = c.y - world.region.surface(c.x, c.z) < TOP
 	if not visible: return
 	for m in mats: m.set_shader_parameter("cam_pos", c)
 	# díly se posouvají s kamerou; skutečná obálka dovolí vynechat ty mimo záběr
-	for p: Array in _parts:
+	var all := c.distance_squared_to(_last_c) > 400.0
+	_last_c = c
+	_turn = (_turn + 1) % 4
+	for j in _parts.size():
+		if not all and j % 4 != _turn: continue # obálka má rezervu na čtyři snímky letu
+		var p: Array = _parts[j]
 		var i := Vector2(floorf(c.x / p[3]), floorf(c.z / p[3]))
 		if i == p[4]: continue
 		p[4] = i
 		var a: Vector2 = (i + p[1]) * p[3]
-		var r: float = (p[2] + 1.0) * p[3]
+		var r: float = (p[2] + 1.0) * p[3] + 14.0
 		var y := _range(a, r)
 		RenderingServer.instance_set_custom_aabb(p[0], AABB(Vector3(a.x - r, y.x - 6.0, a.y - r), Vector3(r * 2.0, y.y - y.x + 14.0, r * 2.0)))
 

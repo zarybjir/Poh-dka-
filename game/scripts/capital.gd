@@ -132,7 +132,7 @@ func step(dt: float) -> void:
 	if dead:
 		vel += Vector3(0, -5.0 if kind != "airship" else -2.2, 0) * dt
 		global_transform = Transform3D((global_transform.basis * Basis.from_euler(_spin * dt * minf(_t, 4.0))).orthonormalized(), global_position + vel * dt)
-		if global_position.y < sim.world.region.surface(global_position.x, global_position.z) + half.y * 0.5:
+		if global_position.y < sim.world.region.obstacle(global_position.x, global_position.z) + half.y * 0.5:
 			gone = true
 			for i in 5: sim.fx.explosion(global_position + Vector3(randf_range(-1, 1) * half.x, 2, randf_range(-1, 1) * half.z), 5.0, true)
 			visible = false
@@ -150,7 +150,7 @@ func step(dt: float) -> void:
 		_bank = lerpf(_bank, clampf(dy / maxf(dt, 1e-4) / rate, -1.0, 1.0) * (0.42 if kind != "airship" else 0.03), dt * 0.7)
 		var p := asin(clampf(f.y, -1.0, 1.0))
 		p = move_toward(p, clampf(want.y, -0.16, 0.16), dt * 0.06)
-		var g := sim.world.region.surface(global_position.x + f.x * speed * 9.0, global_position.z + f.z * speed * 9.0)
+		var g := sim.world.region.obstacle(global_position.x + f.x * speed * 9.0, global_position.z + f.z * speed * 9.0)
 		if global_position.y - g < 260.0 + half.y: p = move_toward(p, 0.3, dt * 0.2)
 		global_transform.basis = Basis(Vector3.UP, yaw0 + dy) * Basis(Vector3.RIGHT, p) * Basis(Vector3.BACK, _bank)
 		vel = -global_transform.basis.z * speed

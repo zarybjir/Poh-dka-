@@ -2,6 +2,10 @@ shader_type spatial;
 render_mode cull_disabled;
 #define TRANSLUCENCY 0.35
 #include "terrain_common.gdshaderinc"
+uniform sampler2D t_glow : source_color, hint_default_black, filter_linear, repeat_disable; // světlo ulic
+uniform float noc = 0.0;
+vec3 lamp_light(vec3 wp, float h) { vec3 g = sqrt(texture(t_glow, wp.xz / NEAR_SIZE + 0.5).rgb); return g * 7.0 * noc * exp(-h / 9.0); }
+
 #include "lit_light.gdshaderinc"
 uniform sampler2D t_a : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D t_n : filter_linear_mipmap_anisotropic, hint_normal;
@@ -77,5 +81,6 @@ void fragment() {
 	float self_ = mix(0.45, 1.0, smoothstep(0.05, 0.75, hgt));
 	AO = mix(0.4, 1.0, n.a * occ) * mix(0.85, 1.0, self_) * mix(0.50, 1.0, ml.w) * 1.15 * 0.77; // vnitřek koruny je hustší, než ukazuje síť
 	EMISSION = 0.77 * ALBEDO * (ml.rgb * mix(0.5, 1.0, occ) + amb_col * 0.75 * n.a * occ * mix(0.5, 1.0, ml.w));
+	if (noc > 0.0) EMISSION += ALBEDO * lamp_light(wpos, hgt * 9.0) * 0.32;
 	v_sun = sun_vis(wpos) * cloud_shadow(wpos) * mix(0.5, 1.0, occ) * self_;
 }

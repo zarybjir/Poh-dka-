@@ -1,0 +1,541 @@
+[
+ {
+  "id": "Asphalt015",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Asphalt015",
+  "pouziti": "fasády, střechy"
+ },
+ {
+  "id": "Asphalt031",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Asphalt031",
+  "pouziti": "střechy"
+ },
+ {
+  "id": "Bricks059",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Bricks059",
+  "pouziti": "fasády"
+ },
+ {
+  "id": "Bricks082A",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Bricks082A",
+  "pouziti": "fasády"
+ },
+ {
+  "id": "Bricks101",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Bricks101",
+  "pouziti": "fasády, místnosti"
+ },
+ {
+  "id": "Bricks105",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Bricks105",
+  "pouziti": "fasády"
+ },
+ {
+  "id": "Carpet012",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Carpet012",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "Carpet015",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Carpet015",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "Carpet016",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Carpet016",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "Concrete012",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Concrete012",
+  "pouziti": "fasády, střechy"
+ },
+ {
+  "id": "Concrete023",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Concrete023",
+  "pouziti": "fasády, místnosti, střechy"
+ },
+ {
+  "id": "Concrete030",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Concrete030",
+  "pouziti": "fasády"
+ },
+ {
+  "id": "Concrete031",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Concrete031",
+  "pouziti": "fasády"
+ },
+ {
+  "id": "Concrete034",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Concrete034",
+  "pouziti": "fasády, místnosti"
+ },
+ {
+  "id": "Concrete048",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Concrete048",
+  "pouziti": "fasády"
+ },
+ {
+  "id": "CorrugatedSteel005",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=CorrugatedSteel005",
+  "pouziti": "fasády, střechy"
+ },
+ {
+  "id": "Fabric030",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Fabric030",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "Fabric036",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Fabric036",
+  "pouziti": "fasády, místnosti"
+ },
+ {
+  "id": "Fabric045",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Fabric045",
+  "pouziti": "fasády, místnosti"
+ },
+ {
+  "id": "Granite002A",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Granite002A",
+  "pouziti": "fasády, místnosti"
+ },
+ {
+  "id": "Gravel040",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Gravel040",
+  "pouziti": "střechy"
+ },
+ {
+  "id": "Marble012",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Marble012",
+  "pouziti": "fasády, místnosti"
+ },
+ {
+  "id": "Metal009",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Metal009",
+  "pouziti": "fasády"
+ },
+ {
+  "id": "Metal046B",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Metal046B",
+  "pouziti": "fasády"
+ },
+ {
+  "id": "Metal055A",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Metal055A",
+  "pouziti": "fasády"
+ },
+ {
+  "id": "MetalPlates013",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=MetalPlates013",
+  "pouziti": "fasády"
+ },
+ {
+  "id": "PaintedMetal006",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=PaintedMetal006",
+  "pouziti": "fasády"
+ },
+ {
+  "id": "PaintedPlaster017",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=PaintedPlaster017",
+  "pouziti": "fasády, střechy"
+ },
+ {
+  "id": "PaintedWood008C",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=PaintedWood008C",
+  "pouziti": "fasády"
+ },
+ {
+  "id": "Plaster001",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Plaster001",
+  "pouziti": "fasády, místnosti, střechy"
+ },
+ {
+  "id": "Plaster002",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Plaster002",
+  "pouziti": "fasády"
+ },
+ {
+  "id": "Plaster003",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Plaster003",
+  "pouziti": "fasády, střechy"
+ },
+ {
+  "id": "Plaster007",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Plaster007",
+  "pouziti": "fasády"
+ },
+ {
+  "id": "RoofingTiles012A",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=RoofingTiles012A",
+  "pouziti": "střechy"
+ },
+ {
+  "id": "Tiles107",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Tiles107",
+  "pouziti": "fasády, místnosti"
+ },
+ {
+  "id": "Tiles139",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Tiles139",
+  "pouziti": "fasády, místnosti"
+ },
+ {
+  "id": "Wood026",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Wood026",
+  "pouziti": "fasády, místnosti"
+ },
+ {
+  "id": "Wood049",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Wood049",
+  "pouziti": "fasády, místnosti"
+ },
+ {
+  "id": "Wood051",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=Wood051",
+  "pouziti": "fasády"
+ },
+ {
+  "id": "WoodFloor051",
+  "author": "Lennart Demes (ambientCG)",
+  "licence": "CC0 1.0",
+  "url": "https://ambientcg.com/view?id=WoodFloor051",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "sofa_02",
+  "author": "Kirill Sannikov",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/sofa_02",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "sofa_03",
+  "author": "Fran Calvente",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/sofa_03",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "ArmChair_01",
+  "author": "Kirill Sannikov",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/ArmChair_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "modern_arm_chair_01",
+  "author": "Vibrant Nordic",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/modern_arm_chair_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "mid_century_lounge_chair",
+  "author": "Kuutti Siitonen",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/mid_century_lounge_chair",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "modern_coffee_table_01",
+  "author": "Amin",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/modern_coffee_table_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "modern_coffee_table_02",
+  "author": "Amin",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/modern_coffee_table_02",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "coffee_table_round_01",
+  "author": "Ulan Cabanilla",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/coffee_table_round_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "potted_plant_01",
+  "author": "Rico Cilliers",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/potted_plant_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "potted_plant_02",
+  "author": "Rico Cilliers",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/potted_plant_02",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "desk_lamp_arm_01",
+  "author": "Yann Kervran, Kuutti Siitonen",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/desk_lamp_arm_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "side_table_01",
+  "author": "James Ray Cock",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/side_table_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "side_table_tall_01",
+  "author": "James Ray Cock",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/side_table_tall_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "modern_ceiling_lamp_01",
+  "author": "James Ray Cock",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "dining_table",
+  "author": "Aron Łyczek",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/dining_table",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "dining_chair_02",
+  "author": "James Ray Cock",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/dining_chair_02",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "metal_office_desk",
+  "author": "Ulan Cabanilla",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/metal_office_desk",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "modern_wooden_cabinet",
+  "author": "Patrik Pangerl",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/modern_wooden_cabinet",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "drawer_cabinet",
+  "author": "Ulan Cabanilla",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/drawer_cabinet",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "steel_frame_shelves_02",
+  "author": "James Ray Cock",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/steel_frame_shelves_02",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "book_encyclopedia_set_01",
+  "author": "John Malcolm",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/book_encyclopedia_set_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "electric_stove",
+  "author": "Kuutti Siitonen",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/electric_stove",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "throw_pillows_01",
+  "author": "Serhii Khromov",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/throw_pillows_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "Ottoman_01",
+  "author": "Caspian Fortune",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/Ottoman_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "wall_clock",
+  "author": "PierreB3D",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/wall_clock",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "ornate_mirror_01",
+  "author": "James Ray Cock",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/ornate_mirror_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "round_wooden_table_01",
+  "author": "Ulan Cabanilla",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/round_wooden_table_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "painted_wooden_nightstand",
+  "author": "Kirill Sannikov",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/painted_wooden_nightstand",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "ClassicNightstand_01",
+  "author": "Kirill Sannikov",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/ClassicNightstand_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "vintage_cabinet_01",
+  "author": "Rico Cilliers",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/vintage_cabinet_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "SchoolChair_01",
+  "author": "Ethan Place",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/SchoolChair_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "ceramic_vase_01",
+  "author": "James Ray Cock",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/ceramic_vase_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "wine_bottles_01",
+  "author": "Rico Cilliers, Jurita Burger",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/wine_bottles_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "hanging_industrial_lamp",
+  "author": "Kuutti Siitonen",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/hanging_industrial_lamp",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "GreenChair_01",
+  "author": "Kirill Sannikov",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/GreenChair_01",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "vintage_electric_kettle",
+  "author": "SV Garip",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/vintage_electric_kettle",
+  "pouziti": "místnosti"
+ },
+ {
+  "id": "vintage_microwave",
+  "author": "Adam Nekola",
+  "licence": "CC0 1.0",
+  "url": "https://polyhaven.com/a/vintage_microwave",
+  "pouziti": "místnosti"
+ }
+]

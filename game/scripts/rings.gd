@@ -21,7 +21,9 @@ const R := 20.0
 ## body: [x, z, výška nad terénem] ; spacing rozestup v metrech
 static func make_curve(reg: Region, pts: Array, closed := false) -> Curve3D:
 	var v: Array[Vector3] = []
-	for p: Array in pts: v.append(Vector3(p[0], reg.surface(p[0], p[1]) + p[2], p[1]))
+	for p: Array in pts: v.append(Vector3(p[0], p[2] if p.size() > 3 else reg.obstacle(p[0], p[1]) + p[2], p[1]))
+	# body s absolutní výškou už mají odstup od domů spočítaný předem
+	if not pts.is_empty() and pts[0].size() > 3: pts = pts.map(func(p: Array) -> Array: return [p[0], p[1], 14.0])
 	# hustší body, výška sleduje terén s vyhlazením
 	var c := Curve3D.new()
 	var n := v.size()
@@ -43,7 +45,7 @@ static func make_curve(reg: Region, pts: Array, closed := false) -> Curve3D:
 		agls.append(pts[-1][2])
 	var m := dense.size()
 	var ys := PackedFloat32Array()
-	for i in m: ys.append(maxf(dense[i].y, reg.surface(dense[i].x, dense[i].z) + agls[i] * 0.75))
+	for i in m: ys.append(maxf(dense[i].y, reg.obstacle(dense[i].x, dense[i].z) + agls[i] * 0.75))
 	for pass_ in 14:
 		var y2 := ys.duplicate()
 		for i in m:
@@ -52,7 +54,7 @@ static func make_curve(reg: Region, pts: Array, closed := false) -> Curve3D:
 			y2[i] = (a + b + ys[i] * 2.0) * 0.25
 			# omezení strmosti
 			y2[i] = maxf(y2[i], maxf(a, b) - 90.0 * 0.42)
-			y2[i] = maxf(y2[i], reg.surface(dense[i].x, dense[i].z) + minf(agls[i] * 0.7, 60.0))
+			y2[i] = maxf(y2[i], reg.obstacle(dense[i].x, dense[i].z) + minf(agls[i] * 0.7, 60.0))
 		ys = y2
 	for i in m: dense[i].y = ys[i]
 	for i in m:
@@ -84,7 +86,7 @@ func setup(s: Sim, pts: Array, count: int, opts := {}) -> void:
 				# slalom: kruhy střídavě u jedné a druhé stěny, pokud je tam volno
 				var sd := (q - q0).cross(Vector3.UP).normalized() * float(opts.weave) * (1.0 if i % 2 else -1.0)
 				for f: float in [1.0, 0.7, 0.45, 0.2]:
-					if s.world.region.surface(p.x + sd.x * f * 1.25, p.z + sd.z * f * 1.25) < p.y - 22.0:
+					if s.world.region.obstacle(p.x + sd.x * f * 1.25, p.z + sd.z * f * 1.25) < p.y - 22.0:
 						p += sd * f
 						break
 			var gold := (i % int(opts.get("gold_every", 5))) == 3
@@ -115,7 +117,7 @@ func _clear_lines(per: int) -> void:
 			for k in range(1, n):
 				var f := float(k) / n
 				var q := a.lerp(b, f)
-				var need := reg.surface(q.x, q.z) + 26.0 - q.y
+				var need := reg.obstacle(q.x, q.z) + 26.0 - q.y
 				if need > 0.0:
 					ra = maxf(ra, need * (1.0 - f) * 1.5)
 					rb = maxf(rb, need * f * 1.5)

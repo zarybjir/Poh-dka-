@@ -156,7 +156,7 @@ func _bullets(dt: float) -> void:
 					gone = true
 					break
 			if not gone and q.y < reg.h_min + reg.h_rng and (i + Engine.get_process_frames()) % 2 == 0:
-				var h := reg.surface(q.x, q.z)
+				var h := reg.obstacle(q.x, q.z)
 				if q.y < h:
 					gone = true
 					sim.fx.ground_hit(Vector3(q.x, h, q.z), reg.is_water(q.x, q.z))
@@ -215,7 +215,7 @@ func _missiles(dt: float) -> void:
 				if m.owner == sim.player: sim.on_player_hit(m.target)
 				np = close
 				boom = true
-		if sim.world.region.surface(np.x, np.z) > np.y: boom = true
+		if sim.world.region.obstacle(np.x, np.z) > np.y: boom = true
 		m.pos = np
 		m.node.global_position = np
 		if m.vel.length() > 1.0: m.node.look_at(np + m.vel, Vector3.UP if absf(m.vel.normalized().y) < 0.99 else Vector3.RIGHT)

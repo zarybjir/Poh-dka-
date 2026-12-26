@@ -112,7 +112,7 @@ func _set_views() -> void:
 
 func focus(s: String) -> void:
 	_screen = s
-	var v: String = {"campaign": "campaign", "race": "campaign", "hangar": "hangar", "options": "options", "free": "campaign", "credits": "options"}.get(s, "main")
+	var v: String = {"campaign": "campaign", "race": "campaign", "cities": "campaign", "hangar": "hangar", "options": "options", "free": "campaign", "credits": "options"}.get(s, "main")
 	_want = _views[v]
 	if s != "hangar" and plane_id != Game.save.plane: show_plane(Game.save.plane)
 

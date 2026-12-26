@@ -55,7 +55,7 @@ func place(dt: float) -> void:
 			if q.s > s + 400.0: break
 	var w := lerpf(0.32, 1.0, smoothstep(60.0, 260.0, near))
 	var want := p0 + r * (side + sin(_t * 0.6) * 5.0) * w + Vector3.UP * (up + sin(_t * 0.83) * 3.0) * w
-	want.y = maxf(want.y, sim.world.region.surface(want.x, want.z) + 14.0)
+	want.y = maxf(want.y, sim.world.region.obstacle(want.x, want.z) + 14.0)
 	var turn := d.signed_angle_to(d2, Vector3.UP) / maxf(p1.distance_to(p2), 1.0) * v * v
 	_bank = lerpf(_bank, atan2(clampf(turn, -80.0, 80.0), 9.81), minf(dt * 3.0, 1.0)) if dt > 0.0 else 0.0
 	var prev := a.global_position

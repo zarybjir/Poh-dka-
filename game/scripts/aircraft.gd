@@ -87,6 +87,7 @@ func _load_model() -> void:
 	bind_model(model)
 	mats = Mats.convert(model, sim.world, stats.get("mat", {}))
 	_make_discs()
+	if sim.world.moon or sim.world.night > 0.3: _nav_lights()
 
 func bind_model(root: Node) -> void:
 	for n: Node in root.find_children("*", "Node3D", true, false):
@@ -119,6 +120,43 @@ func _make_discs() -> void:
 		p.get_parent().add_child(q)
 		q.position = p.position
 		prop_mats.append(m)
+
+## Poziční světla: vlevo červené, vpravo zelené, na ocase bílé, záblesky na koncích křídel a maják na hřbetě.
+func _nav_lights() -> void:
+	var box := AABB()
+	var first := true
+	var inv := model.global_transform.affine_inverse()
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh is QuadMesh or not mi.is_visible_in_tree(): continue
+		var ab := (inv * mi.global_transform) * mi.get_aabb()
+		box = ab if first else box.merge(ab)
+		first = false
+	if first: return
+	var l := Vector3(box.position.x, box.get_center().y, 0.0)
+	var r := Vector3(box.end.x, l.y, 0.0)
+	for t in tips:
+		var p: Vector3 = inv * t.global_position
+		if p.x < 0.0: l = p
+		else: r = p
+	var tail := Vector3(0.0, box.get_center().y, box.end.z)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for e: Array in [[l, Color(1, 0.03, 0.02), 0], [r, Color(0.02, 1, 0.25), 0], [tail, Color(0.4, 0.37, 0.32), 0], [l + Vector3(0, 0, 0.35), Color(1, 1, 1), 1],
+			[r + Vector3(0, 0, 0.35), Color(1, 1, 1), 1], [Vector3(0, box.end.y, lerpf(box.position.z, box.end.z, 0.86)), Color(1, 0.04, 0.02), 2]]:
+		for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			st.set_color(e[1])
+			st.set_uv(c)
+			st.set_uv2(Vector2(e[2], 0))
+			st.add_vertex(e[0])
+	var q := MeshInstance3D.new()
+	q.mesh = st.commit()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/pozicni.gdshader")
+	m.set_shader_parameter("t0", randf())
+	q.material_override = m
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.extra_cull_margin = 40.0
+	model.add_child(q)
 
 func fwd() -> Vector3: return -global_transform.basis.z
 

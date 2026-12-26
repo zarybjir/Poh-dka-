@@ -75,6 +75,8 @@ func setup(w: World) -> void:
 	mat.set_shader_parameter("roughness", 1.0)
 	mat.set_shader_parameter("ao_strength", 1.0)
 	mat.set_shader_parameter("vc", 1.0)
+	mat.set_shader_parameter("okna", 0.85 if w.moon else 0.0)
+	if w.moon: _lights()
 	mat.set_shader_parameter("snowy", 1.0 if w.winter > 0.5 else 0.0)
 	mat.set_shader_parameter("wetness", w.weather.rain * (1.0 - w.winter))
 	var meshes := {}
@@ -113,6 +115,44 @@ func setup(w: World) -> void:
 				mi.visibility_range_end = farR
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(mi)
+
+## Lampy u domů: v noci jsou vesnice vidět i zdálky
+func _lights() -> void:
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var c := PackedColorArray()
+	var r := RandomNumberGenerator.new()
+	r.seed = 11
+	for k in count:
+		if r.randf() < 0.3: continue
+		var o := k * 8
+		var a := r.randf() * TAU
+		var d := maxf(b[o + 2], b[o + 3]) + 2.0
+		var p := Vector3(b[o] + cos(a) * d, 0.0, b[o + 1] + sin(a) * d)
+		p.y = world.region.ground(p.x, p.z) + r.randf_range(3.0, 5.5)
+		var col := Color(1.0, r.randf_range(0.55, 0.85), r.randf_range(0.20, 0.60))
+		for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			v.append(p)
+			uv.append(q)
+			c.append(col)
+	if v.is_empty(): return
+	var ar := []
+	ar.resize(Mesh.ARRAY_MAX)
+	ar[Mesh.ARRAY_VERTEX] = v
+	ar[Mesh.ARRAY_TEX_UV] = uv
+	ar[Mesh.ARRAY_COLOR] = c
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar)
+	var mi := MeshInstance3D.new()
+	mi.mesh = am
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/pozicni.gdshader")
+	m.set_shader_parameter("size", 0.45)
+	m.set_shader_parameter("jas", 1.6)
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.custom_aabb = AABB(Vector3(-13000, -500, -13000), Vector3(26000, 6000, 26000))
+	add_child(mi)
 
 ## Je bod uvnitř budovy
 func hit_test(p: Vector3) -> bool:

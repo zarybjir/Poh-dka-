@@ -1,0 +1,294 @@
+{
+ "layers": [
+  {
+   "id": 0,
+   "name": "sklo_modre",
+   "bays": 8,
+   "floors": 4,
+   "bay_m": 1.5,
+   "floor_m": 4.0,
+   "depth": 0.12,
+   "zero": 0.999
+  },
+  {
+   "id": 1,
+   "name": "sklo_tmave",
+   "bays": 8,
+   "floors": 4,
+   "bay_m": 1.5,
+   "floor_m": 3.9,
+   "depth": 0.2,
+   "zero": 0.999
+  },
+  {
+   "id": 2,
+   "name": "sklo_pasy",
+   "bays": 8,
+   "floors": 4,
+   "bay_m": 1.5,
+   "floor_m": 3.9,
+   "depth": 0.24,
+   "zero": 0.853
+  },
+  {
+   "id": 3,
+   "name": "sklo_zelene",
+   "bays": 8,
+   "floors": 4,
+   "bay_m": 1.5,
+   "floor_m": 3.9,
+   "depth": 0.1,
+   "zero": 0.998
+  },
+  {
+   "id": 4,
+   "name": "hlinik_piloty",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 3.0,
+   "floor_m": 3.8,
+   "depth": 0.36,
+   "zero": 0.998
+  },
+  {
+   "id": 5,
+   "name": "vapenec",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 2.8,
+   "floor_m": 3.8,
+   "depth": 0.28,
+   "zero": 0.988
+  },
+  {
+   "id": 6,
+   "name": "terakota",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 3.0,
+   "floor_m": 3.9,
+   "depth": 0.34,
+   "zero": 0.955
+  },
+  {
+   "id": 7,
+   "name": "cihla_cervena",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 2.6,
+   "floor_m": 3.2,
+   "depth": 0.44,
+   "zero": 0.635
+  },
+  {
+   "id": 8,
+   "name": "cihla_hneda",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 2.2,
+   "floor_m": 3.4,
+   "depth": 0.52,
+   "zero": 0.602
+  },
+  {
+   "id": 9,
+   "name": "cihla_bila",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 3.4,
+   "floor_m": 2.9,
+   "depth": 0.29,
+   "zero": 0.845
+  },
+  {
+   "id": 10,
+   "name": "cihla_svetla",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 3.0,
+   "floor_m": 3.1,
+   "depth": 0.43,
+   "zero": 0.649
+  },
+  {
+   "id": 11,
+   "name": "litina",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 2.4,
+   "floor_m": 4.2,
+   "depth": 0.74,
+   "zero": 0.758
+  },
+  {
+   "id": 12,
+   "name": "beton_rastr",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 4.7,
+   "floor_m": 4.7,
+   "depth": 0.48,
+   "zero": 0.997
+  },
+  {
+   "id": 13,
+   "name": "sidliste",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 3.2,
+   "floor_m": 2.8,
+   "depth": 0.43,
+   "zero": 0.533
+  },
+  {
+   "id": 14,
+   "name": "sklad",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 3.6,
+   "floor_m": 4.4,
+   "depth": 0.33,
+   "zero": 0.819
+  },
+  {
+   "id": 15,
+   "name": "plech",
+   "bays": 4,
+   "floors": 2,
+   "bay_m": 6.0,
+   "floor_m": 5.0,
+   "depth": 0.13,
+   "zero": 0.462
+  },
+  {
+   "id": 16,
+   "name": "siding",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 3.0,
+   "floor_m": 2.9,
+   "depth": 0.38,
+   "zero": 0.367
+  },
+  {
+   "id": 17,
+   "name": "omitka_vila",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 3.4,
+   "floor_m": 3.4,
+   "depth": 0.44,
+   "zero": 0.69
+  },
+  {
+   "id": 18,
+   "name": "balkony",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 4.0,
+   "floor_m": 3.3,
+   "depth": 1.56,
+   "zero": 0.999
+  },
+  {
+   "id": 19,
+   "name": "sklo_zlate",
+   "bays": 8,
+   "floors": 4,
+   "bay_m": 1.5,
+   "floor_m": 3.9,
+   "depth": 0.08,
+   "zero": 0.996
+  },
+  {
+   "id": 20,
+   "name": "sklo_stribrne",
+   "bays": 8,
+   "floors": 4,
+   "bay_m": 1.5,
+   "floor_m": 4.0,
+   "depth": 0.35,
+   "zero": 1.0
+  },
+  {
+   "id": 21,
+   "name": "omitka_vez",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 3.6,
+   "floor_m": 3.4,
+   "depth": 0.28,
+   "zero": 0.994
+  },
+  {
+   "id": 22,
+   "name": "arabeska",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 3.0,
+   "floor_m": 3.6,
+   "depth": 0.37,
+   "zero": 0.739
+  },
+  {
+   "id": 23,
+   "name": "garaz",
+   "bays": 4,
+   "floors": 4,
+   "bay_m": 5.0,
+   "floor_m": 3.1,
+   "depth": 1.56,
+   "zero": 0.934
+  },
+  {
+   "id": 24,
+   "name": "vyklad_ny",
+   "bays": 4,
+   "floors": 1,
+   "bay_m": 5.0,
+   "floor_m": 4.6,
+   "depth": 1.21,
+   "zero": 0.373
+  },
+  {
+   "id": 25,
+   "name": "vyklad_moderni",
+   "bays": 4,
+   "floors": 1,
+   "bay_m": 3.0,
+   "floor_m": 6.0,
+   "depth": 0.86,
+   "zero": 0.651
+  },
+  {
+   "id": 26,
+   "name": "vyklad_dum",
+   "bays": 4,
+   "floors": 1,
+   "bay_m": 3.0,
+   "floor_m": 3.8,
+   "depth": 1.44,
+   "zero": 0.285
+  },
+  {
+   "id": 27,
+   "name": "rampa_sklad",
+   "bays": 4,
+   "floors": 1,
+   "bay_m": 6.0,
+   "floor_m": 5.0,
+   "depth": 1.36,
+   "zero": 0.558
+  },
+  {
+   "id": 28,
+   "name": "vyklad_dubaj",
+   "bays": 4,
+   "floors": 1,
+   "bay_m": 5.0,
+   "floor_m": 5.0,
+   "depth": 1.4,
+   "zero": 0.828
+  }
+ ]
+}

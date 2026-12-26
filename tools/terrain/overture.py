@@ -63,8 +63,9 @@ def index(theme, typ):
     pickle.dump(res, open(p, 'wb')); return res
 
 COL = {
- 'buildings/building': (12700, ['id', 'height', 'num_floors', 'subtype', 'class', 'names', 'roof_shape']),
- 'transportation/segment': (13500, ['id', 'subtype', 'class', 'names', 'road_surface', 'road_flags', 'rail_flags', 'width_rules']),
+ 'buildings/building': (12700, ['id', 'height', 'num_floors', 'subtype', 'class', 'names', 'roof_shape', 'has_parts', 'min_height', 'roof_height', 'roof_orientation', 'roof_direction', 'facade_material', 'facade_color', 'roof_color']),
+ 'buildings/building_part': (12700, ['id', 'building_id', 'height', 'num_floors', 'min_height', 'min_floor', 'roof_shape', 'roof_height', 'roof_orientation', 'roof_direction', 'facade_material', 'facade_color', 'roof_color', 'names']),
+ 'transportation/segment': (13500, ['id', 'subtype', 'class', 'names', 'road_surface', 'road_flags', 'rail_flags', 'width_rules', 'level_rules', 'connectors', 'access_restrictions']),
  'base/water': (50500, ['id', 'subtype', 'class', 'names', 'is_intermittent', 'elevation']),
  'base/land': (50500, ['id', 'subtype', 'class', 'names', 'elevation']),
  'base/land_use': (13500, ['id', 'subtype', 'class', 'names']),
@@ -74,7 +75,9 @@ COL = {
 LANDCLS = {'peak', 'saddle', 'cliff', 'volcano', 'valley', 'ridge', 'glacier', 'cape', 'peninsula', 'mountain_range', 'island'}
 
 if __name__ == '__main__':
+    only = os.environ.get('OV')  # one theme/type per process, so that they can run side by side
     for k, (half, cols) in COL.items():
+        if only and k != only: continue
         th, ty = k.split('/'); t = time.time(); idx = index(th, ty)
         print(k, 'row groups', len(idx), round(time.time() - t), 's', flush=True)
         for rid in sys.argv[1:] or REGIONS:

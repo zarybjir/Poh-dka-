@@ -3676,5 +3676,17 @@
     "modified": false
    }
   ]
+ },
+ "mesto": {
+  "files": [
+   "sfx/mesto.ogg"
+  ],
+  "type": "ambience",
+  "loop": true,
+  "volume_db": -6,
+  "durations": [
+   48.0
+  ],
+  "credits": []
  }
 }

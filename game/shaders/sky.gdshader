@@ -9,6 +9,9 @@ uniform float cover = 0.4;
 uniform vec3 ground = vec3(0.12, 0.13, 0.1);
 uniform float overcast = 0.0;
 uniform float stars = 0.0;
+uniform vec3 glow = vec3(0.0);  // záře města nad obzorem
+uniform float moon = 0.0;
+vec3 lit_air(vec3 d) { return glow * (0.25 + 2.6 * exp(-max(d.y, 0.0) * 7.0)) + vec3(0.0016, 0.0026, 0.0052) * moon; }
 
 vec3 base(vec3 d, int n) {
 	vec3 h = d;
@@ -29,9 +32,10 @@ void sky() {
 		c = mix(c, cl * mix(1.0, 0.32, overcast), max(k, overcast * smoothstep(-0.05, 0.1, EYEDIR.y)));
 		vec3 g = ground * (st * max(sun_d.y, 0.0) / PI * (1.0 - overcast * 0.8) + amb);
 		c = mix(c, g, smoothstep(0.0, -0.12, EYEDIR.y));
+		c += lit_air(EYEDIR) * mix(1.0, 1.4, cover);
 		COLOR = min(c, vec3(24.0));
 	} else if (AT_QUARTER_RES_PASS) {
-		COLOR = base(EYEDIR, 24);
+		COLOR = base(EYEDIR, 24) + lit_air(EYEDIR);
 	} else {
 		vec3 c = QUARTER_RES_COLOR.rgb;
 		float mu = dot(EYEDIR, sun_d);
@@ -49,7 +53,7 @@ void sky() {
 			c = mix(c, oc, smoothstep(0.3, 0.8, overcast) * 0.92);
 		}
 		// pod obzorem barva země: skryje jemné spáry mezi díly terénu
-		c = mix(c, ground * 0.35 * (st * max(sun_d.y, 0.0) / PI + 0.4), smoothstep(-0.10, -0.17, EYEDIR.y));
+		c = mix(c, ground * 0.35 * (st * max(sun_d.y, 0.0) / PI + 0.4 * (1.0 - moon) + glow), smoothstep(-0.10, -0.17, EYEDIR.y));
 		COLOR = c;
 	}
 }

@@ -2,7 +2,8 @@ class_name World
 extends Node3D
 ## Krajina, obloha, světlo a počasí jedné oblasti.
 
-const SUN_E := 11.0
+## Síla umělého světla ve městech, v jednotkách slunečního světla hry
+const LIGHT := 1.0
 
 static var tex_dir := "res://textures"
 
@@ -31,6 +32,12 @@ var quality := 2
 var view := 0
 var forest: Forest
 var buildings: Node3D
+var city: City
+var night := 0.0      # 0 den, 1 noc: rozsvícená města
+var dusk := 0.0       # 1 hned po západu slunce, 0 hluboká noc
+var sun_e := 11.0     # osvětlení nad ovzduším; v noci měsíc
+var moon := false
+var city_glow := Vector3.ZERO # záře města odražená od ovzduší
 var common := {}
 var cam: Camera3D
 var precip: Precip
@@ -62,11 +69,23 @@ static func sun_from(elev_deg: float, az_deg: float) -> Vector3:
 	return Vector3(sin(a) * cos(e), sin(e), -cos(a) * cos(e)).normalized()
 
 func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
+	var t0 := [Time.get_ticks_msec()]
 	var step := func(p: float, s: String) -> void:
+		if Game.args.has("casy"): print("čas ", Time.get_ticks_msec() - int(t0[0]), " ms, dál: ", s)
+		t0[0] = Time.get_ticks_msec()
 		if progress.is_valid(): await progress.call(p, s)
 	weather = WEATHER[cfg.get("weather", "polojasno")].duplicate()
 	winter = cfg.get("winter", 0.0)
-	sun_dir = sun_from(cfg.get("sun_elev", 38.0), cfg.get("sun_az", 200.0))
+	var se: float = cfg.get("sun_elev", 38.0)
+	moon = cfg.get("night", false)
+	if moon:
+		# v noci svítí měsíc, město si svítí samo
+		se = clampf(cfg.get("moon_elev", 38.0), 12.0, 70.0)
+		# nad horami je exponováno na měsíc, ve městě na umělé světlo
+		sun_e = 0.045 if City.has_city(cfg.region) else 0.85
+	sun_dir = sun_from(se, cfg.get("sun_az", 200.0))
+	night = 1.0 if moon else smoothstep(9.0, 2.0, se)
+	dusk = 0.35 if moon else 1.0
 	cover = weather.cover
 	quality = cfg.get("quality", 2)
 	view = clampi(int(cfg.get("view", 1)), 0, 3)
@@ -76,6 +95,9 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	weather.base = region.up(weather.base) + float({"eiger": 1150.0, "zion": 500.0}.get(region.id, 0.0)) # mraky zůstávají u stejných štítů
 	await step.call(0.3, "Výpočet stínů hor")
 	region.precompute(sun_dir)
+	if not region.city:
+		night = 0.0
+	elif moon: city_glow = Vector3(0.0205, 0.0172, 0.0182) * (1.0 + 1.2 * weather.over + 0.6 * cover) * (1.0 if region.id == "newyork" else 0.8)
 	await step.call(0.55, "Příprava povrchu")
 	_common()
 	_sky(cfg)
@@ -87,13 +109,19 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	cover_ = GroundCover.new()
 	add_child(cover_)
 	cover_.view = VIEW_K[view]
-	cover_.setup(self)
-	buildings = Buildings.new()
-	add_child(buildings)
-	buildings.setup(self)
+	if not region.city: cover_.setup(self)
+	if region.city:
+		city = City.new()
+		buildings = city
+		add_child(city)
+		city.setup(self)
+	else:
+		buildings = Buildings.new()
+		add_child(buildings)
+		buildings.setup(self)
 	props = Props.new()
 	add_child(props)
-	props.setup(self)
+	if not region.city: props.setup(self)
 	if DisplayServer.get_name() != "headless":
 		birds = Birds.new()
 		add_child(birds)
@@ -148,12 +176,17 @@ func _common() -> void:
 	var tr := Atmo.sun_trans(h, sun_dir.y, weather.mie)
 	# světlo prošlé hustou oblačností je studenější
 	var cool := Vector3.ONE.lerp(Vector3(0.82, 0.97, 1.16), smoothstep(0.4, 0.85, float(weather.over)))
-	sun_col = tr * SUN_E * (1.0 - weather.over * 0.85) * cool
+	sun_col = tr * sun_e * (1.0 - weather.over * 0.85) * cool
 	amb = Vector3.ZERO
+	if region.city: h = 300.0
 	var dirs := [Vector3(0, 1, 0), Vector3(1, 0.7, 0), Vector3(-1, 0.7, 0), Vector3(0, 0.7, 1), Vector3(0, 0.7, -1), Vector3(1, .25, 1), Vector3(-1, .25, -1)]
-	for d: Vector3 in dirs: amb += Atmo.radiance(h, d.normalized(), sun_dir, weather.mie) * SUN_E / dirs.size()
-	var cl: Vector3 = (tr * SUN_E * maxf(sun_dir.y, 0.05) * 0.16 + amb * 1.1)
+	for d: Vector3 in dirs: amb += Atmo.radiance(h, d.normalized(), sun_dir, weather.mie) * sun_e / dirs.size()
+	var cl: Vector3 = (tr * sun_e * maxf(sun_dir.y, 0.05) * 0.16 + amb * 1.1)
 	amb = amb.lerp(cl, clampf(cover * 0.6 + weather.over * 0.5, 0.0, 1.0)) * lerpf(1.0, 0.55, weather.over)
+	if moon:
+		# měsíc je chladnější, zbytek světla nad městem je teplý
+		sun_col *= Vector3(0.80, 0.93, 1.12)
+		amb = amb * Vector3(0.8, 0.95, 1.2) + city_glow + Vector3(0.0022, 0.0034, 0.0062)
 	common = {
 		t_noise = noise_tex(),
 		amb_col = amb * lerpf(1.0, 0.35, winter),
@@ -187,12 +220,14 @@ func _sky(cfg: Dictionary) -> void:
 	sky_mat = ShaderMaterial.new()
 	sky_mat.shader = load("res://shaders/sky.gdshader")
 	sky_mat.set_shader_parameter("sun_d", sun_dir)
-	sky_mat.set_shader_parameter("sun_e", Vector3.ONE * SUN_E)
+	sky_mat.set_shader_parameter("sun_e", Vector3.ONE * sun_e)
 	sky_mat.set_shader_parameter("mie", weather.mie)
 	sky_mat.set_shader_parameter("alt", region.h_min + 900.0)
 	sky_mat.set_shader_parameter("cover", cover)
 	sky_mat.set_shader_parameter("overcast", weather.over)
-	sky_mat.set_shader_parameter("stars", clampf(1.0 - sun_dir.y * 12.0, 0.0, 1.0) * 0.5)
+	sky_mat.set_shader_parameter("stars", 0.10 if moon else clampf(1.0 - sun_dir.y * 12.0, 0.0, 1.0) * 0.5)
+	sky_mat.set_shader_parameter("glow", city_glow)
+	sky_mat.set_shader_parameter("moon", 1.0 if moon else 0.0)
 	sky_mat.set_shader_parameter("ground", Vector3(0.6, 0.63, 0.68) if winter > 0.5 else Vector3(0.10, 0.12, 0.08))
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
@@ -213,6 +248,7 @@ func _sky(cfg: Dictionary) -> void:
 	# kompenzace nízkého slunce a zatažené oblohy
 	var lum := sun_col.dot(Vector3(0.3, 0.6, 0.1)) / PI * maxf(sun_dir.y, 0.15) + amb.dot(Vector3(0.3, 0.6, 0.1))
 	env.tonemap_exposure = clampf(1.4 / pow(maxf(lum, 0.02), 0.72), 0.3, 3.0) * ex * lerpf(1.0, 0.63, winter) * lerpf(1.0, 0.72, smoothstep(0.6, 0.85, float(weather.over)) * (1.0 - winter))
+	if moon: env.tonemap_exposure = NIGHT_EX * ex
 	base_exposure = env.tonemap_exposure
 	env.tonemap_white = 12.0
 	env.glow_enabled = true
@@ -276,6 +312,9 @@ static func _load_layers() -> void:
 
 func _terrain(cfg: Dictionary) -> void:
 	_load_layers()
+	if region.city:
+		_city_ground()
+		return
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/terrain.gdshader")
 	register(m)
@@ -316,15 +355,28 @@ func _terrain(cfg: Dictionary) -> void:
 	add_child(terrain)
 	terrain.setup(region, m, LOD[quality])
 
+func _city_ground() -> void:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/city_ground.gdshader")
+	register(m)
+	var p := {t_zem = region.t_zem, t_far_albedo = region.t_far_albedo, t_normal = region.t_normal, t_far_normal = region.t_far_normal, t_water = region.t_water, t_far_water = region.t_far_water,
+		t_top = region.t_city, t_hmax = region.t_hmax, t_det_a = _det_a, t_det_n = _det_n, det_mean = _det_mean, t_wn_a = _load_tex("water_normal_a"), t_wn_b = _load_tex("water_normal_b"), t_foam = _load_tex("foam"),
+		t_glow = Region._tex(Region.base_dir + "/" + region.id + "/svetelna", false), wind = clampf(weather.wind / 6.0, 0.4, 1.9), wet = weather.rain, ny = 1.0 if region.id == "newyork" else 0.0, quality = quality, sun_col = sun_col, sky_amb = amb,
+		noc = night, svit = LIGHT, vecer = dusk}
+	for k: String in p: m.set_shader_parameter(k, p[k])
+	terrain = Terrain.new()
+	add_child(terrain)
+	terrain.setup(region, m, LOD[quality])
+
 func _clouds() -> void:
 	clouds = CloudEffect.new()
 	clouds.shape_data = bin_file("cloud_shape_128.bin")
 	clouds.detail_data = bin_file("cloud_detail_32.bin")
 	clouds.sun_dir = sun_dir
 	clouds.cover = cover
-	clouds.sun_e = Vector3.ONE.lerp(Vector3(0.82, 0.97, 1.16), smoothstep(0.4, 0.85, float(weather.over))) * SUN_E * (1.0 - weather.over * 0.7)
+	clouds.sun_e = Vector3.ONE.lerp(Vector3(0.82, 0.97, 1.16), smoothstep(0.4, 0.85, float(weather.over))) * sun_e * (1.0 - weather.over * 0.7)
 	clouds.mie = weather.mie
-	clouds.amb = amb
+	clouds.amb = amb + city_glow * 1.1
 	clouds.base = weather.base
 	clouds.thick = weather.thick
 	clouds.dens = weather.dens
@@ -359,6 +411,7 @@ func _shadows() -> void:
 		sun.directional_shadow_split_2 = 130.0 / d
 		sun.directional_shadow_split_3 = 380.0 / d
 
+const NIGHT_EX := 2.4
 const VIEW_K := [1.0, 1.5, 2.2, 3.2]
 # Hustota sítě terénu. Víc už není vidět: trojúhelníky menší než bod obrazu jen nutí grafiku počítat povrch několikrát.
 const LOD := [1.7, 2.1, 2.3, 2.4]
@@ -372,7 +425,8 @@ func set_view(v: int) -> void:
 	(terrain.mat as ShaderMaterial).set_shader_parameter("view_k", k)
 	terrain.set_lod(LOD[quality])
 	forest.set_view(k, sun.directional_shadow_max_distance)
-	cover_.set_view(k)
+	if city: city.set_view(k, sun.directional_shadow_max_distance)
+	if not region.city: cover_.set_view(k)
 	for root: Node3D in [buildings, props]:
 		for g: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false):
 			if g.visibility_range_end <= 0.0: continue
@@ -402,10 +456,11 @@ func update(c: Vector3, dt: float) -> void:
 	if fresh:
 		terrain.apply_hidden()
 		forest.apply_hidden()
-	cover_.update_cam(c)
+	if not region.city: cover_.update_cam(c)
 	if precip: precip.update_cam(c, dt)
-	props.step(dt)
+	if not region.city: props.step(dt)
 	birds.step(c, dt)
+	if city: city.update_cam(c)
 	(terrain.mat as ShaderMaterial).set_shader_parameter("wtime", fmod(wtime, 3600.0))
 	for m in mats: m.set_shader_parameter("cloud_off", cloud_off)
 	# materiály zničených letadel, které už nikdo jiný nedrží
@@ -427,11 +482,12 @@ func _adapt(c: Vector3, dt: float) -> void:
 		_adapt_t = 0.15
 		var cv := get_viewport().get_camera_3d()
 		_adapt_to = _measure(c, -cv.global_basis.z if cv else Vector3.FORWARD)
-		glare = region.sun_at(c, 60.0) * (1.0 - smoothstep(0.35, 0.8, in_cloud(c))) * (1.0 - float(weather.over))
+		glare = region.sun_at(c, 60.0) * (1.0 - smoothstep(0.35, 0.8, in_cloud(c))) * (1.0 - float(weather.over)) * (0.3 if moon else 1.0)
 		if c.y < float(weather.base):
 			var t := (float(weather.base) + float(weather.thick) * 0.35 - c.y) / maxf(sun_dir.y, 0.12)
 			glare *= 1.0 - 0.9 * smoothstep(0.98 - cover, 1.16 - cover, weather_cov(c.x + sun_dir.x * t, c.z + sun_dir.z * t))
-	if dt <= 0.0: adapt = _adapt_to
+	if moon: adapt = 1.0
+	elif dt <= 0.0: adapt = _adapt_to
 	else: adapt = lerpf(adapt, _adapt_to, 1.0 - exp(-dt / (1.6 if _adapt_to > adapt else 0.7)))
 	env.tonemap_exposure = base_exposure * adapt
 	env.glow_hdr_threshold = 2.2 / env.tonemap_exposure

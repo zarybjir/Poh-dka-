@@ -10,7 +10,7 @@ const KINDS := {
 	"orel": {span = 3.8, n = [1, 3], hz = 1.5, flap = 0.10, v = 15.0, r = 62.0, agl = [90.0, 220.0], top = Vector3(0.075, 0.042, 0.022), low = Vector3(0.055, 0.035, 0.022), tip = Vector3(0.018, 0.014, 0.012), form = "krouzi"},
 	"kondor": {span = 4.6, n = [2, 5], hz = 1.0, flap = 0.06, v = 15.0, r = 75.0, agl = [90.0, 240.0], top = Vector3(0.012, 0.011, 0.011), low = Vector3(0.02, 0.018, 0.018), tip = Vector3(0.008, 0.008, 0.008), form = "krouzi"},
 }
-const HOME := {"hallstatt": ["kavce", "kavce", "orel", "husy"], "glockner": ["kavce", "orel"], "geiranger": ["racci", "racci", "racci", "orel", "husy"], "eiger": ["kavce", "kavce", "orel"], "zion": ["kondor", "kondor", "kavce"]}
+const HOME := {"newyork": ["racci"], "dubaj": ["racci"], "hallstatt": ["kavce", "kavce", "orel", "husy"], "glockner": ["kavce", "orel"], "geiranger": ["racci", "racci", "racci", "orel", "husy"], "eiger": ["kavce", "kavce", "orel"], "zion": ["kondor", "kondor", "kavce"]}
 
 var w: World
 var flocks: Array[Dictionary] = []
@@ -62,7 +62,7 @@ func spawn(cam: Vector3, vel: Vector3, kind := "") -> void:
 	fw = fw.normalized() if fw.length() > 8.0 else Vector3.FORWARD
 	var side := fw.cross(Vector3.UP) * _rng.randf_range(30.0, 95.0) * (1.0 if _rng.randf() < 0.5 else -1.0)
 	var c := cam + fw * _rng.randf_range(620.0, 860.0) + side
-	var g := w.region.surface(c.x, c.z)
+	var g := w.region.obstacle(c.x, c.z)
 	c.y = clampf(cam.y + _rng.randf_range(-35.0, 25.0), g + d.agl[0], maxf(g + d.agl[1], cam.y - 120.0))
 	var n := _rng.randi_range(d.n[0], d.n[1])
 	var mm := MultiMesh.new()
@@ -97,7 +97,7 @@ func _flock(f: Dictionary, cam: Vector3, dt: float) -> void:
 	f.dir = (f.dir as Vector3).rotated(Vector3.UP, sin(f.t * 0.21) * 0.12 * dt)
 	var c: Vector3 = f.c + f.dir * dt
 	var ah := c + (f.dir as Vector3) * 4.0
-	c.y = lerpf(c.y, maxf(c.y, maxf(w.region.surface(c.x, c.z), w.region.surface(ah.x, ah.z)) + d.agl[0]), minf(dt * 0.8, 1.0))
+	c.y = lerpf(c.y, maxf(c.y, maxf(w.region.obstacle(c.x, c.z), w.region.obstacle(ah.x, ah.z)) + d.agl[0]), minf(dt * 0.8, 1.0))
 	f.c = c
 	var fw: Vector3 = (f.dir as Vector3).normalized()
 	var rt := fw.cross(Vector3.UP)
@@ -206,7 +206,7 @@ func _gliders(start: Array) -> void:
 		add_child(node)
 		var o := Vector3(n.x, 0, n.z).normalized()
 		var p := Vector3(x, 0, z) + o * 110.0
-		p.y = maxf(w.region.surface(x, z), w.region.surface(p.x, p.z)) + _rng.randf_range(60.0, 150.0)
+		p.y = maxf(w.region.obstacle(x, z), w.region.obstacle(p.x, p.z)) + _rng.randf_range(60.0, 150.0)
 		gliders.append({node = node, p = p, o = o, a = _rng.randf() * TAU, s = _rng.randf_range(0.045, 0.06)})
 
 func _glide(g: Dictionary) -> void:

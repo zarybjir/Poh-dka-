@@ -38,7 +38,7 @@ func setup(s: Sim, c: Dictionary) -> void:
 	phases = c.get("phases", [])
 	var reg := s.world.region
 	var st: Array = c.get("start", [0, 0, 500, 0])
-	var y := reg.surface(st[0], st[1]) + float(st[2])
+	var y := reg.obstacle(st[0], st[1]) + float(st[2])
 	var h := deg_to_rad(float(st[3]))
 	var dir := Vector3(sin(h), 0, -cos(h))
 	var pos := Vector3(st[0], y, st[1])
@@ -57,7 +57,7 @@ func setup(s: Sim, c: Dictionary) -> void:
 				pos = cv.sample_baked(0.0)
 				dir = (cv.sample_baked(60.0) - pos).normalized()
 				pos -= dir * 250.0
-				pos.y = maxf(pos.y, reg.surface(pos.x, pos.z) + 60.0)
+				pos.y = maxf(pos.y, reg.obstacle(pos.x, pos.z) + 60.0)
 			for i in int(p.get("rivals", 0)):
 				var rv := Rival.new()
 				rv.setup(sim, i, "p%d" % (i + 1), float(p.get("pace", 0.85)) * (1.0 - 0.035 * i))
@@ -124,7 +124,7 @@ func _next() -> void:
 func _pts(a: Array) -> Array[Vector3]:
 	var o: Array[Vector3] = []
 	var reg := sim.world.region
-	for p: Array in a: o.append(Vector3(p[0], reg.surface(p[0], p[1]) + float(p[2]) if p.size() < 4 else float(p[2]), p[1]))
+	for p: Array in a: o.append(Vector3(p[0], reg.obstacle(p[0], p[1]) + float(p[2]) if p.size() < 4 else float(p[2]), p[1]))
 	# hladká výška nad překážkami mezi body
 	for i in o.size():
 		var q := o[(i + 1) % o.size()]
@@ -133,7 +133,7 @@ func _pts(a: Array) -> Array[Vector3]:
 			var f := k / 20.0
 			var x := lerpf(o[i].x, q.x, f)
 			var z := lerpf(o[i].z, q.z, f)
-			m = maxf(m, reg.surface(x, z) + 160.0 - lerpf(o[i].y, q.y, f))
+			m = maxf(m, reg.obstacle(x, z) + 160.0 - lerpf(o[i].y, q.y, f))
 		if m > 0.0 and i + 1 < o.size():
 			o[i].y += m
 			o[i + 1].y += m
@@ -164,7 +164,7 @@ func spawn_group(g: Dictionary) -> void:
 		else:
 			var p: Vector3
 			var pl := sim.player
-			if g.has("at"): p = Vector3(g.at[0], reg.surface(g.at[0], g.at[1]) + float(g.at[2]), g.at[1])
+			if g.has("at"): p = Vector3(g.at[0], reg.obstacle(g.at[0], g.at[1]) + float(g.at[2]), g.at[1])
 			else:
 				# před hráče nebo ze strany, vždy uvnitř oblasti a nad terénem
 				var a := randf_range(-0.6, 0.6) + (PI if g.get("behind", false) else 0.0)
@@ -172,7 +172,7 @@ func spawn_group(g: Dictionary) -> void:
 				f = Vector3(f.x, 0, f.z).normalized()
 				p = pl.global_position + f * float(g.get("dist", 2200.0))
 				if maxf(absf(p.x), absf(p.z)) > 10500.0: p = pl.global_position + (Vector3(-p.x, 0, -p.z)).normalized() * 2200.0
-				p.y = maxf(maxf(reg.surface(p.x, p.z) + 350.0, pl.global_position.y + randf_range(-50, 250)), 0.0)
+				p.y = maxf(maxf(reg.obstacle(p.x, p.z) + 350.0, pl.global_position.y + randf_range(-50, 250)), 0.0)
 			p += Vector3((i - n * 0.5) * 60.0, i * 18.0, i * 40.0)
 			var e := sim.spawn_plane(g.type, p, (pl.global_position - p).normalized() * Vector3(1, 0, 1), 1, skill() + float(g.get("skill", 0.0)), sim.player)
 			if g.get("target", "") == "escort" and escort:
@@ -418,7 +418,7 @@ func _do_respawn() -> void:
 		d = c
 		p.y = 0.0
 		# nad okolní terén
-		for k in 12: p.y = maxf(p.y, reg.surface(p.x + d.x * k * 200.0, p.z + d.z * k * 200.0) + 350.0)
+		for k in 12: p.y = maxf(p.y, reg.obstacle(p.x + d.x * k * 200.0, p.z + d.z * k * 200.0) + 350.0)
 	else:
 		# volný prostor před letounem i po obnovení uprostřed trati
 		var tp := p
@@ -428,7 +428,7 @@ func _do_respawn() -> void:
 		var n := maxi(6, int(fw.length() / 60.0))
 		for k in n:
 			var q := p + fw * (float(k) / n)
-			var h := reg.surface(q.x, q.z) + 45.0 - q.y
+			var h := reg.obstacle(q.x, q.z) + 45.0 - q.y
 			lift = maxf(lift, h if k < 6 else h * 0.6)
 		p.y += minf(lift, 400.0)
 		d = (tp - p).normalized() if tp.distance_to(p) > 50.0 else d
@@ -487,7 +487,7 @@ func _tut_show() -> void:
 			var pts := []
 			for i in 5:
 				var q := p.global_position + f * (300.0 + i * 1000.0) + f.cross(Vector3.UP) * sin(i * 1.3) * 220.0
-				pts.append([q.x, q.z, maxf(p.global_position.y - sim.world.region.surface(q.x, q.z), 160.0)])
+				pts.append([q.x, q.z, maxf(p.global_position.y - sim.world.region.obstacle(q.x, q.z), 160.0)])
 			if sim.rings: sim.rings.queue_free()
 			sim.rings = Rings.new()
 			sim.add_child(sim.rings)
@@ -500,7 +500,7 @@ func _tut_show() -> void:
 			var p := sim.player
 			for i in (4 if d.c == "guns" else 2):
 				var q := p.global_position + p.fwd() * Vector3(1, 0, 1) * (1300.0 + i * 450.0) + Vector3(randf_range(-120, 120), randf_range(-20, 60), randf_range(-120, 120))
-				q.y = maxf(q.y, sim.world.region.surface(q.x, q.z) + 120.0)
+				q.y = maxf(q.y, sim.world.region.obstacle(q.x, q.z) + 120.0)
 				spawned.append(sim.spawn_target("balloon", q))
 			sim.missiles_left = maxi(sim.missiles_left, 4)
 

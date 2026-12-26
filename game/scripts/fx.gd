@@ -25,7 +25,7 @@ func setup(s: Sim) -> void:
 	m_dark = _puff("smoke_atlas", Vector3(0.10, 0.09, 0.085), 0.0)
 	m_water = _puff("smoke_atlas", Vector3(1.0, 1.0, 1.0), 0.0)
 	m_snow = _puff("smoke_atlas", Vector3(1.0, 1.0, 1.0) if w.winter > 0.5 else Vector3(0.45, 0.40, 0.33), 0.0)
-	m_fire = _puff("explosion_atlas", Vector3.ONE, 11.0)
+	m_fire = _puff("explosion_atlas", Vector3.ONE, 11.0 * clampf(0.9 / w.base_exposure, 0.4, 1.0))
 	spark_mat = StandardMaterial3D.new()
 	spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	spark_mat.albedo_color = Color(9, 5, 1.6)
@@ -151,7 +151,7 @@ func flash(at: Vector3, e: float) -> void:
 	_li = (_li + 1) % lights.size()
 	l.global_position = at
 	l.visible = true
-	l.light_energy = e
+	l.light_energy = e * minf(1.0, 0.45 / w.base_exposure) # za tmy je expozice delší
 	var t := create_tween()
 	t.tween_property(l, "light_energy", 0.0, 0.45).set_ease(Tween.EASE_OUT)
 	t.tween_callback(func() -> void: l.visible = false)
@@ -217,7 +217,7 @@ func wash(a: Aircraft, agl: float, water: bool, on: bool) -> void:
 		if not p.emitting: continue
 		p.amount_ratio = k
 		var at := a.global_position + a.fwd() * 5.0
-		p.global_position = Vector3(at.x, w.region.surface(at.x, at.z) + 0.4, at.z)
+		p.global_position = Vector3(at.x, w.region.obstacle(at.x, at.z) + 0.4, at.z)
 
 func flak(at: Vector3) -> void:
 	if _far(at): return

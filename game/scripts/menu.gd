@@ -131,7 +131,7 @@ func _main() -> void:
 	var v := _col(104, 84, 560, 2)
 	var t := Style.label("NAD HŘEBENY", 128, Style.INK, 600)
 	v.add_child(t)
-	v.add_child(Style.label("Letecká hra nad skutečnými horami", 32, Style.DIM))
+	v.add_child(Style.label("Letecká hra nad skutečnými horami a městy", 32, Style.DIM))
 	var sp := Control.new()
 	sp.custom_minimum_size.y = 40
 	v.add_child(sp)
@@ -139,6 +139,7 @@ func _main() -> void:
 	if not Game.save.tutorial: _btn(v, "Výcvik", func() -> void: app.start(Missions.by_id("vycvik")), 36)
 	else: _btn(v, "Pokračovat:  " + nxt.name, func() -> void: app.start(nxt), 36)
 	_btn(v, "Kampaň", func() -> void: app.go("campaign"), 36)
+	_btn(v, "Města", func() -> void: app.go("cities"), 36)
 	_btn(v, "Časovka", func() -> void: app.go("race"), 36)
 	_btn(v, "Vlny protivníků", func() -> void: app.go("endless"), 36)
 	_btn(v, "Volný let", func() -> void: app.go("free"), 36)
@@ -167,6 +168,7 @@ func _version_label() -> void:
 
 # ---------- seznam misí ----------
 func _campaign() -> void: _list("Kampaň", Missions.CAMPAIGN, true)
+func _cities() -> void: _list("Města", Missions.CITIES, false)
 func _race() -> void: _list("Časovka", Missions.RACES, false)
 
 func _list(title: String, arr: Array, seq: bool) -> void:
@@ -231,6 +233,7 @@ func _mission_info(m: Dictionary, av: bool) -> void:
 		c.queue_free()
 	(info.get_parent() as Control).reset_size.call_deferred()
 	var pic := "res://ui/%s.webp" % m.region
+	if m.get("night", false) and ResourceLoader.exists(pic.replace(".webp", "_noc.webp")): pic = pic.replace(".webp", "_noc.webp")
 	if ResourceLoader.exists(pic):
 		var t := TextureRect.new()
 		t.texture = load(pic)
@@ -238,7 +241,7 @@ func _mission_info(m: Dictionary, av: bool) -> void:
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		info.add_child(t)
-	info.add_child(Style.label(Missions.REGIONS[m.region].name + "   ·   " + Missions.WX.get(m.weather, m.weather), 28, Style.ACC))
+	info.add_child(Style.label(Missions.REGIONS[m.region].name + "   ·   " + Missions.WX.get(m.weather, m.weather) + ("   ·   Noc" if m.get("night", false) else ""), 28, Style.ACC))
 	info.add_child(Style.label(m.name, 60, Style.INK, 600))
 	var d := Style.label(m.desc, 32, Color(Style.INK, 0.86), 400)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -324,7 +327,7 @@ func _free() -> void:
 	var v := _col(88, 230, 860)
 	var regs: Array = Missions.REGIONS.keys()
 	var wx: Array = Missions.WX.keys()
-	var tms := [["Ráno", 9.0, 95.0], ["Dopoledne", 32.0, 140.0], ["Poledne", 52.0, 185.0], ["Odpoledne", 30.0, 235.0], ["Západ slunce", 6.0, 278.0]]
+	var tms := [["Ráno", 9.0, 95.0], ["Dopoledne", 32.0, 140.0], ["Poledne", 52.0, 185.0], ["Odpoledne", 30.0, 235.0], ["Západ slunce", 6.0, 278.0], ["Noc", 38.0, 205.0]]
 	var st := {r = 0, w = 1, t = 3, e = 0, win = 0}
 	_opt(v, "Oblast", func() -> String: return Missions.REGIONS[regs[st.r]].name, func(d: int) -> void: st.r = posmod(st.r + d, regs.size()))
 	_opt(v, "Počasí", func() -> String: return Missions.WX[wx[st.w]], func(d: int) -> void: st.w = posmod(st.w + d, wx.size()))
@@ -336,7 +339,7 @@ func _free() -> void:
 	v.add_child(sp)
 	_btn(v, "Vzlet", func() -> void:
 		var r: String = regs[st.r]
-		var m := Missions.free_flight(r, wx[st.w], tms[st.t][1], tms[st.t][2], st.e)
+		var m := Missions.free_flight(r, wx[st.w], tms[st.t][1], tms[st.t][2], st.e, st.t == 5)
 		if st.win > 0: m.winter = float(st.win - 1)
 		app.start(m), 42)
 	_hint(["accept", "Potvrdit", "back", "Zpět"])

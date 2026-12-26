@@ -6,6 +6,7 @@ func _ready() -> void:
 	if a.get("ids", "all") == "all":
 		ids.append("vycvik")
 		for m: Dictionary in Missions.CAMPAIGN: ids.append(m.id)
+		for m: Dictionary in Missions.CITIES: ids.append(m.id)
 		for m: Dictionary in Missions.RACES: ids.append(m.id)
 	else: ids = Array(str(a.ids).split(","))
 	Game.opt.assist = 1

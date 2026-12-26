@@ -1,8 +1,10 @@
-Letecká hra nad skutečnými horami pro Lenovo Legion Go S se systémem SteamOS. Běží i na jiném Linuxu x86_64 s podporou Vulkanu.
+Letecká hra nad skutečnými horami a městy pro Lenovo Legion Go S se systémem SteamOS. Běží i na jiném Linuxu x86_64 s podporou Vulkanu.
 
 - Pět oblastí podle skutečných výškových a satelitních dat: Hallstatt a Dachstein, Großglockner v zimě, Geirangerfjord, Zion v Utahu a Eiger s údolím Lauterbrunnen. Každá měří 24,6 × 24,6 km.
+- Dvě města podle skutečných půdorysů a výšek budov: New York a Dubaj, ve dne i v noci.
 - Kampaň s 18 misemi: průlety kaňony, tratě s kruhy, závody, letecký den, doprovod, útok na pozemní cíle, vzdušné souboje a závěrečná vzducholoď.
-- Devět časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
+- Šest misí nad městy, přístupných od začátku.
+- Třináct časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
 - Akrobacie s rozpoznáním prvků a násobičem bodů.
 - Pět letadel, vylepšení a zbarvení.
 - Počasí, denní doba, turbulence, stoupavé proudy, přetížení a fotorežim.
@@ -11,6 +13,12 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **New York a Dubaj.** Přes půl milionu budov New Yorku a 130 tisíc budov Dubaje stojí podle skutečných půdorysů a výšek. Fasády mají skutečnou hloubku oken, místnosti za skly a odrazy okolních domů a oblohy.
+- 24 význačných staveb s vlastními modely, například Empire State Building, Chrysler Building, Socha Svobody, pět newyorských mostů, Burdž Chalífa, Burdž al-Arab a Dubajský rám. Mosty se dají podletět, rámem se dá proletět.
+- **Noc.** Rozsvícená okna, lampy, světla aut, nasvícené koruny věží, světelné linky, semafory, výstražná světla a odrazy města na hladině. Noc lze zvolit i ve volném letu nad horami, kde svítí měsíc a okna vesnic.
+- Provoz v ulicích, taxíky, autobusy, trajekty, plachetnice a jachty.
+- Nová položka **Města** v hlavní nabídce se šesti misemi a čtyři nové časovky. Oblasti jsou i ve volném letu a ve vlnách protivníků.
+- Plynulejší příprava snímku: prohledávání lesa a porostu se rozkládá do více snímků, takže za rychlého letu nevznikají výkyvy.
 - Rychlejší vykreslování při stejném obrazu, nejvíc na nejvyšším nastavení. Hra už nepočítá věci, které v obraze nejsou vidět: prázdná místa v lese, stromy zakryté ve stínech, trojúhelníky krajiny menší než bod obrazu a drobnou kresbu skal na vzdálených svazích. Po aktualizaci si hra výkon změří znovu.
 - Vzdálenost podrobností: nová volba určuje, jak daleko před letounem je vidět kresba skal a trávy, keře, balvany, stíny a stavby. Výchozí hodnota je vyšší než dřív.
 - Stromy se před letounem už viditelně nepřepínají. Vzdálená a blízká podoba mají stejné nasvícení i sníh a plynule se prolnou. Z lesa zmizely bílé tečky.
@@ -45,11 +53,11 @@ V režimu plochy otevřít Konsole a vložit:
 curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/instalace.sh | bash
 ```
 
-Stahuje se přibližně 800 MB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a sám ji přidá do knihovny Steamu do oddílu **Mimo Steam**. Běžící Steam se kvůli tomu může jednou restartovat. Výsledek skript na konci vypíše. Uložený postup zůstává.
+Stahuje se přibližně 1,1 GB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a sám ji přidá do knihovny Steamu do oddílu **Mimo Steam**. Běžící Steam se kvůli tomu může jednou restartovat. Výsledek skript na konci vypíše. Uložený postup zůstává.
 
 ## Aktualizace
 
-**Verze nainstalované před 25. 12. 2026 je potřeba naposledy aktualizovat stejným příkazem.** Potom hra po spuštění sama ověří, zda je k dispozici nová verze, stáhne na pozadí jen změněné části a použije je při příštím spuštění. Průběh je vidět vpravo dole v hlavní nabídce. Bez připojení se nic neděje. Pokud by se nová verze dvakrát nespustila, vrátí se předchozí. Aktualizace lze vypnout v nastavení. Během aktualizace je potřeba přibližně 1,5 GB volného místa.
+**Verze nainstalované před 25. 12. 2026 je potřeba naposledy aktualizovat stejným příkazem.** Potom hra po spuštění sama ověří, zda je k dispozici nová verze, stáhne na pozadí jen změněné části a použije je při příštím spuštění. Průběh je vidět vpravo dole v hlavní nabídce. Bez připojení se nic neděje. Pokud by se nová verze dvakrát nespustila, vrátí se předchozí. Aktualizace lze vypnout v nastavení. Během aktualizace je potřeba přibližně 2 GB volného místa.
 
 ## Ovládání
 

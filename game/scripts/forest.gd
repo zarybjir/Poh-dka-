@@ -17,6 +17,8 @@ var has_: PackedByteArray # dlaždice s lesem
 var _inst := {} # klíč -> [rid, lod, stín]
 var _pool: Array[RID] = []
 var _last := Vector3(1e9, 0, 0)
+var _row := -1 # řádek rozpracovaného prohledávání
+var _seen := {}
 var dist := Vector4(170, 1200, 3200, 0)
 var _dist0 := dist
 var sh_dist := 420.0
@@ -63,8 +65,10 @@ func setup(w: World) -> void:
 		"geiranger": {spruce_a = [0.8, 0, 350], spruce_b = [0.7, 0, 450], spruce_c = [0.3, 0, 300], beech_a = [0.0, 0, 1], birch_a = [4.0, 0, 9000], pine_a = [2.0, 0, 600]},
 		"eiger": {spruce_a = [3.2, 0, 9000], spruce_b = [2.8, 0, 9000], spruce_c = [1.8, 0, 1600], beech_a = [1.6, 0, 1150], birch_a = [0.4, 0, 1200], pine_a = [0.6, 1200, 9000]},
 		"zion": {spruce_a = [0.3, 2100, 9000], spruce_b = [0.4, 2000, 9000], spruce_c = [0.0, 0, 1], beech_a = [1.2, 0, 1400], birch_a = [0.6, 0, 1450], pine_a = [3.4, 0, 9000]},
+		"newyork": {spruce_a = [0.05, -9000, 9000], spruce_b = [0.0, 0, 1], spruce_c = [0.0, 0, 1], beech_a = [3.0, -9000, 9000], birch_a = [1.2, -9000, 9000], pine_a = [0.2, -9000, 9000]},
+		"dubaj": {spruce_a = [0.0, 0, 1], spruce_b = [0.0, 0, 1], spruce_c = [0.0, 0, 1], beech_a = [1.0, -9000, 9000], birch_a = [0.6, -9000, 9000], pine_a = [0.0, 0, 1]},
 	}[w.region.id]
-	tree_line = {"hallstatt": 1800.0, "glockner": 2050.0, "geiranger": 850.0, "eiger": 1900.0, "zion": 3200.0}[w.region.id]
+	tree_line = {"newyork": 9000.0, "dubaj": 9000.0, "hallstatt": 1800.0, "glockner": 2050.0, "geiranger": 850.0, "eiger": 1900.0, "zion": 3200.0}[w.region.id]
 	tree_line = w.region.up(tree_line)
 	for i in names.size():
 		var s: Array = mix_.get(names[i], [0.0, 0, 9000])
@@ -75,6 +79,7 @@ func setup(w: World) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/tree_imp.gdshader")
 		w.register(m)
+		_town(m)
 		m.set_shader_parameter("t_a", w._load_tex("tree_imp_snow_albedo" if snowy else "tree_imp_albedo"))
 		m.set_shader_parameter("snowy", 1.0 if snowy else 0.0)
 		m.set_shader_parameter("t_n", w._load_tex("tree_imp_normal"))
@@ -122,6 +127,7 @@ func setup(w: World) -> void:
 		mm_mat = ShaderMaterial.new()
 		mm_mat.shader = load("res://shaders/tree_mesh.gdshader")
 		w.register(mm_mat)
+		_town(mm_mat)
 		mm_mat.set_shader_parameter("t_a", w._load_tex("tree_mid_albedo"))
 		if snowy: mm_mat.set_shader_parameter("t_s", w._load_tex("tree_mid_snow_albedo"))
 		mm_mat.set_shader_parameter("snowy", 1.0 if snowy else 0.0)
@@ -132,6 +138,11 @@ func setup(w: World) -> void:
 		dist.x = 0.0
 		for m in [m1, m2]: m.set_shader_parameter("dist", dist)
 	ok = true
+
+func _town(m: ShaderMaterial) -> void:
+	if world.night <= 0.0 or not world.region.city: return
+	m.set_shader_parameter("noc", world.night)
+	m.set_shader_parameter("t_glow", Region._tex(Region.base_dir + "/" + world.region.id + "/svetelna", false))
 
 ## Místa se stromem spočítá grafika naráz pro celou oblast. Když to nejde, kreslí se dlaždice celé jako dřív.
 func _find_trees() -> void:
@@ -266,13 +277,22 @@ func update_cam(c: Vector3) -> void:
 	if mm_mat: mm_mat.set_shader_parameter("wtime", fmod(world.wtime, 3600.0))
 	_mesh_cells(c)
 	_thin_take(4 if world.wtime > 0.5 else 100000)
-	if c.distance_squared_to(_last) < 900.0: return
-	_last = c
-	var seen := {}
+	# prohledání okolí se dělí do několika snímků, aby žádný nebyl delší
+	var all := world.wtime <= 0.5 or c.distance_squared_to(_last) > 250000.0
+	if _row < 0 or all:
+		if not all and c.distance_squared_to(_last) < 900.0: return
+		_last = c
+		_seen.clear()
+		_row = 0
+	c = _last
+	var seen := _seen
 	var r := int(ceil(dist.z / CH)) + 1
 	var cx := int(floor((c.x + Region.NEAR * 0.5) / CH))
 	var cz := int(floor((c.z + Region.NEAR * 0.5) / CH))
-	for z in range(maxi(cz - r, 0), mini(cz + r, 63) + 1):
+	var z0_ := maxi(cz - r, 0) + _row
+	var z1_ := mini(cz + r, 63)
+	_row += 100 if all else 3
+	for z in range(z0_, mini(z0_ + (100 if all else 3) - 1, z1_) + 1):
 		for x in range(maxi(cx - r, 0), mini(cx + r, 63) + 1):
 			if has_[z * 64 + x] == 0: continue
 			var x0 := x * CH - Region.NEAR * 0.5
@@ -305,6 +325,8 @@ func update_cam(c: Vector3) -> void:
 			RenderingServer.instance_teleport(rid)
 			_inst[key] = [rid, sh, hi + 32.0, RID()]
 			_thin_start(key)
+	if maxi(cz - r, 0) + _row <= z1_: return
+	_row = -1
 	for k in _inst.keys():
 		if not seen.has(k):
 			RenderingServer.instance_set_visible(_inst[k][0], false)

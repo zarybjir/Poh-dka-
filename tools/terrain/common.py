@@ -18,7 +18,10 @@ REGIONS = {
     'geiranger': dict(lat=62.130, lon=7.050,  name='Geirangerfjord', utm=32),
     'eiger':     dict(lat=46.588, lon=7.970,  name='Eiger a Lauterbrunnen', utm=32),
     'zion':      dict(lat=37.265, lon=-112.970, name='Kaňon Zion', utm=12),
+    'newyork':   dict(lat=40.745, lon=-73.985, name='New York', utm=18),
+    'dubaj':     dict(lat=25.165, lon=55.240, name='Dubaj', utm=40),
 }
+CITY = ('newyork', 'dubaj')
 
 # centre x, z, heading [deg, 0 = north, clockwise], length, width
 AIRFIELD = {

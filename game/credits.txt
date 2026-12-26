@@ -1,6 +1,8 @@
 # Krajina
-Relief, surface model and aerial images of the inner area: swissALTI3D (2 m, 2024/2025), swissSURFACE3D raster (2021–2024) and SWISSIMAGE (2017–2024), © swisstopo (Open Government Data, https://www.swisstopo.admin.ch/en/geodata), resampled and altered.
+Budovy, silnice a využití území: Overture Maps Foundation, © přispěvatelé OpenStreetMap (ODbL), Microsoft, Esri Community Maps.
 Contains modified Copernicus Sentinel data 2019-2026, processed by ESA; Sentinel-2 L2A COGs by Element 84 Earth Search (AWS Open Data).
+Terén: Terrain Tiles (Mapzen, AWS Open Data) z dat SRTM (NASA, USGS), GMTED2010 (USGS) a ETOPO1 (NOAA).
+Relief, surface model and aerial images of the inner area: swissALTI3D (2 m, 2024/2025), swissSURFACE3D raster (2021–2024) and SWISSIMAGE (2017–2024), © swisstopo (Open Government Data, https://www.swisstopo.admin.ch/en/geodata), resampled and altered.
 © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0).
 © OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0). https://www.openstreetmap.org/copyright
 Overture Maps buildings may include Microsoft ML Buildings (ODbL), Google Open Buildings (CC BY 4.0) and Esri Community Maps contributors (CC BY 4.0).
@@ -8,6 +10,8 @@ Terrain Tiles: Mapzen / Tilezen Joerd, AWS Open Data.
 Global fallback terrain: SRTM / GMTED2010 / ETOPO1 – courtesy of the U.S. Geological Survey and NOAA; EU-DEM produced using Copernicus data and information funded by the European Union.
 Norway terrain: © Kartverket (CC BY 4.0).
 Austria terrain: © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich (CC BY 3.0 AT / CC BY 4.0).
+Terén: USGS 3DEP (volné dílo).
+Letecké snímky: USDA NAIP přes USGS The National Map (volné dílo).
 Utah terrain: U.S. Geological Survey, 3D Elevation Program (3DEP) 1-meter DEM, projects UT_ZionNP_QL1_2016, UT_ZionNP_QL2_2016, UT_WashingtonCo_2016, UT_StatewideKane_2020_A20, and 1/3 arc-second DEM (public domain). Data courtesy of the U.S. Geological Survey, https://www.usgs.gov/3d-elevation-program
 Rock relief textures (game/textures/relief_*.png) and cliff detail in all Alpine and Norwegian areas (tools/terrain/rock_tiles.npy): derived from swissALTI3D 0.5 m, © swisstopo (Open Government Data).
 Soubory game/regions/*/buildings.bin a kanál cest v masks.png jsou odvozené z dat OpenStreetMap a Overture Maps a šíří se pod licencí ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/
@@ -59,6 +63,31 @@ Poly Haven – Rahul Chaudhary: cardboard_box_01
 Poly Haven – Mateusz Sadek: metal_toolbox
 Poly Haven – Andreas Mischok: alps_field
 Budovy, rekvizity, stromy, efekty, sníh a led: vlastní práce (skripty v tools/env)
+
+# Města
+"Statue Of Liberty" – Gravity Jack (gravityjack), CC-BY 4.0, https://sketchfab.com/3d-models/84094e8d5e724b5c882cf576ca12e44e (socha_svobody (socha, bez podstavce); zredukováno na 28 tis. trojúhelníků, barva textury a zastínění přepečeny do barev vrcholů, měřítko a otočení podle skutečnosti)
+"Overture Maps (OpenStreetMap)" – OpenStreetMap contributors, Overture Maps Foundation, ODbL 1.0, https://overturemaps.org (půdorysy a výšky částí všech staveb; rozměry a polohy použité při modelování)
+Podklady fasád a střech: Lennart Demes (ambientCG), CC0 1.0: Asphalt015, Asphalt031, Bricks059, Bricks082A, Bricks101, Bricks105, Carpet012, Carpet015, Carpet016, Concrete012, Concrete023, Concrete030, Concrete031, Concrete034, Concrete048, CorrugatedSteel005, Fabric030, Fabric036, Fabric045, Granite002A, Gravel040, Marble012, Metal009, Metal046B, Metal055A, MetalPlates013, PaintedMetal006, PaintedPlaster017, PaintedWood008C, Plaster001, Plaster002, Plaster003, Plaster007, RoofingTiles012A, Tiles107, Tiles139, Wood026, Wood049, Wood051, WoodFloor051
+Podklady fasád a střech: Kirill Sannikov, CC0 1.0: ArmChair_01, ClassicNightstand_01, GreenChair_01, painted_wooden_nightstand, sofa_02
+Podklady fasád a střech: Fran Calvente, CC0 1.0: sofa_03
+Podklady fasád a střech: Vibrant Nordic, CC0 1.0: modern_arm_chair_01
+Podklady fasád a střech: Kuutti Siitonen, CC0 1.0: electric_stove, hanging_industrial_lamp, mid_century_lounge_chair
+Podklady fasád a střech: Amin, CC0 1.0: modern_coffee_table_01, modern_coffee_table_02
+Podklady fasád a střech: Ulan Cabanilla, CC0 1.0: coffee_table_round_01, drawer_cabinet, metal_office_desk, round_wooden_table_01
+Podklady fasád a střech: Rico Cilliers, CC0 1.0: potted_plant_01, potted_plant_02, vintage_cabinet_01
+Podklady fasád a střech: Yann Kervran, Kuutti Siitonen, CC0 1.0: desk_lamp_arm_01
+Podklady fasád a střech: James Ray Cock, CC0 1.0: ceramic_vase_01, dining_chair_02, modern_ceiling_lamp_01, ornate_mirror_01, side_table_01, side_table_tall_01, steel_frame_shelves_02
+Podklady fasád a střech: Aron Łyczek, CC0 1.0: dining_table
+Podklady fasád a střech: Patrik Pangerl, CC0 1.0: modern_wooden_cabinet
+Podklady fasád a střech: John Malcolm, CC0 1.0: book_encyclopedia_set_01
+Podklady fasád a střech: Serhii Khromov, CC0 1.0: throw_pillows_01
+Podklady fasád a střech: Caspian Fortune, CC0 1.0: Ottoman_01
+Podklady fasád a střech: PierreB3D, CC0 1.0: wall_clock
+Podklady fasád a střech: Ethan Place, CC0 1.0: SchoolChair_01
+Podklady fasád a střech: Rico Cilliers, Jurita Burger, CC0 1.0: wine_bottles_01
+Podklady fasád a střech: SV Garip, CC0 1.0: vintage_electric_kettle
+Podklady fasád a střech: Adam Nekola, CC0 1.0: vintage_microwave
+Soubory game/regions/newyork a game/regions/dubaj (budovy.zst, budovy_tab.zst, cesty.zst, svetla.zst, mesto_vyska.zst, palmy.zst a masky) jsou odvozené z dat OpenStreetMap a Overture Maps a šíří se pod licencí ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/
 
 # Hudba a zvuky
 "Unforgiving Himalayas (Looping)" – Eric Matyas (www.soundimage.org), CC-BY 3.0, https://opengameart.org/content/unforgiving-himalayas-looping (upraveno)

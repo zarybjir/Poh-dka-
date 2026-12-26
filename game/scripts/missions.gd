@@ -7,6 +7,8 @@ const REGIONS := {
 	"geiranger": {name = "Geirangerfjord", winter = 0.0, music = "flight_fjord", start = [-1300, -9500, 450, 178]},
 	"eiger": {name = "Eiger a Lauterbrunnen", winter = 0.0, music = "flight_alps", start = [-5200, -5000, 480, 176]},
 	"zion": {name = "Kaňon Zion", winter = 0.0, music = "flight_fjord", start = [-1900, 8000, 330, 25]},
+	"newyork": {name = "New York", winter = 0.0, music = "race", start = [-3900, 7600, 260, 38]},
+	"dubaj": {name = "Dubaj", winter = 0.0, music = "flight_fjord", start = [7600, -9000, 260, 222]},
 }
 const WX := {"jasno": "Jasno", "polojasno": "Polojasno", "inverze": "Inverze", "opar": "Opar", "zataženo": "Zataženo", "bouře": "Bouře", "sněžení": "Sněžení"}
 
@@ -82,6 +84,28 @@ const CAMPAIGN := [
 			waves = [[{type = "fighter", n = 2, time = 80.0}], [{type = "ace", n = 1, time = 170.0}], [{type = "fighter", n = 2, time = 270.0}]]}]},
 ]
 
+# mise nad městy jsou přístupné od začátku
+const CITIES := [
+	{id = "ny_mosty", name = "Pod mosty East River", region = "newyork", weather = "polojasno", sun_elev = 31.0, sun_az = 205.0, music = "race", weapons = false,
+		desc = "Trať vede z přístavu po hladině East River pod mosty Brooklynským, Manhattanským, Williamsburským a Queensboro.", medals = [0, 7000, 10500],
+		phases = [{t = "rings", text = "Průlet pod čtyřmi mosty", count = 26, route = "mosty", limit = 330.0, max_miss = 7}]},
+	{id = "ny_noc", name = "Noční Manhattan", region = "newyork", weather = "polojasno", night = true, sun_elev = 38.0, sun_az = 215.0, music = "flight_fjord", weapons = false,
+		desc = "Noční let mezi osvětlenými mrakodrapy od přístavu přes Midtown až nad Central Park a Harlem.", medals = [0, 7000, 10500],
+		phases = [{t = "rings", text = "Průlet mezi mrakodrapy", count = 26, route = "manhattan", limit = 330.0, max_miss = 7}]},
+	{id = "du_noc", name = "Noční Dubaj", region = "dubaj", weather = "jasno", night = true, sun_elev = 40.0, sun_az = 160.0, music = "race", weapons = false,
+		desc = "Trať prolétá Dubajským rámem, sleduje třídu šejka Zajda mezi řadami věží a míjí Burdž Chalífu.", medals = [0, 7000, 10500],
+		phases = [{t = "rings", text = "Průlet nočním centrem", count = 26, route = "silnice", limit = 330.0, max_miss = 7}]},
+	{id = "du_zavod", name = "Závod k přístavu Marina", region = "dubaj", weather = "opar", sun_elev = 11.0, sun_az = 282.0, music = "race", weapons = false, medal_by = "place", medals = [3, 2, 1],
+		desc = "Závod podél pobřeží kolem hotelu Burdž al-Arab, mezi věžemi čtvrti Marina a zpět k Palmě Džumejra.",
+		phases = [{t = "rings", text = "Závod podél pobřeží", count = 26, route = "pobrezi", rivals = 3, pace = 0.84}]},
+	{id = "ny_obrana", name = "Obrana přístavu", region = "newyork", weather = "polojasno", sun_elev = 13.0, sun_az = 262.0, music = "combat_1", skill = 0.4, start = [-3600, 8200, 650, 330],
+		desc = "Nad zálivem s Sochou Svobody se objevily stíhací letouny protivníka. Úkolem je nepustit je nad město.", medals = [0, 4200, 6600],
+		phases = [{t = "kill", text = "Obrana vzdušného prostoru", waves = [[{type = "scout", n = 3}], [{type = "fighter", n = 2, dist = 3000.0}, {type = "scout", n = 1, dist = 3000.0}], [{type = "drone", n = 3, dist = 3000.0}], [{type = "fighter", n = 2, dist = 3400.0}, {type = "ace", n = 1, dist = 3600.0}]]}]},
+	{id = "du_utok", name = "Noční poplach", region = "dubaj", weather = "jasno", night = true, sun_elev = 34.0, sun_az = 230.0, music = "combat_2", skill = 0.45, start = [-3200, -2400, 600, 60],
+		desc = "Bezpilotní letouny se v noci blíží od moře k městu. Úkolem je sestřelit je dřív, než splní svůj úkol.", medals = [0, 3400, 5600],
+		phases = [{t = "kill", text = "Zničení bezpilotních letounů", waves = [[{type = "drone", n = 4}], [{type = "drone", n = 4, dist = 2800.0}, {type = "fighter", n = 1, dist = 3200.0}], [{type = "drone", n = 3}, {type = "fighter", n = 2, dist = 3200.0}]]}]},
+]
+
 const RACES := [
 	{id = "cas_jezero", name = "Okruh na jezeře", region = "hallstatt", weather = "jasno", sun_elev = 30.0, sun_az = 145.0, route = LAKE_LOOP, count = 14, laps = 2, closed = true, start_o = 900.0, medals = [0, 0, 0],
 		desc = "Dva okruhy nízko nad hladinou. Průhledný letoun ukazuje nejlepší dosavadní jízdu."},
@@ -93,9 +117,13 @@ const RACES := [
 	{id = "cas_zion", name = "Zion", region = "zion", weather = "jasno", sun_elev = 20.0, sun_az = 250.0, route = "zion_canyon", agl = 48.0, count = 26, desc = "Celý kaňon Zion od Springdale k Temple of Sinawava."},
 	{id = "cas_lauterbrunnen", name = "Lauterbrunnen", region = "eiger", weather = "jasno", sun_elev = 30.0, sun_az = 200.0, route = "lauterbrunnen", agl = 55.0, count = 28, desc = "Celé údolí mezi stěnami od Zweilütschinen pod Schmadribach."},
 	{id = "cas_jungfrau", name = "Jungfraujoch", region = "eiger", weather = "jasno", sun_elev = 17.0, sun_az = 255.0, route = "jungfraujoch", agl = 110.0, count = 26, desc = "Po Velkém Aletschském ledovci do sedla a prudce dolů přes severní stěny."},
+	{id = "cas_eastriver", name = "East River", region = "newyork", weather = "jasno", sun_elev = 34.0, sun_az = 150.0, route = "mosty", count = 28, desc = "Od Sochy Svobody po hladině pod čtyřmi mosty až k Randallovu ostrovu."},
+	{id = "cas_pristav", name = "Newyorský přístav", region = "newyork", weather = "polojasno", night = true, sun_elev = 35.0, sun_az = 200.0, route = "pristav", count = 26, desc = "Noční trať kolem Sochy Svobody, po řece Hudson a mezi věžemi dolního Manhattanu."},
+	{id = "cas_dubaj", name = "Dubajské centrum", region = "dubaj", weather = "jasno", sun_elev = 26.0, sun_az = 245.0, route = "silnice", count = 28, desc = "Dubajským rámem, mezi věžemi a kolem Burdž Chalífy k jihozápadu města."},
+	{id = "cas_marina", name = "Pobřeží a Marina", region = "dubaj", weather = "jasno", night = true, sun_elev = 38.0, sun_az = 190.0, route = "pobrezi", count = 28, desc = "Noční trať podél pobřeží, mezi věžemi čtvrti Marina a nad Palmou Džumejra."},
 ]
 # časy pro stříbro a zlato (sekundy); nastaveno podle průletů autopilota
-const RACE_T := {"cas_jezero": [300, 236, 198], "cas_gosau": [248, 195, 163], "cas_pasterze": [196, 155, 130], "cas_hochtor": [228, 179, 150], "cas_fjord": [314, 247, 207], "cas_eidsdal": [278, 218, 183], "cas_zion": [121, 95, 80], "cas_lauterbrunnen": [135, 106, 89], "cas_jungfrau": [126, 99, 83]}
+const RACE_T := {"cas_jezero": [300, 236, 198], "cas_gosau": [248, 195, 163], "cas_pasterze": [196, 155, 130], "cas_hochtor": [228, 179, 150], "cas_fjord": [314, 247, 207], "cas_eidsdal": [278, 218, 183], "cas_zion": [121, 95, 80], "cas_lauterbrunnen": [135, 106, 89], "cas_jungfrau": [126, 99, 83], "cas_eastriver": [190, 150, 126], "cas_pristav": [148, 117, 98], "cas_dubaj": [175, 138, 116], "cas_marina": [208, 164, 138]}
 
 const TUTORIAL := {id = "vycvik", name = "Výcvik", region = "hallstatt", weather = "jasno", sun_elev = 40.0, sun_az = 160.0, music = "flight_alps", start = [2300, -7600, 550, 175], medals = [0, 0, 0],
 	desc = "Základy řízení, průlety kruhy, střelba a akrobacie. Letoun lze ztratit bez omezení počtu pokusů.", phases = [{t = "tutorial", text = ""}]}
@@ -124,12 +152,14 @@ static func _region_route(r: String, id: String, agl: float) -> Array:
 	if m is Dictionary:
 		for q: Dictionary in m.get("routes", []):
 			if q.id == id:
+				
+				if q.points[0].size() > 2: return q.points.map(func(p: Array) -> Array: return [p[0], p[1], p[2], 1]) # absolutní výška
 				for i in range(0, q.points.size(), 2): o.append([q.points[i][0], q.points[i][1], agl])
 	return o
 
 static func by_id(id: String) -> Dictionary:
 	if id == "vycvik": return prep(TUTORIAL)
-	for a: Array in [CAMPAIGN, RACES]:
+	for a: Array in [CAMPAIGN, CITIES, RACES]:
 		for m: Dictionary in a: if m.id == id: return prep(m)
 	if id.begins_with("vlny_"): return endless(id.substr(5))
 	if id.begins_with("volny_"): return free_flight(id.substr(6), "polojasno", 30.0, 235.0, 0)
@@ -141,16 +171,17 @@ static func next_mission() -> Dictionary:
 
 static func after(id: String) -> Dictionary:
 	if id == "vycvik": return prep(CAMPAIGN[0])
-	for i in CAMPAIGN.size() - 1: if CAMPAIGN[i].id == id: return prep(CAMPAIGN[i + 1])
+	for a: Array in [CAMPAIGN, CITIES]:
+		for i in a.size() - 1: if a[i].id == id: return prep(a[i + 1])
 	return {}
 
 static func endless(r: String) -> Dictionary:
-	var w: Array = {"hallstatt": ["polojasno", 26.0, 230.0], "glockner": ["jasno", 18.0, 215.0], "geiranger": ["zataženo", 22.0, 250.0], "eiger": ["polojasno", 32.0, 205.0], "zion": ["jasno", 28.0, 235.0]}[r]
+	var w: Array = {"hallstatt": ["polojasno", 26.0, 230.0], "glockner": ["jasno", 18.0, 215.0], "geiranger": ["zataženo", 22.0, 250.0], "eiger": ["polojasno", 32.0, 205.0], "zion": ["jasno", 28.0, 235.0], "newyork": ["polojasno", 30.0, 220.0], "dubaj": ["jasno", 24.0, 250.0]}[r]
 	var s: Array = (REGIONS[r].start as Array).duplicate()
 	s[2] = 900
 	return {id = "vlny_" + r, name = "Vlny protivníků", region = r, weather = w[0], sun_elev = w[1], sun_az = w[2], winter = REGIONS[r].winter, music = "combat_1", mode = "endless", lives = 1, start = s, medals = [0, 0, 0],
 		desc = "Každá vlna je početnější než předchozí. Let končí druhou ztrátou letounu.", phases = [{t = "endless", text = "Obrana vzdušného prostoru"}]}
 
-static func free_flight(r: String, wx: String, elev: float, az: float, foes: int) -> Dictionary:
-	return {id = "", name = "Volný let", region = r, weather = wx, sun_elev = elev, sun_az = az, winter = REGIONS[r].winter, music = REGIONS[r].music, mode = "free", start = REGIONS[r].start, medals = [0, 0, 0], foes = foes, skill = 0.35,
+static func free_flight(r: String, wx: String, elev: float, az: float, foes: int, night := false) -> Dictionary:
+	return {night = night, id = "", name = "Volný let", region = r, weather = wx, sun_elev = elev, sun_az = az, winter = REGIONS[r].winter, music = REGIONS[r].music, mode = "free", start = REGIONS[r].start, medals = [0, 0, 0], foes = foes, skill = 0.35,
 		desc = "Let bez úkolu a bez časového limitu. Průlet nad vrcholy, jezery, vodopády a obcemi je zapíše mezi objevená místa.", phases = [{t = "free", text = ""}]}

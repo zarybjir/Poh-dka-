@@ -1,0 +1,4 @@
+[
+ {"asset": "socha_svobody (socha, bez podstavce)", "nazev": "Statue Of Liberty", "autor": "Gravity Jack (gravityjack)", "licence": "CC-BY 4.0", "url": "https://sketchfab.com/3d-models/84094e8d5e724b5c882cf576ca12e44e", "pres": "Objaverse 1.0 (allenai/objaverse, Hugging Face)", "upravy": "zredukováno na 28 tis. trojúhelníků, barva textury a zastínění přepečeny do barev vrcholů, měřítko a otočení podle skutečnosti"},
+ {"asset": "půdorysy a výšky částí všech staveb", "nazev": "Overture Maps (OpenStreetMap)", "autor": "OpenStreetMap contributors, Overture Maps Foundation", "licence": "ODbL 1.0", "url": "https://overturemaps.org", "upravy": "rozměry a polohy použité při modelování"}
+]

@@ -17,7 +17,7 @@ layout(push_constant, std430) uniform P {
 	float n;      // rozlišení výstupu
 	int mode;     // 0 stín, 1 normála+AO, 2 min/max, 3 nepřímé světlo
 	float row0;
-	float pad1; float pad2;
+	float city; float pad2;
 } p;
 float H(vec2 q) {
 	vec2 a = abs(q);
@@ -28,6 +28,7 @@ float H(vec2 q) {
 	if (w < 1.0) h += (1.0 - w) * textureLod(far_h, q / 98304.0 + 0.5, 0.0).r;
 	return p.range.x + h * p.range.y;
 }
+float G(vec2 q) { return p.range.x + textureLod(far_h, q / 98304.0 + 0.5, 0.0).r * p.range.y; }
 vec3 nor(vec2 q, float e) { return normalize(vec3(H(q - vec2(e, 0)) - H(q + vec2(e, 0)), 2.0 * e, H(q - vec2(0, e)) - H(q + vec2(0, e)))); }
 bool lit(vec2 q, float h) {
 	vec2 d = normalize(p.sun.xz);
@@ -80,7 +81,11 @@ void main() {
 		o = vec4(n.x * 0.5 + 0.5, n.z * 0.5 + 0.5, ao, clamp(0.5 - cv / (r * 0.8), 0.0, 1.0));
 	} else if (p.mode == 3) {
 		// otevřenost oblohy a světlo odražené od osluněných svahů, které jsou z bodu vidět
-		float c = H(q) + 4.0, op = 0.0, bo = 0.0;
+		if (p.city > 0.5) {
+			// ulice: dům pod bodem se nepočítá, hodnota se vezme z nejbližší volné země
+			for (int k = 0; k < 24 && H(q) > G(q) + 7.0; k++) { float a = float(k) * 0.785398 + float(k / 8) * 0.39; vec2 x = (vec2(id) + 0.5) * px - p.size * 0.5 + vec2(cos(a), sin(a)) * (9.0 + 11.0 * float(k / 8)); if (H(x) <= G(x) + 7.0) { q = x; break; } }
+		}
+		float c = (p.city > 0.5 ? G(q) : H(q)) + 4.0, op = 0.0, bo = 0.0;
 		vec2 bd = vec2(0.0);
 		const int DIRS = 12;
 		for (int k = 0; k < DIRS; k++) {

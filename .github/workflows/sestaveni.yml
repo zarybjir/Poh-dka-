@@ -58,7 +58,7 @@ jobs:
           cd game
           timeout 300 godot --headless res://tests/pad.tscn 2>&1 | tee ../pad.log
           grep -q "HOTOVO, chyb: 0" ../pad.log
-          for m in kruhy prvni cas_jezero zion lauterbrunnen; do
+          for m in kruhy prvni cas_jezero zion lauterbrunnen ny_noc du_noc du_utok; do
             timeout 600 godot --headless res://tests/ui.tscn -- --fresh --unlock --do=run:700 --mission=$m --bot 2>&1 | tee ../m.log | grep VÝSLEDEK
             grep -q '"win": true' ../m.log && ! grep -q "SCRIPT ERROR" ../m.log
           done

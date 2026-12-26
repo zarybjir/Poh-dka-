@@ -5,7 +5,7 @@ func _ready() -> void:
 	var a: Dictionary = Game.args
 	var w := World.new()
 	add_child(w)
-	await w.build({region = a.get("region", "eiger"), weather = a.get("weather", "polojasno"), sun_elev = 24.0, sun_az = 122.0, winter = float(a.get("winter", "0")), quality = int(a.get("q", "2")), view = int(a.get("view", "2"))})
+	await w.build({region = a.get("region", "eiger"), weather = a.get("weather", "polojasno"), sun_elev = 24.0, sun_az = 122.0, winter = float(a.get("winter", "0")), quality = int(a.get("q", "2")), view = int(a.get("view", "2")), night = a.has("noc")})
 	var cam := Camera3D.new()
 	add_child(cam)
 	cam.make_current()
@@ -78,7 +78,18 @@ func _ready() -> void:
 			w.forest.visible = false
 			for k in w.forest._inst: RenderingServer.instance_set_visible(w.forest._inst[k][0], false)
 		for b: String in ["vše"] + Array(String(a.get("bez", "")).split(",", false)):
-			match b:
+			if w.city:
+				match b:
+					"domy": for q: Array in w.city._far: if q[3] in City.REACH: RenderingServer.instance_set_visible(q[0], false)
+					"silnice": w.city.m_road.shader = load("res://shaders/_nic.gdshader")
+					"body": w.city.m_pts.shader = load("res://shaders/_nic.gdshader")
+					"auta": w.city.traffic.visible = false
+					"veci": w.city.things.visible = false
+					"zem": (w.terrain.mat as ShaderMaterial).set_shader_parameter("quality", 0)
+					"odraz": w.city.m_bld.set_shader_parameter("quality", 1)
+					"relief": w.city.m_bld.set_shader_parameter("quality", 0)
+					"stiny": w.sun.shadow_enabled = false
+			else: match b:
 				"porost":
 					w.cover_.mats.clear()
 					w.cover_.visible = false
@@ -131,18 +142,27 @@ func _ready() -> void:
 	for i in int(a.get("n", "600")):
 		p += f * float(a.get("v", "120")) * dt
 		p.y = lerpf(p.y, w.region.surface(p.x, p.z) + float(a.get("agl", "50")), 0.05)
+		if w.city: OS.delay_msec(12)
 		cam.position = p
 		w.wtime += dt
 		add.call("oko", func() -> void: w._adapt(p, dt))
 		add.call("terén", func() -> void: w.terrain.update_cam(p))
 		add.call("les", func() -> void: w.forest.update_cam(p))
 		add.call("porost", func() -> void: w.cover_.update_cam(p))
+		if w.city:
+			add.call("doprava", func() -> void: w.city.traffic.update_cam(p, false))
+			add.call("věci", func() -> void: w.city.things.update_cam(p))
+			add.call("město", func() -> void: w.city.update_cam(p))
 		add.call("ostatní", func() -> void:
 			w.precip.update_cam(p, dt)
-			w.props.step(dt)
+			if not w.city: w.props.step(dt)
 			w.birds.step(p, dt))
 		add.call("celé", func() -> void: w.update(p, dt))
 	_vypis(t)
+	for k: String in (["doprava", "věci", "město", "celé"] if w.city else ["les", "porost", "celé"]):
+		var o: Array = range(t[k].size())
+		o.sort_custom(func(x: int, y: int) -> bool: return t[k][x] > t[k][y])
+		print("VYKON nejdelší ", k, " ", o.slice(0, 6).map(func(x: int) -> String: return "%d: %.1f" % [x, t[k][x]]))
 	get_tree().quit()
 
 ## Nízký přelet: snímky po sekundě letu ze skutečné rychlosti, svět se mezitím posouvá po snímcích

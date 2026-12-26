@@ -5,7 +5,9 @@ func _ready() -> void:
 	var w := World.new()
 	add_child(w)
 	var t0 := Time.get_ticks_msec()
-	await w.build({region = a.get("region", "hallstatt"), weather = a.get("weather", "polojasno"), sun_elev = float(a.get("elev", "35")), sun_az = float(a.get("az", "215")), winter = float(a.get("winter", "0")), quality = int(a.get("q", "2")), snow_line = float(a.get("snow", "2700"))})
+	RenderingServer.render_loop_enabled = false
+	await w.build({region = a.get("region", "hallstatt"), weather = a.get("weather", "polojasno"), sun_elev = float(a.get("elev", "35")), sun_az = float(a.get("az", "215")), winter = float(a.get("winter", "0")), quality = int(a.get("q", "2")), snow_line = float(a.get("snow", "2700")), night = a.has("noc")})
+	RenderingServer.render_loop_enabled = true
 	print("build ms ", Time.get_ticks_msec() - t0, " sun_col ", w.sun_col, " amb ", w.amb, " exp ", w.env.tonemap_exposure)
 	var cam := Camera3D.new()
 	cam.far = 70000.0
@@ -38,11 +40,14 @@ func _live(w: World, cam: Camera3D) -> void:
 	var f: String = Game.args.live
 	var out: String = Game.args.get("out", "/tmp")
 	print("live")
+	RenderingServer.render_loop_enabled = false
 	while true:
 		await get_tree().process_frame
+		RenderingServer.render_loop_enabled = false
 		if not FileAccess.file_exists(f):
 			OS.delay_msec(100)
 			continue
+		RenderingServer.render_loop_enabled = true
 		var txt := FileAccess.get_file_as_string(f)
 		DirAccess.remove_absolute(f)
 		for line in txt.split("\n", false):
@@ -53,6 +58,7 @@ func _live(w: World, cam: Camera3D) -> void:
 					return
 				"shader":
 					for m: ShaderMaterial in w.mats + [w.sky_mat]:
+						if c.size() > 1 and not m.shader.resource_path.contains(c[1]): continue
 						var p := ProjectSettings.globalize_path(m.shader.resource_path)
 						m.shader.code = _inc(FileAccess.get_file_as_string(p), p.get_base_dir())
 				"clouds":
@@ -85,7 +91,7 @@ func _live(w: World, cam: Camera3D) -> void:
 		FileAccess.open(f + ".done", FileAccess.WRITE).store_string("ok")
 
 func _inc(src: String, dir: String) -> String:
-	for n in ["terrain_common", "atmo", "lit"]:
+	for n in ["terrain_common", "atmo", "lit", "lit_light", "city_common", "city_facade", "traffic"]:
 		var t := '#include "%s.gdshaderinc"' % n
 		if src.contains(t): src = src.replace(t, _inc(FileAccess.get_file_as_string("%s/%s.gdshaderinc" % [dir, n]), dir))
 	return src

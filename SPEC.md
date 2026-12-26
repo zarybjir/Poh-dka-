@@ -16,7 +16,8 @@ průlety kruhy, akrobacie a vzdušné souboje.
 - Postup hráče: `user://`.
 
 ## První verze
-- 5 oblastí: Hallstatt a Dachstein (léto), Großglockner (zima), Geirangerfjord (večer, fjordy), Zion (kaňony), Eiger a Lauterbrunnen.
+- 2 města: New York a Dubaj, den i noc.
+- 5 horských oblastí: Hallstatt a Dachstein (léto), Großglockner (zima), Geirangerfjord (večer, fjordy), Zion (kaňony), Eiger a Lauterbrunnen.
 - Občasná hejna ptáků a paraglidisté (`birds.gd`). Ptáci nemají vliv na hru.
 - Kampaň s misemi: kruhy, závod, boj, akrobacie, doprovod, útok na pozemní cíle, závěrečný souboj.
 - Výcvik, volný let, časovka s duchem nejlepší jízdy, vlny nepřátel.
@@ -49,6 +50,9 @@ průlety kruhy, akrobacie a vzdušné souboje.
   - `meta.json`: h_min, h_max, seznam jezer/hladin, názvy vrcholů a míst se souřadnicemi, zdroje.
 
   - Volitelně `vscale` (převýšení kolem hladiny údolí) a `routes` (tratě v kaňonech: x, z, výška nad zemí).
+- Města (`newyork`, `dubaj`): formát záznamů budov, silnic a světel popisuje `tools/city/ROZHRANI.md`.
+  Pořadí sestavení: `naip.py`, `teren.py`, `cesty.py`, `budovy.py`, `zeme.py`, `meta.py`, `trasy.py`, `palmy.py`, `styly_dopln.py`.
+  `mesto_vyska.zst` jsou výšky střech, používají je stíny, odrazy, nárazy i vyhýbání (`Region.obstacle`).
 - `game/textures/relief_*.png`: normála (RG), prohloubení (B) a výška (A) skutečných stěn ze swissALTI3D 0,5 m.
 - `t_gi`: předpočítané odražené světlo a zakrytí oblohy horami, počítá se při načtení oblasti.
 
@@ -57,3 +61,5 @@ průlety kruhy, akrobacie a vzdušné souboje.
 - 2026-12-24: Skutečný terén místo generovaného, protože je nejvěrnější.
 - 2026-12-25: Hory v původních oblastech jsou převýšené a doplněné o reliéf skutečných stěn kvůli členitosti. Výškoměr ukazuje původní nadmořskou výšku.
 - 2026-12-25: Vzducholoď má slabší věže a čtyři pokusy, protože ji autopilot předtím neporazil.
+- 2026-12-26: Budovy měst skládá shader ze záznamů v texturách, protože miliony stěn jako běžné sítě by se do paměti nevešly.
+- 2026-12-26: Městské mise jsou přístupné od začátku, mimo postup kampaně.

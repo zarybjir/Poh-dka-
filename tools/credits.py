@@ -19,6 +19,12 @@ for d in ('aircraft', 'enemies'):
 sec('Prostředí a textury')
 for l in open(R + '/tools/env/credits.txt').read().splitlines() if os.path.exists(R + '/tools/env/credits.txt') else []:
     if l.strip(): it(l.strip().lstrip('- '))
+sec('Města')
+for z in json.load(open(R + '/tools/city/zdroje_stavby.json')): it(f'"{z["nazev"]}" – {z["autor"]}, {z["licence"]}, {z["url"]} ({z["asset"]}; {z["upravy"]})')
+fa = {}
+for z in json.load(open(R + '/tools/city/zdroje_fasady.json')): fa.setdefault((z['author'], z['licence']), []).append(z['id'])
+for (a, l), v in fa.items(): it(f'Podklady fasád a střech: {a}, {l}: ' + ', '.join(sorted(set(v))))
+it('Soubory game/regions/newyork a game/regions/dubaj (budovy.zst, budovy_tab.zst, cesty.zst, svetla.zst, mesto_vyska.zst, palmy.zst a masky) jsou odvozené z dat OpenStreetMap a Overture Maps a šíří se pod licencí ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/')
 sec('Hudba a zvuky')
 for c in j('audio/index.json').get('_credits', []): it(c)
 sec('Program')
