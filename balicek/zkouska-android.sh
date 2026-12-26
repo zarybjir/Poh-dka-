@@ -10,11 +10,13 @@ export PATH="$ANDROID_HOME/platform-tools:$PATH"
 sleep 15; kill -0 $! 2>/dev/null || { echo "emulátor nenaběhl"; cat "$D/emulator.log"; exit 1; }
 timeout 180 adb wait-for-device || { tail -40 "$D/emulator.log"; exit 1; }
  for _ in $(seq 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
-adb shell wm size 432x960; adb shell wm density 160; adb shell settings put global window_animation_scale 0
+adb shell wm size 432x960; adb shell wm density 160; adb shell settings put global window_animation_scale 0; adb shell settings put secure immersive_mode_confirmations confirmed
 adb install "$A" || exit 1
 adb logcat -c; adb shell am start -W -n "$(adb shell cmd package resolve-activity --brief cz.ztracenebarvy.hra | tail -1 | tr -d '\r')"
-for i in $(seq 40); do sleep 6; adb exec-out screencap -p > "$D/$(printf %02d "$i").png"; adb logcat -d > "$D/logcat.txt"; grep -q "stránku příběhu" "$D/logcat.txt" && break; done
-grep -iE "godot" "$D/logcat.txt" | grep -E "Vulkan|OpenGL|renderer|res://dot|ERROR|SCRIPT|SHADER|at:" | cut -c1-260 | head -80
+for i in $(seq 25); do sleep 6; adb exec-out screencap -p > "$D/$(printf %02d "$i").png"; adb logcat -d > "$D/logcat.txt"; grep -q "stránku příběhu" "$D/logcat.txt" && break; done
+sleep 8; echo "proces po konci: $(adb shell pidof cz.ztracenebarvy.hra || echo žádný)"
+grep -E " [VDIWEF] (godot|Godot)" "$D/logcat.txt" | grep -v "RID\|leaked" | cut -c1-260 | head -150
+adb shell top -b -n 1 -m 6 | tail -7; adb shell dumpsys window | grep -E "mCurrentFocus"
 grep -E "FATAL|Fatal signal|ANR in" "$D/logcat.txt" | head
 # malé snímky i do protokolu běhu
 pip install -q pillow 2>/dev/null; python3 - "$D" << 'P'
