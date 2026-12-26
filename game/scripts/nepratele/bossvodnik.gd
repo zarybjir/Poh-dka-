@@ -1,18 +1,29 @@
 class_name BossVodnik
 extends Boss
 ## Svět 2: vodník se vynořuje na různých místech a hází bubliny, které je třeba štětcem vrátit. p.mista = [[x,z],...]
+## 2. dějství: bublinu vrátí zpátky, hraje se jako tenis. 3. dějství: vrací dvakrát a ze země tryská voda.
 var _s := 0
 var _k := 0
 func model() -> String: return "brcal"
 func init() -> void: radius = .7; height = 1.9
+func nazev() -> String: return "Vodník Brčál"
+func veta() -> String: return "bv"
+var _bub: Strela
+func _leti() -> bool: return is_instance_valid(_bub) and not _bub.dead
+func _voda() -> void:
+	for i in Hra.diff(3, 4, 6): var q := pl().global_position if i == 0 else c + Vector3(randf_range(-4.2, 4.2), 0, randf_range(-4.2, 4.2)); Vytrysk.na(L, L.floor_pos(q), Hra.diff(1.9, 1.5, 1.2))
+func vratil() -> void: rig.play("mavnuti", .4); rig.squash(.25)
 func started() -> void: go("hazej")
 func act(_dt: float) -> void:
 	match st:
 		"cekej", "hazej":
 			turn(to_pl())
+			if faze() > 0 and _leti(): t = 0; return      # dokud se hraje o bublinu, nikam se neponoří
+			if faze() > 0 and _k >= 2 and t > .5: _k = 0; go("ponor"); return
 			if t > Hra.diff(1.8, 1.3, .9): 
-				t = 0; _k += 1; rig.play("hod", .5); var s := Strela.new(); s.L = L; L.add_child(s); var o := global_position + Vector3.UP * .9 + face * .8; var v := pl().global_position + Vector3.UP * .55 - o; s.fly(o, v.normalized() * Hra.diff(3.2, 4.4, 5.6), self); Zvuk.play("plivnuti", .8)
-				if _k >= Hra.diff(2, 3, 3): _k = 0; go("ponor")
+				t = 0; _k += 1; rig.play("hod", .5); var s := Strela.new(); s.L = L; L.add_child(s); var o := global_position + Vector3.UP * .9 + face * .8; var v := pl().global_position + Vector3.UP * .55 - o; _bub = s; s.vraci = faze(); s.fly(o, v.normalized() * Hra.diff(3.2, 4.4, 5.6), self); Zvuk.play("plivnuti", .8)
+				if faze() == 2: _voda()
+				if faze() == 0 and _k >= Hra.diff(2, 3, 3): _k = 0; go("ponor")
 		"ponor":
 			if t < .8: rig.position.y = -2.4 * smoothstep(0, .8, t)
 			if t >= 1.4:
@@ -22,7 +33,7 @@ func act(_dt: float) -> void:
 		"vynor": rig.position.y = -2.4 * (1.0 - smoothstep(0, .6, t)); turn(to_pl(), .5); if t > .9: rig.position.y = 0; go("hazej")
 func hit_by_bubble() -> void: if not dead and _inv <= 0: hit()
 func brushed(h: Hrac) -> void: h.velocity = -h.dir * 3.0
-func hurt_react() -> void: rig.play("au", .8); go("ponor"); t = -.6
+func hurt_react() -> void: _k = 0; rig.play("au", .8); go("ponor"); t = -.6
 func outro() -> void:
 	rig.position.y = 0; rig.pose = "stoj"; if Game.test and not Game.args.has("sceny"): return
 	L.scena(global_position + Vector3.UP); L.zoom = 23.0; L.herci["vodnik"] = rig; await L.rekni("brcal_1"); await L.stripek("u23"); await L.rekni("brcal_2"); await L.rekni("brcal_3"); rig.pose = "spi"; Zvuk.play("dopad"); await L.cekej(.5); await L.rekni("brcal_4"); L.konec_sceny()

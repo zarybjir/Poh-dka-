@@ -31,8 +31,16 @@ func setup() -> void:
 func _uzel(k: String) -> Node3D: var q: Node = rig.m.find_child(k, true, false); return q if q else rig
 func init() -> void: pass
 func _chran(v: float) -> void: for h in L.hraci: h.inv = v
-func pl() -> Hrac: return L.hrac(global_position)
-func begin() -> void: active = true; Zvuk.music(p.get("hudba", "boss")); L.hud.boss(1.0); started()
+func pl() -> Hrac: return L.cil(global_position)
+## Souboj má tři dějství podle toho, kolik zásahů zbývá. V Pohádce je každý zásah nové dějství.
+func faze() -> int: return clampi((hpm - hp) * 3 / hpm, 0, 2)
+func nazev() -> String: return ""
+func veta() -> String: return ""            # začátek vět "<veta>_1" a "<veta>_2", které nové dějství ohlásí
+func nova_faze(_f: int) -> void: pass
+func _zlom(f: int) -> void:
+	L.cam.shake = 1.1; Zvuk.play("boss_dopad", .7); L.burst(global_position + Vector3.UP * height * .5, Color("4a3b86"), 34); nova_faze(f)
+	if veta() != "": L.hint = "%s_%d" % [veta(), f]; L.jiskra_say(L.hint)
+func begin() -> void: L.hud.titul(nazev()); active = true; Zvuk.music(p.get("hudba", "boss")); L.hud.boss(1.0); started(); if Game.args.has("faze"): hp = hpm - ceili(int(Game.args.faze) * hpm / 3.0); L.hud.boss(float(hp) / hpm); nova_faze(faze())      # zkouška dějství
 func started() -> void: go("cekej")
 func go(s: String) -> void: st = s; t = 0.0
 func to_pl() -> Vector3: var v := pl().global_position - global_position; v.y = 0; return v
@@ -56,15 +64,17 @@ func brushed(h: Hrac) -> void:
 func accept(_h: Hrac) -> bool: return true
 func stomped(_h: Hrac) -> void: pass
 func hit() -> void:
-	hp -= 1; _inv = .8; if nit: nit.strihni(1)
+	var f := faze(); hp -= 1; _inv = .8; if nit: nit.strihni(1)
 	L.hud.boss(float(hp) / hpm); L.cam.shake = .7; Game.rumble(.5, .7, .3); Zvuk.play("boss_au"); rig.squash(.35); L.burst(global_position + Vector3.UP * height * .6, Color.from_hsv(randf(), .6, 1), 30); L.malba.splash(global_position, 6.0)
 	create_tween().tween_method(func(k: float): Mats.flash(rig, Color(1, 1, 1, k)), 1.0, 0.0, .4)
 	if hp <= 0: defeat()
-	else: weak = 0.0; hurt_react()
+	else:
+		weak = 0.0; hurt_react()
+		if faze() != f: _zlom(faze())
 func hurt_react() -> void: go("cekej")
 func defeat() -> void:
 	dead = true; active = false; L.hud.boss(0.0); Zvuk.play("boss_konec"); _chran(99.0); for e in L.enemies: if is_instance_valid(e) and e != self and e.has_method("die") and not e.dead: e.die()
-	for s in L.get_children(): if s is Strela or s is Vlna: s.queue_free()
+	for s in L.get_children(): if s is Strela or s is Vlna or s is Vytrysk or s is Pruh: s.queue_free()
 	L.fountain(global_position + Vector3.UP * 2); L.malba.splash(global_position, 40.0, 14.0); await outro(); L.set_flag("boss", true); _chran(1.0); Zvuk.music(Game.WORLDS[L.world])
 func outro() -> void: rig.pose = "smutny"; await get_tree().create_timer(1.0, false).timeout
 func clampa(q: Vector3, m := .8) -> Vector3: var v := q - c; v.y = 0; return c + v.limit_length(ar - m)

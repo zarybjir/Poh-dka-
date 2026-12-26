@@ -12,10 +12,18 @@ const WORLDS := ["les", "mlyn", "jeskyne", "led", "zamek"]
 const WORLD_NAMES := ["Perníkový les", "Vodníkův mlýn", "Dračí jeskyně", "Ledové království", "Inkoustový zámek"]
 const HATS := ["", "cep_papirova", "cep_kvetiny", "cep_muchomurka", "cep_kuchar", "cep_zajic", "cep_namornik", "cep_carodej", "cep_rytir", "cep_ledova", "cep_drak", "cep_koruna", "cep_duha"]
 const HAT_COST := [0, 2, 5, 8, 11, 15, 19, 23, 27, 31, 35, 40, 45]
-var set_ := {"obtiznost": 0, "hudba": .7, "zvuky": .9, "hlas": 1.0, "kvalita": 1, "pomoc_smer": true, "titulky": true, "vibrace": true, "cela_obrazovka": true, "aktualizace": true}
-var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "stranky": [], "bonusy": [], "zapnuto": [], "honicka": 0, "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false, "stripky": [], "volni": []}
+var set_ := {"obtiznost": 0, "hudba": .7, "zvuky": .9, "hlas": 1.0, "kvalita": 1, "pomoc_smer": true, "titulky": true, "vibrace": true, "cela_obrazovka": true, "aktualizace": true, "rozlozeni": {}, "ovladac": ""}
+var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "stranky": [], "bonusy": [], "zapnuto": [], "honicka": 0, "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false, "stripky": [], "volni": [], "vek": {}}
+## Stupeň si volí každé dítě zvlášť: -1 = nejmenší … 2 = hrdina. Hádanky a nepřátelé se řídí nejvyšším z nich.
+const STUPNE := ["Nejmenší", "Pohádka", "Dobrodružství", "Hrdina"]
+const STUPNE_OD := ["od 3 let", "od 6 let", "od 8 let", "od 10 let"]
+const STUPNE_CO := ["Srdíčka neubývají,\npostava skáče sama.", "Pět srdíček,\npád nic nestojí.", "Čtyři srdíčka,\npád jedno stojí.", "Tři srdíčka,\nnejtěžší hádanky."]
+func stupen(h: String) -> int: return clampi(int(save.vek.get(h, set_.obtiznost)), -1, 2)
 var diff: int:
-	get: return set_.obtiznost
+	get:
+		var m := 0
+		for q in hraci: m = maxi(m, stupen(q.h))
+		return m
 var test := false            # automatický běh: neukládá, bez zdržování
 var args := {}
 var last_level := ""
@@ -30,11 +38,12 @@ func _enter_tree() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1); args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	test = args.has("bot") or args.has("snimek")
-	_inputs(); load_all()
-	hraci = [{"h": save.hrdina, "d": "vse"}]
+	load_all(); _inputs()
+	hraci = [{"h": save.hrdina, "d": "vse" if test else jeden()}]
 	for i in int(args.get("hraci", "1")) - 1: hraci.append({"h": DETI.filter(func(q): return not hraci.any(func(w): return w.h == q))[0], "d": "sim"})
 	Input.joy_connection_changed.connect(_ovladac)
 	if args.has("obtiznost"): set_.obtiznost = int(args.obtiznost)
+	if args.has("veky"): var vk: PackedStringArray = args.veky.split(","); for i in mini(vk.size(), hraci.size()): save.vek[hraci[i].h] = int(vk[i])
 	process_mode = Node.PROCESS_MODE_ALWAYS
 func _ready() -> void: apply_settings()
 ## Přizpůsobení rozlišení 3D obrazu: měří čas grafiky a drží ho pod 60 snímky za sekundu. Rozhraní zůstává ostré.
@@ -58,22 +67,61 @@ func _scale(s: float) -> void:
 	_sc = s; var v := get_viewport(); v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if s < .99 else Viewport.SCALING_3D_MODE_BILINEAR; v.scaling_3d_scale = s
 
 func _inputs() -> void:
+	_rozl_c = {}
 	var k := {"vlevo": [KEY_A, KEY_LEFT], "vpravo": [KEY_D, KEY_RIGHT], "nahoru": [KEY_W, KEY_UP], "dolu": [KEY_S, KEY_DOWN], "skok": [KEY_SPACE], "drep": [KEY_CTRL, KEY_C], "stetec": [KEY_F, KEY_J], "pouzit": [KEY_E, KEY_K], "paleta": [KEY_Q, KEY_L], "napoveda": [KEY_H, KEY_TAB], "pauza": [KEY_ESCAPE, KEY_P], "pohled_l": [], "pohled_p": [], "pohled_n": [], "pohled_d": []}
 	var b := {"vlevo": [JOY_BUTTON_DPAD_LEFT], "vpravo": [JOY_BUTTON_DPAD_RIGHT], "nahoru": [JOY_BUTTON_DPAD_UP], "dolu": [JOY_BUTTON_DPAD_DOWN], "skok": [JOY_BUTTON_A], "drep": [JOY_BUTTON_B], "stetec": [JOY_BUTTON_X], "pouzit": [JOY_BUTTON_Y], "paleta": [JOY_BUTTON_RIGHT_SHOULDER], "napoveda": [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_BACK], "pauza": [JOY_BUTTON_START]}
 	var ax := {"vlevo": [JOY_AXIS_LEFT_X, -1], "vpravo": [JOY_AXIS_LEFT_X, 1], "nahoru": [JOY_AXIS_LEFT_Y, -1], "dolu": [JOY_AXIS_LEFT_Y, 1], "pohled_l": [JOY_AXIS_RIGHT_X, -1], "pohled_p": [JOY_AXIS_RIGHT_X, 1], "pohled_n": [JOY_AXIS_RIGHT_Y, -1], "pohled_d": [JOY_AXIS_RIGHT_Y, 1]}
 	for a in k:
-		InputMap.add_action(a, .25)
+		if InputMap.has_action(a): InputMap.action_erase_events(a)
+		else: InputMap.add_action(a, .25)
 		for c in k[a]: var e := InputEventKey.new(); e.physical_keycode = c; InputMap.action_add_event(a, e)
-		for c in b.get(a, []): var e := InputEventJoypadButton.new(); e.button_index = c; InputMap.action_add_event(a, e)
+		for c in b.get(a, []): _tlac(a, c)
 		if ax.has(a): var e := InputEventJoypadMotion.new(); e.axis = ax[a][0]; e.axis_value = ax[a][1]; InputMap.action_add_event(a, e)
 	var t := InputEventJoypadMotion.new(); t.axis = JOY_AXIS_TRIGGER_RIGHT; t.axis_value = 1; InputMap.action_add_event("stetec", t)
 	t = InputEventJoypadMotion.new(); t.axis = JOY_AXIS_TRIGGER_LEFT; t.axis_value = 1; InputMap.action_add_event("drep", t)
-	for q in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]: var e := InputEventJoypadButton.new(); e.button_index = q[1]; InputMap.action_add_event(q[0], e)
-	for a in InputMap.get_actions():      # ovladač smí být připojený jako kterýkoli v pořadí
-		for e in InputMap.action_get_events(a): if e is InputEventJoypadButton or e is InputEventJoypadMotion: e.device = -1
+	for a in InputMap.get_actions():      # páčky a křížek smí být na ovladači připojeném jako kterýkoli v pořadí
+		for e in InputMap.action_get_events(a): if e is InputEventJoypadButton and (a.begins_with("ui_") or not e.button_index in PREHOZ) or e is InputEventJoypadMotion: e.device = -1
+	for q in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+		for e in InputMap.action_get_events(q[0]): if e is InputEventJoypadButton and e.button_index in PREHOZ: InputMap.action_erase_event(q[0], e)
+		_tlac(q[0], q[1])
+## Tlačítka A, B, X a Y se mapují pro každý ovladač zvlášť: v rozložení Nintendo je A vpravo a B dole, X nahoře a Y vlevo.
+const PREHOZ := {JOY_BUTTON_A: JOY_BUTTON_B, JOY_BUTTON_B: JOY_BUTTON_A, JOY_BUTTON_X: JOY_BUTTON_Y, JOY_BUTTON_Y: JOY_BUTTON_X}
+const ROZL := {"x": "Xbox", "n": "Nintendo"}
+func _tlac(a: String, c: int) -> void:
+	for j in (range(8) if c in PREHOZ else [-1]): var e := InputEventJoypadButton.new(); e.device = j; e.button_index = fyz(j, c); InputMap.action_add_event(a, e)
+## Skutečné tlačítko ovladače j pro písmeno c.
+func fyz(j: int, c: int) -> int: return PREHOZ[c] if rozlozeni(j) == "n" and PREHOZ.has(c) else c
+func jmeno_ovl(j: int) -> String: var n := Input.get_joy_name(j) if j in Input.get_connected_joypads() else ""; return n if n != "" else "bez názvu"
+## Rozložení si hra pamatuje podle ovladače; dva stejné ovladače se rozliší pořadím.
+func _klic_ovl(j: int) -> String:
+	if not j in Input.get_connected_joypads(): return "?#%d" % j
+	var g := Input.get_joy_guid(j); var n := 0
+	for q in Input.get_connected_joypads(): if q < j and Input.get_joy_guid(q) == g: n += 1
+	return "%s#%d" % [g, n]
+var _rozl_c := {}
+func rozlozeni(j: int) -> String:
+	if not _rozl_c.has(j): _rozl_c[j] = _zjisti_rozl(j)
+	return _rozl_c[j]
+func _zjisti_rozl(j: int) -> String:
+	var r: Variant = set_.rozlozeni.get(_klic_ovl(j), "")
+	if r in ["x", "n"]: return r
+	if not j in Input.get_connected_joypads(): return "x"
+	var n := Input.get_joy_name(j).to_lower(); return "n" if n.contains("nintendo") or n.contains("switch") or n.contains("joy-con") else "x"
+func dej_rozlozeni(j: int, r: String) -> void:
+	if rozlozeni(j) == r: return
+	set_.rozlozeni[_klic_ovl(j)] = r; _inputs(); settings_changed.emit()
+## Ovládání jediného hráče: vybraný ovladač, nebo cokoli připojeného.
+func jeden() -> String:
+	if set_.ovladac != "": for j in Input.get_connected_joypads(): if _klic_ovl(j) == set_.ovladac: return "joy%d" % j
+	return "vse"
 ## Odpojený ovladač hru pozastaví; nově připojený převezme místo po odpojeném.
 func _ovladac(j: int, je: bool) -> void:
-	if hraci.size() < 2: return
+	_inputs()
+	if hraci.size() < 2:
+		var byl: String = hraci[0].d; if byl != "sim": hraci[0].d = jeden()
+		if hraci[0].d != byl: settings_changed.emit()
+		if not je and byl == "joy%d" % j and is_instance_valid(Hra.L) and Hra.L.hud and not get_tree().paused and not Hra.L.finished: Hra.L.hud.pause()
+		return
 	if je:
 		var mam := Input.get_connected_joypads().map(func(q): return "joy%d" % q)
 		if hraci.any(func(q): return q.d == "joy%d" % j): return
@@ -81,8 +129,11 @@ func _ovladac(j: int, je: bool) -> void:
 	elif hraci.any(func(q): return q.d == "joy%d" % j) and Hra.L and is_instance_valid(Hra.L) and Hra.L.hud and not get_tree().paused and not Hra.L.finished: Hra.L.hud.pause()
 var posledni := "kb1"        # naposledy použité ovládání
 func nastav_hrace(h: Array) -> void:
+	for q in h: if q.has("u"): save.vek[q.h] = q.u; q.erase("u")
 	hraci = h; if h[0].h != save.hrdina: save.cepice2[save.hrdina] = save.cepice; save.hrdina = h[0].h; save.cepice = save.cepice2.get(save.hrdina, "")
-	if h.size() == 1: hraci = [{"h": h[0].h, "d": "vse"}]
+	if h.size() == 1:
+		if set_.ovladac != "" and h[0].d.begins_with("joy"): set_.ovladac = _klic_ovl(int(h[0].d.trim_prefix("joy")))
+		hraci = [{"h": h[0].h, "d": jeden() if h[0].d.begins_with("joy") else "vse"}]
 	store()
 func dej_cepici(h: String, c: String) -> void:
 	if h == save.hrdina: save.cepice = c
@@ -93,9 +144,12 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventKey: posledni = "kb2" if Vstup.K2.values().any(func(q): return e.physical_keycode in q) else "kb1"
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > .5): pad = true
 	elif e is InputEventKey: pad = false
+## Písmeno na ovladači j. Písmena jsou v obou rozloženích stejná, liší se, kde na ovladači leží.
+func pismeno(a: String, j: int) -> String:
+	var n := rozlozeni(j) == "n"; return {"skok": "A", "drep": "B", "stetec": "X", "pouzit": "Y", "paleta": "R" if n else "RB", "napoveda": "L" if n else "LB", "pauza": "+" if n else "☰"}.get(a, a)
 ## Popisek tlačítka podle zařízení.
 func key(a: String) -> String:
-	if pad: return {"skok": "A", "drep": "B", "stetec": "X", "pouzit": "Y", "paleta": "RB", "napoveda": "LB", "pauza": "☰"}.get(a, a)
+	if pad: return pismeno(a, int(posledni.trim_prefix("joy")) if posledni.begins_with("joy") else 0)
 	return {"skok": "Mezerník", "drep": "Ctrl", "stetec": "F", "pouzit": "E", "paleta": "Q", "napoveda": "H", "pauza": "Esc"}.get(a, a)
 ## Čepice patří postavě, každý hráč může mít jinou.
 func cepice(h: String) -> String: return save.cepice if h == save.hrdina else save.cepice2.get(h, "")
@@ -110,6 +164,9 @@ func load_all() -> void:
 		if d is Dictionary:
 			for k in d.get("nastaveni", {}): if set_.has(k): set_[k] = d.nastaveni[k]
 			for k in d.get("postup", {}): if save.has(k): save[k] = d.postup[k]
+			if not save.vek is Dictionary: save.vek = {}
+			if not set_.rozlozeni is Dictionary: set_.rozlozeni = {}
+			set_.ovladac = str(set_.ovladac)
 			if not save.hrdina in DETI: save.hrdina = "kubik"
 			set_.obtiznost = clampi(int(set_.obtiznost), 0, 2); set_.kvalita = clampi(int(set_.kvalita), 0, 2); save.kapky = int(save.kapky)
 func store() -> void:

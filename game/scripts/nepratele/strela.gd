@@ -11,6 +11,7 @@ var _ball: Node3D
 var bubble := false
 var back := false
 var who: Node3D
+var vraci := 0             # kolikrát ji boss odpálí zpátky
 var vel := Vector3.ZERO
 var dead := false
 var gone := false
@@ -34,7 +35,9 @@ func _physics_process(dt: float) -> void:
 	if bubble:
 		global_position += vel * dt
 		if back:
-			if is_instance_valid(who) and global_position.distance_to(who.global_position + Vector3.UP) < 1.3: who.hit_by_bubble(); _end()
+			if is_instance_valid(who) and global_position.distance_to(who.global_position + Vector3.UP) < 1.3:
+				if vraci > 0: vraci -= 1; back = false; t = 0.0; who.vratil(); Zvuk.play("skok_houba", 1.0); L.burst(global_position, Color(.7, .9, 1), 14); vel = (L.hrac(global_position).global_position + Vector3.UP * .55 - global_position).normalized() * Hra.diff(4.0, 5.6, 7.0)
+				else: who.hit_by_bubble(); _end()
 		else:
 			var h := L.hrac(global_position); var p := h.global_position + Vector3.UP * .5
 			if Game.diff == 0: var w := (p - global_position); w.y = 0; vel = vel.lerp(w.normalized() * vel.length(), dt * .6)

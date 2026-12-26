@@ -32,24 +32,18 @@ func main() -> void:
 	var v := Ui.vbox(18); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_top = 40; v.offset_bottom = -50; v.alignment = BoxContainer.ALIGNMENT_BEGIN; _root.add_child(v); _logo(v); var sp := Control.new(); sp.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(sp)
 	var h := Ui.hbox(26); v.add_child(h); var has: bool = Game.save.hotovo.size() > 0 or Game.save.uvod
 	h.add_child(Ui.button("Pokračovat" if has else "Hrát", func(): _go(has), 54)); if has: h.add_child(Ui.button("Od začátku", _ask_new))
-	h.add_child(Ui.button("Nastavení", func(): _swap(Ui.settings(main)))); h.add_child(Ui.button("Zdroje", _credits)); h.add_child(Ui.button("Konec", func(): Game.store(); get_tree().quit()))
+	h.add_child(Ui.button("Ovládání", func(): _swap(Hud.controls(main)))); h.add_child(Ui.button("Nastavení", func(): _swap(Ui.settings(main)))); h.add_child(Ui.button("Zdroje", _credits)); h.add_child(Ui.button("Konec", func(): Game.store(); get_tree().quit()))
 	var ve := Ui.label("", 24, Color(1, 1, 1, .85), Ui.font("baloo-2", 600)); ve.name = "verze"; ve.add_theme_color_override("font_outline_color", Ui.INK); ve.add_theme_constant_override("outline_size", 8); ve.add_theme_constant_override("line_spacing", -8); _root.add_child(ve); ve.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT); ve.grow_vertical = Control.GROW_DIRECTION_BEGIN; ve.offset_left = 30; ve.offset_bottom = -20; ve.text = Aktualizace.radek()
 	await get_tree().process_frame; Ui.focus_first(h)
 func _go(has: bool) -> void:
 	if not await Vyber.otevri(_ui): main(); return
-	if not has: _difficulty()
-	else: Main.I.book(_world())
+	Main.I.book(_world() if has else 0)
 func _world() -> int:
 	for i in Game.ORDER.size(): if not Game.save.hotovo.has(Game.ORDER[i]): return i / 3
 	return 0
-func _difficulty() -> void:
-	var p := PanelContainer.new(); var v := Ui.vbox(16); p.add_child(v); var h := Ui.label("Jak těžká má hra být?", 64, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h)
-	var o := [["Pohádka – pro nejmenší hráče", 0], ["Dobrodružství – pro zkušenější", 1], ["Hrdina – pro odvážné", 2]]
-	for q in o: v.add_child(Ui.button(q[0], func(): Game.set_.obtiznost = q[1]; Game.store(); Main.I.book(0), 40))
-	v.add_child(Ui.button("Zpět", main, 36)); _swap(p)
 func _ask_new() -> void:
 	var p := PanelContainer.new(); var v := Ui.vbox(20); p.add_child(v); v.add_child(Ui.label("Uložený postup se smaže.", 48)); var n := Ui.button("Ponechat postup", main); v.add_child(n)
-	v.add_child(Ui.button("Smazat a začít znovu", func(): Game.save.hotovo = {}; Game.save.pismena = {}; Game.save.kapky = 0; Game.save.uvod = false; Game.save.zaver = false; Game.save.cepice = ""; Game.save.cepice2 = {}; Game.save.stranky = []; Game.save.bonusy = []; Game.save.zapnuto = []; Game.save.honicka = 0; Game.store(); _difficulty())); _swap(p)
+	v.add_child(Ui.button("Smazat a začít znovu", func(): Game.save.hotovo = {}; Game.save.pismena = {}; Game.save.kapky = 0; Game.save.uvod = false; Game.save.zaver = false; Game.save.cepice = ""; Game.save.cepice2 = {}; Game.save.stranky = []; Game.save.bonusy = []; Game.save.zapnuto = []; Game.save.honicka = 0; Game.store(); _go(false))); _swap(p)
 func _credits() -> void:
 	var p := PanelContainer.new(); var v := Ui.vbox(16); p.add_child(v); var s := ScrollContainer.new(); s.set_meta("rolovat", true); _scr = s; s.custom_minimum_size = Vector2(1300, 800); v.add_child(s); var l := Ui.label(FileAccess.get_file_as_string("res://credits.txt"), 28, Ui.INK, Ui.font("baloo-2", 600)); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(1260, 0); s.add_child(l)
 	var b := Ui.button("Zpět", main); v.add_child(b); _swap(p); while is_instance_valid(s) and s.is_inside_tree(): s.scroll_vertical += int(Input.get_axis("nahoru", "dolu") * 24); await get_tree().process_frame

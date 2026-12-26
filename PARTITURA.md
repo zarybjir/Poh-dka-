@@ -43,6 +43,19 @@ Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hr
 
 Místnost s pijákem musí mít v přemalovaných věcech přesně tolik barev, kolik jich řešení potřebuje. Zahnané kaňky v ní barvu neupustí.
 
+## Souboje s bossy
+Každý souboj má tři dějství (`Boss.faze()`), v Pohádce změní pravidla každý zásah. Nové dějství ohlásí Jiskra.
+
+| Boss | 1. dějství | 2. dějství | 3. dějství |
+|---|---|---|---|
+| Velká kaňka | skáče za hrdinou, po třech skocích se unaví | rozdělí se na tři, pravá je jen ta na nitkách | vyskočí do nebe a její stín hrdinu honí |
+| Brčál | hází bubliny, štětec je vrátí | bublinu odpálí zpátky, hraje se tenis | vrací dvakrát a ze země tryská voda |
+| Škvárek | ze stropu padají krystaly, ty se po něm hází | rozžhaví pruhy země, jeden nehoří | zhasne světlo a dupe dvakrát |
+| Rampouch | rozjede se a narazí do zdi, pak platí oranžová | od zdi se jednou odrazí | celý zamrzne a zima (modrá) se z něj musí vzít |
+| Kaňkal | bublina v barvě, kterou je třeba namíchat | rychlejší střídání | odmítne bojovat, inkoust hází netrpělivý Vypravěč |
+
+Prohlédnutí jednoho dějství: `--uroven=u33 --boss --volej=begin --faze=1`. S `--bot=u33 --jen_boss --faze=1` bot jen bojuje, úroveň nedokončí a hlásí CHYBA.
+
 ## Závěry kapitol
 Po bossovi 1. až 4. světa se otevře závěrečná stránka (`Kniha.kapitola`): obrázek světa se vybarví, přibudou tři dokončené stránky a vypravěč otiskne slovo KONEC. Pokaždé ho říká radši (věty `kap_1` až `kap_4`), protože sám tím slovem je. Po čtvrté kapitole mu ho Kaňkal škrtne a připíše „pokračování příště“. Pátý svět má vlastní závěr NEKONEC.
 

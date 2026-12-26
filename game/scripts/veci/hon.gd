@@ -73,7 +73,7 @@ func tick(dt: float) -> void:
 			"balvan": L.dust(c + Vector3(randf_range(-1, 1), .1, 0), 6)
 			"lavina": Fx.burst(L, c + Vector3(randf_range(-2, 2), .8, 0), Color(1, 1, 1), 10, "prach", 3.4, .7)
 			"guma": L.malba.smaz(c, 3.6, true); L.malba.smaz(c, 2.3); _gumuj(c); Fx.burst(L, c + Vector3.UP * .3, Color("ff9db0"), 8, "prach", 2.4, .16)
-	for h in L.hraci:
+	for h in L.pesi():
 		if h.dead or h.frozen: continue
 		var q: Vector3 = h.global_position - c; if Vector2(q.x, q.z).length() < 1.7 and q.y > -.8 and q.y < 2.6 and _cd <= 0.0 and kde(h.global_position) - s < 1.6: _dostal(h)
 	if zadni >= cel - .6 or s >= cel - .3: _konec()
@@ -91,7 +91,7 @@ func _dostal(h: Hrac) -> void:
 	if p.has("chycen") and L.parak(h): h.za(L.parak(h), true); _st = .8; L.cam.shake = .6; Zvuk.play("au"); return
 	if p.has("chycen"): bezi = false; hotovo = true; p.chycen.call(h); return
 	_cd = 1.2; _st = Hra.diff(1.5, 1.0, .7); var d := bod(s + 3.0) - bod(s); h.velocity = d.normalized() * 7.5 + Vector3.UP * 6.5; h._busy = .45; h._vy = 0; h.inv = maxf(h.inv, 1.6); h.rig.play("au", .4); Zvuk.play("au"); L.cam.shake = .6
-	if Game.diff > 0: h.hearts -= 1; h.hits += 1; L.hud.refresh(); if h.hearts <= 0: h.konec()
+	h.ztrata()
 func _konec() -> void:
 	hotovo = true; bezi = false; _dokresli(); L.cam.shake = .8; var c := m.global_position; Zvuk.play("bedna_dopad", .5); flag(); Zvuk.music(Game.WORLDS[L.world])
 	if p.has("po"): p.po.call()

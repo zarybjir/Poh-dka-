@@ -77,10 +77,16 @@ func _vyzva(h: Hrac, v: Array) -> void:
 	var t := h._nearest(func(q): return q.accepts(h.held) if h.held else q.can_use(h), 1.6 if not h.held else 1.7) if not h.frozen and not h.dead and L.ready_ else null
 	if h._grab and _pause == null:
 		v[0].visible = true; v[2].text = "táhnout páčkou, pustit" if h._grab_kl else "držet a táhnout páčkou"; (v[1].get_child(0) as Label).text = h.vst.popisek("pouzit"); v[0].reset_size(); v[0].position = _to_ui(L.cam.unproject_position(h._grab.global_position + Vector3.UP * 1.75)) - Vector2(140, 70); return
+	var vz: Array = h.vezeni() if t == null and L.ready_ and _pause == null else []
+	if not vz.is_empty():
+		v[0].visible = true; v[2].text = vz[1]; (v[1].get_child(0) as Label).text = h.vst.popisek(vz[0]); v[0].reset_size(); v[0].position = _to_ui(L.cam.unproject_position(h.global_position + Vector3.UP * 1.9)) - Vector2(80, 70)
+		if vz[0] == "pouzit" and not _vez_rek: _vez_rek = true; L.jiskra_say("vez_1")
+		return
 	v[0].visible = t != null and _pause == null
 	if t:
 		v[0].reset_size(); v[2].text = "dát" if h.held else ("chytit" if t is Bedna else ("vzít" if t is Nosit else ("mluvit" if t is Npc else "")))
 		(v[1].get_child(0) as Label).text = h.vst.popisek("pouzit"); v[0].position = _to_ui(L.cam.unproject_position(t.global_position + Vector3.UP * (1.0 if t is Nosit else 1.75))) - Vector2(36, 70) + Vector2(h.por * 34, sin(L.time * 5.0) * 4.0)
+static var _vez_rek := false
 func _obnov_spol() -> void:
 	_hearts.visible = false; _brush.visible = false; _bshape.modulate.a = 0.0; _keys.position = Vector2(34, 20 + L.hraci.size() * 82); for c in _spol.get_children(): c.free()
 	for h in L.hraci:
@@ -89,8 +95,8 @@ func _obnov_spol() -> void:
 		for c in Game.SHAPE: for i in int(h.zas.get(c, 0)): var q := Ui.icon(Game.SHAPE[c], 46 if c == h.color else 34); b.add_child(q)
 func _to_ui(s: Vector2) -> Vector2: return s / get_viewport().get_visible_rect().size * root.size
 func whisper(k: String, dur: float) -> void:
-	var tl: String = {"u11_skok": "skok", "u11_drep": "drep", "u11_kanka": "stetec", "u12_kalisek": "stetec", "u11_zajic": "pouzit", "u12_hadanka": "pouzit"}.get(k, ""); _whk.visible = tl != ""; if tl != "": (_whk.get_child(0) as Label).text = Game.key(tl)
-	_whl.text = Zvuk.text(k); _wh.visible = Game.set_.titulky or Game.set_.hlas < .01; _wt = maxf(dur, 2.5) + .8; _wh.reset_size(); _wh.offset_bottom = -36; _wh.modulate.a = 0; create_tween().tween_property(_wh, "modulate:a", 1.0, .2)
+	var tl: String = {"u11_skok": "skok", "u11_drep": "drep", "u11_kanka": "stetec", "u12_kalisek": "stetec", "u11_zajic": "pouzit", "u12_hadanka": "pouzit", "vez_1": "pouzit"}.get(k, ""); _whk.visible = tl != ""; if tl != "": (_whk.get_child(0) as Label).text = Game.key(tl)
+	var kdo := Zvuk.who(k); (_wh.get_child(0).get_child(0) as TextureRect).texture = Ui.icon(PIC.get(kdo, kdo)).texture; _whl.text = Zvuk.text(k); _wh.visible = Game.set_.titulky or Game.set_.hlas < .01; _wt = maxf(dur, 2.5) + .8; _wh.reset_size(); _wh.offset_bottom = -36; _wh.modulate.a = 0; create_tween().tween_property(_wh, "modulate:a", 1.0, .2)
 const WHO := {"vypravec": "", "jiskra": "Jiskra", "sova": "Sova", "vodnik": "Vodník Brčál", "drak": "Drak Škvárek", "kankal": "Kaňkal", "jezibaba": "Ježibaba", "kral": "Král", "princezna": "Princezna", "zajic": "Zajíc", "pernicek": "Perníček", "jezek": "Ježek", "zaba": "Žabka", "permonik": "Permoník", "snehulak": "Sněhulák", "mysak": "Myšák", "rampouch": "Král Rampouch", "kral_led": "Král Rampouch", "rak": "Rak Škvárek", "medved": "Medvěd", "anicka": "Anička", "kubik": "Kubík", "lucinka": "Lucinka"}
 const PIC := {"vodnik": "brcal", "drak": "skvarek", "vypravec": "knizka", "kral_led": "rampouch"}
 func speak(k: String, dur: float, _x: bool) -> void:
@@ -157,6 +163,11 @@ func mix(n: String, a: String, b: String) -> void:
 func fly(from: Vector2, what: String) -> void:
 	if Game.test: return
 	var i := Ui.icon(what if what != "pismeno" else "pismeno_" + LET(L.id, 0), 120); i.position = _to_ui(from) - Vector2(60, 60); _top.add_child(i); var to := Vector2(40, 366) if what == "klic" else Vector2(root.size.x - 420, 20); var t := create_tween(); t.tween_property(i, "scale", Vector2.ONE * 1.5, .25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_property(i, "position", to, .55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN); t.parallel().tween_property(i, "scale", Vector2.ONE * .6, .55); t.tween_callback(i.queue_free)
+## Velké jméno bosse na začátku souboje.
+func titul(tx: String) -> void:
+	if tx == "" or Game.test: return
+	var l := Ui.label(tx, 150, Color("ffd24a"), Ui.title()); l.add_theme_color_override("font_outline_color", Color("2a1430")); l.add_theme_constant_override("outline_size", 44); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; root.add_child(l); l.set_anchors_and_offsets_preset(Control.PRESET_CENTER); l.grow_horizontal = Control.GROW_DIRECTION_BOTH; l.position.y -= 210; await get_tree().process_frame
+	l.pivot_offset = l.size * .5; l.scale = Vector2.ONE * 1.8; l.modulate.a = 0.0; var t := create_tween(); t.tween_property(l, "modulate:a", 1.0, .15); t.parallel().tween_property(l, "scale", Vector2.ONE, .28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_interval(1.5); t.tween_property(l, "modulate:a", 0.0, .4); t.tween_callback(l.queue_free); Zvuk.play("razitko", .8)
 func boss(v: float) -> void:
 	if _boss == null:
 		_boss = ProgressBar.new(); _boss.show_percentage = false; _boss.custom_minimum_size = Vector2(760, 54); _boss.max_value = 1.0; var bg := Ui.box("tlac_v", 30, 0); var fg := Ui.box("tlac_f", 30, 0); _boss.add_theme_stylebox_override("background", bg); _boss.add_theme_stylebox_override("fill", fg); _boss.set_anchors_preset(Control.PRESET_CENTER_TOP); _boss.grow_horizontal = Control.GROW_DIRECTION_BOTH; _boss.offset_top = 30; _boss.offset_bottom = 84; _top.add_child(_boss)
@@ -185,13 +196,10 @@ func _swap(c: Control) -> void:
 	Ui.fade(_pause); Ui.center(_pause, c); Ui.focus_first(c)
 ## Změna hráčů začne stránku znovu.
 func _hraci() -> void:
-	var a := str(Game.hraci); if await Vyber.otevri(_pause) and str(Game.hraci) != a: resume(); Main.I.play(L.id)
+	var a := str(Game.hraci, Game.hraci.map(func(q): return Game.stupen(q.h))); if await Vyber.otevri(_pause) and str(Game.hraci, Game.hraci.map(func(q): return Game.stupen(q.h))) != a: resume(); Main.I.play(L.id)
 	else: _pause_menu()
 func _controls() -> void: _swap(controls(_pause_menu))
-static func controls(done: Callable) -> Control:
-	var p := PanelContainer.new(); var v := Ui.vbox(12); p.add_child(v); var h := Ui.label("Ovládání", 64, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h); var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 40); g.add_theme_constant_override("v_separation", 10); v.add_child(g)
-	for e in [["páčka" if Game.pad else "WASD", "chůze a tlačení beden"], [Game.key("skok"), "skok, delší stisk skočí výš"], [Game.key("stetec"), "mávnutí štětcem"], [Game.key("pouzit"), "použít, vzít, hodit, chytit a táhnout bednu"], [Game.key("paleta"), "další barva, podržením paleta a míchání"], [Game.key("drep"), "dřep a plazení"], [Game.key("napoveda"), "nápověda od Jiskry"], [Game.key("pauza"), "přestávka"]]: g.add_child(Ui.key(e[0], 60)); g.add_child(Ui.label(e[1], 40))
-	v.add_child(Ui.button("Zpět", done)); return p
+static func controls(done: Callable) -> Control: return Ovladani.new(done)
 func resume() -> void:
 	get_tree().paused = false; Game.store()
 	if _pause: _pause.queue_free(); _pause = null

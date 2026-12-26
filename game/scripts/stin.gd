@@ -10,7 +10,9 @@ var _bd := {}
 func _physics_process(_dt: float) -> void:
 	var p := L.player
 	if not p.dead and (_st.is_empty() or _st[-1][0].distance_to(p.global_position) > .3): _st.append([p.global_position, p._vy > 0 and p._air < .3 or not p.is_on_floor(), p.crouch])
+	if Game.args.has("vez") and L.hraci.size() > 1: _zkus_vezt()
 	for h in L.hraci.slice(1):
+		if h.nosic: h.vst.sim = {"skok": _uk.has(h) and Engine.get_physics_frames() % 10 < 3}; continue
 		if h.dead: if not _bd.get(h, false): bubliny += 1
 		_bd[h] = h.dead; var i: int = _i.get(h, 0); var s: Dictionary = h.vst.sim
 		if _uk.has(h) and not h.dead: _ukol(h, s); continue
@@ -20,6 +22,11 @@ func _physics_process(_dt: float) -> void:
 		_i[h] = i; var ma: bool = i < _st.size() - odstup; var d: Vector3 = (_st[i][0] - h.global_position) if ma else Vector3.ZERO; d.y = 0; d = d.limit_length(1.0)
 		s.smer = Vector2(d.dot(Kamera.right()), -d.dot(Kamera.up_dir())); s.skok = ma and (_st[i][1] or _st[i][0].y > h.global_position.y + .3) and (not h.is_on_floor() or Engine.get_physics_frames() % 20 < 15)
 		s.stetec = Engine.get_physics_frames() % 40 < 3 and L.nearest_enemy(h.global_position, 1.8) != null; s.drep = ma and _st[i].size() > 2 and _st[i][2]
+## Zkouška --vez: první hráč nese druhého, kdykoli nemá druhý vlastní úkol.
+func _zkus_vezt() -> void:
+	var a := L.player; var b := L.hraci[1]
+	if b.nosic == null and not _uk.has(b) and a._kam == null and not a.held and a.is_on_floor() and b.is_on_floor() and a.global_position.distance_to(b.global_position) < 1.6: a.vezmi(b); neseni += 1
+var neseni := 0
 # --- úkoly spolupráce: hráč dojde na místo a mávne nebo použije věc
 var _uk := {}
 func posli(h: Hrac, x: float, z: float, akce := "", tx := 0.0, tz := 0.0) -> void: _uk[h] = {"g": Vector3(x, 0, z), "a": akce, "k": Vector3(tx, 0, tz), "hotovo": false, "f": 0}

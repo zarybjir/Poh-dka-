@@ -35,12 +35,12 @@ func tick(dt: float) -> void:
 	if _chyt > .5: vy = 2.2
 	ru.global_position = ru.global_position.lerp(Vector3(_cil.x, y + vy, _cil.z), 1.0 - exp(-dt * (4.0 if _chyt <= 0 else 9.0))); ru.rotation = Vector3(0, -.785 + sin(t * .7) * .3, 0); ru.sevreni = 1.0 if _chyt > 0.0 else .15 + .15 * sin(t * 2.0)
 	st.global_position = Vector3(_cil.x, y + .06, _cil.z); st.scale = Vector3.ONE * r; var nej := 0.0
-	for h in L.hraci:
+	for h in L.pesi():
 		var ve: bool = bezi and not h.dead and not h.frozen and uvnitr(h) and Vector2(h.global_position.x - _cil.x, h.global_position.z - _cil.z).length() < r * .86 and not skryt(h)
-		_vid[h] = clampf(_vid.get(h, 0.0) + (dt / Hra.diff(1.5, .8, .45) if ve else -dt * 2.0), 0.0, 1.0); nej = maxf(nej, _vid[h])
+		_vid[h] = clampf(_vid.get(h, 0.0) + (dt / h.po(1.5, .8, .45) if ve else -dt * 2.0), 0.0, 1.0); nej = maxf(nej, _vid[h])
 		if _vid[h] >= 1.0: _chytni(h)
 	_mat.set_shader_parameter("k", nej); _mat.set_shader_parameter("sila", clampf(1.4 - (ru.global_position.y - y) / 16.0, 0.0, 1.0)); if not bezi and ru.global_position.y > y + 20.0: ru.visible = false; st.visible = false
 func _chytni(h: Hrac) -> void:
 	_vid[h] = 0.0; _chyt = 1.1; Zvuk.play("ruka", 1.2); L.cam.shake = .6; if randf() < .5 and not L.talking: L.hud.whisper("ruka_v", Zvuk.say("ruka_v"))
-	if Game.diff > 0: h.hearts -= 1; h.hits += 1; L.hud.refresh(); if h.hearts <= 0: h.konec(); return
+	if h.ztrata(): return
 	h.bubble(L.floor_pos(Vector3(p.zpet[0], 0, p.zpet[1])), false)

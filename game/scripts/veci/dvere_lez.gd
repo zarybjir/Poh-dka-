@@ -14,7 +14,7 @@ func can_use(_q: Hrac) -> bool: return false
 func tick(_dt: float) -> void:
 	if done or not on(): return
 	if not _rek and near(float(p.get("slysi", 6.5)), 3.0) and not L.talking: _rek = true; L.hud.pas(p.veta, Zvuk.say(p.veta))
-	for h in L.hraci:
+	for h in L.pesi():
 		var d := h.global_position - global_position; if h.dead or absf(d.x) > 1.0 or absf(d.y) > 1.5: continue
 		var i := 0 if d.z < 0 else 1; if absf(d.z - _d[i][0].position.z) > .9 or absf(h.velocity.x) + absf(h.velocity.z) < 1.0 or h.inv > 0.0: continue
 		if i == int(p.ok): _otevri(i); return
@@ -25,5 +25,5 @@ func _otevri(i: int) -> void:
 func _bum(h: Hrac, i: int) -> void:
 	Zvuk.play("hop_dvere"); h.inv = .8; h.velocity = Vector3(-9.0, 6.0, 0); h._busy = .5; h._vy = 0; h.rig.play("au", .4); L.cam.shake = .4; var r := Ruka.new(); add_child(r); r.sevreni = 1.0; r.scale = Vector3.ONE * .35; r.rotation = Vector3(0, -PI / 2, PI / 2); r.position = Vector3(.4, 1.0, _d[i][0].position.z)
 	var tw := create_tween(); tw.tween_property(r, "position:x", -1.7, .12).set_ease(Tween.EASE_OUT); tw.tween_property(r, "position:x", .6, .5).set_trans(Tween.TRANS_ELASTIC); tw.tween_callback(r.queue_free)
-	if Game.diff == 2: h.hearts -= 1; h.hits += 1; L.hud.refresh(); if h.hearts <= 0: h.konec()
+	h.ztrata(2)
 	L.wrong(self); if not get_meta("rada", false): set_meta("rada", true); L.jiskra_say("lez_4")

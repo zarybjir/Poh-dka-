@@ -53,14 +53,14 @@ func tick(dt: float) -> void:
 			e[3] = true; if Game.diff > 0: create_tween().tween_property(e[0], "rotation:y", 0.0, .8).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 			else: e[0].rotation.y = .9; create_tween().tween_property(e[0], "rotation:y", 0.0, .6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 			Zvuk.play("nitka", .5); if e[2] == "nahore": L.jiskra_say("guma_2", true)
-		for h in L.hraci:
+		for h in L.pesi():
 			if h in e[4] or h.dead or absf(h.global_position.x - e[1]) > .34: continue
 			var y := h.global_position.y - global_position.y
 			if (e[2] == "nahore" and not h.crouch and y < .8) or (e[2] == "dole" and y < .34): e[4].append(h); _rana(h, e)
 	if zb < .06: _konec()
 func _rana(h: Hrac, e: Array) -> void:
 	mez -= 1.3; Zvuk.play("au"); e[0].rotation.y = .35; create_tween().tween_property(e[0], "rotation:y", 0.0, .7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); L.burst(h.global_position + Vector3.UP * .7, Color("7fcf5a"), 14, "list")
-	if Game.diff == 0: h.rig.play("au", .5); h.rig.squash(.3); L.cam.shake = .3
+	if h.um <= 0: h.rig.play("au", .5); h.rig.squash(.3); L.cam.shake = .3
 	else: h.hurt(h.global_position + Vector3(.5, 0, 0))
 ## Návrat ke kašně: vlak, koleje i větve se vrátí na začátek.
 func respawn() -> void:

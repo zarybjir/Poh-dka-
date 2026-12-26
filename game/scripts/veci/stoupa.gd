@@ -20,9 +20,9 @@ func tick(dt: float) -> void:
 	var niz := 1e9; for h in L.hraci: if not h.dead: niz = minf(niz, h.global_position.y)
 	if niz > 1e8: bezi = false; Zvuk.music(Game.WORLDS[L.world]); return
 	var od := niz - y; var k: float = 1.7 if od > 4.0 else (Hra.diff(.25, .7, 1.0) if od < 1.3 else 1.0); y = minf(float(p.y1), y + float(p.get("rychlost", .7)) * Hra.diff(.55, .85, 1.1) * k * dt); L.cam.shake = maxf(L.cam.shake, .07); Zvuk.loop("lavina", .5)
-	for h in L.hraci:
+	for h in L.pesi():
 		if h.dead or h.global_position.y > y - .02: continue
-		Zvuk.play("au"); L.burst(h.global_position + Vector3.UP * .4, Color(1, .6, .2), 20); if Game.diff > 0: h.hearts -= 1; h.hits += 1; L.hud.refresh()
+		Zvuk.play("au"); L.burst(h.global_position + Vector3.UP * .4, Color(1, .6, .2), 20); if h.um > 0: h.hearts -= 1; h.hits += 1; L.hud.refresh()
 		if h.hearts <= 0: h.konec()
 		elif L.parak(h): h.za(L.parak(h), false)
 		else: h.bubble(L.floor_pos(Vector3(p.zpet[0], 0, p.zpet[1])), false); y = float(p.y0); bezi = false; Zvuk.music(Game.WORLDS[L.world])

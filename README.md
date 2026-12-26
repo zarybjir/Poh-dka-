@@ -1,6 +1,6 @@
 # Ztracené barvy
 
-Pohádková 3D plošinovka s hádankami pro děti od 6 let a pro 1 až 3 hráče, s volitelnou vyšší obtížností. Pro Lenovo Legion Go S (SteamOS) a jiný Linux x86_64.
+Pohádková 3D plošinovka s hádankami pro děti od 6 let a pro 1 až 3 hráče, s vlastní obtížností pro každé dítě. Pro Lenovo Legion Go S (SteamOS) a jiný Linux x86_64.
 
 ![Ikona](game/ui/ikona.png)
 

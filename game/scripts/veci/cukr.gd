@@ -14,7 +14,7 @@ func setup() -> void:
 	for k in ["zornice_l", "zornice_p", "vicko_l", "vicko_p"]: _w[k] = oci.find_child(k, true, false)
 func uvnitr(h: Hrac) -> bool: var z: Array = p.zona; var g := h.global_position; return not h.dead and g.x > z[0] and g.x < z[2] and g.z > z[1] and g.z < z[3]
 func tick(dt: float) -> void:
-	var tam := L.hraci.filter(uvnitr); _c -= dt
+	var tam := L.pesi().filter(uvnitr); _c -= dt
 	if tam.is_empty() or L.finished or not on():
 		if _f != 0: _f = 0; Zvuk.music(Game.WORLDS[L.world])
 	elif not L.talking:
@@ -35,5 +35,5 @@ func _odrikej() -> void:
 	_f = 1; var l := Zvuk.say("cukr_1"); L.hud.pas("cukr_1", l); _c = Hra.diff(4.4, 3.6, randf_range(1.8, 4.2)); if l > .5: _c = l if Game.diff < 2 else minf(l, _c)
 func _videl(h: Hrac) -> void:
 	_f = 1; _c = 3.4; Zvuk.play("spatna_barva"); L.hud.pas("cukr_3", Zvuk.say("cukr_3")); L.cam.shake = .5
-	if Game.diff == 2: h.hearts -= 1; h.hits += 1; L.hud.refresh(); if h.hearts <= 0: h.konec(); return
+	if h.ztrata(2): return
 	h.bubble(L.floor_pos(Vector3(p.zpet[0], 0, p.zpet[1])), false)

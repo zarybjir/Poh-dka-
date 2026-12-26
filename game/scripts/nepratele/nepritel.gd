@@ -46,7 +46,7 @@ func _vynor() -> void:
 var _kap: Node3D
 func _process(_dt: float) -> void:
 	if _kap: _kap.visible = not _louze and not dead; _kap.position.y = _y + height + .42 + sin(t * 3.0) * .06; _kap.rotation.y = t * 1.6
-func pl() -> Hrac: return L.hrac(global_position)
+func pl() -> Hrac: return L.cil(global_position)
 func _ok(q: Vector3) -> bool: return absf(L.floor_at(q.x, q.z) - home.y) < .2 and L.is_floor(q.x, q.z) and _clear(q)
 func _clear(q: Vector3) -> bool:
 	for v in L.things: if (v is Bedna or v is Kasna or v is Kalisek or v is Sokl or v is Paka or (v is Brana and not v.open)) and Vector2(v.global_position.x - q.x, v.global_position.z - q.z).length() < radius + v.reach + .25: return false

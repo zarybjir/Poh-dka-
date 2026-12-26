@@ -1218,5 +1218,49 @@
  "kap_4b": {
   "kdo": "kankal",
   "text": "Škrt! Kdepak, žádný konec. Pokračování příště!"
+ },
+ "bk_1": {
+  "kdo": "jiskra",
+  "text": "Rozdělila se na tři! Jen ta pravá visí na nitkách."
+ },
+ "bk_2": {
+  "kdo": "jiskra",
+  "text": "Vyskočila do nebe! Uteč z jejího stínu."
+ },
+ "bv_1": {
+  "kdo": "jiskra",
+  "text": "Teď bublinu vrací! Odpal ji znovu."
+ },
+ "bv_2": {
+  "kdo": "jiskra",
+  "text": "Ze země stříká voda! Z modrých kruhů rychle pryč."
+ },
+ "bd_1": {
+  "kdo": "jiskra",
+  "text": "Země se rozpaluje! Najdi pruh, který nehoří."
+ },
+ "bd_2": {
+  "kdo": "jiskra",
+  "text": "Zhaslo světlo! Drak dupe dvakrát, tak dvakrát vyskoč."
+ },
+ "br_1": {
+  "kdo": "jiskra",
+  "text": "Teď se od zdi odrazí! Uhni dvakrát."
+ },
+ "br_2": {
+  "kdo": "jiskra",
+  "text": "Celý zamrzl. Vyber prázdnou modrou skleničku a vezmi mu tu zimu."
+ },
+ "bn_1": {
+  "kdo": "kankal",
+  "text": "Já už bojovat nebudu. Nikdy jsem nechtěl. Prosím, vyber správnou barvu."
+ },
+ "bn_2": {
+  "kdo": "vypravec",
+  "text": "Na co se čeká? Dodělej to! Hned!"
+ },
+ "vez_1": {
+  "kdo": "jiskra",
+  "text": "Menší se může svézt! U kamaráda podrž tlačítko a vezmi ho na záda."
  }
 }

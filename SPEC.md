@@ -21,7 +21,10 @@ Každá postava visí na nitkách role, kterou jí Vypravěč napsal. Děti ji v
 - Nepřátelé: kaňka, létavka (inkoustový netopýr), pichlouš (ostny, nedá se na něj dupnout), plivník (stojí a plive), tlustokaňka (rozdělí se), kalamářník (kalamář se štítem zepředu). Zahnaný nepřítel se změní v motýla nebo květinu.
 - Světy, každý 3 úrovně, třetí končí bossem: 1 Perníkový les (Velká kaňka), 2 Vodníkův mlýn (vodník Brčál), 3 Dračí jeskyně (drak Škvárek), 4 Ledové království (král Rampouch), 5 Inkoustový zámek (Kaňkal).
 - Hádanky: desky a bedny, páky v kombinaci, barvy a míchání, opakování melodie, tvary do otvorů, počítání, doplnění řady, zrcadla a paprsek, posuv po ledu, ozubená kola, vybarvení všech políček jedním tahem, slovní hádanky sovy s obrázkovou odpovědí, úkoly pro postavy.
-- Obtížnost: Pohádka (6 let: 5 srdíček, pád nic nestojí, pomalí a řidší nepřátelé, kratší hádanky, automatické nápovědy, přichytávání směru), Dobrodružství (4 srdíčka), Hrdina (3 srdíčka, pád stojí srdíčko, více a rychlejší nepřátelé, delší hádanky). Hra nikdy nekončí, návrat je ke kašně barev (kontrolní bod).
+- Obtížnost má každé dítě svou, volí se na kartě postavy a hra si ji pamatuje. Nejmenší (od 3 let): srdíčka neubývají, postava sama přeskočí mezeru i schod, na kraji propasti se zastaví, nepřátelé jdou po starších. Pohádka (od 6): 5 srdíček, pád nic nestojí, automatické nápovědy. Dobrodružství (od 8): 4 srdíčka, pád jedno stojí. Hrdina (od 10): 3 srdíčka.
+- Hádanky, nepřátelé a bossové se řídí nejvyšším zvoleným stupněm (`Game.diff`), tresty a pomoc stupněm dítěte (`Hrac.um`, `Hrac.po`, `Hrac.ztrata`). Hra nikdy nekončí, návrat je ke kašně barev.
+- Nošení: podržením „použít“ u kamaráda se menší vyhoupne většímu na záda. Větší s ním běhá, skáče a plazí se, má sílu dvou na těžkou bednu. Menší ze zad mává štětcem, míchá plácnutím a seskočí skokem.
+- Ovládání: každý hráč si vybere ovladač a jeho rozložení (Xbox: A dole, Nintendo: A vpravo), na obrazovce Ovládání nebo při výběru postavy. Hra si rozložení pamatuje podle ovladače.
 - Dva a tři hráči: každý nese jednu základní barvu, míchá se plácnutím. Dveře pro všechny, dvojité desky a těžké bedny jeden hráč nezvládne.
 - Vše důležité je namluvené, protože šestileté dítě nemusí číst. Nápovědu lze vyvolat tlačítkem.
 
@@ -60,3 +63,6 @@ Každá postava visí na nitkách role, kterou jí Vypravěč napsal. Děti ji v
 - 2026-12-26: Úkoly postav vycházejí z příběhu a každý dá střípek (přání uživatele). Původní úkoly typu „najdi mrkev“ zrušeny.
 - 2026-12-26: Ve více hráčích je spolupráce nutná (přání uživatele).
 - 2026-12-26: Hlasy z Gemini TTS (`tools/zvuk/gemini.py`), schválené poslechem. Podmínky Gemini API (znění od 23. 3. 2026) zakazují použití v aplikacích pro děti do 18 let a neříkají, zda to platí i pro předem namluvené soubory. Uživatel o tom ví a rozhodl hlasy zveřejnit. Hra službu za běhu nevolá. Náhradní cesta: `tools/zvuk/hlasy.py` (Supertonic 3), nahrávky jsou v commitu c9c6a68.
+- 2026-12-26: Každé dítě má vlastní obtížnost a starší můžou mladší nést na zádech (přání uživatele). Hádanky se řídí nejstarším, protože je řeší on; mladší dostane pomoc a netrestá se.
+- 2026-12-26: Každý hráč si volí ovladač a rozložení Xbox nebo Nintendo (přání uživatele). Kdo se přidá pravým tlačítkem, má rozložení Nintendo nastavené rovnou.
+- 2026-12-26: Souboj s bossem má tři dějství, každé změní pravidla. Dřív boss opakoval jeden vzorec až do konce.

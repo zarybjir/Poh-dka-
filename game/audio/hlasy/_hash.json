@@ -47,6 +47,18 @@
 "hash": "87d981535f58c6ad",
 "zdroj": "gemini"
 },
+"bd_1": {
+"cer": 0.0,
+"delka": 4.07,
+"hash": "10d58bec3b95c909",
+"zdroj": "gemini"
+},
+"bd_2": {
+"cer": 0.0,
+"delka": 5.23,
+"hash": "e9f2157e7aa2dfa1",
+"zdroj": "gemini"
+},
 "bedna_dva": {
 "cer": 0.0,
 "delka": 3.23,
@@ -59,10 +71,46 @@
 "hash": "36beaa78863f9b40",
 "zdroj": "gemini"
 },
+"bk_1": {
+"cer": 0.0,
+"delka": 4.21,
+"hash": "e2b8fd60c730ce67",
+"zdroj": "gemini"
+},
+"bk_2": {
+"cer": 0.0,
+"delka": 3.35,
+"hash": "2705eb1d55d8bb83",
+"zdroj": "gemini"
+},
+"bn_1": {
+"cer": 0.0,
+"delka": 6.77,
+"hash": "f4f1f7792c10b68c",
+"zdroj": "gemini"
+},
+"bn_2": {
+"cer": 0.0,
+"delka": 3.31,
+"hash": "e56893aea4800a31",
+"zdroj": "gemini"
+},
 "boss4_barva": {
 "cer": 0.0,
 "delka": 4.44,
 "hash": "c2268973b5c48ab3",
+"zdroj": "gemini"
+},
+"br_1": {
+"cer": 0.0,
+"delka": 2.89,
+"hash": "c5468d29c17f2175",
+"zdroj": "gemini"
+},
+"br_2": {
+"cer": 0.0,
+"delka": 5.48,
+"hash": "71dda7fbf16ff53b",
 "zdroj": "gemini"
 },
 "brat_1": {
@@ -99,6 +147,18 @@
 "cer": 0.0,
 "delka": 4.71,
 "hash": "64bb117cbfecc770",
+"zdroj": "gemini"
+},
+"bv_1": {
+"cer": 0.0,
+"delka": 2.72,
+"hash": "da69aad11c050b97",
+"zdroj": "gemini"
+},
+"bv_2": {
+"cer": 0.0,
+"delka": 3.97,
+"hash": "5ded50f37431c403",
 "zdroj": "gemini"
 },
 "cukr_1": {
@@ -1725,6 +1785,12 @@
 "cer": 0.0,
 "delka": 5.93,
 "hash": "6c700a8f39698c07",
+"zdroj": "gemini"
+},
+"vez_1": {
+"cer": 0.0,
+"delka": 5.67,
+"hash": "024cbdd83edf9b05",
 "zdroj": "gemini"
 },
 "visi_jiskra": {

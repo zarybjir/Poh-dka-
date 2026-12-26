@@ -202,7 +202,7 @@ func _process(dt: float) -> void:
 	if Game.diff == 0 and hint != "" and not talking: _stuck += dt; if _stuck > 75: _stuck = 0; ask_hint()
 ## Kamera sleduje střed mezi hráči a podle rozestupu se oddálí. Kdo zůstane mimo obraz, toho bublina odnese k ostatním.
 func _sleduj(dt: float) -> void:
-	var zivi := hraci.filter(func(h): return not h.dead)
+	var zivi := hraci.filter(func(h): return not h.dead and h.nosic == null)
 	if hraci.size() == 1:
 		if not player.dead: cam.target = cam.target.lerp(player.global_position + player.dir * (.8 if not player.frozen else 0.0), 1.0 if time < .1 else minf(1, dt * 6.0))
 		return
@@ -227,7 +227,7 @@ func postup(p: Vector3) -> float: return _dal.get(Vector2i(floori(p.x), floori(p
 ## Nejbližší jiný hráč, který není v bublině.
 func parak(h: Hrac) -> Hrac:
 	var b: Hrac = null
-	for q in hraci: if q != h and not q.dead and (b == null or q.global_position.distance_to(h.global_position) < b.global_position.distance_to(h.global_position)): b = q
+	for q in hraci: if q != h and not q.dead and q.nosic == null and (b == null or q.global_position.distance_to(h.global_position) < b.global_position.distance_to(h.global_position)): b = q
 	return b
 func vidno(p: Vector3) -> bool: var q := p - cam.target; return absf(q.dot(Kamera.right())) < 7.0 and absf(q.dot(Kamera.up_dir())) < 6.0
 ## Všichni hráči se vrátí ke kašně.
@@ -242,6 +242,16 @@ func hrac(p: Vector3) -> Hrac:
 	var b: Hrac = null; var bd := 1e9
 	for h in hraci: var d := h.global_position - p; var l := Vector2(d.x, d.z).length() + absf(d.y) * 2.0 + (1000.0 if h.dead else 0.0); if l < bd: bd = l; b = h
 	return b
+## Koho si vybere nepřítel: nejmenších si všímá, až když nikdo starší není poblíž.
+func cil(p: Vector3) -> Hrac:
+	if hraci.size() == 1: return player
+	var b: Hrac = null; var bd := 1e9
+	for h in pesi(): var l := h.global_position.distance_to(p) + (1000.0 if h.dead else 0.0) + (6.0 if h.um < 0 else 0.0); if l < bd: bd = l; b = h
+	return b if b else player
+## Hráči, které nikdo nenese.
+func pesi() -> Array[Hrac]:
+	var a: Array[Hrac] = []; for h in hraci: if h.nosic == null: a.append(h)
+	return a
 func u(p: Vector3, r: float) -> bool: return hraci.any(func(h): return not h.dead and h.global_position.distance_to(p) < r)
 func mraz(v: bool) -> void: for h in hraci: h.frozen = v
 func _physics_process(_dt: float) -> void:
@@ -430,6 +440,7 @@ func finish() -> void:
 func ended() -> void: pass
 
 # ---------------------------------------------------------------- porost a voda
+const NIZKE := ["trs_travy", "trs_kytky", "trs_jetel", "kaminky", "papirky"]
 func _scatter() -> void:
 	var r := RandomNumberGenerator.new(); r.seed = hash(id); var pos := {}; var big: Array[Vector2] = []
 	var put := func(list: Array, x: float, y: float, z: float, s: float):
@@ -443,17 +454,20 @@ func _scatter() -> void:
 		if tall_ok and near_floor > 1.2 and r.randf() < .42 and big.all(func(q): return q.distance_to(p) > 2.3) and not _reserved(p, 2.6): big.append(p); put.call(styl.daleko, p.x, h - .05, p.y, 1.0)
 		elif r.randf() < .30 and not _reserved(p, 1.2): put.call(styl.blizko, p.x, h - .02, p.y, 1.0)
 		if r.randf() < styl.get("hustota_venku", .5): put.call(styl.trava, c.x + r.randf(), h, c.y + r.randf(), 1.0)
+	# v aréně bosse rostou jen nízké věci, aby nezakryly varovné kruhy
+	var bo: Boss = get("boss_"); var bs := Vector2(1e6, 0); var nizke: Array = styl.trava.filter(func(q): return q[0] in NIZKE)
+	if bo: bs = Vector2(bo.p.stred[0], bo.p.stred[1]) if bo.p.has("stred") else Vector2(bo.position.x, bo.position.z)
 	keys = ter.cells.keys(); keys.sort()
 	for c: Vector2i in keys:
-		var e: Array = ter.cells[c]
+		var e: Array = ter.cells[c]; var li: Array = nizke if bo and Vector2(c).distance_to(bs) < float(bo.p.r) + 1.0 else styl.trava
 		if e[1] != 0 or r.randf() > styl.get("hustota", .55): continue
 		var flat := true; for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: if ter.cells.get(c + d, [e[0], 1 if world != 3 else 0])[0] != e[0]: flat = false
 		for n in (r.randi() % 3 + 1 if flat else 1):
-			var p := Vector2(c.x + r.randf_range(.15, .85), c.y + r.randf_range(.15, .85)); if not _reserved(p, .75): put.call(styl.trava, p.x, e[0], p.y, 1.0)
+			var p := Vector2(c.x + r.randf_range(.15, .85), c.y + r.randf_range(.15, .85)); if not _reserved(p, .75) and not li.is_empty(): put.call(li, p.x, e[0], p.y, 1.0)
 	for k in pos:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = Mats.mesh(k[0]); mm.instance_count = pos[k].size()
 		for i in pos[k].size(): mm.set_instance_transform(i, pos[k][i])
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; if k[0] in ["trs_travy", "trs_kytky", "trs_jetel", "kaminky", "papirky"]: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.layers = Odraz.BEZ
+		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; if k[0] in NIZKE: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.layers = Odraz.BEZ
 		ter.add_child(mi)
 func _reserved(p: Vector2, r: float) -> bool:
 	for k in _keep: if k.distance_to(p) < r: return true

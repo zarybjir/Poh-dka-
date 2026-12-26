@@ -17,6 +17,7 @@ static func run(m: Main) -> void:
 	var n := 0
 	for s: String in Game.args.get("mista", "%s:%s" % [Game.args.get("x", str(l.start_p.x)), Game.args.get("z", str(l.start_p.z))]).split(","):
 		var q := s.split(":"); var x := float(q[0]); var z := float(q[1]); l.player.global_position = Vector3(x, float(q[2]) if q.size() > 2 else maxf(l.floor_at(x, z), -3.0), z); l.player.inv = 99; l.player.frozen = true; l.player.set_physics_process(false); l.player.rig.visible = true; l.cam.jump_to(l.player.global_position); l.cam.target = l.player.global_position
+		if Game.args.has("vez") and l.hraci.size() > 1: l.hraci[1].global_position = l.player.global_position; l.player.vezmi(l.hraci[1])
 		if Game.args.has("hadanka"): Game.test = false; l.hud.ask(Game.args.hadanka, Hadanky.H[Game.args.hadanka], 1.0)
 		if Game.args.has("lampa") and not l.lamps.is_empty(): l.lamps[0].global_position = l.player.global_position + Vector3(.5, .4, 0)
 		await m.get_tree().create_timer(float(Game.args.get("cas", ".7"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_%d.png" % n if n > 0 else ".png")); print("KRESLENI ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " volání, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, " tis. trojúhelníků, paměť ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576, " MB"); n += 1
@@ -35,21 +36,52 @@ static func _projdi(b: Bot) -> void:
 	await b.wait(.2); if Game.args.has("pouzij"): var u: PackedStringArray = Game.args.pouzij.split(":"); await b.use(float(u[0]), float(u[1]))
 	for s: String in Game.args.chuze.split(","): var q := s.split(":"); await b.go(float(q[0]), float(q[1]))
 static func _bot(m: Main, l: Level) -> void:
-	var b := Bot.new(); b.L = l; l.add_child(b); if float(Game.args.get("od", "0")) > 1.0: RenderingServer.render_loop_enabled = false
+	var b := Bot.new(); b.L = l; l.add_child(b); if Game.args.has("snimky"): RenderingServer.render_loop_enabled = false
 	await m.get_tree().create_timer(.3).timeout
 	if Game.args.has("snimky"): _shots(m, l)
-	l.solve(b); var t0 := Time.get_ticks_msec(); var lim := float(Game.args.get("limit", "900"))
+	if Game.args.has("udalosti"): l.priznak.connect(func(k): print("res://ud %.1f %.0f %s" % [l.time, l.player.global_position.x, k]))
+	if Game.args.has("jen_boss"):      # zkouška samotného souboje
+		var bo: Boss = l.get("boss_"); for h in l.hraci: h.global_position = l.floor_pos(bo.c + Vector3(-3.0, 0, h.por)) + Vector3.UP * .1; h.safe = h.global_position
+		for q in ["r", "b", "y"]: l.player.zas[q] = 3
+		b.boss(bo)
+	else: l.solve(b)
+	var t0 := Time.get_ticks_msec(); var lim := float(Game.args.get("limit", "900"))
 	while not l.finished and b.fail == "" and l.time < lim: await m.get_tree().physics_frame
-	b.release(); if l.has_node("stin"): print("VYSLEDEK hracu=%d bublin=%d preneseno=%d" % [l.hraci.size(), l.get_node("stin").bubliny, b.preneseno])
+	b.release(); if l.has_node("stin"): print("VYSLEDEK hracu=%d bublin=%d preneseno=%d neseni=%d" % [l.hraci.size(), l.get_node("stin").bubliny, b.preneseno, l.get_node("stin").neseni])
 	print("VYSLEDEK %s obtiznost=%d %s cas=%.0f s pady=%d zasahy=%d dobito=%d pismena=%d kapky=%d/%d skutecny=%.0f s %s" % [l.id, Game.diff, "OK" if l.finished else "CHYBA", l.time, l.player.falls, l.player.hits, b.dobito, l.letters.size(), l.drops_n, l.drops_all, (Time.get_ticks_msec() - t0) / 1000.0, b.fail]); m.get_tree().quit(0 if l.finished else 1)
 static func _shots(m: Main, l: Level) -> void:
 	var i := 0; var od := float(Game.args.get("od", "0")); var do_ := float(Game.args.get("do", "9999"))
 	while is_instance_valid(l):
-		RenderingServer.render_loop_enabled = l.time >= od - .6      # do začátku focení se nekreslí
+		RenderingServer.render_loop_enabled = false      # kreslí se jen těsně před snímkem
 		await m.get_tree().create_timer(float(Game.args.get("krok", "8")) if l.time >= od else .05).timeout
 		if not is_instance_valid(l) or l.time < od: continue
 		if l.time > do_: m.get_tree().quit(); return
+		RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [Game.args.snimky, l.id, i], .85); i += 1
+## Zkouška ovladačů s vloženými stisky: --obrazovka=ovladace
+static func _ovladace(m: Main) -> void:
+	Vstup.zkusebni = ["joy0", "joy1"]; var t := m.get_tree()
+	var tl := func(j: int, b: int, n := true): var e := InputEventJoypadButton.new(); e.device = j; e.button_index = b; e.pressed = n; Input.parse_input_event(e); Input.flush_buffered_events()
+	var over := func(co: String, ok: bool): print("res://ovl ", "OK     " if ok else "CHYBA  ", co)
+	Game.posledni = "joy0"; Game.dej_rozlozeni(0, "x"); Game.dej_rozlozeni(1, "x"); var v := Vyber.new(); m.add_child(v); await t.create_timer(.5).timeout
+	over.call("první hráč má ovladač 1", v.hr.size() == 1 and v.hr[0].d == "joy0")
+	Game.posledni = "joy1"; tl.call(1, JOY_BUTTON_B); await t.create_timer(.1).timeout
+	over.call("druhý se přidal pravým tlačítkem a má Nintendo", v.hr.size() == 2 and v.hr[1].d == "joy1" and Game.rozlozeni(1) == "n" and Game.rozlozeni(0) == "x")
+	tl.call(1, JOY_BUTTON_B, false); await t.create_timer(.1).timeout; over.call("po puštění zůstal ve hře", v.hr.size() == 2)
+	tl.call(0, JOY_BUTTON_Y); await t.create_timer(.1).timeout; tl.call(0, JOY_BUTTON_Y, false); await t.create_timer(.1).timeout
+	over.call("první přepnul rozložení na Nintendo", Game.rozlozeni(0) == "n" and v.hr.size() == 2)
+	tl.call(0, JOY_BUTTON_X); await t.create_timer(.1).timeout; tl.call(0, JOY_BUTTON_X, false); await t.create_timer(.1).timeout
+	over.call("a zpátky na Xbox", Game.rozlozeni(0) == "x"); var u0: int = v.hr[1].u
+	tl.call(1, JOY_BUTTON_DPAD_UP); await t.create_timer(.1).timeout; tl.call(1, JOY_BUTTON_DPAD_UP, false); await t.create_timer(.1).timeout
+	over.call("druhý si zvýšil obtížnost jen sobě", v.hr[1].u == u0 + 1 and v.hr[0].u == Game.stupen(v.hr[0].h))
+	tl.call(0, JOY_BUTTON_A); await t.create_timer(.2).timeout; tl.call(0, JOY_BUTTON_A, false); over.call("A na prvním ovladači spustí hru dvěma", Game.hraci.size() == 2 and not is_instance_valid(v))
+	var a := Vstup.new("joy0"); var b := Vstup.new("joy1"); tl.call(0, JOY_BUTTON_A); tl.call(1, JOY_BUTTON_A); a.tick(); b.tick()
+	over.call("dolní tlačítko: Xbox skáče, Nintendo dřepí", a.ted("skok") and not a.ted("drep") and b.ted("drep") and not b.ted("skok")); tl.call(0, JOY_BUTTON_A, false); tl.call(1, JOY_BUTTON_A, false)
+	tl.call(1, JOY_BUTTON_Y); a.tick(); b.tick(); over.call("horní tlačítko: Nintendo mávne štětcem", b.ted("stetec") and not b.ted("pouzit")); tl.call(1, JOY_BUTTON_Y, false)
+	tl.call(1, JOY_BUTTON_B); over.call("nabídky potvrzuje pravé A z ovladače Nintendo", Input.is_action_pressed("ui_accept") and Input.is_action_pressed("skok") and not Input.is_action_pressed("ui_cancel")); tl.call(1, JOY_BUTTON_B, false)
+	tl.call(0, JOY_BUTTON_B); over.call("a na Xboxu totéž tlačítko znamená zpět", Input.is_action_pressed("ui_cancel") and not Input.is_action_pressed("skok")); tl.call(0, JOY_BUTTON_B, false)
+	var o := Ovladani.new(func(): pass); m.add_child(o); await t.process_frame; Game.posledni = "joy1"; var d0: String = Game.hraci[0].d; var z: Array = Vstup.zarizeni(); var cil: String = z[(z.find(d0) + 1) % z.size()]; o._dalsi(0)
+	over.call("výměna zařízení: %s → %s, nikdo nemá stejné" % [d0, Game.hraci[0].d], Game.hraci[0].d == cil and Game.hraci[0].d != Game.hraci[1].d); t.quit()
 ## Projde nabídky skutečnými stisky tlačítek ovladače a z každého kroku uloží snímek: --kroky=a,a,dolu,cekej3,...
 static func _pruchod(m: Main) -> void:
 	m.menu(); var i := 0; var B := {"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y, "dolu": JOY_BUTTON_DPAD_DOWN, "nahoru": JOY_BUTTON_DPAD_UP, "vlevo": JOY_BUTTON_DPAD_LEFT, "vpravo": JOY_BUTTON_DPAD_RIGHT, "start": JOY_BUTTON_START, "lb": JOY_BUTTON_LEFT_SHOULDER}
@@ -74,6 +106,7 @@ static func screen(m: Main) -> void:
 	var k: Node
 	match Game.args.obrazovka:
 		"pruchod": _pruchod(m); return
+		"ovladace": Game.test = true; _ovladace(m); return
 		"ikony": Fotograf.ikony(m); return
 		"sceny": Fotograf.sceny(m); return
 		"zaver": k = Kniha.new(); k.start_ = "zaver"
@@ -83,7 +116,10 @@ static func screen(m: Main) -> void:
 		"satna": k = Kniha.new(); k.start_ = "satna"
 		"album": k = Kniha.new(); k.start_ = "album"; Game.save.stranky = ["u11", "u12", "u21", "u23", "u31"]; Game.save.kapky = 340; Game.save.zapnuto = ["duha"]
 		"stripky": k = Kniha.new(); k.start_ = "stripky"; Game.save.stripky = ["u11", "u12", "u13", "u21", "u22"]
-		"vyber": k = Vyber.new()
+		"ovladani": Vstup.zkusebni = ["joy0", "joy1"]; Game.hraci = [{"h": "anicka", "d": "joy0"}, {"h": "kubik", "d": "joy1"}, {"h": "lucinka", "d": "kb1"}]; Game.dej_rozlozeni(1, "n"); k = Titul.new(); var c := CanvasLayer.new(); c.layer = 50; m.add_child(c); var cc := Control.new(); cc.theme = Ui.theme(); Ui.full(cc); c.add_child(cc); Ui.center(cc, Ovladani.new(func(): return))
+		"vyber":
+			Game.hraci = [{"h": "anicka", "d": "kb1"}, {"h": "lucinka", "d": "kb2"}]; Game.save.vek = {"anicka": 1, "lucinka": -1}; k = Vyber.new()
+			if Game.args.has("ovl"): Game.hraci = []; Vstup.zkusebni = ["joy0"]; Game.posledni = "joy0"
 		"nastaveni": k = Titul.new(); var c := CanvasLayer.new(); c.layer = 50; m.add_child(c); c.add_child(Ui.settings(func(): return))
 		"uvod": k = Kniha.new(); k.start_ = "uvod"
 		_: Game.save.zaver = Game.args.has("zaver_po"); k = Titul.new()

@@ -50,14 +50,14 @@ func _vyrost(v: float) -> void:
 		for h in na: if h.global_position.y < global_position.y + k + .1: h.global_position.y = global_position.y + k + .02; h.velocity.y = maxf(0.0, h.velocity.y), o, v, .4)
 func tick(_dt: float) -> void:
 	if bar == "r" and not moving:
-		for h in L.hraci:
+		for h in L.pesi():
 			var d := h.global_position - global_position
 			if Vector2(d.x, d.z).length() < .75 and d.y > .7 and d.y < 1.5 and h.velocity.y <= .5 and not h.dead: h.bounce(11.0); Zvuk.play("skok_houba", 1.15); pop(1.1); Game.rumble(.2, .3, .12)
 	if bar == "p" and not moving: m.position.y = .18 + sin(t * 2.0) * .05
 	if _rol: _rol.visible = near(4.0, 2.0) and not moving
 ## Těžká bedna se hne, jen když se do ní stejným směrem opřou dva.
 func _unesou(ax: Vector3i, q: Hrac) -> bool:
-	if not tezka(): return true
+	if not tezka() or q._jezdec(): return true      # kdo nese kamaráda, má sílu dvou
 	_tlaci[q] = [L.time, ax]; for h in _tlaci: if h != q and is_instance_valid(h) and _tlaci[h][1] == ax and L.time - _tlaci[h][0] < .3: return true
 	if not L.get_flag("_r_bedna_dva"): L.jiskra_say("bedna_dva", true)
 	return false

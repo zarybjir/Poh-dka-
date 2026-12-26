@@ -1,6 +1,6 @@
-**Ztracené barvy** je pohádková 3D plošinovka s hádankami pro děti od 6 let, pro jednoho až tři hráče u jedné obrazovky. Skřítek Kaňkal rozlil v knize pohádek inkoust a barvy zmizely. Anička, Kubík a Lucinka je vracejí kouzelným štětcem.
+**Ztracené barvy** je pohádková 3D plošinovka s hádankami pro děti od 6 let, s mladším sourozencem i od 3, pro jednoho až tři hráče u jedné obrazovky. Skřítek Kaňkal rozlil v knize pohádek inkoust a barvy zmizely. Anička, Kubík a Lucinka je vracejí kouzelným štětcem.
 
-5 světů, 15 úrovní, 5 soubojů s bossy, tajné stránky, bonusy a 3 obtížnosti.
+5 světů, 15 úrovní, 5 soubojů s bossy, tajné stránky, bonusy a 4 obtížnosti. Každé dítě má svou.
 
 ## Instalace (SteamOS, Lenovo Legion Go S, Steam Deck, jiný Linux x86_64)
 V režimu plochy otevřít Konsole a vložit:
@@ -29,9 +29,19 @@ Verze vydané před 25. 12. 2026 to ještě neumějí, je potřeba je jednou zno
 | Rozhlédnutí | pravá páčka | |
 | Pauza | ☰ | Esc, P |
 
-Obtížnost se vybírá na začátku a v Nastavení ji lze kdykoli změnit.
+Tabulka platí pro rozložení Xbox (A dole). V rozložení Nintendo je A vpravo, B dole, X nahoře a Y vlevo. Ovladač i rozložení si každý hráč zvolí v Ovládání, rozložení také tlačítkem X nebo Y při výběru postavy.
 
-Další hráč se připojí na obrazovce „Kdo bude hrát?“ tlačítkem A na druhém ovladači, na klávesnici mezerníkem (WASD) nebo klávesou Enter (šipky).
+## Víc dětí různého věku
+Na obrazovce „Kdo bude hrát?“ se další hráč přidá tlačítkem A na svém ovladači, na klávesnici mezerníkem (WASD) nebo klávesou Enter (šipky). Doleva a doprava mění postavu, nahoru a dolů obtížnost:
+
+| Stupeň | Co znamená |
+|---|---|
+| Nejmenší (od 3 let) | srdíčka neubývají, postava skáče přes mezery sama a na kraji se zastaví |
+| Pohádka (od 6 let) | 5 srdíček, pád nic nestojí |
+| Dobrodružství (od 8 let) | 4 srdíčka, pád jedno stojí |
+| Hrdina (od 10 let) | 3 srdíčka, nejtěžší hádanky |
+
+Hádanky a nepřátelé se řídí nejstarším hráčem. Starší může mladšího nést: u kamaráda podržet Y, menší se vyhoupne na záda. Seskočí skokem. Krátké Y je plácnutí, kterým se míchají barvy.
 
 ## Co není vyzkoušené
 Hra zatím neběžela na skutečném Legion Go S. Plynulost, ovladač a zvuk jsou ověřené jen na počítači bez grafické karty. Plynulosti pomůže Nastavení → Obraz → úsporný.

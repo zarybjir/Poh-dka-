@@ -55,6 +55,14 @@ var _bub: MeshInstance3D
 var ice := false
 var wind := Vector3.ZERO
 var falls := 0
+## Stupeň tohoto dítěte: -1 = nejmenší, 0 = Pohádka, 1 = Dobrodružství, 2 = Hrdina.
+var um: int:
+	get: return Game.stupen(kdo)
+func po(a: Variant, b: Variant, c: Variant) -> Variant: return [a, a, b, c][um + 1]
+var nosic: Hrac = null     # kdo tohoto hráče nese na zádech
+var _kam: Hrac = null      # kamarád, u kterého hráč drží tlačítko
+var _kam_t := 0.0
+var _vez_t := 0.0
 var hits := 0
 var _platv := Vector3.ZERO
 
@@ -66,7 +74,7 @@ func _ready() -> void:
 	if Game.bonus("boty"): bosa = 1e9
 	if L.hraci.size() > 1: _krouzek()
 	brush = Mats.model("stetec", true); (rig.n.dlan_p if rig.n.has("dlan_p") else rig).add_child(brush); set_color("")
-	max_hearts = Hra.diff(5, 4, 3); hearts = max_hearts
+	max_hearts = po(5, 4, 3); hearts = max_hearts
 	_bub = MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = .85; s.height = 1.7; _bub.mesh = s; var bm := ShaderMaterial.new(); bm.shader = preload("res://shaders/bublina.gdshader"); _bub.material_override = bm; _bub.position.y = .5; _bub.visible = false; _bub.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_bub)
 func set_color(c: String) -> void:
 	color = c; if c != "": saje = ""
@@ -106,7 +114,7 @@ var saje := ""             # prázdná sklenička, kterou má vybranou: tuhle ba
 func smichej(st: String, cil := "") -> Array:
 	var z: Array = Game.Z_CEHO.get(st, []); var c := color
 	if c == "" and saje in z: c = saje
-	elif c == "" and Game.diff == 0 and cil in z: c = z[1 - z.find(cil)]
+	elif c == "" and um <= 0 and cil in z: c = z[1 - z.find(cil)]
 	elif c == "" and saje != "" and saje != st and st != "": return [st, "", ""]
 	if c in z: return [z[1 - z.find(c)], c, ""]
 	if c == "" or c == st: return ["", st, ""]
@@ -159,13 +167,15 @@ func _exit_tree() -> void: Engine.time_scale = 1.0
 func _process(dt: float) -> void:
 	if bosa > 0.0:
 		bosa -= dt; if not Game.bonus("boty"): for k in ["bota_l", "bota_p"]: if rig.n.has(k): rig.n[k].visible = bosa <= 0.0
+	if _kr: _kr.visible = nosic == null
 	if brush: brush.rotation.x = lerpf(brush.rotation.x, 2.75 if _swing > 0.0 else 1.6, 1.0 - exp(-dt * 26.0))
 func _physics_process(dt: float) -> void:
 	vst.tick(); inv = maxf(0, inv - dt); _busy = maxf(0, _busy - dt); aktiv = lerpf(aktiv, Vector2(velocity.x, velocity.z).length() if not dead else 0.0, dt * .8)
 	if _za: _let(dt); return
+	if nosic: _vez(dt); return
 	if dead: if pal >= 0.0: _zavri()
 	if dead: return
-	_paleta(dt)
+	_paleta(dt); _drz_kam(dt)
 	if vst.ted("skok"): _buf = .15
 	_buf -= dt
 	var ctl := not frozen and _busy <= 0.0 and pal < .12
@@ -175,7 +185,9 @@ func _physics_process(dt: float) -> void:
 		# pomoc nesmí držet postavu čelem v překážce, když páčka míří kolem ní
 		var rovne := _assist(w); if not is_on_wall() or _push_t > 0.0 or rovne.normalized().dot(get_wall_normal()) > -.9: w = rovne
 	_op -= dt; var fl := is_on_floor() or _op > 0.0
-	if fl: _coy = .16 if Game.diff == 0 else .1
+	if fl: _dop = []
+	if um < 0 and ctl and fl and _grab == null and w.length() > .3 and not crouch: w = _veden(w)
+	if fl: _coy = po(.16, .1, .1)
 	else: _coy -= dt
 	# dřep
 	var want := ctl and vst.drzi("drep") and held == null and _grab == null
@@ -186,7 +198,9 @@ func _physics_process(dt: float) -> void:
 	var acc := (38.0 if fl else 20.0)
 	ice = fl and L.slippery(global_position)
 	if ice: acc = 5.0 if iv.length() > .1 else 2.2
-	hv = hv.move_toward(tv + (wind if not fl or wind.length() > 1.0 else Vector3.ZERO), acc * dt); velocity.x = hv.x; velocity.z = hv.z
+	hv = hv.move_toward(tv + (wind if not fl or wind.length() > 1.0 else Vector3.ZERO), acc * dt)
+	if um < 0 and not fl: hv = _navod(hv)
+	velocity.x = hv.x; velocity.z = hv.z
 	if w.length() > .15: dir = w.normalized()
 	# svislý pohyb
 	if _buf > 0 and _coy > 0 and ctl and not (crouch and _low()): jump()
@@ -214,9 +228,11 @@ func _assist(w: Vector3) -> Vector3:
 	if absf(d) < lim: a = q
 	return Vector3(cos(a), 0, sin(a)) * l
 func jump(v := JUMP) -> void:
+	_dop = []
+	if um < 0 and (L.hole_at(global_position.x + dir.x, global_position.z + dir.z) or _pod(global_position + dir * .9) < -1.5): _doskok(dir)
 	if bosa > 0.0: v *= 1.27
 	velocity.y = v; _vy = v; _buf = 0; _coy = 0; _air = .13; rig.squash(.22); Zvuk.play("skok", randf_range(.95, 1.08), -4); L.dust(global_position, 3)
-func bounce(v: float) -> void: velocity.y = v; _vy = 0; _coy = 0; _air = .13; rig.squash(.35)
+func bounce(v: float) -> void: _dop = []; velocity.y = v; _vy = 0; _coy = 0; _air = .13; rig.squash(.35)
 func _low() -> bool:
 	if not crouch: return false
 	var q := PhysicsShapeQueryParameters3D.new(); var s := SphereShape3D.new(); s.radius = .24; q.shape = s; q.transform.origin = global_position + Vector3(0, .74, 0); q.collision_mask = 1 | 8; q.exclude = [get_rid()]
@@ -272,7 +288,84 @@ func use() -> void:
 		if d.length() > .1: dir = d.normalized()
 		if t is Bedna: _grab = t; _grab_t = 0.0; _grab_kl = false; Zvuk.play("bedna_tlaceni", 1.2, -8); return
 		rig.play("pouzij", .35); t.use(self)
-	else: _placni()
+	else:
+		_kam = _jezdec(); _kam_t = 0.0
+		if _kam == null: _kam = _kamarad(1.6)
+# --- nošení na zádech: krátký stisk u kamaráda = plácnutí, podržení = menší se vyhoupne většímu na záda
+func _kamarad(r: float) -> Hrac:
+	for q in L.hraci: if q != self and not q.dead and q.nosic == null and not q.crouch and q.global_position.distance_to(global_position) < r: return q
+	return null
+func _jezdec() -> Hrac:
+	for q in L.hraci: if q.nosic == self: return q
+	return null
+func _drz_kam(dt: float) -> void:
+	if _kam == null: return
+	if not is_instance_valid(_kam) or _kam.dead or frozen: _kam = null; return
+	_kam_t += dt
+	if not vst.drzi("pouzit"): _kam = null; _placni()
+	elif _kam_t > .35:
+		var q := _kam; _kam = null
+		if q.nosic == self: q.slez(false)
+		elif q.global_position.distance_to(global_position) < 1.9:
+			if um < q.um: q.vezmi(self)
+			else: vezmi(q)
+func vezmi(q: Hrac) -> void:
+	if q == self or dead or q.dead or nosic or q.nosic or _jezdec() or q._jezdec() or crouch or q.crouch: return
+	if q.held: q.drop(false)
+	q._grab = null; q.nakres = null; q.nosic = self; q._vez_t = 0.0; q._col.disabled = true; q.process_physics_priority = 1; q.velocity = Vector3.ZERO
+	rig.play("zvedni", .3); rig.squash(.2); q.rig.squash(-.3); Zvuk.play("zvednuti"); Zvuk.play("spravne", 1.4, -10); L.burst(global_position + Vector3.UP, Color(1, .85, .3), 10, "hvezda")
+func _vez(dt: float) -> void:
+	if not is_instance_valid(nosic): nosic = null; _col.disabled = false; return
+	var n := nosic; _vez_t += dt; dir = n.dir; velocity = n.velocity
+	global_position = n.global_position - dir * (.30 if not n.crouch else .72) + Vector3.UP * ((.46 + n.rig._y) if not n.crouch else 0.0)
+	rig.rotation.y = n.rig.rotation.y; rig.pose = "bublina" if n.dead else ("sedi" if not n.crouch else "drep"); rig.speed = n.rig.speed if n.crouch else 0.0; rig.visible = n.rig.visible
+	if frozen or n.dead: return
+	_paleta(dt); _swing_upd(dt)
+	if (vst.ted("skok") or vst.ted("drep")) and not n.crouch: slez(true)
+	elif vst.ted("stetec"): swing()
+	elif vst.ted("pouzit"): n._placni()
+func slez(skok: bool) -> void:
+	if nosic == null: return
+	var n := nosic; nosic = null; process_physics_priority = 0; _col.disabled = false; global_position = n.global_position + Vector3.UP * .3; velocity = n.velocity; inv = maxf(inv, .6); reset_physics_interpolation()
+	if skok: velocity.y = 6.5; _vy = 0; _air = .13; rig.squash(.3); Zvuk.play("skok", 1.15, -4)
+## Výzva nad hlavou: [tlačítko, text]. Ukazuje se, jen když u sebe dva různě staří stojí, nebo krátce po naskočení.
+func vezeni() -> Array:
+	if dead or frozen or held or _grab: return []
+	if nosic: return ["skok", "seskočit"] if _vez_t < 3.0 else []
+	if _jezdec() or Vector2(velocity.x, velocity.z).length() > .4: return []
+	var q := _kamarad(1.4); if q == null or q.um == um or q._jezdec() or q.held or Vector2(q.velocity.x, q.velocity.z).length() > .4: return []
+	return ["pouzit", "podržet: vzít na záda" if um > q.um else "podržet: vyskočit na záda"]
+# --- pomoc nejmenším: přes schod a mezeru skočí postava sama, před propastí zastaví
+func _pod(q: Vector3, dolu := 14.0) -> float:
+	var r := PhysicsRayQueryParameters3D.create(q + Vector3.UP * 1.5, q + Vector3.DOWN * dolu, 1 | 8 | 16, [get_rid()]); var v := get_world_3d().direct_space_state.intersect_ray(r); return v.position.y - global_position.y if v else -99.0
+func _veden(w: Vector3) -> Vector3:
+	var d := w.normalized(); var a := _pod(global_position + d * .55)
+	if a > .3 and a < 1.3:
+		if is_on_wall() and not L.things.any(func(t): return t is Bedna and t.global_position.distance_to(global_position) < 1.5): _skoc_sam()      # do bedny se tlačí
+	elif a < -1.5:
+		var dira: bool = a < -13.0 or L.hole_at(global_position.x + d.x * .55, global_position.z + d.z * .55)
+		if not _doskok(d) and not (dira and _doskok(d, 4.5)): return Vector3.ZERO if dira else w      # na zem dole se dá seběhnout
+		if _pod(global_position + d * .2) < -1.5: _skoc_sam()      # odráží se až na hraně
+	return w
+func _skoc_sam() -> void: if _buf <= 0.0: jump(); _vy = 0
+## Najde místo dopadu ve směru d: [těleso, bod v jeho souřadnicích]. Skok nejmenších se na něj sám navede.
+var _dop := []
+func _doskok(d: Vector3, dolu := 1.4) -> bool:
+	_dop = []; var od := -1.0; var po_ := 0.0; var tel: Node3D = null; var y := 0.0
+	for i in 14:
+		var l := .9 + i * .25; var q := global_position + d * l; var r := PhysicsRayQueryParameters3D.create(q + Vector3.UP * 1.5, q + Vector3.DOWN * dolu, 1 | 8 | 16, [get_rid()]); var v := get_world_3d().direct_space_state.intersect_ray(r); var ok: bool = not v.is_empty() and v.normal.y > .7 and v.position.y - global_position.y < 1.0
+		if ok and od < 0.0: od = l; tel = v.collider; y = v.position.y
+		if ok and v.collider == tel: po_ = l
+		elif od > 0.0: break
+	if od < 0.0: return false
+	var c := global_position + d * minf(od + .7, (od + po_) * .5 + .1); c.y = y; _dop = [tel, tel.to_local(c)]; return true
+## Vodorovná rychlost, se kterou nejmenší doletí na místo dopadu.
+func _navod(hv: Vector3) -> Vector3:
+	if is_on_floor() or _dop.is_empty() or not is_instance_valid(_dop[0]): return hv
+	var c: Vector3 = (_dop[0] as Node3D).to_global(_dop[1]); var h := global_position.y - c.y; var vy := velocity.y; var tl: float
+	if vy > 0.0: tl = vy / G_UP + sqrt(maxf(0.0, 2.0 * (h + vy * vy / (2.0 * G_UP)) / G_DN))
+	else: tl = (vy + sqrt(maxf(0.0, vy * vy + 2.0 * G_DN * h))) / G_DN
+	var v := (c - global_position) / maxf(tl, .06); v.y = 0; return v.limit_length(6.6)
 func _nearest(f: Callable, r: float) -> Vec:
 	var best: Vec = null; var bd := r
 	for t in L.things:
@@ -341,15 +434,20 @@ func _stomp(pv: float) -> void:
 		var d: Vector3 = global_position - e.global_position
 		if d.y > e.height * .45 and d.y < e.height + .35 and Vector2(d.x, d.z).length() < e.radius + .32: bounce(9.0 if vst.drzi("skok") else 6.5); inv = maxf(inv, .25); e.stomped(self); return
 # --- zranění a návrat
+## Trest za chybu podle stupně dítěte. Vrátí true, když došla srdíčka.
+func ztrata(od := 1) -> bool:
+	if um < od: return false
+	hearts -= 1; hits += 1; L.hud.refresh(); if hearts <= 0: konec(); return true
+	return false
 func hurt(from: Vector3, dmg := 1) -> void:
-	if inv > 0 or dead or L.finished or frozen: return
-	hits += 1; hearts -= dmg; inv = Hra.diff(2.4, 1.8, 1.4); rig.play("au", .45); Zvuk.play("au"); Game.rumble(.4, .6, .2); L.cam.shake = .5; L.hud.refresh()
+	if inv > 0 or dead or L.finished or frozen or nosic: return
+	hits += 1; hearts -= dmg if um >= 0 else 0; inv = po(2.4, 1.8, 1.4); rig.play("au", .45); Zvuk.play("au"); Game.rumble(.4, .6, .2); L.cam.shake = .5; L.hud.refresh()
 	var d := global_position - from; d.y = 0; velocity = d.normalized() * 5.0 + Vector3.UP * 5.0; _busy = .22; _vy = 0; _grab = null
 	if held: drop(false)
 	if hearts <= 0: konec()
 func fell() -> void:
 	falls += 1; Zvuk.play("pad")
-	if Game.diff > 0 and inv <= 0.0: hearts -= 1; L.hud.refresh()     # hned po zásahu nebo po návratu pád srdíčko nestojí
+	if um > 0 and inv <= 0.0: hearts -= 1; L.hud.refresh()     # hned po zásahu nebo po návratu pád srdíčko nestojí
 	if hearts <= 0: konec()
 	elif L.parak(self) and not L.vidno(safe) and L.postup(safe) < L.postup(L.parak(self).global_position): za(L.parak(self), false)
 	else: bubble(safe, false)
@@ -369,13 +467,15 @@ func _let(dt: float) -> void:
 	_za_t += dt; var doba := 3.0 if _za_plne else 1.1; var k := smoothstep(0, 1, minf(1.0, _za_t / (doba * .8))); global_position = _za_a.lerp(_za.global_position + Vector3(-.5 + por * .35, 1.5 + sin(_za_t * 3.0) * .1, .35), k) + Vector3.UP * sin(k * PI) * 1.2
 	if _za_t > doba and (_za.is_on_floor() or _za_t > doba + 4.0): var s := _za.global_position; var s2 := _za.safe; _za = null; _z_bubliny(_za_plne); global_position = s + Vector3.UP * .35; safe = s if L.safe_at(s) else s2; reset_physics_interpolation()
 func _do_bubliny(kam := safe) -> void:
-	dead = true; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.enabled = true; h.global_position = kam
+	if nosic: nosic = null; process_physics_priority = 0
+	dead = true; _kam = null; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.enabled = true; h.global_position = kam
 	_bub.visible = true; rig.pose = "bublina"; rig.visible = true; _col.disabled = true; Zvuk.play("navrat")
 func _z_bubliny(plne: bool) -> void:
 	_bub.visible = false; dead = false; _col.disabled = false; inv = 1.5; velocity = Vector3.ZERO; _vy = 0; Zvuk.play("prasknuti"); if plne: hearts = max_hearts
 	reset_physics_interpolation(); L.hud.refresh()
 func _krouzek() -> void:
-	var q := MeshInstance3D.new(); var t := TorusMesh.new(); t.inner_radius = .34; t.outer_radius = .42; t.rings = 32; t.ring_segments = 6; q.mesh = t; q.scale.y = .25; q.position.y = .04; q.material_override = Fx.glow_mat(Game.HRAC_C[por], .8, false); q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(q)
+	var q := MeshInstance3D.new(); var t := TorusMesh.new(); t.inner_radius = .34; t.outer_radius = .42; t.rings = 32; t.ring_segments = 6; q.mesh = t; q.scale.y = .25; q.position.y = .04; q.material_override = Fx.glow_mat(Game.HRAC_C[por], .8, false); q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(q); _kr = q
+var _kr: MeshInstance3D
 func bubble(to: Vector3, full: bool) -> void:
 	if dead: return
 	_do_bubliny()

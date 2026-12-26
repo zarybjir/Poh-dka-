@@ -10,5 +10,5 @@ func tick(dt: float) -> void:
 	var tw := z.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS); tw.tween_method(func(k: float): if is_instance_valid(q): z.global_position = q.global_position + Vector3.UP * 11.0 * (1.0 - k * k); mk.global_position = q.global_position + Vector3.UP * .06; (mk.material_override as ShaderMaterial).set_shader_parameter("k", k), 0.0, 1.0, 1.25)
 	tw.tween_callback(func():
 		mk.queue_free(); q.potop(); z.squash(-.4); Zvuk.play("skok_houba", 1.3, 0, q.global_position); L.burst(q.global_position, Color(.6, .9, 1), 14)
-		for h in L.hraci: if q.jede(h) or h.global_position.distance_to(z.global_position) < .8: h.bounce(7.5); h.rig.play("au", .3); if Game.diff == 2: h.hurt(z.global_position))
+		for h in L.hraci: if q.jede(h) or h.global_position.distance_to(z.global_position) < .8: h.bounce(7.5); h.rig.play("au", .3); if h.um == 2: h.hurt(z.global_position))
 	var a := randf() * TAU; tw.tween_method(func(k: float): if is_instance_valid(q): z.global_position = q.global_position + Vector3(cos(a) * k * 2.6, sin(k * PI) * 2.0 - k * 1.6, sin(a) * k * 2.6), 0.0, 1.0, .7); tw.tween_callback(func(): L.burst(z.global_position, Color(.6, .9, 1), 10); z.queue_free())

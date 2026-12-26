@@ -22,7 +22,7 @@ func tap(a: String) -> void: Input.action_press(a); await tick(); await tick(); 
 func bad(m: String) -> void: if fail == "": fail = "%s (hrac %.1f %.1f %.1f, cas %.0f)" % [m, pos().x, pos().y, pos().z, L.time]; print("BOT SELHAL ", L.id, ": ", fail)
 func _fight() -> bool:
 	for e in L.enemies:
-		if not is_instance_valid(e) or e.dead or e is Boss: continue
+		if not is_instance_valid(e) or e.dead or e is Boss or e is KankaKlam: continue
 		var d: Vector3 = e.global_position - pos(); if absf(d.y) > 1.7: continue
 		d.y = 0; var l: float = d.length()
 		if l < 1.75 + e.radius and p()._swing <= 0 and p().held == null and not p().crouch:
@@ -59,6 +59,15 @@ var leze := false         # na stonku rozhodne o novém pokusu climb()
 var vzdej := false        # po pádu se nevrací na místo odrazu, rozhodne postup úrovně
 func jump(x: float, z: float, tol := .6, tmax := 3.0, na: Node3D = null) -> void:
 	if fail != "": return
+	if p().um < 0 and na == null:      # nejmenší jen drží směr, skáče se samo
+		var cas := 0.0; var stoji := 0.0; var od := pos()
+		while cas < 9.0:
+			var v := Vector3(x, 0, z) - pos(); v.y = 0; _move(v.normalized() * clampf(v.length() * 2.6, 0, 1)); await tick(); cas += .0167
+			if v.length() < tol and p().is_on_floor(): stop(); return
+			stoji = stoji + .0167 if pos().distance_to(od) < .4 else 0.0
+			if stoji == 0.0: od = pos()
+			if stoji > .7: stoji = 0.0; Input.action_press("skok"); await tick(); await tick(); Input.action_release("skok")
+		bad("nejmenší nedošel na %.1f %.1f" % [x, z]); return
 	for att in 4:
 		var s := pos(); var d := Vector3(x, 0, z) - s; d.y = 0; _move(d.normalized()); await tick(); Input.action_press("skok"); var t := 0.0; await tick(); await tick()
 		while t < tmax:
@@ -186,7 +195,7 @@ func namichej(c: String) -> void:
 			var q := Vector2(floorf(pos().x) + .5 + i, floorf(pos().z) + .5 + j); if not L.is_floor(q.x, q.y) or absf(L.floor_at(q.x, q.y) - pos().y) > .2: continue
 			var n := 9.0; for t in L.things: if t.enabled and not t is Napoveda: n = minf(n, Vector2(t.global_position.x, t.global_position.z).distance_to(q) - t.reach)
 			var s := q.distance_to(Vector2(pos().x, pos().z)) - minf(n, 2.6) * 4.0; if s < bd: bd = s; m = q
-	stin().posli(h, m.x + .8, m.y); await go(m.x, m.y); await until(func(): return stin().hotov(h), 15.0, "sraz")
+	var bo := .8 if L.is_floor(m.x + 1.4, m.y) else -.8; stin().posli(h, m.x + bo, m.y); await go(m.x, m.y); await until(func(): return stin().hotov(h), 15.0, "sraz")
 	for i in 3: if not p().ma(c): await tap("pouzit"); await wait(.5)
 	stin().volno(h); if not p().ma(c): bad("plácnutí %s: %s a %s, druhý %s, vzdál %.1f" % [c, p().zas, h.zas, h.global_position, p().global_position.distance_to(h.global_position)])
 	else: await vyber(c)
@@ -340,6 +349,8 @@ func boss(b: Boss, tmax := 240.0) -> void:
 		var out := (b.c - pos()) * Vector3(1, 0, 1)
 		if out.length() > b.ar + 1.0: _move(Vector3(0, 0, signf(out.z)) if absf(out.z) > .5 else Vector3(signf(out.x), 0, 0)); await tick(); continue
 		var d := b.global_position - pos(); d.y = 0
+		var ut := _utek()
+		if ut != Vector3.ZERO: _move(ut); await tick(); continue
 		if b is BossVodnik:
 			var s: Strela = null; for e in L.enemies: if is_instance_valid(e) and e is Strela and not e.back: s = e
 			if s and s.global_position.distance_to(pos()) < 2.0: _move((s.global_position - pos()).normalized() * .5); await tick(); stop(); await tap("stetec")
@@ -359,7 +370,9 @@ func boss(b: Boss, tmax := 240.0) -> void:
 				else: _move(-d.normalized() if d.length() < 4.5 else d.cross(Vector3.UP).normalized() * .7); await _dodge(); await tick()
 			continue
 		var need := "" 
-		if b is BossKral: need = "o"
+		if b is BossKral and b.faze() == 2:
+			if not (p().color == "b" or p().color == "" and p().saje == "b"): p().vyber("b"); await tick()
+		elif b is BossKral: need = "o"
 		if b is BossKankal: need = b.want
 		if need != "" and p().color != need: await _mix(need); continue
 		if b.weak > .4:
@@ -370,6 +383,15 @@ func boss(b: Boss, tmax := 240.0) -> void:
 			var side := d.cross(Vector3.UP).normalized(); var g := side * .8 - d.normalized() * (1.0 if d.length() < 4.0 else -.1); var o := pos() + g.normalized() * .8; if o.distance_to(b.c) > b.ar - 1.0 or not L.is_floor(o.x, o.z): g = (b.c - pos()) * Vector3(1, 0, 1) + side * 2.0
 			_move(g.normalized()); await _dodge(); await tick()
 	stop(); await wait(.5)
+## Kam utéct z pruhu, který vzplane, nebo z kruhu, ze kterého vytryskne voda.
+func _utek() -> Vector3:
+	var pr := L.get_children().filter(func(v): return v is Pruh)
+	if pr.any(func(v): return v.uvnitr(pos(), .3)):
+		for i in range(1, 14):
+			for s in [-1, 1]: var q := pos() + Vector3(0, 0, s * i * .5); if L.is_floor(q.x, q.z) and not pr.any(func(v): return v.uvnitr(q, .3)): return Vector3(0, 0, s)
+	for v in L.get_children():
+		if v is Vytrysk: var q: Vector3 = pos() - v.global_position; q.y = 0; if q.length() < 1.3: return q.normalized() if q.length() > .1 else Vector3.RIGHT
+	return Vector3.ZERO
 func _dodge() -> void:
 	for v in L.get_children():
 		if v is Vlna:
