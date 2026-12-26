@@ -3,6 +3,7 @@ render_mode cull_disabled, depth_draw_never, shadows_disabled, blend_mix;
 uniform float ang = 0.0;
 uniform float amt = 1.0;
 uniform float blades = 3.0;
+#include "mrak.gdshaderinc"
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
@@ -15,4 +16,5 @@ void fragment() {
 	ALPHA = body * (0.05 + streak * (1.15 - r * 0.6) + tip * 0.10) * amt;
 	ROUGHNESS = 0.35;
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
+	ALPHA *= mrak(SCREEN_UV, length(VERTEX));
 }

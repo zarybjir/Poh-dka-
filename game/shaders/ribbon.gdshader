@@ -13,6 +13,7 @@ void vertex() {
 	wp = VERTEX + s * (UV.x * 2.0 - 1.0) * UV2.x;
 	VERTEX = wp;
 }
+#include "mrak.gdshaderinc"
 void fragment() {
 	float e = 1.0 - abs(UV.x * 2.0 - 1.0);
 	float n = vnoise(vec2(UV.y * 0.35, UV.x * 2.0)) * 0.55 + vnoise(vec2(UV.y * 1.1, UV.x * 5.0)) * 0.45;
@@ -20,4 +21,5 @@ void fragment() {
 	vec3 lit = sky_amb + sun_col * sun_vis(wp) * 0.16;
 	ALBEDO = col.rgb * mix(lit, vec3(glow), step(0.001, glow));
 	ALPHA = clamp(a * UV2.y * col.a, 0.0, 1.0) * smoothstep(2.0, 28.0, distance(CAMERA_POSITION_WORLD, wp));
+	ALPHA *= mrak(SCREEN_UV, length(VERTEX));
 }

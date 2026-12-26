@@ -117,8 +117,8 @@ func _process(dt: float) -> void:
 	var cloud := sim.world.in_cloud(sim.cam.global_position) if sim.cam else 0.0
 	# kapky a námraza jen na skle kabiny, vnější pohled zůstává čistý
 	var glass := 1.0 if sim.cam_mode == 1 else 0.0
-	post_mat.set_shader_parameter("rain", wet * glass * 0.7 * (1.0 - sim.world.winter))
-	post_mat.set_shader_parameter("frost", clampf(maxf(wet, cloud) * glass * sim.world.winter * 0.6, 0.0, 1.0))
+	post_mat.set_shader_parameter("rain", maxf(wet * 0.7 * (1.0 - sim.world.winter), cloud * 0.6 * float(sim.world.mrak.temp(sim.cam.global_position.y) > 0.0)) * glass)
+	post_mat.set_shader_parameter("frost", clampf(maxf(wet * sim.world.winter * 0.6, sim.player.ice * 1.3) * glass, 0.0, 1.0))
 	c.visible = not hidden_ and (sim.state in ["play", "end"] or count > 0)
 	c.queue_redraw()
 
@@ -309,7 +309,9 @@ func _flight(S: Vector2, C: Vector2, p: Aircraft, K: float) -> void:
 	var FT := 1.0 if K == 1.0 else 3.281
 	_tx(Vector2(xr, yl), "%d" % int(reg.real(p.global_position.y) * FT), 62, col, 0, 600)
 	_tx(Vector2(xr, yl + 30), "m n. m." if FT == 1.0 else "ft", 24, Style.HUD2)
-	_tx(Vector2(xr, yl + 62), "nad zemí %d" % int(maxf(agl, 0.0) * FT), 26, Style.RED if agl < 60 else Style.HUD2)
+	# nízko skutečný odstup, vysoko rozdíl nadmořských výšek, aby údaje seděly k sobě
+	var shown := lerpf(agl, agl / reg.vscale, smoothstep(150.0, 900.0, agl))
+	_tx(Vector2(xr, yl + 62), "nad zemí %d" % int(maxf(shown, 0.0) * FT), 26, Style.RED if agl < 60 else Style.HUD2)
 	var vs := p.vel.y
 	_tx(Vector2(xr, yl + 92), "%+.0f m/s%s" % [vs, "  stoupavý proud" if p.updraft > 2.5 else ""], 24, Style.GRN if p.updraft > 2.5 else Style.HUD2)
 	if p.stalled: _tx(Vector2(C.x, C.y + 130), "ZTRÁTA VZTLAKU", 40, Style.RED, 1, 600)

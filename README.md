@@ -5,9 +5,10 @@ Letecká hra nad skutečnými horami a městy pro Lenovo Legion Go S se systéme
 - Pět oblastí podle skutečných výškových a satelitních dat: Hallstatt a Dachstein, Großglockner v zimě, Geirangerfjord, Zion v Utahu a Eiger s údolím Lauterbrunnen. Každá měří 24,6 × 24,6 km.
 - New York a Dubaj podle skutečných půdorysů a výšek budov, ve dne i v noci, se šesti misemi.
 - Kampaň s 18 misemi: průlety kaňony, tratě s kruhy, závody, letecký den, doprovod, útok na pozemní cíle, vzdušné souboje a závěrečná vzducholoď.
-- Třináct časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
+- Čtrnáct časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
 - Akrobacie s rozpoznáním prvků a násobičem bodů.
 - Pět letadel, vylepšení a zbarvení.
+- Lety v mracích se ztrátou viditelnosti, turbulencí a námrazou.
 - Počasí, denní doba, turbulence, stoupavé proudy, přetížení a fotorežim.
 
 ## Instalace na Legion Go S

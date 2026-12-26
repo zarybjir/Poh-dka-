@@ -13,6 +13,7 @@ var env: Environment
 var we: WorldEnvironment
 var sun: DirectionalLight3D
 var clouds: CloudEffect
+var mrak: Mrak
 var sky_mat: ShaderMaterial
 var mats: Array[ShaderMaterial] = []
 var _prune := 8.0
@@ -54,13 +55,21 @@ var _adapt_t := 0.0
 var glare := 0.0      # přímé slunce v místě kamery, 0 až 1
 
 const WEATHER := {
-	"jasno": {cover = 0.22, base = 3300.0, thick = 700.0, dens = 0.045, mie = 1.4e-5, fog = Vector3(0, 0, 100), over = 0.0, rain = 0.0, wind = 3.0, turb = 0.15},
-	"polojasno": {cover = 0.42, base = 2900.0, thick = 1100.0, dens = 0.05, mie = 2.4e-5, fog = Vector3(0, 0, 100), over = 0.0, rain = 0.0, wind = 5.0, turb = 0.3},
+	"jasno": {cover = 0.22, base = 3300.0, thick = 700.0, dens = 0.045, mie = 1.4e-5, fog = Vector3(0, 0, 100), over = 0.0, rain = 0.0, wind = 3.0, turb = 0.15, lift = 2.5, rough = 0.6},
+	"polojasno": {cover = 0.42, base = 2900.0, thick = 1100.0, dens = 0.05, mie = 2.4e-5, fog = Vector3(0, 0, 100), over = 0.0, rain = 0.0, wind = 5.0, turb = 0.3, lift = 5.0, rough = 0.9},
+	"kupy": {cover = 0.37, base = 2050.0, thick = 3000.0, dens = 0.055, mie = 1.8e-5, fog = Vector3(0, 0, 100), over = 0.0, rain = 0.0, wind = 5.0, turb = 0.4, lift = 13.0, rough = 1.7},
+	"moře": {cover = 1.02, base = 1000.0, thick = 750.0, dens = 0.045, mie = 1.6e-5, fog = Vector3(0, 0, 100), over = 0.0, rain = 0.0, wind = 2.5, turb = 0.05, lift = 0.0, rough = 0.25, kind = 1.0},
 	"inverze": {cover = 0.25, base = 3600.0, thick = 600.0, dens = 0.04, mie = 3e-5, fog = Vector3(0.0016, 100, 90), over = 0.0, rain = 0.0, wind = 1.0, turb = 0.05},
 	"opar": {cover = 0.35, base = 2700.0, thick = 900.0, dens = 0.05, mie = 8.5e-5, fog = Vector3(0.00012, 150, 260), over = 0.0, rain = 0.0, wind = 2.0, turb = 0.15},
-	"zataženo": {cover = 0.78, base = 2500.0, thick = 1000.0, dens = 0.05, mie = 5e-5, fog = Vector3(0.00008, 100, 300), over = 0.6, rain = 0.0, wind = 7.0, turb = 0.45},
-	"bouře": {cover = 0.86, base = 2150.0, thick = 1700.0, dens = 0.07, mie = 3.6e-5, fog = Vector3(0.00007, 100, 300), over = 0.85, rain = 1.0, wind = 13.0, turb = 1.0},
-	"sněžení": {cover = 0.80, base = 2900.0, thick = 1100.0, dens = 0.05, mie = 6e-5, fog = Vector3(0.00026, 400, 900), over = 0.75, rain = 1.0, wind = 10.0, turb = 0.7},
+	"zataženo": {cover = 0.78, base = 2500.0, thick = 1000.0, dens = 0.05, mie = 5e-5, fog = Vector3(0.00008, 100, 300), over = 0.6, rain = 0.0, wind = 7.0, turb = 0.45, lift = 2.0, rough = 0.6},
+	"bouře": {cover = 0.86, base = 2150.0, thick = 1700.0, dens = 0.07, mie = 3.6e-5, fog = Vector3(0.00007, 100, 300), over = 0.85, rain = 1.0, wind = 13.0, turb = 1.0, lift = 15.0, rough = 2.6},
+	"sněžení": {cover = 0.80, base = 2900.0, thick = 1100.0, dens = 0.05, mie = 6e-5, fog = Vector3(0.00026, 400, 900), over = 0.75, rain = 1.0, wind = 10.0, turb = 0.7, lift = 3.0, rough = 0.9},
+}
+
+## Základna oblačnosti podle krajiny: moře mraků plní údolí, ve městě z něj ční věže
+const CLOUD_AT := {
+	"moře": {"hallstatt": 950.0, "glockner": 1950.0, "geiranger": 480.0, "zion": 1500.0, "eiger": 1500.0, "newyork": 45.0, "dubaj": 45.0},
+	"kupy": {"hallstatt": 1900.0, "glockner": 2900.0, "geiranger": 1300.0, "zion": 2350.0, "eiger": 2900.0, "newyork": 900.0, "dubaj": 1050.0},
 }
 
 static func sun_from(elev_deg: float, az_deg: float) -> Vector3:
@@ -92,7 +101,11 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	await step.call(0.05, "Načítání výškových dat")
 	region = Region.new()
 	region.load_region(cfg.region)
-	weather.base = region.up(weather.base) + float({"eiger": 1150.0, "zion": 500.0}.get(region.id, 0.0)) # mraky zůstávají u stejných štítů
+	var wx: String = cfg.get("weather", "polojasno")
+	if CLOUD_AT.has(wx):
+		weather.base = region.up(CLOUD_AT[wx].get(region.id, weather.base))
+		if wx == "moře" and region.city: weather.thick = 185.0 if region.id == "newyork" else 230.0
+	else: weather.base = region.up(weather.base) + float({"eiger": 1150.0, "zion": 500.0}.get(region.id, 0.0)) # mraky zůstávají u stejných štítů
 	await step.call(0.3, "Výpočet stínů hor")
 	region.precompute(sun_dir)
 	if not region.city:
@@ -172,6 +185,7 @@ func _common() -> void:
 	weather_img = t_weather.get_image()
 	if weather_img.is_compressed(): weather_img.decompress()
 	t_blue = _load_tex("blue_noise_128")
+	mrak = Mrak.new(self)
 	var h := region.h_min + 700.0
 	var tr := Atmo.sun_trans(h, sun_dir.y, weather.mie)
 	# světlo prošlé hustou oblačností je studenější
@@ -373,6 +387,7 @@ func _clouds() -> void:
 	clouds.shape_data = bin_file("cloud_shape_128.bin")
 	clouds.detail_data = bin_file("cloud_detail_32.bin")
 	clouds.sun_dir = sun_dir
+	clouds.kind.x = weather.get("kind", 0.0)
 	clouds.cover = cover
 	clouds.sun_e = Vector3.ONE.lerp(Vector3(0.82, 0.97, 1.16), smoothstep(0.4, 0.85, float(weather.over))) * sun_e * (1.0 - weather.over * 0.7)
 	clouds.mie = weather.mie
@@ -393,6 +408,14 @@ func _clouds() -> void:
 	clouds.far_shadow_rid = region.t_far_shadow.get_rid()
 	clouds.weather_rid = t_weather.get_rid()
 	clouds.blue_rid = t_blue.get_rid()
+	if moon and region.city and city.t_glow:
+		# rozostřená mapa světel: světlo se v mraku rozptýlí do okolí
+		var im := city.t_glow.get_image()
+		if im.is_compressed(): im.decompress()
+		im.convert(Image.FORMAT_RGBA8)
+		im.resize(96, 96, Image.INTERPOLATE_LANCZOS)
+		clouds.town_tex = ImageTexture.create_from_image(im)
+		clouds.town = Vector4(1.0, 0.86, 0.70, 3.2)
 	var c := Compositor.new()
 	c.compositor_effects = [clouds]
 	we.compositor = c
@@ -497,6 +520,9 @@ func _measure(c: Vector3, f: Vector3) -> float:
 	var y := Vector3(0.3, 0.6, 0.1)
 	var ls := sun_col.dot(y) / PI * (1.0 - cover * 0.35)
 	var la := amb.dot(y)
+	var deck := 0.0 # nad oslněným mořem mraků, nebo pod ním v šeru
+	if mrak.flat: deck = lerpf(-1.0, 1.0, smoothstep(mrak.base, mrak.base + mrak.thick * 0.6, c.y))
+	if deck < 0.0: ls *= 1.0 + 0.75 * deck
 	var a0 := atan2(f.x, -f.z)
 	var s := 0.0
 	var n := 0.0
@@ -506,11 +532,13 @@ func _measure(c: Vector3, f: Vector3) -> float:
 			p.y = region.ground(p.x, p.z)
 			var e := ls * maxf(region.normal(p.x, p.z).dot(sun_dir), 0.0) * region.sun_at(p + Vector3(0, 8, 0), 12.0) + la * lerpf(0.35, 1.0, region.openness(p.x, p.z))
 			# les odráží asi polovinu světla louky
-			s += log(e * lerpf(1.0, 0.5, region.mask(p.x, p.z).r))
+			e *= lerpf(1.0, 0.5, region.mask(p.x, p.z).r)
+			if deck > 0.0 and p.y < mrak.base + mrak.thick * 0.5: e = lerpf(e, (ls + la) * 1.7, deck)
+			s += log(e)
 			n += 1.0
 	# podíl geometrického průměru k rovné osluněné krajině, na kterou je nastavená základní expozice
-	var ref := ls * maxf(sun_dir.y, 0.15) + la
-	return clampf(pow(ref / exp(s / n), 0.50), 0.88, 2.6)
+	var ref := ls / (1.0 + 0.75 * minf(deck, 0.0)) * maxf(sun_dir.y, 0.15) + la
+	return clampf(pow(ref / exp(s / n), 0.50), 0.88 - 0.16 * maxf(deck, 0.0), 2.6)
 
 func _exit_tree() -> void:
 	if horizon: horizon.stop()
@@ -524,10 +552,5 @@ func weather_cov(x: float, z: float) -> float:
 	var v2 := fposmod((z + cloud_off.y) / 21000.0 * 3.7 + 0.31, 1.0)
 	return a * 0.72 + weather_img.get_pixel(int(u2 * s) % s, int(v2 * s) % s).g * 0.28
 
-## 0..1 jak hluboko je bod v mraku (přibližně)
-func in_cloud(p: Vector3) -> float:
-	var h: float = (p.y - weather.base) / weather.thick
-	if h <= 0.0 or h >= 1.0: return 0.0
-	var t := 1.0 - cover
-	var k := smoothstep(t - 0.05, t + 0.22, weather_cov(p.x, p.z))
-	return clampf((k * smoothstep(0.0, 0.09, h) * (1.0 - smoothstep(lerpf(0.3, 1.0, k) * 0.55, lerpf(0.3, 1.0, k), h)) - 0.45) * 2.5, 0.0, 1.0)
+## Hustota mraku v bodě, 0 až 1
+func in_cloud(p: Vector3) -> float: return mrak.density(p) if mrak else 0.0

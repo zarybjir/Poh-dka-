@@ -20,11 +20,16 @@ var h_min := 0.0
 var h_rng := 1.0
 var fog := Vector4.ZERO
 var overcast := 0.0
+var kind := Vector4(0, 1, 9, 0)
+var planes: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO]
+var veil := Texture2DRD.new()
 var expo := Vector4(1, 1, 0, 0) # přizpůsobení oka, základní expozice
 var shadow_rid: RID
 var far_shadow_rid: RID
 var weather_rid: RID
 var blue_rid: RID
+var town := Vector4.ZERO
+var town_tex: Texture2D
 var shape_data: PackedByteArray
 var detail_data: PackedByteArray
 
@@ -36,6 +41,7 @@ var _s_rep: RID
 var _shape: RID
 var _detail: RID
 var _ubo: RID
+var _veil: RID
 var _low := {}
 var _size := Vector2i.ZERO
 var _frame := 0
@@ -51,7 +57,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _rd:
 		for d: Dictionary in [_low, _sh]:
 			for v: RID in d.values(): _rd.free_rid(v)
-		for r: RID in [_s_lin, _s_rep, _shape, _detail, _ubo]:
+		for r: RID in [_s_lin, _s_rep, _shape, _detail, _ubo, _veil]:
 			if r.is_valid(): _rd.free_rid(r)
 
 ## Jen pro ladění: překlad mraků ze zdrojového souboru za běhu.
@@ -59,7 +65,7 @@ func reload_source(dir: String) -> void:
 	var src := FileAccess.get_file_as_string(dir + "/clouds.glsl")
 	var inc := FileAccess.get_file_as_string(dir + "/atmo.gdshaderinc")
 	src = src.substr(src.find("#version 450")).replace('#include "atmo.gdshaderinc"', inc)
-	for v in ["march", "temporal", "compose"]:
+	for v in ["march", "temporal", "compose", "veil"]:
 		var ss := RDShaderSource.new()
 		ss.source_compute = src.replace("#VERSION_DEFINES", "#define PASS_" + v.to_upper())
 		var sp := _rd.shader_compile_spirv_from_source(ss)
@@ -77,7 +83,7 @@ func _free_low() -> void:
 func _setup() -> void:
 	_rd = RenderingServer.get_rendering_device()
 	var f: RDShaderFile = load("res://shaders/clouds.glsl")
-	for v in ["march", "temporal", "compose"]:
+	for v in ["march", "temporal", "compose", "veil"]:
 		_sh[v] = _rd.shader_create_from_spirv(f.get_spirv(v))
 		_pipe[v] = _rd.compute_pipeline_create(_sh[v])
 	var ss := RDSamplerState.new()
@@ -90,7 +96,13 @@ func _setup() -> void:
 	_s_rep = _rd.sampler_create(ss)
 	_shape = _tex3(shape_data, 128)
 	_detail = _tex3(detail_data, 32)
-	_ubo = _rd.uniform_buffer_create(128 + 16 * 11)
+	_ubo = _rd.uniform_buffer_create(128 + 16 * 19)
+	_veil = _mk(480, 300, RenderingDevice.DATA_FORMAT_R16G16_SFLOAT)
+	_show_veil.call_deferred()
+
+func _show_veil() -> void:
+	veil.texture_rd_rid = _veil
+	RenderingServer.global_shader_parameter_set("t_mrak", veil)
 
 func _tex3(data: PackedByteArray, n: int) -> RID:
 	var tf := RDTextureFormat.new()
@@ -170,7 +182,9 @@ func _render_callback(_type: int, data: RenderData) -> void:
 	a.append_array([p00, p11, near, far, sun_dir.x, sun_dir.y, sun_dir.z, cover, sun_e.x, sun_e.y, sun_e.z, mie,
 		amb.x, amb.y, amb.z, flash, base, thick, dens, time, off.x, off.y, h_min, h_rng, fog.x, fog.y, fog.z, fog.w,
 		float(low.x), float(low.y), float(full.x), float(full.y), float(_frame), float(steps), 1.0 if _hist_ok else 0.0, overcast,
-		bolt.x, bolt.y, bolt.z, bolt.w, expo.x, expo.y, expo.z, expo.w])
+		bolt.x, bolt.y, bolt.z, bolt.w, expo.x, expo.y, expo.z, expo.w, kind.x, kind.y, kind.z, kind.w])
+	for v: Vector4 in planes: a.append_array([v.x, v.y, v.z, v.w])
+	a.append_array([town.x, town.y, town.z, town.w])
 	_prev_vp = vp
 	var bytes := a.to_byte_array()
 	_rd.buffer_update(_ubo, 0, bytes.size(), bytes)
@@ -180,12 +194,14 @@ func _render_callback(_type: int, data: RenderData) -> void:
 	var fsh := RenderingServer.texture_get_rd_texture(far_shadow_rid)
 	var we := RenderingServer.texture_get_rd_texture(weather_rid)
 	var bl := RenderingServer.texture_get_rd_texture(blue_rid)
+	var tw := RenderingServer.texture_get_rd_texture(town_tex.get_rid()) if town_tex else bl
 	var hin: RID = _low.h0 if _frame % 2 == 0 else _low.h1
 	var hout: RID = _low.h1 if _frame % 2 == 0 else _low.h0
 	var gl := Vector2i(ceili(low.x / 8.0), ceili(low.y / 8.0))
-	_pass("march", [_ub(), _us(1, depth, _s_lin), _us(2, _shape, _s_rep), _us(3, _detail, _s_rep), _us(4, we, _s_rep), _us(5, sh, _s_lin), _us(6, bl, _s_rep), _ui(7, _low.col), _ui(8, _low.dep), _us(9, fsh, _s_lin)], gl)
+	_pass("march", [_ub(), _us(1, depth, _s_lin), _us(2, _shape, _s_rep), _us(3, _detail, _s_rep), _us(4, we, _s_rep), _us(5, sh, _s_lin), _us(6, bl, _s_rep), _ui(7, _low.col), _ui(8, _low.dep), _us(9, fsh, _s_lin), _us(10, tw, _s_lin)], gl)
 	_pass("temporal", [_ub(), _us(1, _low.col, _s_lin), _us(2, _low.dep, _s_lin), _us(3, hin, _s_lin), _ui(4, hout)], gl)
 	_pass("compose", [_ub(), _us(1, depth, _s_lin), _us(2, hout, _s_lin), _us(3, _low.dep, _s_lin), _ui(4, color)], Vector2i(ceili(full.x / 8.0), ceili(full.y / 8.0)))
+	_pass("veil", [_ub(), _us(1, hout, _s_lin), _us(2, _low.dep, _s_lin), _ui(3, _veil)], Vector2i(60, 38))
 	_hist_ok = true
 
 func _pass(v: String, us: Array, g: Vector2i) -> void:

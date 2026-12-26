@@ -196,7 +196,10 @@ func engine(a: Aircraft, _dt: float, sim: Sim) -> void:
 	_loop_vol("stall_warning", on * (0.35 if a.stalled else 0.0))
 	_loop_vol("fire_loop", 0.6 if a.on_fire and not a.gone else 0.0)
 	_loop_vol("damage_rattle", on * clampf(0.6 - a.hp / a.max_hp, 0.0, 0.6))
-	if sim.world.weather.rain > 0.0 and sim.world.winter < 0.5: _loop_vol("rain_loop", 0.5)
+	# déšť; v mraku šustí o drak drobné kapky
+	var wet := 0.5 if sim.world.weather.rain > 0.0 and sim.world.winter < 0.5 else 0.0
+	wet = maxf(wet, on * a.mist * (0.10 + 0.22 * sp))
+	if wet > 0.02 or loops.has("rain_loop"): _loop_vol("rain_loop", wet, 1.0 + 0.25 * a.mist)
 	_enemy_loops(a)
 	var bo := a.in_boost and a.boost > 0.0 and on > 0.0
 	if bo != _boost_was:

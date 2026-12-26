@@ -35,8 +35,11 @@ void vertex() {
 	col *= I;
 	VERTEX = v; NORMAL = vec3(0.0, 0.0, 1.0);
 }
+#include "mrak.gdshaderinc"
 void fragment() {
 	float r = dot(q, q);
 	ALBEDO = col * (exp(-r * 2.2) + 0.018 * max(1.0 - r / 9.0, 0.0));
 	ALPHA = 1.0;
+	float m = mrak(SCREEN_UV, length(VERTEX));
+	ALPHA *= m * m; // i tenký mrak ostrý bod rozptýlí
 }

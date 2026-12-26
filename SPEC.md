@@ -63,3 +63,4 @@ průlety kruhy, akrobacie a vzdušné souboje.
 - 2026-12-25: Vzducholoď má slabší věže a čtyři pokusy, protože ji autopilot předtím neporazil.
 - 2026-12-26: Budovy měst skládá shader ze záznamů v texturách, protože miliony stěn jako běžné sítě by se do paměti nevešly.
 - 2026-12-26: Městské mise jsou přístupné od začátku, mimo postup kampaně.
+- 2026-12-26: Tvar mraků počítá shader i procesor (`scripts/mrak.gd`) stejným vzorcem, aby proudění, námraza a viditelnost odpovídaly tomu, co je vidět.

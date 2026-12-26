@@ -24,6 +24,10 @@ var leader: Aircraft
 var form_off := Vector3.ZERO
 var speed_want := 0.0
 var min_agl := 90.0
+var _see := true
+var _see_t := 0.0
+var _last_p := Vector3.ZERO
+var _last_v := Vector3.ZERO
 
 func setup(ac: Aircraft, s: Sim, sk: float) -> void:
 	a = ac
@@ -132,6 +136,18 @@ func _attack(dt: float) -> Array:
 	var p := a.global_position
 	var tp := target.global_position
 	var tv: Vector3 = target.vel if "vel" in target else Vector3.ZERO
+	# soupeře v mraku nevidí: letí k místu, kde by podle posledního pohledu měl být
+	_see_t -= dt
+	if _see_t <= 0.0:
+		_see_t = randf_range(0.25, 0.4)
+		_see = sim.sees(p, tp)
+	if _see:
+		_last_p = tp
+		_last_v = tv
+	else:
+		_last_p += _last_v * dt
+		tp = _last_p
+		tv = _last_v
 	var d := tp - p
 	var dist := d.length()
 	var to := d / maxf(dist, 1.0)
@@ -179,13 +195,13 @@ func _attack(dt: float) -> Array:
 	if dist < 420.0 and closing > 25.0 and tb > 0.7: thr = 0.35
 	a.in_boost = dist > 1600.0 and a.boost > 0.4
 	var off := a.fwd().angle_to(dir)
-	if off < lerpf(0.05, 0.03, skill) and dist < lerpf(650.0, 950.0, skill) and sim.can_fire(a):
+	if off < lerpf(0.05, 0.03, skill) and dist < lerpf(650.0, 950.0, skill) and _see and sim.can_fire(a):
 		_burst = maxf(_burst, 0.25)
 	if _burst > 0.0:
 		_burst -= dt
 		_shoot(dir, dt)
 		if _burst <= 0.0: _cool = randf_range(0.5, 1.4) * lerpf(1.6, 0.7, skill)
-	if a.stats.get("missiles", 0) > 0 and _mcool < 0.0 and dist > 500.0 and dist < 2200.0 and tb > 0.94 and sim.can_missile():
+	if a.stats.get("missiles", 0) > 0 and _mcool < 0.0 and dist > 500.0 and dist < 2200.0 and tb > 0.94 and _see and sim.can_missile():
 		_mcool = randf_range(14.0, 24.0) * lerpf(1.4, 0.8, skill)
 		a.stats.missiles -= 1
 		sim.combat.fire_missile(p - a.global_transform.basis.y * 1.5, a.vel + a.fwd() * 30.0, target, a, a.team, 34.0, lerpf(0.75, 1.05, skill), 230.0)

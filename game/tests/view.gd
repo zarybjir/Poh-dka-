@@ -77,6 +77,29 @@ func _live(w: World, cam: Camera3D) -> void:
 					fl.c = cam.position - bz.z * q[0] + bz.x * q[1] + bz.y * q[2]
 				"fov":
 					cam.fov = float(c[1])
+				"mrak": # mrak N: vypíše N míst uprostřed mraků u počátku
+					var n := 0
+					for r in 60:
+						for q in 12:
+							var at := Vector3(sin(q * 0.52) * r * 180.0, float(w.weather.base) + float(w.weather.thick) * 0.35, cos(q * 0.52) * r * 180.0)
+							if n < int(c[1]) and w.region.surface(at.x, at.z) < at.y - 200.0 and w.in_cloud(at) > 0.75:
+								n += 1
+								print("mrak ", at, " teplota ", w.mrak.temp(at.y), " proud ", w.mrak.draft(at))
+								break
+				"bod": # bod jméno x,y,z,yaw,pitch snímků: absolutní výška
+					var v := c[2].split_floats(",")
+					cam.position = Vector3(v[0], v[1], v[2])
+					cam.rotation = Vector3(deg_to_rad(v[4]), deg_to_rad(-v[3]), 0)
+					w.update(cam.position, 0.0)
+					w.clouds.kind.w = 1.0 if w.in_cloud(cam.position) > 0.0 else 0.0
+					var ms := Time.get_ticks_usec()
+					for k in 200: w.in_cloud(cam.position)
+					print("hustota ", w.in_cloud(cam.position), "  µs ", (Time.get_ticks_usec() - ms) / 200.0)
+					for k in int(c[3]) if c.size() > 3 else 8:
+						w.update(cam.position, 0.016)
+						await get_tree().process_frame
+					await RenderingServer.frame_post_draw
+					get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, c[1]])
 				"shot":
 					var v := c[2].split_floats(",")
 					var y := w.region.surface(v[0], v[1]) + v[2]

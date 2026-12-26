@@ -173,6 +173,9 @@ func spawn_capital(type: String, p: Vector3, dir: Vector3, team: int, route: Arr
 	return c
 
 func updraft(p: Vector3) -> float:
+	return _slopes(p) + world.mrak.draft(p)
+
+func _slopes(p: Vector3) -> float:
 	if maxf(absf(p.x), absf(p.z)) > 12000.0: return 0.0
 	var agl := p.y - world.region.ground(p.x, p.z)
 	if agl > 900.0 or agl < 0.0: return 0.0
@@ -390,6 +393,8 @@ func lead_point(t: Node3D) -> Vector3:
 	for i in 2: eta = (d + rel * eta).length() / bv
 	return t.global_position + rel * eta + Vector3(0, 4.9 * eta * eta, 0)
 
+var _see := true
+var _see_t := 0.0
 func _lock(dt: float) -> void:
 	if lock_target and (not is_instance_valid(lock_target) or lock_target.dead):
 		lock_target = null
@@ -404,7 +409,11 @@ func _lock(dt: float) -> void:
 	var d := lock_target.global_position - player.global_position
 	var ang := d.angle_to(player.fwd())
 	var rng: float = player.stats.get("lock_range", 2400.0)
-	if ang < deg_to_rad(16.0) and d.length() < rng:
+	_see_t -= dt
+	if _see_t <= 0.0:
+		_see_t = 0.2
+		_see = sees(player.global_position, lock_target.global_position)
+	if ang < deg_to_rad(16.0) and d.length() < rng and _see:
 		lock_t += dt / float(player.stats.get("lock_time", 1.6))
 	else: lock_t -= dt * 1.5
 	lock_t = clampf(lock_t, 0.0, 1.0)
@@ -592,10 +601,35 @@ func render(dt: float) -> void:
 		if e is Aircraft and not e.gone: (e as Aircraft).visual(dt)
 	combat.draw_tracers()
 	_camera(dt)
+	_in_cloud(dt)
 	world.update(cam.global_position, dt)
 	shake = maxf(shake - dt * 1.7, 0.0)
 	_near_ground(dt)
 	Sfx.engine(player, dt, self)
+
+## Mrak kolem kamery: mlha mezi kamerou a letadlem, stín letadla na mracích a hlášení
+var _cl_said := 0
+func _in_cloud(_dt: float) -> void:
+	var c := world.clouds
+	if c == null: return
+	var b := player.global_transform.basis.orthonormalized()
+	var L: float = player.stats.get("length", 9.0)
+	var W: float = player.stats.get("span", L * 1.05)
+	var on := not player.gone
+	c.planes[0] = Vector4(player.global_position.x, player.global_position.y, player.global_position.z, W * 0.5 if on else 0.0)
+	c.planes[1] = Vector4(b.x.x, b.x.y, b.x.z, 0.0)
+	c.planes[2] = Vector4(b.z.x, b.z.y, b.z.z, L * 0.5)
+	c.kind.y = 0.22 if cam_mode != 1 else 1.0
+	c.kind.z = cam.global_position.distance_to(player.global_position) if cam_mode != 1 else 2.0
+	c.kind.w = 1.0 if world.in_cloud(cam.global_position) > 0.0 else 0.0
+	if state != "play": return
+	if player.ice > 0.35 and _cl_said == 0:
+		_cl_said = 1
+		hud.message("Na křídlech roste námraza, v teplejším vzduchu odpadne", Style.BLU)
+	elif player.ice < 0.05: _cl_said = 0
+
+## Vidí jedno letadlo druhé, nebo je mezi nimi mrak?
+func sees(a: Vector3, b: Vector3) -> bool: return world.mrak.between(a, b) < 3.0
 
 ## Blízkost země a stěn: řídí záběr kamery, zvuk větru, prach a tříšť
 func _near_ground(dt: float) -> void:

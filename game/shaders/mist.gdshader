@@ -19,6 +19,7 @@ void vertex() {
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(wpos, 1.0)).xyz;
 	light_k = sun_vis(c + vec3(0.0, s.y * 0.3, 0.0)) * cloud_shadow(c);
 }
+#include "mrak.gdshaderinc"
 void fragment() {
 	vec2 q = UV * 2.0 - 1.0;
 	float n = texture(t_f, UV * 0.33 + vec2(seed * 7.0 + wtime * 0.006, wtime * 0.012)).r * 0.6 + texture(t_f, UV * 0.75 + vec2(-wtime * 0.013, seed * 3.0 + wtime * 0.02)).r * 0.4;
@@ -29,4 +30,5 @@ void fragment() {
 	a *= clamp(dz / 25.0, 0.0, 1.0) * smoothstep(8.0, 60.0, -VERTEX.z);
 	ALBEDO = sky_amb * 0.95 + sun_col * light_k * 0.13;
 	ALPHA = a * a * 0.17;
+	ALPHA *= mrak(SCREEN_UV, length(VERTEX));
 }

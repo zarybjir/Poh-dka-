@@ -30,6 +30,8 @@ var g_load := 1.0
 var speed := 0.0
 var stalled := false
 var updraft := 0.0
+var mist := 0.0  # hustota mraku kolem letadla
+var ice := 0.0   # námraza 0..1
 var shake := 0.0
 var label := ""
 var last_hit_by: Node = null
@@ -167,6 +169,19 @@ func spawn(p: Vector3, dir: Vector3, v: float) -> void:
 	speed = v
 	omega = Vector3.ZERO
 
+## Let v mraku: poryvy, kapky a námraza
+var _gust := Vector3.ZERO
+func _cloud(p: Vector3, dt: float) -> Vector3:
+	var mr := sim.world.mrak
+	mist = lerpf(mist, mr.density(p), 1.0 - exp(-dt * 6.0))
+	var t := mr.temp(p.y)
+	# mrznou jen přechlazené kapky; v teplejším vzduchu námraza rychle odpadá
+	if mist > 0.1 and t < 0.0 and t > -22.0: ice = minf(ice + dt * mist * 0.022, 1.0)
+	else: ice = maxf(ice - dt * (0.09 if t > 1.0 else 0.012), 0.0)
+	var k := mr.rough * smoothstep(0.02, 0.45, mist)
+	_gust = _gust.lerp(mr.gust(p) * k, 1.0 - exp(-dt * 10.0)) if k > 0.0 else _gust * exp(-dt * 3.0)
+	return Vector3(_gust.x * 1.6, _gust.y * 7.0, _gust.z * 1.6)
+
 ## Jeden krok simulace
 func step(dt: float) -> void:
 	_t += dt
@@ -193,7 +208,7 @@ func step(dt: float) -> void:
 	if absf(cl) > 1.0: cl = signf(cl) * maxf(1.0 - (absf(cl) - 1.0) * 0.9, 0.25)
 	if cl < 0.0: cl *= 0.8
 	var lift := G * vr * vr * cl
-	lift = clampf(lift, -G * gmax * 0.6, G * gmax)
+	lift = clampf(lift, -G * gmax * 0.6, G * gmax) * (1.0 - 0.10 * ice)
 	var vmax: float = stats.vmax
 	var A: float = stats.accel
 	var boosting := in_boost and boost > 0.0
@@ -205,6 +220,7 @@ func step(dt: float) -> void:
 	var thr := (throttle * throttle * 0.25 + throttle * 0.75) * (1.0 + (0.75 if boosting else 0.0)) * health
 	var thrust := A * thr * (1.35 - 0.5 * minf(speed / vmax, 2.0)) * (0.6 + 0.4 * rho)
 	var drag := A * 0.85 / (vmax * vmax) * speed * speed * rho * (1.0 + (2.2 if in_brake else 0.0))
+	drag *= 1.0 + 0.30 * ice
 	drag += absf(lift) * absf(aoa) * 0.42 + (speed * speed * 0.0009 * rho if stalled else 0.0)
 	var side := -beta * 0.35 * G * vr * vr
 	var acc := Vector3(0, -G, 0)
@@ -220,6 +236,7 @@ func step(dt: float) -> void:
 	if is_player and tq > 0.0:
 		_turb = _turb.lerp(Vector3(sin(_t * 2.3) + sin(_t * 5.1 + 1.0), sin(_t * 1.7 + 2.0) + sin(_t * 4.3), sin(_t * 3.1 + 4.0) + sin(_t * 6.7)) * 0.5, 0.1)
 		acc += Vector3(_turb.x * 0.6, _turb.y * 2.2, _turb.z * 0.6) * tq
+	if is_player: acc += _cloud(pos, dt)
 	vel += acc * dt
 	g_load = lerpf(g_load, (acc + Vector3(0, G, 0)).dot(b.y) / G, 1.0 - exp(-dt * 8.0))
 	# --- rotace ---
@@ -248,8 +265,8 @@ func step(dt: float) -> void:
 	if stalled and is_player:
 		r_cmd += sin(_t * 1.3) * 0.7
 	if is_player:
-		q_cmd += _turb.y * tq * 0.035
-		r_cmd += _turb.x * tq * 0.16
+		q_cmd += _turb.y * tq * 0.035 + _gust.y * 0.012
+		r_cmd += _turb.x * tq * 0.16 + _gust.x * 0.075
 	var resp: float = stats.get("resp", 6.0)
 	var k := 1.0 - exp(-dt * resp)
 	omega.x = lerpf(omega.x, q_cmd, k)

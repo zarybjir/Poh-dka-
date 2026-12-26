@@ -10,11 +10,13 @@ const REGIONS := {
 	"newyork": {name = "New York", winter = 0.0, music = "race", start = [-3900, 7600, 260, 38]},
 	"dubaj": {name = "Dubaj", winter = 0.0, music = "flight_fjord", start = [7600, -9000, 260, 222]},
 }
-const WX := {"jasno": "Jasno", "polojasno": "Polojasno", "inverze": "Inverze", "opar": "Opar", "zataženo": "Zataženo", "bouře": "Bouře", "sněžení": "Sněžení"}
+const WX := {"jasno": "Jasno", "polojasno": "Polojasno", "kupy": "Vysoké kupy", "moře": "Moře mraků", "inverze": "Inverze", "opar": "Opar", "zataženo": "Zataženo", "bouře": "Bouře", "sněžení": "Sněžení"}
 
 # --- trasy ---
 const LAKE_VALLEY := [[700, -10300, 170], [1100, -8500, 60], [2400, -6700, 45], [1900, -4600, 40], [2500, -2900, 60], [4200, -3000, 90], [6200, -3300, 110], [6750, -4800, 120], [6500, -6600, 130], [8000, -7500, 110], [10100, -8000, 110]]
 const LAKE_LOOP := [[1150, -8300, 45], [2350, -6900, 32], [2650, -5600, 28], [1900, -4500, 28], [1950, -3300, 26], [2700, -2500, 34], [3000, -3000, 40], [2150, -3900, 30], [2350, -5300, 34], [1850, -6600, 45], [1000, -7900, 50]]
+# absolutní výšky: kruhy se střídají nad hladinou mraků a uvnitř vrstvy
+const MRAKY := [[700, -10300, 2150, 1], [1000, -9100, 1950, 1], [1500, -7900, 1600, 1], [2300, -6700, 1450, 1], [2250, -5600, 1750, 1], [2050, -4600, 2100, 1], [2600, -3100, 1750, 1], [4300, -2950, 1500, 1], [5700, -3200, 1850, 1], [6800, -4300, 2050, 1], [6650, -5600, 1700, 1], [6700, -6600, 1550, 1], [8000, -7500, 1850, 1], [10100, -8000, 2150, 1]]
 const DACHSTEIN := [[2300, -5200, 220], [1500, -2300, 190], [500, -200, 140], [-600, 2100, 110], [-900, 4100, 80], [-700, 5700, 80], [-150, 7000, 80], [-900, 8300, 260], [-3300, 7400, 230], [-5400, 6900, 160], [-6400, 5600, 170], [-6000, 3500, 150], [-6300, 2700, 80], [-7800, 1300, 80], [-9100, 300, 60], [-9000, -2200, 130]]
 const GOSAU := [[-8600, -4300, 140], [-8950, -2200, 90], [-9700, -500, 80], [-9000, 400, 45], [-7700, 1500, 70], [-6100, 3000, 60], [-5300, 4300, 120], [-3300, 4900, 120], [-1300, 4600, 80], [300, 2600, 130], [500, 0, 150], [1900, -2400, 120], [2100, -4300, 60]]
 const PASTERZE := [[4700, 4100, 170], [3300, 2700, 110], [1900, 1700, 80], [600, 700, 70], [-900, -400, 70], [-2100, -1700, 70], [-2700, -3000, 80], [-2300, -4300, 90], [-1900, -5700, 100], [-1100, -7100, 70], [100, -8300, 60], [100, -10200, 60], [-100, -11600, 80]]
@@ -109,6 +111,7 @@ const CITIES := [
 const RACES := [
 	{id = "cas_jezero", name = "Okruh na jezeře", region = "hallstatt", weather = "jasno", sun_elev = 30.0, sun_az = 145.0, route = LAKE_LOOP, count = 14, laps = 2, closed = true, start_o = 900.0, medals = [0, 0, 0],
 		desc = "Dva okruhy nízko nad hladinou. Průhledný letoun ukazuje nejlepší dosavadní jízdu."},
+	{id = "cas_mraky", name = "Nad mořem mraků", region = "hallstatt", weather = "moře", sun_elev = 16.0, sun_az = 235.0, route = MRAKY, count = 24, desc = "Trať stoupá nad hladinu mraků a zase se do ní noří. V mraku vede k dalšímu kruhu jen značka na displeji."},
 	{id = "cas_gosau", name = "Gosau – Hallstatt", region = "hallstatt", weather = "polojasno", sun_elev = 20.0, sun_az = 240.0, route = GOSAU, count = 26, desc = "Od Gosauských jezer přes ledovec Hallstätter Gletscher a zpět dolů k jezeru."},
 	{id = "cas_pasterze", name = "Pasterze", region = "glockner", weather = "jasno", sun_elev = 22.0, sun_az = 200.0, route = PASTERZE, count = 24, desc = "Údolím vzhůru na ledovec a přes sedlo k přehradám."},
 	{id = "cas_hochtor", name = "Hochtor", region = "glockner", weather = "polojasno", sun_elev = 12.0, sun_az = 230.0, route = FUSCHER, count = 26, desc = "Podél vysokohorské silnice z Fuschského údolí do Heiligenblutu."},
@@ -123,7 +126,7 @@ const RACES := [
 	{id = "cas_marina", name = "Pobřeží a Marina", region = "dubaj", weather = "jasno", night = true, sun_elev = 38.0, sun_az = 190.0, route = "pobrezi", count = 28, desc = "Noční trať podél pobřeží, mezi věžemi čtvrti Marina a nad Palmou Džumejra."},
 ]
 # časy pro stříbro a zlato (sekundy); nastaveno podle průletů autopilota
-const RACE_T := {"cas_jezero": [300, 236, 198], "cas_gosau": [248, 195, 163], "cas_pasterze": [196, 155, 130], "cas_hochtor": [228, 179, 150], "cas_fjord": [314, 247, 207], "cas_eidsdal": [278, 218, 183], "cas_zion": [121, 95, 80], "cas_lauterbrunnen": [135, 106, 89], "cas_jungfrau": [126, 99, 83], "cas_eastriver": [190, 150, 126], "cas_pristav": [148, 117, 98], "cas_dubaj": [175, 138, 116], "cas_marina": [208, 164, 138]}
+const RACE_T := {"cas_mraky": [230, 180, 150], "cas_jezero": [300, 236, 198], "cas_gosau": [248, 195, 163], "cas_pasterze": [196, 155, 130], "cas_hochtor": [228, 179, 150], "cas_fjord": [314, 247, 207], "cas_eidsdal": [278, 218, 183], "cas_zion": [121, 95, 80], "cas_lauterbrunnen": [135, 106, 89], "cas_jungfrau": [126, 99, 83], "cas_eastriver": [190, 150, 126], "cas_pristav": [148, 117, 98], "cas_dubaj": [175, 138, 116], "cas_marina": [208, 164, 138]}
 
 const TUTORIAL := {id = "vycvik", name = "Výcvik", region = "hallstatt", weather = "jasno", sun_elev = 40.0, sun_az = 160.0, music = "flight_alps", start = [2300, -7600, 550, 175], medals = [0, 0, 0],
 	desc = "Základy řízení, průlety kruhy, střelba a akrobacie. Letoun lze ztratit bez omezení počtu pokusů.", phases = [{t = "tutorial", text = ""}]}
@@ -162,7 +165,10 @@ static func by_id(id: String) -> Dictionary:
 	for a: Array in [CAMPAIGN, CITIES, RACES]:
 		for m: Dictionary in a: if m.id == id: return prep(m)
 	if id.begins_with("vlny_"): return endless(id.substr(5))
-	if id.begins_with("volny_"): return free_flight(id.substr(6), "polojasno", 30.0, 235.0, 0)
+	if id.begins_with("volny_"):
+		# volny_oblast[,počasí,výška slunce,azimut,noc]
+		var q := id.substr(6).split(",")
+		return free_flight(q[0], q[1] if q.size() > 1 else "polojasno", float(q[2]) if q.size() > 2 else 30.0, float(q[3]) if q.size() > 3 else 235.0, 0, q.size() > 4 and q[4] == "1")
 	return {}
 
 static func next_mission() -> Dictionary:

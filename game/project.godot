@@ -23,6 +23,13 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/vsync/vsync_mode=1
 
+[shader_globals]
+
+t_mrak={
+"type": "sampler2D",
+"value": ""
+}
+
 [gui]
 theme/default_font_multichannel_signed_distance_field=false
 

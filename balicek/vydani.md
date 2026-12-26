@@ -4,15 +4,22 @@ Letecká hra nad skutečnými horami a městy pro Lenovo Legion Go S se systéme
 - Dvě města podle skutečných půdorysů a výšek budov: New York a Dubaj, ve dne i v noci.
 - Kampaň s 18 misemi: průlety kaňony, tratě s kruhy, závody, letecký den, doprovod, útok na pozemní cíle, vzdušné souboje a závěrečná vzducholoď.
 - Šest misí nad městy, přístupných od začátku.
-- Třináct časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
+- Čtrnáct časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
 - Akrobacie s rozpoznáním prvků a násobičem bodů.
 - Pět letadel, vylepšení a zbarvení.
+- Lety v mracích se skutečnou ztrátou viditelnosti, turbulencí a námrazou.
 - Počasí, denní doba, turbulence, stoupavé proudy, přetížení a fotorežim.
 
 Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dolaďuje. Kvalitu obrazu lze změnit v nastavení.
 
 ## Novinky
 
+- **Let do mraků.** Mraky mají objem a dá se do nich vletět. Uvnitř mizí krajina i konce křídel, světlo se mění podle hustoty mraku a letoun na mraky vrhá stín s duhovým kruhem.
+- Mraky ovlivňují let: v jádru kupy je silný stoupavý proud, na okraji klesavý, uvnitř poryvy. Pod bodem mrazu se na křídlech tvoří námraza, která zhoršuje vztlak a zvyšuje odpor. V teplejším vzduchu zase odtaje.
+- Mrak je i úkryt. Protivníci v něm letoun nevidí, pamatují si jen poslední polohu a rakety ztrácejí cíl. Totéž platí pro hráče.
+- Dvě nová počasí ve volném letu: **Vysoké kupy** a **Moře mraků**, ze kterého vyčnívají štíty hor nebo věže měst. V noci mraky zespodu prosvětlují ulice.
+- Nová časovka **Nad mořem mraků**: kruhy se střídají nad hladinou mraků a uvnitř vrstvy.
+- Údaj o výšce nad zemí odpovídá nadmořské výšce i ve velkých výškách.
 - **New York a Dubaj.** Přes půl milionu budov New Yorku a 130 tisíc budov Dubaje stojí podle skutečných půdorysů a výšek. Fasády mají skutečnou hloubku oken, místnosti za skly a odrazy okolních domů a oblohy.
 - 24 význačných staveb s vlastními modely, například Empire State Building, Chrysler Building, Socha Svobody, pět newyorských mostů, Burdž Chalífa, Burdž al-Arab a Dubajský rám. Mosty se dají podletět, rámem se dá proletět.
 - **Noc.** Rozsvícená okna, lampy, světla aut, nasvícené koruny věží, světelné linky, semafory, výstražná světla a odrazy města na hladině. Noc lze zvolit i ve volném letu nad horami, kde svítí měsíc a okna vesnic.

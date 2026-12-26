@@ -11,9 +11,11 @@ void vertex() {
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(p, 1.0);
 	c = COLOR;
 }
+#include "mrak.gdshaderinc"
 void fragment() {
 	float e = 1.0 - abs(UV.x * 2.0 - 1.0);
 	float l = smoothstep(1.0, 0.0, UV.y) * smoothstep(0.0, 0.08, UV.y);
 	ALBEDO = (c.rgb * 7.0 + pow(e, 4.0) * 10.0) * pow(e, 1.5) * l;
 	ALPHA = 1.0;
+	ALPHA *= mrak(SCREEN_UV, length(VERTEX));
 }

@@ -21,6 +21,26 @@ func _ready() -> void:
 					e.pressed = v
 					Input.parse_input_event(e)
 					for i in 2: await get_tree().process_frame
+			"volny": # volny:oblast,počasí,výška slunce,azimut[,1 = noc]
+				var q := c[1].split(",")
+				app.start(Missions.free_flight(q[0], q[1], float(q[2]), float(q[3]), 0, q.size() > 4 and q[4] == "1"))
+				while app.sim == null or app.sim.state == "intro": await get_tree().process_frame
+			"mrak": # mrak:odstup[,poměrná výška ve vrstvě, kurz, sklon]: letoun před nejbližší mrak
+				while app.sim == null or app.sim.state == "intro": await get_tree().process_frame
+				var q := c[1].split_floats(",")
+				var m: Mrak = app.world.mrak
+				var pl: Aircraft = app.sim.player
+				var hd := deg_to_rad(q[2]) if q.size() > 2 else 0.0
+				var dir := Vector3(sin(hd), tan(deg_to_rad(q[3])) if q.size() > 3 else 0.0, -cos(hd)).normalized()
+				var at := pl.global_position
+				for r in 400:
+					var x := Vector3(at.x + sin(r * 0.7) * r * 22.0, m.base + m.thick * (q[1] if q.size() > 1 else 0.35), at.z + cos(r * 0.7) * r * 22.0)
+					if m.density(x) > 0.75 and app.world.region.obstacle(x.x, x.z) < x.y - 150.0:
+						at = x
+						break
+				pl.spawn(at - dir * q[0], dir, float(pl.stats.vmax) * 0.8)
+				app.sim._cam_rot = pl.global_transform.basis.get_rotation_quaternion()
+				print("mrak v ", at, " hustota ", m.density(at), " teplota ", m.temp(at.y))
 			"fly":
 				while app.sim == null or app.sim.state == "intro": await get_tree().process_frame
 				app.sim.set_process(false)

@@ -5,6 +5,8 @@ extends Node3D
 class Missile:
 	var node: Node3D
 	var trail: Trail
+	var see := true
+	var see_t := 0.0
 	var pos: Vector3
 	var vel: Vector3
 	var target: Node3D
@@ -187,6 +189,12 @@ func _missiles(dt: float) -> void:
 		var tp := Vector3.ZERO
 		var has: bool = is_instance_valid(m.target) and not m.target.dead
 		if has:
+			# mrak pohlcuje teplo motoru, střela v něm cíl ztrácí
+			m.see_t -= dt
+			if m.see_t <= 0.0:
+				m.see_t = 0.15
+				m.see = sim.sees(m.pos, m.target.global_position)
+		if has and m.see:
 			tp = m.target.global_position
 			for f in flares:
 				if (f.pos as Vector3).distance_to(m.pos) < 420.0 and (f.pos - m.pos).normalized().dot(m.vel.normalized()) > 0.6 and m.team != 0:

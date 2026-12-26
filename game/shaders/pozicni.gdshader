@@ -20,8 +20,10 @@ void vertex() {
 	col = COLOR.rgb * I;
 	VERTEX = v; NORMAL = vec3(0.0, 0.0, 1.0);
 }
+#include "mrak.gdshaderinc"
 void fragment() {
 	float r = dot(q, q);
 	ALBEDO = col * (exp(-r * 2.4) + 0.03 * max(1.0 - r / 10.0, 0.0));
 	ALPHA = 1.0;
+	ALPHA *= mrak(SCREEN_UV, length(VERTEX));
 }

@@ -26,6 +26,7 @@ void vertex() {
 	sv = vec3(mat2(vec2(cos(a), -sin(a)), vec2(sin(a), cos(a))) * s.xy, s.z);
 }
 vec4 at(float f, vec2 uv) { f = clamp(f, 0.0, 63.0); return texture(t_atlas, (vec2(mod(f, 8.0), floor(f / 8.0)) + clamp(uv, 0.01, 0.99)) / 8.0); }
+#include "mrak.gdshaderinc"
 void fragment() {
 	float f0 = floor(fr);
 	vec4 t = mix(at(f0, UV), at(f0 + 1.0, UV), fr - f0);
@@ -50,4 +51,5 @@ void fragment() {
 		ALBEDO = tint * vc.rgb * lit * (0.55 + 0.75 * dens);
 	}
 	ALPHA = t.a * vc.a * soft;
+	ALPHA *= mrak(SCREEN_UV, length(VERTEX));
 }
