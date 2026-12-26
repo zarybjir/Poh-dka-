@@ -101,7 +101,9 @@ func _ready() -> void:
 				n += 1
 			"bitva": # obrazovka po bitvě: režim, vítěz
 				app.cur = Missions.battle({mode = c[1], size = 2}, "hallstatt", "polojasno", 30.0, 235.0, false, [])
+				var fr_ := PackedStringArray(["Plassen: úsek obsazen", "Protivník chystá útok na úsek Gosau"])
 				app.cur.result = {win = true, battle = {mode = c[1], winner = int(c[2]), coop = false, pts = [10.0, 7.0], wave = 6, rows = [{name = "Hráč 1", team = 0, kills = 6, lost = 3, acc = 31.0, score = 4350, time = 143.2, miss = 1, rings = 27}, {name = "Hráč 2", team = 1, kills = 5, lost = 4, acc = 27.0, score = 3600, time = 151.7, miss = 0, rings = 28}]}}
+				if c.size() > 3: app.cur.result.front = Array(fr_)
 				app.stack.assign(["result"])
 				RenderingServer.render_loop_enabled = false
 				app._show()
@@ -259,8 +261,8 @@ func _ready() -> void:
 					app.sim.seats[0]._near_ground(1.0 / 60.0)
 					app.sim.seats[0]._camera(1.0 / 60.0)
 					app.sim.world.update(app.sim.cam.global_position, 1.0 / 60.0)
-					if i > int(c[2]) - 24: RenderingServer.render_loop_enabled = true
-					if i > int(c[2]) - 24: await get_tree().process_frame
+					if i > int(c[2]) - 11: RenderingServer.render_loop_enabled = true
+					if i > int(c[2]) - 11: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
 			"pris":

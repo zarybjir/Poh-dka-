@@ -29,7 +29,7 @@ func setup(s: Sim) -> void:
 	m_smoke = _puff("smoke_atlas", Vector3(0.9, 0.9, 0.92), 0.0)
 	m_dark = _puff("smoke_atlas", Vector3(0.10, 0.09, 0.085), 0.0)
 	m_water = _puff("smoke_atlas", Vector3(1.0, 1.0, 1.0), 0.0)
-	m_snow = _puff("smoke_atlas", Vector3(1.0, 1.0, 1.0) if w.winter > 0.5 else Vector3(0.45, 0.40, 0.33), 0.0)
+	m_snow = _puff("smoke_atlas", Vector3(1.75, 1.78, 1.85) if w.winter > 0.5 else Vector3(0.45, 0.40, 0.33), 0.0)
 	m_fire = _puff("explosion_atlas", Vector3.ONE, 11.0 * clampf(0.9 / w.base_exposure, 0.4, 1.0))
 	spark_mat = StandardMaterial3D.new()
 	spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

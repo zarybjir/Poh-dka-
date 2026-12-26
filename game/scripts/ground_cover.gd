@@ -36,7 +36,7 @@ func _build() -> void:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/ground.gdshader")
 		w.register(m)
-		for k in ["t_albedo", "t_normal", "t_det_a", "det_mean", "snow_line", "vscale", "rock_own", "rock_tint", "winter"]:
+		for k in ["t_albedo", "t_normal", "t_det_a", "t_det_n", "det_mean", "snow_line", "vscale", "rock_own", "rock_tint", "winter"]:
 			m.set_shader_parameter(k, tm.get_shader_parameter(k))
 		m.set_shader_parameter("shrub", shrub)
 		if w.region.meta.has("airfield"):

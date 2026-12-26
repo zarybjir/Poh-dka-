@@ -553,6 +553,7 @@ func _mapa() -> void:
 	if int(d.over) != 0:
 		v.add_child(Style.label("Vítězství" if int(d.over) == 1 else "Porážka", 84, Style.GRN if int(d.over) == 1 else Style.RED, 600))
 		v.add_child(Style.label("Bitvy: %d vyhraných, %d prohraných\nZničené cíle: %d\nZtracené letouny: %d" % [int(d.won), int(d.lost), int(d.kills), int(d.down)], 34))
+		v.add_child(_gap(18))
 		_btn(v, "Nové tažení", func() -> void: app.go("tazeni"), 42)
 	else:
 		v.add_child(box)
@@ -579,7 +580,7 @@ func _mapa() -> void:
 		l.clip_text = true
 		l.custom_minimum_size.x = 700
 		lg.add_child(l)
-	_hint(["accept", "Zvolit úsek", "back", "Zpět"])
+	_hint(["accept", "Zvolit úsek" if int(d.over) == 0 else "Nové tažení", "back", "Zpět"])
 
 func _sector(box: Container, d: Dictionary, i: int) -> void:
 	var s := Tazeni.sec(d, i)
@@ -1041,3 +1042,8 @@ func _result() -> void:
 	_btn(b, "Opakovat", func() -> void: app.restart(), 40)
 	_btn(b, "Záznam letu", func() -> void: app.open_replay("result"), 40)
 	_btn(b, "Do nabídky", func() -> void: app.quit_flight(), 40)
+
+func _gap(h: float) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size.y = h
+	return c

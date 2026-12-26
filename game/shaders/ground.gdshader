@@ -9,6 +9,7 @@ uniform sampler2D t_n : filter_linear_mipmap, repeat_disable;
 uniform sampler2D t_albedo : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D t_normal : filter_linear_mipmap, repeat_disable;
 uniform sampler2DArray t_det_a : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray t_det_n : filter_linear_mipmap, repeat_enable;
 uniform vec3 det_mean[8];
 uniform vec3 cam_pos;
 uniform float cell = 9.0;
@@ -30,6 +31,7 @@ varying flat float snowy;
 varying vec2 q;
 varying vec3 wpos;
 varying float hgt;
+varying vec3 obl; // oblá normála balvanu
 varying vec4 ml;
 
 vec3 rock_col(vec3 a) {
@@ -108,6 +110,7 @@ void vertex() {
 			v *= vec3(1.0 + 0.5 * h2.x, 0.62 + 0.45 * h2.y, 1.0);
 			float a = h.y * TAU;
 			v.xz = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * v.xz;
+			obl = normalize(v / vec3(1.2, 0.7, 1.0) + vec3(0.0, 0.15, 0.0));
 			wp = base + v * sz + vec3(0.0, sz * 0.18, 0.0);
 			hgt = clamp(v.y * 0.7 + 0.5, 0.0, 1.0);
 			vec3 rc = rock_col(al);
@@ -118,6 +121,7 @@ void vertex() {
 		}
 	}
 	wpos = wp;
+	if (shrub || !ok) obl = vec3(0.0, 1.0, 0.0);
 	ml = ok && !IN_SHADOW_PASS ? mountain_light(wp, vec3(0.0, 1.0, 0.0)) : vec4(0.0);
 	VERTEX = ok ? wp : vec3(0.0);
 	NORMAL = shape;
@@ -144,12 +148,20 @@ void fragment() {
 		// lomové hrany z tvaru, drobná kresba z textury skály
 		n = normalize(cross(dFdy(wpos), dFdx(wpos)));
 		if (dot(n, normalize(CAMERA_POSITION_WORLD - wpos)) < 0.0) n = -n;
-		vec3 w = pow(abs(n), vec3(3.0));
+		vec3 on = normalize(obl);
+		vec3 w = pow(abs(on), vec3(3.0));
 		w /= w.x + w.y + w.z;
 		vec3 o = wpos / 3.4 + uvr.xyz;
-		vec3 t = w.x * texture(t_det_a, vec3(o.zy, 0.0)).rgb + w.y * texture(t_det_a, vec3(o.xz, 0.0)).rgb + w.z * texture(t_det_a, vec3(o.xy, 0.0)).rgb;
-		a = tone * clamp(mix(1.0, dot(t, vec3(0.3, 0.6, 0.1)) / dot(det_mean[0], vec3(0.3, 0.6, 0.1)), 1.15), 0.3, 1.9);
-		a = mix(a, vec3(0.78, 0.82, 0.88), snowy * smoothstep(0.35, 0.65, n.y));
+		vec4 t = w.x * texture(t_det_a, vec3(o.zy, 0.0)) + w.y * texture(t_det_a, vec3(o.xz, 0.0)) + w.z * texture(t_det_a, vec3(o.xy, 0.0));
+		vec2 bx = texture(t_det_n, vec3(o.zy, 0.0)).rg * 2.0 - 1.0, by = texture(t_det_n, vec3(o.xz, 0.0)).rg * 2.0 - 1.0, bz = texture(t_det_n, vec3(o.xy, 0.0)).rg * 2.0 - 1.0;
+		vec3 rel = w.x * vec3(0.0, bx.y, bx.x) + w.y * vec3(by.x, 0.0, by.y) + w.z * vec3(bz.x, bz.y, 0.0);
+		// lom je vidět jen zčásti, hrany sítě se ztratí v oblém tvaru a reliéfu
+		vec3 kn = normalize(mix(on, n, 0.45) + rel * 0.9);
+		a = tone * clamp(mix(1.0, dot(t.rgb, vec3(0.3, 0.6, 0.1)) / dot(det_mean[0], vec3(0.3, 0.6, 0.1)), 1.15), 0.3, 1.9);
+		// sníh leží na vodorovných místech a okraj sleduje nerovnosti kamene
+		float sn = snowy * smoothstep(0.42, 0.56, on.y + (t.a - 0.5) * 0.35 + rel.y * 0.25 + (vnoise(o.xz * 2.3) - 0.5) * 0.35);
+		n = normalize(mix(kn, on + rel * 0.12, sn));
+		a = mix(a, vec3(0.78, 0.82, 0.88), sn);
 		EMISSION = a * ml.rgb;
 		ROUGHNESS = 0.9;
 	}

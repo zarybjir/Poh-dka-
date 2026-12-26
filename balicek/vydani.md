@@ -24,6 +24,7 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 - **Denní výzva.** Každý den jiná trať, směr, počasí, období a letoun, stejné pro všechny. Počítá se nejlepší čas dne a řada dnů s výzvou.
 - **Krajina reaguje na nízký let.** Nad hladinou zůstává brázda a tříšť, ze země se zvedá prach nebo sníh, z korun stromů listí.
 - Lesy na březích se odrážejí v jezerech i s korunami stromů.
+- Balvany na zemi mají oblejší tvar a sněhovou čepici, údolní louky a suť přirozenější povrch.
 - **Křídelník s rozkazy.** V bojových misích, ve volném letu s protivníky, ve vlnách i v bitvách letí po boku křídelník. Krátký stisk pravé páčky ho pošle na zaměřený cíl, další stisk ho vrátí ke krytí, podržení ho zařadí do těsné formace, ve které střílí společně s velitelem. Na klávesnici platí 1 krytí, 2 útok, 3 formace. Po ztrátě se po chvíli vrátí. Vypnout se dá v nastavení.
 - **Mise ve dvou.** Bojové mise, vlny protivníků a volný let jdou letět na rozdělené obrazovce, druhý hráč letí jako křídelník prvního. V seznamu misí se volba přepíná tlačítky LB a RB. Mise splněné ve dvou se počítají do kampaně, rekordy se vedou zvlášť.
 - **Viditelné poškození.** Zásahy zanechávají průstřely a ohořelá místa, těžký zásah utrhne konec křídla nebo směrovku a letoun se pak naklání. Sestřelené letouny se lámou, trosky padají samostatně, na zemi zůstává hořící vrak a spáleniště.
