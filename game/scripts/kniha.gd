@@ -18,6 +18,7 @@ func _ready() -> void:
 	elif start_ == "zaver": story(["zaver_1", "zaver_2", "zaver_3"], func(): Game.save.zaver = true; Game.store(); w = 4; Main.I.menu())
 	elif start_ == "satna": wardrobe()
 	elif start_ == "album": album()
+	elif start_ == "stripky": stripky()
 	else: page()
 func _place() -> void: var s := minf(_root.size.x / 1800.0, _root.size.y / 1130.0); _bk.scale = Vector2(s, s); _bk.position = (_root.size - _bk.size * s) * .5
 func _clear() -> void: _tok += 1; for c in _bk.get_children().slice(1): c.queue_free()
@@ -104,7 +105,25 @@ func album() -> void:
 			h.add_child(Ui.label(str(q[3]), 34)); h.add_child(Ui.icon("knizka", 46))
 			if q[4] > 0: h.add_child(Ui.label("/ %d" % q[4], 34, Color("2f7d3a") if koupit else Ui.INK)); h.add_child(Ui.icon("kapka", 42))
 		b.focus_entered.connect(func(): Zvuk.play("menu_pohyb", 1, -6)); b.mouse_entered.connect(func(): b.grab_focus()); b.pressed.connect(_bonus.bind(q)); if prvni == null or b.get_meta("bonus") == _bon: prvni = b
-	var bar := Ui.hbox(18); bar.position = Vector2(910, 940); bar.size = Vector2(770, 90); _bk.add_child(bar); bar.add_child(Ui.icon("kapka", 62)); bar.add_child(Ui.label(str(Game.save.kapky), 42)); var zp := Ui.button("Zpět do knihy", page, 38); zp.custom_minimum_size.y = 82; bar.add_child(zp); await get_tree().process_frame; if is_instance_valid(prvni): prvni.grab_focus()
+	var bar := Ui.hbox(18); bar.position = Vector2(910, 940); bar.size = Vector2(770, 90); _bk.add_child(bar); bar.add_child(Ui.icon("kapka", 62)); bar.add_child(Ui.label(str(Game.save.kapky), 42)); var zs := Ui.button("Střípky", stripky, 38); zs.custom_minimum_size.y = 82; bar.add_child(zs); var zp := Ui.button("Zpět do knihy", page, 38); zp.custom_minimum_size.y = 82; bar.add_child(zp); await get_tree().process_frame; if is_instance_valid(prvni): prvni.grab_focus()
+## Střípky: dětské kresby, které vyprávějí, co bylo v knize před Vypravěčem. Vybraná se zvětší a přečte.
+func stripky() -> void:
+	_clear(); _mode = "album"; Zvuk.play("stranka"); var n: int = Game.save.stripky.size(); _lab("Střípky příběhu", Rect2(80, 66, 760, 90), 66, Ui.title(), Color(.55, .16, .14)); _lab("%d z 15" % (15 if Game.args.has("vse") else n), Rect2(80, 946, 760, 60), 40)
+	var vel := Control.new(); vel.position = Vector2(930, 150); _bk.add_child(vel); var tx := Ui.label("", 40, Ui.INK, Ui.font("baloo-2", 600)); tx.position = Vector2(930, 690); tx.size = Vector2(730, 230); tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; tx.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _bk.add_child(tx); var prvni: Button = null
+	for i in Game.ORDER.size():
+		var id: String = Game.ORDER[i]; var mam: bool = Game.save.stripky.has(id) or Game.args.has("vse"); var b := Button.new(); b.position = Vector2(86 + (i % 3) * 256, 164 + (i / 3) * 156); b.size = Vector2(240, 150); b.disabled = not mam
+		for e in [["normal", "karta"], ["focus", "karta_f"], ["hover", "karta_f"], ["pressed", "karta_f"], ["disabled", "tlac_v"]]: b.add_theme_stylebox_override(e[0], Ui.box(e[1], 30, 6))
+		_bk.add_child(b)
+		if not mam: var o := Ui.label("?", 60, Color(.45, .35, .3, .5), Ui.title()); o.size = b.size; o.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; o.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; b.add_child(o); continue
+		var k := Pribeh.kresba(id, 172.0); k.position = Vector2(34, 10); b.add_child(k); if prvni == null: prvni = b
+		b.focus_entered.connect(func():
+			for c in vel.get_children(): c.queue_free()
+			var v := Pribeh.kresba(id, 700.0); v.rotation = -.02; vel.add_child(v); tx.text = Zvuk.text("st_" + id); Zvuk.play("menu_pohyb", 1, -6))
+		b.mouse_entered.connect(func(): b.grab_focus()); b.pressed.connect(func(): Zvuk.hush(); Zvuk.say("st_" + id))
+	if prvni == null: tx.position.y = 420; tx.text = "Zatím tu žádný není. Střípek řekne každý, kdo se zbaví nitek."
+	var zp := Ui.button("Zpět do alba", album, 38); zp.position = Vector2(1130, 940); zp.custom_minimum_size.y = 82; _bk.add_child(zp); await get_tree().process_frame
+	if is_instance_valid(prvni): prvni.grab_focus()
+	elif is_instance_valid(zp): zp.grab_focus()
 var _bon := ""
 func _bonus(q: Array) -> void:
 	_bon = q[0]

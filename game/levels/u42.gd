@@ -24,7 +24,7 @@ func build() -> void:
 	dej(Kasna, 34, 2.6, {}); dej(Kasna, 58.4, 2.6, {})
 	jz = dej(Npc, 63, -3.0, {"model": "jezek", "vyska": .6, "samo": true, "reci": ["jezek_1", "jezek_2"], "az": "jb_r&jb_y&jb_g", "po": ["jezek_3"], "da": "pismeno", "cislo": 1, "id": "jez", "stripek": "u42"})
 	for q in [[61.0, -1.6], [62.4, -1.2], [64.0, -1.4]]: ja.append(dej(KVybarveni, q[0], q[1], {"model": "jablko", "sada": "jb", "barvy": ["r", "y", "g"]}))
-	dej(Kalisek, 58.7, -3.3, {"barva": "r"}); dej(Napoveda, 60.4, .2, {"veta": "u42_jezek", "nez": "jez", "r": 2.4}); dvere_spolu(77.5, .5)
+	dej(Kalisek, 60.8, 3.2, {"barva": "r"}); dej(Napoveda, 60.4, .2, {"veta": "u42_jezek", "nez": "jez", "r": 2.4}); dvere_spolu(77.5, .5)
 	ky = dej(Kalisek, 57.4, -2.6, {"barva": "y"}); kb = dej(Kalisek, 59.6, -2.4, {"barva": "b"}); st = dej(Nacrt, 62.8, 1.2, {"barva": "g", "h": 3.0, "id": "st"})
 	zv = dej(Melodie, 70, -3, {"model": "snehulak", "skupina": "z", "id": "mel", "tony": [[0, 1, 2], [2, 0, 1, 3], [1, 3, 0, 2, 0]]}); for i in Hra.diff(3, 4, 4): dej(Zvonek, 67.4 + i * 1.8, 2.4, {"ton": i, "skupina": "z", "model": "zvonek"})
 	dej(Brana, 74.5, .5, {"kdyz": "mel"})

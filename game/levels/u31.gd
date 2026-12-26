@@ -35,5 +35,5 @@ func solve(b: Bot) -> void:
 	await b.go(29.4, 0); await b.at(so, -.4, 1.1); if not get_flag("so"): await b.carry(luc, [], so, -.4, 1.1)
 	await b.flag("so"); await b.wait(1.2); await b.go(35, .5); await b.go(42.3, .5); await b.ride(voz, 68, .5)
 	await b.push(b1, 1, 0, 6); await b.go(75.2, 0); await b.go(73.5, 0); await b.push(b2, 0, -1, 2); await b.flag("d1&d2"); await b.go(72.4, 3); await b.go(72.4, 6); await b.go(72.4, 3.2); await b.go(78.4, 3.2); await b.go(79, .5); await b.wait(1); await b.go(83, .5); await b.go(90.4, -1.6); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(88.4, .6)
-	if Game.diff > 0: await b.push(b3, 1, 0, 3)
+	if Game.diff > 0: await b.go(83.5, .8); await b.push(b3, 1, 0, 3)
 	await b.go(87.5, .2); await b.jump(87.5, -1.5, .3); await b.jump(87.9, -2.6, .4); await b.carry(pn, [[88.4, -2.4], [88.8, 0]], hor, -.6, .6); await b.flag("nora"); await b.until(func(): return not talking, 30.0); await b.wait(.4); await b.go(91.8, .5); await b.crouch(true); await b.go(97.2, .5, .3, 20); await b.crouch(false); await b.go(102, .5); await b.go(109.4, .5); await b.jump(112.8, .5); await b.go(119.4, .5, .5); await b.go(119.4, 7.4, .5); await b.go(130.3, 7.5, .4); await b.jump(134, 7.5); await b.go(141.4, 7.6, .8)

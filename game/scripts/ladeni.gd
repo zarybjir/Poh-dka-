@@ -6,6 +6,9 @@ static func run(m: Main) -> void:
 	if Game.args.has("bot"): await _bot(m, l); return
 	Game.test = not Game.args.has("sceny")
 	if Game.args.has("barva"): l.malba.splash(l.start_p, 500, 9999.0, 400.0)
+	if Game.args.has("karta"): Game.args.sceny = ""; l.hud.karta(Game.args.karta); l.hud.speak("st_" + Game.args.karta, 9.0, false)
+	if Game.args.has("paleta"): for q: String in Game.args.paleta: l.player.zas[q] = 3 if q != "g" else 1; l.player.set_color(q)
+	if Game.args.has("kolo"): m.get_tree().create_timer(1.0).timeout.connect(func(): l.player.set_physics_process(false); l.player.pal = .5)
 	if Game.args.has("bez_hud"): l.hud.root.visible = false
 	if Game.args.has("odstup"): l.cam.dist = float(Game.args.odstup); l.cam.odst = l.cam.dist
 	for k: String in Game.args.get("priznaky", "").split(",", false):
@@ -76,6 +79,7 @@ static func screen(m: Main) -> void:
 		"cepice": k = _cepice()
 		"satna": k = Kniha.new(); k.start_ = "satna"
 		"album": k = Kniha.new(); k.start_ = "album"; Game.save.stranky = ["u11", "u12", "u21", "u23", "u31"]; Game.save.kapky = 340; Game.save.zapnuto = ["duha"]
+		"stripky": k = Kniha.new(); k.start_ = "stripky"; Game.save.stripky = ["u11", "u12", "u13", "u21", "u22"]
 		"vyber": k = Vyber.new()
 		"nastaveni": k = Titul.new(); var c := CanvasLayer.new(); c.layer = 50; m.add_child(c); c.add_child(Ui.settings(func(): return))
 		"uvod": k = Kniha.new(); k.start_ = "uvod"

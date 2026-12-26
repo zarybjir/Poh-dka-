@@ -10,6 +10,7 @@ func setup() -> void:
 	var d: String = p.get("druh", "barva" if p.has("barva") else "mriz"); var w: float = p.get("sirka", 5.0 if d == "velka" else 3.0)
 	m = model({"mriz": "brana", "velka": "brana_velka", "led": "stena_led", "trny": "stena_trny", "barva": "dvere_barevne"}.get(d, "brana")); if p.get("osa", "x") == "x": m.rotation.y = PI / 2
 	_b = solid(Vector3(.5, 3.4, w) if p.get("osa", "x") == "x" else Vector3(w, 3.4, .5), Vector3(0, 1.7, 0)); reach = w * .35
+	if p.has("vys"): m.scale.y = p.vys
 	if p.has("barva"): Mats.tint(part("barva") if part("barva") else m, Hra.c(p.barva).lerp(Color.WHITE, .15)); L.icon(self, p.barva, 1.5)
 	if p.get("klic", false): _lock = model("zamek"); _lock.position = Vector3(-.35, 1.0, 0) if p.get("osa", "x") == "x" else Vector3(0, 1.0, .35); _lock.rotation.y = -PI / 2 if p.get("osa", "x") == "x" else 0.0
 func paintable() -> bool: return p.has("barva") and not open

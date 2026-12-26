@@ -182,8 +182,8 @@ func dvere(x: float, z: float) -> void:
 	var a: Vec = g.get_meta("spolu")[0]; var b: Vec = g.get_meta("spolu")[1]; var w: Vector2 = g.get_meta("smer"); var o: Vector2 = Vector2(x, z) - g.get_meta("bok") * .7
 	await go(a.global_position.x, a.global_position.z); await until(func(): return g.open, 5.0, "dveře"); await _spolu()
 	for h in L.hraci.slice(1):
-		var i := 0; var kon: Vector2 = Vector2(b.global_position.x, b.global_position.z) if h == L.hraci[1] else o + w * 3.4
-		for q in [o - w * 1.7, o + w * 1.7, kon]: i += 1; stin().posli(h, q.x, q.y); await until(func(): return stin().hotov(h), 12.0, "druhý hráč u dveří, krok %d" % i)
+		var i := 0; var kon: Vector2 = Vector2(b.global_position.x, b.global_position.z) if h == L.hraci[1] else o + w * 2.7
+		for q in [o - w * 1.7, o + w * 1.7, kon]: i += 1; stin().posli(h, q.x, q.y); await until(func(): return stin().hotov(h), 12.0, "hráč u dveří, krok %d" % i)
 	for q in [o - w * 1.7, o + w * 1.7, o + w * 2.8]: await go(q.x, q.y, .3)
 	for h in L.hraci.slice(1): stin().volno(h)
 func use(x: float, z: float) -> void:
@@ -203,13 +203,18 @@ func until(f: Callable, tmax := 20.0, m := "čekání") -> void:
 		if t > tmax: bad("vypršelo: " + m); return
 func flag(k: String, tmax := 12.0) -> void: await until(func(): return L.cond(k), tmax, "příznak " + k)
 ## Tlačí bednu z místa (stojí za ní) n polí směrem dx,dz.
+var _zn := 0
 func push(b: Vec, dx: int, dz: int, n := 1) -> void:
 	if fail != "" or b == null: return
 	for i in n:
-		var s := b.global_position; var te: bool = b is Bedna and b.tezka(); if te: stin().posli(L.hraci[1], s.x - dx * .95 + dz * .3, s.z - dz * .95 + dx * .3, "tlac", dx, dz)
-		await go(s.x - dx * .95 - (dz * .3 if te else 0.0), s.z - dz * .95 - (dx * .3 if te else 0.0), .12); var t := 0.0; if te: await until(func(): return stin().hotov(L.hraci[1]), 12.0, "druhý k bedně")
+		var s := b.global_position; var te: bool = b is Bedna and b.tezka(); var st := 0.0; var t := 0.0
+		if te:
+			st = signf((pos().z - s.z) * absf(dx) + (pos().x - s.x) * absf(dz)); if st == 0.0: st = 1.0
+			await _spolu(); var ko := pos(); stin().posli(L.hraci[1], ko.x + .6 * absf(dz) - dx * .6, ko.z + .6 * absf(dx) - dz * .6); await until(func(): return stin().hotov(L.hraci[1]), 12.0, "druhý k prvnímu"); stin().posli(L.hraci[1], s.x - dx * .95 - absf(dz) * .3 * st, s.z - dz * .95 - absf(dx) * .3 * st, "tlac", dx, dz); await until(func(): return stin().hotov(L.hraci[1]), 12.0, "druhý k bedně %s" % L.hraci[1].global_position)
+		await go(s.x - dx * .95 + absf(dz) * .3 * st, s.z - dz * .95 + absf(dx) * .3 * st, .12)
 		while b.global_position.distance_to(s) < .3 and t < 4.0: _move(Vector3(dx, 0, dz)); await tick(); t += .0167
 		stop(); if te: stin().volno(L.hraci[1])
+		if t >= 4.0 and te and _zn < 3: _zn += 1; await wait(1.0); await push(b, dx, dz, 1); _zn = 0; continue      # druhého zdržel nepřítel
 		if t >= 4.0: bad("bedna nejde tlačit z %.1f %.1f" % [s.x, s.z]); return
 		await until(func(): return not b.moving, 5.0, "bedna"); await wait(.05)
 ## Přitáhne bednu o n polí směrem dx,dz (stojí před ní a couvá).

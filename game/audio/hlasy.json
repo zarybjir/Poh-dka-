@@ -127,10 +127,6 @@
   "kdo": "jiskra",
   "text": "Další náčrt! V paletě ještě červená zbyla."
  },
- "u12_plosina": {
-  "kdo": "jiskra",
-  "text": "Počkej, až plošina připluje blíž. Pak na ni skoč."
- },
  "u12_melodie": {
   "kdo": "jiskra",
   "text": "Poslouchej, jak houby hrají. Potom melodii zopakuj štětcem."
@@ -695,10 +691,6 @@
   "kdo": "kankal",
   "text": "Tak přece. Dobře. Radši mě vybarvi ty než on!"
  },
- "s53_2": {
-  "kdo": "vypravec",
-  "text": "Ano! Teď! Nešetři ho!"
- },
  "s53_3": {
   "kdo": "vypravec",
   "text": "Výborně. Děkuju ti. Tolik stránek ho honím, a chytí ho obyčejné dítě."
@@ -831,10 +823,6 @@
   "kdo": "jiskra",
   "text": "Pozor, stín! Schovej se pod klobouk velké muchomůrky a počkej, až přejde."
  },
- "ruka_2": {
-  "kdo": "jiskra",
-  "text": "Fuj, to byla obrovská ruka! Co tady hledá?"
- },
  "ruka_v": {
   "kdo": "vypravec",
   "text": "A kde se nám to dítě schovalo? Vždyť jsem ho sem napsal!"
@@ -894,10 +882,6 @@
  "lez_4": {
   "kdo": "jiskra",
   "text": "On nás vodí za nos! Zkus udělat pravý opak."
- },
- "lez_5": {
-  "kdo": "vypravec",
-  "text": "Jak ses opovážilo neposlechnout! To v knize nestojí!"
  },
  "noc_1": {
   "kdo": "jiskra",
@@ -994,10 +978,6 @@
  "barva_zpet": {
   "kdo": "jiskra",
   "text": "Paleta je prázdná. Barva se dá vzít zpátky, stačí mávnout na vybarvenou věc."
- },
- "bedna_barva": {
-  "kdo": "jiskra",
-  "text": "Obarvená bedna umí totéž co barva. Zkus různé."
  },
  "bedna_dva": {
   "kdo": "jiskra",
@@ -1138,5 +1118,53 @@
  "volni_2": {
   "kdo": "jezibaba",
   "text": "Vydržte, děti! Tuhle stránku si dopíšeme sami."
+ },
+ "lo_1": {
+  "kdo": "vypravec",
+  "text": "Tak dost. Teď budu hýbat já."
+ },
+ "lo_2": {
+  "kdo": "vypravec",
+  "text": "A dítě poslušně zvedlo nohu. A pak druhou. A šlo, kam mělo jít."
+ },
+ "lo_3": {
+  "kdo": "jiskra",
+  "text": "To nejsi ty! To tě vede on! Braň se, mačkej všechno!"
+ },
+ "lo_4": {
+  "kdo": "kankal",
+  "text": "Dneska ne! Šmik!"
+ },
+ "lo_5": {
+  "kdo": "jiskra",
+  "text": "Kaňkal? Ty nám pomáháš?"
+ },
+ "lo_6": {
+  "kdo": "kankal",
+  "text": "Pomáhám od první stránky. Jenom jste mě při tom pořád honili."
+ },
+ "lo_7": {
+  "kdo": "jiskra",
+  "text": "My jsme celou dobu honili kamaráda."
+ },
+ "ji_0": {
+  "kdo": "jiskra",
+  "text": "Sám ve tmě… Kdyby tam měl aspoň jedno malé světýlko."
+ },
+ "ji_1": {
+  "kdo": "jiskra",
+  "text": "Teď je řada na mně. Já totiž nejsem víla. Já jsem začátek."
+ },
+ "ji_2": {
+  "kdo": "jiskra",
+  "text": "Každá pohádka začne jiskrou. A když se kniha zavře, zůstanu ve tmě s tebou."
+ },
+ "ji_3": {
+  "kdo": "vypravec",
+  "text": "Začátek? Celou knihu jsem tě hledal. A tys byla o stránku vedle."
+ },
+ "ji_4": {
+  "kdo": "jiskra",
+  "text": "Konec a začátek patří k sobě. Tak se pohádky vyprávějí pořád dokola."
  }
 }

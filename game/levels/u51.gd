@@ -24,7 +24,7 @@ func build() -> void:
 	for q in [["r", 42.4, -3.6], ["b", 44.6, -3.6], ["y", 46.8, -3.6]]: ka[q[0]] = dej(Kalisek, q[1], q[2], {"barva": q[0]})
 	dv.append(dej(Brana, 49.5, .5, {"barva": "p", "id": "v1"})); dv.append(dej(Brana, 56.5, .5, {"barva": ["g", "g", "o"][Game.diff], "id": "v2"}))
 	dej(Kasna, 27.6, -3.2, {}); dej(Kasna, 52, -2.6, {})
-	sv = dej(Npc, 64, -2.4, {"model": "sova", "vyska": .9, "reci": ["sova_u51"], "hadanka": "had_konec", "po": ["sova_ano2"], "da": "pismeno", "cislo": 1, "id": "had", "stripek": "u51"})
+	sv = dej(Npc, 64, -2.4, {"model": "sova", "vyska": .9, "reci": ["sova_u51"], "hadanka": "had_konec", "po": ["sova_ano2"], "da": "pismeno", "cislo": 1, "id": "had", "stripek": "u51", "dovetek": ["ji_0"]})
 	nepritel("kanka", 7, 2.4); nepritel("letavka", 30, 1); nepritel("kanka", 35, 2, {"od": 1}); nepritel("kalamarnik", 45, 1.6, {"od": 1}); nepritel("kanka", 45, 2.4, {"do": 0}); nepritel("letavka", 53, 1, {"od": 1}); nepritel("plivnik", 67.6, 3.8, {"od": 1}); nepritel("tlustokanka", 61, 1.6); nepritel("pichlous", 60, -2, {"od": 2, "trasa": [[58.4, -2], [62, -2]]})
 	rada_kapek(0, .5, 3, .5, 3); kap([[11.6, .5], [14.4, 1.4, .8], [17.2, .5, 1.0], [20, -.4, 1.8], [22.8, .5, 2.0]]); rada_kapek(27, .5, 38, .5, 6); rada_kapek(42, .5, 47, .5, 4); rada_kapek(51, .5, 55, .5, 3); rada_kapek(58, .5, 63, .5, 4)
 	dej(Pismeno, 17.2, -2.6, {"cislo": 0, "y": 1.6}); tr = dej(Truhla, 61.5, 6.0, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 39, 3.8, {}); dej(Cil, 133, 1); dej(Kasna, 71, 2.8, {"dosah": 3.6}); dej(Kasna, 88.4, -1.8, {"dosah": 3.6})

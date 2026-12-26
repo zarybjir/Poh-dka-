@@ -33,9 +33,28 @@ var ps: Psaci
 func began() -> void: Zar.nalad(self, 0, {"mlhy": Color(.10, .05, .20), "nahore": Color(.03, .02, .12), "dole": Color(.36, .16, .36), "mrak": Color(.22, .10, .28), "druh": 4.0})
 func _process(dt: float) -> void:
 	super(dt)
+	if not _lou and player and player.global_position.x > 46.4 and player.global_position.x < 50.0 and not talking: _lou = true; _loutky()
 	if boss_ == null or not is_instance_valid(boss_): return
 	if not boss_.active and not boss_.dead and player and u(Vector3(58, 0, .5), 8.2): boss_.begin()
 	if boss_.dead and get_flag("boss") and not _konec: _konec = true; _vybarvi()
+## Zvrat: Vypravěč pověsí na nitky i hrdinu. Ovladač neposlouchá, postava jde sama. Škubáním se nitky napínají, přestřihne je ale Kaňkal, stejně jako na úplném začátku.
+var _lou := false
+func _loutky() -> void:
+	scena(Vector3(47.6, 1, .5)); zoom = 23.0; Zvuk.music("ticho"); await rekni("lo_1"); var n := []; Zvuk.play("nitka", .5); cam.shake = .4
+	for h in hraci: n.append(Nitky.na(self, h.rig, 3, 15.0, 1.1)); h.rig.set_meta("nitky", true); h.rig.squash(.35)
+	await cekej(.6); hud.speak("lo_2", Zvuk.say("lo_2") if not rychle() else 0.0, false)
+	for k in 3:
+		for h in hraci: var a: Vector3 = h.global_position; var tw := create_tween(); tw.tween_method(func(q: float): h.global_position = Vector3(a.x + .55 * q, a.y + sin(q * PI) * .22, a.z), 0.0, 1.0, dl(.5))
+		Zvuk.play("krok_kamen"); await cekej(.85)
+	await cekej(1.6); await rekni("lo_3"); var sk := 0; var t := 0.0
+	while sk < Hra.diff(6, 8, 10) and t < 9.0 and not rychle():
+		await get_tree().process_frame; t += get_process_delta_time()
+		for h in hraci:
+			if ["skok", "stetec", "pouzit"].any(func(q): return h.vst.ted(q)): sk += 1; h.rig.squash(.3 if sk % 2 else -.3); cam.shake = .15 + sk * .03; Zvuk.play("nitka", 1.5 - sk * .05, -6); Game.rumble(.2, .3, .1)
+	var x := player.global_position; var k := objev("kankal", x.x + 1.3, x.z + .9, VOID, "kankal"); k.play("mavnuti", .5); await rekni("lo_4"); await hud.skrtni()
+	for i in hraci.size(): n[i].strihni(9); hraci[i].rig.set_meta("nitky", false); hraci[i].rig.squash(-.4)
+	await cekej(.6); await rekni("lo_5"); await rekni("lo_6"); await dojdi(k, x.x + 3.4, .5, .5, 1.0); zmiz(k); herci.erase("kankal"); for q in n: q.queue_free()
+	await rekni("lo_7"); konec_sceny(); Zvuk.music("zamek"); set_flag("lou", true)
 ## Vybarvený Kaňkal prozradí, kdo je, a vypravěč se ukáže: je to slovo KONEC.
 func _vybarvi() -> void:
 	boss_._sh.visible = false; if is_instance_valid(boss_._ic): boss_._ic.visible = false
@@ -65,6 +84,8 @@ func _pismena() -> void:
 func _nekonec(r: Array) -> void:
 	scena(Vector3(61.4, 2.0, -3.0)); zoom = 40.0; await cekej(.5); for q in sok + pis: q.visible = false
 	await kon.nekonec(); Zvuk.music("zaver"); malba.splash(Vector3(58, 0, 0), 80.0, 26.0); create_tween().tween_property(_slunce, "light_energy", 2.6, dl(2.5)); create_tween().tween_property(_slunce, "light_color", Color(1, .84, .66), dl(2.5)); create_tween().tween_property(_env.environment, "ambient_light_energy", 1.0, dl(2.5)); await rekni("s53_9"); await rekni("s53_10")
+	# druhý zvrat: Jiskra je začátek, protějšek slova konec
+	cam.focus = jiskra.global_position; zoom = 17.0; create_tween().tween_property(jiskra, "scale", Vector3.ONE * 1.7, dl(1.2)).set_trans(Tween.TRANS_BACK); Zvuk.play("promena"); burst(jiskra.global_position, Color(1, .9, .5), 40, "hvezda"); await rekni("ji_1"); await rekni("ji_2"); cam.focus = Vector3(61.4, 2.0, -3.0); zoom = 36.0; await rekni("ji_3"); await rekni("ji_4")
 	var k: Rig = herci.get("kankal"); var n: Nitky = get_meta("ka_nit"); if is_instance_valid(n): n.strihni(9)
 	if is_instance_valid(k): k.set_meta("nitky", false); await dojdi(k, 62.4, 2.0, .7, .6); cam.focus = Vector3(60, 1.5, 0); zoom = 27.0; await rekni("kankal_4"); await stripek("u53", k); k.pose = "jasa"
 	for g in r + pra: if is_instance_valid(g): g.pose = "jasa"
@@ -81,7 +102,7 @@ func solve(b: Bot) -> void:
 	if Game.diff > 0: cs = [[0, 2], [0, 1], [0, 0], [1, 0], [1, 1], [2, 1], [2, 0], [3, 0], [3, 1], [3, 2], [2, 2]]; await b.go(18.2, -2.4)
 	for q in cs: await b.go(19.5 + q[0], -4.5 + q[1], .15)
 	await b.flag("dl"); await b.go(17, 1); await b.go(15.5, 3); await b.carry(ko, [[15.5, 4], [19, 3]], so, -1.1, 0.0); await b.flag("ko"); await b.go(20.8, 2.2); await b.go(24.4, 2.4); await b.go(24.8, 4.8); await b.go(25, .5); await b.wait(1); await b.go(30.8, .5); await b.at(tr, 0, -1.2); await b.go(31.4, 0); await b.brush(31.4, -2.8); await b.go(32.2, .5); await b.brush(33.6, .5); await b.flag("p1"); await b.wait(1)
-	await b.go(41.6, .5); await b.dvere(43.5, .5); await b.go(45.6, .5); await b.go(50.6, .5); await b.boss(boss_, 300.0); await b.until(func(): return kon.bezi, 60.0, "začátek finále"); await b.ruce(kon); await b.until(func(): return sok.size() == 2 and not talking, 60.0, "písmena"); await b.carry(pis[0], [[53, 2.0]], sok[0], -.4, 1.1); await b.carry(pis[1], [[55.4, 1.6]], sok[1], -.4, 1.1); await b.flag("konec", 60); await b.until(func(): return not talking, 30.0); await b.go(58, 2, 1.0); await b.go(59, 4.6, .8)
+	await b.go(41.6, .5); await b.dvere(43.5, .5); await b.go(45.6, .5); await b.go(47, .5); await b.wait(.3); await b.until(func(): return get_flag("lou") and not talking, 60.0); await b.go(50.6, .5); await b.boss(boss_, 300.0); await b.until(func(): return kon.bezi, 60.0, "začátek finále"); await b.ruce(kon); await b.until(func(): return sok.size() == 2 and not talking, 60.0, "písmena"); await b.carry(pis[0], [[53, 2.0]], sok[0], -.4, 1.1); await b.carry(pis[1], [[55.4, 1.6]], sok[1], -.4, 1.1); await b.flag("konec", 60); await b.until(func(): return not talking, 30.0); await b.go(58, 2, 1.0); await b.go(59, 4.6, .8)
 ## Zkouška závěru: přeskočí souboj a sama položí obě písmena.
 func zk_konec() -> void:
 	boss_._sh.visible = false; boss_.colorize(); herci["kankal"] = boss_.rig; boss_.rig.global_position = Vector3(68.4, 2.2, -1.0); set_meta("ka_nit", Nitky.na(self, boss_.rig, 3, 15.0, 1.2)); kon.visible = true; kon.enabled = false; cam.odst = 35.0; _pismena(); while sok.size() < 2 or talking: await get_tree().physics_frame
