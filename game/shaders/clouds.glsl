@@ -298,14 +298,18 @@ void main() {
 	if (id.x >= sz.x || id.y >= sz.y) return;
 	vec2 uv = (vec2(id) + 0.5) / u.res.xy;
 	vec4 cur = texelFetch(cur_tex, id, 0);
-	vec4 m1 = vec4(0.0), m2 = vec4(0.0);
-	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-		vec4 s = texelFetch(cur_tex, clamp(id + ivec2(x, y), ivec2(0), sz - 1), 0);
-		m1 += s; m2 += s * s;
-	}
-	m1 /= 9.0; m2 /= 9.0;
-	vec4 sg = sqrt(max(m2 - m1 * m1, vec4(0.0)));
 	vec2 dp = texelFetch(dep_tex, id, 0).rg;
+	// okolí jen v podobné vzdálenosti, aby se u obrysu letadla nemíchala historie mraku před ním a za ním
+	vec4 m1 = cur, m2 = cur * cur; float mw = 1.0;
+	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+		if (x == 0 && y == 0) continue;
+		ivec2 n = clamp(id + ivec2(x, y), ivec2(0), sz - 1);
+		float w = 0.002 / (0.002 + max(abs(texelFetch(dep_tex, n, 0).r - dp.x) / max(min(dp.x, 60000.0), 1.0) - 0.25, 0.0));
+		vec4 s = texelFetch(cur_tex, n, 0);
+		m1 += s * w; m2 += s * s * w; mw += w;
+	}
+	m1 /= mw; m2 /= mw;
+	vec4 sg = sqrt(max(m2 - m1 * m1, vec4(0.0)));
 	vec3 rv = ray_dir(uv);
 	vec3 wp = u.cam[3].xyz + mat3(u.cam) * normalize(rv) * min(dp.y, 60000.0);
 	vec4 pc = u.prev_vp * vec4(wp, 1.0);
@@ -336,7 +340,7 @@ void main() {
 	vec2 q = uv * u.res.xy - 0.5;
 	ivec2 b = ivec2(floor(q));
 	vec2 f = q - vec2(b);
-	vec4 s = vec4(0.0); float ws = 0.0;
+	vec4 s = vec4(0.0); float ws = 0.0, near = 1e9;
 	ivec2 sz = ivec2(u.res.xy);
 	for (int k = 0; k < 4; k++) {
 		ivec2 o = ivec2(k & 1, k >> 1);
@@ -345,8 +349,28 @@ void main() {
 		float zz = texelFetch(dep_tex, c, 0).r;
 		float w = (bw + 0.001) / (0.0005 + abs(zz - z) / max(z, 1.0));
 		s += texelFetch(low_tex, c, 0) * w; ws += w;
+		near = min(near, abs(zz - z) / max(min(z, 60000.0), 1.0));
 	}
 	s /= ws;
+	if (near > 0.4) {
+		// tenký předmět nebo mezera u obrysu: vzorek ve stejné vzdálenosti se hledá v širším okolí
+		vec4 e = vec4(0.0); float we = 0.0, zf = 0.0, tf = 1.0; vec4 sf = s;
+		for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+			ivec2 c = clamp(ivec2(round(q)) + ivec2(x, y), ivec2(0), sz - 1);
+			vec2 zt = texelFetch(dep_tex, c, 0).rg;
+			vec4 v = texelFetch(low_tex, c, 0);
+			if (zt.x > zf) { zf = zt.x; tf = zt.y; sf = v; }
+			if (abs(zt.x - z) / max(min(z, 60000.0), 1.0) > 0.4) continue;
+			float w = 1.0 / (1.0 + dot(vec2(x, y), vec2(x, y)));
+			e += v * w; we += w;
+		}
+		if (we > 0.0) s = e / we;
+		else if (zf > z) {
+			// nic blízkého: úbytek do vzdálenosti předmětu podle hustoty mraku za ním
+			float tr = max(exp(-z / max(tf, 1.0)), sf.a);
+			s = vec4(sf.rgb * (1.0 - tr) / max(1.0 - sf.a, 0.02), tr);
+		}
+	}
 	vec4 col = imageLoad(color, id);
 	col.rgb = min(col.rgb * s.a + s.rgb, vec3(4000.0)); // kotouč slunce nesmí přetéct
 	// oko přizpůsobené stínu zesvětlí tmavá místa naplno, obloze a osluněným štítům nechá kresbu
