@@ -28,8 +28,8 @@ void fragment() {
 	else if (druh < 3.5) { vec3 t = normalize((INV_VIEW_MATRIX * vec4(refract(-VIEW, n, .72), 0.)).xyz); e = okoli(r, 1.) * (.12 + .8 * fr) + a * okoli(-t, .3) * 1.1 + a * a * pow(nv, 3.) * .35; a *= .55; }
 	else if (druh < 4.5) e = okoli(r, .8) * (.05 + .6 * fr);
 	else { e = okoli(r, 1.) * (.34 + .66 * fr); vec3 d = .5 + .5 * cos(6.283 * (vec3(0., .33, .67) + wp.x * .06 + wp.z * .09 + n.x * 2.)); e += d * .035; a *= .5; }
-	if (vzdy < .5) { float m = malba(wp); e *= m; a = vybarvi(a, wp, wn); } a = mix(a, zablesk.rgb, zablesk.a); float f = vzdy > .5 ? 0. : mlha(wp);
-	ALBEDO = a * (1. - f); EMISSION = e * sila * (1. - f) + a * zar + g_mlha.rgb * f + zablesk.rgb * zablesk.a * .3; if (vzdy < .5) stranka(wp, ALBEDO, EMISSION); ROUGHNESS = .15; SPECULAR = 0.;
+	vec4 ik = vzdy < .5 ? inkoust(wp) : vec4(1., 1., 0., 0.); if (vzdy < .5) { float m = ik.x; e *= m; a = vybarvi(a, wp, wn, ik); } a = mix(a, zablesk.rgb, zablesk.a); float f = vzdy > .5 ? 0. : mlha(wp);
+	ALBEDO = a * (1. - f); EMISSION = e * sila * (1. - f) + a * zar + g_mlha.rgb * f + zablesk.rgb * zablesk.a * .3; if (vzdy < .5) stranka(wp, ALBEDO, EMISSION, ik); ROUGHNESS = .15; SPECULAR = 0.;
 }
 #define DOSVIT vzdy
 #define NN nn

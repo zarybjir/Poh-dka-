@@ -71,7 +71,7 @@ static func LET(id: String, i: int) -> String:
 	var w := ["LES", "MED", "DUB", "RAK", "SUM", "VOR", "RUD", "SUD", "DRA", "LED", "MRA", "SNI", "HRA", "KEL", "NEJ"]; return w[maxi(0, Game.ORDER.find(id))][i]
 func _process(dt: float) -> void:
 	if L == null or L.player == null: return
-	if Input.is_action_just_pressed("pauza") and not L.finished and _pause == null and not L.talking: pause()
+	if Input.is_action_just_pressed("pauza") and not L.finished and _pause == null and not L.talking and Engine.get_process_frames() > _zavr + 1: pause()
 	if _wt > 0: _wt -= dt; if _wt <= 0: _wh.visible = false
 	if _psi and (_sp.visible or _vp.visible): _spn2 += dt * 46.0; _psi.visible_characters = int(_spn2)
 	for i in L.hraci.size(): _vyzva(L.hraci[i], _vyzvy[i])
@@ -189,6 +189,7 @@ func pause() -> void:
 	_fok = get_viewport().gui_get_focus_owner(); _od = Time.get_ticks_msec(); get_tree().paused = true; Zvuk.play("stranka"); _pause = Control.new(); Ui.full(_pause); _pause.theme = Ui.theme(); add_child(_pause); _pause_menu()
 ## Start nebo B pauzu zavře, v podnabídce vrátí o krok zpět.
 var _od := 0
+var _zavr := -9             # snímek, kdy se pauza zavřela: stejný stisk ji na pomalém telefonu nesmí hned otevřít
 var _fok: Control             # co bylo vybrané před pauzou (hádanka, kartičky k dokreslení)
 func _input(e: InputEvent) -> void:
 	if _pause == null or e.is_echo() or Time.get_ticks_msec() - _od < 250 or _pause.get_children().any(func(q): return q is Vyber): return
@@ -215,7 +216,7 @@ func _hraci() -> void:
 func _controls() -> void: _swap(controls(_pause_menu))
 static func controls(done: Callable) -> Control: return Ovladani.new(done)
 func resume() -> void:
-	get_tree().paused = false; Game.store()
+	get_tree().paused = false; _zavr = Engine.get_process_frames(); Game.store()
 	if _pause: _pause.queue_free(); _pause = null
 	if is_instance_valid(_fok) and _fok.is_inside_tree(): _fok.grab_focus()
 	if L: for h in L.hraci: h._buf = 0

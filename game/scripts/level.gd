@@ -207,6 +207,7 @@ func _process(dt: float) -> void:
 	time += dt
 	if not player: return
 	for o in obri: o.visible = cam.pitch < 34.0
+	if Game.mobil: _slunce.directional_shadow_max_distance = 60.0 if cam.pitch < 34.0 else minf(60.0, cam.dist * 1.8)
 	if world == 3 and ter.mat:
 		var c := cam.target + Vector3(sin(time * .11) * 5.0, 0, cos(time * .16) * 2.2 - .6); var v := Vector2(c.x - _ryba.x, c.z - _ryba.y); var u := lerp_angle(_ryba.z, v.angle(), 1.0 - exp(-dt * .5)); var r := clampf(v.length() * .5, .8, 6.0); _ryba = Vector3(_ryba.x + cos(u) * r * dt, _ryba.y + sin(u) * r * dt, u); ter.mat.set_shader_parameter("ryba", Vector4(_ryba.x, _ryba.y, u, 12.0))
 	if not Game.args.has("odstup"): cam.odst = zoom if zoom > 0.0 else 31.0 if enemies.any(func(e): return is_instance_valid(e) and e is Boss and e.active and not e.dead) else 21.5 if Game.mobil else 24.5
@@ -513,6 +514,7 @@ func _scatter() -> void:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = Mats.mesh(k[0]); mm.instance_count = pos[k].size()
 		for i in pos[k].size(): mm.set_instance_transform(i, pos[k][i])
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; if k[0] in NIZKE: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.layers = Odraz.BEZ
+		elif Game.mobil and not styl.daleko.any(func(q): return q[0] == k[0]): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		ter.add_child(mi)
 func _reserved(p: Vector2, r: float) -> bool:
 	for k in _keep: if k.distance_to(p) < r: return true

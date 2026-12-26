@@ -19,7 +19,7 @@ void fragment() {
 	float c = abs(n1 - n2); float car = smoothstep(.045, .02, c) * smoothstep(.3, .7, texture(g_sum, u * .03 + TIME * .01).r);
 	float vlna = sin(d * 9. - TIME * 1.6 + n1 * 5.); float p = smoothstep(.24 + n1 * .12, .10, d) + smoothstep(.55, .9, vlna) * smoothstep(1.0, .25, d) * .55;
 	vec3 a = mix(melka, hluboka, smoothstep(.1, 1.9, d + (n2 - .5) * .7)); a = mix(a, a * 1.35 + .05, smoothstep(.5, .56, n1) * .35); a = mix(a, pena, clamp(car * .55 + p, 0., 1.));
-	float m = malba(vec3(wp.x, 0., wp.z)); float l = dot(a, vec3(.33)); a = mix(vec3(.72, .67, .56) * (.72 + .5 * l), a, m);
+	vec4 ik = inkoust(vec3(wp.x, 0., wp.z)); float m = ik.x; float l = dot(a, vec3(.33)); a = mix(vec3(.72, .67, .56) * (.72 + .5 * l), a, m);
 	vec3 od = vec3(0.); float kr = 0.;
 	if (zhne < .5 && g_zrc.y > .5 && abs(wp.y - g_zrc.x) < .30) {
 		float r = distance(wp.xz, g_hrac.xz); vec2 kd = (wp.xz - g_hrac.xz) / max(r, .1); float kruhy = sin(r * 9. - TIME * 6.) * exp(-r * .55) * step(abs(g_hrac.y - wp.y), 1.6);
@@ -29,6 +29,6 @@ void fragment() {
 	ALBEDO = a; if (zhne > 0.) { vec2 lu = u * .42 + (texture(g_sum, u * .05).rg - .5) * 1.4 + TIME * vec2(.018, .010); vec2 li = floor(lu), lf = fract(lu); float d1 = 9., d2 = 9., id = 0.;
 	for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) { vec2 g = vec2(float(i), float(j)); vec2 h = fract(sin(vec2(dot(li + g, vec2(127.1, 311.7)), dot(li + g, vec2(269.5, 183.3)))) * 43758.5453); float e = length(g + .5 + .36 * sin(TIME * .25 + 6.28 * h) - lf); if (e < d1) { d2 = d1; d1 = e; id = h.x; } else d2 = min(d2, e); }
 	float sp = d2 - d1 + (texture(g_sum, u * .31).g - .5) * .20; float zar = smoothstep(.34, .02, sp), kra = smoothstep(.10, .30, sp); float puls = .75 + .25 * sin(TIME * 1.3 + id * 20. + u.x * .3);
-	a = mix(vec3(1., .34, .03), vec3(1., .86, .35), smoothstep(.16, -.02, sp)); a = mix(a, mix(vec3(.10, .025, .06), vec3(.55, .07, .03), zar * .8 + .25 * id * puls), kra); a *= .8 + .5 * puls * zar; a += vec3(1., .5, .1) * smoothstep(.35, .0, d) * .5; a = mix(vec3(.72, .67, .56) * (.5 + .6 * dot(a, vec3(.33))), a, m); ALBEDO = a * .5; } EMISSION = a * mix(.12, .75, zhne); ALPHA = mix(kryti, 1., clamp(p + car, 0., 1.)); ALPHA = max(ALPHA, kr); EMISSION += od * kr; vec3 al = ALBEDO, em = EMISSION; stranka(vec3(wp.x, 0., wp.z), al, em); ALBEDO = al; EMISSION = em; ALPHA = mix(1., ALPHA, m); ROUGHNESS = 1.;
+	a = mix(vec3(1., .34, .03), vec3(1., .86, .35), smoothstep(.16, -.02, sp)); a = mix(a, mix(vec3(.10, .025, .06), vec3(.55, .07, .03), zar * .8 + .25 * id * puls), kra); a *= .8 + .5 * puls * zar; a += vec3(1., .5, .1) * smoothstep(.35, .0, d) * .5; a = mix(vec3(.72, .67, .56) * (.5 + .6 * dot(a, vec3(.33))), a, m); ALBEDO = a * .5; } EMISSION = a * mix(.12, .75, zhne); ALPHA = mix(kryti, 1., clamp(p + car, 0., 1.)); ALPHA = max(ALPHA, kr); EMISSION += od * kr; vec3 al = ALBEDO, em = EMISSION; stranka(vec3(wp.x, 0., wp.z), al, em, ik); ALBEDO = al; EMISSION = em; ALPHA = mix(1., ALPHA, m); ROUGHNESS = 1.;
 }
 #include "ton_svetlo.gdshaderinc"

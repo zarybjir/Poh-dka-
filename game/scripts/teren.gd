@@ -251,7 +251,8 @@ func _stena(u: Buf, a: Vector3, b: Vector3, ga: Vector3, gb: Vector3, h: float, 
 	var hm: int = styl.hmota; var r: Array = REZ[hm]; var hladke := hm in [1, 4]; var cov := maxf(_f(a.x, a.z, hn), _f(b.x, b.z, hn)) if hn < 9000.0 else 0.0; var volna := cov <= .12
 	var body: Array = [[h, _vylozeni(r, ceilf(h) - h)]]; var m := ceilf(h)      # [výška, vyložení] shora dolů
 	var zady := ga.dot(Kamera.DIR) < -.2 and gb.dot(Kamera.DIR) < -.2      # odvrácená stěna: kamera se neotáčí, stačí rovná
-	while m > hp and not zady:
+	var plit := h - 2.0 if Game.mobil else -1e9      # na telefonu má reliéf jen horní část stěny, níž zůstává vzor
+	while m > maxf(hp, plit) and not zady:
 		for q in r:
 			var y: float = m - q[0]
 			if y < h - .001 and y > hp + .001 and not (q[0] == 1 and hm != 2 and hm != 3): body.append([y, q[1]])

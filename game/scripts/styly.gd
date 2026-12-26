@@ -43,6 +43,6 @@ static func environment(s: Dictionary) -> Environment:
 static func sun(s: Dictionary) -> DirectionalLight3D:
 	var v: Dictionary = SV[s.get("svet", "les")]; var o: Dictionary = DOBA[s.get("doba", 0)]; var h := tan(deg_to_rad(o.vyska)); var od := Vector3(o.smer.x, h, o.smer.y)
 	var d := DirectionalLight3D.new(); d.light_color = s.slunce * o.barva if not s.get("tma", false) else s.slunce; d.light_energy = v.e; d.look_at_from_position(Vector3.ZERO, -od)
-	d.shadow_enabled = true; d.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; d.directional_shadow_max_distance = 60.0; d.shadow_blur = 1.1; d.shadow_bias = .05; d.shadow_normal_bias = 1.2; d.light_angular_distance = 0.0
+	d.shadow_enabled = true; d.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; d.directional_shadow_max_distance = 60.0; d.directional_shadow_fade_start = .95 if Game.mobil else .8; d.shadow_blur = 1.1; d.shadow_bias = .05; d.shadow_normal_bias = 1.2; d.light_angular_distance = 0.0
 	var sm := od.normalized(); RenderingServer.global_shader_parameter_set("g_slsmer", Vector4(sm.x, sm.y, sm.z, 1.0)); RenderingServer.global_shader_parameter_set("g_slunce", Vector4(o.smer.x / h, o.smer.y / h, v.sila, v.vzor))
 	return d

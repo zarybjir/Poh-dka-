@@ -137,7 +137,7 @@ func _tube(k: String, a: Vector3, b: Vector3, c: Vector3) -> void: var q: MeshIn
 ## Ohyb gumy: délka zůstává, přebytek se vyboulí směrem w.
 func _ohyb(a: Vector3, c: Vector3, l: float, w: Vector3) -> Vector3: var d := a.distance_to(c); return (a + c) * .5 + w.normalized() * sqrt(maxf(0.0, l * l - d * d)) * .62
 func tick(dt: float) -> void:
-	var dt0 := dt; dt = minf(dt, .05); var kr := maxi(1, ceili(dt / .009)); for i in kr: _krok(dt / kr)
+	var dt0 := dt; dt = minf(dt, .05); var kr := maxi(1, ceili(dt / (.018 if Game.mobil else .009))); for i in kr: _krok(dt / kr)
 	_kresli()
 	if sala: sala.krok(dt0)
 func _krok(dt: float) -> void:

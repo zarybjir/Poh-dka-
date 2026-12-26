@@ -38,6 +38,7 @@ var _tg := {}
 var _cur := {}
 var _y := 0.0
 func _process(dt: float) -> void:
+	if Game.mobil and Hra.L and is_instance_valid(Hra.L) and Hra.L.cam and Hra.L.cam.pitch >= 34.0 and global_position.distance_to(Hra.L.cam._p) > Hra.L.cam.dist * .85: return      # mimo obraz spí
 	if mek:
 		_blink -= dt; mrk = 1.0
 		if pose == "spi": mrk = .10

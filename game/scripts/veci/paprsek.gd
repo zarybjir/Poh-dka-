@@ -9,13 +9,14 @@ func trace() -> Array:
 	var hit := []; for s in _segs: s.visible = false
 	if not on(): return hit
 	var o := global_position + Vector3(0, .85, 0); var d := Vector3(p.smer[0], 0, p.smer[1]).normalized(); var last: Vec = self; var n := 0; var bar := ""
+	var kand := L.things.filter(func(q): return is_instance_valid(q) and (q is Zrcadlo or q is Krystal or q is Paprsek or q is Bedna or q is Brana))
 	for b in 14:
 		var g := o; var st: Vec = null; var l := 0.0
 		while l < 40.0 and st == null:
 			l += .1; g = o + d * l
 			if L.floor_at(g.x, g.z) > g.y + .05: break
-			for q in L.things:
-				if q == last or not is_instance_valid(q): continue
+			for q in kand:
+				if q == last: continue
 				if (q is Zrcadlo or q is Krystal or q is Paprsek or (q is Bedna and not q.floating and absf(q.global_position.y - g.y + .85) < .9) or (q is Brana and not q.open)) and Vector2(q.global_position.x - g.x, q.global_position.z - g.z).length() < (.12 if q is Zrcadlo or q is Krystal else .5): st = q; break
 		_seg(n, o, g, bar); n += 1
 		if st is Krystal and st.p.get("barva", bar) == bar: hit.append(st)

@@ -32,13 +32,14 @@ void fragment() {
 	vec3 t = ciste > .5 ? vec3(1.) : trirovina(tex, lp, normalize(ln), meritko);
 	vec3 a = COLOR.rgb * t * odstin.rgb;
 	float l = dot(a, vec3(.3, .59, .11)); a = mix(vec3(l), a, sytost);
-	if (vzdy < .5) a = vybarvi(a, wp, wn);
+	vec4 ik = vzdy < .5 ? inkoust(wp) : vec4(1., 1., 0., 0.);
+	if (vzdy < .5) a = vybarvi(a, wp, wn, ik);
 	a = mix(a, zablesk.rgb, zablesk.a);
 	float f = vzdy > .5 ? 0. : mlha(wp);
 	ALBEDO = a * (1. - f);
 	float rim = pow(1. - clamp(dot(NORMAL, VIEW), 0., 1.), 3.) * clamp(NORMAL.y * .6 + .5, 0., 1.);
 	EMISSION = a * zar + a * svit * (1. - f) * (.85 + .15 * sin(TIME * 2.4 + wp.x)) + a * rim * .22 + g_mlha.rgb * f + zablesk.rgb * zablesk.a * .3;
-	if (vzdy < .5) stranka(wp, ALBEDO, EMISSION);
+	if (vzdy < .5) stranka(wp, ALBEDO, EMISSION, ik);
 	if (vznik < .999) { float k = smoothstep(vznik * 1.9 - .55, vznik * 1.9 - .45, vz), t = smoothstep(vznik * 1.9 - .10, vznik * 1.9 - .03, vz); ALBEDO = mix(ALBEDO, nacrt(a, wp, wn), k); ALBEDO *= 1. - t; EMISSION = mix(EMISSION * (1. - k), TUS, t); }
 	ROUGHNESS = ciste > .5 ? .5 : 1.;
 }

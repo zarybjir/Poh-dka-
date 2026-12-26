@@ -43,13 +43,13 @@ vec3 nacrt(vec3 alb, vec3 wp, vec3 wn) {
 	vec3 pap = vec3(.90, .85, .75) * mix(.70, 1.06, smoothstep(.2, .95, l)) * (.94 + .10 * s.b);
 	return pow(pap, vec3(1.9)) * (1. - h);
 }
-vec3 vybarvi(vec3 alb, vec3 wp, vec3 wn) {
-	vec4 m = inkoust(wp); if (m.x > .999 && m.w < .001) return alb;
+vec3 vybarvi(vec3 alb, vec3 wp, vec3 wn, vec4 m) {
+	if (m.x > .999 && m.w < .001) return alb;
 	alb = mix(nacrt(alb, wp, wn), alb, m.x); return mix(alb, alb * 1.7 + .05, m.w * .8);
 }
 // Prázdná stránka: kam linka nedoběhla, tam je jen papír; na jejím konci stojí mokrý tuš.
-void stranka(vec3 wp, inout vec3 alb, inout vec3 emi) {
-	vec4 m = inkoust(wp); if (m.y > .999 && m.z < .001) return;
+void stranka(vec3 wp, inout vec3 alb, inout vec3 emi, vec4 m) {
+	if (m.y > .999 && m.z < .001) return;
 	alb *= m.y; emi = mix(list(wp), emi, m.y); float t = m.z * (1. - m.x); alb *= 1. - t * .9; emi = mix(emi, TUS, t * .92);
 }
 vec3 trirovina(sampler2D t, vec3 p, vec3 n, float s) {

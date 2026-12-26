@@ -32,9 +32,9 @@ void fragment() {
 	} else {
 		float c = chlup(lp, hustota); if (vrstva > 0. && c < vrstva) discard; ao = vrstva > 0. ? mix(.80, 1.14, vrstva) : .90 + .10 * c; a *= .94 + .12 * texture(g_sum, lp.xy * 2.1 + lp.z).g;
 	}
-	float l = dot(a, vec3(.3, .59, .11)); a = mix(vec3(l), a, sytost) * ao; if (vzdy < .5) a = vybarvi(a, wp, wn); a = mix(a, zablesk.rgb, zablesk.a);
+	float l = dot(a, vec3(.3, .59, .11)); a = mix(vec3(l), a, sytost) * ao; vec4 ik = vzdy < .5 ? inkoust(wp) : vec4(1., 1., 0., 0.); if (vzdy < .5) a = vybarvi(a, wp, wn, ik); a = mix(a, zablesk.rgb, zablesk.a);
 	float nv = 1. - clamp(dot(NORMAL, VIEW), 0., 1.); float f = vzdy > .5 ? 0. : mlha(wp);
-	ALBEDO = a * (1. - f); EMISSION = a * zar + (a * .55 + g_obzor.rgb * .22) * pow(nv, 2.6) * (.45 + .55 * clamp(wn.y + .35, 0., 1.)) * mix(1., 1.5, vrstva) + g_mlha.rgb * f + zablesk.rgb * zablesk.a * .3; if (vzdy < .5) stranka(wp, ALBEDO, EMISSION); ROUGHNESS = 1.;
+	ALBEDO = a * (1. - f); EMISSION = a * zar + (a * .55 + g_obzor.rgb * .22) * pow(nv, 2.6) * (.45 + .55 * clamp(wn.y + .35, 0., 1.)) * mix(1., 1.5, vrstva) + g_mlha.rgb * f + zablesk.rgb * zablesk.a * .3; if (vzdy < .5) stranka(wp, ALBEDO, EMISSION, ik); ROUGHNESS = 1.;
 }
 #define DOSVIT vzdy
 #define NN nn

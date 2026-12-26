@@ -56,12 +56,12 @@ void fragment() {
 		ao = mix(.55, 1., COLOR.g) * mix(1., .58, smoothstep(.45, 1., t) * step(abs(n.y), .6));
 	}
 	a *= mix(g_stin, vec3(1.), ao);
-	a = vybarvi(a, wp, n); float f = mlha(wp);
+	vec4 ik = inkoust(wp); a = vybarvi(a, wp, n, ik); float f = mlha(wp);
 	if (zr > .01) {
-		vec2 vl = (textureLod(g_sum, wp.xz * .13, 2.).rg - .5) * .022; float fr = .55 + .45 * pow(1. - clamp(dot(NORMAL, VIEW), 0., 1.), 2.); zr *= fr * malba(wp) * (.75 + .5 * smoothstep(.35, .6, texture(g_sum, wp.xz * .19).g));
+		vec2 vl = (textureLod(g_sum, wp.xz * .13, 2.).rg - .5) * .022; float fr = .55 + .45 * pow(1. - clamp(dot(NORMAL, VIEW), 0., 1.), 2.); zr *= fr * ik.x * (.75 + .5 * smoothstep(.35, .6, texture(g_sum, wp.xz * .19).g));
 		if (g_zrc.y > .5 && abs(wp.y - g_zrc.x) < .12) od = zrcadlo(SCREEN_UV, vl); else { vec3 r = normalize((INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.)).xyz); od = okoli(r, .4) * .7; }
 		zr = clamp(zr, 0., 1.);
 	}
-	ALBEDO = a * (1. - f) * (1. - zr); EMISSION = (g_mlha.rgb * f) + od * zr * (1. - f); ROUGHNESS = 1.; stranka(wp, ALBEDO, EMISSION);
+	ALBEDO = a * (1. - f) * (1. - zr); EMISSION = (g_mlha.rgb * f) + od * zr * (1. - f); ROUGHNESS = 1.; stranka(wp, ALBEDO, EMISSION, ik);
 }
 #include "ton_svetlo.gdshaderinc"
