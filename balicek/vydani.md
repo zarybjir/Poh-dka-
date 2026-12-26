@@ -53,11 +53,11 @@ V režimu plochy otevřít Konsole a vložit:
 curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/instalace.sh | bash
 ```
 
-Stahuje se přibližně 1,1 GB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a sám ji přidá do knihovny Steamu do oddílu **Mimo Steam**. Běžící Steam se kvůli tomu může jednou restartovat. Výsledek skript na konci vypíše. Uložený postup zůstává.
+Stahuje se přibližně 1,2 GB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a sám ji přidá do knihovny Steamu do oddílu **Mimo Steam**. Běžící Steam se kvůli tomu může jednou restartovat. Výsledek skript na konci vypíše. Uložený postup zůstává.
 
 ## Aktualizace
 
-**Verze nainstalované před 25. 12. 2026 je potřeba naposledy aktualizovat stejným příkazem.** Potom hra po spuštění sama ověří, zda je k dispozici nová verze, stáhne na pozadí jen změněné části a použije je při příštím spuštění. Průběh je vidět vpravo dole v hlavní nabídce. Bez připojení se nic neděje. Pokud by se nová verze dvakrát nespustila, vrátí se předchozí. Aktualizace lze vypnout v nastavení. Během aktualizace je potřeba přibližně 2 GB volného místa.
+**Verze nainstalované před 25. 12. 2026 je potřeba naposledy aktualizovat stejným příkazem.** Potom hra po spuštění sama ověří, zda je k dispozici nová verze, stáhne na pozadí jen změněné části a použije je při příštím spuštění. Průběh je vidět vpravo dole v hlavní nabídce. Bez připojení se nic neděje. Pokud by se nová verze dvakrát nespustila, vrátí se předchozí. Aktualizace lze vypnout v nastavení. Během aktualizace je potřeba přibližně 3 GB volného místa.
 
 ## Ovládání
 
