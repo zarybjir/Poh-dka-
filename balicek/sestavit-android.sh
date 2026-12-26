@@ -4,13 +4,17 @@
 set -euo pipefail
 K="$(cd "$(dirname "$0")/.." && pwd)"; A="$K/dist/${APK:-ztracene-barvy-android.apk}"; P="$K/game/export_presets.cfg"
 mkdir -p "$K/dist"; rm -f "$A"
-cp "$P" "$P.puvodni"; trap 'mv "$P.puvodni" "$P"' EXIT      # číslo verze musí s každým sestavením růst, jinak ho telefon nepřijme jako aktualizaci
+Z="$K/game"
+cp "$P" "$P.puvodni"; cp "$Z/project.godot" "$K/project.puvodni"; trap 'mv "$P.puvodni" "$P"; mv "$K/project.puvodni" "$Z/project.godot"' EXIT      # project.godot přepisuje i editor při překladu shaderů
+# číslo verze musí s každým sestavením růst, jinak ho telefon nepřijme jako aktualizaci
 sed -i "s|^version/code=.*|version/code=$(( $(date +%s) / 60 ))|; s|^version/name=.*|version/name=\"$(date -u +%Y%m%d%H%M)\"|" "$P"
 # ZKOUSKA=1: sestavení pro emulátor, po spuštění projde dotykovou zkoušku (scripts/ladeni.gd, _dotyk)
 [ -z "${ZKOUSKA:-}" ] || sed -i 's|^architectures/arm64-v8a=.*|architectures/arm64-v8a=false|; s|^architectures/x86_64=.*|architectures/x86_64=true|; s|^screen/immersive_mode|command_line/extra_args="-- --obrazovka=dotyk"\n&|' "$P"
 # KRESLIC: jiný vykreslovač, pro emulátor gl_compatibility
-Z="$K/game"
-if [ -n "${KRESLIC:-}" ]; then cp "$Z/project.godot" "$Z/../project.puvodni"; trap 'mv "$P.puvodni" "$P"; mv "$Z/../project.puvodni" "$Z/project.godot"' EXIT; sed -i "s|^renderer/rendering_method.mobile=.*|renderer/rendering_method.mobile=\"$KRESLIC\"|" "$Z/project.godot"; fi
+if [ -n "${KRESLIC:-}" ]; then
+  sed -i "s|^renderer/rendering_method.mobile=.*|renderer/rendering_method.mobile=\"$KRESLIC\"|" "$Z/project.godot"
+  grep -q "rendering_method.mobile=\"$KRESLIC\"" "$Z/project.godot" || { echo "Vykreslovač se nepodařilo změnit" >&2; exit 1; }
+fi
 # Shadery předem přeložené do balíčku zkrátí první spuštění na telefonu. Překlad potřebuje opravdový vykreslovač (stačí Vulkan na procesoru), bez něj se sestaví běžná verze.
 if [ -z "${KRESLIC:-}" ] && command -v xvfb-run >/dev/null; then
   sed -i "s|^shader_baker/enabled=.*|shader_baker/enabled=true|" "$P"

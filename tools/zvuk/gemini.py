@@ -98,7 +98,7 @@ def zacatek(y, SR):
 def evidence(ids):
     """Záznam pro kontrola.py, ať hlídá chybějící a zastaralé věty."""
     import soundfile as sf; from postavy import otisk as o; C = f"{AUDIO}/hlasy/_hash.json"; O = {k: v for k, v in json.load(open(C)).items() if k in H} if os.path.exists(C) else {}
-    for i in ids: q = sf.info(f"{AUDIO}/hlasy/{i}.ogg"); O[i] = {"hash": o(H[i]["kdo"], H[i]["text"], i), "delka": round(q.frames/q.samplerate, 2), "cer": 0.0, "zdroj": "gemini"}
+    for i in [q for q in ids if os.path.exists(f"{AUDIO}/hlasy/{q}.ogg")]: q = sf.info(f"{AUDIO}/hlasy/{i}.ogg"); O[i] = {"hash": o(H[i]["kdo"], H[i]["text"], i), "delka": round(q.frames/q.samplerate, 2), "cer": 0.0, "zdroj": "gemini"}
     json.dump(O, open(C, "w"), ensure_ascii=False, indent=0, sort_keys=True)
 def strihej(cisla, zapis=True):
     import numpy as np, librosa; from dsp import SR, hlasitost, okraje, orez, uloz

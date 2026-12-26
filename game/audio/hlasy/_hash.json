@@ -287,6 +287,36 @@
 "hash": "56cebbe752082824",
 "zdroj": "gemini"
 },
+"dok_barva": {
+"cer": 0.0,
+"delka": 1.5,
+"hash": "5f0b822d36440130",
+"zdroj": "gemini"
+},
+"dok_co": {
+"cer": 0.0,
+"delka": 3.55,
+"hash": "2807fccf01b9f9b2",
+"zdroj": "gemini"
+},
+"dok_co2": {
+"cer": 0.0,
+"delka": 3.27,
+"hash": "bbae58f77addd121",
+"zdroj": "gemini"
+},
+"dok_ne": {
+"cer": 0.0,
+"delka": 2.38,
+"hash": "d1849b17fc8fdae5",
+"zdroj": "gemini"
+},
+"dok_tah": {
+"cer": 0.0,
+"delka": 2.91,
+"hash": "efd99d28e736c198",
+"zdroj": "gemini"
+},
 "dvere_spolu": {
 "cer": 0.0,
 "delka": 5.3,
@@ -379,8 +409,8 @@
 },
 "jezibaba_3": {
 "cer": 0.0,
-"delka": 3.79,
-"hash": "9f692ff1839c0f2f",
+"delka": 7.05,
+"hash": "937c45d471d27f37",
 "zdroj": "gemini"
 },
 "ji_0": {
@@ -649,8 +679,14 @@
 },
 "permonik_2": {
 "cer": 0.0,
-"delka": 6.03,
-"hash": "1f3e4ab2d6d55d44",
+"delka": 6.29,
+"hash": "2cee84bcf10207e5",
+"zdroj": "gemini"
+},
+"permonik_3": {
+"cer": 0.0,
+"delka": 7.96,
+"hash": "720c44d077fcfe99",
 "zdroj": "gemini"
 },
 "permonik_u33": {
@@ -687,6 +723,12 @@
 "cer": 0.0,
 "delka": 2.88,
 "hash": "af2ecdf994327792",
+"zdroj": "gemini"
+},
+"predloha": {
+"cer": 0.0,
+"delka": 5.94,
+"hash": "c53c0e0c2ced5312",
 "zdroj": "gemini"
 },
 "prem_1": {
@@ -1075,14 +1117,20 @@
 },
 "sova_u12": {
 "cer": 0.0,
-"delka": 6.47,
-"hash": "3d166a495389ee23",
+"delka": 8.91,
+"hash": "fd6646c1aa64f583",
 "zdroj": "gemini"
 },
 "sova_u51": {
 "cer": 0.0,
 "delka": 5.77,
 "hash": "9303c9cf649edad6",
+"zdroj": "gemini"
+},
+"sova_vidi": {
+"cer": 0.0,
+"delka": 4.53,
+"hash": "146efa14b840a2c0",
 "zdroj": "gemini"
 },
 "st_prvni": {
@@ -1337,6 +1385,12 @@
 "hash": "207574a05a9f1d82",
 "zdroj": "gemini"
 },
+"u11_kapsa": {
+"cer": 0.0,
+"delka": 2.77,
+"hash": "72ae613a711d4e13",
+"zdroj": "gemini"
+},
 "u11_kost": {
 "cer": 0.0,
 "delka": 7.16,
@@ -1349,10 +1403,10 @@
 "hash": "ebe6677ef10ee93b",
 "zdroj": "gemini"
 },
-"u11_nitky": {
+"u11_mrkev": {
 "cer": 0.0,
-"delka": 4.75,
-"hash": "3f5c107c84f690cb",
+"delka": 4.41,
+"hash": "d9d59de673e5e1d9",
 "zdroj": "gemini"
 },
 "u11_skok": {
@@ -1939,8 +1993,8 @@
 },
 "zajic_5": {
 "cer": 0.0,
-"delka": 4.56,
-"hash": "66c06b46fdae0cc4",
+"delka": 7.95,
+"hash": "16f78a96719bfd99",
 "zdroj": "gemini"
 },
 "zajic_v": {
