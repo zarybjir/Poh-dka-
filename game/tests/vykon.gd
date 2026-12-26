@@ -30,6 +30,7 @@ func _ready() -> void:
 				if w.region.mask(c1.x, c1.z).r < 0.1 and w.region.mask(e.x, e.z).r > 0.7 and w.region.sun_at(e + Vector3(0, w.region.ground(e.x, e.z) + 5.0, 0)) > 0.9: break
 		c1.y = w.region.surface(c1.x, c1.z) + float(a.get("agl", "40"))
 		cam.far = 70000.0
+		cam.fov = float(a.get("fov", str(cam.fov)))
 		cam.position = c1
 		for v in [3, 0, 2]:
 			var t0 := Time.get_ticks_usec()
@@ -66,14 +67,23 @@ func _ready() -> void:
 		get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
 		get_viewport().scaling_3d_scale = 0.67
 		cam.far = 70000.0
+		cam.fov = float(a.get("fov", str(cam.fov)))
 		cam.rotation.x = deg_to_rad(float(a.get("pitch", "-4")))
 		# --bez=porost,les,stiny: v jednom běhu postupně vypíná vrstvy a měří každý stav
+		if a.has("jen"):
+			w.sun.shadow_enabled = false
+			w.cover_.mats.clear()
+			w.cover_.visible = false
+			w.forest.ok = false
+			w.forest.visible = false
+			for k in w.forest._inst: RenderingServer.instance_set_visible(w.forest._inst[k][0], false)
 		for b: String in ["vše"] + Array(String(a.get("bez", "")).split(",", false)):
 			match b:
 				"porost":
 					w.cover_.mats.clear()
 					w.cover_.visible = false
 				"odrazy": (w.terrain.mat as ShaderMaterial).set_shader_parameter("quality", 0)
+				"site": for c in w.forest._cells.values(): for n in c: n.layers = 0
 				"stiny": w.sun.shadow_enabled = false
 				"les":
 					w.forest.ok = false
@@ -82,11 +92,28 @@ func _ready() -> void:
 				"teren":
 					for r in w.terrain._pool: RenderingServer.instance_set_visible(r, false)
 			print("STAV ", b)
+			# --bez=shA,shB,shA,shB: střídá verze shaderu terénu (shaders/_A.gdshader), aby kolísání stroje nezkreslilo srovnání
+			if b.begins_with("sh"): (w.terrain.mat as ShaderMaterial).shader = load("res://shaders/_%s.gdshader" % b.substr(2))
+			if b.begins_with("les") and b.length() > 3:
+				for m: ShaderMaterial in [w.forest.m1, w.forest.m2]: m.shader = load("res://shaders/_%s.gdshader" % b)
+			if b.begins_with("lod"):
+				w.terrain.set_lod(float(b.substr(3)))
+				w.update(cam.position, 0.0)
 			for i in int(a.get("n", "5")):
 				w.update(cam.position, 0.016)
 				await get_tree().process_frame
 				await RenderingServer.frame_post_draw
 			print("ZAKRYTO terén ", w.terrain.hidden_n, "/", w.terrain._keys.size(), " les ", w.forest.hidden_n, "/", w.forest._inst.size())
+			var vr := get_viewport().get_viewport_rid()
+			RenderingServer.viewport_set_measure_render_time(vr, true)
+			var cp := 1e9
+			for i in (0 if a.has('snimky') else 4):
+				await get_tree().process_frame
+				if i > 0: cp = minf(cp, RenderingServer.viewport_get_measured_render_time_cpu(vr) + RenderingServer.get_frame_setup_time_cpu())
+			print("PROCESOR ms ", cp, " dlaždic lesa ", w.forest._inst.size(), " stromových dílů ", w.forest._cells.size(), " terén ", w.terrain._keys.size())
+			if a.has("snimky"):
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("%s_%s.png" % [a.out, b])
 			print("KONEC ", b, " trojúhelníky ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " volání ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		print("VYKON trojúhelníky ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " volání ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " paměť MB ", int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1e6), " textury ", int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1e6))
 		if a.has("out"): get_viewport().get_texture().get_image().save_png(a.out)
@@ -126,16 +153,33 @@ func _prelet(w: World, cam: Camera3D, a: Dictionary) -> void:
 	var c := Vector3(float(a.get("x", "0")), 0, float(a.get("z", "0")))
 	var v := float(a.get("v", "100"))
 	c.y = w.region.surface(c.x, c.z) + float(a.get("agl", "40"))
+	var ms := PackedFloat32Array()
+	var rz := {}
 	for s in int(a.get("n", "4")):
+		if s == 1: ms.clear()
 		for i in 60 if s > 0 else 20:
 			c += d * v / 60.0
 			c.y = lerpf(c.y, w.region.surface(c.x + d.x * 60.0, c.z + d.z * 60.0) + float(a.get("agl", "40")), 0.05)
+			var t0 := Time.get_ticks_usec()
+			if a.has("rozpad"):
+				for q: Array in [["terén", w.terrain], ["les", w.forest], ["porost", w.cover_]]:
+					var t1 := Time.get_ticks_usec()
+					if q[1].has_method("update_cam"): q[1].update_cam(c)
+					elif q[1].has_method("update"): q[1].update(c)
+					rz[q[0]] = maxf(rz.get(q[0], 0.0), (Time.get_ticks_usec() - t1) * 0.001)
 			w.update(c, 1.0 / 60.0)
+			ms.append((Time.get_ticks_usec() - t0) * 0.001)
 			OS.delay_msec(12)
 		cam.position = c
 		cam.rotation = Vector3(deg_to_rad(float(a.get("pitch", "-8"))), -yaw, 0)
 		for f in 2: await get_tree().process_frame
 		await RenderingServer.frame_post_draw
+		if ms.size() > 5:
+			var o := ms.duplicate()
+			o.sort()
+			if not rz.is_empty(): print("VYKON nejvíc ms ", rz)
+			rz.clear()
+			print("VYKON příprava snímku na procesoru ms: polovina ", snappedf(o[o.size() / 2], 0.01), " setina ", snappedf(o[int(o.size() * 0.99)], 0.01), " nejvíc ", snappedf(o[-1], 0.01), " čeká ", w.forest.get("_thin").size() if w.forest.get("_thin") != null else -1)
 		get_viewport().get_texture().get_image().save_png("%s_%d.png" % [a.get("out", "/tmp/prelet"), s])
 	print("VYKON přelet hotov")
 	get_tree().quit()

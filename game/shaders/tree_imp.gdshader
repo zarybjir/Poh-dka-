@@ -11,6 +11,7 @@ uniform vec3 cam_pos;
 uniform float sh_dist = 420.0;
 uniform vec4 dist = vec4(200.0, 1200.0, 3200.0, 0.0); // síť, plná hustota, konec
 uniform int stride = 1;
+uniform int side = 64; // míst na stranu dlaždice
 uniform vec4 view_xy[18];   // x0, y0, šířka, výška výřezu v uv
 uniform vec4 view_sz[18];   // šířka m, výška m, pivot v
 uniform vec4 species[6];    // relativní zastoupení po výšce: podíl, výška m, min. nadm. výška, max. nadm. výška
@@ -31,7 +32,10 @@ varying vec4 ml;
 varying flat float seam;
 varying float csh; // stín mraků je proti stromu obrovský, stačí ve vrcholech
 void vertex() {
-	ivec2 cell = ivec2(round(VERTEX.xz)) * stride + ivec2(round((MODEL_MATRIX[3].xz + NEAR_SIZE * 0.5) / CELL));
+	// dlaždice nemá žádné vrcholy, jen pořadová čísla: místo v mřížce a roh čtverce
+	int nr = VERTEX_ID >> 2, corner = VERTEX_ID & 3;
+	vec2 uv0 = vec2(corner == 1 || corner == 2 ? 1.0 : 0.0, corner > 1 ? 1.0 : 0.0);
+	ivec2 cell = ivec2(nr % side, nr / side) * stride + ivec2(round((MODEL_MATRIX[3].xz + NEAR_SIZE * 0.5) / CELL));
 	uint h = th(uint(cell.x), uint(cell.y));
 	uint h2 = th(uint(cell.y) + 9176u, uint(cell.x) + 311u);
 	vec2 p = (vec2(cell) + 0.5 + (vec2(tf(h, 0u), tf(h, 8u)) - 0.5) * 0.9) * CELL - NEAR_SIZE * 0.5;
@@ -44,6 +48,12 @@ void vertex() {
 		// sklon svahu: od 40° les řídne, nad 50° neroste
 		float sl = length(vec2(height_lin(p + vec2(7.0, 0.0)), height_lin(p + vec2(0.0, 7.0))) - base.y) / (7.0 * vscale);
 		if (sl > 0.80 + 0.40 * tf(h2, 16u)) ok = false;
+	}
+	if (ok) {
+		// strom celý mimo záběr (nebo mimo tuto vrstvu stínů) se dál nepočítá
+		vec4 c = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(base + vec3(0.0, 20.0, 0.0), 1.0));
+		vec2 m = 34.0 * (abs(vec2(PROJECTION_MATRIX[0][0], PROJECTION_MATRIX[1][1])) + abs(PROJECTION_MATRIX[2][3]));
+		if (abs(c.x) > c.w + m.x || abs(c.y) > c.w + m.y) ok = false;
 	}
 	if (ok) {
 		vdist = distance(base, cam_pos);
@@ -90,11 +100,11 @@ void vertex() {
 			vec3 n = vec3(sin(az) * cos(ee), sin(ee), cos(az) * cos(ee));
 			vec3 rt = vec3(cos(az), 0.0, -sin(az));
 			vec3 up = cross(n, rt);
-			q = UV;
+			q = uv0;
 			vec4 z = view_sz[id];
 			float S = grow * s;
 			float wide = stride == 1 ? 1.0 : 1.0;
-			wp = base + (rt * (UV.x - 0.5) * z.x * wide + up * ((1.0 - UV.y) - z.z) * z.y) * S;
+			wp = base + (rt * (uv0.x - 0.5) * z.x * wide + up * ((1.0 - uv0.y) - z.z) * z.y) * S;
 			wp.y -= 0.35 + vdist * 0.0006;
 			hgt = clamp((wp.y - base.y) / (z.y * S * 0.9), 0.0, 1.0);
 			rot = vec2(cos(yaw), sin(yaw));

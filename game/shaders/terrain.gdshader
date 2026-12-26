@@ -97,7 +97,7 @@ void layer(int l, vec3 p, vec3 n, float fade, out vec3 c, out vec3 nr, out float
 		// zvětšená textura by z dálky tvořila síť prasklin, stačí jemná nerovnost
 		vec4 cb = vec4(m * (0.82 + 0.36 * vnoise(p.xz / 19.0 + p.y / 23.0)), 0.5);
 		float ck = rock_own > 0.5 ? 0.42 : 0.68;
-		if (fade <= 0.0) {
+		if (fade <= 0.01) {
 			// daleko se kresba textury už neuplatní, takže se ani nečte
 			c = cb.rgb / m;
 			c = 1.0 + (max(c, 0.45) - 1.0) * ck * (0.55 + 0.9 * vnoise(p.xz / 31.0 + p.y / 27.0));
@@ -135,7 +135,7 @@ void layer(int l, vec3 p, vec3 n, float fade, out vec3 c, out vec3 nr, out float
 // Skutečný reliéf skalních stěn (letecké laserové měření, 0,5 m): římsy, komíny, odlomené hrany.
 // dw = odklon normály ve světě, x = dutiny, y = výška, z = drobný vlastní stín
 uniform sampler2DArray t_relief : filter_linear_mipmap_anisotropic, repeat_enable;
-vec3 rock_relief(vec3 p, vec3 n, float tile, int sh, bool shade, out vec3 dw) {
+vec3 rock_relief(vec3 p, vec3 n, float tile, int sh, float shade, out vec3 dw) {
 	vec3 w = pow(abs(vec3(n.x, n.y * 0.72, n.z)), vec3(4.0));
 	w /= w.x + w.y + w.z;
 	w = max(w - 0.12, 0.0);
@@ -154,7 +154,7 @@ vec3 rock_relief(vec3 p, vec3 n, float tile, int sh, bool shade, out vec3 dw) {
 		dw += w[i] * (U * g.x + V * g.y);
 		o += w[i] * s.ba;
 		float v = 1.0;
-		if (shade && w[i] > 0.3) {
+		if (shade > 0.01 && w[i] > 0.3) {
 			vec2 ld = vec2(dot(sun_dir, U), dot(sun_dir, V));
 			float ll = max(length(ld), 0.05), tn = max(dot(sun_dir, n), 0.02) / ll;
 			ld /= ll;
@@ -164,6 +164,7 @@ vec3 rock_relief(vec3 p, vec3 n, float tile, int sh, bool shade, out vec3 dw) {
 				float h = textureLod(t_relief, vec3(uv + ld * d / tile, l), k == 2 ? 2.0 : 1.0).a;
 				v = min(v, 1.0 - smoothstep(0.01 * H, 0.13 * H, (h - s.a) * H - d * tn));
 			}
+			v = mix(1.0, v, shade);
 		}
 		vis += w[i] * v;
 	}
@@ -175,10 +176,11 @@ vec3 cliff(vec3 p, vec3 n, float vd) {
 	float wa = vnoise(p.xz / 74.0) * 16.0 + vnoise(p.xz / 21.0) * 4.5;
 	float al = dot(p.xz, vec2(0.62, 0.78));
 	float y = p.y + wa + al * 0.06;
-	float fd = 1.0 - smoothstep(700.0, 2600.0, vd);
+	float fd = (1.0 - smoothstep(700.0, 2600.0, vd)) * (1.0 - smoothstep(2500.0, 4000.0, vd * view_k));
 	float b0 = vnoise(vec2(y / 11.0, al / 170.0));
 	float b1 = vnoise(vec2((y + 2.2) / 11.0, al / 170.0));
-	float c0 = vnoise(vec2(y / 2.9 + 9.0, al / 38.0)), c1 = vnoise(vec2((y + 0.7) / 2.9 + 9.0, al / 38.0));
+	float c0 = 0.5, c1 = 0.5;
+	if (fd > 0.01) { c0 = vnoise(vec2(y / 2.9 + 9.0, al / 38.0)); c1 = vnoise(vec2((y + 0.7) / 2.9 + 9.0, al / 38.0)); }
 	vec2 aw = abs(n.xz) / max(abs(n.x) + abs(n.z), 1e-3);
 	float u = mix(p.x, p.z, smoothstep(0.35, 0.65, aw.x)) + wa * 0.35;
 	float s = vnoise(vec2(u / 13.0, p.y / 210.0)) * 0.6 + mix(0.5, vnoise(vec2(u / 3.4, p.y / 85.0)), fd) * 0.4;
@@ -269,6 +271,11 @@ void fragment() {
 	vec3 view_w = normalize(wp - CAMERA_POSITION_WORLD);
 	float vdist = distance(wp, CAMERA_POSITION_WORLD);
 	float vd = vdist / view_k; // podle ní slábnou podrobnosti, view_k je nastavená vzdálenost podrobností
+	// Kresba menší než bod obrazu se nepočítá, ani když ji nastavená vzdálenost dovoluje: 1 km = asi 1 m na bod.
+	#define VIDET(a, b) (1.0 - smoothstep(a, b, vdist))
+
+	// odsazení po normále: na svislé stěně by hrubá mřížka stínů dělala zuby
+	float lit_k = sun_vis(wp + n * 11.0 * smoothstep(0.85, 0.5, n.y)) * cloud_shadow(wp);
 
 	if (water) {
 		// ---- Voda ----
@@ -354,8 +361,10 @@ void fragment() {
 	} else {
 		// ---- Souš ----
 		vec3 nc = normalize(vec3(n.x, n.y * vscale, n.z));
-		float fade = 1.0 - smoothstep(300.0, 1500.0, vd);
-		float mid = 1.0 - smoothstep(2500.0, 7000.0, vd);
+		// drobné vlastní stíny skály mění jen přímé slunce, ve stínu hor a na odvrácených svazích se nepočítají
+		bool lit = lit_k > 0.002 && dot(n, sun_dir) > -0.35;
+		float fade = (1.0 - smoothstep(300.0, 1500.0, vd)) * VIDET(1800.0, 3000.0);
+		float mid = (1.0 - smoothstep(2500.0, 7000.0, vd)) * VIDET(9000.0, 14000.0);
 		float lum = dot(alb, vec3(0.3, 0.6, 0.1));
 		float green = ((alb.g - alb.r) + (alb.g - alb.b) * 0.25) / max(lum, 0.01);
 		float veg = smoothstep(0.08, 0.30, green) * smoothstep(0.62, 0.78, nc.y);
@@ -374,7 +383,9 @@ void fragment() {
 		wr /= sum; ws /= sum; wg /= sum; wf /= sum;
 		alb = mix(alb, rock_col(alb), clamp((wr + ws) * 1.15, 0.0, 1.0)); // skála a suť bez zelené
 		vec3 c = vec3(1.0); vec3 nr = vec3(0.0, 0.0, 0.9);
-		if (mid > 0.01) {
+		// pod souvislým sněhem není z povrchu nic vidět
+		bool buried = snow > 0.999 && forest <= 0.0 && mk.a <= 0.05 && (winter > 0.99 || mk.g <= 0.0);
+		if (mid > 0.01 && !buried) {
 			vec3 cc[4]; vec3 cn[4]; float hh[4]; float ww[4] = {wr, ws, wg, wf};
 			float mx = 0.0;
 			for (int i = 0; i < 4; i++) {
@@ -403,16 +414,16 @@ void fragment() {
 		if (rk > 0.03) {
 			vec3 wq = wp + vec3(vnoise(p / 210.0), vnoise(p / 190.0 + 7.0), vnoise(p / 230.0 + 3.0)) * 30.0;
 			vec3 d1, d2 = vec3(0.0);
-			vec3 m1 = rock_relief(wq, n, 390.0, 0, quality > 0 && vd < 7000.0, d1);
+			vec3 m1 = rock_relief(wq, n, 390.0, 0, lit && quality > 0 ? VIDET(5000.0, 7500.0) : 0.0, d1);
 			vec3 m2 = vec3(0.5, 0.5, 1.0);
-			float f2 = 1.0 - smoothstep(1400.0, 4200.0, vd);
-			if (f2 > 0.0) m2 = mix(m2, rock_relief(wp + 31.0, n, 83.0, 1, quality > 1 && vd < 1500.0, d2), f2);
+			float f2 = (1.0 - smoothstep(1400.0, 4200.0, vd)) * VIDET(4000.0, 7000.0);
+			if (f2 > 0.01) m2 = mix(m2, rock_relief(wp + 31.0, n, 83.0, 1, lit && quality > 1 ? (1.0 - smoothstep(1100.0, 1500.0, vd)) * VIDET(1500.0, 2400.0) : 0.0, d2), f2);
 			rl = 0.42 + 0.68 * m1.x + 0.42 * m2.x;
 			// z dálky přebírá kresbu stěny totéž měření ve větším měřítku
 			float f0 = quality > 0 ? smoothstep(500.0, 2200.0, vdist) : 0.0;
 			vec3 d0 = vec3(0.0);
-			if (f0 > 0.0) {
-				vec3 m0 = rock_relief(wq * 1.0 + 170.0, n, 1310.0, 2, false, d0);
+			if (f0 > 0.01) {
+				vec3 m0 = rock_relief(wq * 1.0 + 170.0, n, 1310.0, 2, 0.0, d0);
 				rl *= mix(1.0, 0.15 + 1.70 * m0.x, f0);
 				d0 *= f0;
 			}
@@ -431,7 +442,7 @@ void fragment() {
 		// sníh drží ve spárách, žlabech a na římsách, z hran je sfoukaný
 		snow = clamp(snow + 4.0 * snow * (1.0 - snow) * ((0.80 - rl) * 0.75 * rk + (0.5 - curv) * 0.7 - ledge * 0.5), 0.0, 1.0);
 		// horská louka: trsy, kameny a prošlapaná místa
-		float gk = wg * smoothstep(0.985, 0.90, nc.y) * (1.0 - smoothstep(5000.0, 9000.0, vd));
+		float gk = wg * smoothstep(0.985, 0.90, nc.y) * (1.0 - smoothstep(5000.0, 9000.0, vd)) * VIDET(12000.0, 18000.0);
 		if (gk > 0.05) {
 			vec4 g1 = texture(t_det_a, vec3(p / 43.0, 7.0)), g2 = texture(t_det_a, vec3(p.yx / 171.0, 7.0));
 			vec3 gm = det_mean[7];
@@ -439,12 +450,14 @@ void fragment() {
 			mnr += (texture(t_det_n, vec3(p / 43.0, 7.0)).rg * 2.0 - 1.0) * gk * 0.5;
 		}
 		// louka v údolí: trsy, pruhy po seči a omezení přepalů satelitního snímku
-		if (wg > 0.05) {
-			vec3 gm = det_mean[2];
-			float g1 = dot(texture(t_det_a, vec3(p / 19.0, 2.0)).rgb, vec3(0.3, 0.6, 0.1)) / dot(gm, vec3(0.3, 0.6, 0.1));
-			float g2 = dot(texture(t_det_a, vec3(p.yx / 83.0, 2.0)).rgb, vec3(0.3, 0.6, 0.1)) / dot(gm, vec3(0.3, 0.6, 0.1));
-			float gf = wg * (1.0 - smoothstep(2500.0, 5500.0, vd));
-			alb *= mix(1.0, clamp(pow(g1, 0.7) * pow(g2, 0.8), 0.35, 1.8), gf * 0.8);
+		if (wg > 0.05 && !buried) {
+			float gf = wg * (1.0 - smoothstep(2500.0, 5500.0, vd)) * VIDET(6500.0, 10000.0);
+			if (gf > 0.01) {
+				vec3 gm = det_mean[2];
+				float g1 = dot(texture(t_det_a, vec3(p / 19.0, 2.0)).rgb, vec3(0.3, 0.6, 0.1)) / dot(gm, vec3(0.3, 0.6, 0.1));
+				float g2 = dot(texture(t_det_a, vec3(p.yx / 83.0, 2.0)).rgb, vec3(0.3, 0.6, 0.1)) / dot(gm, vec3(0.3, 0.6, 0.1));
+				alb *= mix(1.0, clamp(pow(g1, 0.7) * pow(g2, 0.8), 0.35, 1.8), gf * 0.8);
+			}
 			float gl = dot(alb, vec3(0.3, 0.6, 0.1));
 			vec3 gc = mix(vec3(gl), alb, 0.96) * mix(1.0, pow(min(0.085 / max(gl, 0.01), 1.0), 0.6), 0.9);
 			alb = mix(alb, max(gc, vec3(0.004)) * vec3(1.08, 1.0, 0.88), wg);
@@ -463,7 +476,7 @@ void fragment() {
 			mnr += vec2(k0 - k1, k0 - k2) * 2.6 * fc;
 		}
 		// keře: v poušti skoro všude na mírných svazích, v horách ostrůvky kleče na loukách
-		float bd = (1.0 - forest) * (1.0 - snow) * (1.0 - smoothstep(1800.0, 3600.0, vd)) * step(sd, -3.0);
+		float bd = (1.0 - forest) * (1.0 - snow) * (1.0 - smoothstep(1800.0, 3600.0, vd)) * VIDET(4500.0, 7000.0) * step(sd, -3.0);
 		if (bd > 0.02) bd *= rock_own > 0.5 ? smoothstep(0.66, 0.80, nc.y) * (0.25 + 0.6 * vnoise(p / 95.0)) : wg * smoothstep(0.50, 0.72, vnoise(p / 120.0) * 0.7 + vnoise(p / 37.0) * 0.3) * 0.6;
 		if (bd > 0.02) {
 			vec4 bu = bushes(p, bd, vdist * 0.0013);
@@ -524,8 +537,7 @@ void fragment() {
 		sun_k = mix(relv, 1.0, 0.75 * snowk);
 	}
 	AO_LIGHT_AFFECT = 0.0;
-	// odsazení po normále: na svislé stěně by hrubá mřížka stínů dělala zuby
-	v_sun = sun_vis(wp + n * 11.0 * smoothstep(0.85, 0.5, n.y)) * cloud_shadow(wp) * sun_k;
+	v_sun = lit_k * sun_k;
 }
 
 void light() {

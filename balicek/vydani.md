@@ -11,6 +11,7 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- Rychlejší vykreslování při stejném obrazu, nejvíc na nejvyšším nastavení. Hra už nepočítá věci, které v obraze nejsou vidět: prázdná místa v lese, stromy zakryté ve stínech, trojúhelníky krajiny menší než bod obrazu a drobnou kresbu skal na vzdálených svazích. Po aktualizaci si hra výkon změří znovu.
 - Vzdálenost podrobností: nová volba určuje, jak daleko před letounem je vidět kresba skal a trávy, keře, balvany, stíny a stavby. Výchozí hodnota je vyšší než dřív.
 - Stromy se před letounem už viditelně nepřepínají. Vzdálená a blízká podoba mají stejné nasvícení i sníh a plynule se prolnou. Z lesa zmizely bílé tečky.
 - Invertovaná osa Y a rozložení tlačítek Xbox nebo Nintendo. Tyto volby i vzdálenost podrobností jsou v nastavení, na obrazovce před vzletem a v pauze.

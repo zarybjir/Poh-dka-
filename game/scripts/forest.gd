@@ -3,7 +3,7 @@ extends Node3D
 ## Les: vzdálené stromy jako natočené snímky rozmístěné na GPU, blízké jako sítě.
 
 const CH := 384.0
-const MC := 96.0 # dlaždice sítí
+const MC := 48.0 # dlaždice sítí; menší se přesněji ořízne záběrem i hranicí, kde začíná plochá podoba
 var world: World
 var ok := false
 var CELL := 8.0 # rozestup stromů; vyšší kvalita má hustší les
@@ -29,6 +29,11 @@ var tint_mul := 1.0
 var horizon: Horizon
 var _jobs := {} # dlaždice počítané na pozadí: klíč -> [úloha, výsledek]
 var hidden_n := 0
+var bits := PackedInt32Array() # kde stojí stromy: jeden bit na místo v mřížce
+var words := 0
+var _lohi := PackedVector2Array() # nejnižší a nejvyšší místo každé dlaždice
+var order := PackedInt32Array() # místa v dlaždici od nejbližšího slunci
+var _thin := {} # dlaždice -> [úloha, výsledek]; kreslení bez prázdných míst se připravuje na jiném jádru
 
 func setup(w: World) -> void:
 	world = w
@@ -38,7 +43,7 @@ func setup(w: World) -> void:
 	var q := w.quality
 	CELL = 6.0 if q >= 2 else 8.0
 	NC = int(CH / CELL)
-	_dist0 = [Vector4(90, 800, 2200, 0), Vector4(130, 1100, 3000, 0), Vector4(180, 1500, 4200, 0), Vector4(260, 2200, 6000, 0)][q]
+	_dist0 = [Vector4(90, 800, 2200, 0), Vector4(130, 1100, 3000, 0), Vector4(180, 1500, 4200, 0), Vector4(220, 2200, 6000, 0)][q]
 	dist = _dist0
 	var im: Dictionary = info.impostor
 	var A := Vector2(im.atlas_size[0], im.atlas_size[1])
@@ -78,6 +83,7 @@ func setup(w: World) -> void:
 		m.set_shader_parameter("species", spec)
 		m.set_shader_parameter("dist", dist)
 		m.set_shader_parameter("stride", 1 + k)
+		m.set_shader_parameter("side", NC / (1 + k))
 		m.set_shader_parameter("CELL", CELL)
 		m.set_shader_parameter("vscale", w.region.vscale)
 		m.set_shader_parameter("tree_line", tree_line)
@@ -85,6 +91,7 @@ func setup(w: World) -> void:
 		else: m2 = m
 	mesh1 = _quads(NC)
 	mesh2 = _quads(NC / 2)
+	_find_trees()
 	# dlaždice, které obsahují les
 	var mi := w.region.masks_img
 	if not mi.has_mipmaps():
@@ -96,6 +103,16 @@ func setup(w: World) -> void:
 	has_.resize(64 * 64)
 	var bpp := 4 if mi.get_format() == Image.FORMAT_RGBA8 else 3
 	for i in 64 * 64: has_[i] = 1 if dat[off + i * bpp] > 1 else 0
+	_lohi.resize(64 * 64)
+	for i in 64 * 64:
+		if has_[i] == 0: continue
+		var lo := 1e9
+		var hi := -1e9
+		for j in 4:
+			var q2 := w.terrain._mm(0, 192 + (i & 63) * 2 + (j & 1), 192 + (i >> 6) * 2 + (j >> 1))
+			lo = minf(lo, q2.x)
+			hi = maxf(hi, q2.y)
+		_lohi[i] = Vector2(lo, hi)
 	if info.has("mid") and ResourceLoader.exists("res://models/env/trees_mid.glb"):
 		var r := (load("res://models/env/trees_mid.glb") as PackedScene).instantiate()
 		for n in names:
@@ -115,6 +132,112 @@ func setup(w: World) -> void:
 		dist.x = 0.0
 		for m in [m1, m2]: m.set_shader_parameter("dist", dist)
 	ok = true
+
+## Místa se stromem spočítá grafika naráz pro celou oblast. Když to nejde, kreslí se dlaždice celé jako dřív.
+func _find_trees() -> void:
+	bits.clear()
+	var rd := RenderingServer.create_local_rendering_device()
+	if rd == null: return
+	var f: RDShaderFile = load("res://shaders/trees_where.glsl")
+	var sh := rd.shader_create_from_spirv(f.get_spirv())
+	if not sh.is_valid():
+		rd.free()
+		return
+	words = int(ceil(NC * NC / 32.0))
+	var im := world.region.masks_img.duplicate() as Image
+	im.clear_mipmaps()
+	im.convert(Image.FORMAT_R8)
+	var tf := RDTextureFormat.new()
+	tf.width = im.get_width()
+	tf.height = im.get_height()
+	tf.format = RenderingDevice.DATA_FORMAT_R8_UNORM
+	tf.usage_bits = RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_CAN_UPDATE_BIT
+	var tex := rd.texture_create(tf, RDTextureView.new(), [im.get_data()])
+	var smp := rd.sampler_create(RDSamplerState.new())
+	var size := 4096 * words * 4
+	var buf := rd.storage_buffer_create(size)
+	var u0 := RDUniform.new()
+	u0.uniform_type = RenderingDevice.UNIFORM_TYPE_SAMPLER_WITH_TEXTURE
+	u0.binding = 0
+	u0.add_id(smp)
+	u0.add_id(tex)
+	var u1 := RDUniform.new()
+	u1.uniform_type = RenderingDevice.UNIFORM_TYPE_STORAGE_BUFFER
+	u1.binding = 1
+	u1.add_id(buf)
+	var us := rd.uniform_set_create([u0, u1], sh, 0)
+	var pipe := rd.compute_pipeline_create(sh)
+	for y in range(0, 4096, 1024):
+		var pc := PackedByteArray()
+		pc.resize(16)
+		pc.encode_u32(0, NC)
+		pc.encode_u32(4, words)
+		pc.encode_u32(8, y)
+		pc.encode_float(12, CELL)
+		var cl := rd.compute_list_begin()
+		rd.compute_list_bind_compute_pipeline(cl, pipe)
+		rd.compute_list_bind_uniform_set(cl, us, 0)
+		rd.compute_list_set_push_constant(cl, pc, 16)
+		rd.compute_list_dispatch(cl, int(ceil(words / 64.0)), 1024, 1)
+		rd.compute_list_end()
+		rd.submit()
+		rd.sync()
+	# Stromy blíž ke slunci se kreslí první: do mapy stínů se pak ty zakryté za nimi vůbec nepočítají.
+	var s := Vector2(world.sun_dir.x, world.sun_dir.z).normalized()
+	var by := []
+	if not Game.args.has("rada"):
+		for i in NC * NC: by.append([-(s.x * (i % NC) + s.y * (i / NC)), i])
+		by.sort()
+	else: for i in NC * NC: by.append([0, i])
+	order.resize(NC * NC)
+	for i in by.size(): order[i] = by[i][1]
+	bits = rd.buffer_get_data(buf).to_int32_array()
+	for r: RID in [us, pipe, buf, smp, tex, sh]: if r.is_valid(): rd.free_rid(r)
+	rd.free()
+
+## Pořadová čísla vrcholů jen pro místa, kde strom stojí
+func _thin_idx(key: Vector3i, res: Array) -> void:
+	var o := PackedInt32Array()
+	var base := (key.y * 64 + key.x) * words
+	var n := NC / 2
+	for c in order:
+		if (bits[base + (c >> 5)] >> (c & 31)) & 1 == 0: continue
+		if key.z == 2:
+			var x := c % NC
+			var z := c / NC
+			if (x | z) & 1: continue
+			c = (z >> 1) * n + (x >> 1)
+		var k := c * 4
+		o.append(k); o.append(k + 1); o.append(k + 2); o.append(k); o.append(k + 2); o.append(k + 3)
+	res.append(o)
+
+func _thin_start(key: Vector3i) -> void:
+	if bits.is_empty() or _thin.has(key): return
+	var res := []
+	_thin[key] = [WorkerThreadPool.add_task(_thin_idx.bind(key, res)), res]
+
+## Hotové dlaždice nahradí ty celé; obraz je stejný, ubudou jen prázdná místa
+func _thin_take(most: int) -> void:
+	for key: Vector3i in _thin.keys():
+		var t: Array = _thin[key]
+		if not WorkerThreadPool.is_task_completed(t[0]):
+			if most < 1000: continue
+		WorkerThreadPool.wait_for_task_completion(t[0])
+		_thin.erase(key)
+		if not _inst.has(key): continue
+		var idx: PackedInt32Array = t[1][0]
+		if idx.is_empty():
+			RenderingServer.instance_set_base(_inst[key][0], RID())
+			continue
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_INDEX] = idx
+		var m := RenderingServer.mesh_create()
+		RenderingServer.mesh_add_surface_from_arrays(m, RenderingServer.PRIMITIVE_TRIANGLES, a, [], {}, RenderingServer.ARRAY_FLAG_USES_EMPTY_VERTEX_ARRAY)
+		RenderingServer.instance_set_base(_inst[key][0], m)
+		_inst[key][3] = m
+		most -= 1
+		if most <= 0: return
 
 func _quads(n: int) -> ArrayMesh:
 	var v := PackedVector3Array()
@@ -142,6 +265,7 @@ func update_cam(c: Vector3) -> void:
 		if m: (m as ShaderMaterial).set_shader_parameter("cam_pos", c)
 	if mm_mat: mm_mat.set_shader_parameter("wtime", fmod(world.wtime, 3600.0))
 	_mesh_cells(c)
+	_thin_take(4 if world.wtime > 0.5 else 100000)
 	if c.distance_squared_to(_last) < 900.0: return
 	_last = c
 	var seen := {}
@@ -155,14 +279,9 @@ func update_cam(c: Vector3) -> void:
 			var z0 := z * CH - Region.NEAR * 0.5
 			var dx := maxf(maxf(x0 - c.x, c.x - x0 - CH), 0.0)
 			var dz := maxf(maxf(z0 - c.z, c.z - z0 - CH), 0.0)
-			# minmax: listy 192 m
-			var lo := 1e9
-			var hi := -1e9
-			for j in 2:
-				for i in 2:
-					var q := world.terrain._mm(0, 192 + x * 2 + i, 192 + z * 2 + j)
-					lo = minf(lo, q.x)
-					hi = maxf(hi, q.y)
+			if dx * dx + dz * dz > dist.z * dist.z: continue
+			var lo := _lohi[z * 64 + x].x
+			var hi := _lohi[z * 64 + x].y
 			var dy := maxf(maxf(lo - c.y, c.y - hi - 25.0), 0.0)
 			var d := sqrt(dx * dx + dz * dz + dy * dy)
 			if d > dist.z: continue
@@ -184,10 +303,14 @@ func update_cam(c: Vector3) -> void:
 			RenderingServer.instance_geometry_set_cast_shadows_setting(rid, RenderingServer.SHADOW_CASTING_SETTING_ON if sh else RenderingServer.SHADOW_CASTING_SETTING_OFF)
 			RenderingServer.instance_set_visible(rid, not (horizon and horizon.hidden(x0, z0, CH, hi + 32.0)))
 			RenderingServer.instance_teleport(rid)
-			_inst[key] = [rid, sh, hi + 32.0]
+			_inst[key] = [rid, sh, hi + 32.0, RID()]
+			_thin_start(key)
 	for k in _inst.keys():
 		if not seen.has(k):
 			RenderingServer.instance_set_visible(_inst[k][0], false)
+			if (_inst[k][3] as RID).is_valid():
+				RenderingServer.instance_set_base(_inst[k][0], RID())
+				RenderingServer.free_rid(_inst[k][3])
 			_pool.append(_inst[k][0])
 			_inst.erase(k)
 
@@ -195,7 +318,7 @@ func update_cam(c: Vector3) -> void:
 func set_view(k: float, shadow: float) -> void:
 	sh_dist = shadow
 	if not ok: return
-	var x := _dist0.x * (1.0 + (k - 1.0) * 0.15) if mm_mat else 0.0
+	var x := _dist0.x if mm_mat else 0.0 # obě podoby stromu vypadají stejně, větší dosah by jen stál výkon
 	dist = Vector4(x, _dist0.y * (1.0 + (k - 1.0) * 0.3), _dist0.z * (1.0 + (k - 1.0) * 0.4), 0)
 	for m in [m1, m2]:
 		m.set_shader_parameter("dist", dist)
@@ -253,12 +376,14 @@ func _mesh_cells(c: Vector3) -> void:
 	var cx := int(floor((c.x + Region.NEAR * 0.5) / MC))
 	var cz := int(floor((c.z + Region.NEAR * 0.5) / MC))
 	var live := world.wtime > 0.5 # za letu se dlaždice počítají na jiném jádru
+	var took := 0
 	for k: Vector2i in _jobs.keys():
 		if not WorkerThreadPool.is_task_completed(_jobs[k][0]): continue
 		WorkerThreadPool.wait_for_task_completion(_jobs[k][0])
 		_cells[k] = _build_cell(_jobs[k][1][0])
 		_jobs.erase(k)
-		break # nejvýš jedna hotová na snímek
+		took += 1
+		if took >= 4: break # nejvýš čtyři hotové na snímek
 	var g := world.region.ground(c.x, c.z)
 	if c.y - g > R + 60.0: r = -1
 	# buňky, kde už jsou všechny stromy dál než hranice sítí, se nekreslí vůbec
@@ -270,17 +395,17 @@ func _mesh_cells(c: Vector3) -> void:
 	for z in range(cz - r, cz + r + 1):
 		for x in range(cx - r, cx + r + 1):
 			var k := Vector2i(x, z)
-			if _cells.has(k) or _jobs.has(k) or x < 0 or z < 0 or x > 255 or z > 255: continue
+			if _cells.has(k) or _jobs.has(k) or x < 0 or z < 0 or x >= int(Region.NEAR / MC) or z >= int(Region.NEAR / MC): continue
 			var mx := (x + 0.5) * MC - Region.NEAR * 0.5 - c.x
 			var mz := (z + 0.5) * MC - Region.NEAR * 0.5 - c.z
 			if mx * mx + mz * mz > (R + MC) * (R + MC): continue
 			if not live:
 				_cells[k] = _build_cell(_cell_data(x, z))
 				continue
-			if _jobs.size() >= 3: return
+			if _jobs.size() >= 10: return
 			var res := []
 			_jobs[k] = [WorkerThreadPool.add_task(_job.bind(x, z, res)), res]
-	if _cells.size() > 70 + int(R * R * 0.0004):
+	if _cells.size() > 280 + int(R * R * 0.0016):
 		for k: Vector2i in _cells.keys():
 			if maxi(absi(k.x - cx), absi(k.y - cz)) > int(ceil(R / MC)) + 2:
 				for n in _cells[k]: n.queue_free()
@@ -323,7 +448,11 @@ func _job(x: int, z: int, res: Array) -> void:
 func _exit_tree() -> void:
 	for k in _jobs: WorkerThreadPool.wait_for_task_completion(_jobs[k][0])
 	_jobs.clear()
-	for k in _inst: RenderingServer.free_rid(_inst[k][0])
+	for k in _thin: WorkerThreadPool.wait_for_task_completion(_thin[k][0])
+	_thin.clear()
+	for k in _inst:
+		RenderingServer.free_rid(_inst[k][0])
+		if (_inst[k][3] as RID).is_valid(): RenderingServer.free_rid(_inst[k][3])
 	for r in _pool: RenderingServer.free_rid(r)
 	_inst.clear()
 	_pool.clear()

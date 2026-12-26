@@ -314,7 +314,7 @@ func _terrain(cfg: Dictionary) -> void:
 	m.set_shader_parameter("rock_own", rk[3] if rk.size() > 3 else 0.0) # pískovec si nechává barvu ze snímku
 	terrain = Terrain.new()
 	add_child(terrain)
-	terrain.setup(region, m, [1.7, 2.1, 2.6, 3.4][quality])
+	terrain.setup(region, m, LOD[quality])
 
 func _clouds() -> void:
 	clouds = CloudEffect.new()
@@ -360,6 +360,8 @@ func _shadows() -> void:
 		sun.directional_shadow_split_3 = 380.0 / d
 
 const VIEW_K := [1.0, 1.5, 2.2, 3.2]
+# Hustota sítě terénu. Víc už není vidět: trojúhelníky menší než bod obrazu jen nutí grafiku počítat povrch několikrát.
+const LOD := [1.7, 2.1, 2.3, 2.4]
 
 ## Vzdálenost podrobností 0 až 3. Dá se měnit i za letu.
 func set_view(v: int) -> void:
@@ -368,7 +370,7 @@ func set_view(v: int) -> void:
 	var k: float = VIEW_K[view]
 	_shadows()
 	(terrain.mat as ShaderMaterial).set_shader_parameter("view_k", k)
-	terrain.set_lod([1.7, 2.1, 2.6, 3.4][quality] * (1.0 + (k - 1.0) * 0.12))
+	terrain.set_lod(LOD[quality])
 	forest.set_view(k, sun.directional_shadow_max_distance)
 	cover_.set_view(k)
 	for root: Node3D in [buildings, props]:

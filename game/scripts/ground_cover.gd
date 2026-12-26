@@ -8,6 +8,7 @@ var mats: Array[ShaderMaterial] = []
 var view := 1.0
 var _parts: Array = [] # díly sítě: [instance, střed v buňkách, poloměr v buňkách, velikost buňky, poslední buňka]
 const PART := 12 # buněk na stranu dílu
+const FAR := 450.0 # dál má balvan jen pár bodů obrazu a stačí mu jednoduchý tvar
 
 func setup(w: World) -> void:
 	world = w
@@ -51,7 +52,7 @@ func _build() -> void:
 			m.set_shader_parameter("view_xy", xy)
 			_add(n, cell, _quad(), m, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 		else:
-			_add(n, cell, _ball(1), m, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			_add(n, cell, _ball(1), m, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, _ball(0))
 			# stín vrhá zjednodušený tvar
 			_add(n, cell, _ball(0), m, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
 		mats.append(m)
@@ -82,11 +83,12 @@ func _range(a: Vector2, r: float) -> Vector2:
 			o = Vector2(minf(o.x, q.x), maxf(o.y, q.y))
 	return o if o.x < o.y else Vector2(-1e4, 1e4)
 
-func _add(n: int, cell: float, s: Array, mat: ShaderMaterial, sh: GeometryInstance3D.ShadowCastingSetting) -> void:
+func _add(n: int, cell: float, s: Array, mat: ShaderMaterial, sh: GeometryInstance3D.ShadowCastingSetting, far := []) -> void:
 	var h := n / 2
 	for z in range(-h, h, PART):
 		for x in range(-h, h, PART):
-			var m := _grid(h, s, x, z, mini(x + PART, h), mini(z + PART, h))
+			var near := Vector2(maxi(maxi(x, -x - PART), 0), maxi(maxi(z, -z - PART), 0)).length() * cell
+			var m := _grid(h, far if near > FAR and not far.is_empty() else s, x, z, mini(x + PART, h), mini(z + PART, h))
 			if m == null: continue
 			var mi := MeshInstance3D.new()
 			mi.mesh = m

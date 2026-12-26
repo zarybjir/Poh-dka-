@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://doyqna0qdp3dn"
+path="res://.godot/imported/trees_where.glsl-9e6c8f386e34a1c89450e04dc63c7684.res"
+
+[deps]
+
+source_file="res://shaders/trees_where.glsl"
+dest_files=["res://.godot/imported/trees_where.glsl-9e6c8f386e34a1c89450e04dc63c7684.res"]
+
+[params]
+
