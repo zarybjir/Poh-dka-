@@ -22,7 +22,10 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Nabídky, výběr hráčů, příběh a pauza virtuálním ovladačem.
 - Instalace skriptem z vydání a spuštění nainstalované hry (softwarové vykreslování).
 
+- Android: dotyk vkládanými prsty (`--mobil --obrazovka=dotyk`, 18 kontrol), stejná zkouška v emulátoru při každém pushi (`balicek/zkouska-android.sh`). Mobilní podoba na počítači: `--rendering-method mobile -- --mobil`.
+
 ## Neověřeno
+- Skutečný telefon nebo tablet: plynulost, zahřívání, velikost tlačítek, zvuk. V přestávce je vidět počet snímků a rozlišení obrazu.
 - Skutečné Legion Go S: plynulost, ovladač, zvuk, přidání do Steamu.
 - Poslech hlasů, efektů a hudby (posouzeno jen měřením).
 - Hra s dětmi: obtížnost, srozumitelnost hádanek.

@@ -2,7 +2,7 @@
 # Spustí zkušební APK ($1) v emulátoru Androidu bez obrazovky, počká na výsledek dotykové zkoušky a uloží snímky do dist/zkouska/.
 set -uo pipefail
 A="$1"; D="$(cd "$(dirname "$0")/.." && pwd)/dist/zkouska"; mkdir -p "$D"; T="$ANDROID_HOME/cmdline-tools/latest/bin"; O="system-images;android-34;google_apis;x86_64"
-yes | "$T/sdkmanager" --install emulator platform-tools "$O" > "$D/sdk.log" 2>&1 || { tail -5 "$D/sdk.log"; exit 1; }
+(yes 2>/dev/null || true) | "$T/sdkmanager" --install emulator platform-tools "$O" > "$D/sdk.log" 2>&1 || { tail -5 "$D/sdk.log"; exit 1; }
 echo no | "$T/avdmanager" create avd -n z -k "$O" -d pixel_6 --force > /dev/null
 "$ANDROID_HOME/emulator/emulator" -avd z -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$D/emulator.log" 2>&1 &
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
@@ -13,4 +13,13 @@ adb logcat -c; adb shell am start -W -n "$(adb shell cmd package resolve-activit
 for i in $(seq 40); do sleep 6; adb exec-out screencap -p > "$D/$(printf %02d "$i").png"; adb logcat -d > "$D/logcat.txt"; grep -q "stránku příběhu" "$D/logcat.txt" && break; done
 grep -iE "godot" "$D/logcat.txt" | grep -E "Vulkan|OpenGL|renderer|res://dot|ERROR|SCRIPT|SHADER|at:" | cut -c1-260 | head -80
 grep -E "FATAL|Fatal signal|ANR in" "$D/logcat.txt" | head
+# malé snímky i do protokolu běhu
+pip install -q pillow 2>/dev/null; python3 - "$D" << 'P'
+import sys, glob, io, base64
+from PIL import Image
+f = sorted(glob.glob(sys.argv[1] + "/[0-9]*.png")); print("snímků", len(f))
+for q in [f[i] for i in sorted({len(f) // 6, len(f) // 3, len(f) // 2, len(f) * 2 // 3, len(f) - 1}) if f]:
+    try: b = io.BytesIO(); Image.open(q).convert("RGB").resize((720, 324)).save(b, "JPEG", quality=55); print("SNIMEK", q[-6:-4], base64.b64encode(b.getvalue()).decode())
+    except Exception as e: print("snímek nejde přečíst", q[-6:], e)
+P
 ! grep -qE "CHYBA|FATAL EXC|Fatal signal|SCRIPT ERROR|SHADER ERROR" "$D/logcat.txt" && grep -q "stránku příběhu" "$D/logcat.txt"
