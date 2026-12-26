@@ -183,7 +183,9 @@ func _ready() -> void:
 				n += 1
 			"vrak":
 				# trosky na zemi: výška kamery nad vrakem, vzdálenost, počet snímků
+				while app.sim == null or app.loading != null or app.sim.state == "intro": await get_tree().process_frame
 				var sm: Sim = app.sim
+				sm.set_process(false)
 				var pl: Aircraft = sm.player
 				var q := pl.global_position + pl.fwd() * Vector3(1, 0, 1) * 600.0
 				for i in 60:
