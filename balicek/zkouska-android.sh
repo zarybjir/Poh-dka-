@@ -3,10 +3,13 @@
 set -uo pipefail
 A="$1"; D="$(cd "$(dirname "$0")/.." && pwd)/dist/zkouska"; mkdir -p "$D"; T="$ANDROID_HOME/cmdline-tools/latest/bin"; O="system-images;android-34;google_apis;x86_64"
 (yes 2>/dev/null || true) | "$T/sdkmanager" --install emulator platform-tools "$O" > "$D/sdk.log" 2>&1 || { tail -5 "$D/sdk.log"; exit 1; }
-echo no | "$T/avdmanager" create avd -n z -k "$O" -d pixel_6 --force > /dev/null
-"$ANDROID_HOME/emulator/emulator" -avd z -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$D/emulator.log" 2>&1 &
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"; df -h / /mnt 2>/dev/null
+echo no | "$T/avdmanager" create avd -n z -k "$O" -d pixel_6 --force > "$D/avd.log" 2>&1 || cat "$D/avd.log"
+"$ANDROID_HOME/emulator/emulator" -avd z -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -partition-size 3072 > "$D/emulator.log" 2>&1 &
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
-timeout 240 adb wait-for-device; for _ in $(seq 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
+sleep 15; kill -0 $! 2>/dev/null || { echo "emulátor nenaběhl"; cat "$D/emulator.log"; exit 1; }
+timeout 180 adb wait-for-device || { tail -40 "$D/emulator.log"; exit 1; }
+ for _ in $(seq 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
 adb shell wm size 432x960; adb shell wm density 160; adb shell settings put global window_animation_scale 0
 adb install "$A" || exit 1
 adb logcat -c; adb shell am start -W -n "$(adb shell cmd package resolve-activity --brief cz.ztracenebarvy.hra | tail -1 | tr -d '\r')"
