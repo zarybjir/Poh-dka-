@@ -72,3 +72,7 @@ průlety kruhy, akrobacie a vzdušné souboje.
 - 2026-12-26: Podzim barví koruny a svahy přímo ve vzhledu stromů a země. Žádná oblast kvůli tomu nemá druhou sadu textur.
 - 2026-12-26: Stav tažení je jeden slovník v uložené hře (`scripts/tazeni.gd`), bitvy používají stávajících pět režimů. Vyváženost hlídá `tests/tazeni.tscn`.
 - 2026-12-26: Mapy tažení vznikají z herních dat nástrojem `tools/mapy_tazeni.py`.
+- 2026-12-26: Šestý letoun je vlastní návrh (RX-1 „Rorýs“) a nenapodobuje stroj ze známých filmů ani jeho jméno. Je dostupný bez kreditů, denní výzvy ho nevybírají a soupeři v závodech se jeho rychlosti nepřizpůsobují.
+- 2026-12-26: Laserový paprsek letí rovně a místo dopadu na zem se počítá už při výstřelu. Při 2 600 m/s by ho kontrola po snímcích v terénu minula.
+- 2026-12-26: Robot chodí po trupu podle předpočítané mřížky výšek hřbetu (`rorys_hrbet.json`). Nohy počítá inverzní kinematika, model nemá kostru.
+- 2026-12-26: Stromy, keře a balvany se umisťují podle viditelného sklonu terénu včetně převýšení, ne podle sklonu z původních dat.

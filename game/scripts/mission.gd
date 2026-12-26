@@ -86,14 +86,14 @@ func setup(s: Sim, c: Dictionary) -> void:
 				sim.allies.append(rv.a)
 				sim.rivals.append(rv.a)
 			break
-	sim.player.spawn(pos, dir, float(sim.player.stats.vmax) * 0.72)
+	sim.player.spawn(pos, dir, Planes.cruise(sim.player.stats))
 	sim.allies.append(sim.player)
 	sim.checkpoint = {pos = pos, dir = dir}
 	for q in sim.seats:
 		if q.idx == 0: continue
 		# druhý hráč letí jako křídelník prvního
 		var r := dir.cross(Vector3.UP).normalized()
-		q.player.spawn(pos + r * 70.0 * q.idx - dir * 60.0 * q.idx, dir, float(q.player.stats.vmax) * 0.72)
+		q.player.spawn(pos + r * 70.0 * q.idx - dir * 60.0 * q.idx, dir, Planes.cruise(q.player.stats))
 		sim.allies.append(q.player)
 		q.checkpoint = sim.checkpoint
 	_field_start(c)

@@ -7,7 +7,8 @@ A=[('zlin','c2d943fd9e60465cb576903ba2bbbe56','Zlín Z-50 „Kamzík“','Obratn
 ('trojan','aea0923d7cda48eba3a16a03eccc1bf8','T-28 „Vichr“','Silný cvičný letoun s hvězdicovým motorem.'),
 ('warhawk','4Wh27miUpLqq9B3NUuluXCwZ4Ie','P-40 „Rys“','Odolná stíhačka se žraločí tlamou.'),
 ('mb5','7Bj1jvaIWwSPFEhySDQbonI0iqE','MB.5 „Orel“','Těžká stíhačka s protiběžnými vrtulemi a kanony.'),
-('viper','ab6694051fd04111a1b578b43909e604','MB-339 „Blesk“','Proudový letoun s největší rychlostí.')]
+('viper','ab6694051fd04111a1b578b43909e604','MB-339 „Blesk“','Rychlý proudový letoun.'),
+('rorys',None,'RX-1 „Rorýs“','Experimentální letoun s otočnými křídly, prstencovým motorem a lasery. Poškození opravuje robot Šroubek.')]
 E=[('e1','5a14d8cc4ee14c9bbd5ba13a38f44f44','Bf 109 „Sršeň“','Lehká stíhačka.'),
 ('e2','gIvHCgk2KedKkOIFe0tQJf54ceI','P-38 „Vidlice“','Dvoutrupá stíhačka.'),
 ('e3','fira25l1WptpPWMZCYwKyQ9j2g6','Go 229 „Netopýr“','Proudové samokřídlo, letoun es.'),

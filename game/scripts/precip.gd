@@ -20,6 +20,7 @@ var _n := 0
 var dust := false
 var quiet := false # druhý hráč: bouřku řídí první
 var rush := 0.0 # nízký rychlý let 0..1, nastavuje kamera
+var fast := 0.0 # velmi velká rychlost 0..1: proudnice vzduchu kolem letadla
 
 func setup(w: World) -> void:
 	world = w
@@ -61,12 +62,13 @@ func update_cam(c: Vector3, dt: float) -> void:
 	if mat == null: return
 	if dt > 0.0:
 		var v := (c - _last) / dt
-		if v.length() < 500.0: _vel = _vel.lerp(v, 0.5)
+		if v.length() < 1500.0: _vel = _vel.lerp(v, 0.5)
 	_last = c
 	_off += fall * dt
 	if dust:
-		visible = rush > 0.03
-		mat.set_shader_parameter("k", rush * 0.8)
+		visible = rush > 0.03 or fast > 0.02
+		mat.set_shader_parameter("k", maxf(rush, fast))
+	mat.set_shader_parameter("fast", fast)
 	mat.set_shader_parameter("cam_pos", c)
 	mat.set_shader_parameter("fall_off", _off)
 	mat.set_shader_parameter("rel", fall - _vel)

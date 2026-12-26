@@ -5,7 +5,7 @@ const SAVE := "user://postup.json"
 const OPTS := "user://nastaveni.json"
 
 var args := {}
-var save := {credits = 0, plane = "p1", owned = ["p1"], upgrades = {}, paint = {}, medals = {}, best = {}, tutorial = false, found = {}, stats = {flights = 0, kills = 0, rings = 0, tricks = 0, time = 0.0}}
+var save := {credits = 0, plane = "p1", owned = ["p1", "p6"], upgrades = {}, paint = {}, medals = {}, best = {}, tutorial = false, found = {}, stats = {flights = 0, kills = 0, rings = 0, tricks = 0, time = 0.0}}
 var opt := {quality = 2, auto_quality = true, fps = 60, assist = 1, aim = 1, invert = false, sens = 1.0, fov = 62.0, shake = 1.0, blur = false, gforce = true, rumble = true, deadzone = 0.12,
 	vol_master = 0.9, vol_music = 0.65, vol_sfx = 0.9, vol_voice = 1.0, subtitles = true, fullscreen = true, perf = false, view = 2, nintendo = false, pace = {}, difficulty = 1, units = 0, update = true,
 	split_side = 0, split_quality = 1, split_view = 1, duo = {}, duo_seats = [], wingman = true, last_kill = true}
@@ -41,6 +41,9 @@ func _load(p: String, into: Dictionary) -> void:
 					for q in j[k]: into[k][q] = int(j[k][q])
 				elif into[k] is Dictionary: into[k].merge(j[k], true)
 				else: into[k] = j[k]
+	if into.has("owned"):
+		# letouny bez ceny patří do hangáru i se starším postupem
+		for q: Dictionary in Planes.PLAYER: if q.price == 0 and not q.id in into.owned: into.owned.append(q.id)
 
 func store() -> void:
 	if args.has("fresh"): return

@@ -106,7 +106,7 @@ func _process(dt: float) -> void:
 		if _hits[i].t <= 0.0: _hits.remove_at(i)
 	var p := sim.player
 	var sp := p.speed / float(p.stats.get("vmax", 100.0))
-	_spd = lerpf(_spd, clampf((sp - 0.95) * 1.2, 0.0, 1.0) + (0.35 if p.in_boost and p.boost > 0.0 else 0.0), 1.0 - exp(-dt * 4.0))
+	_spd = lerpf(_spd, clampf(clampf((sp - 0.95) * 1.2, 0.0, 1.0) + (0.35 if p.in_boost and p.boost > 0.0 else 0.0) + 0.45 * sim.rush + 0.55 * smoothstep(230.0, 680.0, p.speed), 0.0, 1.5), 1.0 - exp(-dt * 4.0))
 	sun_glare(sim.cam, dt)
 	post_mat.set_shader_parameter("black", sim.black)
 	post_mat.set_shader_parameter("red", sim.red)
@@ -230,7 +230,7 @@ func _draw() -> void:
 	if sim.weapons:
 		_tx(Vector2(x, y), "RAKETY  %d" % sim.missiles_left, 30, Style.INK if sim.missiles_left > 0 else Style.HUD2, 2)
 		_tx(Vector2(x, y - 38), "SVĚTLICE  %d" % sim.flares_left, 30, Style.INK if sim.flares_left > 0 else Style.HUD2, 2)
-		_tx(Vector2(x, y - 76), "KANÓN" if p.stats.get("cannon", false) else "KULOMETY", 24, Style.RED if sim.overheat else Style.HUD2, 2)
+		_tx(Vector2(x, y - 76), "LASERY" if p.stats.get("laser", false) else ("KANÓN" if p.stats.get("cannon", false) else "KULOMETY"), 24, Style.RED if sim.overheat else Style.HUD2, 2)
 		_bar(Vector2(x - 230, y - 90), Vector2(110, 8), sim.heat, Style.RED if sim.heat > 0.75 or sim.overheat else Style.INK)
 	# --- levý dolní roh: stav ---
 	var hp := p.hp / p.max_hp
@@ -240,6 +240,10 @@ func _draw() -> void:
 	_bar(Vector2(150, S.y - 101), Vector2(240, 12), p.throttle, Style.INK)
 	_tx(Vector2(60, S.y - 54), "POSÍLENÍ", 24, Style.HUD2)
 	_bar(Vector2(150, S.y - 69), Vector2(240, 12), p.boost, Style.BLU)
+	if p.extra:
+		var yr := S.y - (194.0 if sim.wing else 156.0)
+		_tx(Vector2(60, yr), "ROBOT", 24, Style.HUD2)
+		_tx(Vector2(150, yr), p.extra.robot.text(), 26, Style.ACC if p.extra.robot.busy() else Style.INK)
 	if sim.wing:
 		var w := sim.wing
 		_tx(Vector2(60, S.y - 156), "KŘÍDELNÍK", 24, Style.HUD2)
@@ -375,7 +379,7 @@ func _field(S: Vector2, C: Vector2, p: Aircraft, K: float) -> void:
 		if q != null and Rect2(Vector2.ZERO, S).grow(-30).has_point(q):
 			c.draw_arc(q, 20.0, 0, TAU, 40, Style.ACC, 2.5, true)
 			_tx(q - Vector2(0, 30), "začátek sestupu", 22, Style.ACC, 1)
-	if d > 6500.0 or ahead < 30.0 or absf(l.z) > ahead * 0.6 or p.vel.dot(f.dir) < 0.0 or not (goal or g.ext > 0.5 or g.k.get("fixed", false) and p.speed < float(p.stats.vmax) * 0.65): return
+	if d > 6500.0 or ahead < 30.0 or absf(l.z) > ahead * 0.6 or p.vel.dot(f.dir) < 0.0 or not (goal or g.ext > 0.5 or g.k.get("fixed", false) and p.speed < minf(float(p.stats.vmax) * 0.65, 180.0)): return
 	# odchylka od sestupové osy: svislice osa dráhy, vodorovná úhel sestupu
 	var o := Vector2(C.x, S.y * 0.80)
 	var R := 62.0

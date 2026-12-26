@@ -127,7 +127,7 @@ func at(i: int, t: float) -> PackedFloat32Array:
 	var x := k * W + W
 	var p0 := Vector3(o[0], o[1], o[2])
 	var p1 := Vector3(D[x], D[x + 1], D[x + 2])
-	if p0.distance_to(p1) > 60.0 or T[k + 1] - T[k] > 0.3: return o # návrat po ztrátě
+	if p0.distance_to(p1) > 95.0 or T[k + 1] - T[k] > 0.3: return o # návrat po ztrátě
 	var p := p0.lerp(p1, u)
 	var q := Quaternion(o[3], o[4], o[5], o[6]).normalized().slerp(Quaternion(D[x + 3], D[x + 4], D[x + 5], D[x + 6]).normalized(), u)
 	o[0] = p.x; o[1] = p.y; o[2] = p.z

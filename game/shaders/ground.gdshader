@@ -10,7 +10,7 @@ uniform sampler2D t_albedo : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D t_normal : filter_linear_mipmap, repeat_disable;
 uniform sampler2DArray t_det_a : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2DArray t_det_n : filter_linear_mipmap, repeat_enable;
-uniform vec3 det_mean[8];
+uniform vec3 det_mean[9];
 uniform vec3 cam_pos;
 uniform float cell = 9.0;
 uniform float range_ = 280.0;
@@ -62,16 +62,17 @@ void vertex() {
 		vec3 al = textureLod(t_albedo, uv, 0.0).rgb;
 		vec2 nn = textureLod(t_normal, uv, 0.0).rg * 2.0 - 1.0;
 		float ny = sqrt(max(0.02, 1.0 - dot(nn, nn)));
+		float ny_v = ny; // sklon, jaký je ve hře vidět
 		ny = ny * vscale / sqrt(dot(nn, nn) + ny * ny * vscale * vscale);
 		float lum = dot(al, vec3(0.3, 0.6, 0.1));
 		float green = ((al.g - al.r) + (al.g - al.b) * 0.25) / max(lum, 0.01);
 		float veg = smoothstep(0.08, 0.30, green) * smoothstep(0.62, 0.78, ny);
-		float forest = mk.r * smoothstep(0.62, 0.77, ny);
+		float forest = mk.r * smoothstep(0.68, 0.79, ny_v);
 		float y = height_lin(p);
 		snowy = max(winter, smoothstep(-60.0, 120.0, y - snow_line));
 		vec3 base = vec3(p.x, y, p.y);
 		if (shrub) {
-			float bd = (1.0 - forest) * (1.0 - snowy);
+			float bd = (1.0 - forest) * (1.0 - snowy) * smoothstep(0.70, 0.80, ny_v);
 			bd *= rock_own > 0.5 ? smoothstep(0.66, 0.80, ny) * (0.25 + 0.6 * vnoise(p / 95.0)) : veg * (1.0 - forest) * smoothstep(0.50, 0.72, vnoise(p / 120.0) * 0.7 + vnoise(p / 37.0) * 0.3) * 0.6;
 			ok = hd < bd;
 			vec3 v = IN_SHADOW_PASS ? sun_dir : normalize(cam_pos - base);
@@ -95,7 +96,7 @@ void vertex() {
 			// suť a skalní plotny jich mají víc, louka jen občas; drží se v shlucích
 			float bare = 1.0 - veg;
 			float cl = smoothstep(0.42, 0.78, vnoise(p / 64.0) * 0.65 + vnoise(p / 23.0 + 4.0) * 0.35);
-			float dn = mix(0.05, 0.26, bare) * (0.25 + 1.9 * cl) * smoothstep(0.50, 0.68, ny) * (1.0 - forest);
+			float dn = mix(0.05, 0.26, bare) * (0.25 + 1.9 * cl) * smoothstep(0.74, 0.88, ny_v) * (1.0 - forest); // na prudším svahu by se kámen neudržel
 			ok = hd < dn;
 			float sz = (0.45 + 2.9 * pow(h.x, 4.0) + 0.55 * h.y) * mix(0.8, 1.1, bare) * s;
 			vec3 v = shape;

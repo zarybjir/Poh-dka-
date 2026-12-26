@@ -28,6 +28,8 @@ var _cam_pos := Vector3.ZERO
 var _look := Vector2.ZERO
 var rush := 0.0 # 0..1, rychlý let blízko země nebo stěny
 var _clr := 999.0
+var _v0 := 0.0   # rychlost v minulém snímku kvůli odstupu kamery
+var _pull := 0.0
 var _pass_cd := 0.0
 var cam_mode := 0
 var gauges: Gauges
@@ -120,7 +122,7 @@ func setup() -> void:
 	missiles_left = missiles_max
 	flares_left = st.get("flares", 6)
 	for g in player.guns:
-		var m := fx.muzzle_node()
+		var m := fx.muzzle_node(st.get("laser", false))
 		g.add_child(m)
 		muzzle.append(m)
 	tricks = Tricks.new()
@@ -189,7 +191,7 @@ func fire_guns(on: bool, dt: float) -> void:
 	if heat < 0.35: overheat = false
 	if overheat or player.dead: on = false
 	for m in muzzle: m.visible = false
-	Sfx.player_gun(on, player.stats.get("cannon", false), idx)
+	Sfx.player_gun(on, player.stats.get("cannon", false), idx, player.stats.get("laser", false))
 	_firing = on
 	if not on: return
 	heat += dt * (0.28 + float(player.stats.get("heat", 0.20)))
@@ -198,6 +200,7 @@ func fire_guns(on: bool, dt: float) -> void:
 		Sfx.play("ui_error")
 	_gun_acc += float(player.stats.rof) * dt
 	var bv: float = player.stats.bullet_v
+	var laser: bool = player.stats.get("laser", false)
 	while _gun_acc >= 1.0:
 		_gun_acc -= 1.0
 		var g := player.guns.size()
@@ -218,8 +221,9 @@ func fire_guns(on: bool, dt: float) -> void:
 			var ang := dir.angle_to(want)
 			var cone := deg_to_rad([0.0, 2.2, 3.6][Game.opt.aim])
 			if ang < cone and cone > 0.0: dir = dir.slerp(want, 0.85)
-		dir = (dir + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * 0.0018).normalized()
-		combat.fire(o, player.vel + dir * bv, team, player.stats.dmg, player)
+		dir = (dir + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * (0.0005 if laser else 0.0018)).normalized()
+		combat.fire(o, player.vel + dir * bv, team, player.stats.dmg, player, 1.6, laser)
+		if laser: Sfx.laser(idx)
 	_buzz(0.12, 0.25, 0.06)
 	shake = maxf(shake, 0.06)
 
@@ -252,7 +256,7 @@ func lead_point(t: Node3D) -> Vector3:
 	var rel := tv - player.vel
 	var eta := d.length() / bv
 	for i in 2: eta = (d + rel * eta).length() / bv
-	return t.global_position + rel * eta + Vector3(0, 4.9 * eta * eta, 0)
+	return t.global_position + rel * eta + Vector3(0, 0.0 if player.stats.get("laser", false) else 4.9 * eta * eta, 0)
 
 func _lock(dt: float) -> void:
 	if lock_target and (not is_instance_valid(lock_target) or lock_target.dead):
@@ -327,9 +331,10 @@ func _player_env(dt: float) -> void:
 	var agl := p.y - world.region.surface(p.x, p.z)
 	# varování před terénem
 	var sp := maxf(player.speed, 20.0)
-	var ahead := p + player.vel * 2.6
+	var la := minf(1.0, 270.0 / sp) # při velké rychlosti by varování v údolí znělo pořád
+	var ahead := p + player.vel * 2.6 * la
 	var landing: bool = player.gear.field != null or (player.gear.ext > 0.5 and player.gear.near and player.gear.dist < 2600.0 and not player.gear.k.get("fixed", false)) or (player.gear.near and player.gear.dist < 1500.0 and player.throttle < 0.6)
-	pull_up = not landing and p.y > world.region.obstacle(p.x, p.z) and ahead.y < world.region.obstacle(ahead.x, ahead.z) + 8.0 and player.vel.y < -sp * 0.10 or world.region.raycast(p, player.vel / sp, sp * 2.4) > 0.0
+	pull_up = not landing and p.y > world.region.obstacle(p.x, p.z) and ahead.y < world.region.obstacle(ahead.x, ahead.z) + 8.0 and player.vel.y < -sp * 0.10 or world.region.raycast(p, player.vel / sp, sp * 2.4 * la) > 0.0
 	_warn_t -= dt
 	if pull_up and _warn_t < 0.0:
 		_warn_t = 0.8
@@ -337,9 +342,10 @@ func _player_env(dt: float) -> void:
 		if agl < 60.0: Sfx.say("low_altitude")
 	if player.stalled and not player.gear.field and player.speed < float(player.stats.vstall) * 1.2: Sfx.say("stall")
 	# přetížení
+	var gs: float = player.stats.get("gsuit", 1.0)
 	if Game.opt.gforce:
-		black = clampf(black + (maxf(player.g_load - 6.8, 0.0) * 0.20 - 0.35) * dt, 0.0, 0.85)
-		red = clampf(red + (maxf(-player.g_load - 2.4, 0.0) * 0.35 - 0.5) * dt, 0.0, 0.7)
+		black = clampf(black + (maxf(player.g_load / gs - 6.8, 0.0) * 0.20 - 0.35) * dt, 0.0, 0.85)
+		red = clampf(red + (maxf(-player.g_load / gs - 2.4, 0.0) * 0.35 - 0.5) * dt, 0.0, 0.7)
 	if player.updraft > 3.0:
 		therm += dt
 		if therm > 2.5:
@@ -347,7 +353,10 @@ func _player_env(dt: float) -> void:
 			Sfx.say("thermal")
 	# hranice oblasti
 	var m := maxf(absf(p.x), absf(p.z))
-	if m > 11300.0: hud.border = clampf((m - 11300.0) / 700.0, 0.0, 1.0)
+	# rychlý letoun se o hranici dozví dřív
+	var outv := player.vel.x * signf(p.x) if absf(p.x) > absf(p.z) else player.vel.z * signf(p.z)
+	var mb := m + maxf(outv - 225.0, 0.0) * 4.5
+	if mb > 11300.0: hud.border = clampf((mb - 11300.0) / 700.0, 0.0, 1.0)
 	else: hud.border = 0.0
 	if m > 12050.0:
 		var c := Vector3(-p.x, 0, -p.z).normalized()
@@ -436,7 +445,7 @@ func respawn(p: Vector3, dir: Vector3) -> void:
 	player.boost = 1.0
 	player.throttle = 0.8
 	player.gear.reset()
-	player.spawn(p, dir, float(player.stats.vmax) * 0.7)
+	player.spawn(p, dir, Planes.cruise(player.stats))
 	missiles_left = maxi(missiles_left, missiles_max / 2)
 	flares_left = maxi(flares_left, 3)
 	tricks.reset()
@@ -476,10 +485,12 @@ func _near_ground(dt: float) -> void:
 		var over_ := reg.obstacle(p.x + side.x * s, p.z + side.z * s) - p.y
 		c = minf(c, 55.0 + clampf(-over_, 0.0, 400.0) * 0.8)
 	var on := not player.gone and state in ["play", "end"]
-	var sp := smoothstep(0.42, 0.95, player.speed / float(player.stats.vmax))
+	var sp := smoothstep(0.42, 0.95, player.speed / minf(float(player.stats.vmax), 300.0))
 	var tgt := (1.0 - smoothstep(20.0, 230.0, c)) * sp if on else 0.0
 	rush = lerpf(rush, tgt, 1.0 - exp(-dt * 2.6))
-	if world.eyes[idx].precip: world.eyes[idx].precip.rush = rush
+	if world.eyes[idx].precip:
+		world.eyes[idx].precip.rush = rush
+		world.eyes[idx].precip.fast = smoothstep(170.0, 620.0, player.speed) if on else 0.0
 	# svist při minutí hřebene, stěny nebo stromu v nejbližším bodě
 	_pass_cd -= dt
 	if on and _pass_cd <= 0.0 and c > _clr + 0.2 and _clr < 48.0 and sp > 0.3:
@@ -507,10 +518,16 @@ func _camera(dt: float) -> void:
 	var b := Basis(_cam_rot)
 	var L: float = player.stats.get("length", 9.0)
 	var sp := clampf(player.speed / float(player.stats.vmax), 0.0, 1.6)
-	var fov: float = Game.opt.fov + 10.0 * smoothstep(0.5, 1.3, sp) + (6.0 if player.in_boost and player.boost > 0.0 else 0.0) + 12.0 * rush
+	var bo := player.in_boost and player.boost > 0.0
+	var hs := smoothstep(230.0, 700.0, player.speed)
+	# zrychlení kameru na okamžik odsune, brzdění ji přitáhne
+	var acc := (player.speed - _v0) / maxf(dt, 0.001) if dt > 0.0 else 0.0
+	_v0 = player.speed
+	_pull = lerpf(_pull, clampf(acc / 42.0, -0.7, 1.0), 1.0 - exp(-dt * 3.2))
+	var fov: float = Game.opt.fov + 10.0 * smoothstep(0.5, 1.3, sp) + (6.0 if bo else 0.0) + 16.0 * rush + 12.0 * hs
 	cam.fov = lerpf(cam.fov, _fit(fov), 1.0 - exp(-dt * 4.0))
 	var sh := shake * shake
-	var turb := smoothstep(0.8, 1.4, sp) * 0.006 + (0.03 if player.stalled else 0.0)
+	var turb := smoothstep(0.8, 1.4, sp) * 0.006 + hs * 0.012 + (0.03 if player.stalled else 0.0)
 	var nz := Vector3(sin(time * 61.0) + sin(time * 37.0), sin(time * 53.0) + sin(time * 71.0), sin(time * 47.0)) * (sh * 0.13 + turb) * float(Game.opt.shake)
 	# turbulence u země: pomalé pohupování, ne chvění obrazu
 	var bf := rush * float(Game.opt.shake)
@@ -539,10 +556,10 @@ func _camera(dt: float) -> void:
 		cam.global_transform = Transform3D(t.basis.orthonormalized() * look * Basis(Vector3.RIGHT, -deg_to_rad(float(player.stats.get("tilt", 4.0)))), cp + t.basis * nz * 0.4)
 		gauges.update(dt)
 	else:
-		var dist := L * (1.62 if cam_mode == 0 else 2.5) * (1.0 + 0.10 * sp) * (1.0 - 0.12 * rush)
-		var o := b * look * Vector3(0, L * 0.30, dist)
+		var dist := L * float(player.stats.get("cam", 1.0)) * (1.62 if cam_mode == 0 else 2.5) * (1.0 + 0.10 * sp) * (1.0 - 0.20 * rush) * (1.0 - 0.16 * hs) * (1.0 + 0.30 * _pull)
+		var o := b * look * Vector3(0, L * float(player.stats.get("cam_h", 0.30)) * (1.0 - 0.22 * maxf(rush, hs * 0.6)), dist)
 		cam.global_position = t.origin + o + b * nz
-		cam.global_transform.basis = b * look * Basis(Vector3.RIGHT, -0.055)
+		cam.global_transform.basis = b * look * Basis(Vector3.RIGHT, -0.055 if player.extra == null else -0.10)
 	var gy := world.region.obstacle(cam.global_position.x, cam.global_position.z) + 1.5
 	for f in world.fields: if f.deck and cam_mode != 1 and f.over(cam.global_position): gy = maxf(gy, f.pos.y + 1.5)
 	if cam.global_position.y < gy: cam.global_position.y = gy

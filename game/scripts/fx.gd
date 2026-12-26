@@ -421,6 +421,25 @@ func spark(at: Vector3) -> void:
 	sparks(at, 7, 22.0)
 	Sfx.play3d("bullet_hit_metal", at)
 
+## Zásah laserem: záblesk, žhavé kapky a pára nebo prach
+func laser_hit(at: Vector3, water: bool, v: Vector3) -> void:
+	if sim.near_cam(at) > 4000.0: return
+	var g := _glow(Color(7, 17, 20), 5.0, Vector3.ZERO)
+	add_child(g)
+	g.global_position = at
+	var tw := create_tween()
+	tw.set_speed_scale(rate)
+	tw.tween_property(g, "scale", Vector3.ONE * 0.12, 0.16)
+	tw.parallel().tween_property(g, "global_position", at + v * 0.16, 0.16)
+	tw.tween_callback(g.queue_free)
+	if sim.near_cam(at) > 2200.0: return
+	if not water: sparks(at, 7, 26.0)
+	if v == Vector3.ZERO:
+		var p := puffs(m_water if water else m_snow, 5, 1.5, 0.9, 6.0, 12.0, {dir = Vector3.UP, spread = 24.0, grav = Vector3(0, -6, 0), alpha = 0.6, box = 24.0})
+		p.global_position = at
+		p.emitting = true
+	else: Sfx.play3d("bullet_hit_metal", at)
+
 func ground_hit(at: Vector3, water: bool) -> void:
 	if sim.near_cam(at) > 1600.0: return
 	if randf() > 0.6: return
@@ -620,6 +639,7 @@ func _glow(c: Color, s: float, off: Vector3) -> MeshInstance3D:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.billboard_keep_scale = true
 	m.albedo_texture = _glow_tex
 	m.albedo_color = c
 	var mi := MeshInstance3D.new()
@@ -632,7 +652,7 @@ func _glow(c: Color, s: float, off: Vector3) -> MeshInstance3D:
 	return mi
 
 ## Záblesk u hlavně; uzel si drží volající
-func muzzle_node() -> MeshInstance3D:
-	var g := _glow(Color(16, 10, 4), 1.5, Vector3.ZERO)
+func muzzle_node(laser := false) -> MeshInstance3D:
+	var g := _glow(Color(4, 15, 18) if laser else Color(16, 10, 4), 2.6 if laser else 1.5, Vector3.ZERO)
 	g.visible = false
 	return g

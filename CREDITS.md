@@ -28,6 +28,7 @@ Převzaté soubory a data použité ve hře Nad hřebeny. Soubor vytváří `too
 - "Curtiss P-40 Warhawk" – helijah, CC-BY 4.0, https://sketchfab.com/3d-models/4Wh27miUpLqq9B3NUuluXCwZ4Ie (upraveno)
 - "martin-baker-mb5.zip" – helijah, CC-BY 4.0, https://sketchfab.com/3d-models/7Bj1jvaIWwSPFEhySDQbonI0iqE (upraveno)
 - "Aermacchi MB 339" – helijah, CC-BY 4.0, https://sketchfab.com/3d-models/ab6694051fd04111a1b578b43909e604 (upraveno)
+- "RX-1 „Rorýs“" – vlastní práce projektu, vlastní dílo,  (upraveno)
 - "Messerschmitt BF 109" – Jankenstein, CC-BY 4.0, https://sketchfab.com/3d-models/5a14d8cc4ee14c9bbd5ba13a38f44f44 (upraveno)
 - "p38.zip" – helijah, CC-BY 4.0, https://sketchfab.com/3d-models/gIvHCgk2KedKkOIFe0tQJf54ceI (upraveno)
 - "Horten Ho IX / Gotha Go 229" – helijah, CC-BY 4.0, https://sketchfab.com/3d-models/fira25l1WptpPWMZCYwKyQ9j2g6 (upraveno)
@@ -41,7 +42,7 @@ Převzaté soubory a data použité ve hře Nad hřebeny. Soubor vytváří `too
 
 - Modely a textury z Poly Haven, licence CC0, adresa https://polyhaven.com/a/<název>:
 - Poly Haven – Rob Tuytel: rocks_ground_01, aerial_rocks_01, forest_leaves_02, forrest_ground_01, white_plaster_02, grey_roof_01, roof_slates_02, factory_brick
-- Poly Haven – Amal Kumar: marble_cliff_05, marble_cliff_06, clay_roof_tiles_03, box_profile_metal_sheet
+- Poly Haven – Amal Kumar: marble_cliff_04, marble_cliff_05, clay_roof_tiles_03, box_profile_metal_sheet
 - Poly Haven – Dimitrios Savva: wood_plank_wall, wood_floor_deck, hangar_concrete_floor
 - Poly Haven – Dimitrios Savva, Rico Cilliers: weathered_brown_planks
 - Poly Haven – Jenelle van Heerden, Dimitrios Savva: worn_corrugated_iron

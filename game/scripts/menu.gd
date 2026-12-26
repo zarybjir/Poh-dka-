@@ -706,7 +706,7 @@ func _hangar_fill(keep := -1) -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 12
 	info.add_child(gap)
-	for r: Array in [["Rychlost", s.vmax / 260.0, "%d km/h" % int(s.vmax * 3.6)], ["Obratnost", (s.roll * 0.13 + s.pitch * 0.25) , ""], ["Zrychlení", s.accel / 19.0, ""], ["Odolnost", s.hp / 310.0, ""], ["Palebná síla", s.dmg * s.rof / 330.0, ""], ["Rakety", s.missiles / 14.0, str(s.missiles)]]:
+	for r: Array in [["Rychlost", sqrt(s.vmax / 560.0), "%d km/h" % int(s.vmax * 3.6)], ["Obratnost", (s.roll * 0.13 + s.pitch * 0.25) , ""], ["Zrychlení", s.accel / 19.0, ""], ["Odolnost", s.hp / 310.0, ""], ["Palebná síla", s.dmg * s.rof / 330.0, ""], ["Rakety", s.missiles / 14.0, str(s.missiles)]]:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 18)
 		var l := Style.label(r[0], 28, Style.DIM)

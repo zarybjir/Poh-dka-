@@ -375,7 +375,7 @@ func finish(win: bool, extra := {}) -> void:
 	state = "end"
 	end_t = 0.0
 	for q in seats:
-		Sfx.player_gun(false, false, q.idx)
+		Sfx.player_gun(false, false, q.idx, q.player.stats.get("laser", false))
 		for m in q.muzzle: m.visible = false
 		q.player.in_pitch = 0.0
 		q.player.in_roll = 0.0

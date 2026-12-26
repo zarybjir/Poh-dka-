@@ -9,6 +9,7 @@ const KIND := {
 	"p3": {bottom = 1.80, z = -0.85, main = [1.55, -0.35, -0.85], third = [-0.12, 4.25, 0], rest = 10.5, back = true},
 	"p4": {bottom = 1.95, z = -0.85, main = [2.45, -0.30, -0.85], third = [-0.35, 4.35, 0], rest = 10.5},
 	"p5": {bottom = 1.75, z = 0.75, main = [1.55, -0.33, 0.75], third = [-0.55, -3.9, 1], rest = 0.0},
+	"p6": {bottom = 2.20, z = 0.85, main = [1.45, -0.16, 0.85], third = [-0.52, -3.5, 1], rest = 0.0},
 }
 
 var a: Aircraft
@@ -114,7 +115,7 @@ func step(dt: float) -> void:
 	if field == null and not k.get("fixed", false):
 		var up := a.global_position.y - near.pos.y
 		if want: want = not (dist > 3000.0 or up > 420.0 or (up > 25.0 and a.vel.y > 3.0 and a.throttle > 0.7) or a.in_boost and up > 12.0)
-		elif dist < 2600.0 and up < 330.0 and a.vel.y < 1.5 and a.speed < float(a.stats.vmax) * 0.80 and a.throttle < 0.72:
+		elif dist < 2600.0 and up < 330.0 and a.vel.y < 1.5 and a.speed < minf(float(a.stats.vmax) * 0.80, 180.0) and a.throttle < 0.72:
 			# jen když letoun míří k dráze
 			var to := near.pos - a.global_position
 			want = dist < near.length * 0.6 or Vector2(a.vel.x, a.vel.z).normalized().dot(Vector2(to.x, to.z).normalized()) > 0.86
@@ -205,7 +206,7 @@ func roll(dt: float) -> void:
 	var vr := v / vs
 	var boosting := a.in_boost and a.boost > 0.0
 	a.boost = maxf(a.boost - dt / float(st.boost_t), 0.0) if boosting else minf(a.boost + dt / (float(st.boost_t) * 3.2), 1.0)
-	var thr := (a.throttle * a.throttle * 0.25 + a.throttle * 0.75) * (1.75 if boosting else 1.0) * (0.55 + 0.45 * clampf(a.hp / a.max_hp * 1.6, 0.0, 1.0))
+	var thr := (a.throttle * a.throttle * 0.25 + a.throttle * 0.75) * (1.0 + (float(st.get("boost_k", 0.75)) if boosting else 0.0)) * (0.55 + 0.45 * clampf(a.hp / a.max_hp * 1.6, 0.0, 1.0))
 	var acc := A * thr * 1.05 * (1.35 - 0.5 * minf(v / vmax, 2.0)) - A * 0.85 * v * v / (vmax * vmax) * 1.15
 	var grass := not field.deck and absf(field.local(p).z) > field.width * 0.5
 	var fr := (2.4 if grass else 0.32) + (7.5 if a.in_brake or (a.throttle < 0.05 and v < vs) else 0.0) + (3.0 if a.throttle < 0.05 and not on_cat else 0.0)

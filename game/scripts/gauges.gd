@@ -120,7 +120,7 @@ func update(dt: float) -> void:
 	_put("rpm", Vector4(_scale(_ease("rpm", thr, f * 0.35) + sin(sim.time * 31.0) * 0.0015), 0, 0, 0))
 	var g := _ease("g", p.g_load, f)
 	_gmax = maxf(_gmax, g)
-	_put("g", Vector4(_scale((clampf(g, -4.0, 12.0) + 4.0) / 16.0), 0, _scale((clampf(_gmax, 1.0, 12.0) + 4.0) / 16.0), 1))
+	_put("g", Vector4(_scale((clampf(g, -4.0, _g_top()) + 4.0) / (_g_top() + 4.0)), 0, _scale((clampf(_gmax, 1.0, _g_top()) + 4.0) / (_g_top() + 4.0)), 1))
 	_put("oil", Vector4(_scale(_ease("oil", clampf(p.hp / p.max_hp, 0.0, 1.0), f)), 0, 0, 0))
 	_put("boost", Vector4(_scale(_ease("boost", p.boost, f)), 0, 0, 0))
 	_put("heat", Vector4(_scale(_ease("heat", sim.heat, f)), 0, 0, 0))
@@ -135,6 +135,8 @@ func update(dt: float) -> void:
 	if absf(fw.y) < 0.995: _v.hdg = atan2(fw.x, -fw.z)
 	_put("hdg", Vector4(_v.get("hdg", 0.0), 0, 0, 0))
 	_put("att", Vector4(atan2(-b.x.y, b.y.y), rad_to_deg(asin(clampf(fw.y, -1.0, 1.0))) / 40.0, 0, 0))
+
+func _g_top() -> float: return 12.0 if float(p.stats.gmax) < 12.0 else 24.0
 
 func _mis_max() -> float: return float(maxi(sim.missiles_max, 2))
 
@@ -152,7 +154,7 @@ func _scale(x: float) -> float: return lerpf(-SWEEP, SWEEP, clampf(x, -0.02, 1.0
 # ---------- ciferníky ----------
 func _faces() -> void:
 	var top := float(p.stats.vmax) * 3.6 * 1.45 * (0.54 if _units == 1 else 1.0)
-	asi_max = ceilf(top / 100.0) * 100.0
+	asi_max = ceilf(top / 100.0) * 100.0 if top < 1500.0 else ceilf(top / 400.0) * 400.0
 	if DisplayServer.get_name() == "headless": return
 	if _vp: _vp.queue_free()
 	_vp = SubViewport.new()
@@ -184,7 +186,7 @@ func _draw_all(c: Control) -> void:
 		var o := Vector2(i % GRID.x, i / GRID.x) * CELL + Vector2.ONE * CELL * 0.5
 		match ORDER[i]:
 			"asi":
-				var st := 50.0 if asi_max <= 500.0 else 100.0
+				var st := 50.0 if asi_max <= 500.0 else (100.0 if asi_max < 1500.0 else 400.0)
 				var v0 := float(p.stats.vstall) * 3.6 * (0.54 if ft else 1.0)
 				var v1 := float(p.stats.vmax) * 3.6 * (0.54 if ft else 1.0)
 				_arc(c, o, v0 / asi_max, v1 / asi_max, Color(0.10, 0.46, 0.16))
@@ -211,8 +213,8 @@ func _draw_all(c: Control) -> void:
 					_dial(c, o, 0, 35, 5, 1, "OTÁČKY", "1/min × 100", 1.0, 36)
 			"g":
 				var gm := float(p.stats.gmax)
-				_arc(c, o, (gm + 4.0) / 16.0, 1.0, Color(0.72, 0.05, 0.03))
-				_dial(c, o, -4, 12, 2, 1, "PŘETÍŽENÍ", "g", 1.0, 36)
+				_arc(c, o, (gm + 4.0) / (_g_top() + 4.0), 1.0, Color(0.72, 0.05, 0.03))
+				_dial(c, o, -4, _g_top(), 2 if gm < 12.0 else 4, 1 if gm < 12.0 else 2, "PŘETÍŽENÍ", "g", 1.0, 36)
 			"hdg":
 				for k in 72:
 					var a := k * TAU / 72.0

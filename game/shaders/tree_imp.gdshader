@@ -69,9 +69,8 @@ void vertex() {
 	vec3 wp = vec3(0.0);
 	if (ok) {
 		base.y = height_lin(p);
-		// sklon svahu: od 40° les řídne, nad 50° neroste
-		float sl = length(vec2(height_lin(p + vec2(7.0, 0.0)), height_lin(p + vec2(0.0, 7.0))) - base.y) / (7.0 * vscale);
-		if (sl > 0.80 + 0.40 * tf(h2, 16u)) ok = false;
+		// od 38° les řídne, nad 46° neroste
+		if (svah(p, base.y) > 0.78 + 0.26 * tf(h2, 16u)) ok = false;
 	}
 	if (ok) {
 		// strom celý mimo záběr (nebo mimo tuto vrstvu stínů) se dál nepočítá

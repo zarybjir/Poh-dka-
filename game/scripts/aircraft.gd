@@ -60,6 +60,7 @@ var burners: Array[GPUParticles3D] = []
 var vapors: Array[Trail] = []
 var smoke_on := false
 var skody := Skody.new()
+var extra: Rorys # pohyblivá křídla, prstencový motor a robot
 var gear: Gear # podvozek má jen letoun hráče
 var _thin: Array[GPUParticles3D] = [] # slabý dým poškozeného motoru
 
@@ -94,6 +95,10 @@ func _load_model() -> void:
 	skody.setup(sim, self, model, p)
 	mats.append_array(skody.mats)
 	_make_discs()
+	if stats.get("ring", false):
+		extra = Rorys.new()
+		model.add_child(extra)
+		extra.setup(self, model, mats, sim.world)
 	if sim.world.moon or sim.world.night > 0.3: _nav_lights()
 
 func bind_model(root: Node) -> void:
@@ -227,7 +232,7 @@ func step(dt: float) -> void:
 	else:
 		boost = minf(boost + dt / (float(stats.boost_t) * 3.2), 1.0)
 	var health := 0.55 + 0.45 * clampf(hp / max_hp * 1.6, 0.0, 1.0)
-	var thr := (throttle * throttle * 0.25 + throttle * 0.75) * (1.0 + (0.75 if boosting else 0.0)) * health
+	var thr := (throttle * throttle * 0.25 + throttle * 0.75) * (1.0 + (float(stats.get("boost_k", 0.75)) if boosting else 0.0)) * health
 	var thrust := A * thr * (1.35 - 0.5 * minf(speed / vmax, 2.0)) * (0.6 + 0.4 * rho)
 	var drag := A * 0.85 / (vmax * vmax) * speed * speed * rho * (1.0 + (2.2 if in_brake else 0.0))
 	drag *= 1.0 + 0.30 * ice + (0.35 * gear.ext if gear and gear.parts.size() > 0 else 0.0)
@@ -371,8 +376,12 @@ func visual(dt: float) -> void:
 			"AileronL": n.transform.basis = bb * Basis(Vector3.RIGHT, _surf_state.z * 0.35)
 			"AileronR": n.transform.basis = bb * Basis(Vector3.RIGHT, -_surf_state.z * 0.35)
 			"Rudder": n.transform.basis = bb * Basis(Vector3.UP, _surf_state.y * 0.4)
-			_: n.transform.basis = bb * Basis(Vector3.RIGHT, -_surf_state.x * 0.4)
+			_:
+				# bez křidélek klopí i kloní letoun výškovky
+				var rl := 0.0 if surf.has("AileronL") or nm == "Elevator" else _surf_state.z * (0.22 if nm == "ElevatorL" else -0.22)
+				n.transform.basis = bb * Basis(Vector3.RIGHT, -_surf_state.x * (0.4 if extra == null else 0.26) + rl)
 	if gear: gear.visual()
+	if extra: extra.visual(dt)
 	_trails(dt)
 
 func _trails(dt: float) -> void:
@@ -393,8 +402,22 @@ func _trails(dt: float) -> void:
 			t.setup(sim.world, Color(1, 1, 1, 0.42), 0.06, 0.22, 1.1)
 			vapors.append(t)
 	var amt := absf(g_load) > 3.8 and speed > 60.0 and not dead
+	if extra and in_boost and boost > 0.0 and not dead: amt = true
 	for i in vapors.size():
 		vapors[i].feed(tips[i].global_position, amt, dt)
+
+## Průběžná oprava za letu
+func mend(n: float) -> void:
+	if dead or hp >= max_hp: return
+	hp = minf(hp + n, max_hp)
+	for m in mats: m.set_shader_parameter("soot", clampf(1.0 - hp / max_hp, 0.0, 1.0) * 0.85)
+	if on_fire and hp > max_hp * 0.42:
+		on_fire = false
+		for b in burners: if is_instance_valid(b): b.queue_free()
+		burners.clear()
+	if hp > max_hp * 0.68 and not _thin.is_empty():
+		for b in _thin: if is_instance_valid(b): b.queue_free()
+		_thin.clear()
 
 ## Oprava všeho, co je na letadle vidět i cítit
 func repair() -> void:
@@ -405,6 +428,7 @@ func repair() -> void:
 	burners.clear()
 	_thin.clear()
 	skody.reset()
+	if extra: extra.reset()
 	for m in mats: m.set_shader_parameter("soot", 0.0)
 
 func free_fx() -> void:

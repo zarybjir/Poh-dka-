@@ -290,7 +290,7 @@ func start(m: Dictionary) -> void:
 	var fly: Array = cfg.get("seats", [{plane = cfg.plane}])
 	for i in fly.size():
 		var ps := Planes.stats(fly[i].plane, {})
-		await Sfx.finish_loading(ps.get("jet", false), str(ps.get("id", "")), i)
+		await Sfx.finish_loading(ps.get("jet", false), str(ps.get("id", "")), i, ps.get("ring", false))
 	await _progress(0.90, "Příprava letounu")
 	# modely protivníků předem, aby se hra při jejich příletu nezastavila
 	if _keep.is_empty():
@@ -382,6 +382,7 @@ func _warmup() -> void:
 	if world.birds: world.birds.warm(p)
 	if world.precip: world.precip.warm(p)
 	sim.combat.fire(p, Vector3(0, 0, 1), 0, 0.0, null, 0.2)
+	sim.fx.laser_hit(p, false, Vector3.ZERO)
 	sim.combat.draw_tracers()
 	world.update(sim.cam.global_position, 0.0)
 	for i in 6: await get_tree().process_frame
@@ -390,7 +391,7 @@ func _warmup() -> void:
 	if world.precip and world.precip._bolt: world.precip._bolt.visible = false
 	for q in sim.seats: for m in q.muzzle: m.visible = false
 	for n in tmp: if is_instance_valid(n): n.queue_free()
-	sim.combat.bp.clear(); sim.combat.bv.clear(); sim.combat.bl.clear(); sim.combat.bt.clear(); sim.combat.bd.clear(); sim.combat.bo.clear()
+	sim.combat.clear()
 	for q in sim.seats: q.shake = 0.0
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Efekty"), false)
 	Game.opt.vol_sfx = f0

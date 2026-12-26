@@ -347,7 +347,7 @@ static var _det_n: Texture2DArray
 static var _relief: Texture2DArray
 static var _det_mean := PackedVector3Array()
 static var _det_size := PackedFloat32Array()
-const LAYERS := ["rock_cliff", "rock_scree", "grass_alpine", "forest_floor", "snow", "ice", "asphalt", "grass_rocky"]
+const LAYERS := ["rock_cliff", "rock_scree", "grass_alpine", "forest_floor", "snow", "ice", "asphalt", "grass_rocky", "rock_slab"]
 
 static func _load_layers() -> void:
 	if _det_a: return

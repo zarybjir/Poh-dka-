@@ -429,6 +429,15 @@ static func _h(x: int, z: int) -> int:
 	u = (u * 0x846ca68b) & 0xffffffff
 	return u ^ (u >> 16)
 
+## Nejstrmější viditelný sklon kolem kmene, stejně jako v tree_common.gdshaderinc
+func _svah(x: float, z: float, y: float) -> float:
+	var reg := world.region
+	var a := reg.ground(x + 8.0, z) - y
+	var b := y - reg.ground(x - 8.0, z)
+	var c := reg.ground(x, z + 8.0) - y
+	var d := y - reg.ground(x, z - 8.0)
+	return maxf(Vector2(a + b, c + d).length() * 0.5, maxf(maxf(absf(a), absf(b)), maxf(absf(c), absf(d))) * 0.92) / 8.0
+
 ## Strom v buňce: {} když tam není, jinak pozice, druh, měřítko
 func tree_at(x: int, z: int) -> Dictionary:
 	var h := _h(x, z)
@@ -440,7 +449,7 @@ func tree_at(x: int, z: int) -> Dictionary:
 	var d := reg.mask(px, pz).r
 	if f.call(h, 16) >= d * (2.0 - d) * 1.22 - 0.03: return {}
 	var y := reg.ground(px, pz)
-	if Vector2(reg.ground(px + 7.0, pz) - y, reg.ground(px, pz + 7.0) - y).length() / (7.0 * reg.vscale) > 0.80 + 0.40 * f.call(h2, 16): return {}
+	if _svah(px, pz, y) > 0.78 + 0.26 * f.call(h2, 16): return {}
 	var al: float = y + (f.call(h2, 16) - 0.5) * 160.0
 	var tot := 0.0
 	for s in spec: if al > s.z and al < s.w: tot += s.x

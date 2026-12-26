@@ -89,7 +89,7 @@ func _load_step(n: int) -> void:
 		if not streams.has(p) and ResourceLoader.load_threaded_request(p) == OK: _wait.append(p)
 
 ## Volá se při načítání mise: počká na zbylé zvuky a připraví smyčky, které zazní až za letu
-func finish_loading(jet: bool, sample: String, seat := 0) -> void:
+func finish_loading(jet: bool, sample: String, seat := 0, ring := false) -> void:
 	_suf = "" if seat == 0 else "#2"
 	while not (_todo.is_empty() and _wait.is_empty()):
 		var t0 := Time.get_ticks_msec()
@@ -99,10 +99,10 @@ func finish_loading(jet: bool, sample: String, seat := 0) -> void:
 		await get_tree().process_frame
 	var l: Array[String] = ["wind_cabin", "wind_whistle", "stall_buffet", "stall_warning", "fire_loop", "damage_rattle", "gun_loop_mg", "gun_loop_cannon"]
 	l.append_array(["lock_beep", "lock_tone"])
-	l.append_array(["engine_jet"] if jet else (["engine_small"] if sample == "p1" else ["engine_radial_low", "engine_radial_mid", "engine_radial_high"]))
+	l.append_array(["engine_ring", "ring_boost", "weld_loop"] if ring else ["engine_jet"] if jet else (["engine_small"] if sample == "p1" else ["engine_radial_low", "engine_radial_mid", "engine_radial_high"]))
 	for k in l:
 		if loops.has(k + _suf): continue
-		var p := loop(k, "Motor" if k.begins_with("engine") else "Efekty")
+		var p := loop(k, "Motor" if k.begins_with("engine") or k == "ring_boost" else "Efekty")
 		p.stop()
 		await get_tree().process_frame
 
@@ -185,7 +185,11 @@ func engine(a: Aircraft, _dt: float, sim: Seat) -> void:
 	var sp: float = a.speed / float(a.stats.vmax)
 	var load_ := a.throttle * 0.75 + sp * 0.25 + (0.28 if a.in_boost and a.boost > 0.0 else 0.0)
 	var cab := 0.75 if sim.cam_mode == 1 else 1.0
-	if a.stats.get("jet", false):
+	if a.stats.get("ring", false):
+		var bk := 1.0 if a.in_boost and a.boost > 0.0 else 0.0
+		_loop_vol("engine_ring", on * (0.30 + 0.55 * a.throttle) * cab, 0.62 + 0.42 * a.throttle + 0.22 * minf(sp, 1.4), "Motor")
+		_loop_vol("ring_boost", on * (0.16 * a.throttle + 0.85 * bk) * cab, 0.80 + 0.25 * sp, "Motor")
+	elif a.stats.get("jet", false):
 		_loop_vol("engine_jet", on * (0.35 + 0.6 * load_) * cab, 0.75 + 0.45 * load_, "Motor")
 	elif a.stats.id == "p1":
 		_loop_vol("engine_small", on * (0.4 + 0.5 * load_) * cab, 0.7 + 0.5 * load_, "Motor")
@@ -299,8 +303,35 @@ func gun3d(a: Node3D) -> void:
 	p.play()
 	_guns3d[a] = [p, time]
 
-func player_gun(on: bool, cannon: bool, seat := 0) -> void:
+## Laser: každý výstřel zní samostatně, řada se překrývá
+var _lasers := {}
+func laser(seat := 0) -> void:
+	if not _lasers.has(seat):
+		var rs := AudioStreamRandomizer.new()
+		rs.random_pitch = 1.04
+		for i in files("laser_shot").size(): rs.add_stream(-1, stream("laser_shot", i))
+		var q := AudioStreamPlayer.new()
+		q.stream = rs
+		q.bus = "Efekty"
+		q.max_polyphony = 7
+		q.volume_db = vol("laser_shot")
+		add_child(q)
+		_lasers[seat] = q
+	(_lasers[seat] as AudioStreamPlayer).play()
+
+## Sváření robota, slyšitelné jen z letounu
+func weld(on: bool, s: Seat) -> void:
+	if s == null: return
+	_suf = "" if s.idx == 0 else "#2"
+	if on or loops.has("weld_loop" + _suf): _loop_vol("weld_loop", (0.5 if s.cam_mode == 1 else 0.8) if on else 0.0)
+
+func player_gun(on: bool, cannon: bool, seat := 0, laser_ := false) -> void:
 	_suf = "" if seat == 0 else "#2"
+	if laser_:
+		if on != _gun_on.get(_suf, false):
+			_gun_on[_suf] = on
+			if not on: play("laser_tail")
+		return
 	var k := "gun_loop_cannon" if cannon else "gun_loop_mg"
 	var p := loop(k)
 	if on != _gun_on.get(_suf, false):

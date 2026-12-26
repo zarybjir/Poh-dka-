@@ -19,6 +19,9 @@ var spin := 0.0
 var _screen := "main"
 var _len := 9.0
 var props: Array[Node3D] = []
+var extra: Rorys
+# opěrné body podstavců: x, výška spodku nad počátkem, z
+const STAND := {"rorys": [Vector3(-1.45, -0.17, 0.9), Vector3(1.45, -0.17, 0.9), Vector3(0, -0.60, -3.2)]}
 
 func setup() -> void:
 	var env := Environment.new()
@@ -147,7 +150,16 @@ func show_plane(id: String) -> void:
 				var ab: AABB = mi.global_transform * mi.get_aabb()
 				lo = minf(lo, ab.position.y)
 			plane.global_transform = Transform3D(spot_basis, spot + Vector3(0, -lo + 0.62, 0))
-			_stand(-lo + 0.62)
+			_stand(-lo + 0.62, STAND.get(st.m, []))
+		extra = null
+		if st.get("ring", false):
+			extra = Rorys.new()
+			plane.add_child(extra)
+			extra.setup(null, m, mats, null)
+			for mm in extra.robot.mats:
+				mm.set_shader_parameter("t_shadow", _black())
+				mm.set_shader_parameter("t_far_shadow", _black())
+				mm.set_shader_parameter("cloud_a", Vector4(0, 1, 0, 0))
 	_set_views()
 	if _screen != "": _want = _views.get(_screen, _want)
 
@@ -160,13 +172,14 @@ func _black() -> Texture2D:
 	return _b
 
 ## Montážní podstavce pod letoun se zasunutým podvozkem
-func _stand(h: float) -> void:
+func _stand(h: float, at := []) -> void:
 	var mt := StandardMaterial3D.new()
 	mt.albedo_color = Color(0.55, 0.36, 0.05)
 	mt.roughness = 0.55
 	mt.metallic = 0.3
-	for off: Vector3 in [Vector3(-1.4, 0, 0.2), Vector3(1.4, 0, 0.2), Vector3(0, 0, _len * 0.36)]:
-		var hh := h - 0.45 if off.z < 1.0 else h - 0.1
+	for q: Vector3 in (at if not at.is_empty() else [Vector3(-1.4, -0.45, 0.2), Vector3(1.4, -0.45, 0.2), Vector3(0, -0.1, _len * 0.36)]):
+		var off := Vector3(q.x, 0, q.z)
+		var hh := h + q.y
 		for k in 3:
 			var c := MeshInstance3D.new()
 			var cm := CylinderMesh.new()
@@ -196,6 +209,7 @@ func _process(dt: float) -> void:
 	var w := _want
 	w.origin += w.basis.x * sin(t * 0.17) * 0.35 + w.basis.y * sin(t * 0.23) * 0.12
 	var k := 1.0 - exp(-dt * 2.6)
+	if extra and is_instance_valid(extra): extra.visual(dt)
 	cam.global_transform = Transform3D(Basis(cam.global_transform.basis.get_rotation_quaternion().slerp(w.basis.get_rotation_quaternion(), k)), cam.global_position.lerp(w.origin, k))
 	if _screen == "hangar" and plane:
 		var a := Game._curve(Input.get_axis("look_left", "look_right"))

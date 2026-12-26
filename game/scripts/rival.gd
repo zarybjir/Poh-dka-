@@ -74,7 +74,7 @@ func step(dt: float, player_s: float) -> void:
 	var p2 := at(s + 140.0)
 	var p3 := at(s + 240.0)
 	var k := (p2 - p1).normalized().angle_to((p3 - p2).normalized()) / 100.0
-	var vm: float = float(sim.player.stats.vmax) * pace
+	var vm: float = minf(float(sim.player.stats.vmax), 230.0) * pace
 	# odstup od hráče: vepředu mírně zpomalí, vzadu zrychlí
 	var gap := s - player_s
 	vm *= 1.0 - 0.13 * smoothstep(150.0, 1300.0, gap) + 0.10 * smoothstep(100.0, 1100.0, -gap)

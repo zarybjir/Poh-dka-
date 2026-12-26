@@ -136,7 +136,7 @@ func advance(dt: float) -> void:
 	for q in sim.seats:
 		var fire: bool = t - _gun[q.idx] < 0.12 and not q.player.dead
 		for i in q.muzzle.size(): q.muzzle[i].visible = fire and (int(t * 40.0) + i) % 2 == 0
-		Sfx.player_gun(fire, q.player.stats.get("cannon", false), q.idx)
+		Sfx.player_gun(fire, q.player.stats.get("cannon", false), q.idx, q.player.stats.get("laser", false))
 		Sfx.engine(q.player, dt, q)
 	sim.seats[0]._in_cloud(dt)
 	sim.world.update(cam.global_position, dt)
@@ -171,6 +171,7 @@ func _wound(e: Array, fly: bool) -> void:
 		"hole": s._hole(a[1], a[2])
 		"lose": s.lose(a[1], fly)
 		"repair": s.reset()
+		"patch": s.patch(a[1])
 
 func _events() -> void:
 	while _wi < rec.wounds.size() and rec.wounds[_wi][0] <= t:
@@ -182,7 +183,7 @@ func _events() -> void:
 		_ei += 1
 		match e[1]:
 			"shot":
-				sim.combat.fire(a[0], a[1], a[2], 0.0, null, a[3])
+				sim.combat.fire(a[0], a[1], a[2], 0.0, null, a[3], a.size() > 5 and a[5])
 				if a[4] >= 0: _gun[a[4]] = e[0]
 			"flare": sim.combat.drop_flare(a[0], a[1], a[2])
 			"boom": sim.fx.explosion(a[0], a[1], a[2])

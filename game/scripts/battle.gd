@@ -56,7 +56,7 @@ func setup(s: Sim, c: Dictionary) -> void:
 	else:
 		for q in s.seats:
 			var p := _spawn_at(q.team, rank(q))
-			q.player.spawn(p[0], p[1], float(q.player.stats.vmax) * 0.72)
+			q.player.spawn(p[0], p[1], Planes.cruise(q.player.stats))
 			_list(q.team).append(q.player)
 			q.checkpoint = {pos = p[0], dir = p[1]}
 	match mode:
@@ -497,7 +497,7 @@ func _race_setup() -> void:
 		var dir := (cv.sample_baked(60.0) - pos).normalized()
 		pos += -dir * 250.0 + dir.cross(Vector3.UP).normalized() * (q.idx * 2 - 1) * 14.0 * (1.0 if sim.seats.size() > 1 else 0.0)
 		pos.y = maxf(pos.y, sim.world.region.obstacle(pos.x, pos.z) + 60.0)
-		q.player.spawn(pos, dir, float(q.player.stats.vmax) * 0.72)
+		q.player.spawn(pos, dir, Planes.cruise(q.player.stats))
 		q.checkpoint = {pos = pos, dir = dir}
 		sim.allies.append(q.player)
 		q.rings.passed.connect(func(i: int, gold: bool) -> void:

@@ -106,7 +106,7 @@ def grass():
     L = equalise(L, .8, [.84, 1.03, .50], .20, lf=120, lfk=.9, contrast=.85); L['r'] = np.full((N, N), .82, np.float32)-.1*L['h']; return L
 def make():
     Y = {}
-    L = equalise(load('marble_cliff_06'), .30, [1.0, .985, .955], .27, 260, .8, .92); yield 'rock_cliff', L, 14
+    L = equalise(load('marble_cliff_04'), .22, [1.0, .985, .955], .27, 260, .8, .80); yield 'rock_cliff', L, 17
     L = equalise(load('marble_cliff_05'), .55, [1.0, .995, .975], .28, 260, .7, 1.35); yield 'rock_slab', L, 24
     L = equalise(load('rocks_ground_01'), .40, [1.0, .985, .955], .27, 200, .9, .95); yield 'rock_scree', L, 5
     yield 'grass_alpine', grass(), 5
@@ -122,6 +122,7 @@ if __name__ == '__main__':
     info = {'size': N, 'order': [], 'packing': {'ah': 'RGB sRGB albedo, A height 0..1 linear', 'nr': 'R,G tangent normal XY (OpenGL, +Y up in image), B roughness, A ambient occlusion'}, 'layers': {}}
     jp = OUT+'/terrain.json'; only = sys.argv[1:]
     if only and os.path.exists(jp): info = json.load(open(jp))
+    left = set(only)
     for name, L, size in make():
         if name not in info['order']: info['order'].append(name)
         if only and name not in only: continue
@@ -137,4 +138,6 @@ if __name__ == '__main__':
         Image.fromarray(nr).save(f'{OUT}/{name}_nr.webp', lossless=True, quality=80, method=4, exact=True)
         info['layers'][name] = dict(index=info['order'].index(name), files=[f'{name}_ah.webp', f'{name}_nr.webp'], mean_linear=[round(float(x), 4) for x in mean], mean_roughness=round(float(L['r'].mean()), 3), height_mean=round(float(h.mean()), 3), tile_m=size)
         print(name, mean, os.path.getsize(f'{OUT}/{name}_ah.webp')/1e6, os.path.getsize(f'{OUT}/{name}_nr.webp')/1e6, flush=True)
+        left.discard(name)
+        if only and not left: break
     json.dump(info, open(jp, 'w'), indent=1)

@@ -23,13 +23,13 @@
     "rock_cliff_nr.webp"
    ],
    "mean_linear": [
-    0.2701,
-    0.2703,
-    0.2665
+    0.2717,
+    0.27,
+    0.2651
    ],
-   "mean_roughness": 0.873,
-   "height_mean": 0.544,
-   "tile_m": 14
+   "mean_roughness": 0.786,
+   "height_mean": 0.63,
+   "tile_m": 17
   },
   "rock_slab": {
    "index": 1,

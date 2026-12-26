@@ -8,7 +8,7 @@ Letecká hra nad skutečnými horami a městy pro Lenovo Legion Go S se systéme
 - Bitvy pro jednoho nebo dva hráče na jedné obrazovce: letecký souboj, zabírání bodů, souboj armád, vlny protivníků a závod kruhy. Proti sobě i společně, s letouny řízenými počítačem.
 - Čtrnáct časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
 - Akrobacie s rozpoznáním prvků a násobičem bodů.
-- Pět letadel, vylepšení a zbarvení.
+- Šest letadel, vylepšení a zbarvení. Experimentální Rorýs s otočnými křídly a lasery přesahuje s posílením 2 500 km/h a poškození mu za letu opravuje robot Šroubek.
 - Lety v mracích se ztrátou viditelnosti, turbulencí a námrazou.
 - Počasí, denní doba, turbulence, stoupavé proudy, přetížení a fotorežim.
 

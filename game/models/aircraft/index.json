@@ -163,7 +163,7 @@
   "file": "viper.glb",
   "lod": "",
   "name": "MB-339 „Blesk“",
-  "description": "Proudový letoun s největší rychlostí.",
+  "description": "Rychlý proudový letoun.",
   "length": 10.92,
   "span": 10.14,
   "wingspan": 10.14,
@@ -192,5 +192,41 @@
    "WingtipR"
   ],
   "notes": "Osy v uzlech (Godot): Propeller rotace kolem místní Z; AileronL/R a Elevator* rotace kolem místní X, kladný úhel = odtoková hrana dolů; Rudder rotace kolem místní Y, kladný úhel = odtoková hrana doprava (+X)."
+ },
+ {
+  "id": "rorys",
+  "file": "rorys.glb",
+  "lod": "",
+  "name": "RX-1 „Rorýs“",
+  "description": "Experimentální letoun s otočnými křídly, prstencovým motorem a lasery. Poškození opravuje robot Šroubek.",
+  "length": 13.19,
+  "span": 11.31,
+  "wingspan": 11.31,
+  "height": 3.87,
+  "tris": 50862,
+  "lod_tris": 0,
+  "size_mb": 4.03,
+  "author": "vlastní práce projektu",
+  "title": "RX-1 „Rorýs“",
+  "url": "",
+  "license": "vlastní dílo",
+  "license_url": "",
+  "changes": "",
+  "nodes": [
+   "Body",
+   "CockpitCam",
+   "ElevatorL",
+   "ElevatorR",
+   "Exhaust_1",
+   "Glass",
+   "Gun_1",
+   "Gun_2",
+   "RobotBay",
+   "WingL",
+   "WingR",
+   "WingtipL",
+   "WingtipR"
+  ],
+  "notes": "Osy v uzlech (Godot): Propeller rotace kolem místní Z; AileronL/R a Elevator* rotace kolem místní X, kladný úhel = odtoková hrana dolů; Rudder rotace kolem místní Y, kladný úhel = odtoková hrana doprava (+X). WingL/R: rotace kolem místní Y v čepu křídla. RobotBay: šachta robota Šroubka (sroubek.glb), výšky hřbetu jsou v rorys_hrbet.json."
  }
 ]

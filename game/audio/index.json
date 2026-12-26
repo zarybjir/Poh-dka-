@@ -3688,5 +3688,208 @@
    48.0
   ],
   "credits": []
+ },
+ "laser_shot": {
+  "files": [
+   "sfx/laser_shot_1.wav",
+   "sfx/laser_shot_2.wav",
+   "sfx/laser_shot_3.wav",
+   "sfx/laser_shot_4.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   0.62,
+   0.62,
+   0.62,
+   0.62
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "",
+    "modified": false
+   }
+  ]
+ },
+ "laser_tail": {
+  "files": [
+   "sfx/laser_tail.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -4,
+  "durations": [
+   2.7
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "",
+    "modified": false
+   }
+  ]
+ },
+ "engine_ring": {
+  "files": [
+   "sfx/engine_ring.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 0.0,
+  "durations": [
+   8.0
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "",
+    "modified": false
+   }
+  ]
+ },
+ "ring_boost": {
+  "files": [
+   "sfx/ring_boost.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 0.0,
+  "durations": [
+   6.0
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "",
+    "modified": false
+   }
+  ]
+ },
+ "sonic_boom": {
+  "files": [
+   "sfx/sonic_boom.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0.0,
+  "durations": [
+   3.4
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "",
+    "modified": false
+   }
+  ]
+ },
+ "wing_fold": {
+  "files": [
+   "sfx/wing_fold_1.wav",
+   "sfx/wing_fold_2.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   1.7,
+   1.7
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "",
+    "modified": false
+   }
+  ]
+ },
+ "robot_talk": {
+  "files": [
+   "sfx/robot_talk_1.wav",
+   "sfx/robot_talk_2.wav",
+   "sfx/robot_talk_3.wav",
+   "sfx/robot_talk_4.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -4,
+  "durations": [
+   0.68,
+   0.66,
+   0.65,
+   0.57
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "",
+    "modified": false
+   }
+  ]
+ },
+ "robot_done": {
+  "files": [
+   "sfx/robot_done.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   0.73
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "",
+    "modified": false
+   }
+  ]
+ },
+ "weld_loop": {
+  "files": [
+   "sfx/weld_loop.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": -2,
+  "durations": [
+   4.0
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "",
+    "modified": false
+   }
+  ]
  }
 }

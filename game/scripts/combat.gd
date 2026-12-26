@@ -26,6 +26,7 @@ var bl := PackedFloat32Array()
 var bt := PackedInt32Array()
 var bd := PackedFloat32Array()
 var bo: Array[Node] = []
+var bk := PackedByteArray() # 0 střela, 1 laser, 2 laser, který skončí o zem
 var missiles: Array[Missile] = []
 var flares: Array[Dictionary] = []
 var flak: Array[Dictionary] = []
@@ -33,6 +34,7 @@ var mm: MultiMesh
 var shots := 0
 var hits := 0
 const MAXB := 900
+const BEAM := 150.0 # délka laserového paprsku
 var ghost := false # přehrávání záznamu: střely nic nezasahují
 
 func setup(s: Sim) -> void:
@@ -54,8 +56,19 @@ func setup(s: Sim) -> void:
 	mi.material_override = m
 	add_child(mi)
 
-func fire(p: Vector3, v: Vector3, team: int, dmg: float, owner_: Node, life := 1.6) -> void:
+func fire(p: Vector3, v: Vector3, team: int, dmg: float, owner_: Node, life := 1.6, laser := false) -> void:
 	if bp.size() >= MAXB: return
+	var kind := 0
+	if laser:
+		# paprsek letí rovně, místo dopadu se dá spočítat předem
+		kind = 1
+		life = 1.1
+		var sp := v.length()
+		var d := sim.world.region.raycast(p, v / sp, sp * life)
+		if d >= 0.0:
+			life = maxf(d / sp, 0.004)
+			kind = 2
+	bk.append(kind)
 	bp.append(p)
 	bv.append(v)
 	bl.append(life)
@@ -64,7 +77,7 @@ func fire(p: Vector3, v: Vector3, team: int, dmg: float, owner_: Node, life := 1
 	bo.append(owner_)
 	if ghost: return
 	var st := sim.seat_of(owner_)
-	if sim.rec: sim.rec.ev("shot", [p, v, team, life, st.idx if st else -1])
+	if sim.rec: sim.rec.ev("shot", [p, v, team, life, st.idx if st else -1, laser])
 	if owner_ is Aircraft and (owner_ as Aircraft).is_player:
 		shots += 1
 		sim.seat_of(owner_).shots += 1
@@ -106,7 +119,7 @@ func threat_to(a: Node3D) -> float:
 
 ## Odstraní všechny střely, rakety a světlice ve vzduchu
 func clear() -> void:
-	bp.clear(); bv.clear(); bl.clear(); bt.clear(); bd.clear(); bo.clear()
+	bp.clear(); bv.clear(); bl.clear(); bt.clear(); bd.clear(); bo.clear(); bk.clear()
 	for m in missiles:
 		if is_instance_valid(m.node): m.node.queue_free()
 		m.trail.finish()
@@ -155,14 +168,16 @@ func _bullets(dt: float) -> void:
 	while i >= 0:
 		var p := bp[i]
 		var v := bv[i]
-		var q := p + v * dt
+		var q := p + v * minf(dt, maxf(bl[i], 0.0) if bk[i] > 0 else dt)
+		var reach := 25.0 if bk[i] == 0 else p.distance_to(q) + 10.0
 		bl[i] -= dt
 		var gone := bl[i] <= 0.0
-		if not gone:
+		var land := gone and bk[i] == 2
+		if not gone or land:
 			for t: Node3D in (tg1 if bt[i] == 0 else tg0):
 				var c: Vector3 = t.global_position
 				var r: float = t.radius
-				if absf(c.x - q.x) > r + 25.0 or absf(c.z - q.z) > r + 25.0: continue
+				if absf(c.x - q.x) > r + reach or absf(c.z - q.z) > r + reach: continue
 				var tv: Vector3 = t.vel * dt if "vel" in t else Vector3.ZERO
 				var a := p - (c - tv)
 				var d := (q - c) - a
@@ -175,19 +190,22 @@ func _bullets(dt: float) -> void:
 						hits += 1
 						sim.on_player_hit(t, sim.seat_of(o))
 					gone = true
+					land = false
+					if bk[i] > 0: sim.fx.laser_hit(c + a + d * u, false, t.vel if "vel" in t else Vector3.ZERO)
 					break
-			if not gone and q.y < reg.h_min + reg.h_rng and (i + Engine.get_process_frames()) % 2 == 0:
+			if land: sim.fx.laser_hit(q, reg.is_water(q.x, q.z), Vector3.ZERO)
+			if not gone and bk[i] == 0 and q.y < reg.h_min + reg.h_rng and (i + Engine.get_process_frames()) % 2 == 0:
 				var h := reg.obstacle(q.x, q.z)
 				if q.y < h:
 					gone = true
 					sim.fx.ground_hit(Vector3(q.x, h, q.z), reg.is_water(q.x, q.z))
 		if gone:
 			var e := bp.size() - 1
-			bp[i] = bp[e]; bv[i] = bv[e]; bl[i] = bl[e]; bt[i] = bt[e]; bd[i] = bd[e]; bo[i] = bo[e]
-			bp.remove_at(e); bv.remove_at(e); bl.remove_at(e); bt.remove_at(e); bd.remove_at(e); bo.remove_at(e)
+			bp[i] = bp[e]; bv[i] = bv[e]; bl[i] = bl[e]; bt[i] = bt[e]; bd[i] = bd[e]; bo[i] = bo[e]; bk[i] = bk[e]
+			bp.remove_at(e); bv.remove_at(e); bl.remove_at(e); bt.remove_at(e); bd.remove_at(e); bo.remove_at(e); bk.remove_at(e)
 		else:
 			bp[i] = q
-			bv[i] = v + Vector3(0, -9.8 * dt, 0)
+			if bk[i] == 0: bv[i] = v + Vector3(0, -9.8 * dt, 0)
 		i -= 1
 
 func draw_tracers() -> void:
@@ -195,6 +213,14 @@ func draw_tracers() -> void:
 	mm.visible_instance_count = n
 	for i in n:
 		var d := bv[i].normalized()
+		if bk[i] > 0:
+			# Dlouhý paprsek se na sousedních snímcích překrývá, jinak by ho časové vyhlazování obrazu potlačilo.
+			# Konec nesahá za hlaveň.
+			var o: Node3D = bo[i] if is_instance_valid(bo[i]) else null
+			var ln := BEAM if o == null else clampf((bp[i] - o.global_position).dot(d) - 4.0, 1.0, BEAM)
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3(1, 0, 0), d * ln, Vector3(0, 0, 1)), bp[i] - d * ln * 0.5))
+			mm.set_instance_color(i, Color(0.10, 0.85, 1.0, 0.0)) # nulové krytí = vzhled paprsku
+			continue
 		# osa Y = směr, zbytek dopočítá shader
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3(1, 0, 0), d * 9.0, Vector3(0, 0, 1)), bp[i]))
 		mm.set_instance_color(i, Color(1.0, 0.72, 0.3) if bt[i] == 0 else Color(0.55, 1.0, 0.45))
