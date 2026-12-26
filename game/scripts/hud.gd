@@ -373,9 +373,9 @@ func _targets(S: Vector2, C: Vector2, p: Aircraft) -> void:
 		var q: Variant = _proj(a.global_position)
 		if q != null:
 			var v: Vector2 = q
-			c.draw_arc(v, 16, 0, TAU, 24, Style.GRN, 2.0, true)
-			_tx(v + Vector2(0, 42), a.label, 24, Style.GRN, 1)
-		else: _edge(S, C, a.global_position, Style.GRN, "")
+			c.draw_arc(v, 16 if not a is Target else 8, 0, TAU, 24, Style.GRN, 2.0, true)
+			if not a is Target: _tx(v + Vector2(0, 42), a.label, 24, Style.GRN, 1)
+		elif not a is Target: _edge(S, C, a.global_position, Style.GRN, "")
 	for m in sim.combat.missiles:
 		if m.target == p:
 			var q: Variant = _proj(m.pos)
