@@ -26,6 +26,7 @@ var diff: int:
 		return m
 var test := false            # automatický běh: neukládá, bez zdržování
 var args := {}
+var mobil := false           # telefon nebo tablet: dotykové ovládání a úsporný obraz
 var last_level := ""
 var pad := true
 ## Kdo hraje: h = postava, d = ovládání (Vstup). Jeden hráč smí použít cokoli.
@@ -37,7 +38,8 @@ const HRAC_C := [Color("ff8f2e"), Color("3a8fe0"), Color("e05fa8")]
 func _enter_tree() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1); args[kv[0]] = kv[1] if kv.size() > 1 else "1"
-	test = args.has("bot") or args.has("snimek")
+	test = args.has("bot") or args.has("snimek"); mobil = OS.has_feature("mobile") or args.has("mobil")
+	if mobil: set_.kvalita = 0; pad = false; posledni = "dotyk"; get_tree().quit_on_go_back = false
 	load_all(); _inputs()
 	hraci = [{"h": save.hrdina, "d": "vse" if test else jeden()}]
 	for i in int(args.get("hraci", "1")) - 1: hraci.append({"h": DETI.filter(func(q): return not hraci.any(func(w): return w.h == q))[0], "d": "sim"})
@@ -54,6 +56,7 @@ var _gs := 0.0
 var zrcadlo := RID()
 func _process(dt: float) -> void:
 	if test: return
+	if mobil: _mobil_tempo(dt); return
 	var g := RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
 	if g <= 0.0: return
 	if zrcadlo.is_valid(): g += RenderingServer.viewport_get_measured_render_time_gpu(zrcadlo)      # odraz se kreslí zvlášť
@@ -63,8 +66,26 @@ func _process(dt: float) -> void:
 	if a > 14.5: n = maxf(.5, _sc - (.2 if a > 22.0 else .1))
 	elif a < 9.0 and _sc < top: n = minf(top, _sc + .1)
 	if absf(n - _sc) > .01: _scale(n)
+## Mobily neumějí spolehlivě změřit čas grafiky, proto se řídí počtem snímků. Rozlišení jen klesá, dokud hráč nezmění obraz v nastavení.
+func _mobil_tempo(dt: float) -> void:
+	if Hra.L == null or not is_instance_valid(Hra.L) or not Hra.L.ready_ or get_tree().paused or dt > .5: _gt = -2.0; _gn = 0; return
+	_gt += dt; if _gt < 0.0: return
+	_gn += 1
+	if _gt < 3.0: return
+	var f := _gn / _gt; _gt = 0; _gn = 0
+	if f < 50.0 and _sc > .45: _scale(maxf(.45, _sc - (.15 if f < 32.0 else .08)))
+	if args.has("tempo") or OS.is_debug_build(): print("tempo %.0f sn/s, rozlišení %.2f" % [f, _sc])
+## Klepnutí na obrazovku mimo tlačítka: krátce stiskne akci.
+func tuk(a: String) -> void:
+	Input.action_press(a); await get_tree().process_frame; await get_tree().process_frame; Input.action_release(a)
+func _udalost(a: String) -> void:
+	for je in [true, false]: var e := InputEventAction.new(); e.action = a; e.pressed = je; Input.parse_input_event(e); await get_tree().process_frame
+## Systémové gesto Zpět a odchod z aplikace.
+func _notification(co: int) -> void:
+	if co == NOTIFICATION_WM_GO_BACK_REQUEST: _udalost("pauza" if is_instance_valid(Hra.L) and Hra.L else "ui_cancel")
+	elif co == NOTIFICATION_APPLICATION_PAUSED: store(); if is_instance_valid(Hra.L) and Hra.L and Hra.L.hud and Hra.L.ready_ and not Hra.L.finished and not Hra.L.talking and not get_tree().paused: Hra.L.hud.pause()
 func _scale(s: float) -> void:
-	_sc = s; var v := get_viewport(); v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if s < .99 else Viewport.SCALING_3D_MODE_BILINEAR; v.scaling_3d_scale = s
+	_sc = s; var v := get_viewport(); v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if s < .99 and not mobil else Viewport.SCALING_3D_MODE_BILINEAR; v.scaling_3d_scale = s
 
 func _inputs() -> void:
 	_rozl_c = {}
@@ -140,6 +161,8 @@ func dej_cepici(h: String, c: String) -> void:
 	else: save.cepice2[h] = c
 	store()
 func _input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch and mobil:
+		posledni = "dotyk"; pad = false; if e.pressed and (Hra.L == null or not is_instance_valid(Hra.L)): tuk("skok")
 	if e is InputEventJoypadButton: posledni = "joy%d" % e.device
 	elif e is InputEventKey: posledni = "kb2" if Vstup.K2.values().any(func(q): return e.physical_keycode in q) else "kb1"
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > .5): pad = true
@@ -150,10 +173,12 @@ func pismeno(a: String, j: int) -> String:
 ## Popisek tlačítka podle zařízení.
 func key(a: String) -> String:
 	if pad: return pismeno(a, int(posledni.trim_prefix("joy")) if posledni.begins_with("joy") else 0)
+	if mobil: return Dotyk.SLOVA.get(a, a)
 	return {"skok": "Mezerník", "drep": "Ctrl", "stetec": "F", "pouzit": "E", "paleta": "Q", "napoveda": "H", "pauza": "Esc"}.get(a, a)
 ## Čepice patří postavě, každý hráč může mít jinou.
 func cepice(h: String) -> String: return save.cepice if h == save.hrdina else save.cepice2.get(h, "")
 func rumble(w: float, s: float, t: float) -> void:
+	if set_.vibrace and mobil and not pad: Input.vibrate_handheld(int(clampf(t, .02, .3) * 1000.0), clampf(maxf(w, s), .1, 1.0))
 	if set_.vibrace and pad and not test:
 		for j in Input.get_connected_joypads(): Input.start_joy_vibration(j, w, s, t)
 
@@ -179,7 +204,8 @@ func apply_settings() -> void:
 	Engine.max_fps = 0 if test else 60; RenderingServer.viewport_set_measure_render_time(v.get_viewport_rid(), not test); _scale(minf(_sc, [.67, 1.0, 1.0][q]) if _sc < .99 and q > 0 else [.67, 1.0, 1.0][q]); v.fsr_sharpness = .4
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.screen_space_aa = [Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA, Viewport.SCREEN_SPACE_AA_SMAA][q]
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096][q], true)
-	if not test and DisplayServer.get_name() != "headless": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if set_.cela_obrazovka else DisplayServer.WINDOW_MODE_WINDOWED)
+	if not test and not mobil and DisplayServer.get_name() != "headless": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if set_.cela_obrazovka else DisplayServer.WINDOW_MODE_WINDOWED)
+	if mobil: v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA; v.mesh_lod_threshold = [5.0, 3.0, 1.5][q]; _scale([.62, .78, 1.0][q]); RenderingServer.directional_shadow_atlas_set_size([1536, 2048, 2048][q], true); RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
 	settings_changed.emit()
 ## Bonusy: klíč, název, obrázek, potřebné stránky, cena v kapkách (0 = jen stránky), druh (prep = přepínač, hra = spustí se), popis.
 const BONUSY := [

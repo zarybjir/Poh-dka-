@@ -36,7 +36,8 @@ static func _hmota(p: PackedStringArray, vzdy: bool) -> ShaderMaterial:
 	var o: ShaderMaterial = m
 	for i in VRSTEV: var q: ShaderMaterial = m.duplicate(); q.set_shader_parameter("vrstva", (i + 1.0) / VRSTEV); q.set_shader_parameter("delka", {"plst": .013, "plet": .009, "prize": .010}.get(d, .010)); q.next_pass = null; o.next_pass = q; o = q
 	return m
-const VRSTEV := 4
+static var VRSTEV: int:      # na mobilu bez chlupů
+	get: return 0 if Game.mobil else 4
 
 ## Nahradí materiály z glb. vzdy = postava, nepodléhá vybarvování světa.
 ## Věci, které mají místo malovaného povrchu odlesky. Klíč = začátek jména modelu, "*" platí pro všechny.
@@ -84,9 +85,17 @@ static func _collect(n: Node, t: Transform3D, st: Dictionary) -> void:
 		for i in n.mesh.get_surface_count():
 			var m: Material = n.get_active_material(i)
 			if not st.has(m): st[m] = SurfaceTool.new(); st[m].begin(Mesh.PRIMITIVE_TRIANGLES)
-			st[m].append_from(n.mesh, i, t)
+			st[m].append_from(_zjednodus(n.mesh, i) if Game.mobil else n.mesh, 0 if Game.mobil else i, t)
 	for c in n.get_children(): _collect(c, t, st)
 
+## Síť plochy i ve zjednodušené podobě, kterou připravil import (LOD). Na mobilu ji mají všechny rozseté rostliny.
+static func _zjednodus(me: Mesh, i: int) -> ArrayMesh:
+	var a := me.surface_get_arrays(i); var d := RenderingServer.mesh_get_surface(me.get_rid(), i); var n: int = a[Mesh.ARRAY_INDEX].size(); var kr := PackedInt32Array(); var sirka := 4 if a[Mesh.ARRAY_VERTEX].size() > 65536 else 2
+	for l in d.get("lods", []):
+		var b: PackedByteArray = l.index_data; var p := b.size() / sirka; if p < 450 or p < n * .22: break
+		kr.resize(p); for k in p: kr[k] = b.decode_u16(k * 2) if sirka == 2 else b.decode_u32(k * 4)
+	if not kr.is_empty(): a[Mesh.ARRAY_INDEX] = kr
+	var o := ArrayMesh.new(); o.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return o
 static func tint(n: Node, c: Color) -> void: _inst(n, "odstin", c)
 static func flash(n: Node, c: Color) -> void: _inst(n, "zablesk", c)
 static func glow(n: Node, s: float) -> void: _inst(n, "zar", s)

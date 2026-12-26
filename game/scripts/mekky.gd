@@ -104,7 +104,7 @@ static func guma(d: float) -> ShaderMaterial:
 	if _gm.has(d): return _gm[d]
 	var o: ShaderMaterial = null
 	for i in (Mats.VRSTEV + 1 if d != 1.0 else 1):
-		var q := ShaderMaterial.new(); q.shader = preload("res://shaders/guma.gdshader"); q.set_shader_parameter("druh", d); q.set_shader_parameter("vrstva", float(i) / Mats.VRSTEV)
+		var q := ShaderMaterial.new(); q.shader = preload("res://shaders/guma.gdshader"); q.set_shader_parameter("druh", d); q.set_shader_parameter("vrstva", float(i) / maxi(1, Mats.VRSTEV))
 		if o: o.next_pass = q
 		else: _gm[d] = q
 		o = q

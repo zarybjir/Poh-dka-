@@ -202,7 +202,7 @@ func _process(dt: float) -> void:
 	for o in obri: o.visible = cam.pitch < 34.0
 	if world == 3 and ter.mat:
 		var c := cam.target + Vector3(sin(time * .11) * 5.0, 0, cos(time * .16) * 2.2 - .6); var v := Vector2(c.x - _ryba.x, c.z - _ryba.y); var u := lerp_angle(_ryba.z, v.angle(), 1.0 - exp(-dt * .5)); var r := clampf(v.length() * .5, .8, 6.0); _ryba = Vector3(_ryba.x + cos(u) * r * dt, _ryba.y + sin(u) * r * dt, u); ter.mat.set_shader_parameter("ryba", Vector4(_ryba.x, _ryba.y, u, 12.0))
-	if not Game.args.has("odstup"): cam.odst = zoom if zoom > 0.0 else 31.0 if enemies.any(func(e): return is_instance_valid(e) and e is Boss and e.active and not e.dead) else 24.5
+	if not Game.args.has("odstup"): cam.odst = zoom if zoom > 0.0 else 31.0 if enemies.any(func(e): return is_instance_valid(e) and e is Boss and e.active and not e.dead) else 21.5 if Game.mobil else 24.5
 	_sleduj(dt)
 	cam.look = Input.get_vector("pohled_l", "pohled_p", "pohled_d", "pohled_n", .25)
 	if _sc > 0 and Input.is_action_just_pressed("pauza"): _preskoc = true; hud.advance.emit()
@@ -451,10 +451,10 @@ func ended() -> void: pass
 # ---------------------------------------------------------------- porost a voda
 const NIZKE := ["trs_travy", "trs_kytky", "trs_jetel", "kaminky", "papirky", "pusinky", "cukr", "hobliny", "knofliky"]
 func _scatter() -> void:
-	var r := RandomNumberGenerator.new(); r.seed = hash(id); var pos := {}; var big: Array[Vector2] = []
+	var r := RandomNumberGenerator.new(); r.seed = hash(id); var pos := {}; var big: Array[Vector2] = []; var dil := 12.0 if Game.mobil else 20.0
 	var put := func(list: Array, x: float, y: float, z: float, s: float):
 		var tot := 0; for e in list: tot += e[1]
-		var k := r.randi() % tot; for e in list: k -= e[1]; if k < 0: pos.get_or_add([e[0], floori(x / 20.0), floori(z / 20.0)], []).append(Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * s * r.randf_range(.82, 1.2)), Vector3(x, y, z))); break
+		var k := r.randi() % tot; for e in list: k -= e[1]; if k < 0: pos.get_or_add([e[0], floori(x / dil), floori(z / dil)], []).append(Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * s * r.randf_range(.82, 1.2)), Vector3(x, y, z))); break
 	var keys := ter.out.keys(); keys.sort()
 	for c: Vector2i in keys:
 		var h: float = ter.out[c]; var near_floor := 99.0; var lower := false
@@ -462,7 +462,7 @@ func _scatter() -> void:
 		var tall_ok := not _blocks(c, h) and not ter.ve_vyhledu(c, true) and not ter.vyhledy.any(func(v): var q: Vector2 = Vector2(c) - v[0]; return q.length() < 20.0 and q.y > q.x - 2.0); var p := Vector2(c.x + r.randf_range(.2, .8), c.y + r.randf_range(.2, .8))
 		if tall_ok and near_floor > 1.2 and r.randf() < .42 and big.all(func(q): return q.distance_to(p) > 2.3) and not _reserved(p, 2.6): big.append(p); put.call(styl.daleko, p.x, h - .05, p.y, 1.0)
 		elif r.randf() < .30 and not _reserved(p, 1.2): put.call(styl.blizko, p.x, h - .02, p.y, 1.0)
-		if r.randf() < styl.get("hustota_venku", .5): put.call(styl.trava, c.x + r.randf(), h, c.y + r.randf(), 1.0)
+		if r.randf() < styl.get("hustota_venku", .5) * (.45 if Game.mobil else 1.0): put.call(styl.trava, c.x + r.randf(), h, c.y + r.randf(), 1.0)
 	# v aréně bosse rostou jen nízké věci, aby nezakryly varovné kruhy
 	var bo: Boss = get("boss_"); var bs := Vector2(1e6, 0); var nizke: Array = styl.trava.filter(func(q): return q[0] in NIZKE and q[0] != "hobliny")      # hobliny mají barvu ohnivých pruhů
 	if bo: bs = Vector2(bo.p.stred[0], bo.p.stred[1]) if bo.p.has("stred") else Vector2(bo.position.x, bo.position.z)

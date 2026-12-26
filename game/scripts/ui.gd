@@ -38,6 +38,14 @@ static func key(k: String, s := 58) -> Control:
 	else:
 		f.bg_color = Color("fff3d6"); f.border_color = INK; f.set_border_width_all(4); f.border_width_bottom = 8; f.set_corner_radius_all(int(s * .32)); f.content_margin_left = 18; f.content_margin_right = 18; f.content_margin_top = 2; f.content_margin_bottom = 6; b = f
 	p.add_theme_stylebox_override("panel", b); var l := label(k, int(s * .62)); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.custom_minimum_size = Vector2(s, s); p.add_child(l); p.size_flags_vertical = Control.SIZE_SHRINK_CENTER; p.mouse_filter = Control.MOUSE_FILTER_IGNORE; return p
+## Změní text klávesy v nápovědě. U dotyku má značka barvu a tvar podle tlačítka na obrazovce.
+static func znacka(p: Control, tx: String) -> void:
+	var l := p.get_child(0) as Label; if l.text == tx and not Game.mobil: return
+	l.text = tx
+	if Game.mobil and p.get_meta("zn", "") != tx:
+		p.set_meta("zn", tx); var f := StyleBoxFlat.new(); f.bg_color = Color("fff3d6"); f.border_color = INK; f.set_border_width_all(4); f.set_corner_radius_all(40); f.content_margin_left = 20 if tx.length() > 1 else 4; f.content_margin_right = f.content_margin_left; f.content_margin_bottom = 4
+		for a in Dotyk.SLOVA: if Dotyk.SLOVA[a] == tx: f.bg_color = Dotyk.BARVY[a]
+		p.add_theme_stylebox_override("panel", f); p.reset_size()
 static func metru(n: int) -> String: return "%d %s" % [n, "metr" if n == 1 else ("metry" if n in [2, 3, 4] else "metrů")]
 static func full(c: Control) -> Control: c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); return c
 static func center(par: Node, c: Control) -> Control: var cc := CenterContainer.new(); full(cc); par.add_child(cc); cc.add_child(c); return cc
@@ -66,6 +74,7 @@ static func settings(done: Callable) -> Control:
 		var kd: String = Game.hraci[0].h; var b := button("", func(): pass, 36); var up := func(): var i: int = Game.stupen(kd) + 1; b.text = "Obtížnost:  %s (%s)" % [Game.STUPNE[i], Game.STUPNE_OD[i]]
 		b.pressed.connect(func(): Game.save.vek[kd] = posmod(Game.stupen(kd) + 2, 4) - 1; up.call()); up.call(); b.custom_minimum_size = Vector2(860, 78); v.add_child(b)
 	vol.call("Hudba", "hudba"); vol.call("Zvuky", "zvuky"); vol.call("Hlas", "hlas")
-	ch.call("Obraz", "kvalita", ["úsporný", "krásný", "nejkrásnější"]); ch.call("Pomoc se směrem chůze", "pomoc_smer", ["vypnuto", "zapnuto"]); ch.call("Titulky", "titulky", ["vypnuto", "zapnuto"]); ch.call("Vibrace", "vibrace", ["vypnuto", "zapnuto"]); ch.call("Celá obrazovka", "cela_obrazovka", ["vypnuto", "zapnuto"])
+	ch.call("Obraz", "kvalita", ["úsporný", "krásný", "nejkrásnější"]); ch.call("Pomoc se směrem chůze", "pomoc_smer", ["vypnuto", "zapnuto"]); ch.call("Titulky", "titulky", ["vypnuto", "zapnuto"]); ch.call("Vibrace", "vibrace", ["vypnuto", "zapnuto"])
+	if not Game.mobil: ch.call("Celá obrazovka", "cela_obrazovka", ["vypnuto", "zapnuto"])
 	if Aktualizace.slozka() != "" or Game.args.has("obrazovka"): ch.call("Automatické aktualizace", "aktualizace", ["vypnuto", "zapnuto"])
 	v.add_child(button("Hotovo", func(): Game.store(); Aktualizace.zjisti(); done.call())); return p

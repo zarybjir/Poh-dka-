@@ -2,7 +2,8 @@ class_name Teren
 extends Node3D
 ## Staví terén z buněk 1×1 m. Obrys každé výšky je vyhlazený (rohy zaoblené), hrana má travnatý převis.
 ## Buňky: cells[Vector2i] = [výška, typ]; typ 0 základ, 1 cesta, 2 dlažba. Díry: holes[Vector2i] = výška hladiny (NAN = propast).
-const SUB := 4
+static var SUB: int:       # dílků na metr hrany, na mobilu méně
+	get: return 3 if Game.mobil else 4
 const R := .46
 var cells := {}
 var holes := {}
@@ -100,7 +101,7 @@ class Buf:
 	var v := PackedVector3Array(); var n := PackedVector3Array(); var c := PackedColorArray()
 var _bufs := {}
 func _buf(x: float, z: float) -> Buf:
-	var k := Vector2i(floori(x / 16.0), floori(z / 24.0))
+	var k := Vector2i(floori(x / 16.0), floori(z / 24.0)) if not Game.mobil else Vector2i(floori(x / 12.0), floori(z / 12.0))
 	if not _bufs.has(k): _bufs[k] = Buf.new()
 	return _bufs[k]
 
@@ -129,7 +130,7 @@ func build() -> void:
 		var h: float = levels[li]; var hp: float = levels[li - 1] if li > 0 else bottom; var hn: float = levels[li + 1] if li + 1 < levels.size() else 9999.0
 		_level(h, minf(hp, h - .1), hn)
 	_mapa()
-	var mt := ShaderMaterial.new(); mt.shader = preload("res://shaders/teren.gdshader"); mat = mt
+	var mt := ShaderMaterial.new(); mt.shader = load("res://shaders/teren_mobil.gdshader" if Game.mobil else "res://shaders/teren.gdshader"); mat = mt
 	for k in ["zaklad", "cesta", "dlazba", "bok"]: mt.set_shader_parameter("t_" + k, Mats.tex(styl.get(k, {"zaklad": "trava", "cesta": "cesta", "dlazba": "kamen", "bok": "skala"}[k])))
 	for k in ["odstin_zaklad", "odstin_bok", "odstin_venku", "odstin_cesta", "lem_cesty", "roztrepeni", "lesk", "led"]:
 		if styl.has(k): mt.set_shader_parameter(k, styl[k])

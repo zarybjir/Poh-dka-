@@ -1,4 +1,4 @@
-# Sestaví hru Ztracené barvy pro Linux. Vydání (předběžné, značka ztracene-barvy) se obnoví jen ručním spuštěním; jinak je výsledek v artefaktech běhu.
+# Sestaví hru Ztracené barvy pro Linux a zkušební APK pro Android. Vydání (předběžné, značka ztracene-barvy) se obnoví jen ručním spuštěním; jinak je výsledek v artefaktech běhu.
 name: Sestavení
 
 on:
@@ -75,3 +75,72 @@ jobs:
             gh release create ztracene-barvy dist/ztracene-barvy-linux.tar.gz balicek/instalace.sh dist/verze.txt --target "$GITHUB_SHA" \
               --title "Ztracené barvy" --notes-file balicek/vydani.md --prerelease
           fi
+
+  # Zkušební verze pro Android. Běží zvlášť, její chyba vydání pro Linux nezastaví.
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot a exportní šablony
+        run: |
+          B=https://github.com/godotengine/godot/releases/download/$GODOT
+          curl -fsSL --retry 3 -o g.zip $B/Godot_v${GODOT}_linux.x86_64.zip
+          curl -fsSL --retry 3 -o t.tpz $B/Godot_v${GODOT}_export_templates.tpz
+          unzip -q g.zip -d "$RUNNER_TEMP/gd"
+          T="$HOME/.local/share/godot/export_templates/${GODOT/-/.}"
+          mkdir -p "$T" && unzip -q -j t.tpz 'templates/android_*.apk' 'templates/version.txt' -d "$T"
+          rm g.zip t.tpz
+          sudo ln -s "$RUNNER_TEMP"/gd/Godot_* /usr/local/bin/godot
+          mkdir -p ~/.config/godot
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_HOME_17_X64" "$ANDROID_HOME" > ~/.config/godot/editor_settings-4.7.tres
+
+      - name: Mezipaměť importu
+        uses: actions/cache@v4
+        with:
+          path: game/.godot
+          key: import-android-${{ env.GODOT }}-${{ hashFiles('game/textures/**', 'game/models/**', 'game/audio/**', 'game/ui/**') }}
+          restore-keys: |
+            import-android-${{ env.GODOT }}-
+            import-${{ env.GODOT }}-
+
+      # Podpisový klíč zkušební verze není v repozitáři. Vznikne při prvním sestavení a drží se v mezipaměti.
+      # Když se ztratí, musí se starší zkušební verze v telefonu před instalací nové odebrat.
+      - name: Klíč zkušební verze
+        id: klic
+        uses: actions/cache@v4
+        with:
+          path: ~/klic/zkouska.keystore
+          key: klic-android-zkouska-1
+
+      - name: Nový klíč
+        if: steps.klic.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/klic
+          "$JAVA_HOME_17_X64/bin/keytool" -genkeypair -keyalg RSA -keysize 2048 -validity 10000 -alias zkouska -dname "CN=Ztracene barvy zkouska" \
+            -keystore ~/klic/zkouska.keystore -storepass zkouska -keypass zkouska
+
+      - name: Import
+        run: cd game && godot --headless --import 2>&1 | tail -20
+
+      - name: Export
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: zkouska
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: zkouska
+        run: |
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$HOME/klic/zkouska.keystore"
+          balicek/sestavit-android.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ztracene-barvy-android
+          path: dist/ztracene-barvy-android.apk
+          compression-level: 0
+          retention-days: 90
+
+      - name: Vydání
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload ztracene-barvy dist/ztracene-barvy-android.apk --clobber

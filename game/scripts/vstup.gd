@@ -9,12 +9,14 @@ var _ted := {}
 var _pred := {}
 func _init(dev := "vse") -> void: d = dev
 static func stisk(dev: String, a: String) -> bool:
+	if dev == "dotyk": return Dotyk.drzene.get(a, false)
 	if dev.begins_with("joy"):
 		var j := int(dev.trim_prefix("joy")); for q in B.get(a, []): if Input.is_joy_button_pressed(j, Game.fyz(j, q)): return true
 		return a == "stetec" and Input.get_joy_axis(j, JOY_AXIS_TRIGGER_RIGHT) > .5 or a == "drep" and Input.get_joy_axis(j, JOY_AXIS_TRIGGER_LEFT) > .5
 	for q in (K1 if dev == "kb1" else K2).get(a, []): if Input.is_physical_key_pressed(q): return true
 	return false
 static func smer(dev: String) -> Vector2:
+	if dev == "dotyk": return Dotyk.smer
 	var v := Vector2(float(stisk(dev, "vpravo")) - float(stisk(dev, "vlevo")), float(stisk(dev, "dolu")) - float(stisk(dev, "nahoru")))
 	if dev.begins_with("joy"):
 		var j := int(dev.trim_prefix("joy")); var s := Vector2(Input.get_joy_axis(j, JOY_AXIS_LEFT_X), Input.get_joy_axis(j, JOY_AXIS_LEFT_Y))
@@ -24,12 +26,13 @@ static func smer(dev: String) -> Vector2:
 static func zarizeni() -> Array:
 	var a := Input.get_connected_joypads().map(func(j): return "joy%d" % j); if Game.posledni.begins_with("joy") and not Game.posledni in a: a.append(Game.posledni)
 	for q in zkusebni: if not q in a: a.append(q)
-	a.sort(); return a + ["kb1", "kb2"]
+	a.sort(); return a + (["dotyk"] if Game.mobil else ["kb1", "kb2"])
 static var zkusebni := []      # ovladače, které jen předstírá zkouška
 ## Název zařízení pro nabídky.
 static func nazev(dev: String) -> String:
 	match dev:
 		"vse": return "cokoli připojeného"
+		"dotyk": return "dotyková obrazovka"
 		"kb1": return "klávesnice, WASD"
 		"kb2": return "klávesnice, šipky"
 	if not dev.begins_with("joy"): return dev
@@ -49,7 +52,7 @@ func pohyb() -> Vector2:
 	if d == "vse": return Input.get_vector("vlevo", "vpravo", "nahoru", "dolu", .2)
 	return sim.get("smer", Vector2.ZERO) if d == "sim" else smer(d)
 func popisek(a: String) -> String:
-	if d == "vse": return Game.key(a)
+	if d == "vse" or d == "dotyk": return Dotyk.SLOVA.get(a, a) if d == "dotyk" else Game.key(a)
 	if d == "kb1": return {"skok": "Mezerník", "drep": "Ctrl", "stetec": "F", "pouzit": "E", "paleta": "Q"}.get(a, a)
 	if d == "kb2": return {"skok": "Enter", "drep": "–", "stetec": ".", "pouzit": ",", "paleta": "/"}.get(a, a)
 	return Game.pismeno(a, int(d.trim_prefix("joy")))

@@ -16,10 +16,11 @@ func _ready() -> void:
 		var z := Ui.outlined(Ui.label(" ", 36, Color.WHITE), 14, Ui.INK); z.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; iv.add_child(z)
 		var st := Ui.outlined(Ui.label("", 34, Color("ffd24a")), 14, Ui.INK); st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; iv.add_child(st); var co := Ui.label("", 26, Color(.4, .28, .36)); co.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; co.add_theme_constant_override("line_spacing", -10); iv.add_child(co); _kar[k] = [b, ic, z, st, co]
 		b.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			if _ma(k): for q in hr: if q.h == k: _stupen(q, 1, true)
+			var u := hr.filter(func(q): return q.h == k)
+			if not u.is_empty(): _stupen(u[0], 1, true)
 			else: hr[0].h = k; hr[0].u = Game.stupen(k); _obnov(k))
-	_dole = Ui.hbox(14); v.add_child(_dole); var j := Ui.label("Každý má svou obtížnost, hádanky se řídí nejstarším.\nDalší hráč: A na druhém ovladači. Na klávesnici mezerník (WASD) nebo Enter (šipky).\nX nebo Y přepne rozložení ovladače: Xbox (A dole), Nintendo (A vpravo).", 29, Color(.4, .28, .36)); j.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; j.add_theme_constant_override("line_spacing", -8); v.add_child(j)
-	for h in Game.hraci: if h.d != "vse" and h.d != "sim" and hr.size() < 3 and (h.d.begins_with("kb") or int(h.d.trim_prefix("joy")) in Input.get_connected_joypads()): hr.append({"h": h.h, "d": h.d, "u": Game.stupen(h.h)})
+	_dole = Ui.hbox(14); v.add_child(_dole); var j := Ui.label("Klepnutí vybere postavu. Další klepnutí na ni změní obtížnost.\nDalší hráč se přidá tlačítkem A na připojeném ovladači." if Game.mobil else "Každý má svou obtížnost, hádanky se řídí nejstarším.\nDalší hráč: A na druhém ovladači. Na klávesnici mezerník (WASD) nebo Enter (šipky).\nX nebo Y přepne rozložení ovladače: Xbox (A dole), Nintendo (A vpravo).", 29, Color(.4, .28, .36)); j.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; j.add_theme_constant_override("line_spacing", -8); v.add_child(j)
+	for h in Game.hraci: if h.d != "vse" and h.d != "sim" and hr.size() < 3 and (h.d.begins_with("kb") or h.d == "dotyk" or int(h.d.trim_prefix("joy")) in Input.get_connected_joypads()): hr.append({"h": h.h, "d": h.d, "u": Game.stupen(h.h)})
 	if hr.is_empty(): hr.append({"h": Game.save.hrdina, "d": Game.posledni, "u": Game.stupen(Game.save.hrdina)})
 	for d in Vstup.zarizeni(): for a in ["skok", "drep", "vlevo", "vpravo", "nahoru", "dolu", "stetec", "pouzit"]: _pred[d + a] = true
 	_obnov("")
@@ -28,10 +29,11 @@ func _stupen(q: Dictionary, o: int, dokola := false) -> void: q.u = posmod(q.u +
 func _obnov(k: String) -> void:
 	for q in Game.DETI:
 		var i := -1; for n in hr.size(): if hr[n].h == q: i = n
-		var c: Array = _kar[q]; (c[0] as Control).add_theme_stylebox_override("panel", Ui.box("karta_f" if i >= 0 else "karta", 40, 18)); c[1].modulate = Color.WHITE if i >= 0 else Color(.62, .58, .64, .75); c[2].text = " " if i < 0 else "%d. hráč, %s" % [i + 1, {"kb1": "WASD", "kb2": "šipky"}.get(hr[i].d, "ovladač " + str(int(hr[i].d.trim_prefix("joy")) + 1))]; if i >= 0: c[2].add_theme_color_override("font_color", Game.HRAC_C[i].lightened(.45))
+		var c: Array = _kar[q]; (c[0] as Control).add_theme_stylebox_override("panel", Ui.box("karta_f" if i >= 0 else "karta", 40, 18)); c[1].modulate = Color.WHITE if i >= 0 else Color(.62, .58, .64, .75); c[2].text = " " if i < 0 else "%d. hráč, %s" % [i + 1, {"kb1": "WASD", "kb2": "šipky", "dotyk": "dotyk"}.get(hr[i].d, "ovladač " + str(int(hr[i].d.trim_prefix("joy")) + 1))]; if i >= 0: c[2].add_theme_color_override("font_color", Game.HRAC_C[i].lightened(.45))
 		var u: int = (hr[i].u if i >= 0 else Game.stupen(q)) + 1; c[3].text = ("▲ %s ▼" if i >= 0 else "%s") % Game.STUPNE[u]; c[4].text = "%s\n%s\n%s" % [Game.STUPNE_OD[u], Game.STUPNE_CO[u], ("Rozložení: " + Game.ROZL[Game.rozlozeni(int(hr[i].d.trim_prefix("joy")))]) if i >= 0 and hr[i].d.begins_with("joy") else " "]; for w in [c[3], c[4]]: w.modulate.a = 1.0 if i >= 0 else .45
 	if k != "": Ui.wiggle(_kar[k][0]); Zvuk.play("menu_pohyb")
 	for c in _dole.get_children(): c.queue_free()
+	if Game.mobil and hr[0].d == "dotyk": _dole.add_child(Ui.button("Zpět", func(): _konec(false), 48)); _dole.add_child(Ui.button("     Hrát     ", func(): _konec(true), 60)); return
 	var vs := Vstup.new(hr[0].d); _dole.add_child(Ui.key(vs.popisek("skok"), 58)); var b := Ui.button("Hrát", func(): _konec(true), 44); b.focus_mode = Control.FOCUS_NONE; _dole.add_child(b); _dole.add_child(Ui.key("◀ ▶", 58)); _dole.add_child(Ui.label("postava   ", 38)); _dole.add_child(Ui.key("▲ ▼", 58)); _dole.add_child(Ui.label("obtížnost   ", 38)); _dole.add_child(Ui.key(vs.popisek("drep"), 58)); var z := Ui.button("Zpět", func(): _konec(false), 36); z.focus_mode = Control.FOCUS_NONE; _dole.add_child(z)
 ## Co je právě stisknuté, se počítá až po puštění.
 func _drzi(d: String) -> void: for a in ["skok", "drep", "stetec", "pouzit"]: _pred[d + a] = true

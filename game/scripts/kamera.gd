@@ -15,7 +15,7 @@ var _t := 0.0
 func _init() -> void:
 	fov = 20; near = 4.0; far = 140.0; cull_mask = 0xFFFFF & ~Odraz.VRSTVA; top_level = true; physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var q := MeshInstance3D.new(); var m := QuadMesh.new(); m.size = Vector2.ONE; q.mesh = m; q.extra_cull_margin = 16000; q.position.z = -10; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var s := ShaderMaterial.new(); s.shader = preload("res://shaders/tus.gdshader"); s.render_priority = -100; q.material_override = s; q.layers = Odraz.BEZ; add_child(q)
+	var s := ShaderMaterial.new(); s.shader = load("res://shaders/tus_mobil.gdshader" if Game.mobil else "res://shaders/tus.gdshader"); s.render_priority = -100; q.material_override = s; q.layers = Odraz.BEZ; add_child(q)
 func jump_to(p: Vector3) -> void: target = p; _p = p; _vyhled(0.0, true); _place()
 var _vy := 0.0
 var rusi := Callable()        # true = teď výhled ne (souboj)

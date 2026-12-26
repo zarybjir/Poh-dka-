@@ -33,7 +33,7 @@ static func environment(s: Dictionary) -> Environment:
 	var sk := Sky.new(); var pm := ProceduralSkyMaterial.new(); pm.sky_top_color = v.nebe; pm.sky_horizon_color = v.obzor; pm.ground_horizon_color = v.obzor; pm.ground_bottom_color = v.zem; pm.sky_curve = .35; pm.ground_curve = .35; pm.sun_angle_max = 0.0; pm.sky_energy_multiplier = 1.0; sk.sky_material = pm; sk.radiance_size = Sky.RADIANCE_SIZE_64; e.sky = sk
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; e.ambient_light_sky_contribution = 1.0; e.ambient_light_energy = v.okoli; e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC; e.tonemap_white = 3.2; e.tonemap_exposure = 1.0
-	e.ssao_enabled = true; e.ssao_radius = 1.6; e.ssao_intensity = 3.2; e.ssao_power = 1.5; e.ssao_light_affect = .22
+	e.ssao_enabled = not Game.mobil; e.ssao_radius = 1.6; e.ssao_intensity = 3.2; e.ssao_power = 1.5; e.ssao_light_affect = .22
 	e.glow_enabled = true; e.glow_intensity = .7; e.glow_bloom = .04; e.glow_hdr_threshold = .95; e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	e.adjustment_enabled = true; e.adjustment_saturation = 1.05; e.adjustment_contrast = 1.06
 	var m: Color = s.mlha.srgb_to_linear(); RenderingServer.global_shader_parameter_set("g_mlha", Vector4(m.r, m.g, m.b, s.mlha_y))

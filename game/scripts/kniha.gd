@@ -63,7 +63,7 @@ func story(ids: Array, done: Callable) -> void:
 	_mode = "pribeh"; Zvuk.music("menu" if ids[0].begins_with("uvod") else "zaver")
 	for id in ids:
 		_clear(); var tk := _tok; var pic := _pic(id, Rect2(70, 110, 790, 860), true); _bk.add_child(pic); var m: ShaderMaterial = pic.material; create_tween().tween_method(func(v: float): m.set_shader_parameter("barva", v), 0.0 if id != "uvod_2" else 1.0, 1.0 if id not in ["uvod_2", "uvod_3"] else 0.0, 3.0)
-		var l := _lab(Zvuk.text(id), Rect2(950, 200, 610, 560), 46, Ui.font("baloo-2", 600), Ui.INK, HORIZONTAL_ALIGNMENT_LEFT); l.visible_characters = 0; var k := Ui.key(Game.key("skok"), 64); k.position = Vector2(1580, 900); _bk.add_child(k); Zvuk.play("stranka"); var dur := maxf(Zvuk.say(id), 2.0); var t := 0.0; var pis := clampf(l.text.length() / maxf(dur - .4, 1.0), 10.0, 34.0)   # text se píše s hlasem
+		var l := _lab(Zvuk.text(id), Rect2(950, 200, 610, 560), 46, Ui.font("baloo-2", 600), Ui.INK, HORIZONTAL_ALIGNMENT_LEFT); l.visible_characters = 0; var k := Ui.key("Dál" if Game.mobil and not Game.pad else Game.key("skok"), 64); k.position = Vector2(1580, 900); _bk.add_child(k); Zvuk.play("stranka"); var dur := maxf(Zvuk.say(id), 2.0); var t := 0.0; var pis := clampf(l.text.length() / maxf(dur - .4, 1.0), 10.0, 34.0)   # text se píše s hlasem
 		while tk == _tok:
 			await get_tree().process_frame; t += get_process_delta_time(); l.visible_characters = int(t * pis); k.modulate.a = .5 + .5 * sin(t * 5.0)
 			if t > .5 and (Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("skok") or Input.is_action_just_pressed("pouzit")): break

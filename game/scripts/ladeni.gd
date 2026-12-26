@@ -63,6 +63,38 @@ static func _shots(m: Main, l: Level) -> void:
 		if l.time > do_: m.get_tree().quit(); return
 		RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [Game.args.snimky, l.id, i], .85); i += 1
+## Zkouška dotyku s vloženými prsty: --mobil --obrazovka=dotyk. Projde výběr postavy, úroveň 1-1 a pauzu.
+static func _dotyk(m: Main) -> void:
+	var t := m.get_tree(); var kde := {}
+	var over := func(co: String, ok: bool): print("res://dot ", "OK     " if ok else "CHYBA  ", co)
+	var prst := func(i: int, p: Vector2, dolu: bool, tah := false):
+		var w: Vector2 = m.get_viewport().get_screen_transform() * p; var e: InputEvent
+		if tah: e = InputEventScreenDrag.new(); e.relative = w - kde.get(i, w)
+		else: e = InputEventScreenTouch.new(); e.pressed = dolu
+		e.index = i; e.position = w; kde[i] = w; Input.parse_input_event(e)
+	var cekej := func(s: float): await t.create_timer(s).timeout
+	var klep := func(p: Vector2): prst.call(0, p, true); await cekej.call(.08); prst.call(0, p, false); await cekej.call(.08)
+	var tlac := func(n: Node, tx: String): for b: Button in n.find_children("*", "Button", true, false): if b.text.strip_edges() == tx and b.is_visible_in_tree(): await klep.call(b.get_global_rect().get_center()); return true
+	Game.save.vek = {}; var v := Vyber.new(); m.add_child(v); await cekej.call(.6); over.call("výběr: hraje se dotykem", v.hr[0].d == "dotyk")
+	for q in ["lucinka", "lucinka", "anicka"]: await klep.call((v._kar[q][0] as Control).get_global_rect().get_center())
+	over.call("klepnutí vybere postavu", v.hr[0].h == "anicka"); over.call("druhé klepnutí změní obtížnost", v.hr.size() == 1); await tlac.call(v, "Hrát"); await cekej.call(.2); over.call("Hrát potvrdí jednoho hráče s čímkoli", Game.hraci.size() == 1 and Game.hraci[0].d == "vse" and Game.hraci[0].h == "anicka")
+	Game.test = true; var l := Main.make("u11"); l.prepare(); m.swap(l); await cekej.call(1.0); while l.talking or not l.ready_: await cekej.call(.2)
+	Game.test = false; await cekej.call(.3); print("res://dot okno ", DisplayServer.window_get_size(), " plocha ", m.get_viewport().get_visible_rect().size, " mluví ", l.talking, " pad ", Game.pad); var d: Dotyk = l.hud.find_children("*", "Dotyk", true, false)[0] if l.hud.find_children("*", "Dotyk", true, false).size() > 0 else l.hud.get_children().filter(func(q): return q is Dotyk)[0]
+	var h: Hrac = l.player; var s: Vector2 = d._pl.size; var a := h.global_position; var pk := Vector2(s.x * .2, s.y * .6)
+	prst.call(0, pk, true); prst.call(0, pk + Vector2(70, -70), true, true); await cekej.call(.5); var b := h.global_position; over.call("páčka vede postavu (%.1f m)" % a.distance_to(b), a.distance_to(b) > .8)
+	prst.call(1, d._t.skok[0], true); await cekej.call(.12); over.call("druhým prstem skočí za chůze", h.velocity.y > 1.0 and Vector2(h.velocity.x, h.velocity.z).length() > 1.0); prst.call(1, d._t.skok[0], false); await cekej.call(.9)
+	h.global_position = a; h.velocity = Vector3.ZERO; await cekej.call(.4); prst.call(1, d._t.drep[0], true); await cekej.call(.15); over.call("dřep", h.crouch); prst.call(1, d._t.skok[0], true, true); await cekej.call(.1); over.call("přejetím z dřepu na skok se skáče a dřep drží", Dotyk.drzene.skok and Dotyk.drzene.drep); prst.call(1, d._t.skok[0], false); await cekej.call(.05)
+	over.call("po puštění nic nezůstalo stisknuté", not Dotyk.drzene.skok and not Dotyk.drzene.drep and not Input.is_action_pressed("skok")); prst.call(0, pk, false); await cekej.call(.5); var c := h.global_position; await cekej.call(.3); over.call("po puštění páčky stojí", c.distance_to(h.global_position) < .05)
+	prst.call(0, d._t.pauza[0], true); await cekej.call(.1); prst.call(0, d._t.pauza[0], false); await cekej.call(.4); over.call("pauza", t.paused and l.hud._pause != null); await tlac.call(l.hud._pause, "Ovládání"); await cekej.call(.2); over.call("přehled dotykových tlačítek", l.hud._pod); await tlac.call(l.hud._pause, "Zpět"); await cekej.call(.2); await tlac.call(l.hud._pause, "Pokračovat"); await cekej.call(.3); over.call("klepnutí na Pokračovat", not t.paused)
+	for q in ["r", "b", "y"]: h.zas[q] = 3
+	if l.ma_paletu(): prst.call(1, d._t.paleta[0], true); await cekej.call(.35); over.call("podržení otevře paletu", h.pal > .12); prst.call(1, d._t.paleta[0], false); await cekej.call(.3)
+	else: over.call("bez palety není tlačítko Barvy", not d._ma("paleta"))
+	l.scena(); var hot := [false]; var rec := func(): await l.rekni("u11_skok"); hot[0] = true
+	rec.call(); await cekej.call(.4); await klep.call(s * Vector2(.3, .4)); await cekej.call(.2); await klep.call(s * Vector2(.3, .4)); await cekej.call(.3); over.call("klepnutí posune rozhovor", hot[0]); l.konec_sceny()
+	prst.call(0, pk, true); prst.call(0, pk + Vector2(90, 0), true, true); await cekej.call(.2); l.scena(); await cekej.call(.2); over.call("scéna pustí páčku až s prstem, postava stojí", h.velocity.length() < .3); prst.call(0, pk, false); l.konec_sceny()
+	Game._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await cekej.call(.5); over.call("gesto Zpět otevře pauzu", t.paused); Game._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await cekej.call(.5); over.call("a znovu ji zavře", not t.paused)
+	var k := Kniha.new(); k.start_ = "uvod"; m.swap(k); await cekej.call(1.0); var tk := k._tok; await klep.call(s * .5); await cekej.call(.3); over.call("klepnutí obrátí stránku příběhu", k._tok > tk)
+	t.quit()
 ## Zkouška ovladačů s vloženými stisky: --obrazovka=ovladace
 static func _ovladace(m: Main) -> void:
 	Vstup.zkusebni = ["joy0", "joy1"]; var t := m.get_tree()
@@ -112,6 +144,7 @@ static func screen(m: Main) -> void:
 	match Game.args.obrazovka:
 		"pruchod": _pruchod(m); return
 		"ovladace": Game.test = true; _ovladace(m); return
+		"dotyk": _dotyk(m); return
 		"ikony": Fotograf.ikony(m); return
 		"sceny": Fotograf.sceny(m); return
 		"zaver": k = Kniha.new(); k.start_ = "zaver"

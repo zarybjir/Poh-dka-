@@ -222,7 +222,7 @@ func _physics_process(dt: float) -> void:
 		rig.squash(-clampf(-pv * .02, .05, .25)); Zvuk.play("dopad", randf_range(.95, 1.05), -8 if pv > -9 else -3)
 		if pv < -8: L.dust(global_position, 5)
 	if is_on_floor() or _op > 0.0:
-		if dlouhy and _air > .15: dlouhy = false; if want and iv.length() > .1: skl = minf(SKL, Vector2(velocity.x, velocity.z).length() + .6); _skl_hit = []
+		if dlouhy and _air > .15: dlouhy = false; if (want or Game.mobil) and iv.length() > .1: skl = minf(SKL, Vector2(velocity.x, velocity.z).length() + .6); _skl_hit = []
 		_air = 0.0
 	_push(w, dt, ctl)
 	if ctl:
@@ -261,7 +261,7 @@ func _skluz(w: Vector3, dt: float, fl: bool, drepl: bool, want: bool) -> void:
 	if not fl and _coy <= 0.0: skl = 0.0; dlouhy = true; return      # sjel z hrany: letí dál
 	skl -= dt * (1.4 if L.slippery(global_position) else 5.5)
 	if w.length() > .3: dir = dir.slerp(w.normalized(), minf(1.0, dt * 3.2)).normalized() if dir.dot(w.normalized()) > -.95 else dir
-	if not want and not _low() or skl < 2.4 or is_on_wall() and get_wall_normal().dot(dir) < -.6: skl = 0.0; return
+	if not want and not _low() and not Game.mobil or skl < 2.4 or is_on_wall() and get_wall_normal().dot(dir) < -.6: skl = 0.0; return
 	if _low(): skl = maxf(skl, 3.5)
 	if Engine.get_physics_frames() % 4 == 0: L.dust(global_position - dir * .4, 2)
 	if skl > 4.0:
