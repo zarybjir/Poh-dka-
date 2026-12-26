@@ -132,7 +132,34 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$HOME/klic/zkouska.keystore"
           balicek/sestavit-android.sh
 
+      - name: Export pro emulátor
+        if: github.event_name == 'push'
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: zkouska
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: zkouska
+          ZKOUSKA: "1"
+          APK: zkouska.apk
+        run: |
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$HOME/klic/zkouska.keystore"
+          balicek/sestavit-android.sh
+
+      - name: Zkouška v emulátoru
+        if: github.event_name == 'push'
+        timeout-minutes: 20
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          balicek/zkouska-android.sh dist/zkouska.apk
+
       - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'push'
+        with:
+          name: zkouska-emulator
+          path: dist/zkouska
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: ztracene-barvy-android
           path: dist/ztracene-barvy-android.apk

@@ -24,6 +24,7 @@ static func verze() -> String:
 static func datum(v: String) -> String: return "%d. %d. %s, %s:%s" % [int(v.substr(6, 2)), int(v.substr(4, 2)), v.substr(0, 4), v.substr(8, 2), v.substr(10, 2)] if v.length() == 12 else v
 ## Řádek pro titul: číslo verze a co se děje.
 static func radek() -> String:
+	if Game.mobil: return "Zkušební verze pro Android"
 	var d := slozka()
 	if d == "": return ""
 	var s := "" if not FileAccess.file_exists(d + "/../stav.txt") else FileAccess.get_file_as_string(d + "/../stav.txt").strip_edges(); var t := "Verze " + verze()

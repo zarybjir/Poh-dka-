@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Spustí zkušební APK ($1) v emulátoru Androidu bez obrazovky, počká na výsledek dotykové zkoušky a uloží snímky do dist/zkouska/.
+set -uo pipefail
+A="$1"; D="$(cd "$(dirname "$0")/.." && pwd)/dist/zkouska"; mkdir -p "$D"; T="$ANDROID_HOME/cmdline-tools/latest/bin"; O="system-images;android-34;google_apis;x86_64"
+yes | "$T/sdkmanager" --install emulator platform-tools "$O" > "$D/sdk.log" 2>&1 || { tail -5 "$D/sdk.log"; exit 1; }
+echo no | "$T/avdmanager" create avd -n z -k "$O" -d pixel_6 --force > /dev/null
+"$ANDROID_HOME/emulator/emulator" -avd z -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$D/emulator.log" 2>&1 &
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
+timeout 240 adb wait-for-device; for _ in $(seq 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
+adb shell wm size 432x960; adb shell wm density 160; adb shell settings put global window_animation_scale 0
+adb install "$A" || exit 1
+adb logcat -c; adb shell am start -W -n "$(adb shell cmd package resolve-activity --brief cz.ztracenebarvy.hra | tail -1 | tr -d '\r')"
+for i in $(seq 40); do sleep 6; adb exec-out screencap -p > "$D/$(printf %02d "$i").png"; adb logcat -d > "$D/logcat.txt"; grep -q "stránku příběhu" "$D/logcat.txt" && break; done
+grep -iE "godot" "$D/logcat.txt" | grep -E "Vulkan|OpenGL|renderer|res://dot|ERROR|SCRIPT|SHADER|at:" | cut -c1-260 | head -80
+grep -E "FATAL|Fatal signal|ANR in" "$D/logcat.txt" | head
+! grep -qE "CHYBA|FATAL EXC|Fatal signal|SCRIPT ERROR|SHADER ERROR" "$D/logcat.txt" && grep -q "stránku příběhu" "$D/logcat.txt"

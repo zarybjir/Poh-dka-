@@ -23,7 +23,7 @@ static func label(tx: String, size := 40, col := INK, f: Font = null) -> Label:
 	return l
 static func outlined(l: Label, w := 10, c := Color(1, .97, .88)) -> Label: l.add_theme_constant_override("outline_size", w); l.add_theme_color_override("font_outline_color", c); return l
 static func button(tx: String, cb: Callable, size := 42) -> Button:
-	var b := Button.new(); b.text = tx; b.add_theme_font_size_override("font_size", size); b.custom_minimum_size = Vector2(0, 92)
+	var b := Button.new(); b.text = tx; b.add_theme_font_size_override("font_size", int(size * 1.14) if Game.mobil else size); b.custom_minimum_size = Vector2(0, 120 if Game.mobil else 92)
 	b.pressed.connect(func(): Zvuk.play("menu_ok"); cb.call()); b.focus_entered.connect(func(): Zvuk.play("menu_pohyb", 1, -8); wiggle(b)); b.mouse_entered.connect(func(): if not b.disabled: b.grab_focus()); return b
 static func wiggle(c: Control) -> void:
 	c.pivot_offset = c.size * .5; var t := c.create_tween(); t.tween_property(c, "scale", Vector2.ONE * 1.06, .07); t.tween_property(c, "scale", Vector2.ONE, .18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -62,19 +62,19 @@ static func settings(done: Callable) -> Control:
 			S[k] = (int(S[k]) + 1) % opts.size()
 			if k in ["pomoc_smer", "titulky", "vibrace", "cela_obrazovka", "aktualizace"]: S[k] = bool(S[k])
 			up.call(); Game.apply_settings())
-		up.call(); b.custom_minimum_size = Vector2(860, 78); v.add_child(b)
+		up.call(); b.custom_minimum_size = Vector2(860, 96 if Game.mobil else 78); v.add_child(b)
 	var vol := func(tx: String, k: String):
 		var b := button("", func(): pass, 36); var up := func(): b.text = "%s:  %s" % [tx, "●".repeat(roundi(S[k] * 5)) + "○".repeat(5 - roundi(S[k] * 5))]
 		b.pressed.connect(func():
 			S[k] = snappedf(S[k], .2) + .2
 			if S[k] > 1.01: S[k] = 0.0
 			up.call(); Game.apply_settings())
-		up.call(); b.custom_minimum_size = Vector2(860, 78); v.add_child(b)
+		up.call(); b.custom_minimum_size = Vector2(860, 96 if Game.mobil else 78); v.add_child(b)
 	if Game.hraci.size() == 1:
 		var kd: String = Game.hraci[0].h; var b := button("", func(): pass, 36); var up := func(): var i: int = Game.stupen(kd) + 1; b.text = "Obtížnost:  %s (%s)" % [Game.STUPNE[i], Game.STUPNE_OD[i]]
-		b.pressed.connect(func(): Game.save.vek[kd] = posmod(Game.stupen(kd) + 2, 4) - 1; up.call()); up.call(); b.custom_minimum_size = Vector2(860, 78); v.add_child(b)
+		b.pressed.connect(func(): Game.save.vek[kd] = posmod(Game.stupen(kd) + 2, 4) - 1; up.call()); up.call(); b.custom_minimum_size = Vector2(860, 96 if Game.mobil else 78); v.add_child(b)
 	vol.call("Hudba", "hudba"); vol.call("Zvuky", "zvuky"); vol.call("Hlas", "hlas")
 	ch.call("Obraz", "kvalita", ["úsporný", "krásný", "nejkrásnější"]); ch.call("Pomoc se směrem chůze", "pomoc_smer", ["vypnuto", "zapnuto"]); ch.call("Titulky", "titulky", ["vypnuto", "zapnuto"]); ch.call("Vibrace", "vibrace", ["vypnuto", "zapnuto"])
 	if not Game.mobil: ch.call("Celá obrazovka", "cela_obrazovka", ["vypnuto", "zapnuto"])
-	if Aktualizace.slozka() != "" or Game.args.has("obrazovka"): ch.call("Automatické aktualizace", "aktualizace", ["vypnuto", "zapnuto"])
+	if Aktualizace.slozka() != "" or Game.args.has("obrazovka") and not Game.mobil: ch.call("Automatické aktualizace", "aktualizace", ["vypnuto", "zapnuto"])
 	v.add_child(button("Hotovo", func(): Game.store(); Aktualizace.zjisti(); done.call())); return p

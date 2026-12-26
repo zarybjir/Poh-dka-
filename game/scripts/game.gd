@@ -66,15 +66,25 @@ func _process(dt: float) -> void:
 	if a > 14.5: n = maxf(.5, _sc - (.2 if a > 22.0 else .1))
 	elif a < 9.0 and _sc < top: n = minf(top, _sc + .1)
 	if absf(n - _sc) > .01: _scale(n)
-## Mobily neumějí spolehlivě změřit čas grafiky, proto se řídí počtem snímků. Rozlišení jen klesá, dokud hráč nezmění obraz v nastavení.
+## Mobily neumějí spolehlivě změřit čas grafiky, proto se řídí počtem snímků. Rozlišení klesne po dvou slabých měřeních za sebou.
+## Když to nepomůže, brzdí něco jiného: rozlišení se vrátí a zůstane.
+var tempo := ""              # poslední měření, ukazuje se v přestávce
+var _slabe := 0
+var _pred_f := 0.0
+var _pred_sc := 1.0
+var _dost := false
 func _mobil_tempo(dt: float) -> void:
-	if Hra.L == null or not is_instance_valid(Hra.L) or not Hra.L.ready_ or get_tree().paused or dt > .5: _gt = -2.0; _gn = 0; return
+	if Hra.L == null or not is_instance_valid(Hra.L) or not Hra.L.ready_: _gt = -4.0; _gn = 0; return      # po načtení se ještě připravují shadery
+	if get_tree().paused or dt > .5: _gt = minf(_gt, -1.0); _gn = 0; return
 	_gt += dt; if _gt < 0.0: return
 	_gn += 1
 	if _gt < 3.0: return
-	var f := _gn / _gt; _gt = 0; _gn = 0
-	if f < 50.0 and _sc > .45: _scale(maxf(.45, _sc - (.15 if f < 32.0 else .08)))
-	if args.has("tempo") or OS.is_debug_build(): print("tempo %.0f sn/s, rozlišení %.2f" % [f, _sc])
+	var f := _gn / _gt; _gt = 0; _gn = 0; tempo = "%.0f snímků/s, obraz %.0f %%" % [f, _sc * 100.0]
+	if _pred_f > 0.0:
+		if f < _pred_f * 1.06: _dost = true; _scale(_pred_sc)
+		_pred_f = 0.0
+	_slabe = _slabe + 1 if f < 50.0 else 0
+	if _slabe >= 2 and not _dost and _sc > .45: _slabe = 0; _pred_f = f; _pred_sc = _sc; _scale(maxf(.45, _sc - (.14 if f < 32.0 else .08)))
 ## Klepnutí na obrazovku mimo tlačítka: krátce stiskne akci.
 func tuk(a: String) -> void:
 	Input.action_press(a); await get_tree().process_frame; await get_tree().process_frame; Input.action_release(a)
@@ -205,7 +215,7 @@ func apply_settings() -> void:
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.screen_space_aa = [Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA, Viewport.SCREEN_SPACE_AA_SMAA][q]
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096][q], true)
 	if not test and not mobil and DisplayServer.get_name() != "headless": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if set_.cela_obrazovka else DisplayServer.WINDOW_MODE_WINDOWED)
-	if mobil: v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA; v.mesh_lod_threshold = [5.0, 3.0, 1.5][q]; _scale([.62, .78, 1.0][q]); RenderingServer.directional_shadow_atlas_set_size([1536, 2048, 2048][q], true); RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
+	if mobil: _dost = false; _pred_f = 0.0; _slabe = 0; v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA; v.mesh_lod_threshold = [5.0, 3.0, 1.5][q]; _scale([.62, .78, 1.0][q]); RenderingServer.directional_shadow_atlas_set_size([1536, 2048, 2048][q], true); RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
 	settings_changed.emit()
 ## Bonusy: klíč, název, obrázek, potřebné stránky, cena v kapkách (0 = jen stránky), druh (prep = přepínač, hra = spustí se), popis.
 const BONUSY := [
