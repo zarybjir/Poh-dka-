@@ -9,7 +9,7 @@ Letecká hra nad skutečnými horami a městy pro Lenovo Legion Go S se systéme
 - Vzlety a přistání na letištích i na letadlové lodi, záznam letu a denní výzva.
 - Čtrnáct časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
 - Akrobacie s rozpoznáním prvků a násobičem bodů.
-- Pět letadel, vylepšení a zbarvení.
+- Šest letadel, vylepšení a zbarvení.
 - Lety v mracích se skutečnou ztrátou viditelnosti, turbulencí a námrazou.
 - Počasí, denní doba, turbulence, stoupavé proudy, přetížení a fotorežim.
 
@@ -17,6 +17,10 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **RX-1 „Rorýs“.** Nový nadzvukový letoun, v hangáru je k dispozici od začátku. Letí kolem 2 000 km/h, s posílením přes 2 500 km/h. Křídla se při posílení složí dozadu, dvě hlavně střílejí lasery.
+- **Opravný robot Šroubek.** Při poškození Rorýse vyleze z trupu, dojde k průstřelům, zavaří je a uhasí požár. Jeho stav je vidět vlevo dole.
+- **Pocit rychlosti.** Proudnice vzduchu kolem letounu, kamera reagující na zrychlení, oblak páry a třesk při překročení rychlosti zvuku.
+- **Skály a stromy.** Nové textury skalních stěn s puklinami a vrstvami. Stromy a keře už nerostou na srázech, drží se říms a mírnějších svahů.
 - **Tažení.** Nová položka v hlavní nabídce pro jednoho i dva hráče. Mapa oblasti je rozdělená na jedenáct úseků s frontou, která se posouvá podle výsledků bitev. Protivník mezitím chystá vlastní útoky, takže se před každým letem volí mezi útokem a obranou. Letiště dodávají letouny, sklady a údolí zásoby, stanice odhalují záměry protivníka. Ubíhají dny, mění se počasí i roční období. Sedm oblastí, tři obtížnosti, postup se ukládá po každé bitvě.
 - **Vzlet a přistání.** Letiště v horských údolích a letadlová loď s brzdicími lany a katapulty. Podvozek se vysouvá sám, sestup ukazují světla u dráhy, po dosednutí přijde hodnocení. Zastavení na dráze opraví letoun a doplní rakety i během mise. Šest nových misí a volba začátku na dráze ve volném letu.
 - **Záznam letu.** Po letu i v pauze se dá celý let přehrát z filmových kamer, zpomalit, přetočit nebo si kameru vést ručně. Poslední sestřel mise se ukáže zpomaleně i s výbuchem a odletujícími kusy, dá se to vypnout v nastavení.
@@ -63,7 +67,7 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 - Ostřejší obraz: rozmazání při rychlosti je vypnuté a dá se zapnout v nastavení.
 - Rychlost u země: keře a balvany kolem trati, širší záběr, svist při minutí skal, tříšť nad hladinou. Tratě v kaňonech vedou níž.
 - Čitelnější nabídky, popisky cílů a obrazovka s výsledkem. Vzducholoď s viditelným opláštěním.
-- Budíky v kabině všech pěti letadel ukazují skutečné hodnoty: rychlost, výšku, umělý horizont, kurz, stoupání, otáčky, přetížení, stav letounu a další. Řídí se zvolenými jednotkami. Pohled z kabiny přepíná kříž vpravo.
+- Budíky v kabině všech letadel ukazují skutečné hodnoty: rychlost, výšku, umělý horizont, kurz, stoupání, otáčky, přetížení, stav letounu a další. Řídí se zvolenými jednotkami. Pohled z kabiny přepíná kříž vpravo.
 - Nové světlo: v zastíněných údolích je vidět do lesa i na skály a při přeletu ze stínu na slunce se obraz plynule přizpůsobí jako oko.
 - Světlo se odráží mezi stěnami údolí, slunce má teplejší tón a při pohledu proti němu oslní.
 - Na jezerech je za slabého větru méně pěny.
