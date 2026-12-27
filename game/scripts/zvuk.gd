@@ -78,6 +78,15 @@ func say(id: String) -> float:
 	if s and Game.set_.hlas > .01: _vo.stream = s; _vo.play(); return s.get_length() + .3
 	return est
 func hush() -> void: _vo.stop()
+## Jak moc má mluvčí právě otevřenou pusu (0 až 1), podle hlasitosti hlasu, který opravdu zní. -1 = nehraje žádná nahrávka.
+var _ust := 0.0
+var _ust_max := .1
+var _ust_f := -1
+func usta() -> float:
+	if not mluvi(): _ust = 0.0; return -1.0
+	var f := Engine.get_process_frames(); if f == _ust_f: return _ust
+	_ust_f = f; var i := AudioServer.get_bus_index("Hlas"); var v := db_to_linear(maxf(AudioServer.get_bus_peak_volume_left_db(i, 0), AudioServer.get_bus_peak_volume_right_db(i, 0)))
+	_ust_max = maxf(v, _ust_max * .997); var c := clampf((v / maxf(_ust_max, .002) - .08) / .6, 0.0, 1.0); _ust = lerpf(_ust, c, .65 if c > _ust else .4); return _ust
 func mluvi() -> bool: return _vo != null and _vo.playing
 func text(id: String) -> String: return texty.get(id, {}).get("text", id)
 func who(id: String) -> String: return texty.get(id, {}).get("kdo", "vypravec")

@@ -34,7 +34,7 @@ func setup() -> void:
 	enabled = false; _pl = Node3D.new(); add_child(_pl); _pl.rotation.y = -.785
 	for i in [-1, 1]: var c := CylinderMesh.new(); c.top_radius = .07; c.bottom_radius = .09; c.height = 2.9; var t_ := _mi(c, Color("8a5a34"), "drevo"); t_.position = Vector3(1.42 * i, 1.45, 0); _pl.add_child(t_)
 	var b := BoxMesh.new(); b.size = Vector3(2.7, 2.1, .05); var pl_ := MeshInstance3D.new(); pl_.mesh = b; pl_.material_override = Fx.glow_mat(Color(1, .90, .66), .95, false); pl_.position.y = 1.65; _pl.add_child(pl_)
-	solid(Vector3(2.0, 2.2, .5), Vector3(0, 1.1, 0)).rotation.y = -.785; var tm := StandardMaterial3D.new(); tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; tm.albedo_color = Color(.16, .09, .20)
+	solid(Vector3(2.0, 2.2, .5), Vector3(0, 1.1, 0)).rotation.y = -.785; var tm := Fx.plna(Color(.16, .09, .20))
 	for i in 3:
 		var o := Node3D.new(); o.position = Vector3(0, 1.62, .06); o.scale = Vector3(1.75, 1.75, .03); _pl.add_child(o); var q := vec(V[i]); o.add_child(q); for w in q.find_children("*", "MeshInstance3D", true, false): w.material_override = tm; w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_st[i] = q; o.visible = false

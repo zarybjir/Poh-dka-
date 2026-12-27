@@ -2,9 +2,9 @@ class_name Stuha
 extends MeshInstance3D
 ## Rovná čára na zemi: nitka, rýha od brusle, nakreslený obrys. body jsou ve světových souřadnicích.
 var _im := ImmediateMesh.new()
-static var _m: StandardMaterial3D
+static var _m: ShaderMaterial
 static func nova(par: Node) -> Stuha:
-	if _m == null: _m = StandardMaterial3D.new(); _m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; _m.vertex_color_use_as_albedo = true; _m.vertex_color_is_srgb = true; _m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if _m == null: _m = ShaderMaterial.new(); _m.shader = preload("res://shaders/stuha.gdshader")
 	var q := Stuha.new(); q.mesh = q._im; q.top_level = true; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; q.material_override = _m; par.add_child(q); q.global_transform = Transform3D.IDENTITY; return q
 ## b2 = druhá barva pro střídání (kroucená příze); zuz = ke konci se zužuje.
 func kresli(b: Array, sir: float, c: Color, dy := .0, b2 := Color(0, 0, 0, 0), zuz := false) -> void:

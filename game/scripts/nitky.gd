@@ -6,7 +6,7 @@ var vys := 15.0
 var _t := randf() * 9.0
 static var _m: StandardMaterial3D
 static func mat() -> StandardMaterial3D:
-	if _m == null: _m = StandardMaterial3D.new(); _m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; _m.albedo_color = Color(1, .98, .92)
+	if _m == null: _m = Fx.plna(Color(1, .98, .92))
 	return _m
 ## Přiváže postavu za ruce a hlavu (nebo za body nit_*). n = počet nitek.
 static func na(par: Node, rig: Rig, n := 3, vyska := 15.0, h := 1.0) -> Nitky:

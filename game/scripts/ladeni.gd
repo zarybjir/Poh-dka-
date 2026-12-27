@@ -11,6 +11,7 @@ static func run(m: Main) -> void:
 	if Game.args.has("kolo"): m.get_tree().create_timer(1.0).timeout.connect(func(): l.player.set_physics_process(false); l.player.pal = .5)
 	if Game.args.has("nacrty"): for q in l.things: if q is Nacrt: if q.done: q._undo()
 	if Game.args.has("nacrty"): for q in l.things: if q is Nacrt: q.live(false)      # všechny náčrty rovnou obarvené
+	if Game.args.has("nacrty"): for q in l.things: if q is KVybarveni: q.bar = q.p.barvy[l.things.filter(func(o): return o is KVybarveni).find(q) % q.p.barvy.size()]; q._vzhled()
 	if Game.args.has("vynech"): for q in l.things.duplicate(): if q.get_script().get_global_name() == Game.args.vynech: l.things.erase(q); q.queue_free()      # --vynech=Hledac: bez věcí téhle třídy
 	if Game.args.has("bez_hud"): l.hud.root.visible = false
 	if Game.args.has("odstup"): l.cam.dist = float(Game.args.odstup); l.cam.odst = l.cam.dist

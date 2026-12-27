@@ -77,8 +77,9 @@ func _process(dt: float) -> void:
 		"smutny":
 			r("hlava", Vector3(.4 + s * .03, 0, s * .06)); r("telo", Vector3(.12, 0, 0)); r("ruka_l", Vector3(.05, 0, .08)); r("ruka_p", Vector3(.05, 0, -.08))
 	if talk > 0.0:
-		talk -= dt; r("hlava", Vector3(sin(_t * 9.0) * .07, sin(_t * 3.1) * .12, sin(_t * 5.0) * .05) + look); r("ruka_p", Vector3(-.9 + sin(_t * 4.0) * .3, 0, -.3)); r("predlokti_p", Vector3(-.9, 0, 0)); r("celist", Vector3(.18 + .18 * sin(_t * 16.0), 0, 0))
-		if n.has("usta"): n.usta.scale.y = .6 + .7 * absf(sin(_t * 13.0))
+		talk -= dt; r("hlava", Vector3(sin(_t * 9.0) * .07, sin(_t * 3.1) * .12, sin(_t * 5.0) * .05) + look); r("ruka_p", Vector3(-.9 + sin(_t * 4.0) * .3, 0, -.3)); r("predlokti_p", Vector3(-.9, 0, 0)); var o := Zvuk.usta(); if o < 0.0: o = absf(sin(_t * 9.0)) if talk > .35 else 0.0      # pusa se hýbe podle hlasu; bez zvuku jen naznačí řeč
+		r("celist", Vector3(.02 + .36 * o, 0, 0))
+		if n.has("usta"): n.usta.scale.y = .35 + 1.05 * o
 	elif n.has("usta"): n.usta.scale.y = lerpf(n.usta.scale.y, 1.0, dt * 10.0)
 	if act != "":
 		act_t += dt; var k := clampf(act_t / act_len, 0, 1); fast = 30.0

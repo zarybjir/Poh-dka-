@@ -20,7 +20,7 @@ var _pl: MeshInstance3D
 var _bl := 0.0
 func setup() -> void:
 	enabled = false; _w = Node3D.new(); add_child(_w); _w.rotation.y = -.785; _w.scale = Vector3.ONE * .84; var c := CylinderMesh.new(); c.top_radius = 2.15; c.bottom_radius = 2.15; c.height = .04; c.radial_segments = 40; _pl = MeshInstance3D.new(); _pl.mesh = c; _pl.rotation.x = PI / 2; _pl.position.y = 1.9; _pl.material_override = Fx.glow_mat(Color(1, .84, .5), .9, false); _pl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _w.add_child(_pl)
-	var o := Node3D.new(); o.position = Vector3(0, .35, .1); o.scale = Vector3(2.3, 2.3, .06); _w.add_child(o); _s = Rig.new(L.player.kdo); o.add_child(_s); var br := Mats.model("stetec", true); br.rotation.x = 1.6; (_s.n.dlan_p if _s.n.has("dlan_p") else _s).add_child(br); var tm := StandardMaterial3D.new(); tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; tm.albedo_color = Color(.09, .05, .16)
+	var o := Node3D.new(); o.position = Vector3(0, .35, .1); o.scale = Vector3(2.3, 2.3, .06); _w.add_child(o); _s = Rig.new(L.player.kdo); o.add_child(_s); var br := Mats.model("stetec", true); br.rotation.x = 1.6; (_s.n.dlan_p if _s.n.has("dlan_p") else _s).add_child(br); var tm := Fx.plna(Color(.09, .05, .16))
 	for q in _s.find_children("*", "MeshInstance3D", true, false):
 		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var mt := q.get_active_material(0) as ShaderMaterial if q.mesh and q.mesh.get_surface_count() > 0 else null
 		if mt and mt.shader.resource_path.get_file() in ["vlna.gdshader", "model.gdshader", "lesk.gdshader"]: q.material_override = tm

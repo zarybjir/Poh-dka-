@@ -13,6 +13,7 @@ var _w := {}
 var hotovo := false
 var _o := 1.0
 const KX := 2.5
+const ODSTUP := 38.0       # ať je vidět celé slovo, obě ruce i padající písmena
 func setup() -> void:
 	enabled = false; c = L.floor_pos(Vector3(p.stred[0], 0, p.stred[1])); ar = p.r; visible = false; m = Node3D.new(); add_child(m); m.rotation = Vector3(-.38, -.785, 0); var s := "KONEC"
 	for i in 5: var q := Mats.model("pismeno_" + s[i], true); q.scale = Vector3(4.4, 4.4, 2.2); q.position = Vector3((i - 2) * KX, 0, 0); _latka(q); Mats.tint(q, _ink(Color("6d4fc4"))); m.add_child(q); _l.append(q)
@@ -25,16 +26,17 @@ static func _latka(q: Node) -> void: for g in q.find_children("*", "MeshInstance
 func vstan() -> void:
 	visible = true; L.herci.erase("vypravec"); m.position.y = -4.0; L.cam.shake = 1.0; Zvuk.play("balvan", .6); var tw := create_tween(); tw.tween_property(m, "position:y", 0.0, L.dl(2.0)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); await tw.finished; Zvuk.play("razitko"); L.cam.shake = .7
 func zacni() -> void:
-	_hp = 6; bezi = true; Zvuk.music("konec"); L.hud.boss(1.0); L.cam.odst = 35.0
+	_hp = 6; bezi = true; Zvuk.music("konec"); L.hud.boss(1.0); L.zoom = ODSTUP
 	for i in 2: var r := RukaBoj.new(); r.L = L; r.k = self; L.add_child(r); r.global_position = c + Vector3([-5, 5][i], 9, 0); r._g = c + Vector3([-4, 4][i], 0, 2); r.setup([1.0, -1.0][i]); L.enemies.append(r); ruce.append(r)
 func zasah() -> void: _hp -= 1; L.hud.boss(_hp / 6.0); _o = .1; for q in _l: var tw := create_tween(); tw.tween_property(q, "position:z", -.5, .08); tw.tween_property(q, "position:z", 0.0, .5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-func ruka_pryc() -> void: if ruce.all(func(r): return r.dead): bezi = false; L.hud.boss(0.0); L.cam.focus = null; L.set_flag("ruce", true)
+func ruka_pryc() -> void: if ruce.all(func(r): return r.dead): bezi = false; L.hud.boss(0.0); L.cam.focus = null; L.zoom = 0.0; L.set_flag("ruce", true)
 func tick(dt: float) -> void:
 	if not visible: return
 	_o = lerpf(_o, 0.02 if fmod(t, 4.3) < .13 else 1.0, 1.0 - exp(-dt * 9.0)); for k in ["vicko_l", "vicko_p"]: if _w[k]: _w[k].rotation.x = 1.2 * (1.0 - _o)
 	var d := oci.to_local(pl().global_position).normalized(); for k in ["zornice_l", "zornice_p"]: if _w[k]: _w[k].position = Vector3(d.x * .12, d.y * .10, _w[k].position.z)
 	for i in _l.size(): _l[i].position.y = absf(sin(t * 1.6 + i * .5)) * .07; _l[i].rotation.z = sin(t * 1.1 + i) * .02
 	if bezi and not L.talking:
+		L.zoom = ODSTUP
 		var s := Vector3.ZERO; for h in L.hraci: s += h.global_position / L.hraci.size()
 		L.cam.focus = s.lerp(global_position + Vector3.UP * 1.5, .42)
 		_pis -= dt

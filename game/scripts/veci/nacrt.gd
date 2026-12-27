@@ -56,7 +56,13 @@ func painted(q: Hrac) -> void:
 	if r[0] == "": return
 	live(true, r[0])
 	if r[1] == "" and st != "": L.hud.mix(r[0], Game.Z_CEHO[r[0]][0], Game.Z_CEHO[r[0]][1])
-	if r[0] != p.barva and st == "" and Game.diff == 0: L.wrong(self)
+	if r[0] != p.barva and st == "":
+		if Game.diff == 0: L.wrong(self)
+		_porad()
+## Vznikla jiná věc, než kterou místo potřebuje: Jiskra zopakuje radu, která k náčrtu patří.
+func _porad() -> void:
+	var id: String = p.get("id", ""); if id == "" or L.rychle(): return
+	for q in L.things: if q is Napoveda and q.p.get("nez", "") == id and not q.p.get("tise", false): await get_tree().create_timer(1.2, false).timeout; if bar != p.barva and not L.talking: L.jiskra_say(q.p.veta)
 var _kdo: Hrac             # kdo na prázdný náčrt dal první barvu
 ## Vrátí věc do stavu, v jakém ji hráč našel (piják).
 func znovu() -> void:

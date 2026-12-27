@@ -1,12 +1,14 @@
 class_name Fx
 ## Efekty: kapky barvy, prach, svítící materiály, vodní sloupec, vítr.
 static var _g := {}
+## Neprůhledná plocha s vlastní barvou, na kterou nepůsobí světlo ani stín. Svítí přes EMISSION: neprůhledný materiál s režimem UNSHADED byl na Legion Go S černý a blikal.
+static func plna(c: Color, e := 1.0) -> StandardMaterial3D:
+	var s := StandardMaterial3D.new(); s.albedo_color = Color.BLACK; s.specular_mode = BaseMaterial3D.SPECULAR_DISABLED; s.emission_enabled = true; s.emission = Color(c.r, c.g, c.b); s.emission_energy_multiplier = e; return s
 static func glow_mat(c: Color, e := 1.5, add := true) -> StandardMaterial3D:
 	var k := str(c, e, add)
 	if not _g.has(k):
-		var s := StandardMaterial3D.new(); s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; s.albedo_color = Color(c.r, c.g, c.b, .85 if add else 1.0); s.emission_enabled = true; s.emission = c; s.emission_energy_multiplier = e - .5
-		if add: s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; s.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		_g[k] = s
+		if not add: _g[k] = plna(c); return _g[k]
+		var s := StandardMaterial3D.new(); s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; s.albedo_color = Color(c.r, c.g, c.b, .85); s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; s.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; _g[k] = s
 	return _g[k]
 static var _pm := {}
 static func pmat(kind: String) -> ShaderMaterial:

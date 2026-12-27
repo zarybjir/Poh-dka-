@@ -13,11 +13,11 @@ func build() -> void:
 	for i in 5: kap([[-25 + i * 1.8, .5 + sin(i * 1.4) * 1.1, 0.0], [-13 + i * 1.9, .5 - sin(i * 1.4) * 1.1, 0.0]])
 	dej(Kasna, -1.4, -1.8, {"dosah": 3.2}); kulisa("svicen", -31, -2.4); kulisa("knihy_stoh", -29.4, -2.4) if Mats.has("knihy_stoh") else null
 	_stul(); kulisa("trun", 67.2, 4.4, {"rot": -90}); kulisa("svicen", 9, -5.2); kulisa("svicen", 16.4, -5.2); kulisa("svicen", 41, -3.4); kulisa("svicen", 45, -3.4); kulisa("svicen", 41, 3.4); kulisa("svicen", 45, 3.4)
-	dej(Napoveda, 10, .5, {"veta": "u53_pecete", "nez": "mel&dl&ko"}); dej(Napoveda, 31, .5, {"veta": "u53_most", "nez": "p1"}); dej(Napoveda, 48.4, .5, {"veta": "u53_boss", "vzdy": true, "r": 2.6, "nez": "boss"})
+	dej(Napoveda, 10, .5, {"veta": "u53_pecete", "nez": "mel&dl&ko"}); dej(Napoveda, 31, .5, {"veta": "u53_most", "nez": "p1", "vzdy": true}); dej(Napoveda, 48.4, .5, {"veta": "u53_boss", "vzdy": true, "r": 2.6, "nez": "boss"})
 	ml = dej(Melodie, 11, -4.6, {"model": "zaba", "skupina": "z", "id": "mel", "tony": [[0, 1, 2], [0, 2, 1, 3], [0, 2, 3, 1, 0, 3]]}); for i in Hra.diff(3, 4, 4): dej(Zvonek, 9.6 + i * 1.7, -2.4, {"ton": i, "skupina": "z", "model": "zvonek"})
 	_keep_r.append([Vector2(19.4, -4), 3.2]); _keep_r.append([Vector2(22.6, -4), 3.2]); lt = dej(Loutka, 21, -4, {"id": "dl", "zona": [8, -2, 26, 6], "jeviste": [17.4, -5.7, 24.4, -2.5], "start": [18.2, -4.0], "hvezda": [23.7, -4.0], "zrcadlo": Game.diff == 2, "ploty": [[20.0, -5.7, 20.35, -2.5]] if Game.diff < 2 else [[19.6, -5.7, 19.95, -2.5], [22.2, -5.7, 22.5, -2.5]], "kaluze": [[21.6, -5.7, 22.4, -4.3]] if Game.diff == 0 else [[21.5, -5.7, 22.3, -2.5]] if Game.diff == 1 else [[20.6, -5.7, 21.4, -2.5]]})
 	ko = dej(Nosit, 15.5, 7.2, {"model": "koruna"}); so = dej(Sokl, 22, 3.8, {"chce": "koruna", "id": "ko"}); dej(Brana, 26.6, .5, {"kdyz": "mel&dl&ko"})
-	dej(Kalisek, 29.6, -2.8, {"barva": "r"}); dej(Kalisek, 31.4, -2.8, {"barva": "y"}); dej(Kalisek, 33, -2.8, {"barva": "b"}); dej(Nacrt, 33.6, .5, {"barva": "y", "delka": 6.8, "id": "p1"})
+	dej(Kalisek, 29.6, -2.8, {"barva": "r"}); dej(Kalisek, 31.4, -2.8, {"barva": "y"}); dej(Kalisek, 33, -2.8, {"barva": "b"}); dej(Nacrt, 33.6, .5, {"barva": "y", "delka": 6.8, "id": "p1", "ukaz": Game.diff < 2})
 	dvere_spolu(43.5, .5); dej(Kasna, 42.0, -2.0, {"dosah": 3.6}); tr = dej(Truhla, 30.8, 3.2, {"obsah": "pismeno", "cislo": 2})
 	nepritel("kanka", 13, 2); nepritel("letavka", 18, 1); nepritel("kalamarnik", 17, 4, {"od": 1}); nepritel("kanka", 10, 4, {"od": 1}); nepritel("letavka", 31, 1, {"od": 1}); nepritel("kanka", 42, 1.4); nepritel("pichlous", 44, 2, {"od": 1, "trasa": [[41, 2], [45, 2]]})
 	rada_kapek(0, .5, 7, .5, 4); rada_kapek(10, .5, 24, .5, 6); rada_kapek(35, .5, 39, .5, 3); rada_kapek(41, .5, 45, .5, 3)
@@ -106,4 +106,6 @@ func zk_konec() -> void:
 	boss_._sh.visible = false; boss_.colorize(); herci["kankal"] = boss_.rig; boss_.rig.global_position = Vector3(68.4, 2.2, -1.0); set_meta("ka_nit", Nitky.na(self, boss_.rig, 3, 15.0, 1.2)); kon.visible = true; kon.enabled = false; cam.odst = 35.0; _pismena(); while sok.size() < 2 or talking: await get_tree().physics_frame
 	zk_poloz()
 func zk_poloz() -> void: for i in 2: sok[i].place(pis[i])
+## Zkouška obrazu: souboj s rukama slova KONEC.
+func zk_ruce() -> void: boss_._sh.visible = false; boss_.colorize(); boss_.dead = true; _konec = true; kon.visible = true; kon.zacni()
 func zk_lou() -> void: lt._rek = true; lt._rekl = true; lt._q.x = 19.4

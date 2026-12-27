@@ -10,7 +10,7 @@ var _mt: StandardMaterial3D
 var _pl := []
 var _hit := []
 static func na(l: Level, stred: Vector3, vel: Vector2, za: float) -> Pruh:
-	var q := Pruh.new(); q.L = l; q.d = za; q.v = vel; l.add_child(q); q.global_position = stred; q._m = MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(vel.x, .02, vel.y); q._m.mesh = b; q._mt = Fx.glow_mat(Color(1, .35, .1), .9, false); q._mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; q._m.material_override = q._mt; q._m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; q._m.position.y = .05; q.add_child(q._m); return q
+	var q := Pruh.new(); q.L = l; q.d = za; q.v = vel; l.add_child(q); q.global_position = stred; q._m = MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(vel.x, .02, vel.y); q._m.mesh = b; q._mt = Fx.plna(Color(1, .35, .1)); q._mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; q._m.material_override = q._mt; q._m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; q._m.position.y = .05; q.add_child(q._m); return q
 func hori() -> bool: return t >= d
 func uvnitr(q: Vector3, o := 0.0) -> bool: var e := q - global_position; return absf(e.x) < v.x * .5 + o and absf(e.z) < v.y * .5 + o
 func _physics_process(dt: float) -> void:
