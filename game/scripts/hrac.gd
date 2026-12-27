@@ -55,6 +55,7 @@ var odrazu := 0
 var skl := 0.0             # rychlost skluzu po břiše, 0 = neklouže
 var dlouhy := false        # letí skokem ze skluzu
 var _skl_hit := []
+var kava := 0.0           # kolik sekund ještě běhá rychleji
 var bosa := 0.0           # kolik sekund ještě skáče naboso (výš)
 var _op := 0.0             # stojí na proudu vody
 var _bub: MeshInstance3D
@@ -196,6 +197,7 @@ var _pal_konec := -9      # tlačítko, které paletu zavřelo, už nic dalšíh
 func _exit_tree() -> void: Engine.time_scale = 1.0
 
 func _process(dt: float) -> void:
+	if kava > 0.0: kava -= dt
 	if bosa > 0.0:
 		bosa -= dt; if not Game.bonus("boty"): for k in ["bota_l", "bota_p"]: if rig.n.has(k): rig.n[k].visible = bosa <= 0.0
 	if _kr: _kr.visible = nosic == null
@@ -228,7 +230,7 @@ func _physics_process(dt: float) -> void:
 	if _grab: _grab_move(w); return
 	_skluz(w, dt, fl, drepl, want)
 	# rychlost
-	var sp := (CROUCH if crouch and fl else SPEED * (.88 if held else 1.18 if odraz > 0 and not fl else 1.0)); var tv := w * sp; var hv := Vector3(velocity.x, 0, velocity.z)
+	var sp := (CROUCH if crouch and fl else SPEED * (1.35 if kava > 0.0 else 1.0) * (.88 if held else 1.18 if odraz > 0 and not fl else 1.0)); var tv := w * sp; var hv := Vector3(velocity.x, 0, velocity.z)
 	var acc := (38.0 if fl else 0.0 if frozen else 20.0)      # kdo při scéně zrovna skáče, doletí
 	ice = fl and L.slippery(global_position)
 	if ice: acc = 5.0 if iv.length() > .1 else 2.2

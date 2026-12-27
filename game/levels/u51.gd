@@ -26,7 +26,7 @@ func build() -> void:
 	dej(Kasna, 27.6, -3.2, {}); dej(Kasna, 52, -2.6, {})
 	cp = Capicka.postav(self, 63, .6, {"id": "cap", "kdyz": "sv", "zona": [57, -5, 69, 5], "kola": [["r", "y", "g"], ["b", "o", "y", "g"], ["y", "g", "r", "o", "p"]][Game.diff], "barvy": ["r", "b", "y", "o", "p", ""] if Game.diff < 2 else ["r", "b", "y", "g", "", ""], "mista": [[59.4, -1.6], [66.8, 2.6], [59.2, 3.4], [66.6, -1.2], [63.2, 3.8], [63, .4]]})
 	for q in [["r", 57.9], ["b", 60.5], ["y", 63.1]]: ka[q[0]] = dej(Kalisek, q[1], -4.2, {"barva": q[0]})
-	sv = dej(Npc, 65.6, -3.4, {"model": "sova", "vyska": .9, "reci": ["sova_u51"], "samo": true, "az": "cap", "po": ["sova_ano2"], "da": "pismeno", "cislo": 1, "id": "had", "stripek": "u51", "dovetek": ["ji_0"]}); cp.npc = sv
+	sv = dej(Npc, 65.6, -3.4, {"model": "sova", "vyska": .9, "reci": ["sova_u51"], "samo": true, "az": "cap", "po": ["sova_ano2"], "da": "pismeno", "cislo": 1, "jde": "jde_sova", "id": "had", "stripek": "u51", "dovetek": ["ji_0"]}); cp.npc = sv
 	nepritel("kanka", 7, 2.4); nepritel("letavka", 30, 1); nepritel("kanka", 35, 2, {"od": 1}); nepritel("kalamarnik", 45, 1.6, {"od": 1}); nepritel("kanka", 45, 2.4, {"do": 0}); nepritel("letavka", 53, 1, {"od": 1}); nepritel("plivnik", 55, 3, {"od": 1}); nepritel("tlustokanka", 46, 2.4)
 	rada_kapek(0, .5, 3, .5, 3); kap([[11.6, .5], [14.4, 1.4, .8], [17.2, .5, 1.0], [20, -.4, 1.8], [22.8, .5, 2.0]]); rada_kapek(27, .5, 38, .5, 6); rada_kapek(42, .5, 47, .5, 4); rada_kapek(51, .5, 55, .5, 3); rada_kapek(58, .5, 63, .5, 4)
 	dej(Pismeno, 17.2, -2.6, {"cislo": 0, "y": 1.6}); tr = dej(Truhla, 61.5, 6.0, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 39, 3.8, {}); dej(Cil, 133, 1); dej(Kasna, 71, 2.8, {"dosah": 3.6}); dej(Kasna, 88.4, -1.8, {"dosah": 3.6})
@@ -36,7 +36,7 @@ func build() -> void:
 	# „Cukr, káva, limonáda“: mezi regály visí oči Vypravěče. Pod knihou se dá schovat i pohnout.
 	cu = dej(Cukr, 101, .5, {"zona": [92.4, -5, 110.6, 5], "zpet": [90.6, .5], "ukryty": UK, "oci": [3.0, 2.3, -3.0], "sleduj": true, "mer": 4.6}); rada_kapek(92, .5, 110, .5, 7)
 	for q in [[91.6, -5.4], [95.4, -5.4], [100, -5.4], [105.6, -5.4], [110, -5.4]]: kulisa("regal_knih", q[0], q[1], {"plocha": 2.4, "h": 2.0})
-	had = dej(Slovo, 113.6, -.9, {"slovo": "HAD", "cil": "HRAD", "id": "hrad", "model_z": "had_velky", "model_do": "hrad", "vec": [5.9, 0, 1.3], "vec_z": [5.6, -.2, 1.4], "mer_z": 1.0, "mer": 1.0, "pis": [.6, 3.4, -.6], "kol_do": _schody(), "po": func(): await rekni("u51_hrad"), "tajne": {"L": ["HLAD", Taj.hlad.bind(self, 112.6, 2.2)]}}); dej(Stranka, 108.4, 6.6, {"kdyz": "taj"}); dej(Napoveda, 113, 1.4, {"veta": "u51_had", "nez": "hrad", "vzdy": true})
+	had = dej(Slovo, 113.6, -.9, {"slovo": "HAD", "cil": "HRAD", "id": "hrad", "model_z": "had_velky", "model_do": "hrad", "vec": [5.9, 0, 1.3], "vec_z": [5.6, -.2, 1.4], "mer_z": 1.0, "mer": 1.0, "pis": [.6, 3.4, -.6], "kol_do": _schody(), "po": func(): await rekni("u51_hrad"), "tajne": {"L": ["HLAD", Taj.hlad.bind(self, 112.6, 2.2)], "S": ["SAD", Taj.sad.bind(self, 112.2, 2.0)]}}); dej(Nosit, 105.0, 3.4, {"model": "pismeno_S", "odstin": "ff7a4d"}); dej(Stranka, 108.4, 6.6, {"kdyz": "taj"}); dej(Napoveda, 113, 1.4, {"veta": "u51_had", "nez": "hrad", "vzdy": true})
 	pr = dej(Nosit, 109.4, 6.0, {"model": "pismeno_R", "odstin": "ff7a4d"}); dej(Nosit, 111.2, -3.2, {"model": "pismeno_L", "odstin": "ff7a4d"})
 ## Vyhlídka na začátku: kaňon z regálů, věže z knih do oblak a na konci okno, ze kterého přilétají knihy.
 func _kanon() -> void:

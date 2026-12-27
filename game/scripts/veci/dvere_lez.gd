@@ -8,7 +8,7 @@ var _rek := false
 func setup() -> void:
 	enabled = false; var s: float = p.get("sir", 1.7)
 	for i in 2:
-		var z := -s if i == 0 else s; var q := model("dvere_barevne", true); q.position = Vector3(0, 0, z); q.rotation.y = -PI / 2; q.scale = Vector3(s * 2.0 / 4.24, .95, 1.0); var b: Node3D = q.find_child("barva", true, false); Mats.tint(b, Hra.c(p.barvy[i])); var ic := L.icon(self, p.barvy[i], 3.4); ic.position.z = z
+		var z := -s if i == 0 else s; var q := model("dvere_barevne", true); Mats.pruhledna(q); q.position = Vector3(0, 0, z); q.rotation.y = -PI / 2; q.scale = Vector3(s * 2.0 / 4.24, .95, 1.0); var b: Node3D = q.find_child("barva", true, false); Mats.tint(b, Hra.c(p.barvy[i])); var ic := L.icon(self, p.barvy[i], 3.4); ic.position.z = z
 		_d.append([q, b]); _k.append(solid(Vector3(.5, 2.6, s * 1.45), Vector3(0, 1.3, z))); for o in [-1, 1]: solid(Vector3(.6, 2.8, s * .3), Vector3(0, 1.4, z + o * s * .86))
 func can_use(_q: Hrac) -> bool: return false
 func tick(_dt: float) -> void:

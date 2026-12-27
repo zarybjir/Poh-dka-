@@ -8,6 +8,7 @@ uniform float druh = 0.;     // 0 vlna, 1 inkoust, 2 plst bez pleteniny
 uniform float vrstva = 0.;
 instance uniform vec3 ka = vec3(0.); instance uniform vec3 kb = vec3(0., -.1, 0.); instance uniform vec3 kc = vec3(0., -.2, 0.);
 instance uniform vec4 b0 : source_color = vec4(1.); instance uniform vec4 b1 : source_color = vec4(1.);
+instance uniform float pruhledne = 0.;          // rozpíjí se před hrdinou (obří ruka, boss)
 instance uniform vec3 pol = vec3(.03, .03, .5);   // poloměr na začátku, na konci, kde končí rukáv
 varying float vt; varying vec3 wp; varying vec3 wn; varying vec3 lp; varying float va; varying vec3 nn;
 void vertex() {
@@ -19,6 +20,7 @@ void vertex() {
 	va = atan(UV.x, UV.y); lp = vec3(UV.x, 0., UV.y) * R + vec3(0., t * (length(kb - ka) + length(kc - kb)) * .5 + pol.x, 0.); POSITION = poloha(PROJECTION_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, wp);
 }
 void fragment() {
+	if (pruhledne > .5 && !IN_SHADOW_PASS && pruhled_stena(wp, CAMERA_POSITION_WORLD, FRAGCOORD.xy)) discard;
 	bool kuze = vt > pol.z; vec3 a = kuze ? b1.rgb : b0.rgb; float ao = 1., dal = length(fwidth(lp)); nn = NORMAL; vec3 e = vec3(0.); float nv = clamp(dot(NORMAL, VIEW), 0., 1.);
 	if (druh > .5 && druh < 1.5) { vec3 r = normalize((INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.)).xyz); e = okoli(r, 1.) * (.16 + .84 * pow(1. - nv, 4.)) * .85; a *= .75; }
 	else {

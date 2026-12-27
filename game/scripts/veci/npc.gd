@@ -63,6 +63,7 @@ func dokresli() -> void:
 	if _wi: _wi.visible = false
 	for c in get_children(): if c.has_meta("bublina"): c.visible = false
 	if p.has("pred") and not _pred: _pred = true; for k in p.pred: await L.rekni(k, self)
+	if L.get_flag("pr_" + str(p.dokresli)) and L.hud._vyk: L.hud.vykres(""); Zvuk.play("vytrzena_stranka", 1.2); await L.cekej(.55)
 	var ok: bool = await L.hud.dokresli(p.dokresli)
 	if ok:
 		ceka = false; hotova = true; L.zoom = 15.0; await L.cekej(.35)
@@ -88,7 +89,25 @@ func _finish() -> void:
 	if p.has("dovetek"): await L.talk(p.dovetek, self)
 	if p.get("da", "") == "klic": pl().keys += 1; Zvuk.play("klic"); L.fly_to_hud(global_position + Vector3.UP, "klic"); L.hud.refresh()
 	if p.get("da", "") == "pismeno": L.got_letter(p.get("cislo", 0), global_position + Vector3.UP)
-	flag(); await get_tree().create_timer(2.0, false).timeout; if is_instance_valid(rig): rig.pose = p.get("poza", "stoj")
+	flag()
+	if p.has("jde"): _odejdi(); return
+	await get_tree().create_timer(2.0, false).timeout; if is_instance_valid(rig): rig.pose = p.get("poza", "stoj")
+## Volná postava jde s dětmi dál (Pruvodce). jde = věta, kterou se přidá, nebo "".
+func _odejdi() -> void:
+	await get_tree().create_timer(.6, false).timeout; if not is_inside_tree() or L.finished: return
+	if p.jde != "": L.jiskra_pak(p.jde)
+	visible = false; enabled = false; set_meta("odesel", true); for c in get_children(): if c is AnimatableBody3D: c.collision_layer = 0
+	Pruvodce.prijmi(L, p.model, global_position, p.get("cepice", ""))
+## Než děti přijdou, postava přechází kolem svého místa. Když je uvidí, vrátí se a zamává. Kdo visí na nitkách nebo je zavřený, zůstává.
+var _px := 0.0
+var _pz := false
+func _prechazej(dt: float) -> void:
+	if done or nit != null or p.has("az") or p.get("stoji", false) or rig.pose == "spi" or p.has("poza"): return
+	var bl := near(6.5, 4.0); if bl and not _pz and near(6.0, 4.0): rig.play("mavnuti", .7)
+	_pz = bl; var c := 0.0 if bl else sin(t * .55 + position.x) * .85; var o := _px; _px = move_toward(_px, c, dt * (2.4 if bl else .8)); rig.position = Kamera.right() * _px; for q in get_children(): if q == _wi or q.has_meta("bublina"): q.position = Vector3(rig.position.x, q.position.y, rig.position.z)
+	var v := (_px - o) / maxf(dt, .001); rig.speed = clampf(absf(v) * .8, 0, .7)
+	if absf(v) > .05: rig.pose = "beh"; var r := Kamera.right() * signf(v); rig.rotation.y = lerp_angle(rig.rotation.y, atan2(r.x, r.z), .12)
+	elif rig.pose == "beh": rig.pose = "stoj"; rig.speed = 0.0
 func can_use(q: Hrac) -> bool: return not _busy and q.held == null and (ceka or p.has("reci")) and visible
 func use(_q: Hrac) -> void:
 	_busy = true
@@ -101,7 +120,8 @@ func use(_q: Hrac) -> void:
 	else: await L.talk(p.po if done and p.has("po") else p.reci, self)
 	if not done: L.set_flag("mluvil", true)
 	_busy = false
-func tick(_dt: float) -> void:
+func tick(dt: float) -> void:
+	if has_meta("odesel"): return
 	if p.has("kdyz"): var o := on(); if visible != o: visible = o; enabled = o; for c in get_children(): if c is AnimatableBody3D: c.collision_layer = 8 if o else 0
 	if not visible: return
 	if p.has("az") and not done and not _busy and not ceka and L.cond(p.az) and not L.talking:
@@ -109,6 +129,7 @@ func tick(_dt: float) -> void:
 		else: _busy = true; await _finish(); _busy = false
 	if hraje and not done and not _busy and L.cond(p.hra) and not L.talking: hraje = false; _busy = true; await _finish(); _busy = false
 	if ceka and not _busy and near(6.0): L.rada("dok_rada", id)
+	_prechazej(dt)
 	if near(5.0, 3.0) and p.get("otaci", true) and rig.pose != "spi": var d := pl().global_position - global_position; rig.rotation.y = lerp_angle(rig.rotation.y, atan2(d.x, d.z), .06)
 	if p.get("samo", false) and not _said and not ceka and near(3.2) and not _busy and pl().is_on_floor():
 		_said = true; _busy = true; await L.talk(p.reci, self); _busy = false; L.set_flag("mluvil", true)

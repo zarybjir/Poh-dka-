@@ -1,7 +1,7 @@
 class_name Pismeno
 extends Vec
-## Zlaté písmeno, cislo 0..2 v rámci úrovně.
-func setup() -> void: m = model("pismeno_" + str(Hud.LET(L.id, p.get("cislo", 0)))); m.position.y = .35
+## Zlatá slabika, cislo 0..2 v rámci úrovně.
+func setup() -> void: m = model(Zlata.model(L.id, p.get("cislo", 0))); m.scale = Vector3.ONE * 1.25; m.position.y = .35
 func tick(_dt: float) -> void:
 	if not enabled: return
 	if p.has("kdyz") and not on(): visible = false; return

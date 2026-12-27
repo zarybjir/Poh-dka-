@@ -35,6 +35,8 @@ func build() -> void:
 	rada_kapek(0, .5, 6, .5, 4); rada_kapek(15, .5, 27, .5, 5); rada_kapek(31, .5, 33, .5, 2); kap([[37, .5], [40.8, .5], [44.5, .5]]); rada_kapek(50, .5, 58, .5, 4); rada_kapek(70, 1, 77, 1, 4); rada_kapek(82, .5, 87, .5, 3); kap([[41, -2.4], [40.6, -3.4]])
 	dej(Pismeno, 41, -3.4, {"cislo": 0}); dej(Pismeno, 73.4, 4.2, {"cislo": 1}); tr = dej(Truhla, 90.8, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 14.2, 5.0, {}); dej(Cil, 134.6, .4); dej(Kasna, 82.4, 2.6); dej(Kasna, 129, 2.2, {"dosah": 3.4}); dej(Stranka, 111.5, 4.0, {"y": 8.0}); dej(Plosina, 111.5, 4.0, {"model": "plosina_kamen", "y": 8.0, "meritko": .8})
 	la = dej(Stoupa, 92, 0, {"start": [93.5, -1, 1.9], "cil": [127, 0, 2.4], "zpet": [90, .5], "y0": -.8, "y1": 12.4, "plocha": [80, -26, 146, 26], "id": "lava"}); for i in 11: if i % 2: kap([[93.5 + i * 3, SCH[i] + 2, 2.0 + i]])
+	# hravé slovo: nic neřeší, ale každé písmeno s ním udělá něco jiného
+	dej(Slovo, 32.6, -2.4, {"slovo": "LÁVA", "cil": "LÁVA", "id": "hrave", "pis": [0, 2.3, 0], "tajne": {"K": ["KÁVA", Taj.kava.bind(self)], "H": ["HLAVA", Taj.hlava.bind(self)], "S": ["SLÁVA", Taj.slava.bind(self)]}}); dej(Nosit, 30.6, 2.3, {"model": "pismeno_K", "odstin": "ff7a4d"}); dej(Nosit, 32.0, 2.4, {"model": "pismeno_H", "odstin": "ff7a4d"}); dej(Nosit, 33.4, 2.3, {"model": "pismeno_S", "odstin": "ff7a4d"}); dej(Napoveda, 32.6, -1.0, {"veta": "hrave_1", "nez": "_hrave", "r": 2.6})
 func _process(dt: float) -> void:
 	super(dt)
 	if not _sv and player and u(Vector3(50, 0, .5), 1.8) and not talking: _sv = true; _rozsvit()

@@ -9,4 +9,4 @@ func tick(_dt: float) -> void:
 	m.position.y = 1.0 + sin(t * 1.8) * .07; m.rotation.z = sin(t * 1.3) * .08
 	if not _z and near(p.get("r", 2.4), 2.0) and pl().is_on_floor() and not L.talking: _z = true; _seber()
 func _seber() -> void:
-	L.set_flag("pr_" + str(p.k), true); L.scena(global_position + Vector3.UP * .5); L.hud.karta(Kresby.K[p.k].predloha); Zvuk.play("vytrzena_stranka", 1.1); await L.rekni("predloha"); L.hud.karta(""); L.konec_sceny(); L.burst(global_position + Vector3.UP, Color(1, .9, .5), 16, "hvezda"); visible = false
+	L.set_flag("pr_" + str(p.k), true); L.scena(global_position + Vector3.UP * .5); L.hud.karta(Kresby.K[p.k].predloha); Zvuk.play("vytrzena_stranka", 1.1); await L.rekni("predloha"); L.hud.karta(""); L.hud.vykres(Kresby.K[p.k].predloha); L.konec_sceny(); L.burst(global_position + Vector3.UP, Color(1, .9, .5), 16, "hvezda"); visible = false

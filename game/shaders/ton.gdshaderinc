@@ -15,15 +15,18 @@ global uniform vec4 g_zrc;          // výška zrcadlené hladiny, 1 = zapnuto
 
 // Živý inkoust: x = barva, y = obtažená linka (0 = prázdná stránka), z = mokrý okraj linky, w = mokrý okraj barvy
 // Výhled na hrdinu: co je vysoké a stojí mezi kamerou a hráčem, má kolem něj průhled s rozpitým okrajem. 1 = tenhle bod vynechat.
-float pruhled1(vec3 wp, vec3 cam, vec4 h) {
-	if (h.w < .01 || wp.y < h.y + .8) return 0.;
-	vec3 v = h.xyz + vec3(0., .6, 0.) - cam; float l = length(v); v /= l; vec3 q = wp - cam; float a = dot(q, v); if (a > l - .9 || a < .1) return 0.;
+// bliz = od jaké vzdálenosti před hrdinou, dno = od jaké výšky nad jeho nohama. Stěny, terén a kulisy se rozpíjejí i těsně před ním, nesené a sebrané věci ne.
+float pruhled1(vec3 wp, vec3 cam, vec4 h, float bliz, float dno) {
+	if (h.w < .01 || wp.y < h.y + dno) return 0.;
+	vec3 v = h.xyz + vec3(0., .6, 0.) - cam; float l = length(v); v /= l; vec3 q = wp - cam; float a = dot(q, v); if (a > l - bliz || a < .1) return 0.;
 	return smoothstep(2.1, 1.2, length(q - v * a) * l / a);
 }
-bool pruhled(vec3 wp, vec3 cam, vec2 fc) {
-	float k = max(pruhled1(wp, cam, g_hrac), max(pruhled1(wp, cam, g_hrac2), pruhled1(wp, cam, g_hrac3))); if (k <= 0.) return false;
+bool pruhled_od(vec3 wp, vec3 cam, vec2 fc, float bliz, float dno) {
+	float k = max(pruhled1(wp, cam, g_hrac, bliz, dno), max(pruhled1(wp, cam, g_hrac2, bliz, dno), pruhled1(wp, cam, g_hrac3, bliz, dno))); if (k <= 0.) return false;
 	vec2 b = mod(floor(fc), 4.); float d = mod(b.x * 2. + b.y * 3. + floor(b.x * .5) + floor(b.y * .5) * 2., 4.) * 4. + mod(b.x + b.y * 2., 4.); return k * .94 > (d + .5) / 16.;
 }
+bool pruhled(vec3 wp, vec3 cam, vec2 fc) { return pruhled_od(wp, cam, fc, .9, .8); }
+bool pruhled_stena(vec3 wp, vec3 cam, vec2 fc) { return pruhled_od(wp, cam, fc, .4, .4); }
 vec4 inkoust(vec3 wp) {
 	if (g_malba_vse > .5) return vec4(1., 1., 0., 0.);
 	vec2 uv = (wp.xz - g_malba_rect.xy) * g_malba_rect.zw; vec2 q = texture(g_malba, uv).rg; float d = od_hrace(wp.xz); q = max(q, vec2(1.3 - d, 1.3 - d * .45));

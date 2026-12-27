@@ -24,6 +24,8 @@ func build() -> void:
 	dej(Pismeno, 14.6, 6.6, {"cislo": 0}); dej(Pismeno, 24.8, 5.0, {"cislo": 1}); for a in 3: dej(Srdicko, 58 + cos(a * TAU / 3 + 1.0) * 8.6, .5 + sin(a * TAU / 3 + 1.0) * 8.6)
 	for q in [["r", 0.0], ["b", 1.0], ["y", 2.0], ["r", 3.0], ["b", 4.0], ["y", 5.0]]: var a: float = q[1] * TAU / 6 + PI / 6; dej(Kalisek, 58 + cos(a) * 7.0, .5 + sin(a) * 7.0, {"barva": q[0]})
 	boss_ = BossKankal.new(); boss_.L = self; boss_.p = {"r": 9.8, "stred": [58, .5], "hudba": "kankal"}; boss_.position = Vector3(60, 0, .5); enemies.append(boss_); dej(Cil, 60, 4.6, {"kdyz": "konec"}); kon = dej(Konec, 63.4, -5.4, {"stred": [58, .5], "r": 9.6}); dej(Stranka, 41, 3.0); dej(Napoveda, 41.4, .5, {"veta": "s53_13"})
+	# hravé slovo: nic neřeší, ale každé písmeno s ním udělá něco jiného
+	dej(Slovo, 3.2, -2.4, {"slovo": "KONEC", "cil": "KONEC", "id": "hrave", "pis": [0, 2.3, 0], "tajne": {"V": ["KONEV", Taj.konev.bind(self, 4.0, .2)]}}); dej(Nosit, 5.6, 1.9, {"model": "pismeno_V", "odstin": "ff7a4d"}); dej(Napoveda, 3.2, -1.0, {"veta": "hrave_1", "nez": "_hrave", "r": 2.6})
 ## Vyhlídka na začátku a po závěru: stůl, u kterého se kniha píše. Trůn stojí uprostřed moře inkoustu.
 func _stul() -> void:
 	for q in [[25.4, 7.6, 1.1], [39.8, 5.4, 1.1], [38.5, -10.5, 1.3], [47.2, 4.6, 1.0], [-6.5, -5.5, 1.3]]: Zar.lodka(self, q[0], q[1], Psaci.MORE, q[2], q[0])

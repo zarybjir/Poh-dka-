@@ -34,7 +34,7 @@ func page() -> void:
 	for i in range(1, 4):
 		var id := "u%d%d" % [w + 1, i]; var un := Game.unlocked(id); var done: bool = Game.save.hotovo.has(id); var b := Button.new(); b.position = Vector2(915, y); b.size = Vector2(765, 262); b.disabled = not un; for e in [["normal", "karta"], ["focus", "karta_f"], ["hover", "karta_f"], ["pressed", "karta_f"], ["disabled", "tlac_v"]]: b.add_theme_stylebox_override(e[0], Ui.box(e[1], 36, 16))
 		_bk.add_child(b); b.add_child(_pic(id, Rect2(14, 14, 330, 230), done)); var l := Ui.label("%d.  %s" % [i, NAMES[id]] if un else "?", 37); l.add_theme_constant_override("line_spacing", -14); l.position = Vector2(356, 22); l.size = Vector2(395, 104); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; b.add_child(l)
-		var got: Array = Game.save.pismena.get(id, []); for k in 3: var t := Ui.icon("pismeno_" + Hud.LET(id, k), 88); t.position = Vector2(356 + k * 92, 144); t.modulate = Color.WHITE if (k in got or float(k) in got) else Color(.25, .2, .3, .28); b.add_child(t)
+		var got: Array = Game.save.pismena.get(id, []); for k in 3: var t := Ui.icon(Zlata.model(id, k), 88); t.position = Vector2(356 + k * 92, 144); t.modulate = Color.WHITE if (k in got or float(k) in got) else Color(.25, .2, .3, .28); b.add_child(t)
 		if not un: var z := Ui.icon("zamek", 130); z.position = Vector2(118, 66); b.add_child(z)
 		b.focus_entered.connect(func(): Zvuk.play("menu_pohyb", 1, -6); Ui.wiggle(b)); b.mouse_entered.connect(func(): if not b.disabled: b.grab_focus()); b.pressed.connect(func(): if not _busy: Zvuk.play("menu_ok"); Main.I.play(id)); y += 278
 		if un and (first == null or not done and Game.save.hotovo.has("u%d%d" % [w + 1, i - 1])): first = b
@@ -79,7 +79,7 @@ func kapitola() -> void:
 	for i in range(1, 4):
 		var id := "u%d%d" % [w + 1, i]; var r := Control.new(); r.position = Vector2(935, y); r.size = Vector2(730, 190); r.pivot_offset = Vector2(150, 95); r.scale = Vector2.ZERO; _bk.add_child(r); r.add_child(_pic(id, Rect2(0, 0, 280, 186), true)); var l := Ui.label(NAMES[id], 40); l.position = Vector2(300, 0); l.size = Vector2(430, 100); l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.add_child(l)
 		var got: Array = Game.save.pismena.get(id, [])
-		for q in 3: var t := Ui.icon("pismeno_" + Hud.LET(id, q), 74); t.position = Vector2(300 + q * 80, 104); t.modulate = Color.WHITE if (q in got or float(q) in got) else Color(.25, .2, .3, .28); r.add_child(t)
+		for q in 3: var t := Ui.icon(Zlata.model(id, q), 74); t.position = Vector2(300 + q * 80, 104); t.modulate = Color.WHITE if (q in got or float(q) in got) else Color(.25, .2, .3, .28); r.add_child(t)
 		st.append(r); y += 206
 	var b := Ui.button("Další kapitola", func(): Main.I.book(w + 1)); b.position = Vector2(1130, 950); b.visible = false; _bk.add_child(b)
 	await get_tree().create_timer(.9).timeout; if tk != _tok: return

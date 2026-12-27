@@ -24,7 +24,7 @@ func build() -> void:
 	dej(Pismeno, 13, -9.2, {"cislo": 0}); dej(Pismeno, 44.3, -13.5, {"cislo": 1, "znak": "U"}); dej(Truhla, 36.6, -3.8, {"obsah": "pismeno", "cislo": 2, "kdyz": "dl"}); dej(Srdicko, 48.6, -17.8)
 	boss_ = BossKanka.new(); boss_.L = self; boss_.p = {"r": 8.4}; boss_.position = Vector3(62, 0, -23.5); enemies.append(boss_); dej(Srdicko, 60, -31.2); dej(Srdicko, 60, -15.8)
 	dej(Brana, 68.8, -23.5, {"kdyz": "boss"}); dej(Cil, 75, -23.5, {"kdyz": "volna"}); dvere_spolu(43, -6, [0, -1], {"sirka": 4.0}); dej(Stranka, 48, -13)
-	dej(Predloha, 41.2, -20.6, {"k": "u13"}); dej(Utikac, 7, -2.2, {"mista": [[7, -2.3], [19.5, -6.2], [36.4, 3.6], [44.6, -5.4], [45.4, -29.6]]})
+	dej(Predloha, 43.8, -21.2, {"k": "u13"}); dej(Utikac, 7, -2.2, {"mista": [[7, -2.3], [19.5, -6.2], [36.4, 3.6], [44.6, -5.4], [45.4, -29.6]]})
 func _process(dt: float) -> void:
 	super(dt)
 	if not _po and get_flag("boss") and u(Vector3(70.6, 0, -23.5), 1.6) and not talking: _po = true; _scena()

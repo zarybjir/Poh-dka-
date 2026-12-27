@@ -22,6 +22,7 @@ uniform vec3 odstin_venku : source_color = vec3(.86, .95, .9);
 varying vec3 wp; varying vec3 wn;
 void vertex() { wp = VERTEX; wn = NORMAL; POSITION = poloha(PROJECTION_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, wp); }
 void fragment() {
+	if (!IN_SHADOW_PASS && pruhled_stena(wp, CAMERA_POSITION_WORLD, FRAGCOORD.xy)) discard;
 	vec3 a; vec3 n = normalize(wn); float ao = 1.; float zr = 0.; vec3 od = vec3(0.);
 	if (COLOR.r > .5) {  // vršek a převis
 		vec4 m = texture(mapa, (wp.xz - mapa_rect.xy) * mapa_rect.zw);

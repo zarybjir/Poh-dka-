@@ -20,7 +20,7 @@ func build() -> void:
 	for i in 2: var q := {"barva": "b", "start": T[i + 2], "id": "v%d" % (i + 1), "h": 2.6, "ikona_y": 2.6}; var x: float = [11.6, 19.6][i]; var z: float = [4.0, -4.2][i]; o.append(dej(Nacrt, x, z, q)); kap([[x, z, 2.6], [x, z, 3.4]])
 	dej(Brana, 23.5, .5, {"druh": "led", "kdyz": "o1&o2"})
 	ku = dej(Koulovacka, 38, .5, {"id": "kou", "zona": [32, -5, 43, 5], "snehulaci": [[41.6, -3.4], [41.9, 3.0], [38.2, -4.0]] if Game.diff > 0 else [[41.6, -3.4], [41.9, 3.0]], "hromady": [[34.6, .5], [37.6, 3.6]], "kdyz": "mluvil"}); ku.padla = func(g: Vector3) -> void: ko = pridej(Nosit, g.x, g.z, {"model": "koruna"}); Mats.glow(ko, .3)
-	pr = dej(Npc, 34.6, -3.4, {"model": "princezna", "vyska": 1.3, "samo": true, "chce": "koruna", "reci": ["princezna_1", "princezna_2"], "po": ["princezna_3"], "id": "pr", "stripek": "u43"}); dej(Brana, 43.6, .5, {"kdyz": "pr"}); dej(Kasna, 33.2, 2.6, {})
+	pr = dej(Npc, 34.6, -3.4, {"model": "princezna", "vyska": 1.3, "samo": true, "chce": "koruna", "reci": ["princezna_1", "princezna_2"], "po": ["princezna_3"], "jde": "jde_princezna", "id": "pr", "stripek": "u43"}); dej(Brana, 43.6, .5, {"kdyz": "pr"}); dej(Kasna, 33.2, 2.6, {})
 	nepritel("kanka", 13, 1.6); nepritel("letavka", 18, -1); nepritel("kalamarnik", 17, 2, {"od": 1}); nepritel("kanka", 21, 0, {"od": 1});
 	dej(Koule, 26, 3, {"model": "koule_snih", "trasa": [[26, -3], [26, 3]], "rychlost": 2.4, "od": 1}); dej(Koule, 30, -3, {"model": "koule_snih", "trasa": [[30, 3], [30, -3]], "rychlost": 2.2})
 	rada_kapek(0, .5, 7, .5, 4); rada_kapek(11, .5, 21, .5, 5); rada_kapek(25, .5, 31, .5, 4); rada_kapek(34, .5, 42, .5, 4); rada_kapek(67, .5, 73, .5, 4)
@@ -28,6 +28,8 @@ func build() -> void:
 	dej(Kalisek, 50, 4.6, {"barva": "r"}); dej(Kalisek, 50, -3.6, {"barva": "y"}); dej(Kalisek, 60, 4.6, {"barva": "y"}); dej(Kalisek, 60, -3.6, {"barva": "r"})
 	boss_ = BossKral.new(); boss_.L = self; boss_.p = {"r": 9.8, "stred": [55, .5]}; boss_.position = Vector3(57, 1.5, .5); enemies.append(boss_); dej(Brana, 66.4, .5, {"kdyz": "boss"}); dej(Cil, 76.4, .5, {"kdyz": "kam2"}); vis = dej(Visici, 72, .5, {"kolikaty": 1, "kdyz": "boss", "id": "kam2", "vety": ["d2_*", "d2_jiskra"]}); dej(Napoveda, 69.0, .5, {"veta": "visi_jiskra", "tise": true, "kdyz": "boss", "nez": "kam2", "r": 6.0}); dej(Stranka, 33.4, 3.9, {"kdyz": "l0"})
 	lus = dej(Lustr, 35.2, 3.6, {"kam": [37.6, 1.6], "id": "l0", "kdyz": "pr"}); for q in [[48.6, .5, 51.6, .5], [55, 9, 55, 5.8], [55, -8, 55, -4.8], [61.6, .5, 58.8, .5]]: dej(Lustr, q[0], q[1], {"kam": [q[2], q[3]]})
+	# hravé slovo: nic neřeší, ale každé písmeno s ním udělá něco jiného
+	dej(Slovo, 72.6, -2.8, {"slovo": "KRÁL", "cil": "KRÁL", "id": "hrave", "pis": [0, 2.3, 0], "tajne": {"B": ["KRAB", Taj.krab.bind(self, 72.4, .4)]}}); dej(Nosit, 71.2, 2.8, {"model": "pismeno_B", "odstin": "ff7a4d"}); dej(Napoveda, 72.6, -1.4, {"veta": "hrave_1", "nez": "_hrave", "r": 2.6})
 func _process(dt: float) -> void:
 	super(dt)
 	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(55, 1.5, .5), 8.4): boss_.begin()

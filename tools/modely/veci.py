@@ -668,5 +668,15 @@ def pismeno(ch):
     b = blend([bm], .055, 5, .22); bm = move(b, rot=(pi/2, 0, 0)); X = [v.co for v in bm.verts]; x0, x1 = min(c.x for c in X), max(c.x for c in X); z0, z1 = min(c.z for c in X), max(c.z for c in X); k = .6/(z1-z0)
     move(bm, (-(x0+x1)/2*k, 0, -z0*k), s=k); m = Model(); m.p(bm, "kov", "#f0a81c", "#ffe86a", sh=.12, ang=180); m.hotovo(ao=.25)
 PIS = {f"pismeno_{c}": (lambda c=c: pismeno(c)) for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
+## Zlaté slabiky: tři v každé úrovni složí jedno slovo (game/scripts/zlata.gd, SLABIKY). Velikost je podle výšky velkého písmene, háčky a čárky přečnívají.
+SLAB = dict(u11="PE ŘI NA", u12="MED VÍ DEK", u13="PAS TEL KA", u21="BA TER KA", u22="MA ŠIN KA", u23="LO DIČ KA", u31="SVĚ TÝL KO", u32="MO TÝ LEK", u33="KA MA RÁD", u41="KA KA O", u42="POL ŠTÁ ŘE", u43="LAM PIČ KA", u51="PO HÁD KA", u52="POD PI SY", u53="ZA ČÁ TEK")
+def slabika(tx, vys=.42, c=("#f0a81c", "#ffe86a")):
+    import bpy
+    cu = bpy.data.curves.new("p", "FONT"); cu.font = bpy.data.fonts.load("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"); cu.body = tx; cu.size = 2.4; cu.space_character = 1.06; cu.extrude = .20; cu.offset = -.03; cu.bevel_depth = .06; cu.bevel_resolution = 1; cu.resolution_u = 4; o = bpy.data.objects.new("p", cu); bpy.context.scene.collection.objects.link(o)
+    me = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); bm = bmesh.new(); bm.from_mesh(me); bpy.data.objects.remove(o); bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-4)
+    b = blend([bm], .06, 4, .22); bm = move(b, rot=(pi/2, 0, 0)); X = [v.co.x for v in bm.verts]; k = vys/(.729*2.4)
+    move(bm, (-(min(X)+max(X))/2*k, 0, 0), s=k); m = Model(); m.p(bm, "kov", *c, sh=.12, ang=180); m.hotovo(ao=.25)
+for k_, v_ in SLAB.items(): PIS.update({f"slabika_{k_}_{i}": (lambda t=t: slabika(t)) for i, t in enumerate(v_.split())})
+PIS.update({f"pismeno_{n}": (lambda c=c: slabika(c, .60)) for n, c in (("AA", "Á"), ("OO", "Ó"), ("YY", "Ý"))}); PIS["pismeno_VEL"] = lambda: slabika("VEL", .60)
 if __name__ == "__main__":
-    R = {k.rstrip("_"): v for k, v in list(globals().items()) if callable(v) and getattr(v, "__module__", "") == "__main__" and k not in ("nyty", "sloupek", "brectan", "oblouk", "lano", "krystal_hrot", "kolo_oz", "pismeno", "jablko_tvar", "leknovy_kvet", "OHEN", "OBL", "DIRA", "koule_v")}; R = {k: v for k, v in R.items() if k != "<lambda>"}; R.update(PIS); main(R)
+    R = {k.rstrip("_"): v for k, v in list(globals().items()) if callable(v) and getattr(v, "__module__", "") == "__main__" and k not in ("nyty", "sloupek", "brectan", "oblouk", "lano", "krystal_hrot", "kolo_oz", "pismeno", "slabika", "jablko_tvar", "leknovy_kvet", "OHEN", "OBL", "DIRA", "koule_v")}; R = {k: v for k, v in R.items() if k != "<lambda>"}; R.update(PIS); main(R)

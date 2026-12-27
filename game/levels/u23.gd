@@ -24,6 +24,8 @@ func build() -> void:
 	dvere_spolu(71, .5)
 	boss_ = BossVodnik.new(); boss_.L = self; boss_.p = {"r": 9.6, "stred": [62, 0], "mista": [[69, 4.2], [69, -4.2], [62, -8], [55.4, -5], [55.4, 5.6], [62, 8]]}; boss_.position = Vector3(69, -.55, -4.2); enemies.append(boss_)
 	dej(Brana, 68.4, .5, {"kdyz": "boss"}); dej(Cil, 80.6, .5, {"kdyz": "kam1"}); vis = dej(Visici, 76, .5, {"kolikaty": 0, "kdyz": "boss", "id": "kam1", "vety": ["d1_*", "d1_jiskra", "d1_vypr"]}); dej(Napoveda, 73.6, .5, {"veta": "visi_jiskra", "nez": "kam1", "kdyz": "boss", "vzdy": true}); dej(Plosina, 37, 2.7, {"model": "lekin"}); dej(Stranka, 37, 2.7)
+	# hravé slovo: nic neřeší, ale každé písmeno s ním udělá něco jiného
+	dej(Slovo, 2.8, -2.3, {"slovo": "VODA", "cil": "VODA", "id": "hrave", "pis": [0, 2.3, 0], "tajne": {"S": ["SODA", Taj.soda.bind(self)], "M": ["MÓDA", Taj.moda.bind(self)]}}); dej(Nosit, 1.0, 1.9, {"model": "pismeno_S", "odstin": "ff7a4d"}); dej(Nosit, 5.2, 1.9, {"model": "pismeno_M", "odstin": "ff7a4d"}); dej(Napoveda, 2.8, -0.8999999999999999, {"veta": "hrave_1", "nez": "_hrave", "r": 2.6})
 ## Vodníkovy hrnečky: vyhlídka z mostu. Pod pokličkami blikají dušičky, po souboji vyletí ven.
 func _hrnicky() -> void:
 	vyhled(37, 0, 6.4, {"sklon": 10.0, "odstup": 30.0, "zdvih": 2.6, "volno": 17.0, "od": 2, "dno": -4.0, "amp": .6, "luna": Vector4(.12, .15, .06, 1.0)})

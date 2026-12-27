@@ -29,7 +29,7 @@ void vertex() {
 	wp = w; wn = normalize((MODEL_MATRIX * vec4(NORMAL / (sc * sc), 0.)).xyz); POSITION = poloha(PROJECTION_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, w);
 }
 void fragment() {
-	if ((vzdy < .5 || pruhledne > .5) && !IN_SHADOW_PASS && pruhled(wp, CAMERA_POSITION_WORLD, FRAGCOORD.xy)) discard;
+	if (!IN_SHADOW_PASS && (pruhledne > .5 ? pruhled_stena(wp, CAMERA_POSITION_WORLD, FRAGCOORD.xy) : vzdy < .5 && pruhled(wp, CAMERA_POSITION_WORLD, FRAGCOORD.xy))) discard;
 	float vz = 0.; if (vznik < .999) { vz = texture(g_sum, lp.xy * .31 + lp.z * .23).g * .8 + texture(g_sum, lp.zy * 1.3).r * .2; if (vz > vznik * 1.9) discard; }
 	vec3 t = ciste > .5 ? vec3(1.) : trirovina(tex, lp, normalize(ln), meritko);
 	vec3 a = COLOR.rgb * t * odstin.rgb;

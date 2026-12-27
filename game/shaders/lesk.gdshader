@@ -15,7 +15,7 @@ instance uniform float pruhledne : instance_index(5) = 0.;
 varying vec3 lp; varying vec3 wp; varying vec3 wn; varying vec3 nn;
 void vertex() { lp = VERTEX; wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; wn = normalize(MODEL_NORMAL_MATRIX * NORMAL); POSITION = poloha(PROJECTION_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, wp); }
 void fragment() {
-	if ((vzdy < .5 || pruhledne > .5) && !IN_SHADOW_PASS && pruhled(wp, CAMERA_POSITION_WORLD, FRAGCOORD.xy)) discard;
+	if (!IN_SHADOW_PASS && (pruhledne > .5 ? pruhled_stena(wp, CAMERA_POSITION_WORLD, FRAGCOORD.xy) : vzdy < .5 && pruhled(wp, CAMERA_POSITION_WORLD, FRAGCOORD.xy))) discard;
 	if (vznik < .999 && texture(g_sum, lp.xy * .31 + lp.z * .23).g * .8 > vznik * 1.9 - .2) discard;
 	vec3 a = COLOR.rgb * odstin.rgb; float l0 = dot(a, vec3(.3, .59, .11)); a = mix(vec3(l0), a, sytost); vec3 n = normalize(NORMAL); float h = 0.;
 	if (druh < .5) h = (sin(lp.x * 21. + sin(lp.y * 9. + TIME * .8) * 1.7) * sin(lp.y * 13. + lp.z * 17. + TIME * 1.5) + .5 * sin(lp.y * 31. + TIME * 2.6 + lp.x * 13.) * sin(lp.z * 27.)) * .0042;   // stékající inkoust

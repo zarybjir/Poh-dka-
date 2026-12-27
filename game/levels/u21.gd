@@ -11,7 +11,7 @@ func build() -> void:
 	dej(Napoveda, 5, 0, {"veta": "u21_lekniny"}); dej(Napoveda, 27, 0, {"veta": "u21_gejzir", "nez": "gz"}); dej(Napoveda, 35, 0, {"veta": "u21_zelena", "nez": "st"}); dej(Napoveda, 42, 0, {"veta": "u21_obruc", "nez": "k1"}); dej(Napoveda, 53, 0, {"veta": "u21_kola", "nez": G})
 	for q in [[9.7, 0], [12.3, .9], [17.6, .7], [20.2, 0]]: lek.append(dej(Plosina, q[0], q[1], {"model": "lekin"}))
 	lek.append(dej(Plosina, 15, 1.6, {"model": "lekin", "body": [[15, 0, -1.4]], "rychlost": 1.1, "cekani": 1.0})); dej(Plosina, 13.4, -2.4, {"model": "lekin"})
-	zab = dej(Npc, 26, -2.9, {"model": "zaba", "vyska": .8, "barva": "g", "reci": ["zaba_1", "zaba_2"], "samo": true, "po": ["zaba_3"], "da": "pismeno", "cislo": 0, "id": "zaba", "stripek": "u21"}); dej(Kalisek, 24.4, 2.8, {"barva": "y"}); dej(Napoveda, 26.4, 1.0, {"veta": "u21_zaba", "nez": "zaba", "r": 3.4})
+	zab = dej(Npc, 26, -2.9, {"model": "zaba", "vyska": .8, "barva": "g", "reci": ["zaba_1", "zaba_2"], "samo": true, "po": ["zaba_3"], "da": "pismeno", "cislo": 0, "jde": "jde_zaba", "id": "zaba", "stripek": "u21"}); dej(Kalisek, 24.4, 2.8, {"barva": "y"}); dej(Napoveda, 26.4, 1.0, {"veta": "u21_zaba", "nez": "zaba", "r": 3.4})
 	zd = dej(ZabiDest, 15, 0, {"kdyz": "zaby"}); zd.cile = lek; dej(Plosina, 64, 2.9, {"model": "lekin", "y": 3.0}); dej(Stranka, 64, 2.9, {"y": 3.0})
 	kb = dej(Kalisek, 28.6, 2.8, {"barva": "b"}); gz = dej(Nacrt, 30.6, 0, {"barva": "b", "h": 3.0, "id": "gz"})
 	if Game.hraci.size() > 1: dej(Kalisek, 34.4, 2.8, {"barva": "b"})      # ve dvou má každý jen jednu barvu, nahoře musí být obě
@@ -25,6 +25,8 @@ func build() -> void:
 	nepritel("kanka", 26, 2, {"od": 1}); nepritel("letavka", 29, -1, {"od": 1}); nepritel("kanka", 43, 1); nepritel("plivnik", 45, -3, {"od": 1}); nepritel("letavka", 55, 1.5); nepritel("pichlous", 58, 2, {"od": 2, "trasa": [[53, 2.4], [60, 2.4]]}); nepritel("kanka", 70, 1.5); nepritel("kanka", 72, -1.5, {"od": 1})
 	rada_kapek(1, 0, 6, 0, 4); kap([[9.7, 0], [12.3, .9], [17.6, .7], [20.2, 0], [13.4, -2.4]]); rada_kapek(23, 0, 28, 0, 4); kap([[30.6, 0, 1.4], [30.6, 0, 2.6]]); rada_kapek(33, 1.8, 36, 1.8, 3); kap([[36.9, 0, 3.7], [38.5, 1, 4.9], [39.1, 0, 5.5]]); rada_kapek(41, 0, 45, 0, 4); rada_kapek(57, 8.6, 59, 8.6, 3); rada_kapek(62, 0, 66, 0, 4); rada_kapek(69, 0, 73, 0, 3)
 	dej(Pismeno, 13.4, -2.4, {"cislo": 1}); hv = dej(Truhla, 76.8, -2.4, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 59.2, 10, {}); dej(Cil, 75, .6)
+	# hravé slovo: nic neřeší, ale každé písmeno s ním udělá něco jiného
+	dej(Slovo, 2.2, -2.3, {"slovo": "LOUKA", "cil": "LOUKA", "id": "hrave", "pis": [0, 2.3, 0], "tajne": {"M": ["MOUKA", Taj.mouka.bind(self)], "T": ["LOUTKA", Taj.loutka.bind(self, 4.6, .4)]}}); dej(Nosit, 0.4, 1.8, {"model": "pismeno_M", "odstin": "ff7a4d"}); dej(Nosit, 4.6, 1.9, {"model": "pismeno_T", "odstin": "ff7a4d"}); dej(Napoveda, 2.2, -0.8999999999999999, {"veta": "hrave_1", "nez": "_hrave", "r": 2.6})
 ## Hrad je jen ve vodě: nejdřív v tůni u leknínů, potom v jezeře pod vyhlídkou při západu slunce.
 func _hrad() -> void:
 	dej(Dokresli, 15, 0, {"dosah": 9.5, "body": [[0, 0, 8.5], [6, 1, 6.0]]}); dej(Dokresli, 44, 0, {"dosah": 5.0}); dej(HradVeVode, 17.4, -2.4, {"y": -.6, "meritko": .84}); kulisa("cedule_dolu", 7.1, -2.3, {"y": 0.0, "rot": -45, "vzdy": true}); dej(Lodicky, 15, 0, {"y": -.6, "mista": [[10.6, 2.7, .5], [20.4, -2.4, .7], [19.4, 2.9, .5], [16.6, 3.1, .3]]})

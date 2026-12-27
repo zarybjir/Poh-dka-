@@ -61,15 +61,12 @@ func refresh() -> void:
 	var c := L.player.color; _bshape.visible = c != ""; if c != "": _bshape.texture = Ui.icon(Game.SHAPE[c]).texture; Ui.wiggle(_bshape)
 	for q in _lets.get_children(): q.free()
 	for i in 3:
-		var t := Ui.icon("pismeno_" + LET(L.id, i), 78)
+		var t := Ui.icon(Zlata.model(L.id, i), 78)
 		if not (float(i) in Game.save.pismena.get(L.id, []) or i in Game.save.pismena.get(L.id, [])): t.modulate = Color(.25, .2, .3, .4)
 		_lets.add_child(t); t.visible = Game.ORDER.has(L.id)
 	_drops.text = str(L.drops_n)
 	for q in _keys.get_children(): q.free()
 	for i in L.player.keys: _keys.add_child(Ui.icon("klic", 84))
-## Zlatá písmena úrovní skládají slova.
-static func LET(id: String, i: int) -> String:
-	var w := ["LES", "MED", "DUB", "RAK", "SUM", "VOR", "RUD", "SUD", "DRA", "LED", "MRA", "SNI", "HRA", "KEL", "NEJ"]; return w[maxi(0, Game.ORDER.find(id))][i]
 func _process(dt: float) -> void:
 	if L == null or L.player == null: return
 	if Input.is_action_just_pressed("pauza") and not L.finished and _pause == null and not L.talking and Engine.get_process_frames() > _zavr + 1: pause()
@@ -161,6 +158,13 @@ func nalez_stranky(n: int) -> void:
 	var q := PanelContainer.new(); q.add_theme_stylebox_override("panel", Ui.box("rec", 50, 24)); var h := Ui.hbox(18); q.add_child(h); h.add_child(Ui.icon("knizka", 110)); h.add_child(Ui.label("Vytržená stránka  %d / 15" % n, 46, Ui.INK, Ui.title())); q.set_anchors_preset(Control.PRESET_CENTER_TOP); q.grow_horizontal = Control.GROW_DIRECTION_BOTH; q.offset_top = -160; _top.add_child(q); var t := create_tween(); t.tween_property(q, "offset_top", 60.0, .5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_interval(2.8); t.tween_property(q, "offset_top", -180.0, .4); t.tween_callback(q.queue_free)
 ## Dětská kresba ke střípku příběhu.
 var _ka: Control
+## Dětský výkres, který hráči nesou postavě. "" = už ho dostala: vyletí doprostřed a zmizí v kresbě.
+var _vyk: Control
+func vykres(k: String) -> void:
+	if _vyk:
+		var o := _vyk; _vyk = null; var t := o.create_tween().set_parallel(); t.tween_property(o, "position", root.size * .5 - o.size * .5, .5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_property(o, "scale", Vector2.ONE * 3.4, .5); t.tween_property(o, "modulate:a", 0.0, .2).set_delay(.45); t.chain().tween_callback(o.queue_free)
+	if k == "": return
+	_vyk = Pribeh.kresba(k, 132.0); _top.add_child(_vyk); _vyk.pivot_offset = _vyk.size * .5; _vyk.position = Vector2(40, 462) + Vector2(_brush.position.x - 30, 0); _vyk.rotation = -.08; _vyk.scale = Vector2.ONE * .1; _vyk.create_tween().tween_property(_vyk, "scale", Vector2.ONE, .4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 func karta(k: String) -> void:
 	if _ka: var o := _ka; _ka = null; var t := o.create_tween(); t.tween_property(o, "modulate:a", 0.0, .25); t.tween_callback(o.queue_free)
 	if k == "" or L.rychle(): return
@@ -192,9 +196,9 @@ func mix(n: String, a: String, b: String) -> void:
 	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Ui.box("rec", 50, 22)); var h := Ui.hbox(14); p.add_child(h)
 	for q in [a, "+", b, "=", n]: h.add_child(Ui.icon(Game.SHAPE[q], 96) if Game.SHAPE.has(q) else Ui.label(q, 64))
 	p.set_anchors_preset(Control.PRESET_CENTER_TOP); p.grow_horizontal = Control.GROW_DIRECTION_BOTH; p.offset_top = 104 if _boss and _boss.visible else 40; _top.add_child(p); var t := create_tween(); t.tween_interval(3.2); t.tween_property(p, "modulate:a", 0.0, .4); t.tween_callback(p.queue_free)
-func fly(from: Vector2, what: String) -> void:
+func fly(from: Vector2, what: String, cislo := 0) -> void:
 	if Game.test: return
-	var i := Ui.icon(what if what != "pismeno" else "pismeno_" + LET(L.id, 0), 120); i.position = _to_ui(from) - Vector2(60, 60); _top.add_child(i); var to := Vector2(40, 366) if what == "klic" else Vector2(root.size.x - 420, 20); var t := create_tween(); t.tween_property(i, "scale", Vector2.ONE * 1.5, .25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_property(i, "position", to, .55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN); t.parallel().tween_property(i, "scale", Vector2.ONE * .6, .55); t.tween_callback(i.queue_free)
+	var i := Ui.icon(what if what != "pismeno" else Zlata.model(L.id, cislo), 120); i.position = _to_ui(from) - Vector2(60, 60); _top.add_child(i); var to := Vector2(40, 366) if what == "klic" else Vector2(root.size.x - 420, 20); var t := create_tween(); t.tween_property(i, "scale", Vector2.ONE * 1.5, .25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_property(i, "position", to, .55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN); t.parallel().tween_property(i, "scale", Vector2.ONE * .6, .55); t.tween_callback(i.queue_free)
 ## Velké jméno bosse na začátku souboje.
 func titul(tx: String) -> void:
 	if tx == "" or Game.test: return
@@ -251,7 +255,7 @@ func results() -> void:
 	_top.visible = false; var r := Control.new(); Ui.full(r); root.add_child(r); Ui.fade(r, .30); var p := PanelContainer.new(); Ui.center(r, p); var v := Ui.vbox(20); p.add_child(v)
 	var h := Ui.label("Stránka je znovu barevná", 70, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h); var ls := Ui.hbox(20); v.add_child(ls); var got: Array = Game.save.pismena.get(L.id, [])
 	for i in 3:
-		var t := Ui.icon("pismeno_" + LET(L.id, i), 200)
+		var t := Ui.icon(Zlata.model(L.id, i), 200)
 		if not (float(i) in got or i in got): t.modulate = Color(.25, .2, .3, .3)
 		ls.add_child(t); t.scale = Vector2.ZERO; t.pivot_offset = Vector2(100, 100); var tw := create_tween(); tw.tween_interval(.3 + i * .3); tw.tween_property(t, "scale", Vector2.ONE, .4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); if i in got or float(i) in got: tw.tween_callback(Zvuk.play.bind("kapka", 1.0 + i * .25))
 	var dr := Ui.hbox(12); dr.add_child(Ui.icon("kapka", 84)); dr.add_child(Ui.label("%d" % L.drops_n, 56)); v.add_child(dr)

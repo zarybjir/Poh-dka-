@@ -41,6 +41,8 @@ var _drops := []
 var _drop_i := {}
 var _wrong := 0
 var vod: Vodic
+var zlata: Zlata
+var pruvodce: Pruvodce
 var _keep_r := []
 var _keep := []       # místa bez trávy
 var ready_ := false
@@ -186,7 +188,7 @@ func _ready() -> void:
 	player = hraci[0]; for h in hraci: add_child(h)
 	if hraci.any(func(h): return h.vst.d == "sim"): var st := Stin.new(); st.L = self; st.name = "stin"; add_child(st)
 	Game.settings_changed.connect(func(): for h in hraci: h.vst.d = Game.hraci[h.por].d)
-	jiskra = Jiskra.new(); jiskra.L = self; add_child(jiskra); vod = Vodic.new(self); add_child(vod); jiskra.global_position = start_p + Vector3(-1, 2, 0)
+	jiskra = Jiskra.new(); jiskra.L = self; add_child(jiskra); vod = Vodic.new(self); add_child(vod); zlata = Zlata.new(); zlata.L = self; add_child(zlata); jiskra.global_position = start_p + Vector3(-1, 2, 0)
 	for t in things:
 		if (t is Kulisa or t.p.has("plocha")) and not t.p.has("y"): t.position.y = ter.any_height(t.position.x, t.position.z)
 		add_child(t); t.setup()
@@ -205,7 +207,7 @@ func _ready() -> void:
 	malba.splash(start_p, 12.0, 14.0, 1.0)
 	if styl.get("tma", false): var l := OmniLight3D.new(); l.light_color = Color(1, .85, .6); l.light_energy = 1.3; l.omni_range = 6.5; l.position = Vector3(0, 1.6, 0); player.add_child(l)
 	if styl.get("tma", false): for h in hraci.slice(1): var l2 := OmniLight3D.new(); l2.light_color = Color(1, .85, .6); l2.light_energy = .8; l2.omni_range = 5.0; l2.position = Vector3(0, 1.6, 0); h.add_child(l2)
-	Zvuk.music(music if music != "" else Game.WORLDS[world]); Zvuk.ambient(Game.WORLDS[world]); hud.refresh(); ready_ = true; Pribeh.kamaradi(self); began()
+	Zvuk.music(music if music != "" else Game.WORLDS[world]); Zvuk.ambient(Game.WORLDS[world]); hud.refresh(); ready_ = true; Pribeh.kamaradi(self); Pruvodce.zacatek(self); began()
 func began() -> void: pass
 # --- listy knihy: otevřená je vždy jedna strana, skok ji otočí
 var useky: Useky
@@ -334,8 +336,8 @@ func got_drops(n: int, pos: Vector3) -> void:
 	drops_n += n; Game.save.kapky += n; Zvuk.play("kapka", 1.0 + minf(_streak, 12) * .05, -5); burst(pos, Color.from_hsv(randf(), .6, 1), 5); hud.refresh()
 	if drops_n % 50 < n and drops_n >= 50 and hrac(pos).heal(): Zvuk.play("srdicko")
 func got_letter(n: int, pos: Vector3) -> void:
-	letters[str(n)] = true; var a: Array = Game.save.pismena.get(id, []); if not float(n) in a and not n in a: a.append(n); Game.save.pismena[id] = a; Game.store()
-	Zvuk.play("pismeno"); burst(pos, Color(1, .85, .3), 26, "hvezda"); fly_to_hud(pos, "pismeno"); hud.refresh(); Game.rumble(.3, .5, .3)
+	letters[str(n)] = true; var bylo := Zlata.cele(id); var a: Array = Game.save.pismena.get(id, []); if not float(n) in a and not n in a: a.append(n); Game.save.pismena[id] = a; Game.store()
+	Zvuk.play("pismeno"); burst(pos, Color(1, .85, .3), 26, "hvezda"); fly_to_hud(pos, "pismeno", n); hud.refresh(); Game.rumble(.3, .5, .3); zlata.mam(not bylo)
 
 func got_page(pos: Vector3) -> void:
 	if not id in Game.save.stranky: Game.save.stranky.append(id); Game.store()
@@ -370,9 +372,9 @@ func kresli(n: Node3D, dur := .9, od := 0.0, do_ := 1.0, zvuk := true) -> Tween:
 	var f := func(k: float) -> void: for q in g: if is_instance_valid(q): q.set_instance_shader_parameter("vznik", k)
 	f.call(od); if zvuk: Zvuk.play("kresleni" if do_ > od else "vysati", randf_range(.95, 1.05), -2)
 	var t := n.create_tween(); t.tween_method(f, od, do_, dl(dur)); return t
-func bubble_icon(v: Vec, tx: String, y: float) -> void:
+func bubble_icon(v: Node3D, tx: String, y: float) -> void:
 	var l := Label3D.new(); l.text = tx; l.font = Hud.font(); l.font_size = 150; l.outline_size = 40; l.pixel_size = .004; l.modulate = Color(1, .85, .3); l.outline_modulate = Color(.25, .15, .25); l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.position.y = y; l.set_meta("bublina", true); v.add_child(l)
-func fly_to_hud(p: Vector3, what: String) -> void: hud.fly(cam.unproject_position(p), what)
+func fly_to_hud(p: Vector3, what: String, cislo := 0) -> void: hud.fly(cam.unproject_position(p), what, cislo)
 ## Hádanka vyřešená: rozlije barvu; když je cíl daleko, kamera ho ukáže.
 func solved(v: Vec, r: float, far: bool) -> void:
 	malba.splash(v.global_position, r); Zvuk.play("rozliti", 1.0, -3)
@@ -493,6 +495,7 @@ func riddle(k: String, who: Npc) -> bool:
 	konec_sceny(); return ok
 func finish() -> void:
 	if finished: return
+	if zlata.ceka or zlata.bezi: zlata.dohraj(); return      # slovo ze slabik se ukáže ještě před koncem
 	finished = true; mraz(true); for h in hraci: h.velocity = Vector3.ZERO
 	malba.splash(player.global_position, 120.0, 40.0); fountain(player.global_position + Vector3.UP * 2); Zvuk.music("vitezstvi"); Zvuk.play("rozliti")
 	var h: Dictionary = Game.save.hotovo.get(id, {}); Game.save.hotovo[id] = {"cas": minf(h.get("cas", 1e9), time), "kapky": maxi(int(h.get("kapky", 0)), drops_n), "z": drops_all, "obt": maxi(int(h.get("obt", 0)), Game.diff)}; Game.store()

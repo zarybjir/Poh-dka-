@@ -17,7 +17,7 @@ static func ikony(m: Main) -> void:
 		hold.add_child(n); await m.get_tree().process_frame; await m.get_tree().process_frame; var a := AABB(); var first := true
 		for q in hold.find_children("*", "MeshInstance3D", true, false):
 			var b: AABB = q.global_transform * q.get_aabb(); a = b if first else a.merge(b); first = false
-		var d := Vector3(.42, .38, 1).normalized() if not k.begins_with("pismeno") and not k.begins_with("tvar") else Vector3(.16, .12, 1).normalized()
+		var d := Vector3(.42, .38, 1).normalized() if not k.begins_with("pismeno") and not k.begins_with("slabika") and not k.begins_with("tvar") else Vector3(.16, .12, 1).normalized()
 		if k in ["klic", "hreben"]: d = Vector3(.1, .1, 1).normalized()
 		cam.size = a.size.length() * 1.05 + .02; cam.look_at_from_position(a.get_center() + d * 25.0, a.get_center())
 		for i in 3: await m.get_tree().process_frame

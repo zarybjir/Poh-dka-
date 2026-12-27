@@ -6,7 +6,7 @@ const KROKY := {
 	"u11": ["d1", "zajic", "most"], "u12": ["n1", "n2", "mel", "@bedna", "had", "n3", "kosa"], "u13": ["bab", "dl", "jezi", "boss", "volna"],
 	"u21": ["zaba", "gz", "st", "k1", "k2", "k3"], "u22": ["d1", "mys", "kal", "vlak", "jizda", "skat", "gz"], "u23": ["mel", "zab", "zb", "had", "boss", "kam1"],
 	"u31": ["pm", "so", "op", "nora"], "u32": ["k1", "k2", "k3", "ob"], "u33": ["o1", "o2", "pm", "had", "boss"],
-	"u41": ["ledsn", "sn", "o1", "med"], "u42": ["d1", "brus", "jez", "st", "g1", "g2"], "u43": ["o1", "o2", "kou", "pr", "boss", "kam2"],
+	"u41": ["ledsn", "sn", "o1", "med"], "u42": ["d1", "brus", "jez", "st", "g1", "g2", "vel", "plavba"], "u43": ["o1", "o2", "kou", "pr", "boss", "kam2"],
 	"u51": ["hon", "v1", "cap", "had", "z1", "z2", "z3", "hrad"], "u52": ["gz", "p", "kuk", "st", "ob", "noc1"], "u53": ["kal1", "mel", "dl", "ko", "p1", "boss", "ruce", "ne0", "ne1"],
 	"u61": ["te0", "te1"], "u62": []}
 const DAL := 7.0              # blíž než tolik metrů letí Jiskra rovnou k věci, jinak letí kus před hráčem
@@ -157,7 +157,7 @@ func _krok(v: Vec, h: Hrac) -> Dictionary:
 			var b := _bedna(v.global_position); if b == null: return {"v": v}
 			return _obarvi(b, "o", b.bar) if b.bar != "o" else {"v": b, "u": "tlac", "tx": "tlačit", "kam": v.global_position}
 	if v is Sokl: return _nes(v.p.chce, v)
-	if v is Slovo: return {"v": v, "u": "stetec", "tx": "srazit"} if v.p.get("srazit", false) else _nes("pismeno_" + str(v.p.cil)[v.idx], v)
+	if v is Slovo: return {"v": v, "u": "stetec", "tx": "srazit"} if v.p.get("srazit", false) else _nes(v.klic(), v)
 	if v is Deska:
 		if not v.p.get("jen_bedna", false):
 			for o in _veci(): if o is Obrys and o.global_position.distance_to(v.global_position) < 9.0: return {"v": v, "tx": "stoupnout si"} if o._h else {"v": o, "u": "pouzit", "tx": "obkreslit"}

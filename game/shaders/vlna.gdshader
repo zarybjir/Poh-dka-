@@ -22,7 +22,7 @@ void vertex() {
 	wp = w; POSITION = poloha(PROJECTION_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, w);
 }
 void fragment() {
-	if (pruhledne > .5 && !IN_SHADOW_PASS && pruhled(wp, CAMERA_POSITION_WORLD, FRAGCOORD.xy)) discard;
+	if (pruhledne > .5 && !IN_SHADOW_PASS && pruhled_stena(wp, CAMERA_POSITION_WORLD, FRAGCOORD.xy)) discard;
 	if (vrstva > 0. && dl < .12) discard;
 	vec3 a = COLOR.rgb * odstin.rgb; float ao = 1.; nn = NORMAL; float dal = length(fwidth(lp));   // metrů na bod obrazovky
 	if (druh > .5 && druh < 1.5 || druh > 2.5) {

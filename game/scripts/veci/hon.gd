@@ -24,6 +24,7 @@ func setup() -> void:
 			for i in 15:
 				var q := MeshInstance3D.new(); var k := SphereMesh.new(); k.radius = randf_range(.6, 1.25); k.height = k.radius * 2.0; k.radial_segments = 16; k.rings = 8; q.mesh = k; q.material_override = Mats.get_mat("snih", true); m.add_child(q); q.position = Vector3(randf_range(-2.4, 2.4), k.radius * .4 + randf() * 1.6, randf_range(-2.6, .2) - (i % 3) * .5); q.set_meta("o", q.position); _kus.append(q)
 		"guma": m.add_child(Hon.gumak())
+	Mats.pruhledna(m)      # honí zezadu a kamera se dívá přes něj: hrdina nesmí zmizet
 ## Obří ruka, která drží gumu. Míří po ose +Z.
 static func gumak() -> Node3D:
 	var n := Node3D.new(); var r := Ruka.new(); n.add_child(r); r.sevreni = .8; r.position = Vector3(0, 2.6, -1.0); r.scale = Vector3.ONE * 1.1; r.rotation = Vector3(.9, 0, 0)

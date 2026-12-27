@@ -4,6 +4,7 @@ static func run(m: Main) -> void:
 	if Game.args.has("bot"): seed(hash(Game.args.bot) + int(Game.args.get("seed", "0")))
 	var id: String = Game.args.get("uroven", Game.args.get("bot", "u11")); var l := Main.make(id); var t0 := Time.get_ticks_msec(); l.prepare(); print("příprava ms ", Time.get_ticks_msec() - t0); m.swap(l); await m.get_tree().process_frame
 	if Game.args.has("bot"): await _bot(m, l); return
+	if Game.args.has("mapa"): _mapa(l, Game.args.mapa.split(":")); m.get_tree().quit(); return
 	Game.test = not Game.args.has("sceny")
 	if Game.args.has("barva"): l.malba.splash(l.start_p, 500, 9999.0, 400.0)
 	if Game.args.has("karta"): Game.args.sceny = ""; l.hud.karta(Game.args.karta); l.hud.speak("st_" + Game.args.karta, 9.0, false)
@@ -29,8 +30,9 @@ static func run(m: Main) -> void:
 		if Game.args.has("lampa") and not l.lamps.is_empty(): l.lamps[0].global_position = l.player.global_position + Vector3(.5, .4, 0)
 		for i in 3: await RenderingServer.frame_post_draw
 		RenderingServer.render_loop_enabled = false; await m.get_tree().create_timer(float(Game.args.get("cas", ".7"))).timeout; RenderingServer.render_loop_enabled = true; for i in 3: await RenderingServer.frame_post_draw
-		m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_%d.png" % n if n > 0 else ".png")); var zm := Time.get_ticks_msec(); for i in 6: await RenderingServer.frame_post_draw
-		print("KRESLENI ", (Time.get_ticks_msec() - zm) / 6, " ms, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " volání, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, " tis. trojúhelníků, paměť ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576, " MB"); n += 1
+		m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_%d.png" % n if n > 0 else ".png")); n += 1; if not Game.args.has("mereni"): continue
+		var zm := Time.get_ticks_msec(); for i in 6: await RenderingServer.frame_post_draw
+		print("KRESLENI ", (Time.get_ticks_msec() - zm) / 6, " ms, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " volání, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, " tis. trojúhelníků, paměť ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576, " MB")
 	# --chuze=x:z,x:z [--pouzij=x:z] --serie=počet --krok=s : hráč projde body a snímá se to
 	if Game.args.has("chuze"):
 		RenderingServer.render_loop_enabled = false; l.player.frozen = false; l.player.set_physics_process(true); var b := Bot.new(); b.L = l; l.add_child(b); _projdi(b); Game.args.volej = "began" if Game.args.has("serie") else ""
@@ -42,11 +44,22 @@ static func run(m: Main) -> void:
 		for i in int(Game.args.get("serie", "8")): RenderingServer.render_loop_enabled = false; await m.get_tree().create_timer(float(Game.args.get("krok", "1.5"))).timeout; RenderingServer.render_loop_enabled = true; await m.get_tree().process_frame; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_v%02d.png" % i))
 	if Game.args.has("mereni"): print("res://mereni %s objekty=%d volani=%d trojuhelniky=%d" % [l.id, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	m.get_tree().quit()
+## --mapa=od:do (rozsah x): výška podlahy po metrech a věci, které tam stojí. . = díra, # = kulisa nebo stěna.
+static func _mapa(l: Level, r: PackedStringArray) -> void:
+	var a := int(r[0]); var b := int(r[1]); var sp := l.get_world_3d().direct_space_state; var q := PhysicsRayQueryParameters3D.new(); q.collision_mask = 1 | 8
+	for z in range(-31, 13):
+		var ra := ""; var je := false
+		for x in range(a, b):
+			if not l.is_floor(x + .5, z + .5): ra += " ."; continue
+			je = true; var y := l.floor_at(x + .5, z + .5); q.from = Vector3(x + .5, y + 3.0, z + .5); q.to = Vector3(x + .5, y + .25, z + .5); ra += " #" if sp.intersect_ray(q) else " " + str(int(y))[-1]
+		if je: print("res://M %4d %s" % [z, ra])
+	for v in l.things: if v.global_position.x >= a and v.global_position.x < b and not v is BarvaKapka: print("res://V %.1f %.1f %s %s" % [v.global_position.x, v.global_position.z, v.get_script().get_global_name(), str(v.p.get("veta", v.p.get("model", v.id)))])
 static func _projdi(b: Bot) -> void:
 	await b.wait(.2); if Game.args.has("pouzij"): var u: PackedStringArray = Game.args.pouzij.split(":"); await b.use(float(u[0]), float(u[1]))
 	for s: String in Game.args.chuze.split(","): var q := s.split(":"); await b.go(float(q[0]), float(q[1]))
 static func _bot(m: Main, l: Level) -> void:
 	var b := Bot.new(); b.L = l; l.add_child(b); if Game.args.has("snimky"): RenderingServer.render_loop_enabled = false
+	var za: Zakryt = null; if Game.args.has("zakryt"): za = Zakryt.new(l); m.add_child(za)
 	await m.get_tree().create_timer(.3).timeout
 	if Game.args.has("snimky"): _shots(m, l)
 	if Game.args.has("udalosti"): l.priznak.connect(func(k): print("res://ud %.1f %.0f %s" % [l.time, l.player.global_position.x, k]))
@@ -57,6 +70,7 @@ static func _bot(m: Main, l: Level) -> void:
 	else: l.useky.projdi(b)
 	var t0 := Time.get_ticks_msec(); var lim := float(Game.args.get("limit", "900"))
 	while not l.finished and b.fail == "" and l.time < lim: await m.get_tree().physics_frame
+	if za: za.vypis()
 	b.release(); if l.has_node("stin"): print("VYSLEDEK hracu=%d bublin=%d preneseno=%d neseni=%d" % [l.hraci.size(), l.get_node("stin").bubliny, b.preneseno, l.get_node("stin").neseni])
 	print("VYSLEDEK %s obtiznost=%d %s cas=%.0f s pady=%d zasahy=%d dobito=%d pismena=%d kapky=%d/%d skutecny=%.0f s %s" % [l.id, Game.diff, "OK" if l.finished else "CHYBA", l.time, l.player.falls, l.player.hits, b.dobito, l.letters.size(), l.drops_n, l.drops_all, (Time.get_ticks_msec() - t0) / 1000.0, b.fail]); m.get_tree().quit(0 if l.finished else 1)
 static func _shots(m: Main, l: Level) -> void:

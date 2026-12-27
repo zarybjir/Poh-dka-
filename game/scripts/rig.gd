@@ -20,6 +20,7 @@ var limp := 1.0
 const N := ["telo", "hlava", "ruka_l", "ruka_p", "predlokti_l", "predlokti_p", "noha_l", "noha_p", "oko_l", "oko_p", "usta", "klobouk", "dlan_p", "kridlo_l", "kridlo_p", "ocas", "ocas2", "celist", "usi_l", "usi_p", "stit", "barva"]
 var mek: Mekky
 var mrk := 1.0                 # mrkání 0..1
+var hlava_x := 1.0              # zvětšení hlavy (překlep LÁVA → HLAVA)
 var krok := 1.0                 # délka kroku, kratší pod dlouhou sukní
 const VYSKA := {"kubik": .90, "lucinka": 1.10}
 func _init(model := "kubik") -> void:

@@ -21,11 +21,11 @@
  },
  "zaver_2": {
   "kdo": "vypravec",
-  "text": "Vypravěč se naučil novou větu. A víš, co bylo dál?"
+  "text": "Vypravěč se naučil novou větu. Říká ji každý večer: pokračování příště."
  },
  "zaver_3": {
   "kdo": "vypravec",
-  "text": "To se dozvíme zase zítra. Dobrou noc, Aničko, Kubíku a Lucinko…"
+  "text": "A zítra se začne znovu. Dobrou noc, Aničko, Kubíku a Lucinko…"
  },
  "svet_1": {
   "kdo": "vypravec",
@@ -337,7 +337,7 @@
  },
  "u53_boss": {
   "kdo": "jiskra",
-  "text": "To je Kaňkal! Podívej se, jakou barvu má nad hlavou. Vyber stejnou, a až si sedne, mávni na něj."
+  "text": "Kaňkal visí na nitkách! Podívej se, jakou barvu má nad hlavou. Vyber stejnou, a až si sedne, mávni na něj. Nitka praskne."
  },
  "zaba_1": {
   "kdo": "zaba",
@@ -645,11 +645,11 @@
  },
  "s53_1": {
   "kdo": "kankal",
-  "text": "Tak přece. Dobře. Radši mě vybarvi ty než on!"
+  "text": "Moje ruce! Ono mě to táhne! Já s vámi bojovat nechci!"
  },
  "s53_3": {
   "kdo": "vypravec",
-  "text": "Výborně. Děkuju ti. Tolik stránek ho honím, a chytí ho obyčejné dítě."
+  "text": "Přestřižené nitky? Nevadí. Tečku už mám přesně tam, kde ji chci."
  },
  "s53_4": {
   "kdo": "vypravec",
@@ -681,51 +681,51 @@
  },
  "pomoc_anicka": {
   "kdo": "anicka",
-  "text": "Hej! Pusťte mě! Já chci dolů!"
+  "text": "Kam to letíme? Pusťte mě dolů, já se chci podívat, kdo to dělá!"
  },
  "d1_anicka": {
   "kdo": "anicka",
-  "text": "Díky! Nahoře byla tma. A v té tmě obrovské bílé rukavice."
+  "text": "Díky! Já se celou cestu dívala. Nahoře je tma a v ní obrovské bílé rukavice. Komu asi patří?"
  },
  "d2_anicka": {
   "kdo": "anicka",
-  "text": "Slyšela jsem ho počítat slova. Říkal, že mu chybí už jenom jedna tečka."
+  "text": "Poslouchala jsem ho potají. Počítá slova a chybí mu už jenom jedna tečka. K čemu ji chce?"
  },
  "d3_anicka": {
   "kdo": "anicka",
-  "text": "Neseme ti písmeno! Chytej!"
+  "text": "Tohle písmeno jsem našla nahoře v zásuvce! Chytej!"
  },
  "pomoc_kubik": {
   "kdo": "kubik",
-  "text": "Co mě to táhne? Pomoc!"
+  "text": "Ne! Nahoru ne, tam je tma!"
  },
  "d1_kubik": {
   "kdo": "kubik",
-  "text": "Uf, díky! Nahoře byla tma jako v pytli. A v ní obrovské bílé rukavice."
+  "text": "Uf, díky! Nahoře je tma jako v pytli. Zavřel jsem oči, ale ty velké bílé rukavice jsem stejně viděl."
  },
  "d2_kubik": {
   "kdo": "kubik",
-  "text": "Slyšel jsem ho počítat slova. Říkal, že mu chybí už jenom jedna tečka."
+  "text": "On se tam nahoře ve tmě bojí taky. Počítá si slova a pořád mu chybí jedna tečka."
  },
  "d3_kubik": {
   "kdo": "kubik",
-  "text": "Mám pro tebe písmeno! Chytej!"
+  "text": "Šel jsem pro něj do tmy. Úplně sám! Chytej!"
  },
  "pomoc_lucinka": {
   "kdo": "lucinka",
-  "text": "Já letím! Já nechci letět!"
+  "text": "Já nechci letět! Pusť mě, nebo kousnu!"
  },
  "d1_lucinka": {
   "kdo": "lucinka",
-  "text": "Konečně! Nahoře byla tma. A veliké bílé rukavice. Fuj!"
+  "text": "Konečně! Držely mě veliké bílé rukavice. Tak jsem do jedné kousla!"
  },
  "d2_lucinka": {
   "kdo": "lucinka",
-  "text": "Slyšela jsem ho počítat slova. Prý už mu chybí jenom jedna tečka."
+  "text": "Pořád počítal slova a zlobil se, že mu chybí jedna tečka. Tak jsem se zlobila taky!"
  },
  "d3_lucinka": {
   "kdo": "lucinka",
-  "text": "Tady! Tohle písmeno mu nepatří! Chytej!"
+  "text": "Tady! Vytrhla jsem mu ho rovnou z ruky! Chytej!"
  },
  "u13_tah": {
   "kdo": "jiskra",
@@ -897,7 +897,7 @@
  },
  "s53_13": {
   "kdo": "jiskra",
-  "text": "Za těmi dveřmi čeká Kaňkal. Zvláštní, mně je ho spíš líto."
+  "text": "Za těmi dveřmi je trůn. A někdo tam na nás čeká."
  },
  "honicka_1": {
   "kdo": "jiskra",
@@ -1001,7 +1001,7 @@
  },
  "st_u22": {
   "kdo": "mysak",
-  "text": "Tři podpisy pastelkou! Anička, Kubík a Lucinka. Tuhle knihu nakreslily děti!"
+  "text": "Na deskách knihy jsou tři podpisy pastelkou! Někdo je rozmazal. Přečtu jenom A, K a L."
  },
  "had_tecka": {
   "kdo": "zaba",
@@ -1037,7 +1037,7 @@
  },
  "st_u42": {
   "kdo": "jezek",
-  "text": "Když chtěly děti knihu přepsat, někdo jim vzal pastelky a pověsil je na nitky. Od té doby jenom hrají."
+  "text": "Ti, kdo tuhle knihu nakreslili, v ní prý pořád jsou. Jenom na to zapomněli."
  },
  "u42_jezek": {
   "kdo": "jiskra",
@@ -1053,11 +1053,11 @@
  },
  "st_u52": {
   "kdo": "kankal",
-  "text": "Barvy nejsou ukradené. Jsou to pastelky těch dětí. Nesl jsem jim je zpátky."
+  "text": "Barvy nejsou ukradené. Jsou to vaše pastelky. Nesl jsem vám je zpátky."
  },
  "st_u53": {
   "kdo": "kankal",
-  "text": "Poslední stránku nechaly děti prázdnou schválně. Aby bylo co vymýšlet zítra."
+  "text": "Děti tehdy usnuly, a tak poslední stránka zůstala prázdná. Pořád tu na ně čeká."
  },
  "volni_1": {
   "kdo": "mysak",
@@ -1201,11 +1201,11 @@
  },
  "bn_1": {
   "kdo": "kankal",
-  "text": "Já už bojovat nebudu. Nikdy jsem nechtěl. Prosím, vyber správnou barvu."
+  "text": "Už mě drží jenom poslední nitka! Prosím, vyber správnou barvu."
  },
  "bn_2": {
   "kdo": "vypravec",
-  "text": "Na co se čeká? Dodělej to! Hned!"
+  "text": "Nechte ho! Ta tečka je moje!"
  },
  "vez_1": {
   "kdo": "jiskra",
@@ -1301,7 +1301,7 @@
  },
  "predloha": {
   "kdo": "jiskra",
-  "text": "Kousek staré kresby! Takhle to děti nakreslily doopravdy. Zapamatuj si, co na ní je."
+  "text": "Kousek staré kresby! Takhle to děti nakreslily doopravdy. Vezmeme ji s sebou."
  },
  "u11_mrkev": {
   "kdo": "jiskra",
@@ -1574,5 +1574,241 @@
  "zab_ne": {
   "kdo": "jiskra",
   "text": "Žbluňk! Mačkej, až se kruh stáhne do středu."
+ },
+ "zl_0": {
+  "kdo": "jiskra",
+  "text": "Zlatá slabika! Najdi všechny tři a složí se z nich celé slovo."
+ },
+ "zl_u11": {
+  "kdo": "jiskra",
+  "text": "Peřina! V knize? Ta přece patří do něčí postýlky."
+ },
+ "zl_u12": {
+  "kdo": "jiskra",
+  "text": "Medvídek! Má ožmoulané ucho. Někdo ho má moc rád."
+ },
+ "zl_u13": {
+  "kdo": "jiskra",
+  "text": "Pastelka! A je okousaná. Někdo s ní hodně přemýšlel."
+ },
+ "zl_u21": {
+  "kdo": "jiskra",
+  "text": "Baterka! Někdo si s ní svítil pod peřinou."
+ },
+ "zl_u22": {
+  "kdo": "jiskra",
+  "text": "Mašinka! Jezdívala po koberci kolem postýlky."
+ },
+ "zl_u23": {
+  "kdo": "jiskra",
+  "text": "Lodička z papíru! Je poskládaná z pokresleného listu."
+ },
+ "zl_u31": {
+  "kdo": "jiskra",
+  "text": "Světýlko! Někdo si s ním svítil, aby mohl kreslit i potmě."
+ },
+ "zl_u32": {
+  "kdo": "jiskra",
+  "text": "Motýlek! Večer přiletěl za světlem k oknu."
+ },
+ "zl_u33": {
+  "kdo": "jiskra",
+  "text": "Kamarád! S kamarádem se člověk ve tmě nebojí."
+ },
+ "zl_u41": {
+  "kdo": "jiskra",
+  "text": "Kakao! Je ještě teplé. Tak to s těmi dětmi nebude tak dávno."
+ },
+ "zl_u42": {
+  "kdo": "jiskra",
+  "text": "Polštáře! Ten večer byla polštářová bitva."
+ },
+ "zl_u43": {
+  "kdo": "vypravec",
+  "text": "Lampička. Ještě nezhasínejte, prosil někdo. Nevím kdo."
+ },
+ "zl_u51": {
+  "kdo": "jiskra",
+  "text": "Pohádka! Takhle to všechno začalo. Tři děti, jedna postýlka a spousta nápadů."
+ },
+ "zl_u52": {
+  "kdo": "jiskra",
+  "text": "Podpisy! A, K a L. Komu asi patří?"
+ },
+ "zl_u53": {
+  "kdo": "jiskra",
+  "text": "Začátek! To slovo znám. Tím se dá napravit každý konec."
+ },
+ "jde_zajic": {
+  "kdo": "zajic",
+  "text": "Hop! Jdu s vámi. Mrkev mám v kapse a nic mi nespadne."
+ },
+ "jde_sova": {
+  "kdo": "sova",
+  "text": "Hú! Poletím s vámi. S brýlemi uvidím i to, co je schované."
+ },
+ "jde_zaba": {
+  "kdo": "zaba",
+  "text": "Kvák! Půjdu kousek s vámi."
+ },
+ "jde_mysak": {
+  "kdo": "mysak",
+  "text": "Píp! Já jdu taky. Do téhle kapitoly možná nepatřím, ale k vám ano."
+ },
+ "jde_permonik": {
+  "kdo": "permonik",
+  "text": "Zdař Bůh! Jdu s vámi. Ve tmě se vyznám."
+ },
+ "jde_snehulak": {
+  "kdo": "snehulak",
+  "text": "Sněhuláci prý nikam nechodí. Tak se dívejte!"
+ },
+ "jde_jezek": {
+  "kdo": "jezek",
+  "text": "Fuč, fuč. Jdu s vámi. A jablka si ponesu na zádech!"
+ },
+ "jde_princezna": {
+  "kdo": "princezna",
+  "text": "Počkejte na mě! Jdu s vámi za tatínkem."
+ },
+ "hrave_1": {
+  "kdo": "jiskra",
+  "text": "Tohle slovo tu jen tak leží. Přines mu písmeno a uvidíme, co se stane!"
+ },
+ "taj_tost": {
+  "kdo": "jiskra",
+  "text": "TOST! Vyskočil rovnou z topinkovače."
+ },
+ "taj_vosa": {
+  "kdo": "jiskra",
+  "text": "VOSA! Bzz! Naštěstí ji zajímají jenom kytky."
+ },
+ "taj_zora": {
+  "kdo": "jiskra",
+  "text": "ZORA! Podívejte, kolik je najednou barev!"
+ },
+ "taj_let": {
+  "kdo": "jiskra",
+  "text": "LET! Všichni letíme! Pozor na přistání!"
+ },
+ "taj_sad": {
+  "kdo": "jiskra",
+  "text": "SAD! Místo hada jsou tu stromy a na nich jablka."
+ },
+ "taj_mouka": {
+  "kdo": "jiskra",
+  "text": "MOUKA! Pšík! Vypadáte jako sněhuláci."
+ },
+ "taj_loutka": {
+  "kdo": "jiskra",
+  "text": "LOUTKA! A tančí úplně sama."
+ },
+ "taj_soda": {
+  "kdo": "jiskra",
+  "text": "SODA! Bublinky šimrají v nose."
+ },
+ "taj_moda": {
+  "kdo": "jiskra",
+  "text": "MÓDA! Každý má jiný klobouk."
+ },
+ "taj_kava": {
+  "kdo": "jiskra",
+  "text": "KÁVA! Po té se běhá mnohem rychleji."
+ },
+ "taj_hlava": {
+  "kdo": "jiskra",
+  "text": "HLAVA! Ta je ale velká. Snad projde dveřmi."
+ },
+ "taj_slava": {
+  "kdo": "jiskra",
+  "text": "SLÁVA! Potlesk a ohňostroj!"
+ },
+ "taj_ryma": {
+  "kdo": "vypravec",
+  "text": "RÝMA! Hepčí! Pardon. Kdo mi to tam napsal?"
+ },
+ "taj_krab": {
+  "kdo": "jiskra",
+  "text": "KRAB! Má klepeta a chodí bokem."
+ },
+ "taj_konev": {
+  "kdo": "vypravec",
+  "text": "KONEV! Já přece nejsem žádná konev! Tedy… to slovo není žádná konev."
+ },
+ "ve_0": {
+  "kdo": "vypravec",
+  "text": "Pod ledem nikdo neplaval. Vůbec nikdo."
+ },
+ "ve_1": {
+  "kdo": "jiskra",
+  "text": "A čí je tedy ten ocas?"
+ },
+ "ve_2": {
+  "kdo": "jiskra",
+  "text": "Dál už je jenom voda. Vidíš to slovo? Přines mu na začátek zlatý kousek a z ryby bude někdo mnohem větší."
+ },
+ "ve_3": {
+  "kdo": "jiskra",
+  "text": "Velryba! To její ocas jsme viděli. Nastupovat!"
+ },
+ "ve_4": {
+  "kdo": "vypravec",
+  "text": "Té jsem místo v příběhu nedal. Je moc velká!"
+ },
+ "ve_5": {
+  "kdo": "jiskra",
+  "text": "Kdysi ji někdo nakreslil přes dvě stránky. A Vypravěč ji schoval pod led."
+ },
+ "ve_6": {
+  "kdo": "jiskra",
+  "text": "Mává nám. Konečně zase plave, kam chce."
+ },
+ "sk42_3": {
+  "kdo": "vypravec",
+  "text": "Kdo zhasl? Rozsviťte! To já jenom… aby bylo vidět na písmenka."
+ },
+ "sk42_4": {
+  "kdo": "jiskra",
+  "text": "Hlas se mu třese. On se snad bojí tmy."
+ },
+ "noc_v": {
+  "kdo": "vypravec",
+  "text": "Noc? Ale… nechte aspoň škvírku světla."
+ },
+ "s52_2": {
+  "kdo": "kankal",
+  "text": "Podívej, tohle je první stránka. Tu před vámi Vypravěč schovával nejvíc."
+ },
+ "pod_anicka": {
+  "kdo": "anicka",
+  "text": "To A je moje! Takový ocásek mu dělám jenom já."
+ },
+ "pod_kubik": {
+  "kdo": "kubik",
+  "text": "A tohle jsem psal já! Svítil jsem si baterkou, abych se nebál."
+ },
+ "pod_lucinka": {
+  "kdo": "lucinka",
+  "text": "To je moje pastelka! Já věděla, že mi ji někdo sebral!"
+ },
+ "pod_jiskra": {
+  "kdo": "jiskra",
+  "text": "Vy jste tu knihu nakreslili! Proto v ní umíte všechno dokreslit."
+ },
+ "pod_v": {
+  "kdo": "vypravec",
+  "text": "To nečtěte! Otočte list! Honem!"
+ },
+ "bo_1": {
+  "kdo": "vypravec",
+  "text": "A mám tě, tečko! Teď budeš hrát ty."
+ },
+ "ji_5": {
+  "kdo": "jiskra",
+  "text": "A ty budeš mít každý večer práci. Řekneš: pokračování příště."
+ },
+ "ji_6": {
+  "kdo": "vypravec",
+  "text": "Pokračování příště… To zní skoro jako dobrou noc."
  }
 }
