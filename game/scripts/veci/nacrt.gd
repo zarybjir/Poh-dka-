@@ -18,18 +18,27 @@ func setup() -> void:
 	match c:
 		"r": gh.add_child(Mats.model("houba_pruzna")); reach = .5
 		"b": gh.add_child(Fx.column(.75, 1.15)); reach = .5
-		"y": gh.add_child(_bridge()); reach = .3
+		"y": gh.add_child(_obrys_mostu()); reach = .3
 		"g": var s := Mats.model("stonek"); s.scale = Vector3(1, float(p.get("h", 3.0)) / 4.0, 1); gh.add_child(s); reach = .4
 		"o": var s := Mats.model("ohniste"); gh.add_child(s); reach = .4
 		"p": var s := Mats.model("oblacek"); gh.add_child(s); reach = 1.0; s.position.y = .12
-	# V Pohádce náčrt ukáže barvu, v těžších obtížnostech jen tvar věci
-	var vi: bool = Game.diff == 0 or p.get("ukaz", p.has("start")); L.sketchify(gh, Hra.c(c) if vi else Color(1, .97, .88))
+	# Náčrt ukáže barvu, kterou chce; jen Hrdina ji hádá podle tvaru věci
+	var vi: bool = Game.diff < 2 or p.get("ukaz", p.has("start")); L.sketchify(gh, Hra.c(c) if vi else Color(1, .97, .88))
 	if vi: _ic = L.icon(self, c, p.get("ikona_y", 1.7))
 	else: _ic = Node3D.new(); add_child(_ic); _ic.position.y = p.get("ikona_y", 1.7); L.bubble_icon(self, "?", 0.0); var q := get_child(get_child_count() - 1); remove_child(q); _ic.add_child(q)
 	if c == "y": _ic.position += _ax() * .5
 	if p.get("start", "") != "":      # Vypravěč ji přemaloval: má špatnou barvu a bublina ukazuje správnou
 		live(false, p.start)
 func _ax() -> Vector3: return Vector3.RIGHT * signf(p.get("delka", 4.0)) if p.get("osa", "x") == "x" else Vector3.BACK * signf(p.get("delka", 4.0))
+## Dokud most není vybarvený, jsou z něj jen obrysy prken a je mezi nimi vidět do propasti: nesmí vypadat, že se po něm dá přejít.
+func _obrys_mostu() -> Node3D:
+	var n := Node3D.new()
+	for q: MeshInstance3D in _bridge().get_children():
+		var b: Vector3 = (q.mesh as BoxMesh).size; var s := .1
+		for e in [[Vector3(b.x, .08, s), Vector3(0, 0, (b.z - s) * .5)], [Vector3(b.x, .08, s), Vector3(0, 0, (s - b.z) * .5)], [Vector3(s, .08, b.z), Vector3((b.x - s) * .5, 0, 0)], [Vector3(s, .08, b.z), Vector3((s - b.x) * .5, 0, 0)]]:
+			var r := MeshInstance3D.new(); var x := BoxMesh.new(); x.size = e[0]; r.mesh = x; r.position = q.position + e[1]; r.material_override = q.material_override; n.add_child(r)
+		q.queue_free()
+	return n
 func _bridge() -> Node3D:
 	var n := Node3D.new(); var l: float = absf(p.get("delka", 4.0)); var k := maxi(2, roundi(l / .8)); var a := _ax()
 	for i in k:

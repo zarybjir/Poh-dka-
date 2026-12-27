@@ -76,6 +76,13 @@ func _zasah(i: int) -> void:
 	k.queue_free(); for q in sn: q.von = true
 	for h in _ko: _ma[h] = 0; _ukaz(h)
 	padla.call(g); vyhra(g)
+func vodit() -> Dictionary:
+	if not L.hraci.any(func(h): return int(_ma.get(h, 0)) > 0):
+		var g: Node3D = _hr[0]
+		for n in _hr:
+			if n.global_position.distance_to(L.player.global_position) < g.global_position.distance_to(L.player.global_position): g = n
+		return {"v": self, "o": g.position, "tx": "nabrat sníh"}
+	return {"v": self, "o": sn[prava].x, "u": "stetec", "tx": "hodit kouli"}
 func resit(b: Bot) -> void:
 	await b.until(func(): return _rek, 15.0, "koulovačka"); var od := t
 	while not hotovo and b.fail == "" and t - od < 80.0:

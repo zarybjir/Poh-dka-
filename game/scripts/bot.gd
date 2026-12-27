@@ -217,6 +217,13 @@ func namichej(c: String, zbyva := 2) -> void:
 func osvobod(n: Npc, dx := 0.0, dz := 1.15) -> void:
 	for i in 8: if fail == "" and not n.done: await go(n.global_position.x + dx, n.global_position.z + dz); await brush(n.global_position.x, n.global_position.z)
 	await flag(n.id, 30.0); await until(func(): return not L.talking, 40.0)
+## Čeká a drží při tom desku: když hráče něco odstrčí, vrátí se na ni.
+func _drz(a: Vec, f: Callable, co: String) -> void:
+	var t0 := L.time
+	while fail == "" and not f.call():
+		if L.time - t0 > 25.0: bad("vypršelo: " + co); return
+		if Vector2(pos().x - a.global_position.x, pos().z - a.global_position.z).length() > .5 and not p().dead: await go(a.global_position.x, a.global_position.z)
+		else: await tick()
 ## Dveře, které drží deska: jeden stojí na desce a druhý projde.
 func dvere(x: float, z: float) -> void:
 	if fail != "" or L.hraci.size() < 2: return
@@ -226,7 +233,7 @@ func dvere(x: float, z: float) -> void:
 	await go(a.global_position.x, a.global_position.z); await until(func(): return g.open, 5.0, "dveře"); await _spolu()
 	for h in L.hraci.slice(1):
 		var i := 0; var kon: Vector2 = Vector2(b.global_position.x, b.global_position.z) if h == L.hraci[1] else o + w * 2.7
-		for q in [o - w * 1.7, o + w * 1.7, kon]: i += 1; stin().posli(h, q.x, q.y); await until(func(): return stin().hotov(h), 12.0, "hráč u dveří, krok %d" % i)
+		for q in [o - w * 1.7, o + w * 1.7, kon]: i += 1; stin().posli(h, q.x, q.y); await _drz(a, func(): return stin().hotov(h), "hráč u dveří, krok %d" % i)
 	for q in [o - w * 1.7, o + w * 1.7, o + w * 2.8]: await go(q.x, q.y, .3)
 	for h in L.hraci.slice(1): stin().volno(h)
 func use(x: float, z: float) -> void:

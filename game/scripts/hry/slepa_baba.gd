@@ -43,7 +43,7 @@ func tick(dt: float) -> void:
 	var hr := hraji(); if hr.is_empty() or L.talking: rig.speed = 0.0; return
 	if not _rek:
 		if not hr.any(func(h): return h.global_position.distance_to(_q) < 6.0): return
-		_rek = true; L.talk(["bab_1", "bab_0"], rig); L.rada("bab_0", id); return
+		_rek = true; L.talk(["bab_1", "bab_0"], rig); rec = "bab_0"; L.rada("bab_0", id); return
 	for h in hr:
 		var n: bool = h.is_on_floor(); if n and _nad.get(h, false): zvuk(h.global_position); Zvuk.play("dopad", .9)
 		_nad[h] = not n; var s: bool = h._swing > 0; if s and not _mav.get(h, false): zvuk(h.global_position)
@@ -67,6 +67,10 @@ func _mam(h: Hrac) -> void:
 	_mm[h] = t + 5.0; _stop = 1.4; rig.play("jasa", .8); rig.squash(.35); h.rig.squash(.35); h.rig.play("jasa", .6); L.burst(_q + Vector3.UP * 1.2, Color(1, .6, .7), 14, "hvezda"); Zvuk.play("srdicko"); zvolej("bab_mam"); var d := h.global_position - _q; d.y = 0; h.velocity += (d.normalized() if d.length() > .1 else Kamera.right()) * 6.0; h._busy = maxf(h._busy, .25)
 func _doma() -> void:
 	hotovo = true; rig.speed = 0.0; rig.global_position = _q; rig.pose = "jasa"; create_tween().tween_property(_oci, "position:y", _oci.position.y + 1.6, .5); create_tween().tween_property(_oci, "scale", Vector3.ONE * .02, .5); hotovo = false; vyhra(_q); await get_tree().create_timer(.6, false).timeout; await L.talk(["bab_2"], rig); if is_instance_valid(rig): rig.pose = "stoj"
+func vodit() -> Dictionary:
+	if not _rek: return {"v": self}
+	var i := 0; var d := 1e9; for j in p.cesta.size(): var e := Vector2(p.cesta[j][0] - _q.x, p.cesta[j][1] - _q.z).length(); if e < d: d = e; i = j
+	var g: Array = p.cesta[mini(i + 1, p.cesta.size() - 1)]; return {"v": self, "o": Vector3(g[0] - global_position.x, 0, g[1] - global_position.z), "u": "skok", "tx": "dupnout tady"}
 func resit(b: Bot) -> void:
 	await b.until(func(): return _rek and not L.talking, 20.0, "bába")
 	for q in p.cesta:

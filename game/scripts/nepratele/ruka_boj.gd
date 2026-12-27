@@ -17,7 +17,7 @@ var _g := Vector3.ZERO
 var _mk: MeshInstance3D
 var _d := 0.0
 func setup(s: float) -> void:
-	ru = Ruka.new(s); add_child(ru); ru.scale = Vector3.ONE * 1.15; ru.rotation = Vector3(-.2, -.785, 0); nit = Nitky.new(); nit.top_level = true; nit.vys = 14.0; add_child(nit); for i in hp: var u: Node = ru.m.find_child("nit_%d" % (i + 1), true, false); nit.pridej(u if u else ru, Vector3((i - 1) * .4, .5, 0) if u == null else Vector3.ZERO, i)
+	ru = Ruka.new(s); add_child(ru); Mats.pruhledna(ru); ru.scale = Vector3.ONE * 1.15; ru.rotation = Vector3(-.2, -.785, 0); nit = Nitky.new(); nit.top_level = true; nit.vys = 14.0; add_child(nit); for i in hp: var u: Node = ru.m.find_child("nit_%d" % (i + 1), true, false); nit.pridej(u if u else ru, Vector3((i - 1) * .4, .5, 0) if u == null else Vector3.ZERO, i)
 	_mk = Strela.mark(L, Vector3.ZERO, 1.5, Color(.35, .15, .5)); add_child(_mk); _d = 1.6 if s < 0 else 0.0; t = -_d
 func brushed(h: Hrac) -> void:
 	if dead: return

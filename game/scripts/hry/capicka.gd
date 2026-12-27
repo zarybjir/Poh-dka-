@@ -48,7 +48,7 @@ func _dalsi() -> void:
 	if hotovo or not is_inside_tree(): return
 	_zname = true; L.hud.whisper(k, 3.0); Mats.flash(_cep, Color(Hra.c(c), .9)); var tw := create_tween(); tw.tween_property(_cep, "scale", Vector3.ONE * 1.35, .12); tw.tween_property(_cep, "scale", Vector3.ONE, .25).set_trans(Tween.TRANS_BACK); L.burst(_cep.global_position, Hra.c(c), 18, "hvezda"); Zvuk.play("nitka", 1.6)
 	_max = float(Hra.diff(11.0, 7.0, 5.0)); _cas = _max + .6
-	if michat(): _spi = 0.0; await get_tree().create_timer(maxf(d - s, 0.0) + .6, false).timeout; if michat(): L.jiskra_say("cap_mix"); L.rada("cap_mix", id)
+	if michat(): _spi = 0.0; await get_tree().create_timer(maxf(d - s, 0.0) + .6, false).timeout; if michat(): L.jiskra_say("cap_mix"); rec = "cap_mix"; L.rada("cap_mix", id)
 func _u(h: Hrac) -> bool: return kl.any(func(k): return k.bar == volana() and Vector2(k.global_position.x - h.global_position.x, k.global_position.z - h.global_position.z).length() < 1.4)
 func tick(dt: float) -> void:
 	_cep.rotation.y = -.6 + sin(t * 1.3) * .5; _cep.position.y = 2.7 + sin(t * 2.0) * .12
@@ -56,7 +56,7 @@ func tick(dt: float) -> void:
 	var hr := hraji()
 	if hr.is_empty() or L.talking or not on():
 		_kr.visible = false; return
-	if not _rek: _rek = true; L.jiskra_say("cap_0"); L.rada("cap_0", id); _spi = 2.6 if not Game.test else .3; return
+	if not _rek: _rek = true; rec = "cap_0"; L.jiskra_say("cap_0"); L.rada("cap_0", id); _spi = 2.6 if not Game.test else .3; return
 	if not _bezi:
 		_spi -= dt; if _spi <= 0.0 and (kolo < 0 or L.ticho()): _dalsi()
 		return
@@ -85,6 +85,11 @@ func _pozde(hr: Array) -> void:
 func _konec() -> void:
 	Zvuk.play("promena"); create_tween().tween_property(_cep, "scale", Vector3.ONE * .05, .4); await get_tree().create_timer(.4, false).timeout; _cep.visible = false; if npc: npc.rig.hat("cep_duha"); npc.rig.squash(.3); L.kresli(npc.rig.n.klobouk, .6)
 	vyhra(global_position)
+func vodit() -> Dictionary:
+	if kolo < 0 or not _zname: return {"v": npc if npc and not _rek else self}
+	var c := volana(); for q in kl: if q.bar == c: return {"v": q, "b": c, "tx": "dotknout se"}
+	for q in kl: if q.p.barva == "": return L.vod._obarvi(q, c, q.bar)
+	return {"v": self}
 func resit(b: Bot) -> void:
 	await b.until(func(): return kolo >= 0, 15.0, "čáp")
 	var od := t

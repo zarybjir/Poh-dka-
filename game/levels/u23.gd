@@ -16,7 +16,7 @@ func build() -> void:
 	# házení žabek: kamínek doskáče přes vodu ke zvonu a most se zvedne
 	zk = dej(Zabky, 32.8, -2.6, {"id": "zab", "zona": [27, -5, 34, 2], "cil": 40.6}); dej(Most, 34, 0, {"delka": 6.0, "kdyz": "zab"})
 	dej(Kasna, 42.4, -2.8, {}); zb = dej(Npc, 46, -3.4, {"model": "zajic" if false else "zaba", "vyska": .8, "reci": ["zaba_u23"], "samo": true, "id": "zb"}); vo = dej(SamaVoda, 45, 0, {"kdyz": "zb", "id": "had", "zona": [40, -5, 50, 5], "mista": [[41.4, 3.6], [48.8, -3.2], [44.2, .4], [41.2, -1.0], [48.6, 1.6]], "utek": [38.0, 1.5]}); dej(Brana, 50.6, .5, {"kdyz": "had"})
-	ky = dej(Kalisek, 47.4, 3.4, {"barva": "y"}); mo = dej(Nacrt, 45, 6.5, {"barva": "y", "delka": 4.0, "id": "mo", "ukaz": Game.diff < 2}); voda(45, 5, 4, 4, -.6); pole(49, 5, 3, 3, 0); tr = dej(Truhla, 50.8, 5.8, {"obsah": "pismeno", "cislo": 1})
+	ky = dej(Kalisek, 47.4, 3.4, {"barva": "y"}); mo = dej(Nacrt, 45, 6.5, {"barva": "y", "delka": 4.0, "id": "mo"}); voda(45, 5, 4, 4, -.6); pole(49, 5, 3, 3, 0); tr = dej(Truhla, 50.8, 5.8, {"obsah": "pismeno", "cislo": 1})
 	nepritel("kanka", 13, -1); nepritel("letavka", 18, 0, {"od": 1}); nepritel("kanka", 28, 1.5); nepritel("plivnik", 32.5, 3.6, {}); nepritel("pichlous", 26, 3, {"od": 1, "trasa": [[23, 3], [30, 3]]}); nepritel("kalamarnik", 45, 1, {"od": 1}); nepritel("kanka", 44, 2, {"do": 0}); nepritel("letavka", 43, 7, {"od": 2})
 	rada_kapek(1, 0, 8, 0, 5); rada_kapek(23, .5, 31, .5, 5); rada_kapek(35, 0, 39, 0, 3); rada_kapek(41.5, 7.5, 44, 7.5, 3); rada_kapek(45.5, 6.5, 48.5, 6.5, 3); rada_kapek(52, .5, 55, .5, 3); rada_kapek(74, .5, 77, .5, 3)
 	dej(Pismeno, 33, -4.2, {"cislo": 0}); dej(Pismeno, 81.4, -3, {"cislo": 2}); dej(Srdicko, 48.6, -4)

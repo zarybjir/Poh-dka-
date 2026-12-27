@@ -45,7 +45,7 @@ func tick(dt: float) -> void:
 	if not hraji().is_empty() and not hotovo and not L.talking:
 		if not sviti: uvod("pras_0")
 		_ceka = 0.0 if not sviti or _mo.any(func(m_): return m_.kdo != null and not m_.hot) else _ceka + dt
-		if sviti and L.ticho() and (not _rek1 or _ceka > 14.0): _rek = true; _rek1 = true; _ceka = 0.0; L.rada("pras_1", id); L.jiskra_say("pras_1")      # se zrcátkem v ruce řekne, k čemu motýli jsou
+		if sviti and L.ticho() and (not _rek1 or _ceka > 14.0): _rek = true; _rek1 = true; _ceka = 0.0; rec = "pras_1"; L.rada("pras_1", id); L.jiskra_say("pras_1")      # se zrcátkem v ruce řekne, k čemu motýli jsou
 	for i in _ob.size(): _ob[i].position.y = 2.55 + sin(t * 2.2 + i) * .06; _ob[i].rotation.y = -.785 + sin(t * 1.3 + i) * .25
 	for m_ in _mo: _leti(m_, dt)
 func _leti(e: Mo, dt: float) -> void:
@@ -67,6 +67,10 @@ func _konec() -> void:
 	for h in L.hraci: if h.held in p.zr: h.drop(false)
 	await get_tree().create_timer(.3, false).timeout
 	for z: Nosit in p.zr: z.used = true; z.enabled = false; create_tween().tween_property(z.m, "scale", Vector3.ONE * .01, .4); L.burst(z.global_position + Vector3.UP * .4, Color(1, .95, .7), 10, "hvezda")
+func vodit() -> Dictionary:
+	if not L.hraci.any(func(h): return h.held in p.zr): return {"v": p.zr[0], "u": "pouzit", "tx": "vzít zrcátko"}
+	for e in _mo: if not e.hot and not e.vz: return {"v": self, "o": e.q - global_position, "tx": "posvítit na motýla"}
+	return {"v": self, "o": Vector3(p.krystal[0], global_position.y, p.krystal[1]) - global_position, "tx": "dovést motýly ke krystalu"}
 func resit(b: Bot) -> void:
 	var z: Nosit = p.zr[0]; var od := t
 	while not hotovo and b.fail == "" and t - od < 120.0:

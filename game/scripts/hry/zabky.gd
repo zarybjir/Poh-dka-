@@ -55,6 +55,7 @@ func _zblunk() -> void:
 func _cink() -> void:
 	_kam.visible = false; Zvuk.play("zvonek_6", 1.1, 3); var w := create_tween(); for i in 6: w.tween_property(_zv, "rotation:z", .4 * (1 if i % 2 else -1) * (1.0 - i * .14), .1)
 	w.tween_property(_zv, "rotation:z", 0.0, .1); vyhra(_zv.global_position)
+func vodit() -> Dictionary: return {"v": self, "u": "pouzit", "tx": "hodit kamínek"} if _st == "nic" else {"v": self, "u": "stetec", "tx": "mávnout, když se kruhy potkají"}
 func resit(b: Bot) -> void:
 	await b.until(func(): return _rek, 20.0, "žabky"); var od := t
 	while not hotovo and b.fail == "" and t - od < 60.0:

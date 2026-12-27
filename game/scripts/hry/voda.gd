@@ -46,6 +46,7 @@ func tick(dt: float) -> void:
 	if s != _st and _cas <= 0.0 and not Zvuk.mluvi(): _st = s; _cas = 1.4; zvolej(STUPNE[s][1])
 	if s == 0 and randf() < .25: L.burst(nej.global_position + Vector3.UP * .1, Color(1, .6, .2), 2, "hvezda")
 	if nej.um < 0 and v < .75 and nej.is_on_floor(): _nasel()      # nejmenším stačí dojít na místo
+func vodit() -> Dictionary: return {"v": self, "tx": "hledat tady"} if _rek else {"v": self}
 func resit(b: Bot) -> void:
 	await b.until(func(): return _rek, 12.0, "voda")
 	for i in 5:

@@ -40,7 +40,7 @@ var drops_all := 0
 var _drops := []
 var _drop_i := {}
 var _wrong := 0
-var _stuck := 0.0
+var vod: Vodic
 var _keep_r := []
 var _keep := []       # místa bez trávy
 var ready_ := false
@@ -130,6 +130,19 @@ func _za_branou(a: Vector3, q: Vector3) -> bool:
 		var i := 0 if t.p.get("osa", "x") == "x" else 2; var g: Vector3 = t.global_position
 		if absf(a[2 - i] - g[2 - i]) < 4.5 and (a[i] < g[i]) != (q[i] < g[i] - .4 * signf(g[i] - a[i])): return true
 	return false
+## Pevná zem na druhé straně díry, kam bublina přenese toho, komu se skok nedaří. a = kam se vrací, g = kde spadl. Vrací INF, když tam žádná není.
+func za_dirou(a: Vector3, g: Vector3) -> Vector3:
+	var s := Vector2i(floori(a.x), floori(a.z)); var tu := {s: true}; var f := [s]; var i := 0      # odkud se dá dojít i bez skoku
+	while i < f.size() and i < 900:
+		var c: Vector2i = f[i]; i += 1
+		for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: if not tu.has(c + o) and ter.cells.has(c + o) and absf(ter.cells[c + o][0] - ter.cells[c][0]) < 1.2: tu[c + o] = true; f.append(c + o)
+	var r := Vector3.INF; var b := 99.0; var pa := postup(a)
+	for c: Vector2i in ter.cells:
+		if tu.has(c) or _dal.get(c, 0) <= pa: continue
+		var q := Vector3(c.x + .5, ter.cells[c][0], c.y + .5); var d := Vector2(q.x - a.x, q.z - a.z).length()
+		if d > 16.0 or absf(q.y - a.y) > 5.0: continue
+		d += Vector2(q.x - g.x, q.z - g.z).length() * .5; if d < b and safe_at(q) and not _za_branou(a, q): b = d; r = q
+	return r
 func crate_top(c: Vector3, me: Vec) -> float:
 	var t := VOID
 	for q in things: if q is Bedna and q != me and Vector2(q.global_position.x - c.x, q.global_position.z - c.z).length() < .6 and q.global_position.y < c.y - .4: t = maxf(t, q.global_position.y + q.vys)
@@ -162,7 +175,7 @@ func cond(e: String) -> bool:
 func prepare() -> void:     # běží ve vlákně
 	styl = Styly.S[Game.WORLDS[world]].duplicate(true); styl.svet = Game.WORLDS[world]; Mats.svet = styl.svet; styl.doba = clampi(int(id[2]) - 1, 0, 2); Game.cas("  styl"); build(); Game.cas("  věci"); useky = Useky.new(self); ter.styl = styl; Game.cas("  úseky"); ter.build(); Game.cas("  terén")
 	for c in ter.cells: min_y = minf(min_y, ter.cells[c][0])
-	_scatter(); Game.cas("  porost"); _water(); Game.cas("  voda"); if Game.hraci.size() > 1: _zmer()
+	_scatter(); Game.cas("  porost"); _water(); Game.cas("  voda"); _zmer()
 func _ready() -> void:
 	Hra.L = self
 	_env = WorldEnvironment.new(); _env.environment = Styly.environment(styl); add_child(_env); _slunce = Styly.sun(styl); add_child(_slunce); add_child(ter); add_child(malba); malba.setup(Rect2(ter.bounds))
@@ -173,7 +186,7 @@ func _ready() -> void:
 	player = hraci[0]; for h in hraci: add_child(h)
 	if hraci.any(func(h): return h.vst.d == "sim"): var st := Stin.new(); st.L = self; st.name = "stin"; add_child(st)
 	Game.settings_changed.connect(func(): for h in hraci: h.vst.d = Game.hraci[h.por].d)
-	jiskra = Jiskra.new(); jiskra.L = self; add_child(jiskra); jiskra.global_position = start_p + Vector3(-1, 2, 0)
+	jiskra = Jiskra.new(); jiskra.L = self; add_child(jiskra); vod = Vodic.new(self); add_child(vod); jiskra.global_position = start_p + Vector3(-1, 2, 0)
 	for t in things:
 		if (t is Kulisa or t.p.has("plocha")) and not t.p.has("y"): t.position.y = ter.any_height(t.position.x, t.position.z)
 		add_child(t); t.setup()
@@ -216,7 +229,6 @@ func _process(dt: float) -> void:
 	if _sc > 0 and Input.is_action_just_pressed("pauza"): _preskoc = true; hud.advance.emit()
 	if Input.is_action_just_pressed("napoveda") and not talking and not finished: ask_hint()
 	_drops_upd()
-	if Game.diff == 0 and hint != "" and not talking: _stuck += dt; if _stuck > 75: ask_hint()
 ## Rozhlédnutí pravou páčkou. Páčka, která se v klidu nevrací na střed, by kameru držela stranou: stálá malá výchylka se proto po chvíli odečte. Při hraní dotykem se páčky neposlouchají.
 var _klid := Vector2.ZERO
 var _drzi := Vector2.ZERO
@@ -363,7 +375,7 @@ func bubble_icon(v: Vec, tx: String, y: float) -> void:
 func fly_to_hud(p: Vector3, what: String) -> void: hud.fly(cam.unproject_position(p), what)
 ## Hádanka vyřešená: rozlije barvu; když je cíl daleko, kamera ho ukáže.
 func solved(v: Vec, r: float, far: bool) -> void:
-	malba.splash(v.global_position, r); Zvuk.play("rozliti", 1.0, -3); _stuck = 0
+	malba.splash(v.global_position, r); Zvuk.play("rozliti", 1.0, -3)
 	if far and (not Game.test or Game.args.has("ukazky")) and not player.dead and not talking and not vidno(v.global_position): _ukaz(v.global_position)
 ## Kamera krátce ukáže místo mimo obraz. Filmové pruhy dají najevo, že se dívá schválně; rozhovor nebo další ukázka ji převezme.
 var _uk := 0
@@ -374,8 +386,11 @@ func _ukaz(p: Vector3) -> void:
 	if not talking: mraz(false)
 func wrong(_v: Vec) -> void:
 	_wrong += 1
-	if _wrong >= Hra.diff(2, 4, 99): _wrong = 0; ask_hint()
-func ask_hint() -> void: _stuck = 0; _plati(); jiskra_say(hint if hint != "" else "jiskra_dal")
+	if _wrong >= Hra.diff(1, 2, 4): _wrong = 0; ask_hint()
+func ask_hint() -> void:
+	_plati(); if talking or finished: return
+	vod.ukaz(true)
+	if vod.kde == null: jiskra_say(hint if hint != "" else "jiskra_dal")      # při souboji a honičce Jiskra neodlétá, jen poradí
 ## Rada, kterou zopakuje tlačítko nápovědy, dokud neplatí nez.
 func rada(k: String, nez := "") -> void: hint = k; hint_nez = nez
 func _plati() -> void: if hint_nez != "" and cond(hint_nez): rada("")

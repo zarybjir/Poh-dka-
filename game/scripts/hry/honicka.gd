@@ -75,6 +75,9 @@ func _chyceno(b: Beh, h: Hrac) -> void:
 	for q in b.oci: q.scale = Vector3.ONE
 	h.rig.squash(-.25); Game.rumble(.2, .3, .15); L.burst(b.n.global_position + Vector3.UP * .5, Color(1, .85, .4), 14, "hvezda"); p.so[i].place(b.n)
 	if _dalsi() < 0: await get_tree().create_timer(.5, false).timeout; vyhra(p.so[p.so.size() / 2].global_position); for o in _be: if o.n.used: var w := create_tween(); w.tween_interval(o.i * .12); w.tween_property(o.w, "position:y", .5, .15); w.tween_property(o.w, "position:y", 0.0, .2)
+func vodit() -> Dictionary:
+	for b in _be: if not b.n.used and _chce(b): return {"v": b.n, "tx": "chytit"}
+	return {"v": self}
 func resit(b: Bot) -> void:
 	await b.until(func(): return _vz, 20.0, "honěná"); var od := t
 	while not hotovo and b.fail == "" and t - od < 90.0:

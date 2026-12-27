@@ -18,7 +18,7 @@ func setup() -> void:
 func _r(h: Hrac) -> float: return .95 if h.um < 0 else float(Hra.diff(.75, .62, .52))
 func tick(dt: float) -> void:
 	if hotovo or not on() or L.talking: return
-	if not _rek and L.ticho(): _rek = true; L.jiskra_say("klub_0"); L.rada("klub_0", id)
+	if not _rek and L.ticho(): _rek = true; L.jiskra_say("klub_0"); rec = "klub_0"; L.rada("klub_0", id)
 	_ticho -= dt; var b: Array = _b[0]; var z := _k
 	for h in hraji():
 		for i in 4: if _k < b.size() - 1 and Vector2(h.global_position.x - b[_k + 1].x, h.global_position.z - b[_k + 1].z).length() < _r(h): _k += 1
@@ -35,6 +35,7 @@ func tick(dt: float) -> void:
 func _konec() -> void:
 	vyhra(_b[0][-1]); var q: Node3D = _kl[0]; var o := q.global_position; var n := MeshInstance3D.new(); var x := BoxMesh.new(); x.size = Vector3(.04, 22.0, .04); n.mesh = x; n.material_override = Nitky.mat(); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; q.add_child(n); n.position.y = 11.3; n.rotation = Vector3.ZERO; q.rotation = Vector3.ZERO
 	var w := create_tween(); w.tween_property(q, "global_position", o + Vector3.UP * .9, .35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); w.tween_interval(.5); w.tween_callback(func(): Zvuk.play("nitka", .8)); w.tween_property(q, "global_position", o + Vector3.UP * 16.0, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); w.tween_callback(q.queue_free)
+func vodit() -> Dictionary: return {"v": self, "o": _b[0][mini(_k + 6, _b[0].size() - 1)] - global_position, "tx": "jít po nitce"}
 func resit(b: Bot) -> void:
 	await b.until(func(): return on() and _rek, 40.0, "klubka"); var q: Array = _b[0]; await b.go(q[0].x, q[0].z, .6)
 	while not hotovo and b.fail == "": var c: Vector3 = q[mini(_k + 5, q.size() - 1)]; await b.go(c.x, c.z, .35)

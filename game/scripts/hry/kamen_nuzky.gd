@@ -70,6 +70,9 @@ func _zapas(k: int) -> void:
 	for q in [a, b]: q.queue_free()
 	str_.u.visible = true; L.konec_sceny(); _nove(); _busy = false
 	if _vyhry >= _cil(): vyhra(global_position)
+func vodit() -> Dictionary:
+	if _rek and not _busy and Game.diff == 0: for q in L.things: if q is Volba and vysledek(int(q.get_meta("knp", 0)), _ma) == 1: return {"v": q, "u": "pouzit", "tx": "tohle vyhraje"}
+	return {"v": self, "tx": "podívat se na stín"}
 func resit(b: Bot) -> void:
 	await b.until(func(): return _rek, 15.0, "kámen")
 	for i in 12:

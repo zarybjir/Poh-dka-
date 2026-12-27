@@ -34,7 +34,7 @@ func tick(dt: float) -> void:
 	if hr.is_empty() or L.talking or not on():
 		if _st == "hraje": _st = "nic"; Zvuk.music(Game.WORLDS[L.world])
 		return
-	if not _rek: _rek = true; L.talk(["skat_1", "skat_0"], mysi[0].r); L.rada("skat_0", id); return
+	if not _rek: _rek = true; L.talk(["skat_1", "skat_0"], mysi[0].r); rec = "skat_0"; L.rada("skat_0", id); return
 	match _st:
 		"nic": _zacni()
 		"hraje":
@@ -68,6 +68,9 @@ func _konec_kola(hr: Array) -> void:
 		zvolej("skat_ano")
 	else: Zvuk.play("spatna_barva"); zvolej("skat_ne"); for h in bez: h.rig.play("au", .4); h.ztrata(2)
 	await get_tree().create_timer(.3 if Game.test else 1.8, false).timeout; _st = "nic"
+func vodit() -> Dictionary:
+	if _st == "stop": for d in ds: if d.kdo == null: return {"v": self, "o": _mist(d), "tx": "stoupnout si"}
+	return {"v": self, "tx": "běhat, dokud hraje hudba"}
 func resit(b: Bot) -> void:
 	await b.until(func(): return _rek and not L.talking, 20.0, "škatulata"); var od := t; var g := global_position
 	while not hotovo and b.fail == "" and t - od < 90.0:

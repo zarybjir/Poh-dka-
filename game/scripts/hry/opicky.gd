@@ -81,6 +81,10 @@ func _dobre() -> void:
 	_nova()
 func _spatne() -> void:
 	Zvuk.play("spatna_barva"); L.wrong(self); _s.squash(.4); zvolej("opic_ne"); await get_tree().create_timer(.2 if Game.test else 1.8, false).timeout; _ukaz()
+func vodit() -> Dictionary:
+	var o := Vector3(p.kruh[0] - global_position.x, 0, p.kruh[1] - global_position.z)
+	if _hrac() == null: return {"v": self, "o": o, "tx": "stoupnout si do kruhu"}
+	return {"v": self, "o": o, "u": _rada_[_i], "tx": "zopakovat"} if _st == "ty" and _i < _rada_.size() else {"v": self, "o": o, "tx": "dívat se na stín"}
 func resit(b: Bot) -> void:
 	await b.go(p.kruh[0], p.kruh[1], .3); await b.until(func(): return _rek, 15.0, "stín"); var od := t
 	while not hotovo and b.fail == "" and t - od < 90.0:

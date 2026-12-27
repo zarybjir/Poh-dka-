@@ -53,10 +53,13 @@ func tick(dt: float) -> void:
 		_uh = fposmod(hodina(d) - s * (1.0 if o >= 0.0 else -1.0), 12.0); tl = true
 	if tl:
 		_klid = 0.0; _hnul = true; if fmod(t, .28) < dt: Zvuk.play("tik", .7, -4)
-	else: _klid += dt; if _klid > .35: var c := float(roundi(_uh)); _uh = fposmod(_uh + wrapf(c - _uh, -6, 6) * minf(1.0, dt * 9.0), 12.0)
+	else: _klid += dt
+	if not tl and _klid > .35:
+		var c := float(roundi(_uh)); if absf(wrapf(cil - _uh, -6.0, 6.0)) < Hra.diff(1.1, .85, .5): c = cil      # stačí dotlačit ručičku skoro na místo
+		_uh = fposmod(_uh + wrapf(c - _uh, -6, 6) * minf(1.0, dt * 9.0), 12.0)
 	_toc(); if _kuka: return
 	_znovu -= dt
-	if _hnul and _klid > float(Hra.diff(1.3, 1.1, .9)): _hnul = false; _over()
+	if _hnul and _klid > float(Hra.diff(2.2, 1.4, .9)): _hnul = false; _over()
 	elif _znovu <= 0.0 and not tl: _volej()
 func _over() -> void:
 	if roundi(_uh) % 12 != cil % 12:
@@ -65,9 +68,10 @@ func _over() -> void:
 	for q in _hv.get_children(): create_tween().tween_property(q, "scale", Vector3.ONE * .02, .3)
 	if _kolik >= _kol(): vyhra(global_position); return
 	await get_tree().create_timer(.2 if Game.test else 1.4, false).timeout; _nove()
+func vodit() -> Dictionary: return {"v": self, "o": smer(cil) * float(p.r), "tx": "dotlačit ručičku sem"} if cil > 0 and Game.diff < 2 else {"v": self, "tx": "dotlačit ručičku"}
 func resit(b: Bot) -> void:
 	await b.until(func(): return cil > 0, 15.0, "kukačka"); var g := global_position; var r: float = float(p.r) - .9
-	for k in 6:
+	for k in 9:
 		if hotovo or b.fail != "": break
 		await b.until(func(): return not _kuka or hotovo, 25.0); if hotovo: break
 		var ven := float(p.r) + .6; var tam := hodina(b.pos() - g); var w := smer(tam) * ven; await b.go(g.x + w.x, g.z + w.z, .35)
@@ -75,7 +79,8 @@ func resit(b: Bot) -> void:
 			var o := wrapf(_uh - 1.9 - tam, -6.0, 6.0); if absf(o) < .2: break
 			tam += clampf(o, -1.0, 1.0); w = smer(tam) * ven; await b.go(g.x + w.x, g.z + w.z, .35)
 		var a := tam; var q := smer(a) * r; await b.go(g.x + q.x, g.z + q.z, .3)
-		var kam := float(cil) - asin(.62 / r) * 12.0 / TAU; var n := fposmod(kam - a, 12.0); var c := cil
+		var kam := float(cil) - asin(.62 / r) * 12.0 / TAU; var n := fposmod(float(cil) - _uh, 12.0) + wrapf(kam - float(cil) + _uh - a, -6.0, 6.0); var c := cil
 		while n > 0.0: var dn := minf(n, .8); a += dn; n -= dn; q = smer(a) * r; await b.go(g.x + q.x, g.z + q.z, .2 if n > .01 else .1)
-		q = smer(a - .9) * (r + .2); await b.go(g.x + q.x, g.z + q.z, .3); await b.until(func(): return hotovo or cil != c or _kuka, 6.0); await b.wait(.5)
+		q = smer(a - .9) * (r + .2); await b.go(g.x + q.x, g.z + q.z, .3); for j in 360: if not (hotovo or cil != c or _kuka): await b.tick()
+		await b.wait(.5)
 	await b.flag(id)

@@ -4,11 +4,12 @@ extends Vec
 ## zona [x0,z0,x1,z1] = kde se hraje. id = příznak, který se po dohrání zapne.
 var hotovo := false
 var _rek := false
+var rec := ""              # pravidlo hry, Jiskra ho zopakuje, když se hráč nehýbe z místa
 func v_zone(h: Hrac) -> bool: var z: Array = p.zona; var g := h.global_position; return not h.dead and g.x > z[0] and g.x < z[2] and g.z > z[1] and g.z < z[3] and absf(g.y - global_position.y) < 2.5
 func hraji() -> Array: return L.pesi().filter(v_zone)
 ## Uvítání: poprvé, když někdo přijde a nikdo zrovna nemluví.
 func uvod(k: String) -> bool:
-	if not _rek and L.ticho(): _rek = true; L.jiskra_say(k); L.rada(k, id)
+	if not _rek and L.ticho(): _rek = true; rec = k; L.jiskra_say(k); L.rada(k, id)
 	return _rek
 ## Krátké zvolání postavy, hra kvůli němu nestojí.
 func zvolej(k: String) -> void:

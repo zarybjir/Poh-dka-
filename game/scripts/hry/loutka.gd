@@ -53,6 +53,7 @@ func tick(dt: float) -> void:
 func _konec() -> void:
 	hotovo = true; var g := rig.global_position; _hv.visible = false; Zvuk.play("spravne"); L.burst(g + Vector3.UP, Color(1, .85, .3), 24, "hvezda"); rig.speed = 0.0; nit.strihni(9); rig.set_meta("nitky", false); rig.squash(.4); rig.pose = "jasa"
 	create_tween().tween_method(func(k: float): Mats.flash(rig, Color(.80, .60, .42, k)), .55, 0.0, 1.0); await get_tree().create_timer(.5, false).timeout; hotovo = false; vyhra(g); zvolej("lout_3")
+func vodit() -> Dictionary: return {"v": self, "o": Vector3(p.hvezda[0] - global_position.x, 0, p.hvezda[1] - global_position.z), "tx": "dovést loutku ke hvězdě"} if _kdo else {"v": self, "tx": "stoupnout si před jeviště"}
 func resit(b: Bot) -> void:
 	await b.until(func(): return _kdo != null and (_rek or Game.test), 15.0, "loutka"); var s := -1.0 if p.get("zrcadlo", false) else 1.0; var od := t; var k := 0
 	var dom := b.pos()

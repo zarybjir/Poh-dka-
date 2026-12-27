@@ -76,8 +76,22 @@ func _process(dt: float) -> void:
 	if _wt > 0: _wt -= dt; if _wt <= 0: _wh.visible = false
 	if _psi and (_sp.visible or _vp.visible): _spn2 += dt * 46.0; _psi.visible_characters = int(_spn2)
 	for i in L.hraci.size(): _vyzva(L.hraci[i], _vyzvy[i])
+	_ukazka()
 ## Je u někoho věc, na kterou platí tlačítko Použít?
 func nabidka() -> bool: return _vyzvy.any(func(v): return v[0].visible)
+## Štítek vodítka: barva, tlačítko a slovo nad věcí, která je na řadě. Když je mimo obraz, drží se u Jiskry.
+var _uk: HBoxContainer
+func _ukazka() -> void:
+	var o: bool = L.vod != null and L.vod.kde != null and _pause == null and not nabidka()
+	if _uk == null:
+		if not o: return
+		_uk = Ui.hbox(8); _uk.add_child(Ui.key("Y")); _uk.add_child(Ui.icon("kapka", 72)); _uk.add_child(Ui.outlined(Ui.label("", 34), 12)); _top.add_child(_uk)
+	_uk.visible = o; if not o: return
+	var c: Dictionary = L.vod.cil; var bl: bool = L.vod.blizko(); var u: String = c.get("u", ""); var b: String = c.get("b", ""); if u == "tlac": u = ""
+	(_uk.get_child(0) as Control).visible = bl and u != ""; if u != "": Ui.znacka(_uk.get_child(0), L.player.vst.popisek(u))
+	(_uk.get_child(1) as Control).visible = b != "" and bl; if b != "" and _uk.get_meta("b", "") != b: _uk.set_meta("b", b); (_uk.get_child(1) as TextureRect).texture = Ui.icon(Game.SHAPE[b], 72).texture
+	(_uk.get_child(2) as Label).text = c.get("tx", "") if bl else "tudy"; _uk.reset_size()
+	var q := _to_ui(L.cam.unproject_position(L.vod.kde + Vector3.UP * .5)); _uk.position = (q - Vector2(_uk.size.x * .5, 78 + sin(L.time * 5.0) * 5.0)).clamp(Vector2(60, 60), root.size - _uk.size - Vector2(60, 60))
 func _vyzva(h: Hrac, v: Array) -> void:
 	var t := h._nearest(func(q): return q.accepts(h.held) if h.held else q.can_use(h), 1.6 if not h.held else 1.7) if not h.frozen and not h.dead and L.ready_ else null
 	if h._grab and _pause == null:

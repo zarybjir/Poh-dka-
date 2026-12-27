@@ -502,7 +502,8 @@ func hurt(from: Vector3, dmg := 1) -> void:
 	if inv > 0 or dead or L.finished or frozen or nosic: return
 	skl = 0.0; dlouhy = false
 	hits += 1; hearts -= dmg if um >= 0 else 0; inv = po(2.4, 1.8, 1.4); rig.play("au", .45); Zvuk.play("au"); Game.rumble(.4, .6, .2); L.cam.shake = .5; L.hud.refresh()
-	var d := global_position - from; d.y = 0; velocity = d.normalized() * 5.0 + Vector3.UP * 5.0; _busy = .22; _vy = 0; _grab = null
+	var d := global_position - from; d.y = 0; if d.length() < .2: d = Vector3(cos(por * 2.0 + .8), 0, sin(por * 2.0 + .8))      # zásah přesně shora: odskočí zpod ruky
+	velocity = d.normalized() * 5.0 + Vector3.UP * 5.0; _busy = .22; _vy = 0; _grab = null
 	if held: drop(false)
 	if hearts <= 0: konec()
 func fell() -> void:
@@ -510,9 +511,21 @@ func fell() -> void:
 	if um > 0 and inv <= 0.0: hearts -= 1; L.hud.refresh()     # hned po zásahu nebo po návratu pád srdíčko nestojí
 	if hearts <= 0: konec()
 	elif L.parak(self) and not L.vidno(safe) and L.postup(safe) < L.postup(L.parak(self).global_position): za(L.parak(self), false)
-	else: bubble(safe, false)
+	else: bubble(_pomoc(), false)
+## Kolikrát po sobě hráč spadl na stejném místě. Menším dětem bublina po několika pokusech pomůže na druhou stranu.
+var _padu := 0
+var _pad_u := Vector3.INF
+func _pomoc() -> Vector3:
+	if safe.distance_to(_pad_u) > 4.0: _padu = 0; _pad_u = safe
+	_padu += 1; var mez: int = 99 if um > 1 or Game.test and not Game.args.has("pady") else 2 if um < 0 else 3 if um == 0 else 5
+	if _padu < mez: return safe
+	var q := L.za_dirou(safe, global_position); _padu = 0; if q == Vector3.INF: return safe
+	var kr := L.vod.krok(); var v: Node3D = kr.get("v")
+	if v and not v is Cil and L.postup(v.global_position) < L.postup(q): L.vod.ukaz(true); return safe      # nesplněný úkol se nepřeskočí, Jiskra ho ukáže
+	safe = q; return q
 ## Došla srdíčka: ve více hráčích odnese bublina hráče k ostatním, zpátky ke kašně jdou až všichni.
 func konec() -> void:
+	_padu = 0
 	var q := L.parak(self)
 	if q: za(q, true)
 	else: L.ke_kasne()

@@ -59,6 +59,7 @@ func _hotovy() -> void:
 		var g := Vector3(p.kam[0] - global_position.x, .4, p.kam[1] - global_position.z); q.rotation.y = -PI / 2; w = create_tween(); w.tween_method(func(f: float): q.position = o.lerp(g, f) + Vector3.UP * sin(f * PI) * 2.4; q.rotation.z = (.5 - f) * 2.2, 0.0, 1.0, .9); w.tween_callback(func(): Zvuk.play("kapka", .7); L.burst(q.global_position, Color(.6, .9, 1), 18); q.queue_free())
 	if _kolo < _obrazky().size(): _novy(); _pauza = false; return
 	vyhra(global_position); zvolej("brus_ano")
+func vodit() -> Dictionary: return {"v": self, "o": _b[mini(_a + 4, _z)] - global_position, "tx": "jet po tečkách"}
 func resit(b: Bot) -> void:
 	await b.until(func(): return _rek, 20.0, "brusle"); var od := t
 	while not hotovo and b.fail == "" and t - od < 120.0:
