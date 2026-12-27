@@ -65,6 +65,7 @@ var vapors: Array[Trail] = []
 var smoke_on := false
 var skody := Skody.new()
 var extra: Rorys # pohyblivá křídla, prstencový motor a robot
+var vaz: Vazka # natáčená křídla, ocas a motory
 var gear: Gear # podvozek má jen letoun hráče
 var _thin: Array[GPUParticles3D] = [] # slabý dým poškozeného motoru
 
@@ -103,6 +104,10 @@ func _load_model() -> void:
 		extra = Rorys.new()
 		model.add_child(extra)
 		extra.setup(self, model, mats, sim.world)
+	if stats.get("vector", false):
+		vaz = Vazka.new()
+		model.add_child(vaz)
+		vaz.setup(self, model, mats, sim.world)
 	if sim.world.moon or sim.world.night > 0.3: _nav_lights()
 
 func bind_model(root: Node) -> void:
@@ -223,7 +228,8 @@ func step(dt: float) -> void:
 	# --- síly ---
 	var gmax: float = stats.gmax
 	var cl := aoa / amax
-	stalled = absf(cl) > 1.12
+	var vt: bool = stats.get("vector", false) # motory míří tahem do všech stran
+	stalled = absf(cl) > 1.12 and not vt
 	if absf(cl) > 1.0: cl = signf(cl) * maxf(1.0 - (absf(cl) - 1.0) * 0.9, 0.25)
 	if cl < 0.0: cl *= 0.8
 	var lift := G * vr * vr * cl
@@ -237,6 +243,7 @@ func step(dt: float) -> void:
 	var drag := A * 0.85 / (vmax * vmax) * speed * speed * rho * (1.0 + (2.2 if in_brake else 0.0))
 	drag *= 1.0 + 0.30 * ice + (0.35 * gear.ext if gear and gear.parts.size() > 0 else 0.0)
 	drag += absf(lift) * absf(aoa) * 0.42 + (speed * speed * 0.0009 * rho if stalled else 0.0)
+	if vt and in_brake: thrust *= 0.2
 	var side := -beta * 0.35 * G * vr * vr
 	var acc := Vector3(0, -G, 0)
 	if speed > 0.5:
@@ -244,6 +251,16 @@ func step(dt: float) -> void:
 		var ldir := b.x.cross(ad).normalized()
 		acc += ldir * lift - ad * drag + b.x * clampf(side, -G * 2.5, G * 2.5)
 	acc += -b.z * thrust
+	var low := 0.0   # nakolik letoun drží motory místo křídel
+	var drift := 0.0 # nakolik se nos otáčí nezávisle na směru letu
+	if vt:
+		low = 1.0 - smoothstep(0.9, 1.7, vr)
+		drift = maxf(low, 1.0 if in_brake else 0.0)
+		acc.y += G * low
+		if in_brake and speed > 0.1: acc -= air / speed * minf(58.0, speed * 2.2)
+		# mimo rozsah křídel srovnávají dráhu motory
+		var slip := air + b.z * air.dot(-b.z)
+		acc -= (slip * 2.4 * maxf(maxf(low, 0.35 * drift), smoothstep(1.0, 2.0, absf(cl)))).limit_length(G * gmax * 0.7)
 	# --- turbulence ---
 	var tq: float = w.weather.get("turb", 0.2)
 	var agl := pos.y - w.region.ground(pos.x, pos.z)
@@ -255,7 +272,7 @@ func step(dt: float) -> void:
 	vel += acc * dt
 	g_load = lerpf(g_load, (acc + Vector3(0, G, 0)).dot(b.y) / G, 1.0 - exp(-dt * 8.0))
 	# --- rotace ---
-	var eff := smoothstep(0.35, 1.15, vr)
+	var eff := maxf(smoothstep(0.35, 1.15, vr), 0.9 if vt else 0.0)
 	var pitch := in_pitch
 	var roll := in_roll
 	var yaw := in_yaw
@@ -268,14 +285,15 @@ func step(dt: float) -> void:
 	var q_cmd := pitch * pr * eff
 	# rychlost změny dráhy při maximálním násobku
 	var g_rate := gmax * G / maxf(speed, 30.0)
+	if drift > 0.0: g_rate = lerpf(g_rate, 9.0, drift)
 	q_cmd = clampf(q_cmd, -g_rate * 0.75, g_rate * 1.05)
-	if assist > 0 or not is_player:
+	if (assist > 0 or not is_player) and drift < 0.5:
 		var lim := amax * 0.94
 		if aoa > lim and q_cmd > 0.0: q_cmd = -(aoa - lim) * 5.0
 		if aoa < -lim * 0.8 and q_cmd < 0.0: q_cmd = -(aoa + lim * 0.8) * 5.0
 	if stalled: q_cmd -= signf(aoa) * 0.9 * clampf(absf(aoa) * 2.0, 0.0, 1.0)
 	var r_cmd := roll * float(stats.roll) * clampf(eff * (1.25 - 0.35 * speed / vmax), 0.12, 1.1)
-	var y_cmd := yaw * float(stats.yaw) * eff + beta * 1.7 * eff
+	var y_cmd := yaw * float(stats.yaw) * eff + beta * 1.7 * eff * (1.0 - 0.9 * drift)
 	# pád po křídle
 	if stalled and is_player:
 		r_cmd += sin(_t * 1.3) * 0.7
@@ -389,6 +407,7 @@ func visual(dt: float) -> void:
 				n.transform.basis = bb * Basis(Vector3.RIGHT, -_surf_state.x * (0.4 if extra == null else 0.26) + rl)
 	if gear: gear.visual()
 	if extra: extra.visual(dt)
+	if vaz: vaz.visual(dt)
 	_trails(dt)
 
 func _trails(dt: float) -> void:
@@ -403,13 +422,13 @@ func _trails(dt: float) -> void:
 		smoke.setup(sim.world, Color(0.95, 0.95, 0.97, 0.75), 0.5, 5.0, 14.0)
 	if smoke: smoke.feed(global_position + global_transform.basis.z * radius * 0.7, smoke_on and not dead, dt)
 	if vapors.is_empty() and tips.size() >= 2 and (is_player or team != 0):
-		for i in 2:
+		for i in mini(tips.size(), 4):
 			var t := Trail.new()
 			sim.add_child(t)
 			t.setup(sim.world, Color(1, 1, 1, 0.42), 0.06, 0.22, 1.1)
 			vapors.append(t)
 	var amt := absf(g_load) > 3.8 and speed > 60.0 and not dead
-	if extra and boosting and not dead: amt = true
+	if (extra or vaz) and boosting and not dead: amt = true
 	for i in vapors.size():
 		vapors[i].feed(tips[i].global_position, amt, dt)
 

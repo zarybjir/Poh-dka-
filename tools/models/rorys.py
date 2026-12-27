@@ -22,8 +22,8 @@ def grid(rows,n,closed=True):
     v=[p for r in rows for p in r]; m=len(rows[0]); f=[(i*m+k,i*m+(k+1)%m,(i+1)*m+(k+1)%m,(i+1)*m+k) for i in range(len(rows)-1) for k in range(m if closed else m-1)]
     if closed: f+= [tuple(range(m))[::-1],tuple((len(rows)-1)*m+k for k in range(m))]
     return mesh(v,f,n)
-def fuselage(ns=120,na=72):
-    y=6.62-(1-np.cos(np.linspace(0,np.pi,ns)))/2*12.37; a=np.linspace(0,2*np.pi,na,endpoint=False); rows=[]
+def fuselage(ns=120,na=72,S_=S_,y0=6.62,L=12.37):
+    y=y0-(1-np.cos(np.linspace(0,np.pi,ns)))/2*L; a=np.linspace(0,2*np.pi,na,endpoint=False); rows=[]
     for q in y:
         w,zt,zb,n=[float(s(q)) for s in S_]; c,s=np.cos(a),np.sin(a); zc=zb+(zt-zb)*.44; x=w*np.sign(c)*np.abs(c)**(2/n); z=np.sign(s)*np.abs(s)**(2/n); z=np.where(z>0,zc+z*(zt-zc),zc+z*(zc-zb)); rows.append(np.stack([x,np.full(na,q),z],-1))
     return grid(rows,'fus')
@@ -38,18 +38,14 @@ def smoothsec(sec,k=14):
 def cutter(o,c):
     m=o.modifiers.new('b','BOOLEAN'); m.operation='DIFFERENCE'; m.object=c; m.solver='EXACT'; sel([o]); bpy.ops.object.modifier_apply(modifier='b'); bpy.data.objects.remove(c)
 def mirror(o): n=dup(o,Matrix.Scale(-1,4,(1,0,0))); recalc(n); return n
-def canopy():
+def canopy(top=None):
     """slzový překryt; vrací sklo a dolní obrys"""
     y0,y1=1.18,4.35; ns,na=40,25; rows=[]
     for i in range(ns):
-        q=i/(ns-1); y=y1+(y0-y1)*q; e=math.sin(math.pi*q**.80)**.62 if 0<q<1 else 0.; w=.50*e; b=float(S_[1](y))-.035; h=.50*e*(.80+.32*q); a=np.linspace(0,np.pi,na)
+        q=i/(ns-1); y=y1+(y0-y1)*q; e=math.sin(math.pi*q**.80)**.62 if 0<q<1 else 0.; w=.50*e; b=float((top or S_[1])(y))-.035; h=.50*e*(.80+.32*q); a=np.linspace(0,np.pi,na)
         zz=b-.10*(np.abs(np.cos(a))*w/1.05)**2*1.6; rows.append(np.stack([w*np.cos(a),np.full(na,y),zz+np.sin(a)**.92*h],-1))
     g=grid(rows,'Glass',False); return g,[tuple(r[0]) for r in rows],[tuple(r[-1]) for r in rows],rows
-def geo():
-    reset(); k=Kit(); k.unit('Body')
-    fu=fuselage(); g,r0,r1,rows=canopy()
-    # kabina a šachta robota jsou opravdové otvory
-    c=box((0,2.75,.42),(.74,2.15,1.25),.12,3); cutter(fu,c); c=box((0,.12,.72),(.60,.98,.62),.05,2); cutter(fu,c); k.add(fu,HULL)
+def cockpit(k,r0,r1,rows):
     # vnitřek kabiny: vana, křeslo, palubní deska
     tub=box((0,2.75,.10),(.735,2.14,.62),.11,3); bm=bmesh.new(); bm.from_mesh(tub.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if f.calc_center_median().z>.38],context='FACES'); bmesh.ops.reverse_faces(bm,faces=bm.faces); bm.to_mesh(tub.data); bm.free(); k.add(tub,DARK)
     k.add(box((0,3.42,.44),(.66,.30,.20),.05,3,(math.radians(-14),0,0)),DARK); k.add(box((0,3.30,.40),(.60,.05,.22),.02,2,(math.radians(-14),0,0)),STEEL); k.add(box((0,3.55,.545),(.60,.36,.05),.024,3),DARK)
@@ -58,6 +54,12 @@ def geo():
     pi=pilot((0,2.33,.66),True,(.12,.30,.33)); [pi.data.uv_layers.remove(u) for u in list(pi.data.uv_layers)]; pi.data.materials.clear(); attr(pi,'part',CREW); k.u['Body'].append(pi)
     for r in(r0,r1): k.add(tube([(p[0]*1.012,p[1],p[2]+.004) for p in r[::2]],.021,8),STEEL)
     arch=[tuple(p) for p in rows[int(len(rows)*.40)]]; k.add(tube([(p[0]*1.006,p[1],p[2]+.004) for p in arch],.019,8),STEEL)
+def geo():
+    reset(); k=Kit(); k.unit('Body')
+    fu=fuselage(); g,r0,r1,rows=canopy()
+    # kabina a šachta robota jsou opravdové otvory
+    c=box((0,2.75,.42),(.74,2.15,1.25),.12,3); cutter(fu,c); c=box((0,.12,.72),(.60,.98,.62),.05,2); cutter(fu,c); k.add(fu,HULL)
+    cockpit(k,r0,r1,rows)
     # šachta robota: rám a kolébka
     for s in(-1,1): k.add(box((s*.315,.12,.655),(.035,1.04,.045),.010),STEEL); k.add(poly([(.62,.60),(-.38,.60),(-.33,.80),(.52,.78)],.022,'x',(s*.345,0,0),.007),HULL)
     for y in(.62,-.38): k.add(box((0,y,.655),(.66,.035,.045),.010),STEEL)

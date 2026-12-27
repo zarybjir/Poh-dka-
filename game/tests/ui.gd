@@ -5,7 +5,7 @@ func _ready() -> void:
 	Game.using_pad = true
 	Game.save.credits = 21500
 	Game.save.medals = {kruhy = 3, prvni = 2, prejezd = 1}
-	Game.save.owned = ["p1", "p2"]
+	Game.save.owned = ["p1", "p2", "p6", "p7"]
 	var app: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	if a.has("mission"): RenderingServer.render_loop_enabled = false # načítání se nekreslí, šetří čas
 	add_child(app)
@@ -384,7 +384,8 @@ func _ready() -> void:
 				for i in 4: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
-			_:
+			_: # hangar:p7 otevře hangár rovnou s letounem
+				if c[0] == "hangar" and c.size() > 1: Game.save.plane = c[1]
 				if c[0] != "main": app.go(c[0])
 				for i in 7: await get_tree().process_frame
 				await _shot(a, n)

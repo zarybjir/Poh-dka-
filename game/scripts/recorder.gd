@@ -83,6 +83,7 @@ func _put(n: Node3D, kind: String) -> void:
 		if c.on_fire: f |= 16
 		r[15] = clampf(c.hp / c.max_hp, 0.0, 1.0)
 		if c.gear: f += int(c.gear.ext * 15.0) * 32
+		if c.in_brake: f |= 512
 	r[16] = f
 	a.t.append(clock)
 	a.d.append_array(r)

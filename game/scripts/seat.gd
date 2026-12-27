@@ -151,7 +151,7 @@ func begin() -> void:
 func control(dt: float) -> void:
 	if bot:
 		bot.control(dt)
-		if player.extra: # autopilot neumí trať nadzvukovou rychlostí
+		if float(player.stats.vmax) > 260.0: # autopilot neumí trať tak vysokou rychlostí
 			player.in_boost = false
 			var lim := 105.0 if world.region.city else 135.0
 			if player.speed > lim: player.throttle = 0.0
@@ -225,8 +225,9 @@ func fire_guns(on: bool, dt: float) -> void:
 		if t:
 			var want := (lead_point(t) - o).normalized()
 			var ang := dir.angle_to(want)
-			var cone := deg_to_rad([0.0, 2.2, 3.6][Game.opt.aim])
-			if ang < cone and cone > 0.0: dir = dir.slerp(want, 0.85)
+			var gim := float(player.stats.get("gimbal", 0.0)) # otočná hlaveň dosáhne dál
+			var cone := deg_to_rad(([0.0, 2.2, 3.6] if gim <= 0.0 else [0.0, gim * 0.8, gim])[Game.opt.aim])
+			if ang < cone and cone > 0.0: dir = dir.slerp(want, 0.85 if gim <= 0.0 else 0.98)
 		dir = (dir + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * (0.0005 if laser else 0.0018)).normalized()
 		combat.fire(o, player.vel + dir * bv, team, player.stats.dmg, player, 1.6, laser)
 		if laser and _gun_i % 2 == 0: Sfx.laser(idx)
@@ -235,7 +236,7 @@ func fire_guns(on: bool, dt: float) -> void:
 
 func aim_target() -> Node3D:
 	var best: Node3D = null
-	var ba := deg_to_rad(6.0)
+	var ba := deg_to_rad(maxf(6.0, float(player.stats.get("gimbal", 0.0))))
 	for e in all_targets():
 		var d := e.global_position - player.global_position
 		if d.length() > 1500.0: continue

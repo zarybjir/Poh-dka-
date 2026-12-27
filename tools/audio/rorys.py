@@ -1,4 +1,4 @@
-"""Zvuky letounu Rorýs a robota Šroubka, celé z vlastní syntézy. Zapíše WAV do game/audio/sfx a doplní index.json.
+"""Zvuky letounů Rorýs a Vážka a robota Šroubka, celé z vlastní syntézy. Zapíše WAV do game/audio/sfx a doplní index.json.
 Spouští se po index_build.py. usage: python rorys.py"""
 import json
 from synth import *
@@ -65,6 +65,25 @@ def weld():
     for i in range(150): h = rng.standard_normal(int(.004*SR))*np.exp(-T_(.004)[:int(.004*SR)]/.0006); place(x, h, rng.uniform(0, T), rng.uniform(1, 4))
     return ceq(norm(x) + .22*cnoise(T, band(2500, 9000)), (120, -20), (500, -4), (2500, 0), (7000, 1), (14000, -10))
 reg("weld_loop", [loud(weld(), -22)], True, -2)
+# --- Vážka: dvojice výkyvných motorů s jemným rázováním, bzukot křídel
+def dragon():
+    T = 8.; t = T_(T); w = np.cumsum(wobble(T, .005))/SR; w2 = np.cumsum(wobble(T, .006))/SR; q = lambda f: round(f*T)/T; y = np.zeros(len(t))
+    for f, a in ((92, 1), (184, .75), (276, .5), (368, .38), (552, .24), (828, .13), (1104, .08)): y += a*np.sin(2*np.pi*q(f)*(t+w) + rng.uniform(0, 6)) + a*.9*np.sin(2*np.pi*q(f*1.0165)*(t+w2) + rng.uniform(0, 6))
+    y = sat(norm(y)*.7, 1.5); buzz = .6 + .4*np.maximum(np.sin(2*np.pi*q(31)*t), 0)**2; air = cnoise(T, band(500, 5200, -2))*buzz
+    whine = sum(a*np.sin(2*np.pi*q(f)*(t+w) + b*np.sin(2*np.pi*q(5)*t)) for f, a, b in ((2210, .07, .4), (2246, .06, .3), (4420, .03, .5)))
+    return ceq(norm(y)*buzz + whine*1.4 + .42*air + .30*cnoise(T, band(80, 700, -2)), (40, -14), (80, 0), (3000, 0), (9000, -8), (16000, -24))
+reg("engine_vazka", [loud(dragon(), -17)], True)
+# --- servo: krátké přehození křídel a ocasu, na konci měkký doraz
+def servo(up, seed):
+    d = .26; t = T_(d); f = 420 + (520 if up else -170)*np.minimum(t/.14, 1)**.7; ph = 2*np.pi*np.cumsum(f)/SR; e = np.minimum(1, t/.006)*np.exp(-np.maximum(t-.10, 0)/.035)
+    y = (sat(np.sin(ph)+.6*np.sin(2.01*ph)+.3*np.sin(5.02*ph), 1.8)*.5 + noise(d, 1200, 6500)*.22)*e; tk = np.maximum(t-.12, 0); y += (t > .12)*(np.sin(2*np.pi*145*tk)*np.exp(-tk/.020)*.9 + noise(d, 600, 3500)*np.exp(-tk/.005)*.4)
+    return fade(loud(verb(y, .3, .12, 3800, seed), -21), .002, .08)
+reg("vazka_servo", [servo(True, 1), servo(False, 2), servo(True, 3), servo(False, 4)], db=-4)
+# --- obrácení tahu: motory se přehodí dopředu a proud vzduchu narazí na letoun
+def brzda():
+    d = 1.3; t = T_(d); e = np.minimum(1, t/.09)*np.exp(-np.maximum(t-.25, 0)/.32); y = noise(d, 90, 1500)*e*.8 + noise(d, 1500, 7000)*e*.25*(.6+.4*np.sin(2*np.pi*27*t)); y += np.sin(glide(150, 52, d, .12))*np.exp(-t/.20)*1.1
+    return fade(loud(sat(verb(y, .9, .22, 3000, 6)[:int(d*SR)], 1.4), -16), .003, .5)
+reg("vazka_brzda", [brzda()], db=-2)
 p = f"{ROOT}/index.json"; j = json.load(open(p)); (j["sounds"] if "sounds" in j else j).update(OUT); raw = open(p).read(); ind = 1 if raw.startswith("{\n \"") else 2 if raw.startswith("{\n  \"") else None
 open(p, "w").write(json.dumps(j, ensure_ascii=False, indent=ind) + ("\n" if raw.endswith("\n") else ""))
 for k, v in OUT.items(): print(k, v["durations"], "%.1f LUFS" % lufs(load(f"{ROOT}/{v['files'][0]}", True)))

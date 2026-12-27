@@ -89,7 +89,7 @@ func _load_step(n: int) -> void:
 		if not streams.has(p) and ResourceLoader.load_threaded_request(p) == OK: _wait.append(p)
 
 ## Volá se při načítání mise: počká na zbylé zvuky a připraví smyčky, které zazní až za letu
-func finish_loading(jet: bool, sample: String, seat := 0, ring := false) -> void:
+func finish_loading(jet: bool, sample: String, seat := 0, ring := false, vector := false) -> void:
 	_suf = "" if seat == 0 else "#2"
 	while not (_todo.is_empty() and _wait.is_empty()):
 		var t0 := Time.get_ticks_msec()
@@ -99,7 +99,7 @@ func finish_loading(jet: bool, sample: String, seat := 0, ring := false) -> void
 		await get_tree().process_frame
 	var l: Array[String] = ["wind_cabin", "wind_whistle", "stall_buffet", "stall_warning", "fire_loop", "damage_rattle", "gun_loop_mg", "gun_loop_cannon"]
 	l.append_array(["lock_beep", "lock_tone"])
-	l.append_array(["engine_ring", "ring_boost", "weld_loop"] if ring else ["engine_jet"] if jet else (["engine_small"] if sample == "p1" else ["engine_radial_low", "engine_radial_mid", "engine_radial_high"]))
+	l.append_array(["engine_ring", "ring_boost", "weld_loop"] if ring else ["engine_vazka", "ring_boost"] if vector else ["engine_jet"] if jet else (["engine_small"] if sample == "p1" else ["engine_radial_low", "engine_radial_mid", "engine_radial_high"]))
 	for k in l:
 		if loops.has(k + _suf): continue
 		var p := loop(k, "Motor" if k.begins_with("engine") or k == "ring_boost" else "Efekty")
@@ -189,6 +189,11 @@ func engine(a: Aircraft, _dt: float, sim: Seat) -> void:
 		var bk := 1.0 if a.boosting else 0.0
 		_loop_vol("engine_ring", on * (0.30 + 0.55 * a.throttle) * cab, 0.62 + 0.42 * a.throttle + 0.22 * minf(sp, 1.4), "Motor")
 		_loop_vol("ring_boost", on * (0.16 * a.throttle + 0.85 * bk) * cab, 0.80 + 0.25 * sp, "Motor")
+	elif a.stats.get("vector", false):
+		var v := a.vaz
+		var work := clampf(v.s.length() * 0.35 + v.brk * 0.5 + v.hover * 0.3, 0.0, 1.0) if v else 0.0
+		_loop_vol("engine_vazka", on * (0.34 + 0.45 * a.throttle + 0.35 * work) * cab, 0.70 + 0.34 * a.throttle + 0.16 * minf(sp, 1.3) + 0.22 * work, "Motor")
+		_loop_vol("ring_boost", on * (0.08 * a.throttle + 0.62 * (1.0 if a.boosting else 0.0) + 0.35 * (v.brk if v else 0.0)) * cab, 1.12 + 0.25 * sp, "Motor")
 	elif a.stats.get("jet", false):
 		_loop_vol("engine_jet", on * (0.35 + 0.6 * load_) * cab, 0.75 + 0.45 * load_, "Motor")
 	elif a.stats.id == "p1":

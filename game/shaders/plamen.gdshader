@@ -3,6 +3,9 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 // Výtok prstencového motoru: dvě soustředné slupky se svitem podél proudu a rázovými uzly.
 uniform float sila = 0.0;  // tah 0..1
 uniform float hori = 0.0;  // posílení 0..1
+uniform vec3 b1 = vec3(0.05, 0.55, 1.0); // barva u trysky, na konci a v jádru
+uniform vec3 b2 = vec3(0.30, 0.28, 1.0);
+uniform vec3 b3 = vec3(0.62, 0.95, 1.0);
 uniform float jas = 1.0;   // podle expozice scény
 varying float t;
 varying float jadro;
@@ -23,8 +26,8 @@ void fragment() {
 	float proud = 0.55 + 0.75 * sum(vec2(cos(a) * 5.0 + sin(a) * 3.0 + 20.0, t * 5.0 - TIME * 17.0)) * sum(vec2(a * 6.0, t * 2.0 - TIME * 9.0));
 	float uzly = 1.0 + hori * 1.1 * pow(0.5 + 0.5 * cos(t * 34.0 - 0.6), 5.0) * exp(-t * 2.2);
 	float l = pow(1.0 - t, 1.7) * smoothstep(0.0, 0.05, t) * proud * uzly * f;
-	vec3 c = mix(vec3(0.05, 0.55, 1.0), vec3(0.30, 0.28, 1.0), smoothstep(0.15, 0.9, t));
-	c = mix(c, vec3(0.62, 0.95, 1.0), jadro * (1.0 - t) * 0.7);
+	vec3 c = mix(b1, b2, smoothstep(0.15, 0.9, t));
+	c = mix(c, b3, jadro * (1.0 - t) * 0.7);
 	ALBEDO = c * l * mix(0.8, 6.5, sila) * mix(1.0, 1.7, hori) * jas;
 	ALPHA = mrak(SCREEN_UV, length(VERTEX));
 }

@@ -10,6 +10,7 @@ const PLAYER := [
 	{id = "p4", m = "mb5", tilt = 5.0, price = 19000, vmax = 172.0, vstall = 41.0, accel = 12.0, gmax = 8.0, pitch = 1.25, roll = 3.0, yaw = 0.5, hp = 200.0, rof = 22.0, dmg = 6.5, bullet_v = 860.0, boost_t = 7.0, missiles = 6, flares = 8, cannon = true},
 	{id = "p5", m = "viper", tilt = 10.0, price = 32000, vmax = 225.0, vstall = 50.0, accel = 15.0, gmax = 9.0, pitch = 1.35, roll = 3.8, yaw = 0.45, hp = 175.0, rof = 28.0, dmg = 6.0, bullet_v = 980.0, boost_t = 9.0, missiles = 8, flares = 10, cannon = true, jet = true},
 	{id = "p6", m = "rorys", tilt = 6.0, price = 0, vmax = 535.0, vstall = 46.0, accel = 62.0, gmax = 20.0, pitch = 1.65, roll = 4.4, yaw = 0.5, hp = 190.0, rof = 18.0, dmg = 11.5, bullet_v = 2600.0, boost_t = 12.0, boost_k = 1.15, missiles = 6, flares = 8, laser = true, jet = true, ring = true, gsuit = 3.0, cam = 0.76, cam_h = 0.36},
+	{id = "p7", m = "vazka", tilt = 6.0, price = 0, vmax = 290.0, vstall = 24.0, accel = 46.0, gmax = 30.0, pitch = 2.8, roll = 5.6, yaw = 1.5, resp = 9.0, hp = 160.0, rof = 20.0, dmg = 8.0, bullet_v = 2600.0, boost_t = 8.0, boost_k = 1.0, missiles = 6, flares = 10, laser = true, jet = true, vector = true, gimbal = 9.0, gsuit = 4.5, cam = 0.62, cam_h = 0.29},
 ]
 const UPG := {
 	engine = ["Motor", "Rychlost a zrychlení", [1000, 2500, 5000]],

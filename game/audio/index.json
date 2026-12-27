@@ -3891,5 +3891,74 @@
     "modified": false
    }
   ]
+ },
+ "engine_vazka": {
+  "files": [
+   "sfx/engine_vazka.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 0.0,
+  "durations": [
+   8.0
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "",
+    "modified": false
+   }
+  ]
+ },
+ "vazka_servo": {
+  "files": [
+   "sfx/vazka_servo_1.wav",
+   "sfx/vazka_servo_2.wav",
+   "sfx/vazka_servo_3.wav",
+   "sfx/vazka_servo_4.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -4,
+  "durations": [
+   0.56,
+   0.56,
+   0.56,
+   0.56
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "",
+    "modified": false
+   }
+  ]
+ },
+ "vazka_brzda": {
+  "files": [
+   "sfx/vazka_brzda.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -2,
+  "durations": [
+   1.3
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "",
+    "modified": false
+   }
+  ]
  }
 }

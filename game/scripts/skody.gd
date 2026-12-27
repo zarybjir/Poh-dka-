@@ -14,7 +14,7 @@ var lost := {}        # "L", "R", "F" -> true
 var cut := Vector4(1e6, 1e6, 1e6, 0.0) # vlevo, vpravo, výška směrovky a odkud dozadu platí
 var ail := {}         # křidélka podle strany
 var fin := []         # směrovka
-var wings := {}       # samostatná křídla (Rorýs), ulomí se celá
+var wings := {}       # samostatná křídla (Rorýs, Vážka), ulomí se celá
 var side := 0.0       # klopivý moment chybějícího křídla, + tlačí doprava
 var _i := 0
 var _pt: Array = []
@@ -36,6 +36,7 @@ func setup(s: Sim, h: Node3D, model: Node3D, key: String) -> void:
 		var a := model.find_child(n, true, false) as Node3D
 		if a: ail[n[-1]] = a
 		var wg := model.find_child("Wing" + n[-1], true, false) as MeshInstance3D
+		if wg == null: wg = model.find_child("Wing2" + n[-1], true, false) as MeshInstance3D
 		if wg: wings[n[-1]] = wg
 	var r := model.find_child("Rudder", true, false) as Node3D
 	if r: fin.append(r)

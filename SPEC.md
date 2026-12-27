@@ -76,3 +76,6 @@ průlety kruhy, akrobacie a vzdušné souboje.
 - 2026-12-26: Laserový paprsek letí rovně a místo dopadu na zem se počítá už při výstřelu. Při 2 600 m/s by ho kontrola po snímcích v terénu minula.
 - 2026-12-26: Robot chodí po trupu podle předpočítané mřížky výšek hřbetu (`rorys_hrbet.json`). Nohy počítá inverzní kinematika, model nemá kostru.
 - 2026-12-26: Stromy, keře a balvany se umisťují podle viditelného sklonu terénu včetně převýšení, ne podle sklonu z původních dat.
+- 2026-12-27: Sedmý letoun je vlastní návrh (RX-2 „Vážka“) podle vážky jako hmyzu. Pohyblivé části jsou samostatné uzly modelu a natáčí je skript podle skutečné úhlové rychlosti a řízení (`scripts/vazka.gd`), model nemá kostru ani uložené animace.
+- 2026-12-27: Vážku pod pádovou rychlostí a při brzdění nese tah motorů, takže nepadá do vývrtky. Nos se při brzdění otáčí nezávisle na směru letu. Ostatní letouny létají beze změny.
+- 2026-12-27: Vyčerpané posílení se znovu zapne až po uvolnění tlačítka. Mraky předávají zvětšování obrazu vlastní vektory pohybu, bez nich při vysoké rychlosti problikávaly.

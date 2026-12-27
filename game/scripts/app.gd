@@ -290,7 +290,7 @@ func start(m: Dictionary) -> void:
 	var fly: Array = cfg.get("seats", [{plane = cfg.plane}])
 	for i in fly.size():
 		var ps := Planes.stats(fly[i].plane, {})
-		await Sfx.finish_loading(ps.get("jet", false), str(ps.get("id", "")), i, ps.get("ring", false))
+		await Sfx.finish_loading(ps.get("jet", false), str(ps.get("id", "")), i, ps.get("ring", false), ps.get("vector", false))
 	await _progress(0.90, "Příprava letounu")
 	# modely protivníků předem, aby se hra při jejich příletu nezastavila
 	if _keep.is_empty():

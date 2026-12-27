@@ -20,8 +20,10 @@ var _screen := "main"
 var _len := 9.0
 var props: Array[Node3D] = []
 var extra: Rorys
+var vaz: Vazka
 # opěrné body podstavců: x, výška spodku nad počátkem, z
-const STAND := {"rorys": [Vector3(-1.45, -0.17, 0.9), Vector3(1.45, -0.17, 0.9), Vector3(0, -0.60, -3.2)]}
+const STAND := {"rorys": [Vector3(-1.45, -0.17, 0.9), Vector3(1.45, -0.17, 0.9), Vector3(0, -0.60, -3.2)],
+	"vazka": [Vector3(-0.45, -0.60, 0.9), Vector3(0.45, -0.60, 0.9), Vector3(0, -0.60, -2.6)]}
 
 func setup() -> void:
 	var env := Environment.new()
@@ -152,6 +154,11 @@ func show_plane(id: String) -> void:
 			plane.global_transform = Transform3D(spot_basis, spot + Vector3(0, -lo + 0.62, 0))
 			_stand(-lo + 0.62, STAND.get(st.m, []))
 		extra = null
+		vaz = null
+		if st.get("vector", false):
+			vaz = Vazka.new()
+			plane.add_child(vaz)
+			vaz.setup(null, m, mats, null)
 		if st.get("ring", false):
 			extra = Rorys.new()
 			plane.add_child(extra)
@@ -210,6 +217,7 @@ func _process(dt: float) -> void:
 	w.origin += w.basis.x * sin(t * 0.17) * 0.35 + w.basis.y * sin(t * 0.23) * 0.12
 	var k := 1.0 - exp(-dt * 2.6)
 	if extra and is_instance_valid(extra): extra.visual(dt)
+	if vaz and is_instance_valid(vaz): vaz.visual(dt)
 	cam.global_transform = Transform3D(Basis(cam.global_transform.basis.get_rotation_quaternion().slerp(w.basis.get_rotation_quaternion(), k)), cam.global_position.lerp(w.origin, k))
 	if _screen == "hangar" and plane:
 		var a := Game._curve(Input.get_axis("look_left", "look_right"))

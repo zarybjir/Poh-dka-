@@ -227,6 +227,7 @@ func apply(a: Recorder.Track, s: PackedFloat32Array, dt: float) -> void:
 	c.in_boost = f & 4 != 0
 	c.boost = 1.0 if c.in_boost else c.boost
 	c.smoke_on = f & 8 != 0
+	c.in_brake = f & 512 != 0
 	c.model.visible = true
 	var hp := s[15] * c.max_hp
 	if absf(hp - c.hp) > 0.01:
@@ -239,7 +240,7 @@ func apply(a: Recorder.Track, s: PackedFloat32Array, dt: float) -> void:
 		c._thin.clear()
 	c.on_fire = fire
 	if c.gear:
-		c.gear.ext = float(f / 32) / 15.0
+		c.gear.ext = float(f / 32 & 15) / 15.0
 		if c.gear.ext > 0.9: c.gear.wheel = fposmod(c.gear.wheel + c.speed / 0.38 * dt * float(p.y - sim.world.region.ground(p.x, p.z) < 4.0), TAU)
 	var key := c.get_instance_id()
 	if c.gone or not _seen.has(key) or (_seen[key] as Vector3).distance_to(p) > 60.0: c.free_fx()
