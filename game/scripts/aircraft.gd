@@ -66,6 +66,8 @@ var smoke_on := false
 var skody := Skody.new()
 var extra: Rorys # pohyblivá křídla, prstencový motor a robot
 var vaz: Vazka # natáčená křídla, ocas a motory
+var sto: F35 # zvedací ventilátor a sklopná tryska
+var vis := false # letoun visí na tahu a páka řídí stoupání a úkroky
 var gear: Gear # podvozek má jen letoun hráče
 var _thin: Array[GPUParticles3D] = [] # slabý dým poškozeného motoru
 
@@ -108,6 +110,10 @@ func _load_model() -> void:
 		vaz = Vazka.new()
 		model.add_child(vaz)
 		vaz.setup(self, model, mats, sim.world)
+	if stats.get("stovl", false):
+		sto = F35.new()
+		model.add_child(sto)
+		sto.setup(self, model, mats, sim.world)
 	if sim.world.moon or sim.world.night > 0.3: _nav_lights()
 
 func bind_model(root: Node) -> void:
@@ -117,7 +123,7 @@ func bind_model(root: Node) -> void:
 		elif nm.begins_with("Gun_"): guns.append(n)
 		elif nm.begins_with("Exhaust_"): exhausts.append(n)
 		elif nm.begins_with("Wingtip"): tips.append(n)
-		elif nm in ["AileronL", "AileronR", "Elevator", "ElevatorL", "ElevatorR", "Rudder"]:
+		elif nm in ["AileronL", "AileronR", "Elevator", "ElevatorL", "ElevatorR", "Rudder", "RudderL", "RudderR"]:
 			surf[nm] = [n, (n as Node3D).transform.basis]
 	for n: Node3D in props:
 		n.set_meta("base", n.transform.basis)
@@ -186,6 +192,7 @@ func spawn(p: Vector3, dir: Vector3, v: float) -> void:
 	look_at(p + dir, Vector3.UP)
 	vel = dir.normalized() * v
 	speed = v
+	vis = false
 	omega = Vector3.ZERO
 
 ## Let v mraku: poryvy, kapky a námraza
@@ -212,6 +219,7 @@ func step(dt: float) -> void:
 		if gear.field:
 			gear.roll(dt)
 			return
+	if sto and _hover(dt): return
 	var b := global_transform.basis.orthonormalized()
 	var pos := global_position
 	var w := sim.world
@@ -229,7 +237,8 @@ func step(dt: float) -> void:
 	var gmax: float = stats.gmax
 	var cl := aoa / amax
 	var vt: bool = stats.get("vector", false) # motory míří tahem do všech stran
-	stalled = absf(cl) > 1.12 and not vt
+	var nes := sto.open * smoothstep(-0.1, 0.4, b.y.y) if sto else 0.0 # podíl tíhy, který unese ventilátor a sklopená tryska
+	stalled = absf(cl) > 1.12 and not vt and nes < 0.6
 	if absf(cl) > 1.0: cl = signf(cl) * maxf(1.0 - (absf(cl) - 1.0) * 0.9, 0.25)
 	if cl < 0.0: cl *= 0.8
 	var lift := G * vr * vr * cl
@@ -253,6 +262,13 @@ func step(dt: float) -> void:
 	acc += -b.z * thrust
 	var low := 0.0   # nakolik letoun drží motory místo křídel
 	var drift := 0.0 # nakolik se nos otáčí nezávisle na směru letu
+	if sto and in_brake and speed > 20.0: acc -= air / speed * 12.0 * rho # směrovky vychýlené proti sobě
+	if nes > 0.0:
+		low = nes * (1.0 - smoothstep(0.9, 1.7, vr))
+		acc.y += G * low
+		if in_brake and speed > 0.1: acc -= air / speed * minf(20.0, speed) * nes
+		var sl := air + b.z * air.dot(-b.z)
+		acc -= (sl * 1.5 * low).limit_length(G * 2.0)
 	if vt:
 		low = 1.0 - smoothstep(0.9, 1.7, vr)
 		drift = maxf(low, 1.0 if in_brake else 0.0)
@@ -272,7 +288,7 @@ func step(dt: float) -> void:
 	vel += acc * dt
 	g_load = lerpf(g_load, (acc + Vector3(0, G, 0)).dot(b.y) / G, 1.0 - exp(-dt * 8.0))
 	# --- rotace ---
-	var eff := maxf(smoothstep(0.35, 1.15, vr), 0.9 if vt else 0.0)
+	var eff := maxf(smoothstep(0.35, 1.15, vr), 0.9 if vt else 0.55 * nes)
 	var pitch := in_pitch
 	var roll := in_roll
 	var yaw := in_yaw
@@ -316,6 +332,58 @@ func step(dt: float) -> void:
 	if gear: gear.touch(dt)
 	if stats.get("jet", false) == false and hp < max_hp * 0.35: on_fire = true
 	elif hp < max_hp * 0.3: on_fire = true
+
+## Vis: letoun nese tah, páka svisle stoupá a klesá, vodorovně posouvá do stran, směrovka otáčí. Tah přidává dopřednou rychlost.
+const VIS_V := 24.0
+func _hover(dt: float) -> bool:
+	if not vis:
+		if not (is_player and in_brake and sto.open > 0.95 and speed < 26.0 and not boosting): return false
+		vis = true
+		throttle = 0.0
+		if sim.seat_of(self): sim.seat_of(self).on_hover(true)
+	if in_boost or throttle > 0.62:
+		vis = false
+		if in_boost: throttle = maxf(throttle, 0.8)
+		if sim.seat_of(self): sim.seat_of(self).on_hover(false)
+		return false
+	boost = minf(boost + dt / (float(stats.boost_t) * 3.2), 1.0)
+	var b := global_transform.basis.orthonormalized()
+	var pos := global_position
+	var f := Vector3(-b.z.x, 0, -b.z.z).normalized()
+	var r := f.cross(Vector3.UP)
+	var over := gear != null and gear.near != null and gear.near.over(pos)
+	var ground: float = gear.near.height(pos) if over else sim.world.region.obstacle(pos.x, pos.z)
+	var h := pos.y - ground
+	var up := in_pitch * (12.0 if in_pitch > 0.0 else 10.0)
+	# nad dráhou dosedne měkce, jinde zůstane kousek nad zemí
+	if up < 0.0: up *= clampf((h - (1.0 if over else 7.0)) / 28.0, 0.16 if over else 0.0, 1.0)
+	if not over and h < 6.5: up = maxf(up, (6.5 - h) * 1.5)
+	var want := f * (VIS_V * throttle / 0.62) + r * (in_roll * 15.0) + Vector3.UP * up
+	var health := 0.6 + 0.4 * clampf(hp / max_hp * 1.6, 0.0, 1.0)
+	var acc := ((want - vel) * 1.7).limit_length(13.0 * health)
+	if is_player: acc += _cloud(pos, dt) * 0.4 + Vector3(sin(_t * 1.3), sin(_t * 0.9 + 2.0), sin(_t * 1.1 + 4.0)) * 0.22
+	vel += acc * dt
+	speed = vel.length()
+	aoa = 0.0
+	beta = 0.0
+	stalled = false
+	updraft = 0.0
+	g_load = lerpf(g_load, 1.0 + acc.y / G, 1.0 - exp(-dt * 8.0))
+	# trup se naklání podle toho, kam ho tah posouvá
+	var yaw_v := in_yaw * 1.05
+	var bank := clampf(acc.dot(r) / G * 0.55 + in_roll * 0.07, -0.26, 0.26)
+	var nose := clampf(0.03 - acc.dot(f) / G * 0.35, -0.16, 0.20)
+	var k := 1.0 - exp(-dt * 3.2)
+	omega.y = lerpf(omega.y, -yaw_v, k)
+	var f2 := f.rotated(Vector3.UP, omega.y * dt)
+	var goal := Basis.looking_at(f2, Vector3.UP) * Basis(Vector3.RIGHT, nose) * Basis(Vector3.FORWARD, bank)
+	var q := Basis(Vector3.UP, omega.y * dt) * b
+	omega.x = 0.0
+	omega.z = 0.0
+	global_transform = Transform3D(Basis(q.get_rotation_quaternion().slerp(goal.get_rotation_quaternion(), k)).orthonormalized(), pos + vel * dt)
+	if gear: gear.touch(dt)
+	if hp < max_hp * 0.3: on_fire = true
+	return true
 
 func use_boost(dt: float) -> void:
 	if not in_boost: _dry = false
@@ -400,14 +468,15 @@ func visual(dt: float) -> void:
 		match nm:
 			"AileronL": n.transform.basis = bb * Basis(Vector3.RIGHT, _surf_state.z * 0.35)
 			"AileronR": n.transform.basis = bb * Basis(Vector3.RIGHT, -_surf_state.z * 0.35)
-			"Rudder": n.transform.basis = bb * Basis(Vector3.UP, _surf_state.y * 0.4)
+			"Rudder", "RudderL", "RudderR": n.transform.basis = bb * Basis(Vector3.UP, _surf_state.y * 0.4)
 			_:
 				# bez křidélek klopí i kloní letoun výškovky
 				var rl := 0.0 if surf.has("AileronL") or nm == "Elevator" else _surf_state.z * (0.22 if nm == "ElevatorL" else -0.22)
-				n.transform.basis = bb * Basis(Vector3.RIGHT, -_surf_state.x * (0.4 if extra == null else 0.26) + rl)
+				n.transform.basis = bb * Basis(Vector3.RIGHT, -_surf_state.x * (0.4 if extra == null and sto == null else 0.26) + rl)
 	if gear: gear.visual()
 	if extra: extra.visual(dt)
 	if vaz: vaz.visual(dt)
+	if sto: sto.visual(dt)
 	_trails(dt)
 
 func _trails(dt: float) -> void:
@@ -428,7 +497,7 @@ func _trails(dt: float) -> void:
 			t.setup(sim.world, Color(1, 1, 1, 0.42), 0.06, 0.22, 1.1)
 			vapors.append(t)
 	var amt := absf(g_load) > 3.8 and speed > 60.0 and not dead
-	if (extra or vaz) and boosting and not dead: amt = true
+	if (extra or vaz or sto) and boosting and not dead: amt = true
 	for i in vapors.size():
 		vapors[i].feed(tips[i].global_position, amt, dt)
 

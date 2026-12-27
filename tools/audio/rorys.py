@@ -84,6 +84,19 @@ def brzda():
     d = 1.3; t = T_(d); e = np.minimum(1, t/.09)*np.exp(-np.maximum(t-.25, 0)/.32); y = noise(d, 90, 1500)*e*.8 + noise(d, 1500, 7000)*e*.25*(.6+.4*np.sin(2*np.pi*27*t)); y += np.sin(glide(150, 52, d, .12))*np.exp(-t/.20)*1.1
     return fade(loud(sat(verb(y, .9, .22, 3000, 6)[:int(d*SR)], 1.4), -16), .003, .5)
 reg("vazka_brzda", [brzda()], db=-2)
+# --- Poštolka: zvedací ventilátor s pískáním lopatek a otevírání krytů
+def fan():
+    T = 6.; t = T_(T); w = np.cumsum(wobble(T, .003))/SR; q = lambda f: round(f*T)/T; y = np.zeros(len(t))
+    for f, a in ((112, 1), (224, .6), (336, .35), (448, .25), (672, .15)): y += a*np.sin(2*np.pi*q(f)*(t+w) + rng.uniform(0, 6))
+    whine = sum(a*np.sin(2*np.pi*q(f)*(t+w) + b*np.sin(2*np.pi*q(7)*t) + rng.uniform(0, 6)) for f, a, b in ((1456, .55, .5), (1463, .35, .3), (2912, .22, .6), (4368, .08, .5)))
+    chop = .8 + .2*np.sin(2*np.pi*q(28)*t); return ceq(sat(norm(y)*.6, 1.4)*.8 + whine*.55 + 1.0*cnoise(T, band(120, 2600, -3))*chop + .25*cnoise(T, band(2600, 9000, -3)), (40, -12), (90, 0), (4000, 0), (10000, -8), (16000, -22))
+reg("lift_fan", [loud(fan(), -17)], True)
+def kryty():
+    d = 1.5; t = T_(d); f = 118 + 60*np.minimum(t/.5, 1) - 30*np.maximum(t-1.0, 0); ph = 2*np.pi*np.cumsum(f)/SR; e = np.minimum(1, t/.06)*np.clip((1.18-t)/.12, 0, 1)
+    y = (sat(np.sin(ph)+.6*np.sin(2.01*ph)+.35*np.sin(7.03*ph), 1.6)*.32 + noise(d, 500, 3600)*.12)*e
+    for a, g in ((.03, .7), (.42, .45), (1.15, 1.)): s = np.maximum(t-a, 0); y += (t > a)*g*(np.sin(2*np.pi*74*s)*np.exp(-s/.05) + .5*np.sin(2*np.pi*310*s)*np.exp(-s/.02) + noise(d, 700, 5000)*np.exp(-s/.007)*.5)
+    return fade(loud(verb(y, .6, .16, 3600, 12)[:int(d*SR)], -19), .003, .2)
+reg("f35_kryty", [kryty()], db=-2)
 p = f"{ROOT}/index.json"; j = json.load(open(p)); (j["sounds"] if "sounds" in j else j).update(OUT); raw = open(p).read(); ind = 1 if raw.startswith("{\n \"") else 2 if raw.startswith("{\n  \"") else None
 open(p, "w").write(json.dumps(j, ensure_ascii=False, indent=ind) + ("\n" if raw.endswith("\n") else ""))
 for k, v in OUT.items(): print(k, v["durations"], "%.1f LUFS" % lufs(load(f"{ROOT}/{v['files'][0]}", True)))

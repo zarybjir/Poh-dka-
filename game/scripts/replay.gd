@@ -228,6 +228,7 @@ func apply(a: Recorder.Track, s: PackedFloat32Array, dt: float) -> void:
 	c.boost = 1.0 if c.in_boost else c.boost
 	c.smoke_on = f & 8 != 0
 	c.in_brake = f & 512 != 0
+	c.vis = f & 1024 != 0
 	c.model.visible = true
 	var hp := s[15] * c.max_hp
 	if absf(hp - c.hp) > 0.01:

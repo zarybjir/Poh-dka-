@@ -191,6 +191,15 @@ func _input_player(dt: float) -> void:
 		if i.order >= 0: wing.give(i.order)
 		else: wing.button(i.wing, dt)
 
+var _vis_n := 0
+## Přechod do visu a zpět
+func on_hover(on: bool) -> void:
+	if on:
+		_vis_n += 1
+		hud.message("Vis: páka stoupá, klesá a posouvá do stran" if _vis_n <= 3 else "Vis", Style.INK, 5.0 if _vis_n <= 3 else 2.0)
+		if _vis_n <= 3: hud.message("Tah nebo posílení přejde do letu", Style.INK, 5.0)
+	else: hud.message("Přechod do letu", Style.INK, 1.6)
+
 func fire_guns(on: bool, dt: float) -> void:
 	missile_cd -= dt
 	heat = maxf(heat - dt * 0.28, 0.0)

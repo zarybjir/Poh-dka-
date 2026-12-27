@@ -9,7 +9,7 @@ Letecká hra nad skutečnými horami a městy pro Lenovo Legion Go S se systéme
 - Vzlety a přistání na letištích i na letadlové lodi, záznam letu a denní výzva.
 - Čtrnáct časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
 - Akrobacie s rozpoznáním prvků a násobičem bodů.
-- Sedm letadel, vylepšení a zbarvení.
+- Osm letadel, vylepšení a zbarvení.
 - Lety v mracích se skutečnou ztrátou viditelnosti, turbulencí a námrazou.
 - Počasí, denní doba, turbulence, stoupavé proudy, přetížení a fotorežim.
 
@@ -17,6 +17,7 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **F-35B „Poštolka“.** Víceúčelová stíhačka se svislým startem a přistáním, v hangáru je k dispozici od začátku. Podržená brzda za letu otevře za kabinou zvedací ventilátor, sklopí trysku a letoun přejde do visu. Ve visu páka stoupá, klesá a posouvá do stran, LB a RB otáčí, přidaný tah nebo posílení vrátí letoun do letu. Na zemi se svisle startuje podržením brzdy a přitažením páky. Letí kolem 1 200 km/h, s posílením kolem 1 500 km/h.
 - **RX-2 „Vážka“.** Nový, extrémně obratný letoun, v hangáru je k dispozici od začátku. Čtyři samostatná křídla, článkovaný ocas a výkyvné motory se natáčejí podle směru letu. Vzdušné brzdy obrátí tah motorů: letoun zastaví ve vzduchu, zůstane viset a dá se otočit na místě. Otočná hlaveň sleduje cíl před přídí.
 - **Obraz při posílení.** Po vyčerpání zásoby se posílení vypne, dokud se tlačítko nepustí. Dříve se střídavě zapínalo a obraz přitom škubal. Mraky při rychlém letu neproblikávají.
 - **RX-1 „Rorýs“.** Nový nadzvukový letoun, v hangáru je k dispozici od začátku. Letí kolem 2 000 km/h, s posílením přes 2 500 km/h. Křídla se při posílení složí dozadu, dvě hlavně střílejí lasery.

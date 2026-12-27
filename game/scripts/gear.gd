@@ -10,6 +10,7 @@ const KIND := {
 	"p4": {bottom = 1.95, z = -0.85, main = [2.45, -0.30, -0.85], third = [-0.35, 4.35, 0], rest = 10.5},
 	"p5": {bottom = 1.75, z = 0.75, main = [1.55, -0.33, 0.75], third = [-0.55, -3.9, 1], rest = 0.0},
 	"p7": {bottom = 1.95, z = 0.95, main = [0.62, -0.42, 0.95], third = [-0.50, -2.75, 1], rest = 0.0},
+	"p8": {bottom = 2.18, z = 1.50, main = [1.55, -0.62, 1.50], third = [-0.72, -4.45, 1], rest = 0.0},
 	"p6": {bottom = 2.20, z = 0.85, main = [1.45, -0.16, 0.85], third = [-0.52, -3.5, 1], rest = 0.0},
 }
 
@@ -120,6 +121,7 @@ func step(dt: float) -> void:
 			# jen když letoun míří k dráze
 			var to := near.pos - a.global_position
 			want = dist < near.length * 0.6 or Vector2(a.vel.x, a.vel.z).normalized().dot(Vector2(to.x, to.z).normalized()) > 0.86
+		if a.vis: want = up < (70.0 if want else 45.0) and (dist < 220.0 if near.deck else near.over(a.global_position, 260.0))
 	var e0 := ext
 	ext = move_toward(ext, 1.0 if want or field else 0.0, dt / 1.7)
 	if e0 == 0.0 and ext > 0.0 or e0 == 1.0 and ext < 1.0: Sfx.play("ui_move", -6.0, 0.6)
@@ -135,7 +137,7 @@ func touch(dt: float) -> void:
 	var b := a.global_transform.basis
 	var ap := asin(clampf(-b.z.y, -1.0, 1.0))
 	var need := stand(ap)
-	if ext > 0.9 and h < 14.0 and a.vel.y < 0.0 and b.y.y > 0.7:
+	if ext > 0.9 and h < 14.0 and a.vel.y < 0.0 and b.y.y > 0.7 and not a.vis:
 		# přízemní polštář: nízko nad dráhou křídla nesou lépe
 		a.vel.y += (-a.vel.y) * smoothstep(12.0, need, h) * (1.5 if a.assist > 0 else 0.7) * dt
 	if h > need or h < -6.0: return
@@ -159,6 +161,7 @@ func touch(dt: float) -> void:
 		a.hit(a.max_hp * 0.05 * (sink - 4.0), p, null)
 		seat.add_shake(0.9)
 	_judge(sink)
+	a.vis = false
 	field = near
 	_sq_v = -sink * 0.5
 	landed = true
@@ -184,6 +187,7 @@ func _judge(sink: float) -> void:
 	var off := absf(l.x - near.aim() - (0.0 if near.deck else 40.0))
 	var q := 100.0 - maxf(sink - 1.2, 0.0) * 14.0 - absf(l.z) * (4.0 if near.deck else 3.0) - absf(ang) * 1.5 - maxf(off - (12.0 if near.deck else 70.0), 0.0) * (0.8 if near.deck else 0.12)
 	if opposite and near.deck: q -= 40.0
+	if a.vis: q = 100.0 - maxf(sink - 1.8, 0.0) * 14.0 - absf(l.z) * 2.0 # svisle se dosedá kdekoli na ose
 	q = clampf(q, 0.0, 100.0)
 	var g := "výborné" if q >= 85.0 else ("dobré" if q >= 65.0 else ("dostatečné" if q >= 40.0 else "tvrdé"))
 	last = {points = int(q), sink = sink, side = absf(l.z), grade = g, field = near.name, deck = near.deck}
@@ -205,6 +209,19 @@ func roll(dt: float) -> void:
 	var A: float = st.accel
 	var p := a.global_position
 	var vr := v / vs
+	if a.sto and v < 2.0 and a.in_brake and a.sto.open > 0.95 and a.in_pitch > 0.35:
+		# svislý start
+		field = null
+		_air = 0.0
+		hooked = false
+		on_cat = false
+		shot = -1.0
+		landed = false
+		a.vis = true
+		a.throttle = 0.0
+		a.vel = Vector3(0, 1.5, 0)
+		seat.on_hover(true)
+		return
 	a.use_boost(dt)
 	var boosting := a.boosting
 	var thr := (a.throttle * a.throttle * 0.25 + a.throttle * 0.75) * (1.0 + (float(st.get("boost_k", 0.75)) if boosting else 0.0)) * (0.55 + 0.45 * clampf(a.hp / a.max_hp * 1.6, 0.0, 1.0))
@@ -320,6 +337,7 @@ func _service(v: float, dt: float) -> void:
 		place(field, seat.idx)
 		seat.snap_cam()
 	seat.hud.message("Letoun je připraven, vzlet plným tahem", Style.GRN, 5.0)
+	if a.sto: seat.hud.message("Svislý start: podržet brzdu a přitáhnout páku", Style.INK, 5.0)
 	Sfx.play("checkpoint", -4.0)
 
 func visual() -> void:

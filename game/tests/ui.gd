@@ -5,7 +5,7 @@ func _ready() -> void:
 	Game.using_pad = true
 	Game.save.credits = 21500
 	Game.save.medals = {kruhy = 3, prvni = 2, prejezd = 1}
-	Game.save.owned = ["p1", "p2", "p6", "p7"]
+	Game.save.owned = ["p1", "p2", "p6", "p7", "p8"]
 	var app: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	if a.has("mission"): RenderingServer.render_loop_enabled = false # načítání se nekreslí, šetří čas
 	add_child(app)

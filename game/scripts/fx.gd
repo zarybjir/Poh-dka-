@@ -461,10 +461,11 @@ func wash(a: Aircraft, agl: float, water: bool, on: bool, seat := 0) -> void:
 			_wash.append(p)
 		_wash.append(puffs(m_snow, 260, 2.2, 0.5, 5.0, 7.0, {one = false, expl = 0.0, dir = Vector3.UP, spread = 80.0, grav = Vector3(0, -3.0, 0), alpha = 0.26, er = 8.0, inh = 0.35, damp = 1.6, fin = 0.12, box = 260.0}) if winter else _leaves())
 		_wash[-1].emitting = false
-	var at := a.global_position + a.fwd() * 5.0
+	var dolu := a.sto != null and a.sto.open > 0.5 # proud ventilátoru míří pod letoun
+	var at := a.global_position + a.fwd() * (1.0 if dolu else 5.0)
 	var inside := maxf(absf(at.x), absf(at.z)) < 12000.0
 	var wood := 0.0 if water or not inside else w.region.mask(at.x, at.z).r
-	var fast := on and a.speed > 30.0
+	var fast := on and (a.speed > 30.0 or dolu)
 	var near := 1.0 - smoothstep(7.0, 26.0, agl)
 	var tops := (1.0 - smoothstep(24.0, 46.0, agl)) * smoothstep(0.15, 0.5, wood)
 	var k := [near if water else 0.0, near * (1.0 - tops) if not water else 0.0, tops]

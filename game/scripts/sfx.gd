@@ -99,7 +99,7 @@ func finish_loading(jet: bool, sample: String, seat := 0, ring := false, vector 
 		await get_tree().process_frame
 	var l: Array[String] = ["wind_cabin", "wind_whistle", "stall_buffet", "stall_warning", "fire_loop", "damage_rattle", "gun_loop_mg", "gun_loop_cannon"]
 	l.append_array(["lock_beep", "lock_tone"])
-	l.append_array(["engine_ring", "ring_boost", "weld_loop"] if ring else ["engine_vazka", "ring_boost"] if vector else ["engine_jet"] if jet else (["engine_small"] if sample == "p1" else ["engine_radial_low", "engine_radial_mid", "engine_radial_high"]))
+	l.append_array(["engine_ring", "ring_boost", "weld_loop"] if ring else ["engine_vazka", "ring_boost"] if vector else ["engine_jet", "ring_boost", "lift_fan"] if sample == "p8" else ["engine_jet"] if jet else (["engine_small"] if sample == "p1" else ["engine_radial_low", "engine_radial_mid", "engine_radial_high"]))
 	for k in l:
 		if loops.has(k + _suf): continue
 		var p := loop(k, "Motor" if k.begins_with("engine") or k == "ring_boost" else "Efekty")
@@ -194,6 +194,11 @@ func engine(a: Aircraft, _dt: float, sim: Seat) -> void:
 		var work := clampf(v.s.length() * 0.35 + v.brk * 0.5 + v.hover * 0.3, 0.0, 1.0) if v else 0.0
 		_loop_vol("engine_vazka", on * (0.34 + 0.45 * a.throttle + 0.35 * work) * cab, 0.70 + 0.34 * a.throttle + 0.16 * minf(sp, 1.3) + 0.22 * work, "Motor")
 		_loop_vol("ring_boost", on * (0.08 * a.throttle + 0.62 * (1.0 if a.boosting else 0.0) + 0.35 * (v.brk if v else 0.0)) * cab, 1.12 + 0.25 * sp, "Motor")
+	elif a.sto:
+		var o := a.sto.spin
+		_loop_vol("engine_jet", on * (0.40 + 0.6 * load_ + 0.25 * o) * cab, 0.62 + 0.40 * load_ + 0.10 * o, "Motor")
+		_loop_vol("ring_boost", on * (0.10 * a.throttle + 0.75 * (1.0 if a.boosting else 0.0) + 0.22 * o) * cab, 0.86 + 0.2 * sp, "Motor")
+		_loop_vol("lift_fan", on * 0.8 * smoothstep(0.05, 0.9, o) * cab, 0.45 + 0.55 * o, "Motor")
 	elif a.stats.get("jet", false):
 		_loop_vol("engine_jet", on * (0.35 + 0.6 * load_) * cab, 0.75 + 0.45 * load_, "Motor")
 	elif a.stats.id == "p1":

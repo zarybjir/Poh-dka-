@@ -30,6 +30,7 @@ Převzaté soubory a data použité ve hře Nad hřebeny. Soubor vytváří `too
 - "Aermacchi MB 339" – helijah, CC-BY 4.0, https://sketchfab.com/3d-models/ab6694051fd04111a1b578b43909e604 (upraveno)
 - "RX-1 „Rorýs“" – vlastní práce projektu, vlastní dílo,  (upraveno)
 - "RX-2 „Vážka“" – vlastní práce projektu, vlastní dílo,  (upraveno)
+- "Low poly 1:1 USAF F35A" – WTigerTw, CC-BY 4.0, https://sketchfab.com/3d-models/dc727cb5c1404f26b3a29a7e2d50bb2b (upraveno)
 - "Messerschmitt BF 109" – Jankenstein, CC-BY 4.0, https://sketchfab.com/3d-models/5a14d8cc4ee14c9bbd5ba13a38f44f44 (upraveno)
 - "p38.zip" – helijah, CC-BY 4.0, https://sketchfab.com/3d-models/gIvHCgk2KedKkOIFe0tQJf54ceI (upraveno)
 - "Horten Ho IX / Gotha Go 229" – helijah, CC-BY 4.0, https://sketchfab.com/3d-models/fira25l1WptpPWMZCYwKyQ9j2g6 (upraveno)

@@ -79,3 +79,5 @@ průlety kruhy, akrobacie a vzdušné souboje.
 - 2026-12-27: Sedmý letoun je vlastní návrh (RX-2 „Vážka“) podle vážky jako hmyzu. Pohyblivé části jsou samostatné uzly modelu a natáčí je skript podle skutečné úhlové rychlosti a řízení (`scripts/vazka.gd`), model nemá kostru ani uložené animace.
 - 2026-12-27: Vážku pod pádovou rychlostí a při brzdění nese tah motorů, takže nepadá do vývrtky. Nos se při brzdění otáčí nezávisle na směru letu. Ostatní letouny létají beze změny.
 - 2026-12-27: Vyčerpané posílení se znovu zapne až po uvolnění tlačítka. Mraky předávají zvětšování obrazu vlastní vektory pohybu, bez nich při vysoké rychlosti problikávaly.
+- 2026-12-27: Osmý letoun je F-35B „Poštolka“. Povrch je vymodelovaný znovu (`tools/models/f35.py`), proporce vycházejí z modelu F-35A od WTigerTw pod licencí CC-BY 4.0. Zbarvení a znaky jsou vlastní, bez označení skutečných letectev.
+- 2026-12-27: Vis Poštolky má vlastní řízení (`_hover` v `scripts/aircraft.gd`): páka určuje svislou a boční rychlost a letoun ji drží sám. Mimo dráhu a palubu vis neklesne pod sedm metrů nad terén.

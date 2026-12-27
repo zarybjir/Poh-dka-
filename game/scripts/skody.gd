@@ -40,6 +40,9 @@ func setup(s: Sim, h: Node3D, model: Node3D, key: String) -> void:
 		if wg: wings[n[-1]] = wg
 	var r := model.find_child("Rudder", true, false) as Node3D
 	if r: fin.append(r)
+	for n in ["RudderL", "RudderR"]:
+		var q := model.find_child(n, true, false) as Node3D
+		if q: fin.append(q)
 	if not _pts.has(key): _pts[key] = _surface(body.mesh)
 	_pt = _pts[key]
 

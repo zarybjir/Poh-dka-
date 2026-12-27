@@ -3960,5 +3960,47 @@
     "modified": false
    }
   ]
+ },
+ "lift_fan": {
+  "files": [
+   "sfx/lift_fan.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": 0.0,
+  "durations": [
+   6.0
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "",
+    "modified": false
+   }
+  ]
+ },
+ "f35_kryty": {
+  "files": [
+   "sfx/f35_kryty.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -2,
+  "durations": [
+   1.5
+  ],
+  "credits": [
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "",
+    "modified": false
+   }
+  ]
  }
 }
