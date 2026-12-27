@@ -226,5 +226,5 @@ func _let(dt: float) -> void:
 	_sviti -= dt; if _sviti <= 0.0 or not cil.has("v") or not is_instance_valid(cil.v): zhasni(); return
 	var q := misto() if blizko() else _pred()
 	if blizko() and cil.has("kam") and fmod(L.time, 4.0) > 2.0: q = cil.kam; q.y = misto().y      # u bedny ukazuje střídavě bednu a místo, kam patří
-	kde = q + Vector3.UP * 1.7; _jis -= dt
+	kde = q + Vector3.UP * (.7 if cil.has("o") and blizko() else 1.7); _jis -= dt      # místo na zemi se ukazuje těsně nad ním
 	if _jis <= 0.0: _jis = .22; Fx.burst(L, L.jiskra.global_position, Color(1, .9, .45), 2, "hvezda", 1.2, .12)

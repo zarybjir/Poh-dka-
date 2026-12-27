@@ -1,5 +1,5 @@
 # Stav prací
-Stav: hra je hotová a vydaná. Poslední velká změna: šest dalších her místo slabších míst (klubka, obruč, žabky, prasátka, bruslení, honěná; 2026-12-27). Předtím: deset her ze dvorka místo opakujících se úkolů (2026-12-27). Předtím: dokreslování chybějících věcí postavám, oprava mrkve v 1-1, rychlejší načítání (2026-12-26). Předtím: vlastní obtížnost pro každé dítě, nošení na zádech, výběr ovladače a rozložení, souboje s bossy ve třech dějstvích, každý svět z vlastní hmoty (2026-12-26)
+Stav: hra je hotová a vydaná. Poslední velká změna: opravy podle hraní na Legionu a vodítko, aby dítě nemuselo hádat, co dál (2026-12-27, zatím nevydáno). Předtím: šest dalších her místo slabších míst (klubka, obruč, žabky, prasátka, bruslení, honěná; 2026-12-27). Předtím: deset her ze dvorka místo opakujících se úkolů (2026-12-27). Předtím: dokreslování chybějících věcí postavám, oprava mrkve v 1-1, rychlejší načítání (2026-12-26). Předtím: vlastní obtížnost pro každé dítě, nošení na zádech, výběr ovladače a rozložení, souboje s bossy ve třech dějstvích, každý svět z vlastní hmoty (2026-12-26)
 
 ## Proměna vzhledu (rozhodnutí)
 Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, příze, pletenina, šála podle barvy hráče. Kaňky = mokrý lesklý inkoust.
@@ -17,6 +17,7 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Automatický hráč: 15 úrovní × 3 obtížnosti, u61 a u62, všechny úrovně i pro 2 nebo 3 hráče. Bot si doplňuje srdíčka, výsledek proto neříká nic o náročnosti pro děti. Po poslední kontrole znovu: u11 a u22, u52, u53 (i ve dvou a třech), u23, u42.
 - Úseky s vlastním pohybem světa (24, `scripts/useky.gd`): automat je hraje jako součást úrovní. Prošel všech 15 úrovní na obtížnosti Dobrodružství, většinu i na lehčí a těžší, všechny ve dvou nebo ve třech, a stupeň Nejmenší ve všech světech. Ve více hráčích automat v 5-2 předává barvu kamarádovi přímo, plácnutí samo nezkouší. V 4-3 na nejtěžší obtížnosti ho jednou ze tří pokusů zdržela kutálející se koule.
 - Stupeň Nejmenší: bot, který jen drží směr a neskáče, projde všech 15 úrovní. Nošení na zádech: 1-1, 1-2, 1-3, 2-1, 2-3, 3-3, 4-1, 4-3 ve dvou, 4-3 i ve třech, s různými stupni.
+- Vodítko (`scripts/vodic.gd`): `--bot=u12 --vod` vypíše pořadí kroků, které by Jiskra ukázala, `--vodic=1` ho ukáže hned (pro snímky). Pořadí kroků u nové věci k postupu patří do `KROKY`.
 - Dokreslování: `--obrazovka=kresleni` projde čekání postavy, výběr, tah ovladačem i prstem, zavření a uložení vlastní kresby (u11, u12, u13, u31, u41, u43 a volná stránka). Automat v úrovních kreslení přeskakuje.
 - Kamera: `--obrazovka=kamera [--mobil]` (ukázka brány, vyhlídka, rozhovor během nich, páčka mimo střed). Bot s `--ukazky` hraje i s ukázkami bran a vyhlídkami.
 - Záchrana: `--obrazovka=zachrana` (věc puštěná do propasti, scéna uprostřed skoku, výběr po pauze, poškozený postup).
@@ -32,6 +33,7 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Hry ze dvorka (šestnáct, `scripts/hry/`) s dětmi: tempo, srozumitelnost a zábavnost posoudí jen děti. Automat prochází 15 úrovní na třech obtížnostech, ve dvou, ve třech a v mobilní podobě.
 - Telefon: uživatel hru spustil, první verze byla pomalá při spouštění a v nastavení. Po úpravě znovu nezkoušeno: plynulost, zahřívání, velikost tlačítek, zvuk. V přestávce je vidět počet snímků a rozlišení obrazu.
 - Skutečné Legion Go S: plynulost, ovladač, zvuk, přidání do Steamu.
+- Černý blikající most v 5-3 (fotka z Legionu): v softwarovém vykreslování se nepodařilo vyvolat. Svítící plochy jsou předělané z průsvitných na plné, na skutečné kartě je třeba to potvrdit.
 - Poslech hlasů, efektů a hudby (posouzeno jen měřením).
 - Hra s dětmi: obtížnost, srozumitelnost hádanek.
 - Víc skutečných ovladačů najednou.
