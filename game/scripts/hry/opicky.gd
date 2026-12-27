@@ -26,7 +26,7 @@ func setup() -> void:
 		if mt and mt.shader.resource_path.get_file() in ["vlna.gdshader", "model.gdshader", "lesk.gdshader"]: q.material_override = tm
 		elif mt and mt.shader.resource_path.get_file() == "guma.gdshader": q.set_instance_shader_parameter("b0", Color(.004, .002, .01)); q.set_instance_shader_parameter("b1", Color(.004, .002, .01))
 		else: q.visible = false
-	if _s.mek and _s.mek.sala: _s.mek.sala.visible = false      # vlaje ve světě, na plochém stínu by trčela
+	if _s.mek and _s.mek.sala: _s.mek.sala.queue_free(); _s.mek.sala = null      # vlaje ve světě, na plochém stínu by trčela
 	_kr = kruh_na_zemi(1.15, .16); add_child(_kr); _kr.position = Vector3(p.kruh[0] - global_position.x, .07, p.kruh[1] - global_position.z); _kr.material_override = Fx.glow_mat(Color(1, .84, .5), 1.0, false)
 	for i in _kol(): var h := model("tvar_hvezda", true, _w); h.scale = Vector3.ONE * .6; h.position = Vector3((i - (_kol() - 1) * .5) * .85, .3, .55); Mats.tint(h, Color(.40, .36, .52)); _hv.append(h)
 func _kol() -> int: return 3
