@@ -27,7 +27,7 @@ func build() -> void:
 	dej(Pismeno, 21.6, 5, {"cislo": 0}); dej(Pismeno, 31, -3.4, {"cislo": 1}); tr = dej(Truhla, 77.6, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 34, -4, {}); dej(Srdicko, 55, 8.6); dej(Srdicko, 55, -7.6)
 	dej(Kalisek, 50, 4.6, {"barva": "r"}); dej(Kalisek, 50, -3.6, {"barva": "y"}); dej(Kalisek, 60, 4.6, {"barva": "y"}); dej(Kalisek, 60, -3.6, {"barva": "r"})
 	boss_ = BossKral.new(); boss_.L = self; boss_.p = {"r": 9.8, "stred": [55, .5]}; boss_.position = Vector3(57, 1.5, .5); enemies.append(boss_); dej(Brana, 66.4, .5, {"kdyz": "boss"}); dej(Cil, 76.4, .5, {"kdyz": "kam2"}); vis = dej(Visici, 72, .5, {"kolikaty": 1, "kdyz": "boss", "id": "kam2", "vety": ["d2_*", "d2_jiskra"]}); dej(Napoveda, 69.0, .5, {"veta": "visi_jiskra", "tise": true, "kdyz": "boss", "nez": "kam2", "r": 6.0}); dej(Stranka, 33.4, 3.9, {"kdyz": "l0"})
-	lus = dej(Lustr, 35.2, 3.6, {"kam": [37.6, 1.6], "id": "l0"}); for q in [[48.6, .5, 51.6, .5], [55, 9, 55, 5.8], [55, -8, 55, -4.8], [61.6, .5, 58.8, .5]]: dej(Lustr, q[0], q[1], {"kam": [q[2], q[3]]})
+	lus = dej(Lustr, 35.2, 3.6, {"kam": [37.6, 1.6], "id": "l0", "kdyz": "pr"}); for q in [[48.6, .5, 51.6, .5], [55, 9, 55, 5.8], [55, -8, 55, -4.8], [61.6, .5, 58.8, .5]]: dej(Lustr, q[0], q[1], {"kam": [q[2], q[3]]})
 func _process(dt: float) -> void:
 	super(dt)
 	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(55, 1.5, .5), 8.4): boss_.begin()

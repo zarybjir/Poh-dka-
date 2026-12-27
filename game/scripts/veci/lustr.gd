@@ -1,6 +1,7 @@
 class_name Lustr
 extends Vec
 ## Lustr visící na nitce. Nitka je přivázaná u kolíku (na místě věci): mávnutí ji přetrhne a lustr spadne na místo kam = [x,z]. Po chvíli ho někdo zase vytáhne.
+## kdyz = dokud podmínka neplatí, lustr není vidět; pak se spustí shora.
 var lu: Node3D
 var _n: MeshInstance3D
 var _v: MeshInstance3D
@@ -10,17 +11,23 @@ var _st := 0             # 0 visí, 1 padá, 2 leží
 var _c := 0.0
 var _mk: MeshInstance3D
 var _g := Vector3.ZERO
+var _je := true
 func setup() -> void:
 	reach = .3; _g = Vector3(p.kam[0], L.base_y(p.kam[0], p.kam[1]), p.kam[1]); m = model("podstavec", true); m.scale = Vector3.ONE * .55; lu = Node3D.new(); lu.top_level = true; add_child(lu)
 	for i in 5: var s := Mats.model("svicen", true); lu.add_child(s); s.scale = Vector3.ONE * .7; s.position = Vector3(cos(i * TAU / 5) * .85, 0, sin(i * TAU / 5) * .85)
 	var r := MeshInstance3D.new(); var t := TorusMesh.new(); t.inner_radius = .72; t.outer_radius = .95; t.rings = 24; t.ring_segments = 8; r.mesh = t; r.material_override = Mats.get_mat("kov", true); Mats.tint(r, Color("e8b84a")); lu.add_child(r); var li := OmniLight3D.new(); li.light_color = Color(1, .75, .4); li.light_energy = 1.6; li.omni_range = 5.0; lu.add_child(li); li.position.y = 1.0
 	_y = _vys; _n = _nit(); _v = _nit(); _mk = Strela.mark(L, _g, 1.5, Color(1, .75, .3)); add_child(_mk); _mk.global_position = _g + Vector3.UP * .05
+	if not on(): _ukaz(false)
 func _nit() -> MeshInstance3D: var q := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(.045, 1, .045); q.mesh = b; q.material_override = Nitky.mat(); q.top_level = true; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(q); return q
 func _tah(q: MeshInstance3D, a: Vector3, b: Vector3) -> void: var y := b - a; var x := y.cross(Vector3(.3, 0, 1)).normalized(); q.global_transform = Transform3D(Basis(x, y, x.cross(y).normalized()), (a + b) * .5)
-func paintable() -> bool: return _st == 0
+func _ukaz(v: bool) -> void: _je = v; enabled = v; for q in [m, lu, _n, _v, _mk]: q.visible = v
+func paintable() -> bool: return _st == 0 and _je
 func painted(_q: Hrac) -> void:
 	_st = 1; _c = 0.0; Zvuk.play("nitka"); L.burst(global_position + Vector3.UP * .6, Color(1, 1, 1), 10, "hvezda")
 func tick(dt: float) -> void:
+	if not _je:
+		if not on(): return
+		_ukaz(true); _y = 12.0; Zvuk.play("nitka", .6)
 	_c += dt; var s := _g + Vector3.UP * 13.0
 	match _st:
 		0:

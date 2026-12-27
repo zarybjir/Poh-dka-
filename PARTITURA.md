@@ -81,6 +81,7 @@ Vypravěč je z knihy vyškrtl, protože „do pohádky nepatří“. Postavy je
 | 5-3 | Loutkové divadlo | loutka | vede loutku vlastní chůzí a skoky | pečeť s dlaždicemi |
 
 - Prohra nic nebere, kolo se jen zopakuje. Nejmenšímu se ve škatulatech kolo nepočítá a sněhuláci na něj neházejí.
+- Lustr s tajnou stránkou ve 4-3 sjede, až když princezna dostane korunu, aby při koulovačce nepřekážel (`kdyz` u `Lustr`).
 - Ve více hráčích hrají všichni, kdo jsou v místnosti. Na opičky předvádí ten, kdo stojí ve světle.
 
 ## Rady
