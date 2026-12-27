@@ -2,14 +2,14 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dwjafphruekaj"
+uid="uid://coy1rqei4hac2"
 path.bptc="res://.godot/imported/vazka_vazka_orm.webp-78f064eef92d1f0447a363a7ecddefc5.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "b25cfb582777dd62e4be6f67b982987d"
+"md5": "5061f55410ad4e7f7f5a32eb24218372"
 }
 
 [deps]

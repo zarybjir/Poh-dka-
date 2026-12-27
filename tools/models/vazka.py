@@ -157,9 +157,9 @@ def paint():
         gx,gy=np.meshgrid(np.arange(.9,5.5,.27),np.arange(-3.6,2.7,.235)); c0=np.stack([gx+.135*(np.arange(gx.shape[0])%2)[:,None],gy],-1).reshape(-1,2)+rng.uniform(-.075,.075,(gx.size,2))
         d,j=cKDTree(c0).query(np.stack([X,y[q]],-1),k=2); L=np.linalg.norm(c0[j[:,1]]-c0[j[:,0]],axis=1); ve=(d[:,1]**2-d[:,0]**2)/(2*L); v1,v2=rng.random(len(c0))[j[:,0]],rng.random(len(c0))[j[:,0]]
         sp=np.minimum(np.abs(c-.20)*ch,np.abs(c-.42-.05*np.sin(X*1.7))*ch); ve=np.where(c<.20,np.abs(((X/.24)%1)-.5)*.24,ve); hr=ss(.004,.010,np.minimum(ve,9)); sr=ss(.009,.016,np.minimum(sp,(c-.055)*ch))
-        u=(X-1)/4.2; col=EM*(1-v1)[:,None]+TL*v1[:,None]; col=col+(VI-col)*(ss(.55,.95,v2)*ss(.15,.6,u))[:,None]+(GO-col)*(ss(.80,.95,v1)*.6)[:,None]; col=col*(1.0+.7*v2)[:,None]
+        u=(X-1)/4.2; col=EM*(1-v1)[:,None]+TL*v1[:,None]; col=col+(VI-col)*(ss(.55,.95,v2)*ss(.15,.6,u))[:,None]+(GO-col)*(ss(.80,.95,v1)*.6)[:,None]; col=col*(.52+.45*v2)[:,None]
         tipc=ss(.0,.02,X-(4.62 if i==0 else 4.22))*(c<.42); col=col+(YE-col)*tipc[:,None]
-        me=np.where(tipc>.5,.1,.58); ro=.24+.10*v2; vein=1-np.minimum(hr,sr); col=col+(hexc('0b1110')-col)*vein[:,None]; me=me*(1-vein); ro=ro+(.42-ro)*vein
+        me=np.where(tipc>.5,.1,.72); ro=.24+.10*v2; vein=1-np.minimum(hr,sr); col=col+(hexc('0b1110')-col)*vein[:,None]; me=me*(1-vein); ro=ro+(.42-ro)*vein
         g=s.g[q]; p.alb[q]=col*(1-.55*g)[:,None]; p.metal[q]=me*(1-.6*g); p.rough[q]=np.clip(ro+.35*g+.06*(s.n1[q]-.5),.1,.9); p.h[q]+=(vein*.0022)*np.where(N[q,2]>0,1,1)
         em[q]=V(.10,1.,.52)*((1-hr)*.10*(1-u*.7)+(1-ss(.003,.008,sp))*.55*(1-.45*u))[:,None]*(np.abs(N[q,2])>.5)[:,None]
     # žár trysek
