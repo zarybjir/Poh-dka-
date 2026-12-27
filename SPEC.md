@@ -81,3 +81,6 @@ průlety kruhy, akrobacie a vzdušné souboje.
 - 2026-12-27: Vyčerpané posílení se znovu zapne až po uvolnění tlačítka. Mraky předávají zvětšování obrazu vlastní vektory pohybu, bez nich při vysoké rychlosti problikávaly.
 - 2026-12-27: Osmý letoun je F-35B „Poštolka“. Povrch je vymodelovaný znovu (`tools/models/f35.py`), proporce vycházejí z modelu F-35A od WTigerTw pod licencí CC-BY 4.0. Zbarvení a znaky jsou vlastní, bez označení skutečných letectev.
 - 2026-12-27: Vis Poštolky má vlastní řízení (`_hover` v `scripts/aircraft.gd`): páka určuje svislou a boční rychlost a letoun ji drží sám. Mimo dráhu a palubu vis neklesne pod sedm metrů nad terén.
+- 2026-12-27: Myš vybírá položky nabídky jen při skutečném pohybu. Seznam posunutý pod stojícím, na konzoli neviditelným kurzorem dříve bral výběr zpátky. Hlídá to `tests/nabidky.tscn`, tuhle část jen při běhu s oknem.
+- 2026-12-27: Omezení úhlu náběhu je spojité, předtím se v ostrých zatáčkách zapínalo a vypínalo několikrát za sekundu. Na hranici oblasti letoun řídí krátce autopilot (`_turn_back` v `scripts/seat.gd`), skok zůstal jen jako pojistka. Obojí měří `tests/plynulost.tscn`.
+- 2026-12-27: Mraky se skládají s ohledem na posun snímku z FSR2 a jejich historie se do mezí okolí jen přitahuje. Obrys se vždy hýbe s mrakem.

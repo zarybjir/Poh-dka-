@@ -51,7 +51,7 @@ func show_state(state: Dictionary, live: bool) -> void:
 				Sfx.play("ui_move", -6.0)
 				picked.emit(i))
 			b.focus_exited.connect(func() -> void: if sel == i: sel = -1)
-			b.mouse_entered.connect(func() -> void: b.grab_focus())
+			Style.hover(b)
 			b.pressed.connect(func() -> void:
 				Sfx.play("ui_select")
 				pressed.emit(i))

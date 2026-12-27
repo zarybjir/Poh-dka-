@@ -17,6 +17,10 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **Nabídky.** Z konce seznamu se dá vyjet zpátky nahoru. Z první položky se nahoru přejde na poslední a z poslední dolů na první. Podržená páčka seznamem projíždí, na jeho konci se zastaví. Tlačítko Zpět funguje i na obrazovce s výsledkem.
+- **Citlivost.** Vlastní část nastavení: celková citlivost řízení, zvlášť klopení, klonění, směrovka a rozhlížení, jemnost kolem středu páčky a mrtvá zóna. Celková citlivost se dá změnit i v pauze a před vzletem.
+- **Plynulejší let.** V ostrých zatáčkách příď necuká. Na okraji oblasti se letoun vrací plynulým obloukem, dříve se skokem otočil.
+- **Mraky.** Klidnější obrysy při rychlém letu a bez zrnění na kraji obrazu v zatáčce.
 - **F-35B „Poštolka“.** Víceúčelová stíhačka se svislým startem a přistáním, v hangáru je k dispozici od začátku. Podržená brzda za letu otevře za kabinou zvedací ventilátor, sklopí trysku a letoun přejde do visu. Ve visu páka stoupá, klesá a posouvá do stran, LB a RB otáčí, přidaný tah nebo posílení vrátí letoun do letu. Na zemi se svisle startuje podržením brzdy a přitažením páky. Letí kolem 1 200 km/h, s posílením kolem 1 500 km/h.
 - **RX-2 „Vážka“.** Nový, extrémně obratný letoun, v hangáru je k dispozici od začátku. Čtyři samostatná křídla, článkovaný ocas a výkyvné motory se natáčejí podle směru letu. Vzdušné brzdy obrátí tah motorů: letoun zastaví ve vzduchu, zůstane viset a dá se otočit na místě. Otočná hlaveň sleduje cíl před přídí.
 - **Obraz při posílení.** Po vyčerpání zásoby se posílení vypne, dokud se tlačítko nepustí. Dříve se střídavě zapínalo a obraz přitom škubal. Mraky při rychlém letu neproblikávají.

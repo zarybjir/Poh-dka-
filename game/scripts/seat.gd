@@ -374,7 +374,8 @@ func _player_env(dt: float) -> void:
 	var mb := m + maxf(outv - 225.0, 0.0) * 4.5
 	if mb > 11300.0: hud.border = clampf((mb - 11300.0) / 700.0, 0.0, 1.0)
 	else: hud.border = 0.0
-	if m > 12050.0:
+	_turn_back(m, dt)
+	if m > 15500.0: # pojistka, kdyby oblouk nestačil
 		var c := Vector3(-p.x, 0, -p.z).normalized()
 		var np := p + c * 200.0
 		for k in 10: np.y = maxf(np.y, world.region.obstacle(np.x + c.x * k * 120.0, np.z + c.z * k * 120.0) + 120.0 - k * 6.0)
@@ -384,6 +385,45 @@ func _player_env(dt: float) -> void:
 		if ms.target == player:
 			Sfx.say("missile_warning")
 			break
+
+## Na hranici oblasti letoun sám plynule obloukem zamíří zpět; nad vyšším terénem přitom stoupá
+var _back := false
+var _back_s := 1.0
+func _turn_back(m: float, dt: float) -> void:
+	var a := player
+	if a.gear.field != null or a.vis or a.speed < 5.0: 
+		_back = false
+		return
+	var p := a.global_position
+	var c := Vector3(-p.x, 0, -p.z).normalized()
+	var d := a.vel / a.speed
+	var flat := Vector3(d.x, 0, d.z)
+	var ang := flat.signed_angle_to(c, Vector3.UP) if flat.length() > 0.05 else 0.0 # + doleva
+	if not _back:
+		if m < 12050.0 or absf(ang) < 1.0: return
+		_back = true
+		_back_s = signf(ang) if ang != 0.0 else 1.0
+	if absf(ang) < 0.35 or m < 11300.0:
+		_back = false
+		return
+	hud.border = 1.0
+	var w := clampf(absf(ang) * 1.6, 0.35, 1.25) * minf(1.0, 420.0 / a.speed + 0.35)
+	var side := signf(ang) if absf(ang) < 2.6 else _back_s
+	var up := 0.0
+	for k in 6:
+		var q := p + (d * (k + 1) * 0.5 + c * k * 0.25) * a.speed
+		up = maxf(up, (world.region.obstacle(q.x, q.z) + 160.0 - p.y) / (a.speed * (k + 1) * 0.5))
+	var ty := clampf(maxf(up, 0.0), 0.0, 0.8) if up > d.y else lerpf(d.y, clampf(d.y, -0.05, 0.2), 0.5)
+	var nd := d.rotated(Vector3.UP, side * w * dt)
+	nd.y = move_toward(nd.y, ty, 0.9 * dt)
+	nd = nd.normalized()
+	# náklon do zatáčky, ke konci oblouku zpět do roviny
+	var bank := (Vector3.UP + nd.cross(Vector3.UP).normalized() * -side * 1.3 * smoothstep(0.35, 1.2, absf(ang))).normalized()
+	var want := Basis.looking_at(nd, bank)
+	var b := a.global_transform.basis.orthonormalized()
+	a.global_transform.basis = Basis(b.get_rotation_quaternion().slerp(want.get_rotation_quaternion(), 1.0 - exp(-dt * 3.0)))
+	a.vel = nd * a.speed
+	a.omega = a.omega.lerp(Vector3.ZERO, 1.0 - exp(-dt * 6.0))
 
 func _collide() -> void:
 	var p := player.global_position

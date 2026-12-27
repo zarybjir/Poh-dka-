@@ -65,12 +65,18 @@ static func button(t: String, size := 34) -> Button:
 	b.add_theme_stylebox_override("focus", f)
 	b.add_theme_stylebox_override("pressed", f)
 	b.add_theme_stylebox_override("disabled", n)
-	b.mouse_entered.connect(func() -> void: if not b.disabled: b.grab_focus())
+	hover(b)
 	b.focus_entered.connect(func() -> void:
 		Sfx.play("ui_move", -6.0)
 		b.add_theme_color_override("font_disabled_color", Color(0.05, 0.06, 0.07, 0.72)))
 	b.focus_exited.connect(func() -> void: b.add_theme_color_override("font_disabled_color", Color(INK, 0.28)))
 	return b
+
+## Výběr myší jen při jejím skutečném pohybu. Když se seznam posune pod stojícím kurzorem, který při hraní s ovladačem není vidět,
+## nesmí si položka pod ním vzít výběr zpátky.
+static func hover(b: Button) -> void:
+	b.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseMotion and (e as InputEventMouseMotion).relative != Vector2.ZERO and not b.disabled and not b.has_focus(): b.grab_focus())
 
 static func time(t: float) -> String:
 	return "%d:%05.2f" % [int(t) / 60, fmod(t, 60.0)]

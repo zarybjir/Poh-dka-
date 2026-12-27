@@ -23,10 +23,58 @@ static func build(s: String, a: Node) -> Control:
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	call("_" + id)
+	_rings()
 	if first: first.grab_focus.call_deferred()
 	elif get_viewport().gui_get_focus_owner(): get_viewport().gui_get_focus_owner().release_focus()
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.18)
+
+## Každý sloupec jezdí dokola: z první položky nahoru na poslední a z poslední dolů na první
+func _rings() -> void:
+	for v: Node in find_children("*", "VBoxContainer", true, false):
+		var l: Array[Control] = []
+		for c in v.get_children(): if c is Button and not c.is_queued_for_deletion() and (c as Button).focus_mode == Control.FOCUS_ALL: l.append(c)
+		if l.size() < 2: continue
+		l[0].focus_neighbor_top = l[0].get_path_to(l[-1])
+		l[-1].focus_neighbor_bottom = l[-1].get_path_to(l[0])
+		l[0].set_meta("kraj", SIDE_TOP)
+		l[-1].set_meta("kraj", SIDE_BOTTOM)
+		var sc := v.get_parent() as ScrollContainer
+		if sc == null: continue
+		for b in l: b.focus_entered.connect(_reveal.bind(sc, b), CONNECT_DEFERRED)
+
+## Posune seznam tak, aby byl vidět i nadpis nad položkou, u krajních položek celý začátek nebo konec
+func _reveal(sc: ScrollContainer, b: Control) -> void:
+	if not b.has_focus(): return
+	if b.get_meta("kraj", -1) == SIDE_TOP: sc.scroll_vertical = 0
+	elif b.get_meta("kraj", -1) == SIDE_BOTTOM: sc.scroll_vertical = int(sc.get_v_scroll_bar().max_value)
+	elif b.get_index() > 0:
+		var h := b.get_parent().get_child(b.get_index() - 1) as Control
+		if h and not h is Button: sc.ensure_control_visible(h)
+		sc.ensure_control_visible(b)
+
+## Podržená páčka nebo kříž opakuje krok, na konci seznamu se zastaví; dokola se jede až novým stiskem
+var _hold := ""
+var _hold_t := 0.0
+func _repeat(dt: float) -> void:
+	var now := ""
+	if Game.using_pad: for a: String in ["ui_up", "ui_down", "ui_left", "ui_right"]: if Input.is_action_pressed(a): now = a
+	if now != _hold or now == "":
+		_hold = now
+		_hold_t = 0.40
+		return
+	_hold_t -= dt
+	if _hold_t > 0.0: return
+	_hold_t = 0.085
+	var f := get_viewport().gui_get_focus_owner()
+	if f == null or not is_ancestor_of(f): return
+	if now in ["ui_left", "ui_right"]:
+		if f.has_meta("krok"): (f.get_meta("krok") as Callable).call(1 if now == "ui_right" else -1)
+		return
+	var side := SIDE_TOP if now == "ui_up" else SIDE_BOTTOM
+	if int(f.get_meta("kraj", -1)) == side: return
+	var n := f.find_valid_focus_neighbor(side)
+	if n: n.grab_focus()
 
 func _shade(w: float, right := false) -> void:
 	var t := TextureRect.new()
@@ -355,6 +403,7 @@ func _opt(p: Container, name_: String, get_: Callable, step_: Callable, w := 860
 			ch.call(1)
 			b.accept_event())
 	b.pressed.connect(func() -> void: ch.call(1))
+	b.set_meta("zmena", ch)
 	b.focus_entered.connect(ref)
 	b.focus_exited.connect(ref)
 	ref.call()
@@ -771,6 +820,7 @@ func _hangar_fill(keep := -1) -> void:
 	if cl: cl.text = "%s kreditů" % Style.num(Game.save.credits)
 	var f: Button = btns[clampi(keep, 0, btns.size() - 1)] if keep >= 0 else btns[0]
 	first = f
+	_rings()
 	f.grab_focus.call_deferred()
 
 # ---------- nastavení ----------
@@ -800,9 +850,10 @@ func _options() -> void:
 			o[k] = vals[posmod(maxi(vals.find(o[k]), 0) + d, vals.size())]
 			Game.apply_options(), 860)
 	var rng := func(k: String, name_: String, lo: float, hi: float, st: float, fmt: Callable) -> void:
-		_opt(v, name_, func() -> String: return fmt.call(o[k]), func(d: int) -> void:
+		var b := _opt(v, name_, func() -> String: return fmt.call(o[k]), func(d: int) -> void:
 			o[k] = clampf(snappedf(o[k] + d * st, st), lo, hi)
 			Game.apply_options(), 860)
+		b.set_meta("krok", b.get_meta("zmena")) # hodnota jede i při podržení
 	var pc := func(x: float) -> String: return "%d %%" % roundi(x * 100.0)
 	head.call("Obraz")
 	pick.call("quality", "Kvalita grafiky", [0, 1, 2, 3], ["Nízká", "Střední", "Vysoká", "Velmi vysoká"])
@@ -825,9 +876,15 @@ func _options() -> void:
 	head.call("Ovládání")
 	pick.call("nintendo", "Tlačítka ovladače", [false, true], ["Xbox", "Nintendo"])
 	pick.call("invert", "Invertovat osu Y", [false, true], ["Vypnuto", "Zapnuto"])
-	rng.call("sens", "Citlivost", 0.5, 1.6, 0.05, pc)
-	rng.call("deadzone", "Mrtvá zóna páček", 0.02, 0.3, 0.01, pc)
 	pick.call("rumble", "Vibrace", [true, false], ["Zapnuto", "Vypnuto"])
+	head.call("Citlivost")
+	rng.call("sens", "Celková citlivost řízení", 0.3, 2.0, 0.05, pc)
+	rng.call("sens_pitch", "Klopení (nahoru a dolů)", 0.3, 2.0, 0.05, pc)
+	rng.call("sens_roll", "Klonění (do stran)", 0.3, 2.0, 0.05, pc)
+	rng.call("sens_yaw", "Směrovka", 0.3, 1.0, 0.05, pc)
+	rng.call("sens_look", "Rozhlížení", 0.3, 2.0, 0.05, pc)
+	rng.call("sens_fine", "Jemnost kolem středu páčky", 0.0, 1.0, 0.05, pc)
+	rng.call("deadzone", "Mrtvá zóna páček", 0.02, 0.3, 0.01, pc)
 	head.call("Zvuk")
 	rng.call("vol_master", "Celková hlasitost", 0.0, 1.0, 0.05, pc)
 	rng.call("vol_music", "Hudba", 0.0, 1.0, 0.05, pc)
@@ -872,6 +929,7 @@ func _credits() -> void:
 var _ver: Label
 var _scroll: ScrollContainer
 func _process(dt: float) -> void:
+	_repeat(dt)
 	if _ver: _ver.text = app.updater.text()
 	if _scroll: _scroll.scroll_vertical += int(Game._curve(Input.get_axis("pitch_down", "pitch_up")) * dt * 1200.0)
 
@@ -897,14 +955,18 @@ func _quick(v: Container, w: int) -> void:
 			Game.opt[r[0]] = r[2][posmod(maxi((r[2] as Array).find(Game.opt[r[0]]), 0) + d, r[2].size())]
 			touched = Time.get_ticks_msec()
 			Game.apply_options(), w)
+	var b := _opt(v, "Citlivost řízení", func() -> String: return "%d %%" % roundi(Game.opt.sens * 100.0), func(d: int) -> void:
+		Game.opt.sens = clampf(snappedf(Game.opt.sens + d * 0.05, 0.05), 0.3, 2.0)
+		touched = Time.get_ticks_msec(), w)
+	b.set_meta("krok", b.get_meta("zmena"))
 	tree_exiting.connect(Game.store)
 
 signal takeoff
 var touched := 0
 var fly_btn: Button
 func _takeoff() -> void:
-	_panel(1090, 730, 740, 330)
-	var v := _col(1110, 748, 700)
+	_panel(1090, 664, 740, 412)
+	var v := _col(1110, 682, 700)
 	fly_btn = _btn(v, "Vzlet", func() -> void: takeoff.emit(), 40)
 	fly_btn.disabled = true
 	_quick(v, 700)
@@ -975,6 +1037,7 @@ func _battle_result(r: Dictionary) -> void:
 	_btn(b, "Záznam letu", func() -> void: app.open_replay("result"), 40)
 	if not r.has("front"): _btn(b, "Jiná bitva", func() -> void: app.quit_flight("battle"), 40)
 	_btn(b, "Do nabídky", func() -> void: app.quit_flight(), 40)
+	_hint(["accept", "Potvrdit", "back", "Mapa tažení" if r.has("front") else "Do nabídky"])
 
 func _race_winner(g: Dictionary) -> String:
 	var n := "počítač"
@@ -1042,6 +1105,7 @@ func _result() -> void:
 	_btn(b, "Opakovat", func() -> void: app.restart(), 40)
 	_btn(b, "Záznam letu", func() -> void: app.open_replay("result"), 40)
 	_btn(b, "Do nabídky", func() -> void: app.quit_flight(), 40)
+	_hint(["accept", "Potvrdit", "back", "Do nabídky"])
 
 func _gap(h: float) -> Control:
 	var c := Control.new()

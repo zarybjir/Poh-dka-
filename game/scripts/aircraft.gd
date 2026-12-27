@@ -239,6 +239,7 @@ func step(dt: float) -> void:
 	var vt: bool = stats.get("vector", false) # motory míří tahem do všech stran
 	var nes := sto.open * smoothstep(-0.1, 0.4, b.y.y) if sto else 0.0 # podíl tíhy, který unese ventilátor a sklopená tryska
 	stalled = absf(cl) > 1.12 and not vt and nes < 0.6
+	var pad := smoothstep(1.04, 1.32, absf(cl)) if not vt and nes < 0.6 else 0.0 # účinek pádu nastupuje postupně, jinak příď kmitá
 	if absf(cl) > 1.0: cl = signf(cl) * maxf(1.0 - (absf(cl) - 1.0) * 0.9, 0.25)
 	if cl < 0.0: cl *= 0.8
 	var lift := G * vr * vr * cl
@@ -251,7 +252,7 @@ func step(dt: float) -> void:
 	var thrust := A * thr * (1.35 - 0.5 * minf(speed / vmax, 2.0)) * (0.6 + 0.4 * rho)
 	var drag := A * 0.85 / (vmax * vmax) * speed * speed * rho * (1.0 + (2.2 if in_brake else 0.0))
 	drag *= 1.0 + 0.30 * ice + (0.35 * gear.ext if gear and gear.parts.size() > 0 else 0.0)
-	drag += absf(lift) * absf(aoa) * 0.42 + (speed * speed * 0.0009 * rho if stalled else 0.0)
+	drag += absf(lift) * absf(aoa) * 0.42 + speed * speed * 0.0009 * rho * pad
 	if vt and in_brake: thrust *= 0.2
 	var side := -beta * 0.35 * G * vr * vr
 	var acc := Vector3(0, -G, 0)
@@ -303,11 +304,13 @@ func step(dt: float) -> void:
 	var g_rate := gmax * G / maxf(speed, 30.0)
 	if drift > 0.0: g_rate = lerpf(g_rate, 9.0, drift)
 	q_cmd = clampf(q_cmd, -g_rate * 0.75, g_rate * 1.05)
-	if (assist > 0 or not is_player) and drift < 0.5:
+	if (assist > 0 or not is_player) and drift < 0.5 and speed > 1.0:
+		# Příď se smí otáčet jen tak rychle, jak se za ní stáčí dráha letu, a k meznímu úhlu náběhu se blíží plynule.
 		var lim := amax * 0.94
-		if aoa > lim and q_cmd > 0.0: q_cmd = -(aoa - lim) * 5.0
-		if aoa < -lim * 0.8 and q_cmd < 0.0: q_cmd = -(aoa + lim * 0.8) * 5.0
-	if stalled: q_cmd -= signf(aoa) * 0.9 * clampf(absf(aoa) * 2.0, 0.0, 1.0)
+		var path := acc.dot(b.x.cross(air / speed).normalized()) / maxf(speed, 20.0)
+		var kq := minf(float(stats.get("resp", 6.0)) * 0.6, 4.5)
+		q_cmd = lerpf(clampf(q_cmd, path - (aoa + lim * 0.8) * kq, path + (lim - aoa) * kq), q_cmd, smoothstep(0.2, 0.5, drift))
+	q_cmd -= signf(aoa) * 0.9 * clampf(absf(aoa) * 2.0, 0.0, 1.0) * pad
 	var r_cmd := roll * float(stats.roll) * clampf(eff * (1.25 - 0.35 * speed / vmax), 0.12, 1.1)
 	var y_cmd := yaw * float(stats.yaw) * eff + beta * 1.7 * eff * (1.0 - 0.9 * drift)
 	# pád po křídle

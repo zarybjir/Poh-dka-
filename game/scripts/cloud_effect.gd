@@ -32,7 +32,7 @@ var town_tex: Texture2D
 var shape_data: PackedByteArray
 var detail_data: PackedByteArray
 
-var vektory := 3 # 1 pohyb mraků pro rekonstrukci obrazu, 2 historie podle nejbližšího okraje; jinak jen pro porovnání v testech
+var vektory := 15 # 1 pohyb mraků pro rekonstrukci obrazu, 2 historie podle nejbližšího okraje, 4 posun snímku, 8 pevnější historie okrajů; jinak jen pro porovnání v testech
 
 var _rd: RenderingDevice
 var _sh := {}
@@ -52,6 +52,7 @@ var _size := Vector2i.ZERO
 var _frame := 0
 var _prev_vp := Projection()
 var _hist_ok := false
+var _scene: RID # údaje scény, obsahují projekci s posunem snímku
 var _no_vel: RID # náhrada, když obraz vektory pohybu nemá
 
 func _init() -> void:
@@ -160,6 +161,13 @@ func _ub() -> RDUniform:
 	u.add_id(_ubo)
 	return u
 
+func _usc() -> RDUniform:
+	var x := RDUniform.new()
+	x.uniform_type = RenderingDevice.UNIFORM_TYPE_UNIFORM_BUFFER
+	x.binding = 12
+	x.add_id(_scene)
+	return x
+
 static func _pack_proj(a: PackedFloat32Array, p: Projection) -> void:
 	for c in 4:
 		var v: Vector4 = p[c]
@@ -202,7 +210,7 @@ func _render_callback(_type: int, data: RenderData) -> void:
 	for v: Vector4 in planes: a.append_array([v.x, v.y, v.z, v.w])
 	a.append_array([town.x, town.y, town.z, town.w])
 	var mv := rsb.has_texture(&"render_buffers", &"velocity")
-	a.append_array([1.0 if mv and _hist_ok and vektory & 1 else 0.0, 1.0 if vektory & 2 else 0.0, 0.0, 0.0])
+	a.append_array([1.0 if mv and _hist_ok and vektory & 1 else 0.0, 1.0 if vektory & 2 else 0.0, 1.0 if vektory & 4 else 0.0, 0.7 if vektory & 8 else 0.0])
 	_prev_vp = vp
 	var bytes := a.to_byte_array()
 	_rd.buffer_update(_ubo, 0, bytes.size(), bytes)
@@ -212,13 +220,14 @@ func _render_callback(_type: int, data: RenderData) -> void:
 	var fsh := RenderingServer.texture_get_rd_texture(far_shadow_rid)
 	var we := RenderingServer.texture_get_rd_texture(weather_rid)
 	var bl := RenderingServer.texture_get_rd_texture(blue_rid)
+	_scene = sd.get_uniform_buffer()
 	var tw := RenderingServer.texture_get_rd_texture(town_tex.get_rid()) if town_tex else bl
 	var hin: RID = _low.h0 if _frame % 2 == 0 else _low.h1
 	var hout: RID = _low.h1 if _frame % 2 == 0 else _low.h0
 	var gl := Vector2i(ceili(low.x / 8.0), ceili(low.y / 8.0))
-	_pass("march", [_ub(), _us(1, depth, _s_lin), _us(2, _shape, _s_rep), _us(3, _detail, _s_rep), _us(4, we, _s_rep), _us(5, sh, _s_lin), _us(6, bl, _s_rep), _ui(7, _low.col), _ui(8, _low.dep), _us(9, fsh, _s_lin), _us(10, tw, _s_lin)], gl)
+	_pass("march", [_ub(), _usc(), _us(1, depth, _s_lin), _us(2, _shape, _s_rep), _us(3, _detail, _s_rep), _us(4, we, _s_rep), _us(5, sh, _s_lin), _us(6, bl, _s_rep), _ui(7, _low.col), _ui(8, _low.dep), _us(9, fsh, _s_lin), _us(10, tw, _s_lin)], gl)
 	_pass("temporal", [_ub(), _us(1, _low.col, _s_lin), _us(2, _low.dep, _s_lin), _us(3, hin, _s_lin), _ui(4, hout)], gl)
-	_pass("compose", [_ub(), _us(1, depth, _s_lin), _us(2, hout, _s_lin), _us(3, _low.dep, _s_lin), _ui(4, color), _ui(5, rsb.get_velocity_layer(0) if mv else _no_vel)], Vector2i(ceili(full.x / 8.0), ceili(full.y / 8.0)))
+	_pass("compose", [_ub(), _usc(), _us(1, depth, _s_lin), _us(2, hout, _s_lin), _us(3, _low.dep, _s_lin), _ui(4, color), _ui(5, rsb.get_velocity_layer(0) if mv else _no_vel)], Vector2i(ceili(full.x / 8.0), ceili(full.y / 8.0)))
 	_pass("veil", [_ub(), _us(1, hout, _s_lin), _us(2, _low.dep, _s_lin), _ui(3, _veil)], Vector2i(60, 38))
 	_hist_ok = true
 

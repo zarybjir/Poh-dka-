@@ -24,6 +24,7 @@ var updater: Updater
 var fade: ColorRect
 var busy := false # probíhá přechod mezi obrazovkami
 var _wall := 0.0
+var _shown := 0 # kdy se obrazovka ukázala
 var _unfocused := false
 var _keep: Array[Resource] = []
 
@@ -132,6 +133,7 @@ func _show() -> void:
 		if Game.opt.update: updater.check()
 		else: updater.cancel()
 	screen = Menu.build(s, self)
+	_shown = Time.get_ticks_msec()
 	root.add_child(screen)
 	if hangar: hangar.focus(s)
 
@@ -153,7 +155,11 @@ func _unhandled_input(e: InputEvent) -> void:
 			else: back()
 			get_viewport().set_input_as_handled()
 			return
-	elif e.is_action_pressed("back") and stack.size() > 1 and stack[-1] != "result":
+	elif e.is_action_pressed("back") and not stack.is_empty() and stack[-1] == "result":
+		# stisk z posledních chvil boje nesmí výsledek přeskočit
+		if Time.get_ticks_msec() - _shown > 900: quit_flight("mapa" if cur.get("result", {}).has("front") else "")
+		get_viewport().set_input_as_handled()
+	elif e.is_action_pressed("back") and stack.size() > 1:
 		back()
 		get_viewport().set_input_as_handled()
 

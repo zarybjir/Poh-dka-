@@ -176,6 +176,20 @@ func _ready() -> void:
 				for i in 5: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
+			"kroky": # kroky:ui_up,9: víc stisků bez kreslení, pak snímek
+				RenderingServer.render_loop_enabled = false
+				for k in int(c[1].get_slice(",", 1)):
+					for v in [true, false]:
+						var e := InputEventAction.new()
+						e.action = c[1].get_slice(",", 0)
+						e.pressed = v
+						Input.parse_input_event(e)
+						for i in 3: await get_tree().process_frame
+				for i in 14: await get_tree().process_frame
+				RenderingServer.render_loop_enabled = true
+				for i in 5: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
 			"skoda":
 				# poškození za letu: zásahy vlastního letounu, sestřel před ním; počet zásahů, čas po sestřelu, odstup
 				while app.sim == null or app.loading != null: await get_tree().process_frame

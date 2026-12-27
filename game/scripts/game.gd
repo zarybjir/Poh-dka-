@@ -6,7 +6,7 @@ const OPTS := "user://nastaveni.json"
 
 var args := {}
 var save := {credits = 0, plane = "p1", owned = ["p1", "p6", "p7", "p8"], upgrades = {}, paint = {}, medals = {}, best = {}, tutorial = false, found = {}, stats = {flights = 0, kills = 0, rings = 0, tricks = 0, time = 0.0}}
-var opt := {quality = 2, auto_quality = true, fps = 60, assist = 1, aim = 1, invert = false, sens = 1.0, fov = 62.0, shake = 1.0, blur = false, gforce = true, rumble = true, deadzone = 0.12,
+var opt := {quality = 2, auto_quality = true, fps = 60, assist = 1, aim = 1, invert = false, sens = 1.0, sens_pitch = 1.0, sens_roll = 1.0, sens_yaw = 1.0, sens_look = 1.0, sens_fine = 0.45, fov = 62.0, shake = 1.0, blur = false, gforce = true, rumble = true, deadzone = 0.12,
 	vol_master = 0.9, vol_music = 0.65, vol_sfx = 0.9, vol_voice = 1.0, subtitles = true, fullscreen = true, perf = false, view = 2, nintendo = false, pace = {}, difficulty = 1, units = 0, update = true,
 	split_side = 0, split_quality = 1, split_view = 1, duo = {}, duo_seats = [], wingman = true, last_kill = true}
 var using_pad := true
@@ -171,12 +171,18 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventKey or e is InputEventMouseButton: using_pad = false
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if using_pad and OS.has_feature("template") else Input.MOUSE_MODE_VISIBLE
 
-func _curve(v: float) -> float:
+## fine: 0 = výchylka přímo úměrná, 1 = kolem středu velmi jemná; plná výchylka zůstává stejná
+func _curve(v: float, fine := 0.45) -> float:
 	var d: float = opt.deadzone
 	var a := absf(v)
 	if a < d: return 0.0
 	a = (a - d) / (1.0 - d)
-	return signf(v) * (a * 0.55 + a * a * a * 0.45)
+	return signf(v) * (a * (1.0 - fine) + a * a * a * fine)
+
+## Páčka přepočtená podle nastavené citlivosti osy: pitch, roll nebo look
+func _sens(v: float, ax: String) -> float:
+	var k: float = opt["sens_" + ax] * (opt.sens if ax != "look" else 1.0)
+	return clampf(_curve(v, opt.sens_fine) * k, -1.0, 1.0)
 
 var resumed := -100
 ## Ovladač jednoho hráče: -1 cokoli připojeného, -2 klávesnice, jinak konkrétní gamepad
@@ -195,12 +201,11 @@ func _dev_axis(dev: int, neg: String, pos: String, ax: String) -> float:
 	return Input.get_joy_axis(dev, PAD_AXIS[ax])
 
 func _read_dev(dev: int, pf: Dictionary, held: Dictionary) -> Dictionary:
-	var s: float = opt.sens
 	var nin: bool = pf.get("nintendo", false)
-	var p := _curve(_dev_axis(dev, "pitch_down", "pitch_up", "pitch")) * s
+	var p := _sens(_dev_axis(dev, "pitch_down", "pitch_up", "pitch"), "pitch")
 	if pf.get("invert", false): p = -p
-	var r := {pitch = clampf(p, -1.0, 1.0), roll = clampf(_curve(_dev_axis(dev, "roll_left", "roll_right", "roll")) * s, -1.0, 1.0),
-		look = Vector2(_curve(_dev_axis(dev, "look_left", "look_right", "look_x")), _curve(_dev_axis(dev, "look_up", "look_down", "look_y")))}
+	var r := {pitch = p, roll = _sens(_dev_axis(dev, "roll_left", "roll_right", "roll"), "roll"),
+		look = Vector2(_sens(_dev_axis(dev, "look_left", "look_right", "look_x"), "look"), _sens(_dev_axis(dev, "look_up", "look_down", "look_y"), "look"))}
 	if dev == -2:
 		r.yaw = _dev_axis(-2, "yaw_left", "yaw_right", "")
 		r.throttle = _dev_axis(-2, "throttle_down", "throttle_up", "")
@@ -211,6 +216,7 @@ func _read_dev(dev: int, pf: Dictionary, held: Dictionary) -> Dictionary:
 		r.throttle = float(Input.is_joy_button_pressed(dev, JOY_BUTTON_DPAD_UP)) - float(Input.is_joy_button_pressed(dev, JOY_BUTTON_DPAD_DOWN))
 		r.fire = Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_RIGHT) > 0.35
 		r.boost = Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_LEFT) > 0.35
+	r.yaw *= opt.sens_yaw
 	r.brake = _dev_btn(dev, "brake", nin)
 	r.wing = dev != -2 and _dev_btn(dev, "wing", nin)
 	r.order = -1
@@ -229,18 +235,17 @@ func _read_dev(dev: int, pf: Dictionary, held: Dictionary) -> Dictionary:
 
 func read_flight(dev := -1, prefs := {}, held := {}) -> Dictionary:
 	if dev != -1: return _read_dev(dev, prefs, held)
-	var s: float = opt.sens
-	var p := _curve(Input.get_axis("pitch_down", "pitch_up")) * s
+	var p := _sens(Input.get_axis("pitch_down", "pitch_up"), "pitch")
 	if opt.invert: p = -p
 	if Input.is_action_just_pressed("smoke"): _smoke = true
 	var r := {
-		pitch = clampf(p, -1.0, 1.0), roll = clampf(_curve(Input.get_axis("roll_left", "roll_right")) * s, -1.0, 1.0),
-		yaw = Input.get_axis("yaw_left", "yaw_right"), throttle = Input.get_axis("throttle_down", "throttle_up"),
+		pitch = p, roll = _sens(Input.get_axis("roll_left", "roll_right"), "roll"),
+		yaw = Input.get_axis("yaw_left", "yaw_right") * opt.sens_yaw, throttle = Input.get_axis("throttle_down", "throttle_up"),
 		fire = Input.is_action_pressed("fire"), boost = Input.is_action_pressed("boost"), brake = Input.is_action_pressed("brake"),
 		missile = Input.is_action_just_pressed("missile"), flare = Input.is_action_just_pressed("flare"), target = Input.is_action_just_pressed("target"),
 		camera = Input.is_action_just_pressed("camera"), smoke = _smoke,
 		wing = Input.is_action_pressed("wing"), order = 0 if Input.is_action_just_pressed("order_0") else (1 if Input.is_action_just_pressed("order_1") else (2 if Input.is_action_just_pressed("order_2") else -1)),
-		look = Vector2(_curve(Input.get_axis("look_left", "look_right")), _curve(Input.get_axis("look_up", "look_down"))),
+		look = Vector2(_sens(Input.get_axis("look_left", "look_right"), "look"), _sens(Input.get_axis("look_up", "look_down"), "look")),
 	}
 	_smoke = false
 	# stisk, který zavřel nabídku, nesmí zároveň odpálit raketu nebo světlici
