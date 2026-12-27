@@ -53,4 +53,4 @@ Pro telefon nebo tablet se 64bitovým Androidem 7 a novějším a s Vulkanem. Je
 Obraz je proti Linuxu zjednodušený: méně rostlin, hrubší modely, bez zrcadlení ve vodě. Hra si sama snižuje rozlišení, když nestíhá. Naměřený počet snímků za sekundu je dole v okně Přestávka. Laděná je zatím hlavně první úroveň, další jdou hrát také. Automatické aktualizace se Androidu netýkají, nová verze se nainstaluje přes starou a postup zůstane. Kdyby ji telefon odmítl, je potřeba starou nejdřív odebrat a postup se tím smaže.
 
 ## Co není vyzkoušené
-Hra zatím neběžela na skutečném Legion Go S. Plynulost, ovladač a zvuk jsou ověřené jen na počítači bez grafické karty. Zrychlené spouštění pro Android zatím nebylo vyzkoušené na telefonu. Šestnáct vět je zatím bez hlasu, jen jako text. Plynulosti pomůže Nastavení → Obraz → úsporný.
+Hra zatím neběžela na skutečném Legion Go S. Plynulost, ovladač a zvuk jsou ověřené jen na počítači bez grafické karty. Zrychlené spouštění pro Android zatím nebylo vyzkoušené na telefonu. Plynulosti pomůže Nastavení → Obraz → úsporný.
