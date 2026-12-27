@@ -207,10 +207,6 @@
   "kdo": "jiskra",
   "text": "Nastup na vor. Odveze tě na druhý břeh."
  },
- "u22_rada": {
-  "kdo": "jiskra",
-  "text": "Podívej se na řadu tvarů. Který má přijít teď?"
- },
  "u23_zvonky": {
   "kdo": "jiskra",
   "text": "Žába si zpívá ukolébavku. Zahraj ji po ní na zvonky."
@@ -238,10 +234,6 @@
  "u31_vozik": {
   "kdo": "jiskra",
   "text": "Naskoč do důlního vozíku a drž se. Jede sám."
- },
- "u31_bedny": {
-  "kdo": "jiskra",
-  "text": "Dvě bedny, dvě desky. Každá bedna patří na jednu."
  },
  "u32_zrcadlo": {
   "kdo": "jiskra",
@@ -310,10 +302,6 @@
  "u43_schody": {
   "kdo": "jiskra",
   "text": "Po schodech se valí sněhové koule. Počkej, až projedou."
- },
- "u43_princezna": {
-  "kdo": "jiskra",
-  "text": "Princezna něco hledá. A všimni si, kde kolem korunky taje sníh."
  },
  "u43_boss": {
   "kdo": "jiskra",
@@ -433,7 +421,7 @@
  },
  "princezna_2": {
   "kdo": "princezna",
-  "text": "Vypravěč je schoval do mojí korunky a k ní přidal dvě falešné. Ta pravá hřeje. Najdeš ji?"
+  "text": "Vypravěč je schoval do mojí korunky a tu dal sněhulákům. Ta pravá hřeje, stoupá z ní pára. A sněhuláci se koulují!"
  },
  "princezna_3": {
   "kdo": "princezna",
@@ -1063,10 +1051,6 @@
   "kdo": "jiskra",
   "text": "Každé jablko chce jinou barvu. V paletě je na to místa dost."
  },
- "princezna_ne": {
-  "kdo": "princezna",
-  "text": "Ta studí. Zkus jinou."
- },
  "st_u43": {
   "kdo": "princezna",
   "text": "To srdce nakreslila tatínkovi Anička. Červenou pastelkou, hned na první stránce."
@@ -1502,5 +1486,53 @@
  "bab_2": {
   "kdo": "pernicek",
   "text": "Jsem doma! Vidíte, to byla slepá bába. Tu nám Vypravěč taky škrtl."
+ },
+ "skat_1": {
+  "kdo": "mysak",
+  "text": "Píp! Zahrajete si s námi? Vypravěč řekl, že v mlýně se jen mele, a sebral nám hudbu."
+ },
+ "skat_0": {
+  "kdo": "jiskra",
+  "text": "Dokud hraje hudba, běhejte. Jakmile ztichne, honem si stoupni na volné kolo!"
+ },
+ "skat_ted": {
+  "kdo": "mysak",
+  "text": "Škatulata, hejbejte se!"
+ },
+ "skat_ano": {
+  "kdo": "mysak",
+  "text": "Píp! Já už kolo nemám. Hrajte dál!"
+ },
+ "skat_ne": {
+  "kdo": "mysak",
+  "text": "Píp! Kolo je moje! Zkuste to znovu."
+ },
+ "skat_2": {
+  "kdo": "mysak",
+  "text": "Píp! Vyhráli jste! Tak rychle se v mlýně ještě nikdo netočil."
+ },
+ "opic_0": {
+  "kdo": "jiskra",
+  "text": "Hele, tvůj stín si dělá, co chce! Postav se do světla a opakuj všechno po něm."
+ },
+ "opic_ty": {
+  "kdo": "jiskra",
+  "text": "Teď ty!"
+ },
+ "opic_ne": {
+  "kdo": "jiskra",
+  "text": "Jinak! Dívej se ještě jednou."
+ },
+ "opic_2": {
+  "kdo": "jiskra",
+  "text": "A je zase tvůj. Asi se mu jenom chtělo hrát na opičky."
+ },
+ "kou_0": {
+  "kdo": "jiskra",
+  "text": "Koulovačka! Přeběhni přes hromádku sněhu a máváním házej koule po sněhulácích."
+ },
+ "kou_led": {
+  "kdo": "princezna",
+  "text": "Ta byla jenom z ledu! Zkus toho, ze kterého stoupá pára."
  }
 }
