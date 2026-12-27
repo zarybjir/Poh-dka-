@@ -7,7 +7,7 @@ var _pr: GPUParticles3D
 var _k := 0.0
 var _bylo := false
 func setup() -> void:
-	var s: float = p.get("meritko", 1.0); m = model(p.get("model", "muchomurka_obri"), true); m.scale = Vector3.ONE * s; m.rotation.y = deg_to_rad(p.get("rot", -45.0)); var v: float = p.get("vys", 7.0) * s; var r: float = p.get("okruh", 5.0) * s
+	var s: float = p.get("meritko", 1.0); m = model(p.get("model", "muchomurka_obri"), true); m.scale = Vector3.ONE * s; m.rotation.y = deg_to_rad(p.get("rot", -45.0)); Mats.pruhledna(m); var v: float = p.get("vys", 7.0) * s; var r: float = p.get("okruh", 5.0) * s
 	if p.get("svetlo", true): _sv = OmniLight3D.new(); _sv.light_color = Color(1, .72, .34); _sv.omni_range = v * 1.9; _sv.omni_attenuation = .8; _sv.position = Vector3(p.get("k", 0.0), v * .55, p.get("kz", 2.6)); add_child(_sv)
 	_ku = MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = r * .72; c.bottom_radius = r * 1.05; c.height = v; c.radial_segments = 28; c.rings = 1; c.cap_top = false; c.cap_bottom = false; _ku.mesh = c; var sm := ShaderMaterial.new(); sm.shader = preload("res://shaders/kuzel_svetla.gdshader"); _ku.material_override = sm; _ku.position.y = v * .5; _ku.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _ku.layers = Odraz.BEZ; add_child(_ku)
 	_pr = Snuska.prach(Vector3(r * .9, .2, r * .9), v, p.get("prach", 40)); _pr.position.y = v * .95; add_child(_pr)

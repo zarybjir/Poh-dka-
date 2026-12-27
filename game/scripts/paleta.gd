@@ -5,6 +5,7 @@ extends Control
 var L: Level
 var _t := 0.0
 var _k := {}            # hráč → jak moc je kolo rozevřené
+var _st := {}           # hráč → střed kola na obrazovce
 func _ready() -> void: Ui.full(self); mouse_filter = Control.MOUSE_FILTER_IGNORE
 func _process(dt: float) -> void:
 	_t += dt / maxf(.05, Engine.time_scale)
@@ -44,6 +45,13 @@ func _sklo(q: Vector2, c: String, n: int, s: float, vyb: bool) -> void:
 func _zasoba(h: Hrac, q: Vector2, s: float) -> void:
 	var i := 0
 	for c in ["r", "y", "b"]: _sklo(q + Vector2(i * 70 * s, 0), c, h.zas.get(c, 0), s, h.color == c or h.saje == c or Game.Z_CEHO.get(h.color, []).has(c)); i += 1
+## Prst na otevřeném kole: vybere barvu pod sebou, vedle kola ho zavře. Vrátí true, když dotyk patřil paletě.
+func dotyk(p: Vector2) -> bool:
+	for h in L.hraci:
+		if h.pal < .12 or not h.vst.d in ["vse", "dotyk"] or not _st.has(h): continue
+		var e: Vector2 = p - _st[h]; if e.length() > 270.0 or e.length() < 60.0: continue
+		h.pal_c = Hrac.KOLO[posmod(roundi((e.angle() + PI / 2) / (PI / 3)), 6)]; h._potvrd(); return true
+	return false
 func _kolo(h: Hrac, k: float) -> void:
 	var v := get_viewport_rect().size; var o: Vector2 = L.hud._to_ui(L.cam.unproject_position(h.global_position + Vector3.UP * .6)); o = o.clamp(Vector2(230, 230), size - Vector2(230, 230)); var R := 168.0 * (1.0 - pow(1.0 - k, 3.0))
 	draw_circle(o, R + 66, Color(.16, .09, .18, .38 * k)); draw_arc(o, R + 66, 0, TAU, 72, Color(1, .97, .88, .85 * k), 6.0, true)
@@ -53,6 +61,10 @@ func _kolo(h: Hrac, k: float) -> void:
 		var c: String = Hrac.KOLO[i]; var ma := h.ma(c); var cil: bool = c == h.pal_c or h.pal_c == "" and c == (h.color if h.color != "" else h.saje); var q := o + Vector2.from_angle(Hrac.uhel(i)) * R; var r := (58.0 if i % 2 == 0 else 48.0) * k * (1.18 + sin(_t * 9.0) * .03 if cil else 1.0)
 		draw_circle(q, r + 6, Color("ff8f2e") if cil else Ui.INK); draw_circle(q, r, Hra.c(c) if ma else Color(.80, .77, .72)); draw_texture_rect(_tx(c), Rect2(q - Vector2.ONE * r * .68, Vector2.ONE * r * 1.36), false, Color(1, 1, 1, 1.0 if ma else .28))
 		var n := h.porci(c); for j in n: var e := q + Vector2((j - (n - 1) * .5) * 20.0, r - 4); draw_circle(e, 8.5, Ui.INK); draw_circle(e, 6.0, Color(1, .97, .88))
+	_st[h] = o
+	if k > .6:      # co s otevřenou paletou dělat
+		var tx := "ťuknout na barvu" if Game.mobil and h.vst.d in ["vse", "dotyk"] and not Game.pad else ("vybrat páčkou" if h.vst.d.begins_with("joy") or h.vst.d == "vse" and Game.pad else "vybrat šipkami"); var f := Ui.font(); var w := f.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+		draw_string_outline(f, o + Vector2(-w * .5, R + 112), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 14, Color(.16, .09, .18, .9)); draw_string(f, o + Vector2(-w * .5, R + 112), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(1, .97, .88))
 	var c: String = h.pal_c if h.pal_c != "" else h.color
 	if c != "" and Game.Z_CEHO.has(c) and not h.ma(c):       # chybějící složka
 		for z in Game.Z_CEHO[c]:

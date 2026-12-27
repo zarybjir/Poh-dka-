@@ -31,8 +31,13 @@ func tick(dt: float) -> void:
 			_i += 1; var e: Array = _z[_i]; _r.global_position = e[0]; _r.rotation.y = e[1]; _r.pose = e[2]; _r.speed = e[3]
 			if _i == _z.size() - 1: _r.pose = "stoj"; _r.speed = 0.0; _drz = 0.0; Zvuk.play("razitko", 1.4, -8)
 		else:
-			_drz += dt; if p.get("dokola", Game.diff == 2) and _drz > float(p.get("drzi", 6.0)): _i = 0
+			_drz += dt
+			if not _ohlas and _drz > .5 and L.ticho():      # až když opravdu dojde a stojí
+				_ohlas = true; if L.things.any(func(d): return d is Deska and d.v and d.global_position.distance_to(_r.global_position) < .85): L.jiskra_say("obrys_2", true)
+				elif not L.things.any(func(d): return d is Deska and d.v and d.u_mne(L.hrac(global_position), .75, .6)): L.jiskra_say("obrys_3")
+			if p.get("dokola", Game.diff == 2) and _drz > float(p.get("drzi", 6.0)): _i = 0
 var _sto := 0.0
+var _ohlas := true          # už zaznělo, jak obrys dopadl
 func _hotovo() -> void:
-	var k := _h.kdo; _h = null; _r = Rig.new(k); L.add_child(_r); L.sketchify(_r.m, Color("7a6cf0")); _i = _z.size() - 1; _r.global_position = _z[_i][0]; _r.rotation.y = _z[_i][1]; _r.pose = "stoj"; L.duchove.append(self); Zvuk.play("vyreseno", 1.2, -4); L.burst(_r.global_position + Vector3.UP * .6, Color("b9b0ff"), 20, "hvezda"); L.jiskra_say("obrys_2", true); flag()
+	var k := _h.kdo; _h = null; _r = Rig.new(k); L.add_child(_r); L.sketchify(_r.m, Color("7a6cf0")); _i = _z.size() - 1; _r.global_position = _z[_i][0]; _r.rotation.y = _z[_i][1]; _r.pose = "stoj"; L.duchove.append(self); Zvuk.play("vyreseno", 1.2, -4); L.burst(_r.global_position + Vector3.UP * .6, Color("b9b0ff"), 20, "hvezda"); _ohlas = false; flag()
 	if Game.diff == 2: _i = 0

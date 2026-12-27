@@ -10,7 +10,7 @@ func _vzhled() -> void:
 	if _k: _k.queue_free()
 	_k = Mats.model(p.model); m.add_child(_k); _k.scale = Vector3.ONE * float(p.get("meritko", 1.7))
 	if bar == "": L.sketchify(_k, Color(1, .97, .88))
-	else: Mats.apply(_k); Mats.tint(_k, Hra.c(bar).lerp(Color.WHITE, .12))
+	else: Mats.apply(_k); var b := _k.find_child("barva", true, false); Mats.tint(b if b else _k, Hra.c(bar).lerp(Color.WHITE, .12))
 func paintable() -> bool: return visible and not L.cond("&".join(p.barvy.map(func(c): return "%s_%s" % [p.sada, c])))
 func painted(q: Hrac) -> void:
 	if q.boj or L.time - _od < .5: return

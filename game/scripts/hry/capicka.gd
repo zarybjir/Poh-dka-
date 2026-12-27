@@ -14,10 +14,10 @@ class Klubko extends Vec:
 		if q.color == "" and q.saje == "" and bar == "": nope(); L.jiskra_say("bez_barvy"); return
 		var st := bar; var cil: String = hra.volana(); var r := q.smichej(st, cil if hra.michat() else "")
 		if r[0] == st: nope(); Zvuk.play("spatna_barva", 1.3, -6); return
-		if not q.prijme(r[1]): nope(); L.jiskra_say("brat_plno"); return
+		if not q.vejde(r): nope(); L.jiskra_say("brat_plno"); return
 		if q.spolu() and _kdo == q and Game.Z_CEHO.has(r[0]) and r[1] == "" and st != "": nope(); L.jiskra_say("paleta_spolu"); return
-		if r[1] != "": q.pridej(r[1]); Zvuk.play("vysati", 1.3, -4)
 		if r[2] != "": q.utrat(r[2])
+		if r[1] != "": q.pridej(r[1]); Zvuk.play("vysati", 1.3, -4)
 		_kdo = q if st == "" else null; obarvi(r[0]); pop(1.3); Zvuk.play("rozliti", 1.2, -4); L.burst(global_position + Vector3.UP * .5, Hra.c(r[0]), 16)
 		if r[1] == "" and st != "" and r[0] != "": L.hud.mix(r[0], Game.Z_CEHO[r[0]][0], Game.Z_CEHO[r[0]][1])
 var npc: Npc
@@ -30,6 +30,8 @@ var _hot := {}             # kdo už se dotkl
 var _kr: MeshInstance3D
 var _cep: Node3D
 var _spi := 0.0
+var _zname := false        # barva už zazněla; do té doby je čepička bílá a nikde není vidět, která to bude
+const SLOVO := {"r": 4.6, "b": 4.38, "y": 4.4, "g": 4.35, "o": 4.35, "p": 4.45}      # kdy v nahrávce zazní barva
 static func postav(l: Level, x: float, z: float, p_: Dictionary) -> Capicka:
 	var g: Capicka = l.dej(Capicka, x, z, p_)
 	for i in p_.barvy.size(): var k: Klubko = l.dej(Klubko, p_.mista[i][0], p_.mista[i][1], {"barva": p_.barvy[i]}); k.hra = g; g.kl.append(k)
@@ -37,12 +39,16 @@ static func postav(l: Level, x: float, z: float, p_: Dictionary) -> Capicka:
 func setup() -> void:
 	enabled = false; _kr = kruh_na_zemi(1.0, .05); add_child(_kr); _kr.position.y = .07; _kr.visible = false
 	_cep = Node3D.new(); add_child(_cep); var q := Mats.model("cep_papirova", true); _cep.add_child(q); q.scale = Vector3.ONE * 2.6; _cep.position.y = 2.7; _cep.visible = false
-func volana() -> String: return p.kola[kolo] if kolo >= 0 and kolo < p.kola.size() else ""
-func michat() -> bool: return kolo >= 0 and not hotovo and not p.barvy.has(volana())
+func volana() -> String: return p.kola[kolo] if _zname and kolo >= 0 and kolo < p.kola.size() else ""
+func michat() -> bool: return _zname and kolo >= 0 and not hotovo and not p.barvy.has(volana())
 func _dalsi() -> void:
-	kolo += 1; _hot.clear(); _cep.visible = true; Mats.flash(_cep, Color(Hra.c(volana()), .9)); _cep.scale = Vector3.ONE * .2; create_tween().tween_property(_cep, "scale", Vector3.ONE, .4).set_trans(Tween.TRANS_BACK); Zvuk.play("nitka", 1.2)
-	var d: float = minf(Zvuk.say("cap_" + volana()) if not Game.test else 0.0, 4.6); L.hud.whisper("cap_" + volana(), maxf(d, 3.0)); _max = float(Hra.diff(11.0, 7.0, 5.0)); _cas = _max + d; _bezi = true
-	if michat(): _spi = 0.0; await get_tree().create_timer(d + .6, false).timeout; if michat(): L.jiskra_say("cap_mix"); L.rada("cap_mix", id)
+	kolo += 1; _hot.clear(); _zname = false; _bezi = true; var c: String = p.kola[kolo]; var k := "cap_" + c; _cep.visible = true; Mats.flash(_cep, Color(1, .99, .95, .9)); _cep.scale = Vector3.ONE * .2; create_tween().tween_property(_cep, "scale", Vector3.ONE, .4).set_trans(Tween.TRANS_BACK); Zvuk.play("nitka", 1.2)
+	var d: float = Zvuk.say(k) if not Game.test else 0.0; var s: float = SLOVO[c] if d > SLOVO[c] else d; L.hud.whisper(k, maxf(d, 3.0), Zvuk.text(k).get_slice("…", 0) + "…")
+	if s > 0.0: await get_tree().create_timer(s, false).timeout
+	if hotovo or not is_inside_tree(): return
+	_zname = true; L.hud.whisper(k, 3.0); Mats.flash(_cep, Color(Hra.c(c), .9)); var tw := create_tween(); tw.tween_property(_cep, "scale", Vector3.ONE * 1.35, .12); tw.tween_property(_cep, "scale", Vector3.ONE, .25).set_trans(Tween.TRANS_BACK); L.burst(_cep.global_position, Hra.c(c), 18, "hvezda"); Zvuk.play("nitka", 1.6)
+	_max = float(Hra.diff(11.0, 7.0, 5.0)); _cas = _max + .6
+	if michat(): _spi = 0.0; await get_tree().create_timer(maxf(d - s, 0.0) + .6, false).timeout; if michat(): L.jiskra_say("cap_mix"); L.rada("cap_mix", id)
 func _u(h: Hrac) -> bool: return kl.any(func(k): return k.bar == volana() and Vector2(k.global_position.x - h.global_position.x, k.global_position.z - h.global_position.z).length() < 1.4)
 func tick(dt: float) -> void:
 	_cep.rotation.y = -.6 + sin(t * 1.3) * .5; _cep.position.y = 2.7 + sin(t * 2.0) * .12
@@ -54,6 +60,7 @@ func tick(dt: float) -> void:
 	if not _bezi:
 		_spi -= dt; if _spi <= 0.0 and (kolo < 0 or L.ticho()): _dalsi()
 		return
+	if not _zname: _kr.visible = false; return
 	for h in hr: if not _hot.has(h) and _u(h): _hot[h] = true; Zvuk.play("spravne", 1.2 + .1 * _hot.size()); L.burst(h.global_position + Vector3.UP, Hra.c(volana()), 14, "hvezda"); h.rig.play("jasa", .5); h.rig.squash(.25)
 	if hr.all(func(h): return _hot.has(h) or h.um < 0 and hr.size() > 1): _kolo_ok(); return
 	if michat(): _kr.visible = false; return
@@ -83,7 +90,7 @@ func resit(b: Bot) -> void:
 	var od := t
 	while t - od < 150.0:
 		if hotovo or b.fail != "": break
-		if not _bezi: await b.wait(.2); continue
+		if not _bezi or not _zname: await b.wait(.2); continue
 		if michat() and not kl.any(func(k): return k.bar == volana()): await b.namichej(volana()); var w: Klubko = kl.filter(func(k): return k.p.barva == "" and k.bar == "")[0]; await b.go(w.global_position.x, w.global_position.z + 1.2, .3); await b.brush(w.global_position.x, w.global_position.z); await b.wait(.3); continue
 		var c := volana(); var k: Klubko = kl.filter(func(q): return q.bar == c)[0]; for i in range(1, L.hraci.size()): b.stin().posli(L.hraci[i], k.global_position.x + (.95 if i == 1 else -.95), k.global_position.z + .2)
 		await b.go(k.global_position.x, k.global_position.z + .95, .25, 6.0); await b.wait(.2)

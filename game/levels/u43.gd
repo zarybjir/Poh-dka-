@@ -33,7 +33,7 @@ func _process(dt: float) -> void:
 	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(55, 1.5, .5), 8.4): boss_.begin()
 func solve(b: Bot) -> void:
 	# [věc, barva]: co se z ní vezme, nebo co se do ní přidá (o = ohniště, pak dva gejzíry)
-	for q in ([[2, "r"], [1, "r"], [3, "y"], [0, "y"]] if Game.diff < 2 else [[0, "b"], [3, "b"], [2, "r"], [0, "r"], [1, "b"], [2, "b"], [2, "y"], [1, "y"]]): await b.go(17 if q[0] else 13.4, .5, .6); await b.uprav(o[q[0]], q[1])
+	for q in ([[2, "r"], [1, "r"], [3, "y"], [0, "y"]] if Game.diff < 2 else [[0, "b"], [3, "b"], [2, "r"], [0, "r"], [1, "b"], [2, "b"], [1, "y"]]): await b.go(17 if q[0] else 13.4, .5, .6); await b.uprav(o[q[0]], q[1])
 	await b.go(19, 2); await b.flag("o1&o2"); await b.go(21.6, 4.6); await b.go(21.8, .5); await b.wait(1.6); await b.go(23.4, .5); await b.jump(25, .5, .9); await b.go(26.8, .5, .5); await b.jump(29, .5, .9); await b.go(31, .5, .5); await b.go(31.2, -3, .5); await b.go(33.4, 0)
 	await b.go(34.4, -1.8); await b.until(func(): return get_flag("mluvil") and not talking, 25.0, "princezna"); await ku.resit(b); await b.wait(.3); await b.carry(ko, [[36, -1.4]], pr, 0, 1.3); await b.flag("pr", 30); await b.go(42.4, .5); await b.wait(1); await b.go(48, .5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(player.global_position.x, clampf(player.global_position.z, -3.0, 3.6), .8); await b.go(55, player.global_position.z * .5, 1.0); await b.go(63.4, .5, .5); await b.go(70, .5); await b.visi(vis); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(75.2, .5, .8)
 func zk_kou() -> void: set_flag("mluvil", true); ku._rek = true; ku._ma[player] = 3; ku._ukaz(player); for e in ku.sn: e.st = "venku"; e.t = 3.0

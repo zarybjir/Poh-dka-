@@ -14,7 +14,7 @@ func build() -> void:
 	var lo := Mats.model("lod_papirova", true); ter.add_child(lo); lo.position = Vector3(9.6, -2.75, -10.4); lo.rotation = Vector3(.10, .5, -.20); lo.scale = Vector3.ONE * 1.5; var lk := Mats.model("ledove_kry", true); ter.add_child(lk); lk.position = Vector3(9.6, -2.8, -10.4); lk.scale = Vector3(.62, .4, .62)   # papírová loď zamrzlá v moři
 	kulisa("rybar_kout", 4.0, 2.4, {"rot": 160}); kulisa("rybar_kout", 34.4, -3.0, {"rot": 0})
 	kulisa("vezicka_led", 25, -9.5, {"plocha": 3}); kulisa("lampa", 33, -3.4); kulisa("lampa", 57, -3.4); kulisa("palac_led", 70, -10, {"plocha": 5, "h": 3.25})
-	dej(Napoveda, 3, .5, {"veta": "u42_bedna", "nez": "d1"}); dej(Napoveda, 9.5, .5, {"veta": "u42_bedna2", "nez": "d1", "od": 1}); dej(Napoveda, 37, .5, {"veta": "u42_kluziste"}); dej(Napoveda, 59, .5, {"veta": "u42_stonek", "kdyz": "jez", "nez": "st"});
+	dej(Napoveda, 3, .5, {"veta": "u42_bedna", "nez": "d1", "vzdy": true}); dej(Napoveda, 9.5, .5, {"veta": "u42_bedna2", "nez": "d1", "od": 1}); dej(Napoveda, 37, .5, {"veta": "u42_kluziste"}); dej(Napoveda, 59, .5, {"veta": "u42_stonek", "kdyz": "jez", "nez": "st"});
 	# 1. místnost: Pohádka = jeden náraz do kamene, jinak dva (okraj místnosti bednu zastaví)
 	dej(Paka, 7, 4.3, {"reset": true, "dosah": 14.0}); dej(Brana, 17.6, .5, {"kdyz": "d1"})
 	if Game.diff == 0: bd.append(dej(Bedna, 8.5, -1.5, {"druh": "led"})); _kamen(14.5, -1.5); dej(Deska, 13.5, -1.5, {"id": "d1", "jen_bedna": true})
@@ -23,7 +23,7 @@ func build() -> void:
 	br = dej(Brusle, 24.5, 0, {"id": "brus", "zona": [19, -5, 30, 5], "r": 3.5, "kam": [36.4, -6.2]}); dej(Brana, 30.6, .5, {"kdyz": "brus"})
 	dej(Kasna, 34, 2.6, {}); dej(Kasna, 58.4, 2.6, {})
 	jz = dej(Npc, 63, -3.0, {"model": "jezek", "vyska": .6, "samo": true, "reci": ["jezek_1", "jezek_2"], "az": "jb_r&jb_y&jb_g", "po": ["jezek_3"], "da": "pismeno", "cislo": 1, "id": "jez", "stripek": "u42"})
-	for q in [[61.0, -1.6], [62.4, -1.2], [64.0, -1.4]]: ja.append(dej(KVybarveni, q[0], q[1], {"model": "jablko", "sada": "jb", "barvy": ["r", "y", "g"]}))
+	for q in [[61.0, -1.6], [62.4, -1.2], [64.0, -1.4]]: ja.append(dej(KVybarveni, q[0], q[1], {"model": "jablko_bile", "sada": "jb", "barvy": ["r", "y", "g"]}))
 	dej(Kalisek, 60.8, 3.2, {"barva": "r"}); dej(Napoveda, 60.4, .2, {"veta": "u42_jezek", "nez": "jez", "r": 3.4}); dvere_spolu(77.5, .5)
 	ky = dej(Kalisek, 57.4, -2.6, {"barva": "y"}); kb = dej(Kalisek, 59.6, -2.4, {"barva": "b"}); st = dej(Nacrt, 62.8, 1.2, {"barva": "g", "h": 3.0, "id": "st", "kdyz": "jez"})
 	nepritel("letavka", 12, 1, {"do": 0}); nepritel("kanka", 35, -1); nepritel("letavka", 46, -2, {"od": 1}); nepritel("letavka", 48, 3); nepritel("kanka", 60, 2.6, {"od": 1}); nepritel("kalamarnik", 69, 0, {"od": 1}); nepritel("kanka", 78, 2); nepritel("pichlous", 79, -1.5, {"od": 1, "trasa": [[76, -2], [81, -2]]}); nepritel("plivnik", 54.5, -4.6, {"od": 2})

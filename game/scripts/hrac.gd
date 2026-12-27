@@ -37,6 +37,7 @@ var _coy := 0.0
 var _buf := 0.0
 var _swing := 0.0
 var boj := false           # mávl po nepříteli: takový mách hotové věci nepřebarví
+var _mimo := false         # předchozí mách po nepříteli nikoho nezasáhl (je za překážkou nebo má štít): další už zase barví
 var _swing_hit := []
 var _safe_t := 0.0
 var _push_t := 0.0
@@ -114,27 +115,33 @@ func utrat(c: String) -> void:
 	set_color(color if ma(color) else "")
 var saje := ""             # prázdná sklenička, kterou má vybranou: tuhle barvu bude brát z věcí
 ## Co udělá mávnutí s věcí barvy st: [nová barva věci, co se vrátí na paletu, co se z ní vezme].
-## Barva, která ve věci je, se z ní vezme. Barva, která v ní chybí, se do ní přidá. Co smíchat nejde, to se vymění.
-## cil = správná barva věci. V Pohádce suchý štětec pozná sám, co do ní nepatří.
+## Suchý štětec barvu z věci bere. Mokrý ji přidá, a co smíchat nejde, to vymění. Mávnutí správnou barvou (cil) udělá z věci rovnou tu správnou.
+## V Pohádce suchý štětec pozná sám, co do ní nepatří.
 func smichej(st: String, cil := "") -> Array:
 	var z: Array = Game.Z_CEHO.get(st, []); var c := color
 	if c == "" and saje in z: c = saje
 	elif c == "" and um <= 0 and cil in z: c = z[1 - z.find(cil)]
 	elif c == "" and saje != "" and saje != st and st != "": return [st, "", ""]
-	if c in z: return [z[1 - z.find(c)], c, ""]
-	if c == "" or c == st: return ["", st, ""]
-	if Game.MIX.has(st + c): return [Game.MIX[st + c], "", c]
+	if color == "":      # suchý štětec barvu bere
+		if c in z: return [z[1 - z.find(c)], c, ""]
+		return ["", st, ""]
+	# mokrý štětec vždycky vede ke správné barvě, když ji má, nebo když z věci stačí ubrat tu, kterou sám nese
+	if c in z:
+		var d: String = z[1 - z.find(c)]
+		if cil == d or spolu() and cil != c: return [d, c, ""]
+		return [c, st, c] if spolu() else [c, d, ""]
+	if c == st: return ["", st, ""]
+	if c != cil and Game.MIX.has(st + c): return [Game.MIX[st + c], "", c]
 	return [c, st, c]
+## Vejde se zpátky na paletu to, co mávnutí r vrátí? Počítá s tím, že se zároveň jedna porce spotřebuje.
+func vejde(r: Array) -> bool:
+	if prijme(r[1]): return true
+	if r[2] == "" or int(zas.get(r[2], 0)) == 0: return false
+	var z := zas; zas = z.duplicate(); zas[r[2]] -= 1; var o := prijme(r[1]); zas = z; return o
 ## Vejde se barva zpátky na paletu? Ve více hráčích nese každý jen jednu.
 func prijme(c: String) -> bool: return c == "" or not spolu() or Game.Z_CEHO.has(c) or unese(c)
 const KOLO := ["r", "o", "y", "g", "b", "p"]      # smíchaná barva leží na kole mezi těmi, ze kterých vznikla
 static func uhel(i: int) -> float: return -PI / 2 + i * PI / 3
-func dalsi() -> void:
-	var i := KOLO.find(color)
-	for k in 6:
-		var c: String = KOLO[(i + 1 + k) % 6]
-		if ma(c): vyber(c); return
-	vyber(["r", "y", "b"][(["r", "y", "b"].find(saje) + 1) % 3])      # nic nemá: přepíná, co bude brát
 func vyber(c: String) -> void:
 	if not ma(c) and c in ["r", "y", "b"]:      # prázdná sklenička: štětec bude tuhle barvu brát z věcí
 		saje = c; set_color(""); Zvuk.play("vysati", 1.7, -10)
@@ -152,21 +159,40 @@ var pal := -1.0            # jak dlouho je paleta otevřená (-1 = zavřená)
 var pal_c := ""            # barva, na kterou míří páčka
 func _paleta(dt: float) -> void:
 	if not L.ma_paletu(): return
+	if vst.ted("paleta") and frozen: _pal_ceka = true      # stisk během rozhovoru platí, jakmile rozhovor skončí
+	if not vst.drzi("paleta"): _pal_ceka = false
 	if pal < 0.0:
-		if vst.ted("paleta") and not frozen: pal = 0.0; pal_c = ""
+		if not frozen and (vst.ted("paleta") or _pal_ceka): pal = 0.0; pal_c = ""; _pal_o = false; _pal_n = ""; _pal_nt = 0.0; _pal_v = vst.pohyb(); _pal_ceka = false
 		return
-	pal += dt / Engine.time_scale; var v := vst.pohyb(); if frozen: _zavri(); return
-	if v.length() > .45 and pal > .2:      # krátký stisk za běhu je „další barva“, ne směr
-		var b := 9.0
+	var d := dt / Engine.time_scale; pal += d; var v := vst.pohyb(); if frozen: _zavri(); return
+	if v.length() < .3: _pal_v = Vector2.ZERO      # páčka vychýlená už před stiskem je běh, ne výběr
+	var mir := v.length() > .45 and (_pal_v == Vector2.ZERO or absf(v.angle_to(_pal_v)) > .7 or not _pal_o and pal > .45)
+	if mir:
+		_pal_v = Vector2.ZERO; var b := 9.0; var n := ""
 		for i in 6:
 			var o := absf(angle_difference(v.angle(), uhel(i))) - (.02 if i % 2 == 0 else 0.0)
-			if o < b: b = o; pal_c = KOLO[i]
+			if o < b: b = o; n = KOLO[i]
+		if n != _pal_n: _pal_n = n; _pal_nt = 0.0
+		_pal_nt += d; if pal_c == "" or _pal_nt > .09: pal_c = n      # při puštění dvou šipek najednou výběr neuskočí
 	if pal > .16 and not spolu() and not Game.test: Engine.time_scale = .25
-	if not vst.drzi("paleta"):
-		var c := pal_c; var kr := pal < .35; _zavri()
-		if c != "": vyber(c)
-		elif kr: dalsi()
-func _zavri() -> void: pal = -1.0; Engine.time_scale = 1.0
+	if not _pal_o:
+		if vst.drzi("paleta"): return
+		if pal_c != "": _potvrd()
+		else: _pal_o = true; pal = maxf(pal, .13); _pal_t = 0.0      # krátký stisk: paleta zůstane otevřená
+		return
+	_pal_t = 0.0 if mir else _pal_t + d
+	if pal_c != "" and v.length() < .3 or vst.ted("stetec") or vst.ted("skok") or vst.ted("pouzit"): _buf = 0.0; _potvrd()
+	elif vst.ted("paleta") or vst.ted("drep") or _pal_t > (4.0 if spolu() else 8.0): _zavri()
+var _pal_o := false        # paleta zůstala otevřená po krátkém stisku
+var _pal_t := 0.0          # jak dlouho v ní nikdo nic nedělá
+var _pal_v := Vector2.ZERO
+var _pal_n := ""
+var _pal_nt := 0.0
+var _pal_ceka := false
+## Vybere barvu, na kterou páčka míří, a zavře paletu.
+func _potvrd() -> void: var c := pal_c; _zavri(); if c != "": vyber(c)
+func _zavri() -> void: pal = -1.0; pal_c = ""; _pal_o = false; Engine.time_scale = 1.0; _pal_konec = Engine.get_physics_frames()
+var _pal_konec := -9      # tlačítko, které paletu zavřelo, už nic dalšího neudělá
 func _exit_tree() -> void: Engine.time_scale = 1.0
 
 func _process(dt: float) -> void:
@@ -181,9 +207,9 @@ func _physics_process(dt: float) -> void:
 	if dead: if pal >= 0.0: _zavri()
 	if dead: return
 	_paleta(dt); _drz_kam(dt)
-	if vst.ted("skok"): _buf = .15
+	if vst.ted("skok") and pal < 0.0 and Engine.get_physics_frames() != _pal_konec: _buf = .15
 	_buf -= dt
-	var ctl := not frozen and _busy <= 0.0 and pal < .12
+	var ctl := not frozen and _busy <= 0.0 and pal < .12 and Engine.get_physics_frames() != _pal_konec
 	var iv := vst.pohyb() if ctl else Vector2.ZERO
 	var w := Kamera.right() * iv.x - Kamera.up_dir() * iv.y
 	if Game.set_.pomoc_smer and iv.length() > .2:
@@ -223,7 +249,7 @@ func _physics_process(dt: float) -> void:
 		rig.squash(-clampf(-pv * .02, .05, .25)); Zvuk.play("dopad", randf_range(.95, 1.05), -8 if pv > -9 else -3)
 		if pv < -8: L.dust(global_position, 5)
 	if is_on_floor() or _op > 0.0:
-		if dlouhy and _air > .15: dlouhy = false; if (want or Game.mobil) and iv.length() > .1: skl = minf(SKL, Vector2(velocity.x, velocity.z).length() + .6); _skl_hit = []
+		if dlouhy and _air > .15: dlouhy = false; if (want or Game.mobil) and iv.length() > .1 and L.slippery(global_position): skl = minf(SKL, Vector2(velocity.x, velocity.z).length() + .6); _skl_hit = []
 		_air = 0.0
 	_push(w, dt, ctl)
 	if ctl:
@@ -231,7 +257,7 @@ func _physics_process(dt: float) -> void:
 		if vst.ted("pouzit"): use()
 	_swing_upd(dt); _stomp(pv); _anim(iv.length(), dt); _safety(dt)
 	if por < 3: RenderingServer.global_shader_parameter_set(["g_hrac", "g_hrac2", "g_hrac3"][por], Vector4(global_position.x, global_position.y, global_position.z, 4.2))
-	L.malba.walk(global_position)
+	L.malba.walk(global_position, velocity)
 	if held: held.global_position = global_position + Vector3(0, 1.12 + rig._y, 0); held.rotation.y = rig.rotation.y
 
 ## Směr blízko osy koridoru se přichytí, aby šlo jít rovně i s křížovým ovladačem.
@@ -252,15 +278,15 @@ func _low() -> bool:
 func _set_crouch(c: bool) -> void:
 	crouch = c; _shp.height = .57 if c else 1.0; _col.position.y = .285 if c else .5
 	if c: Zvuk.play("drep", 1, -8)
-## Peřiny: rozběh a dřep = skluz po břiše. Je dvakrát rychlejší než běh, zahání kaňky a skok z něj doletí přes 5 metrů.
+## Peřiny: rozběh a dřep = skluz po břiše, jen po ledu. Je dvakrát rychlejší než běh, zahání kaňky a skok z něj doletí přes 5 metrů.
 const SKL := 8.6
 func _skluz(w: Vector3, dt: float, fl: bool, drepl: bool, want: bool) -> void:
 	if L.world != 3: return
 	var r := Vector2(velocity.x, velocity.z).length()
-	if drepl and fl and r > 2.6 and w.length() > .3: skl = SKL; _skl_hit = []; dir = Vector3(velocity.x, 0, velocity.z).normalized(); Zvuk.play("led_klouzani", 1.15); rig.squash(-.2)
+	if drepl and fl and r > 2.6 and w.length() > .3 and L.slippery(global_position): skl = SKL; _skl_hit = []; dir = Vector3(velocity.x, 0, velocity.z).normalized(); Zvuk.play("led_klouzani", 1.15); rig.squash(-.2)
 	if skl <= 0.0: return
 	if not fl and _coy <= 0.0: skl = 0.0; dlouhy = true; return      # sjel z hrany: letí dál
-	skl -= dt * (1.4 if L.slippery(global_position) else 5.5)
+	skl -= dt * (1.4 if L.slippery(global_position) else 18.0)      # mimo led se hned zastaví
 	if w.length() > .3: dir = dir.slerp(w.normalized(), minf(1.0, dt * 3.2)).normalized() if dir.dot(w.normalized()) > -.95 else dir
 	if not want and not _low() and not Game.mobil or skl < 2.4 or is_on_wall() and get_wall_normal().dot(dir) < -.6: skl = 0.0; return
 	if _low(): skl = maxf(skl, 3.5)
@@ -434,7 +460,7 @@ func throw() -> void: rig.play("hod", .3); Zvuk.play("hod"); drop(true)
 func swing() -> void:
 	if crouch or _swing > 0: return
 	if held: drop(false)      # věc nejdřív položí
-	_swing = .36; _swing_hit = []; boj = L.enemies.any(func(e): return is_instance_valid(e) and not e.dead and _in_arc(e.global_position, 2.4)); rig.play("mavnuti", .36); Zvuk.play("stetec", randf_range(.95, 1.1)); L.stroke(self)
+	_swing = .36; _swing_hit = []; boj = L.enemies.any(func(e): return is_instance_valid(e) and not e.dead and _in_arc(e.global_position, 2.4)) and not _mimo; _mimo = boj; rig.play("mavnuti", .36); Zvuk.play("stetec", randf_range(.95, 1.1)); L.stroke(self)
 	var e := L.nearest_enemy(global_position, 2.2)
 	if e: var d := e.global_position - global_position; d.y = 0; if d.length() > .1 and d.normalized().dot(dir) > -.2: dir = d.normalized()
 func _swing_upd(dt: float) -> void:
@@ -442,7 +468,7 @@ func _swing_upd(dt: float) -> void:
 	_swing -= dt
 	if _swing > .26 or _swing < .08: return
 	for e in L.enemies.duplicate():
-		if is_instance_valid(e) and not e in _swing_hit and _in_arc(e.global_position + Vector3(0, .3, 0), 1.45 + e.radius): _swing_hit.append(e); e.brushed(self)
+		if is_instance_valid(e) and not e in _swing_hit and _in_arc(e.global_position + Vector3(0, .3, 0), 1.45 + e.radius): _swing_hit.append(e); var zi: Variant = e.get("hp"); e.brushed(self); if not is_instance_valid(e) or e.get("dead") or zi == null or e.hp < zi: _mimo = false
 	var best: Vec = null; var bd := 9.0
 	for t in L.things:
 		if not is_instance_valid(t) or t in _swing_hit or not t.enabled or not t.paintable() or not _in_arc(t.global_position, 1.35 + t.reach + (.35 if um < 0 else 0.0)): continue

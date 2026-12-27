@@ -13,6 +13,7 @@ instance uniform float sytost : instance_index(2) = 1.;
 uniform float sklada = 0.;                       // 1 = vyskakuje ze stránky
 instance uniform float vznik : instance_index(3) = 1.;              // dokreslení věci: 0 nic, .5 náčrt, 1 hotovo
 instance uniform float zar : instance_index(4) = 0.;               // vlastní záře (sběratelské věci ve tmě)
+instance uniform float pruhledne : instance_index(5) = 0.;          // průhled na hráče i u vždy vybarvené věci (velké houby)
 varying vec3 lp; varying vec3 ln; varying vec3 wp; varying vec3 wn;
 void vertex() {
 	vec3 sc = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
@@ -28,6 +29,7 @@ void vertex() {
 	wp = w; wn = normalize((MODEL_MATRIX * vec4(NORMAL / (sc * sc), 0.)).xyz); POSITION = poloha(PROJECTION_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, w);
 }
 void fragment() {
+	if ((vzdy < .5 || pruhledne > .5) && !IN_SHADOW_PASS && pruhled(wp, CAMERA_POSITION_WORLD, FRAGCOORD.xy)) discard;
 	float vz = 0.; if (vznik < .999) { vz = texture(g_sum, lp.xy * .31 + lp.z * .23).g * .8 + texture(g_sum, lp.zy * 1.3).r * .2; if (vz > vznik * 1.9) discard; }
 	vec3 t = ciste > .5 ? vec3(1.) : trirovina(tex, lp, normalize(ln), meritko);
 	vec3 a = COLOR.rgb * t * odstin.rgb;

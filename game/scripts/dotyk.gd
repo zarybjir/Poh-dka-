@@ -38,6 +38,7 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		if not e.pressed: _pust(e.index); return
 		if not _hraje(): return
+		if not L.talking and L.hud.pa.dotyk(e.position): return
 		var a := _co(e.position); _uklid()
 		if a != "":
 			_prst[e.index] = {"a": [a]}; _stisk(a, true)

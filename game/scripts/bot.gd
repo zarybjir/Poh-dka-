@@ -138,9 +138,16 @@ func _chce(x: float, z: float) -> String:
 	for t in L.things:
 		if (t is Nacrt and t.bar != t.p.barva or t is Brana and not t.open or t is Npc and not t.done) and t.p.has("barva") and Vector2(t.global_position.x - x, t.global_position.z - z).length() < .7 and absf(t.global_position.y - pos().y) < 1.7: return t.p.barva
 	return ""
-## Přepíná paletu krátkým stiskem, dokud není vybraná barva c.
+## Krátkým stiskem otevře paletu, zamíří na barvu c a páčku pustí.
 func vyber(c: String) -> void:
-	for i in 7: if p().color != c: await tap("paleta"); await tick()
+	for i in 4:
+		if p().color == c or fail != "" or p().dead: break
+		stop(); await until(func(): return not p().frozen, 30.0, "paleta za rozhovoru"); await tap("paleta"); for k in 9: await tick()
+		var v := Vector2.from_angle(Hrac.uhel(Hrac.KOLO.find(c)))
+		for k in 9:
+			for a in [["vpravo", v.x], ["vlevo", -v.x], ["nahoru", -v.y], ["dolu", v.y]]: if a[1] > .01: Input.action_press(a[0], a[1])
+			await tick()
+		stop(); for k in 3: await tick()
 	if p().color != c: bad("paleta %s %s %s pal %.2f" % [c, p().color, p().zas, p().pal])
 var _dob := 0
 ## Barva došla: vrátí se k nejbližším kalíškům a zpátky.
@@ -450,7 +457,7 @@ func vlak(v: Vlak) -> void:
 		for e in v._vet:
 			var d: float = e[1] - pos().x
 			if e[2] == "nahore" and d < 1.8 and d > -.6: c = true
-			if e[2] == "dole" and d < 1.5 and d > 1.1 and p().is_on_floor(): await tap("skok")
+			if e[2] == "dole" and d > .1 and (d < v.v * .32 + .1 or v.ceka > .2 and d < .9) and p().is_on_floor(): await tap("skok")
 		if c != dr: dr = c; await crouch(c)
 		await tick()
 		if v.bezi == false and not v.hotovo and v._cek <= 0.0: await go(v.global_position.x, v.global_position.z, .5); stop()

@@ -36,15 +36,18 @@ var _maz := []                    # vygumovaná místa
 ## Vygumuje barvu, svět je tam zase jen náčrt.
 func smaz(p: Vector3, r: float, nacrt := false) -> void: _maz.append([Vector2(p.x, p.z), r, nacrt]); _upd()
 func obnov(p: Vector3, r: float) -> void: _maz = _maz.filter(func(m): return m[0].distance_to(Vector2(p.x, p.z)) > r); _upd()
-func walk(p: Vector3) -> void:
-	var q := Vector2(p.x, p.z)
-	if q.distance_to(_ll) > 2.2:
-		_ll = q; if not linky.any(func(w): return w[0].distance_to(q) + NAPRED - 1.5 < w[2]): linka(p, NAPRED, 7.5, 5.0); if not Game.test: Zvuk.play("kresleni", randf_range(.8, 1.0), -15)
-	if q.distance_to(_last) > 1.5:
-		_last = q
+## Svět se dokresluje a vybarvuje před hráčem. v = jeho rychlost: čím rychleji letí nebo klouže, tím dál napřed a tím rychleji linka běží, aby ji nepředběhl.
+func walk(p: Vector3, v := Vector3.ZERO) -> void:
+	var q := Vector2(p.x, p.z); var h := Vector2(v.x, v.z).limit_length(16.0); var ry := h.length(); var na := q + h * .55
+	if na.distance_to(_ll) > 2.2:
+		_ll = na
+		if not linky.any(func(w): return w[0].distance_to(na) + NAPRED - 1.5 < w[2]): linka(Vector3(na.x, p.y, na.y), NAPRED, 7.5 + ry * 2.0, 5.0 + ry * .35); if not Game.test: Zvuk.play("kresleni", randf_range(.8, 1.0), -15)
+	var nb := q + h * .22
+	if nb.distance_to(_last) > 1.5:
+		_last = nb
 		for w in waves:
-			if w[0].distance_to(q) + 3.0 < w[1]: return
-		waves.append([q, 3.2, 3.2, 1.0]); _upd()
+			if w[0].distance_to(nb) + 3.0 < w[1]: return
+		waves.append([nb, 3.2 + ry * .12, 3.2 + ry * .12, 1.0]); _upd()
 func _upd() -> void:
 	_c.queue_redraw(); _vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 func _process(dt: float) -> void:

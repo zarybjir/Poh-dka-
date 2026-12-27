@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Srdíčka, štětec, písmena, nápovědy, rozhovory, hádanky, pauza, výsledky.
 signal advance
 var L: Level
+var pa: Paleta
 var root := Control.new()
 var _hearts := Ui.hbox(4)
 var _brush: TextureRect
@@ -34,7 +35,7 @@ func _ready() -> void:
 	var cr := ColorRect.new(); Ui.full(cr); var cm := ShaderMaterial.new(); cm.shader = preload("res://shaders/papir.gdshader"); cm.set_shader_parameter("papir", Mats.tex("papir")); cr.material = cm; cr.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(cr)
 	Ui.full(root); root.theme = Ui.theme(); root.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(root)
 	_top = Control.new(); Ui.full(_top); _top.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(_top)
-	var pa := Paleta.new(); pa.L = L; root.add_child(pa)
+	pa = Paleta.new(); pa.L = L; root.add_child(pa)
 	_hearts.position = Vector2(34, 26); _hearts.alignment = BoxContainer.ALIGNMENT_BEGIN; _top.add_child(_hearts)
 	_brush = Ui.icon("stetec", 130); _brush.position = Vector2(30, 112); _top.add_child(_brush); _bshape = Ui.icon("tvar_jablko", 74); _bshape.position = Vector2(120, 168); _top.add_child(_bshape); _keys.position = Vector2(34, 366); _top.add_child(_keys)
 	var r := Ui.hbox(14); r.set_anchors_preset(Control.PRESET_TOP_RIGHT); r.grow_horizontal = Control.GROW_DIRECTION_BEGIN; r.position = Vector2(-34, 24); r.offset_right = -34; _top.add_child(r); r.add_child(_lets); r.add_child(Ui.icon("kapka", 70)); _drops = Ui.outlined(Ui.label("0", 52)); r.add_child(_drops)
@@ -98,9 +99,10 @@ func _obnov_spol() -> void:
 		for i in h.max_hearts: var q := Ui.icon("srdicko", 50); b.add_child(q); if i >= h.hearts: q.modulate = Color(.25, .2, .3, .35)
 		for c in Game.SHAPE: for i in int(h.zas.get(c, 0)): var q := Ui.icon(Game.SHAPE[c], 46 if c == h.color else 34); b.add_child(q)
 func _to_ui(s: Vector2) -> Vector2: return s / get_viewport().get_visible_rect().size * root.size
-func whisper(k: String, dur: float) -> void:
-	var tl: String = {"u11_skok": "skok", "u11_drep": "drep", "u11_kanka": "stetec", "u12_kalisek": "stetec", "u11_zajic": "pouzit", "u12_hadanka": "pouzit", "vez_1": "pouzit", "zele_1": "skok", "talir_2": "drep", "skrab_1": "stetec", "skluz_1": "drep", "skluz_2": "skok", "skluz_3": "drep", "list_1": "skok", "list_3": "skok"}.get(k, ""); _whk.visible = tl != ""; if tl != "": Ui.znacka(_whk, Game.key(tl))
-	var kdo := Zvuk.who(k); (_wh.get_child(0).get_child(0) as TextureRect).texture = Ui.icon(PIC.get(kdo, kdo)).texture; _whl.text = Zvuk.text(k); _wh.visible = Game.set_.titulky or Game.set_.hlas < .01; _wt = maxf(dur, 2.5) + .8; _wh.reset_size(); _wh.offset_bottom = -30 if Game.mobil else -36; _wh.modulate.a = 0; create_tween().tween_property(_wh, "modulate:a", 1.0, .2)
+func whisper(k: String, dur: float, tx := "") -> void:
+	var tl: String = {"u11_skok": "skok", "u11_drep": "drep", "u11_kanka": "stetec", "u12_kalisek": "stetec", "u11_zajic": "pouzit", "u12_hadanka": "pouzit", "vez_1": "pouzit", "zele_1": "skok", "talir_2": "drep", "skrab_1": "stetec", "skluz_1": "drep", "skluz_2": "skok", "skluz_3": "drep", "list_1": "skok", "list_3": "skok", "guma_2": "drep", "vlak_skok": "skok"}.get(k, ""); _whk.visible = tl != ""; if tl != "": Ui.znacka(_whk, Game.key(tl))
+	if not L.talking: _vp.visible = false
+	var kdo := Zvuk.who(k); (_wh.get_child(0).get_child(0) as TextureRect).texture = Ui.icon(PIC.get(kdo, kdo)).texture; _whl.text = tx if tx != "" else Zvuk.text(k); _wh.visible = Game.set_.titulky or Game.set_.hlas < .01; _wt = maxf(dur, 2.5) + .8; _wh.reset_size(); _wh.offset_bottom = -30 if Game.mobil else -36; _wh.modulate.a = 0; create_tween().tween_property(_wh, "modulate:a", 1.0, .2)
 const WHO := {"vypravec": "", "jiskra": "Jiskra", "sova": "Sova", "vodnik": "Vodník Brčál", "drak": "Drak Škvárek", "kankal": "Kaňkal", "jezibaba": "Ježibaba", "kral": "Král", "princezna": "Princezna", "zajic": "Zajíc", "pernicek": "Perníček", "jezek": "Ježek", "zaba": "Žabka", "permonik": "Permoník", "snehulak": "Sněhulák", "mysak": "Myšák", "rampouch": "Král Rampouch", "kral_led": "Král Rampouch", "rak": "Rak Škvárek", "medved": "Medvěd", "anicka": "Anička", "kubik": "Kubík", "lucinka": "Lucinka"}
 const PIC := {"vodnik": "brcal", "drak": "skvarek", "vypravec": "knizka", "kral_led": "rampouch"}
 func speak(k: String, dur: float, _x: bool) -> void:
@@ -134,8 +136,12 @@ func pruhy(o: bool) -> void:
 ## Vypravěčova poznámka během hry: pás nahoře, hra běží dál.
 func pas(k: String, dur: float) -> void:
 	if L.rychle(): return
-	_uklid_skrt(); _vl.text = Zvuk.text(k); _psi = null; _vl.visible_characters = -1; _vp.visible = true; _vp.reset_size(); _vp.offset_top = 40; _vp.modulate.a = 0.0; var id := Time.get_ticks_msec(); _vp.set_meta("pas", id); create_tween().tween_property(_vp, "modulate:a", 1.0, .2); await get_tree().create_timer(maxf(dur, 2.4) + .5, false).timeout
+	_wt = 0.0; _wh.visible = false; _uklid_skrt(); _vl.text = Zvuk.text(k); _psi = null; _vl.visible_characters = -1; _vp.visible = true; _vp.reset_size(); _vp.offset_top = 40; _vp.modulate.a = 0.0; var id := Time.get_ticks_msec(); _vp.set_meta("pas", id); create_tween().tween_property(_vp, "modulate:a", 1.0, .2); await get_tree().create_timer(maxf(dur, 2.4) + .5, false).timeout
 	if _vp.get_meta("pas") == id and not L.talking: _vp.visible = false
+## Věta Vypravěče už neplatí (hráč je jinde): hlas i proužek skončí.
+func pas_konec(k: String) -> void:
+	if L.talking or not _vp.visible or _vl.text != Zvuk.text(k): return
+	_vp.visible = false; Zvuk.hush()
 func nalez_stranky(n: int) -> void:
 	if Game.test: return
 	var q := PanelContainer.new(); q.add_theme_stylebox_override("panel", Ui.box("rec", 50, 24)); var h := Ui.hbox(18); q.add_child(h); h.add_child(Ui.icon("knizka", 110)); h.add_child(Ui.label("Vytržená stránka  %d / 15" % n, 46, Ui.INK, Ui.title())); q.set_anchors_preset(Control.PRESET_CENTER_TOP); q.grow_horizontal = Control.GROW_DIRECTION_BOTH; q.offset_top = -160; _top.add_child(q); var t := create_tween(); t.tween_property(q, "offset_top", 60.0, .5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_interval(2.8); t.tween_property(q, "offset_top", -180.0, .4); t.tween_callback(q.queue_free)

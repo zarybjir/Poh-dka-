@@ -12,6 +12,8 @@ var vys := 1.0             # výška, zelená bedna vyroste na dva metry
 var _fx: Node3D
 var _tlaci := {}           # kdo se do těžké bedny právě opírá: hráč → [čas, směr]
 var _rol: Node3D
+var _dr: Node3D            # tečky na ledu: kam bedna dojede, když se do ní šťouchne
+var _dr_t := 0.0
 func tezka() -> bool: return p.get("druh", "") == "kamen" and L.hraci.size() > 1
 func klouze() -> bool: return p.get("druh", "") == "led" or bar == "b"
 func paintable() -> bool: return L.ma_paletu() and p.get("druh", "") != "led" and not moving and not floating
@@ -19,10 +21,10 @@ func painted(q: Hrac) -> void:
 	if q.boj or L.time - _od < .5 or q.color == "" and bar == "": return
 	var st := bar; var r := q.smichej(st); _od = L.time
 	if r[0] == st: nope(); return
-	if not q.prijme(r[1]): nope(); L.jiskra_say("brat_plno"); return
+	if not q.vejde(r): nope(); L.jiskra_say("brat_plno"); return
 	if st != "": _odbarvi()
-	if r[1] != "": q.pridej(r[1]); Zvuk.play("vysati", 1.3, -4); L.burst(global_position + Vector3.UP * .8, Hra.c(r[1]), 12)
 	if r[2] != "": q.utrat(r[2])
+	if r[1] != "": q.pridej(r[1]); Zvuk.play("vysati", 1.3, -4); L.burst(global_position + Vector3.UP * .8, Hra.c(r[1]), 12)
 	if r[0] != "": obarvi(r[0])
 var _od := -9.0
 func obarvi(c: String) -> void:
@@ -48,7 +50,21 @@ func _vyrost(v: float) -> void:
 	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS); tw.tween_method(func(k: float):
 		m.scale.y = k; (cs.shape as BoxShape3D).size.y = k; cs.position.y = k * .5
 		for h in na: if h.global_position.y < global_position.y + k + .1: h.global_position.y = global_position.y + k + .02; h.velocity.y = maxf(0.0, h.velocity.y), o, v, .4)
+## Kdo stojí u klouzavé bedny, vidí, kam by dojela.
+func _draha(dt: float) -> void:
+	_dr_t -= dt; if _dr_t > 0.0 and not moving: return
+	_dr_t = .12; var ax := Vector3i.ZERO
+	if not moving and not floating: for h in L.pesi(): if ax == Vector3i.ZERO and not h.dead and h.held == null:
+		var d := global_position - h.global_position; if absf(d.y) > .5: continue
+		var a := Vector3i(int(signf(d.x)), 0, 0) if absf(d.x) > absf(d.z) else Vector3i(0, 0, int(signf(d.z))); var al := d.dot(Vector3(a)); if al < 1.7 and (d - Vector3(a) * al - Vector3(0, d.y, 0)).length() < .6: ax = a
+	var n := 0; var g := global_position; if ax != Vector3i.ZERO: while n < 20 and _free(g + Vector3(ax)) and L.floor_at(g.x, g.z) > global_position.y - .3: g += Vector3(ax); n += 1
+	if _dr == null:
+		if n == 0: return
+		_dr = Node3D.new(); _dr.top_level = true; add_child(_dr)
+		for i in 21: var q := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = .13; c.bottom_radius = .13; c.height = .02; c.radial_segments = 14; q.mesh = c; q.material_override = Fx.glow_mat(Color(1, .84, .30), 1.3); q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _dr.add_child(q)
+	for i in 21: var q: Node3D = _dr.get_child(i); q.visible = i < n; q.global_position = global_position + Vector3(ax) * (i + 1) + Vector3.UP * .05; q.scale = Vector3.ONE * (2.6 if i == n - 1 else 1.0)
 func tick(_dt: float) -> void:
+	if klouze() or _dr: _draha(_dt)
 	if bar == "r" and not moving:
 		for h in L.pesi():
 			var d := h.global_position - global_position

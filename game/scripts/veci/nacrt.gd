@@ -1,7 +1,7 @@
 class_name Nacrt
 extends Vec
 ## Náčrt, který ožije jakoukoli barvou: barva určí, čím se stane. p.barva = co je na něm předkreslené (doporučená barva, jen ta nastaví příznak).
-## Barva, která v něm je, se mávnutím vezme zpátky na paletu, barva, která v něm chybí, se přidá (Hrac.smichej).
+## Suchý štětec barvu bere zpátky na paletu, mokrý ji přidá, správná barva z něj udělá rovnou správnou věc (Hrac.smichej). Správně obarvenou věc už mokrý štětec nezmění.
 ## start = barva, na kterou ho Vypravěč přemaloval. Bublina nad ním pak ukazuje správnou.
 ## barva r pružicí houba (v), b gejzír (h), y most ze světla (delka, osa), g stonek, o oheň, p obláček (body, rychlost).
 var done := false
@@ -17,7 +17,7 @@ func setup() -> void:
 	gh = Node3D.new(); add_child(gh); var c: String = p.barva
 	match c:
 		"r": gh.add_child(Mats.model("houba_pruzna")); reach = .5
-		"b": gh.add_child(Fx.column(.9, .35)); reach = .5
+		"b": gh.add_child(Fx.column(.75, 1.15)); reach = .5
 		"y": gh.add_child(_bridge()); reach = .3
 		"g": var s := Mats.model("stonek"); s.scale = Vector3(1, float(p.get("h", 3.0)) / 4.0, 1); gh.add_child(s); reach = .4
 		"o": var s := Mats.model("ohniste"); gh.add_child(s); reach = .4
@@ -44,13 +44,14 @@ func painted(q: Hrac) -> void:
 	if q.boj and done or done and L.time - _od < .5: return
 	if done and _stoji(): Zvuk.play("spatna_barva", 1.3, -6); return
 	if q.color == "" and not done: nope(); L.jiskra_say("bez_barvy"); return
+	if done and bar == p.barva and q.color != "": pop(1.12); Zvuk.play("spravne", 1.2, -8); return      # hotovou věc další mávnutí nepokazí, barvu z ní vezme jen suchý štětec
 	var st := bar; var r := q.smichej(st, p.barva)
 	if r[0] == st: nope(); Zvuk.play("spatna_barva", 1.3, -6); return
-	if not q.prijme(r[1]): nope(); L.jiskra_say("brat_plno"); return
+	if not q.vejde(r): nope(); L.jiskra_say("brat_plno"); return
 	if q.spolu() and _kdo == q and Game.Z_CEHO.has(r[0]) and r[1] == "" and st != "": nope(); L.jiskra_say("paleta_spolu"); return      # druhou barvu přidá někdo jiný
 	if done: _undo(); _od = L.time
-	if r[1] != "": L.burst(global_position + Vector3.UP * .7, Hra.c(r[1]), 16); Zvuk.play("vysati", 1.3, -4); q.pridej(r[1])
 	if r[2] != "": q.utrat(r[2])
+	if r[1] != "": L.burst(global_position + Vector3.UP * .7, Hra.c(r[1]), 16); Zvuk.play("vysati", 1.3, -4); q.pridej(r[1])
 	_kdo = q if st == "" else null
 	if r[0] == "": return
 	live(true, r[0])
@@ -69,7 +70,7 @@ func _stoji() -> bool:
 	return L.hraci.any(func(h): var d: Vector3 = h.global_position - global_position; return not h.dead and (d.y > .5 and Vector2(d.x, d.z).length() < 1.6 or bar == "p" and _pl.jede(h) or bar == "y" and absf(d.y) < .5 and not L.is_floor(h.global_position.x, h.global_position.z) and Vector2(d.x, d.z).length() < l + 1.0))
 func live(fx: bool, c := "") -> void:
 	if c == "": c = p.barva
-	bar = c; done = true; _od = L.time; _ic.visible = p.has("start") and c != p.barva; if p.has("start"): reach = {"p": 1.0, "g": .8}.get(c, .5)
+	bar = c; done = true; _od = L.time; _ic.visible = c != p.barva; if p.has("start"): reach = {"p": 1.0, "g": .8}.get(c, .5)
 	gh.visible = false
 	if fx: Zvuk.play("rozliti", 1.2, -4); L.burst(global_position + Vector3.UP * .6, Hra.c(c), 22); L.malba.splash(global_position, p.get("malba", 9.0)); Game.rumble(.2, .4, .2)
 	match c:

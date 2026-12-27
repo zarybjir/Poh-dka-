@@ -50,13 +50,14 @@ func solve(b: Bot) -> void:
 	await b.hop_on(pl_[0], 35.4, .5, 38.6, .5, 40.8, .5); await b.jump(41, -2.9, .5); await b.jump(40.8, .5, .3); await b.hop_on(pl_[1], 42.6, .5, 46.2, .5, 49.2, .5)
 	await b.go(52.6, .5)
 	if Game.diff > 0: await b.turn(zb[0], 3, 0.0, 1.2); await b.turn(zb[1], 7, 0.0, -1.2)
-	await b.namichej("b" if Game.diff == 2 else "r"); await b.go(54.5, -2.3); await b.brush(54.5, -3.6); await b.namichej("y"); await b.go(54.5, 2.9); await b.brush(54.5, 4.2); await b.flag("k3")
+	await b.namichej("b" if Game.diff == 2 else "r"); await b.go(54.5, -2.3); await _barvi(b, zb[0]); await b.namichej("y"); await b.go(54.5, 2.9); await _barvi(b, zb[1]); await b.flag("k3")
 	await b.go(58, .5); await b.wait(1.4); await b.go(62.4, .6); await b.wait(.3); await b.until(func(): return not talking, 30.0); await b.at(kr, 0, 1.1, true); await b.at(kb, 0, 1.1, true); await b.go(66, .5); await b.brush(68.2, .5); await b.wait(.8)
 	await b.hop_on(ob._pl, 68.2, .5, 73.4, 1.4, 73.4, 4.0); await b.go(73.4, 3.6); await b.hop_on(ob._pl, 73.4, 1.4, 78.8, .5, 81.6, .5); await b.dvere(83.5, .5); await b.go(89.4, -1.6); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(91.0, -.4)
 	await b.jump(93.2, -.4, .6)
 	for i in range(1, 11): var z := (maxf(SCH[i], SCH[i - 1]) + minf(SCH[i], SCH[i - 1]) + 4.0) * .5; await b.go(91.2 + i * 3, z, .25); await b.jump(93.3 + i * 3, z, .6)
 	await b.go(124.2, -.6)
 	await b.jump(127, 0, .6); await b.go(133.4, .4, .8)
+func _barvi(b: Bot, v: Vec) -> void: for i in 6: if v.bar == "": await b.brush(v.global_position.x, v.global_position.z); await b.wait(.3)      # mávnutí může přerušit kaňka
 ## Zkouška vzhledu: barevný paprsek.
 func zk_paprsek() -> void: zb[0].bar = "r"; zb[1].bar = "y"; for q in zb: q._vzhled()
 

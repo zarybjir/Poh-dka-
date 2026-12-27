@@ -384,10 +384,12 @@ def sokl_tvar():
     m.p(natoc(polstar((.60, .06, .46), (0, -.30, .44), .03, 3), (0, -.30, .44), (-.34, 0, 0)), "kov", ZL, ZL2); m.p(natoc(polstar((.48, .06, .35), (0, -.325, .44), .03, 3, (0, .012, 0)), (0, -.30, .44), (-.34, 0, 0)), "hladka", "#ffffff", u="barva", sh=.08, ao=.4)
     m.p(polstar((.84, .66, .10), (0, .07, .73), .04, 3), "hladka", "#b2abbf", "#ece6ec"); m.p(lathe([(.27, .775), (.24, .795), (.20, .78), (0, .765)], 18, (0, .06, 0)), "hladka", "#8f8aa3", "#b2abbf"); m.hotovo()
 def kolo_oz(R, n, ramen):
-    m = Model(); t = .16; r = R*.86; sg = 28 if R > .6 else 20
-    m.p(move(lathe([(r*.74, -t/2), (r, -t/2), (r*1.01, 0), (r, t/2), (r*.74, t/2), (r*.74, -t/2)], sg, cap=False), rot=(pi/2, 0, 0)), "hladka", "#a5632f", "#dc9850", sh=.15)
-    m.p(move(lathe([(r*.80, -t/2-.02), (r*.93, -t/2-.02), (r*.93, t/2+.02), (r*.80, t/2+.02), (r*.80, -t/2-.02)], sg, cap=False), rot=(pi/2, 0, 0)), "kov", ZL, ZL2, sh=.15)
-    for i in range(n): a = TAU*i/n; w = TAU*R/n*.5; m.p(move(fn(polstar((w, t*.95, R*.21), (0, 0, 0), .025, 3), lambda c: Vector((c.x*(1-.9*(c.z/(R*.21)+.5)*.35), c.y, c.z))), (R*.925*math.sin(a), 0, R*.925*math.cos(a)), (0, a, 0)), "hladka", "#b8733a", "#e0a058", var=.06, zr=(-R, R) if 0 else None)
+    # Všechna kola mají stejné zuby: roztečný poloměr je R*.925 a mezi hřídeli je součet roztečných poloměrů, aby do sebe zapadala.
+    m = Model(); t = .16; rp = R*.925; r = rp-.095; sg = 48 if R > 1 else 32 if R > .6 else 20
+    m.p(move(lathe([(r*.74, -t/2), (r, -t/2), (r*1.005, 0), (r, t/2), (r*.74, t/2), (r*.74, -t/2)], sg, cap=False), rot=(pi/2, 0, 0)), "hladka", "#a5632f", "#dc9850", sh=.15)
+    m.p(move(lathe([(r*.80, -t/2-.02), (r*.92, -t/2-.02), (r*.92, t/2+.02), (r*.80, t/2+.02), (r*.80, -t/2-.02)], sg, cap=False), rot=(pi/2, 0, 0)), "kov", ZL, ZL2, sh=.15)
+    w = TAU*rp/n*.52; l = .215
+    for i in range(n): a = TAU*i/n; m.p(move(fn(polstar((w, t*.95, l), (0, 0, 0), .025, 3), lambda c: Vector((c.x*(1-.42*(c.z/l+.5)), c.y, c.z))), ((rp-.028)*math.sin(a), 0, (rp-.028)*math.cos(a)), (0, a, 0)), "hladka", "#b8733a", "#e0a058", var=.06)
     for i in range(ramen): a = TAU*i/ramen; m.p(move(polstar((R*.15, t*.7, r*.62), (0, 0, r*.46), .025, 3), rot=(0, a, 0)), "hladka", "#a5632f", "#c98a4b")
     h = max(.10, R*.2); m.p(move(lathe([(0, -t*.75), (h*.8, -t*.75), (h, -t*.6), (h, t*.6), (h*.8, t*.75), (0, t*.75)], 14), rot=(pi/2, 0, 0)), "kov", ZL, ZL2, sh=.1)
     for s in (-1, 1): m.p(ball((h*.4, .035, h*.4), (0, s*t*.78, 0), 1), "hladka", "#c3272f", "#ff7a65")
@@ -418,6 +420,13 @@ def jablko_tvar(m, s, z=0, c=("#c4182c", "#ff5a48"), list_=True):
     m.p(move(tube([(0, 0, .55), (.02, 0, .70), (.07, 0, .80)], [.035, .03, .04], 6), (0, 0, z), s=s), "hladka", "#6a4028", "#9a6238"); 
     if list_: m.p(move(move(list_tvar(.34, .2, .03, 5, ohyb=.25), (.02, 0, .70), (.3, -.35, -.5)), (0, 0, z), s=s), "listi", ZEL, ZEL2, sh=.1)
     m.p(move(natoc(ball((.055, .03, .10), (-.225, -.335, .48), 2), (-.225, -.335, .48), (-.2, .35, -.6)), (0, 0, z), s=s), "hladka", "#ffe0d4", sh=0, ao=0)
+def jablko_bile():
+    # Obarvuje se ve hře, proto je dužnina bílá a zvlášť (uzel "barva"), lístek a stopka zůstanou svoje.
+    m = Model(); m.uzel("barva", (0, 0, 0)); s = .5
+    b = lathe([(0, .10), (.10, .03), (.20, .02), (.32, .12), (.40, .30), (.40, .47), (.32, .62), (.18, .665), (.07, .62), (0, .56)], 20)
+    m.p(move(fn(b, lambda q: Vector((q.x*(1+.05*math.cos(5*math.atan2(q.y, q.x))*(1 if q.z < .3 else .3)), q.y*(1+.05*math.cos(5*math.atan2(q.y, q.x))*(1 if q.z < .3 else .3)), q.z))), s=s), "hladka", "#d8d2cc", "#ffffff", sh=.12, u="barva")
+    m.p(move(tube([(0, 0, .55), (.02, 0, .70), (.07, 0, .80)], [.035, .03, .04], 6), s=s), "hladka", "#6a4028", "#9a6238")
+    m.p(move(move(list_tvar(.34, .2, .03, 5, ohyb=.25), (.02, 0, .70), (.3, -.35, -.5)), s=s), "listi", ZEL, ZEL2, sh=.1); m.hotovo()
 def jablko():
     m = Model(); jablko_tvar(m, .5); m.hotovo()
 def mrkev():

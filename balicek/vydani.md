@@ -24,8 +24,8 @@ Verze vydané před 25. 12. 2026 to ještě neumějí, je potřeba je jednou zno
 | Skrčení | B, LT | Ctrl, C |
 | Štětec: obarvit věc nebo z ní barvu vzít | X, RT | F, J |
 | Použít, zvednout, položit, chytit bednu (tlačit i táhnout) | Y | E, K |
-| Barvy: klepnutí přepne, podržení otevře kolo a míchá | RB | Q |
-| Nápověda | LB | H, Tab |
+| Paleta barev: stisknout a páčkou vybrat, mezi dvěma barvami se míchá | LB, RB | Q, L |
+| Nápověda | View | H, Tab |
 | Rozhlédnutí | pravá páčka | |
 | Pauza | ☰ | Esc, P |
 

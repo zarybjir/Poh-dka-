@@ -104,7 +104,7 @@ func _scale(s: float) -> void:
 func _inputs() -> void:
 	_rozl_c = {}
 	var k := {"vlevo": [KEY_A, KEY_LEFT], "vpravo": [KEY_D, KEY_RIGHT], "nahoru": [KEY_W, KEY_UP], "dolu": [KEY_S, KEY_DOWN], "skok": [KEY_SPACE], "drep": [KEY_CTRL, KEY_C], "stetec": [KEY_F, KEY_J], "pouzit": [KEY_E, KEY_K], "paleta": [KEY_Q, KEY_L], "napoveda": [KEY_H, KEY_TAB], "pauza": [KEY_ESCAPE, KEY_P], "pohled_l": [], "pohled_p": [], "pohled_n": [], "pohled_d": []}
-	var b := {"vlevo": [JOY_BUTTON_DPAD_LEFT], "vpravo": [JOY_BUTTON_DPAD_RIGHT], "nahoru": [JOY_BUTTON_DPAD_UP], "dolu": [JOY_BUTTON_DPAD_DOWN], "skok": [JOY_BUTTON_A], "drep": [JOY_BUTTON_B], "stetec": [JOY_BUTTON_X], "pouzit": [JOY_BUTTON_Y], "paleta": [JOY_BUTTON_RIGHT_SHOULDER], "napoveda": [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_BACK], "pauza": [JOY_BUTTON_START]}
+	var b := {"vlevo": [JOY_BUTTON_DPAD_LEFT], "vpravo": [JOY_BUTTON_DPAD_RIGHT], "nahoru": [JOY_BUTTON_DPAD_UP], "dolu": [JOY_BUTTON_DPAD_DOWN], "skok": [JOY_BUTTON_A], "drep": [JOY_BUTTON_B], "stetec": [JOY_BUTTON_X], "pouzit": [JOY_BUTTON_Y], "paleta": [JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_SHOULDER], "napoveda": [JOY_BUTTON_BACK], "pauza": [JOY_BUTTON_START]}
 	var ax := {"vlevo": [JOY_AXIS_LEFT_X, -1], "vpravo": [JOY_AXIS_LEFT_X, 1], "nahoru": [JOY_AXIS_LEFT_Y, -1], "dolu": [JOY_AXIS_LEFT_Y, 1], "pohled_l": [JOY_AXIS_RIGHT_X, -1], "pohled_p": [JOY_AXIS_RIGHT_X, 1], "pohled_n": [JOY_AXIS_RIGHT_Y, -1], "pohled_d": [JOY_AXIS_RIGHT_Y, 1]}
 	for a in k:
 		if InputMap.has_action(a): InputMap.action_erase_events(a)
@@ -183,7 +183,7 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventKey: pad = false
 ## Písmeno na ovladači j. Písmena jsou v obou rozloženích stejná, liší se, kde na ovladači leží.
 func pismeno(a: String, j: int) -> String:
-	var n := rozlozeni(j) == "n"; return {"skok": "A", "drep": "B", "stetec": "X", "pouzit": "Y", "paleta": "R" if n else "RB", "napoveda": "L" if n else "LB", "pauza": "+" if n else "☰"}.get(a, a)
+	var n := rozlozeni(j) == "n"; return {"skok": "A", "drep": "B", "stetec": "X", "pouzit": "Y", "paleta": "R" if n else "RB", "napoveda": "–" if n else "View", "pauza": "+" if n else "☰"}.get(a, a)
 ## Popisek tlačítka podle zařízení.
 func key(a: String) -> String:
 	if pad: return pismeno(a, int(posledni.trim_prefix("joy")) if posledni.begins_with("joy") else 0)

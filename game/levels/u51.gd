@@ -31,7 +31,7 @@ func build() -> void:
 	rada_kapek(0, .5, 3, .5, 3); kap([[11.6, .5], [14.4, 1.4, .8], [17.2, .5, 1.0], [20, -.4, 1.8], [22.8, .5, 2.0]]); rada_kapek(27, .5, 38, .5, 6); rada_kapek(42, .5, 47, .5, 4); rada_kapek(51, .5, 55, .5, 3); rada_kapek(58, .5, 63, .5, 4)
 	dej(Pismeno, 17.2, -2.6, {"cislo": 0, "y": 1.6}); tr = dej(Truhla, 61.5, 6.0, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 39, 3.8, {}); dej(Cil, 133, 1); dej(Kasna, 71, 2.8, {"dosah": 3.6}); dej(Kasna, 88.4, -1.8, {"dosah": 3.6})
 	for q in [[72.6, "z1"], [78, "z2"], [83, "z3"]]: dej(Napoveda, q[0], .5, {"veta": "lez_4", "nez": q[1], "tise": true})
-	dej(DvereLez, 75, .5, {"barvy": ["b", "y"], "ok": 1, "veta": "lez_1", "sir": 1.75, "id": "z1"}); dej(DvereLez, 80, .5, {"barvy": ["r", "y"], "ok": 0, "veta": "lez_2", "sir": 1.75, "id": "z2"}); dej(DvereLez, 85, .5, {"barvy": ["g", "b"], "ok": 0, "veta": "lez_3", "sir": 1.75, "id": "z3"})
+	dej(DvereLez, 75, .5, {"barvy": ["b", "y"], "ok": 1, "veta": "lez_1", "sir": 1.75, "slysi": 3.2, "id": "z1"}); dej(DvereLez, 80, .5, {"barvy": ["r", "y"], "ok": 0, "veta": "lez_2", "sir": 1.75, "kdyz": "z1", "id": "z2"}); dej(DvereLez, 85, .5, {"barvy": ["g", "b"], "ok": 0, "veta": "lez_3", "sir": 1.75, "kdyz": "z2", "id": "z3"})
 	for q in UK: dej(Tunel, q[0], q[1], {"model": "kniha_tunel", "delka": 2.2, "sirka": 2.2})
 	# „Cukr, káva, limonáda“: mezi regály visí oči Vypravěče. Pod knihou se dá schovat i pohnout.
 	cu = dej(Cukr, 101, .5, {"zona": [92.4, -5, 110.6, 5], "zpet": [90.6, .5], "ukryty": UK, "oci": [3.0, 2.3, -3.0], "sleduj": true, "mer": 4.6}); rada_kapek(92, .5, 110, .5, 7)

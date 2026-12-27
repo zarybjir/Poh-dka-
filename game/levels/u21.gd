@@ -16,9 +16,10 @@ func build() -> void:
 	kb = dej(Kalisek, 28.6, 2.8, {"barva": "b"}); gz = dej(Nacrt, 30.6, 0, {"barva": "b", "h": 3.0, "id": "gz"})
 	if Game.hraci.size() > 1: dej(Kalisek, 34.4, 2.8, {"barva": "b"})      # ve dvou má každý jen jednu barvu, nahoře musí být obě
 	ky = dej(Kalisek, 34.4, -2.8, {"barva": "y"}); st = dej(Nacrt, 38, 0, {"barva": "g", "h": 3.0, "id": "st"})
-	var P := [["ozubene_kolo_l", 51.5, 1.2], ["ozubene_kolo_m", 53.5, .8], ["ozubene_kolo_s", 54.8, .5]]; var where := [[44, -3], [58, 9.6], [47.4, 2.8]]
+	# Kola mají 24, 16 a 10 stejných zubů. Hřídele jsou na součet roztečných poloměrů (r * .925), takže do sebe zapadají.
+	var P := [["ozubene_kolo_l", 51.5, 1.2], ["ozubene_kolo_m", 53.35, .8], ["ozubene_kolo_s", 54.552, .5]]; var where := [[44, -3], [58, 9.6], [47.4, 2.8]]
 	for i in 3:
-		h.append(dej(Sokl, P[i][1], -3.3, {"model": "hridel", "vyska": 1.3, "chce": P[i][0], "id": "k%d" % (i + 1), "toci": G, "rychlost": [.7, -1.05, 1.68][i], "malba": 8.0})); k.append(dej(Nosit, where[i][0], where[i][1], {"model": P[i][0], "dy": P[i][2]}) if i else dej(Obruc, 43.4, -2.4, {"model": P[0][0], "r": 1.2, "sokl": h[0], "zona": [40.4, -3.7, 60.6, 3.7]}))
+		h.append(dej(Sokl, P[i][1], -3.3, {"model": "hridel", "vyska": 1.3, "chce": P[i][0], "id": "k%d" % (i + 1), "toci": G, "rychlost": [.7, -1.05, 1.68][i], "faze": [0.0, PI / 16, PI / 10][i], "malba": 8.0})); k.append(dej(Nosit, where[i][0], where[i][1], {"model": P[i][0], "dy": P[i][2]}) if i else dej(Obruc, 43.4, -2.4, {"model": P[0][0], "r": 1.2, "sokl": h[0], "zona": [41.0, -3.1, 60.0, 2.7], "schody": [45.9, 49.7]}))
 	dej(Plosina, 58, 5.2, {"model": "lekin", "y": 3.0}); dej(Plosina, 57.6, 7.0 - .15, {"model": "lekin", "y": 3.0})
 	dej(Kasna, 24.4, -2.6, {}); dej(Kasna, 50.8, -.2 + 2.3, {}); dej(Most, 61, 0, {"delka": 6.0, "kdyz": G})
 	nepritel("kanka", 26, 2, {"od": 1}); nepritel("letavka", 29, -1, {"od": 1}); nepritel("kanka", 43, 1); nepritel("plivnik", 45, -3, {"od": 1}); nepritel("letavka", 55, 1.5); nepritel("pichlous", 58, 2, {"od": 2, "trasa": [[53, 2.4], [60, 2.4]]}); nepritel("kanka", 70, 1.5); nepritel("kanka", 72, -1.5, {"od": 1})

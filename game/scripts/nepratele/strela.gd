@@ -42,7 +42,7 @@ func _physics_process(dt: float) -> void:
 			var h := L.hrac(global_position); var p := h.global_position + Vector3.UP * .5
 			if Game.diff == 0: var w := (p - global_position); w.y = 0; vel = vel.lerp(w.normalized() * vel.length(), dt * .6)
 			if global_position.distance_to(p) < .72: h.hurt(global_position); _end()
-		if t > 9: _end()
+		if t > 9 or not back and who is Boss and Vector2(global_position.x - who.c.x, global_position.z - who.c.z).length() > who.ar + 1.0: _end()      # minutá bublina hned za arénou praskne, ať se na ni nečeká
 		return
 	var k := clampf(t / dur, 0, 1); _ball.global_position = a.lerp(b, k) + Vector3.UP * sin(k * PI) * 2.2; _ball.scale = Vector3.ONE * (1 + .15 * sin(t * 20)); (_mk.material_override as ShaderMaterial).set_shader_parameter("k", k)
 	if k >= 1.0:

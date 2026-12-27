@@ -21,7 +21,7 @@ func build() -> void:
 	voz = dej(Plosina, T[0][0], T[0][1], {"model": "vozik", "meritko": 1.25, "jizda": true, "rychlost": 3.0, "body": T.slice(1).map(func(q): return [q[0], 0.0, q[1]])})
 	for i in T.size() - 1:
 		var a := Vector2(T[i][0], T[i][1]); var c := Vector2(T[i + 1][0], T[i + 1][1]); var n := roundi(a.distance_to(c) / 2.0)
-		for k in n: var q := a.lerp(c, (k + .5) / n); dej(Kulisa, q.x, q.y, {"model": "koleje", "y": -.62, "rot": 0 if absf(c.x - a.x) > .1 else 90})
+		for k in n: var q := a.lerp(c, (k + .5) / n); dej(Kulisa, q.x, q.y, {"model": "koleje", "y": Plosina.KOLEJ, "rot": 0 if absf(c.x - a.x) > .1 else 90})
 	op = dej(Opicky, 74.3, -4.0, {"id": "op", "zona": [67, -5, 80, 5], "kruh": [72.4, -2.0]}); dej(Brana, 80.5, .5, {"kdyz": "op"})
 	dej(Kasna, 26.4, -2.6, {}); dej(Kasna, 68.8, 3.6, {})
 	nepritel("kanka", 28, 1.5); nepritel("letavka", 37, 0); nepritel("kanka", 39, -2, {"od": 1}); nepritel("letavka", 50, -2, {"od": 1}); nepritel("letavka", 58, -1, {"od": 1}); nepritel("kanka", 85, 1.5); nepritel("tlustokanka", 86, -1, {"od": 1}); nepritel("plivnik", 91.8, 2.6, {"od": 2}); nepritel("kalamarnik", 29, 0, {"od": 2})

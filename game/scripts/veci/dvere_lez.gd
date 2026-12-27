@@ -13,14 +13,17 @@ func setup() -> void:
 func can_use(_q: Hrac) -> bool: return false
 func tick(_dt: float) -> void:
 	if done or not on(): return
-	if not _rek and near(float(p.get("slysi", 6.5)), 3.0) and not L.talking: _rek = true; L.hud.pas(p.veta, Zvuk.say(p.veta))
+	# Vypravěč mluví o těchhle dveřích, až když hráč stojí před nimi, ne už u předchozích. Kdo odejde a vrátí se, uslyší ho znovu.
+	var dx := pl().global_position.x - global_position.x; var pred := dx < 0.0 and dx > -float(p.get("slysi", 4.0)) and near(6.0, 3.0)
+	if _rek and dx < -9.0: _rek = false
+	if not _rek and pred and not L.talking: _rek = true; L.hud.pas(p.veta, Zvuk.say(p.veta))
 	for h in L.pesi():
 		var d := h.global_position - global_position; if h.dead or absf(d.x) > 1.0 or absf(d.y) > 1.5: continue
 		var i := 0 if d.z < 0 else 1; if absf(d.z - _d[i][0].position.z) > .9 or absf(h.velocity.x) + absf(h.velocity.z) < 1.0 or h.inv > 0.0: continue
 		if i == int(p.ok): _otevri(i); return
 		_bum(h, i)
 func _otevri(i: int) -> void:
-	done = true; _k[i].collision_layer = 0; var k: Node3D = _d[i][1]; create_tween().tween_property(k, "position:y", k.position.y - 2.4, .6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); Zvuk.play("brana"); Zvuk.play("spravne"); flag(); L.solved(self, 7.0, false)
+	done = true; L.hud.pas_konec(p.veta); _k[i].collision_layer = 0; var k: Node3D = _d[i][1]; create_tween().tween_property(k, "position:y", k.position.y - 2.4, .6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); Zvuk.play("brana"); Zvuk.play("spravne"); flag(); L.solved(self, 7.0, false)
 ## Za špatnými dveřmi je pružinová rukavice.
 func _bum(h: Hrac, i: int) -> void:
 	Zvuk.play("hop_dvere"); h.inv = .8; h.velocity = Vector3(-9.0, 6.0, 0); h._busy = .5; h._vy = 0; h.rig.play("au", .4); L.cam.shake = .4; var r := Ruka.new(); add_child(r); r.sevreni = 1.0; r.scale = Vector3.ONE * .35; r.rotation = Vector3(0, -PI / 2, PI / 2); r.position = Vector3(.4, 1.0, _d[i][0].position.z)

@@ -9,6 +9,9 @@ static func run(m: Main) -> void:
 	if Game.args.has("karta"): Game.args.sceny = ""; l.hud.karta(Game.args.karta); l.hud.speak("st_" + Game.args.karta, 9.0, false)
 	if Game.args.has("paleta"): for q: String in Game.args.paleta: l.player.zas[q] = 3 if q != "g" else 1; l.player.set_color(q)
 	if Game.args.has("kolo"): m.get_tree().create_timer(1.0).timeout.connect(func(): l.player.set_physics_process(false); l.player.pal = .5)
+	if Game.args.has("nacrty"): for q in l.things: if q is Nacrt: if q.done: q._undo()
+	if Game.args.has("nacrty"): for q in l.things: if q is Nacrt: q.live(false)      # všechny náčrty rovnou obarvené
+	if Game.args.has("vynech"): for q in l.things.duplicate(): if q.get_script().get_global_name() == Game.args.vynech: l.things.erase(q); q.queue_free()      # --vynech=Hledac: bez věcí téhle třídy
 	if Game.args.has("bez_hud"): l.hud.root.visible = false
 	if Game.args.has("odstup"): l.cam.dist = float(Game.args.odstup); l.cam.odst = l.cam.dist
 	for k: String in Game.args.get("priznaky", "").split(",", false):
@@ -17,6 +20,7 @@ static func run(m: Main) -> void:
 	var n := 0
 	for s: String in Game.args.get("mista", "%s:%s" % [Game.args.get("x", str(l.start_p.x)), Game.args.get("z", str(l.start_p.z))]).split(","):
 		var q := s.split(":"); var x := float(q[0]); var z := float(q[1]); l.player.global_position = Vector3(x, float(q[2]) if q.size() > 2 else maxf(l.floor_at(x, z), -3.0), z); l.player.inv = 99; l.player.frozen = true; l.player.set_physics_process(false); l.player.rig.visible = true; l.cam.jump_to(l.player.global_position); l.cam.target = l.player.global_position
+		RenderingServer.global_shader_parameter_set("g_hrac", Vector4(l.player.global_position.x, l.player.global_position.y, l.player.global_position.z, 4.2))
 		if Game.args.has("vez") and l.hraci.size() > 1: l.hraci[1].global_position = l.player.global_position; l.player.vezmi(l.hraci[1])
 		if Game.args.has("bez_nepratel"): for en in l.enemies: en.queue_free()
 		if Game.args.has("bez"): for qq in l.ter.get_children(): if (Game.args.bez == "porost") == (qq is MultiMeshInstance3D) and qq is GeometryInstance3D: qq.visible = false

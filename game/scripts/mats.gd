@@ -99,6 +99,8 @@ static func _zjednodus(me: Mesh, i: int) -> ArrayMesh:
 static func tint(n: Node, c: Color) -> void: _inst(n, "odstin", c)
 static func flash(n: Node, c: Color) -> void: _inst(n, "zablesk", c)
 static func glow(n: Node, s: float) -> void: _inst(n, "zar", s)
+## Velká věc, která může stát mezi kamerou a hráčem, má kolem hráče průhled.
+static func pruhledna(n: Node) -> void: _inst(n, "pruhledne", 1.0)
 static func sat(n: Node, s: float) -> void: _inst(n, "sytost", s)
 static func _inst(n: Node, k: String, v: Variant) -> void:
 	if n is MeshInstance3D: n.set_instance_shader_parameter(k, v)

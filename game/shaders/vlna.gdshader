@@ -12,6 +12,7 @@ instance uniform vec4 odstin : source_color, instance_index(0) = vec4(1.);
 instance uniform vec4 zablesk : instance_index(1) = vec4(1., 1., 1., 0.);
 instance uniform float sytost : instance_index(2) = 1.;
 instance uniform float zar : instance_index(4) = 0.;
+instance uniform float pruhledne : instance_index(5) = 0.;
 varying float dl; varying vec3 lp; varying vec3 ln; varying vec3 wp; varying vec3 wn; varying vec3 nn;
 void vertex() {
 	vec3 sc = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz)); lp = VERTEX * sc; ln = NORMAL;
@@ -21,6 +22,7 @@ void vertex() {
 	wp = w; POSITION = poloha(PROJECTION_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, w);
 }
 void fragment() {
+	if (pruhledne > .5 && !IN_SHADOW_PASS && pruhled(wp, CAMERA_POSITION_WORLD, FRAGCOORD.xy)) discard;
 	if (vrstva > 0. && dl < .12) discard;
 	vec3 a = COLOR.rgb * odstin.rgb; float ao = 1.; nn = NORMAL; float dal = length(fwidth(lp));   // metrů na bod obrazovky
 	if (druh > .5 && druh < 1.5 || druh > 2.5) {

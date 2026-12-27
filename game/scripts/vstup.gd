@@ -1,6 +1,6 @@
 class_name Vstup
 ## Ovládání jednoho hráče. d: "vse" = cokoli připojeného (hra pro jednoho), "joy0"… = ovladač, "kb1" a "kb2" = půlky klávesnice, "sim" = zkouška.
-const B := {"skok": [JOY_BUTTON_A], "drep": [JOY_BUTTON_B], "stetec": [JOY_BUTTON_X], "pouzit": [JOY_BUTTON_Y], "paleta": [JOY_BUTTON_RIGHT_SHOULDER], "pauza": [JOY_BUTTON_START], "vlevo": [JOY_BUTTON_DPAD_LEFT], "vpravo": [JOY_BUTTON_DPAD_RIGHT], "nahoru": [JOY_BUTTON_DPAD_UP], "dolu": [JOY_BUTTON_DPAD_DOWN]}
+const B := {"skok": [JOY_BUTTON_A], "drep": [JOY_BUTTON_B], "stetec": [JOY_BUTTON_X], "pouzit": [JOY_BUTTON_Y], "paleta": [JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_SHOULDER], "pauza": [JOY_BUTTON_START], "vlevo": [JOY_BUTTON_DPAD_LEFT], "vpravo": [JOY_BUTTON_DPAD_RIGHT], "nahoru": [JOY_BUTTON_DPAD_UP], "dolu": [JOY_BUTTON_DPAD_DOWN]}
 const K1 := {"skok": [KEY_SPACE], "drep": [KEY_CTRL, KEY_C], "stetec": [KEY_F], "pouzit": [KEY_E], "paleta": [KEY_Q], "vlevo": [KEY_A], "vpravo": [KEY_D], "nahoru": [KEY_W], "dolu": [KEY_S]}
 const K2 := {"skok": [KEY_ENTER, KEY_KP_0, KEY_KP_ENTER], "drep": [KEY_MINUS, KEY_KP_3], "stetec": [KEY_PERIOD, KEY_KP_1], "pouzit": [KEY_COMMA, KEY_KP_2], "paleta": [KEY_SLASH, KEY_KP_5], "vlevo": [KEY_LEFT], "vpravo": [KEY_RIGHT], "nahoru": [KEY_UP], "dolu": [KEY_DOWN]}
 var d := "vse"

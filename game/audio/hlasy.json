@@ -273,11 +273,11 @@
  },
  "u42_bedna": {
   "kdo": "jiskra",
-  "text": "Ledová bedna klouže, dokud do něčeho nenarazí. Dostaň ji na desku. Páka ji vždycky vrátí zpátky."
+  "text": "Šťouchni do ledové kostky a dostaň ji na desku s hvězdou. Klouže, dokud do něčeho nenarazí. Tečky ukážou, kam dojede."
  },
  "u42_bedna2": {
   "kdo": "jiskra",
-  "text": "Tady jsou potřeba dvě šťouchnutí. Kdyby se bedna zasekla, zatáhni za páku a vrátí se."
+  "text": "Tady jsou potřeba dvě šťouchnutí. Kdyby se kostka zasekla, zatáhni za páku a vrátí se."
  },
  "u42_kluziste": {
   "kdo": "jiskra",
@@ -799,6 +799,10 @@
   "kdo": "jiskra",
   "text": "Větev! Dřepni si!"
  },
+ "vlak_skok": {
+  "kdo": "jiskra",
+  "text": "Větev! Skoč!"
+ },
  "guma_v": {
   "kdo": "vypravec",
   "text": "Tuhle stránku jsem nenapsal. Pryč s ní!"
@@ -818,6 +822,10 @@
  "obrys_1": {
   "kdo": "jiskra",
   "text": "Stoupni si na papír a nech se obkreslit. Obrys pak zopakuje všechno, co uděláš."
+ },
+ "obrys_3": {
+  "kdo": "jiskra",
+  "text": "Obrys došel, ale nestojí na desce. Stoupni si znovu na papír a pak na desku."
  },
  "obrys_2": {
   "kdo": "jiskra",
@@ -921,7 +929,7 @@
  },
  "paleta_2": {
   "kdo": "jiskra",
-  "text": "V paletě jsou dvě barvy. Krátký stisk je přepne, podržením se otevře celá paleta."
+  "text": "V paletě už je víc barev. Otevři ji a vyber si, kterou budeš malovat."
  },
  "paleta_spolu": {
   "kdo": "jiskra",
@@ -981,7 +989,7 @@
  },
  "u21_zaba": {
   "kdo": "jiskra",
-  "text": "Podrž tlačítko palety a zamiř mezi modrou a žlutou. Vznikne zelená."
+  "text": "Otevři paletu a zamiř mezi modrou a žlutou. Vznikne zelená."
  },
  "st_u21": {
   "kdo": "zaba",
@@ -1241,7 +1249,7 @@
  },
  "skluz_1": {
   "kdo": "jiskra",
-  "text": "Rozběhni se a přikrč se. Po peřinách pojedeš po břiše!"
+  "text": "Rozběhni se po ledu a přikrč se. Pojedeš po břiše!"
  },
  "skluz_2": {
   "kdo": "jiskra",
@@ -1553,7 +1561,7 @@
  },
  "pras_1": {
   "kdo": "jiskra",
-  "text": "Motýli letí za světlem. Doveď je ke krystalu."
+  "text": "Krystal rozsvítí jen motýli. Letí za světlem, tak je k němu doveď."
  },
  "pras_ano": {
   "kdo": "jiskra",

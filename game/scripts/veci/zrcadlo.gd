@@ -9,7 +9,8 @@ func paintable() -> bool: return p.get("barvi", false)
 func painted(q: Hrac) -> void:
 	if q.boj or L.time - _od < .5: return
 	if q.color == "" and bar == "": nope(); L.jiskra_say("bez_barvy"); return
-	var st := bar; bar = "" if q.color == bar else q.color; _od = L.time
+	if q.color == bar: pop(1.06); _od = L.time; Zvuk.play("rozliti", 1.5, -10); return      # tuhle barvu už má: mokrý štětec ji nesmaže
+	var st := bar; bar = q.color; _od = L.time
 	if st != "": q.pridej(st); Zvuk.play("vysati", 1.3, -4)
 	if bar != "": q.utrat(bar); Zvuk.play("rozliti", 1.3, -4); L.burst(global_position + Vector3.UP * .8, Hra.c(bar), 18)
 	_vzhled(); pop(1.12); L.beams_dirty = true

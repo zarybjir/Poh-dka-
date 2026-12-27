@@ -14,11 +14,15 @@ var _mo: Array[Mo] = []
 var _pr := {}          # hráč -> [uzel prasátka, paprsek, poloha]
 var _kry: Node3D
 var _y := 0.0
+var _ob: Array[Rig] = []     # šedí motýli nad krystalem: kolik jich ještě chybí
+var _rek1 := false
+var _ceka := 0.0
 func setup() -> void:
 	enabled = false; _y = global_position.y
 	for i in p.motyli.size():
 		var e := Mo.new(); e.r = Rig.new("motyl"); e.r.wings(3, .25); add_child(e.r); e.r.scale = Vector3.ONE * 1.7; e.c = Color.from_hsv([.13, .92, .55, .3][i % 4], .6, 1); Mats.tint(e.r, Color(.50, .50, .62)); e.q = Vector3(p.motyli[i][0], _y + .5, p.motyli[i][1]); e.doma = e.q; _mo.append(e); e.r.global_position = e.q
 	_kry = model("krystal_velky", true); _kry.global_position = Vector3(p.krystal[0], _y, p.krystal[1]); _kry.scale = Vector3.ONE * .62; Mats.flash(_kry, Color(.12, .10, .22, .75))
+	for i in _mo.size(): var r := Rig.new("motyl"); r.wings(3, .25); add_child(r); r.scale = Vector3.ONE * 1.5; r.global_position = _kry.global_position + Kamera.right() * (i - (_mo.size() - 1) * .5) * 1.25; r.position.y = 2.55; Mats.flash(r, Color(.93, .92, .97, .88)); _ob.append(r)
 	for z: Nosit in p.zr: z.m.scale = Vector3.ONE * .62
 static func _plocha(par: Node3D, c: Color, sx: float, sz: float, x: float, z: float, y := 0.0) -> void:
 	var m_ := MeshInstance3D.new(); var o := CylinderMesh.new(); o.top_radius = 1.0; o.bottom_radius = 1.0; o.height = .02; o.radial_segments = 24; m_.mesh = o; m_.scale = Vector3(sx, 1, sz); m_.position = Vector3(x, y, z); m_.material_override = Fx.glow_mat(c, 1.0, false); m_.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; par.add_child(m_)
@@ -37,7 +41,12 @@ func tick(dt: float) -> void:
 		var c: Vector3 = h.global_position + h.dir.normalized() * float(p.get("dal", 3.0)); c.y = maxf(L.floor_at(c.x, c.z), _y - .5) + .07; if absf(c.y - _y) > 1.5: c.y = _y + .07
 		e[2] = e[2].move_toward(c, dt * minf(float(Hra.diff(3.7, 4.5, 5.2)), .4 + c.distance_to(e[2]) * 6.0));      # prasátko klouže, aby mu motýli stačili
 		e[0].global_position = e[2]; e[0].scale = Vector3.ONE * (1.0 + .06 * sin(t * 9.0)); e[1].kresli([h.global_position + Vector3.UP * 1.3, (h.global_position + Vector3.UP * 1.3).lerp(e[2], .5), e[2]], .5, Color.WHITE)
-	if not hraji().is_empty() and not hotovo and not L.talking: uvod("pras_0" if not _pr.values().any(func(e): return e[0].visible) else "pras_1")
+	var sviti := _pr.values().any(func(e): return e[0].visible)
+	if not hraji().is_empty() and not hotovo and not L.talking:
+		if not sviti: uvod("pras_0")
+		_ceka = 0.0 if not sviti or _mo.any(func(m_): return m_.kdo != null and not m_.hot) else _ceka + dt
+		if sviti and L.ticho() and (not _rek1 or _ceka > 14.0): _rek = true; _rek1 = true; _ceka = 0.0; L.rada("pras_1", id); L.jiskra_say("pras_1")      # se zrcátkem v ruce řekne, k čemu motýli jsou
+	for i in _ob.size(): _ob[i].position.y = 2.55 + sin(t * 2.2 + i) * .06; _ob[i].rotation.y = -.785 + sin(t * 1.3 + i) * .25
 	for m_ in _mo: _leti(m_, dt)
 func _leti(e: Mo, dt: float) -> void:
 	if e.hot: var a := t * 1.4 + _mo.find(e) * TAU / _mo.size(); var g := Vector3(p.krystal[0] + cos(a) * 1.0, _y + 1.5 + sin(a * 2.0) * .2, p.krystal[1] + sin(a) * 1.0); e.r.rotation.y = lerp_angle(e.r.rotation.y, atan2(g.x - e.q.x, g.z - e.q.z), .1); e.q = e.q.lerp(g, dt * 3.0); e.r.global_position = e.q; return
@@ -51,6 +60,7 @@ func _leti(e: Mo, dt: float) -> void:
 	e.r.global_position = e.q
 	if Vector2(e.q.x - p.krystal[0], e.q.z - p.krystal[1]).length() < 1.6:
 		e.hot = true; var n := _mo.filter(func(m_): return m_.hot).size(); Zvuk.play("spravne", .9 + n * .1); L.burst(_kry.global_position + Vector3.UP, e.c, 18, "hvezda"); Mats.flash(_kry, Color(.12, .10, .22, .75 * (1.0 - float(n) / _mo.size())))
+		Mats.flash(_ob[n - 1], Color(1, 1, 1, 0)); Mats.tint(_ob[n - 1], e.c); Mats.glow(_ob[n - 1], .5)
 		if n == _mo.size(): _konec()
 func _konec() -> void:
 	Mats.glow(_kry, .6); var o := OmniLight3D.new(); o.light_color = Color(.7, .85, 1); o.light_energy = 3.0; o.omni_range = 8.0; o.shadow_enabled = false; _kry.add_child(o); o.position.y = 3.0; vyhra(_kry.global_position + Vector3.UP); zvolej("pras_ano")
