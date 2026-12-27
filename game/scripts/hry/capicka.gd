@@ -43,7 +43,7 @@ func _dalsi() -> void:
 	kolo += 1; _hot.clear(); _cep.visible = true; Mats.flash(_cep, Color(Hra.c(volana()), .9)); _cep.scale = Vector3.ONE * .2; create_tween().tween_property(_cep, "scale", Vector3.ONE, .4).set_trans(Tween.TRANS_BACK); Zvuk.play("nitka", 1.2)
 	var d: float = minf(Zvuk.say("cap_" + volana()) if not Game.test else 0.0, 4.6); L.hud.whisper("cap_" + volana(), maxf(d, 3.0)); _max = float(Hra.diff(11.0, 7.0, 5.0)); _cas = _max + d; _bezi = true
 	if michat(): _spi = 0.0; await get_tree().create_timer(d + .6, false).timeout; if michat(): L.jiskra_say("cap_mix"); L.rada("cap_mix", id)
-func _u(h: Hrac) -> bool: return kl.any(func(k): return k.bar == volana() and Vector2(k.global_position.x - h.global_position.x, k.global_position.z - h.global_position.z).length() < 1.25)
+func _u(h: Hrac) -> bool: return kl.any(func(k): return k.bar == volana() and Vector2(k.global_position.x - h.global_position.x, k.global_position.z - h.global_position.z).length() < 1.4)
 func tick(dt: float) -> void:
 	_cep.rotation.y = -.6 + sin(t * 1.3) * .5; _cep.position.y = 2.7 + sin(t * 2.0) * .12
 	if hotovo: return
@@ -86,6 +86,6 @@ func resit(b: Bot) -> void:
 		if not _bezi: await b.wait(.2); continue
 		if michat() and not kl.any(func(k): return k.bar == volana()): await b.namichej(volana()); var w: Klubko = kl.filter(func(k): return k.p.barva == "" and k.bar == "")[0]; await b.go(w.global_position.x, w.global_position.z + 1.2, .3); await b.brush(w.global_position.x, w.global_position.z); await b.wait(.3); continue
 		var c := volana(); var k: Klubko = kl.filter(func(q): return q.bar == c)[0]; for i in range(1, L.hraci.size()): b.stin().posli(L.hraci[i], k.global_position.x + (.95 if i == 1 else -.95), k.global_position.z + .2)
-		await b.go(k.global_position.x, k.global_position.z + 1.0, .3, 6.0); await b.wait(.2)
+		await b.go(k.global_position.x, k.global_position.z + .95, .25, 6.0); await b.wait(.2)
 	for i in range(1, L.hraci.size()): b.stin().volno(L.hraci[i])
 	await b.flag(id)

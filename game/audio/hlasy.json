@@ -211,10 +211,6 @@
   "kdo": "jiskra",
   "text": "Žába si zpívá ukolébavku. Zahraj ji po ní na zvonky."
  },
- "u23_paky": {
-  "kdo": "jiskra",
-  "text": "Páky nastav podle obrázků. Hvězda znamená nahoru, měsíc dolů."
- },
  "u23_zluta": {
   "kdo": "jiskra",
   "text": "Žlutá umí postavit most ze světla. Zkus vybarvit náčrt."
@@ -238,10 +234,6 @@
  "u32_zrcadlo": {
   "kdo": "jiskra",
   "text": "Otáčej zrcadlem, dokud paprsek netrefí krystal."
- },
- "u32_bedna": {
-  "kdo": "jiskra",
-  "text": "Paprsku něco stojí v cestě. Odsuň bednu a natoč zrcadla."
  },
  "u32_lava": {
   "kdo": "jiskra",
@@ -314,10 +306,6 @@
  "u51_knihy": {
   "kdo": "jiskra",
   "text": "Knihy tu létají. Naskoč, když jsou dole."
- },
- "u51_slovo": {
-  "kdo": "jiskra",
-  "text": "Slož slovo. Každé písmeno patří na svůj podstavec."
  },
  "u51_dvere": {
   "kdo": "jiskra",
@@ -1530,5 +1518,53 @@
  "kou_led": {
   "kdo": "princezna",
   "text": "Ta byla jenom z ledu! Zkus toho, ze kterého stoupá pára."
+ },
+ "klub_0": {
+  "kdo": "jiskra",
+  "text": "Sova drží konec jedné nitky. Jdi po ní krok za krokem až ke klubku."
+ },
+ "klub_ne": {
+  "kdo": "jiskra",
+  "text": "Tohle klubko má jinou nitku. Vrať se k sově."
+ },
+ "brus_0": {
+  "kdo": "jiskra",
+  "text": "Z ledu někdo smazal obrázek, zbyly jen tečky. Projeď je a obrázek ožije."
+ },
+ "brus_ano": {
+  "kdo": "jiskra",
+  "text": "Ryba! A jak plave! Co tu nakreslíš, to žije."
+ },
+ "hon_0": {
+  "kdo": "jiskra",
+  "text": "Písmenka dostala nohy a utíkají! Chyť je, ať se slovo složí."
+ },
+ "hon_ne": {
+  "kdo": "jiskra",
+  "text": "Tohle písmenko ještě není na řadě."
+ },
+ "u21_obruc": {
+  "kdo": "jiskra",
+  "text": "Tohle kolo neunese nikdo. Kutálej ho před sebou jako obruč."
+ },
+ "pras_0": {
+  "kdo": "jiskra",
+  "text": "Vezmi si zrcátko a hoď před sebe prasátko ze světla."
+ },
+ "pras_1": {
+  "kdo": "jiskra",
+  "text": "Motýli letí za světlem. Doveď je ke krystalu."
+ },
+ "pras_ano": {
+  "kdo": "jiskra",
+  "text": "Krystal svítí! Kdo asi ty motýly nakreslil?"
+ },
+ "zab_0": {
+  "kdo": "jiskra",
+  "text": "Kdo umí házet žabky? Vezmi kamínek a odraz ho, kdykoli se dotkne vody."
+ },
+ "zab_ne": {
+  "kdo": "jiskra",
+  "text": "Žbluňk! Mačkej, až se kruh stáhne do středu."
  }
 }

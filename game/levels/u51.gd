@@ -1,6 +1,6 @@
 extends Level
 ## 5-1: létající knihy, inkoustové louže, skládání slova, barevné dveře (všechny míchané barvy).
-var kn := []; var pi := []; var so := []; var ka := {}; var dv := []; var tr: Vec; var sv: Vec; var sl := ""; var cu: Cukr; var had: Vec; var pr: Vec; var _s2 := false; var cp: Capicka
+var hon: Honicka; var kn := []; var pi := []; var so := []; var ka := {}; var dv := []; var tr: Vec; var sv: Vec; var sl := ""; var cu: Cukr; var had: Vec; var pr: Vec; var _s2 := false; var cp: Capicka
 const UK := [[93, -2.0, 1.3], [98, 2.6, 1.3], [103, -2.0, 1.3], [108, 2.6, 1.3]]
 func build() -> void:
 	title = "Zakletá knihovna"; sl = ["LES", "DUB", "DRAK"][Game.diff]
@@ -9,7 +9,7 @@ func build() -> void:
 	_kanon()
 	for q in [[28, -6.6], [31.4, -6.6], [35, -6.6], [43, -6.6], [46.4, -6.6], [60, -6.6], [64, -6.6]]: kulisa("regal_knih", q[0], q[1], {"plocha": 2.4, "h": 2.0})
 	kulisa("okno_vitraz", 38.4, -5.9, {"plocha": 1.2, "h": 2.0}); kulisa("okno_vitraz", 53, -5.0, {"plocha": 1.2, "h": 2.0}); kulisa("okno_vitraz", 67, -5.9, {"plocha": 1.2, "h": 2.0}); kulisa("kniha_velka", -2.8, -3.0, {"rot": 25}); kulisa("svicen", 26, -4.2); kulisa("svicen", 39, -4.2); kulisa("svicen", 58, -4.2); kulisa("brk_velky", 48, -8.6, {"plocha": 2, "h": 2.0})
-	dvere_spolu(71.5, .5); dej(Napoveda, 3, .5, {"veta": "u51_louze", "r": 2}); dej(Napoveda, 8.6, .5, {"veta": "u51_knihy", "r": 2}); dej(Napoveda, 28, .5, {"veta": "u51_slovo", "nez": "slovo"}); dej(Napoveda, 44, .5, {"veta": "u51_dvere", "nez": "v1"})
+	dvere_spolu(71.5, .5); dej(Napoveda, 3, .5, {"veta": "u51_louze", "r": 2}); dej(Napoveda, 8.6, .5, {"veta": "u51_knihy", "r": 2}); dej(Napoveda, 44, .5, {"veta": "u51_dvere", "nez": "v1"})
 	for q in [[4.6, .5], [5.4, -1.2], [5, 2.2]]: dej(Louze, q[0], q[1], {"w": 1.8})
 	if Game.diff > 0: dej(Louze, 7.4, .2, {"w": 1.6})
 	kn.append(dej(Plosina, 11.6, .5, {"model": "kniha_plosina"})); kn.append(dej(Plosina, 14.4, 1.4, {"model": "kniha_plosina", "body": [[14.4, 1.2, 1.4]], "rychlost": .9, "cekani": 1.0})); kn.append(dej(Plosina, 17.2, .5, {"model": "kniha_plosina", "y": 1.0})); kn.append(dej(Plosina, 20, -.4, {"model": "kniha_plosina", "y": 1.0, "body": [[20, 2.0, -.4]], "rychlost": .9, "cekani": 1.0})); kn.append(dej(Plosina, 22.8, .5, {"model": "kniha_plosina", "y": 2.0}))
@@ -19,8 +19,8 @@ func build() -> void:
 	for i in sl.length():
 		pi.append(dej(Nosit, P[i][0], P[i][1], {"model": "pismeno_" + sl[i]})); so.append(dej(Sokl, 31 + i * 1.5, -3.4, {"chce": "pismeno_" + sl[i], "id": "s%d" % i, "ukaz": Game.diff < 2}))
 	if Game.diff == 2: dej(Kulisa, 33.2, -4.6, {"model": "cep_drak", "y": 4.2, "meritko": 1.6, "rot": -45})
-	else: dej(Nosit, 37.6, -1.6, {"model": "pismeno_O"})
-	dej(Brana, 40.5, .5, {"kdyz": "s0&s1&s2" + ("&s3" if sl.length() > 3 else "")})
+	hon = dej(Honicka, 32.6, .8, {"id": "hon", "slovo": sl, "pi": pi, "so": so, "navic": [dej(Nosit, 37.6, -1.6, {"model": "pismeno_O"})], "zona": [25.6, -2.0, 39.2, 4.2]})
+	dej(Brana, 40.5, .5, {"kdyz": "hon"})
 	for q in [["r", 42.4, -3.6], ["b", 44.6, -3.6], ["y", 46.8, -3.6]]: ka[q[0]] = dej(Kalisek, q[1], q[2], {"barva": q[0]})
 	dv.append(dej(Brana, 49.5, .5, {"barva": "p", "id": "v1"})); dej(Brana, 69.5, .5, {"kdyz": "cap"})
 	dej(Kasna, 27.6, -3.2, {}); dej(Kasna, 52, -2.6, {})
@@ -68,7 +68,7 @@ func solve(b: Bot) -> void:
 	await b.go(2.6, .5); await b.brush(4.6, .5)
 	if Game.diff > 0: await b.go(5.4, .5); await b.brush(7.4, .2)
 	await b.go(9.4, .5); await b.jump(11.6, .5, .5); await b.until(func(): return kn[1].global_position.y < .7); await b.jump(14.4, 1.4, .5, 3.0, kn[1]); await b.until(func(): return kn[1].global_position.y > .9); await b.jump(17.2, .5, .5); await b.jump(17.2, -2.6, .5); await b.jump(17.2, .5, .5); await b.until(func(): return kn[3].global_position.y < 1.4); await b.jump(20, -.4, .5, 3.0, kn[3]); await b.until(func(): return kn[3].global_position.y > 1.6); await b.jump(22.8, .5, .5); await b.jump(26, .5)
-	for i in sl.length(): await b.go(32, .5); await b.carry(pi[i], [[31 + i * 1.5, 0]], so[i])
+	await b.go(29, .5); await hon.resit(b)
 	await b.go(39, .5); await b.wait(1); await b.go(42, .5); await b.mix("p", ka); await b.go(47.8, .5); await b.brush(49.5, .5); await b.flag("v1"); await b.wait(1); await b.go(54.6, .5)
 	await b.go(59, .5); await b.go(61.5, 3); await b.at(tr, 0, -1.2); await b.wait(1); await b.go(61.5, 2); await b.go(65.2, -1.6); await b.flag("sv", 20.0); await cp.resit(b); await b.flag("had", 30); await b.go(67.6, .6); await b.dvere(71.5, .5); await b.go(72, .5)
 	await b.go(73.2, 2.2); await b.go(77.4, 2.2); await b.go(78.2, -1.2); await b.go(82.4, -1.2); await b.go(87.4, -1.2); await b.go(89.4, .5)
@@ -77,3 +77,5 @@ func solve(b: Bot) -> void:
 ## Zkouška vzhledu: otevřené oči.
 func zk_oci() -> void: cu._f = 2; cu._c = 9.0; cu._vz = 9.0
 func zk_cap() -> void: sv._said = true; set_flag("sv", true)
+## Zkouška vzhledu: probuzená písmenka.
+func zk_ho() -> void: hon._vz = false; hon._rek = true

@@ -445,7 +445,7 @@ func _swing_upd(dt: float) -> void:
 		if is_instance_valid(e) and not e in _swing_hit and _in_arc(e.global_position + Vector3(0, .3, 0), 1.45 + e.radius): _swing_hit.append(e); e.brushed(self)
 	var best: Vec = null; var bd := 9.0
 	for t in L.things:
-		if not is_instance_valid(t) or t in _swing_hit or not t.enabled or not t.paintable() or not _in_arc(t.global_position, 1.35 + t.reach): continue
+		if not is_instance_valid(t) or t in _swing_hit or not t.enabled or not t.paintable() or not _in_arc(t.global_position, 1.35 + t.reach + (.35 if um < 0 else 0.0)): continue
 		if _single(t): 
 			var q: float = t.global_position.distance_to(global_position)
 			if q < bd: bd = q; best = t

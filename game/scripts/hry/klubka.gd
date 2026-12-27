@@ -1,0 +1,41 @@
+class_name Klubka
+extends Hricka
+## Zamotaná klubka: po zemi vede několik propletených nití, jen první z nich drží postava. Kdo po ní jde krok za krokem, tomu se pod nohama vybarvuje až ke klubku.
+## nitky = [[[x,z], …], …], první je správná, začíná u postavy a končí klubkem. kdyz = kdy začít.
+var _b := []           # body všech nití
+var _kl := []
+var _zl: Stuha
+var _k := 0
+var _ticho := 0.0
+const PRIZE := [["fff2dc", "c9a98a"], ["fbe4d6", "c79a8c"], ["e9f0dc", "a9b896"], ["f0e0f0", "b99cb8"]]
+func setup() -> void:
+	enabled = false
+	for i in p.nitky.size():
+		var b := Stuha.krivka(p.nitky[i], global_position.y); _b.append(b); var y: float = .035 + i * .016
+		Stuha.nova(self).kresli(b, .30, Color("5b4038"), y); Stuha.nova(self).kresli(b, .19, Color(PRIZE[i][0]), y + .007, Color(PRIZE[i][1]))
+		var q := model("klubko", true); q.scale = Vector3.ONE * .82; q.global_position = b[-1]; Mats.flash(q, Color(Color(PRIZE[i][0]), .85)); _kl.append(q)
+	_zl = Stuha.nova(self)
+func _r(h: Hrac) -> float: return .95 if h.um < 0 else float(Hra.diff(.75, .62, .52))
+func tick(dt: float) -> void:
+	if hotovo or not on() or L.talking: return
+	if not _rek and L.ticho(): _rek = true; L.jiskra_say("klub_0"); L.rada("klub_0", id)
+	_ticho -= dt; var b: Array = _b[0]; var z := _k
+	for h in hraji():
+		for i in 4: if _k < b.size() - 1 and Vector2(h.global_position.x - b[_k + 1].x, h.global_position.z - b[_k + 1].z).length() < _r(h): _k += 1
+		for i in range(1, _kl.size()):
+			if _ticho <= 0.0 and Vector2(h.global_position.x - _b[i][-1].x, h.global_position.z - _b[i][-1].z).length() < 1.0:
+				_ticho = 7.0; Zvuk.play("spatna_barva", 1.2, -5); zvolej("klub_ne"); var q: Node3D = _kl[i]; var w := create_tween(); for j in 4: w.tween_property(q, "rotation:z", .3 * (1 if j % 2 else -1), .08)
+				w.tween_property(q, "rotation:z", 0.0, .08)
+	_kl[0].rotation.x = _k * .25
+	if _k == z: return
+	_zl.kresli(b.slice(0, _k + 1), .24, Color("ff8a3c"), .035 + _b.size() * .016 + .01, Color("ffc23c"))
+	if _k / 5 != z / 5: Zvuk.play("zvonek_%d" % (1 + mini(5, _k * 6 / b.size())), 1.0 + .3 * float(_k) / b.size(), -7); L.burst(b[_k] + Vector3.UP * .15, Color(1, .8, .35), 4, "hvezda")
+	if _k >= b.size() - 1: _konec()
+## Klubko trhne sebou a zmizí nahoru: nitka vede někam k nebi.
+func _konec() -> void:
+	vyhra(_b[0][-1]); var q: Node3D = _kl[0]; var o := q.global_position; var n := MeshInstance3D.new(); var x := BoxMesh.new(); x.size = Vector3(.04, 22.0, .04); n.mesh = x; n.material_override = Nitky.mat(); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; q.add_child(n); n.position.y = 11.3; n.rotation = Vector3.ZERO; q.rotation = Vector3.ZERO
+	var w := create_tween(); w.tween_property(q, "global_position", o + Vector3.UP * .9, .35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); w.tween_interval(.5); w.tween_callback(func(): Zvuk.play("nitka", .8)); w.tween_property(q, "global_position", o + Vector3.UP * 16.0, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); w.tween_callback(q.queue_free)
+func resit(b: Bot) -> void:
+	await b.until(func(): return on() and _rek, 40.0, "klubka"); var q: Array = _b[0]; await b.go(q[0].x, q[0].z, .6)
+	while not hotovo and b.fail == "": var c: Vector3 = q[mini(_k + 5, q.size() - 1)]; await b.go(c.x, c.z, .35)
+	await b.flag(id)

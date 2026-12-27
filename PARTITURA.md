@@ -58,8 +58,9 @@ Každá postava přišla o věc, kterou jí kdysi někdo z dětí nakreslil. Nit
 ## Každý úkol jednou
 Tentýž druh úkolu se vrací, jen když v něm přibyl nový nápad.
 - Zvonky: 1-2 (naučit se), 2-3 (žabí ukolébavka), 5-3 (tatáž ukolébavka jako pečeť, tentokrát ji děti znají). Ve 4-2 už nejsou, dál pustí ježek, kterému se vrátí barva jablek.
-- Páky podle obrázků: jen 2-3. Ve 3-2 je místo nich barevné světlo.
-- Kamenná bedna na desku: jen 4-2 a pod horu ve 3-1.
+- Páky podle obrázků: nikde. Ve 2-3 se místo nich házejí žabky.
+- Zrcadla: 3-2, první sál (natočit paprsek) a třetí (barevné světlo). Druhý sál jsou prasátka.
+- Ledová bedna na desku: jen první místnost 4-2; kamenná jen u obrysů tamtéž a pod horu ve 3-1.
 - Tvary a kvízy s výběrem ze tří obrázků: nikde. Místo nich jsou hry ze dvorka (níže).
 - Bedna do vody: jen 1-2. Ve 2-2 se přes vodu kreslí.
 - Obří ruka: jen 1-2. V 5-1 se místo ní hraje Cukr, káva, limonáda.
@@ -69,12 +70,18 @@ Vypravěč je z knihy vyškrtl, protože „do pohádky nepatří“. Postavy je
 
 | Úroveň | Hra | S kým | Co dítě dělá | Nahradila |
 |---|---|---|---|---|
+| 1-2 | Zamotaná klubka | sova | jde po nitce, kterou sova drží, a ta se mu pod nohama vybarvuje; klubko nakonec cukne a zmizí k nebi (předzvěst nitek) | kvíz |
 | 1-3 | Slepá bába | Perníček | skáče a mává, Perníček se zavázanýma očima jde za zvukem; dovést ho domů kolem kaluží polevy | tvary na podstavcích |
+| 2-1 | Kutálení obruče | – | největší kolo mlýna neunese nikdo, žene se před sebou štětcem i tělem ze schodů až na hřídel | nošení kola |
 | 2-2 | Škatulata, hejbejte se | mlýnské myšky | běhá za hudby, po ztichnutí si stoupne na volné kolo | řadu tvarů |
+| 2-3 | Házení žabek | – | kamínek skáče po vodě a dítě ho v rytmu odráží, až cinkne o zvon a zvedne most | tři páky podle obrázků |
 | 2-3 | Samá voda, přihořívá, hoří | žába | hledá schovanou tečku, kruh pod nohama mění barvu | kvíz |
 | 3-1 | Na opičky | vlastní stín | opakuje po stínu skok, dřep a mávnutí | dvě bedny na desky |
+| 3-2 | Házení prasátek | motýli | zrcátkem vrhá světelné prasátko, motýli za ním letí přes lávu ke krystalu | druhá místnost se zrcadly a bednou |
 | 3-3 | Kámen, nůžky, papír | permoník | vybere věc rukou, stín na plachtě prozradí, co má soupeř | kvíz |
+| 4-2 | Kreslení bruslemi | – | projede na ledě tečky, vyryje obrázek a ten ožije; ve dvou se čára kreslí z obou konců | druhá místnost s ledovou bednou |
 | 4-3 | Koulovačka | sněhuláci a princezna | nabírá sníh a hází po těch, kdo vykukují; pravá koruna hřeje | výběr koruny ze tří |
+| 5-1 | Honěná s písmenky | písmena | písmena dostanou nohy a utíkají; chycené skočí na podstavec, od střední obtížnosti popořadě | nošení písmen |
 | 5-1 | Čáp ztratil čepičku | sova | dotkne se zavolané barvy včas, chybějící si namíchá | kvíz a druhé barevné dveře |
 | 5-2 | Houpačky a zvon | – | zazvoní a čas se zastaví, jen je třeba počkat, až budou houpačky v řadě | zrcadla |
 | 5-2 | Kukačkové hodiny | kukačka | spočítá zakukání a dotlačí obří ručičku | ozubená kola |

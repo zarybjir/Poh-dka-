@@ -8,7 +8,7 @@ func build() -> void:
 	voda(51, 4, 10, 4, 2.4); pole(56, 8, 4, 3, 3); voda(61, -4, 6, 8, 2.2); pole(67, -4, 11, 8, 3)
 	cesta([[-3, 0], [7.5, 0]], 2); cesta([[22, 0], [31, .5]], 2); cesta([[33, 0], [59, 0]], 2); cesta([[67, 0], [75, 0]], 2); start(-1, 0)
 	kulisa("mlyn", 56, -9.5, {"plocha": 5, "h": 3.25, "toci": "kolo", "kdyz": G, "osa_toc": Vector3.BACK}); kulisa("lampa", 4, -2.4); _hrad(); kulisa("lavicka", 27.5, -3.4); kulisa("plot", 70, -3.5); kulisa("plot", 72, -3.5); kulisa("sud", 50, 3.2); kulisa("sud", 50.9, 3.4)
-	dej(Napoveda, 5, 0, {"veta": "u21_lekniny"}); dej(Napoveda, 27, 0, {"veta": "u21_gejzir", "nez": "gz"}); dej(Napoveda, 35, 0, {"veta": "u21_zelena", "nez": "st"}); dej(Napoveda, 53, 0, {"veta": "u21_kola", "nez": G})
+	dej(Napoveda, 5, 0, {"veta": "u21_lekniny"}); dej(Napoveda, 27, 0, {"veta": "u21_gejzir", "nez": "gz"}); dej(Napoveda, 35, 0, {"veta": "u21_zelena", "nez": "st"}); dej(Napoveda, 42, 0, {"veta": "u21_obruc", "nez": "k1"}); dej(Napoveda, 53, 0, {"veta": "u21_kola", "nez": G})
 	for q in [[9.7, 0], [12.3, .9], [17.6, .7], [20.2, 0]]: lek.append(dej(Plosina, q[0], q[1], {"model": "lekin"}))
 	lek.append(dej(Plosina, 15, 1.6, {"model": "lekin", "body": [[15, 0, -1.4]], "rychlost": 1.1, "cekani": 1.0})); dej(Plosina, 13.4, -2.4, {"model": "lekin"})
 	zab = dej(Npc, 26, -2.9, {"model": "zaba", "vyska": .8, "barva": "g", "reci": ["zaba_1", "zaba_2"], "samo": true, "po": ["zaba_3"], "da": "pismeno", "cislo": 0, "id": "zaba", "stripek": "u21"}); dej(Kalisek, 24.4, 2.8, {"barva": "y"}); dej(Napoveda, 26.4, 1.0, {"veta": "u21_zaba", "nez": "zaba", "r": 3.4})
@@ -18,7 +18,7 @@ func build() -> void:
 	ky = dej(Kalisek, 34.4, -2.8, {"barva": "y"}); st = dej(Nacrt, 38, 0, {"barva": "g", "h": 3.0, "id": "st"})
 	var P := [["ozubene_kolo_l", 51.5, 1.2], ["ozubene_kolo_m", 53.5, .8], ["ozubene_kolo_s", 54.8, .5]]; var where := [[44, -3], [58, 9.6], [47.4, 2.8]]
 	for i in 3:
-		h.append(dej(Sokl, P[i][1], -3.3, {"model": "hridel", "vyska": 1.3, "chce": P[i][0], "id": "k%d" % (i + 1), "toci": G, "rychlost": [.7, -1.05, 1.68][i], "malba": 8.0})); k.append(dej(Nosit, where[i][0], where[i][1], {"model": P[i][0], "dy": P[i][2]}))
+		h.append(dej(Sokl, P[i][1], -3.3, {"model": "hridel", "vyska": 1.3, "chce": P[i][0], "id": "k%d" % (i + 1), "toci": G, "rychlost": [.7, -1.05, 1.68][i], "malba": 8.0})); k.append(dej(Nosit, where[i][0], where[i][1], {"model": P[i][0], "dy": P[i][2]}) if i else dej(Obruc, 43.4, -2.4, {"model": P[0][0], "r": 1.2, "sokl": h[0], "zona": [40.4, -3.7, 60.6, 3.7]}))
 	dej(Plosina, 58, 5.2, {"model": "lekin", "y": 3.0}); dej(Plosina, 57.6, 7.0 - .15, {"model": "lekin", "y": 3.0})
 	dej(Kasna, 24.4, -2.6, {}); dej(Kasna, 50.8, -.2 + 2.3, {}); dej(Most, 61, 0, {"delka": 6.0, "kdyz": G})
 	nepritel("kanka", 26, 2, {"od": 1}); nepritel("letavka", 29, -1, {"od": 1}); nepritel("kanka", 43, 1); nepritel("plivnik", 45, -3, {"od": 1}); nepritel("letavka", 55, 1.5); nepritel("pichlous", 58, 2, {"od": 2, "trasa": [[53, 2.4], [60, 2.4]]}); nepritel("kanka", 70, 1.5); nepritel("kanka", 72, -1.5, {"od": 1})
@@ -39,7 +39,7 @@ func solve(b: Bot) -> void:
 	await b.go(5.6, 0); await b.wait(.3); await b.until(func(): return not talking, 60.0); await b.go(7.4, 0); await _tun(b)
 	await b.go(25.4, -.8); await b.wait(.5); await b.until(func(): return not talking, 30.0); await b.osvobod(zab); await b.go(28.6, 1.7); await b.at(kb, 0, -1.1, true); await b.go(28.6, 0); await b.brush(30.6, 0); await b.wait(.6); await b.lift(gz, 33.4, 0)
 	await b.at(ky, 0, 1.1, true); await b.go(35.6, 0); await b.go(36.2, 0); await b.brush(38, 0); await b.wait(1.2); await b.climb(st, 41, -.9)
-	await b.carry(k[0], [[45, -1], [47.5, -1], [49.6, -1]], h[0]); await b.go(50, -.5); await b.go(49.5, .8); await b.jump(47.8, 1.0)
+	await k[0].resit(b, [[45.6, -.6], [50.4, -.4]]); await b.go(50, -.5); await b.go(49.5, .8); await b.jump(47.8, 1.0)
 	await b.carry(k[2], [[49.6, 2.6], [50.5, 0]], h[2])
 	for i in 6: if not get_flag("k2"): await _ostrov(b)
 	await b.flag("k1&k2&k3"); await b.wait(1.5)
@@ -73,3 +73,5 @@ func _cesta_tam(b: Bot) -> void:
 		await b.jump(58, 3)
 	if player.held == null and k[1].global_position.z < 4 and not k[1].used: await b.carry(k[1], [], h[1]); return
 	await b.go(57, 0); await b.at(h[1], 0, 1.1); await b.wait(.4)
+## Zkouška vzhledu: kolo v pohybu.
+func zk_ob() -> void: k[0]._zen(Vector3(1, 0, .2), 4.0); k[0]._lez = 0.0

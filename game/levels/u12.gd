@@ -1,6 +1,6 @@
 extends Level
 ## 1-2: kalíšek a červené náčrty, pružicí houby, sova s melodií, bedny do vody, plošiny.
-var k1: Vec; var n1: Vec; var n2: Vec; var n3: Vec; var sova: Vec; var b1: Vec; var b2: Vec; var s2: Vec; var tr: Vec; var pk: Vec; var ros: Vec; var br: Node3D; var hl: Hledac
+var k1: Vec; var n1: Vec; var n2: Vec; var n3: Vec; var sova: Vec; var b1: Vec; var b2: Vec; var s2: Vec; var tr: Vec; var pk: Vec; var ros: Vec; var br: Node3D; var hl: Hledac; var kb: Klubka
 func build() -> void:
 	title = "Muchomůrková stezka"
 	pole(-4, -3, 12, 6, 0); pole(8, -4, 8, 8, 0); pole(16, -4, 8, 8, 2.5); pole(20, -8, 4, 4, 2.5)
@@ -22,7 +22,7 @@ func build() -> void:
 	for i in 5: if i % 2 == 0 or Game.diff == 2: dej(Zvonek, 42 + i * 1.9, -9.2 + (.9 if i % 2 else 0.0), {"ton": i, "skupina": "s"})
 	dej(Brana, 46.5, 1.5, {"osa": "z", "kdyz": "mel"}); dej(Kasna, 43.2, 6.6)
 	b1 = dej(Bedna, 48.5, 5.5, {}); b2 = dej(Bedna, 47.5, 3.5, {"od": 1}); 
-	s2 = dej(Npc, 60, 1.6 if Game.diff == 0 else 2.6, {"model": "sova", "vyska": .9, "reci": ["sova_u12"], "hadanka": "had_nitka", "dokresli": "u12", "dil": ["dar_bryle"], "vidi": ["sova_vidi"], "po": ["sova_ano"], "id": "had", "stripek": "u12"}); dej(Brana, 63.5, 4.5, {"kdyz": "had"}); dej(Predloha, 57.6, 7.6, {"k": "u12"})
+	s2 = dej(Npc, 60, 1.6 if Game.diff == 0 else 2.6, {"model": "sova", "vyska": .9, "reci": ["sova_u12"], "zada": "had_nitka", "hra": "klub", "dokresli": "u12", "dil": ["dar_bryle"], "vidi": ["sova_vidi"], "po": ["sova_ano"], "id": "had", "stripek": "u12"}); dej(Brana, 63.5, 4.5, {"kdyz": "had"}); dej(Predloha, 57.6, 7.6, {"k": "u12"}); _klubka()
 	dej(Kalisek, 70.5, 3.4, {"barva": "r"}); n3 = dej(Nacrt, 68, -2.6, {"barva": "r", "id": "n3", "v": 12.2}); dej(Plosina, 71.2, -6.5, {"model": "list_plosina", "meritko": 1.25, "body": [[75.8, 7.5, -6.5]], "rychlost": 1.6})
 	dej(Pismeno, 22.8, -4.6, {"cislo": 0, "y": 2.5}); dej(Pismeno, 50, -12.2, {"cislo": 1, "znak": "E"}); ros = dej(Slovo, 82.6, -8.2, {"slovo": "ROSA", "cil": "KOSA", "id": "kosa", "model_z": "rosa", "model_do": "kosa", "vec": [0, 0, 0], "pis": [0, 2.3, 0], "kol_z": [[1.2, .8, .9, 0, .4, 0]], "po": _kosa, "znovu": true, "tajne": {"B": ["BOSA", Taj.bosa.bind(self)]}}); dej(Stranka, 81, -12); pk = dej(Nosit, 78.4, -3.0, {"model": "pismeno_K", "odstin": "ff7a4d"}); dej(Brana, 84.5, -6.5, {"druh": "trny", "kdyz": "kosa"}); dej(Napoveda, 80.6, -6.5, {"veta": "u12_rosa", "nez": "kosa"})
 	dej(Nosit, 78.2, -9.6, {"model": "pismeno_B", "odstin": "ff7a4d"})
@@ -31,6 +31,14 @@ func build() -> void:
 	hl = dej(Hledac, 103, -6.5, {"zona": [93.4, -11, 113.6, -2], "zpet": [91.6, -6.5], "ukryty": UKRYT, "trasa": [[95, -8], [103, -5], [112.4, -8], [104, -8.4], [95, -4.6]] if Game.diff > 0 else [[95, -6.5], [112.4, -6.5]], "rychlost": 3.4}); rada_kapek(94.5, -6.5, 112, -6.5, 8); dej(Napoveda, 92, -6.5, {"veta": "ruka_1"})
 	dvere_spolu(46.5, -1.6, [0, 1])
 	dej(Kasna, 87, -3.4); dej(Cil, 117.6, -6)
+## Tři klubka se zamotanými nitkami. Tu první drží sova.
+func _klubka() -> void:
+	var a := [[59.5, 2.3], [57.8, 2.4], [56.5, 3.6], [57.4, 5.1], [59.3, 4.6], [61.0, 5.2], [61.4, 6.6], [59.9, 7.6]]
+	if Game.diff == 1: a = [[59.4, 3.2], [57.8, 2.0], [56.3, 3.2], [57.2, 5.2], [59.6, 5.6], [60.8, 4.2], [62.0, 5.4], [61.0, 6.8], [59.9, 7.7]]
+	if Game.diff == 2: a = [[59.4, 3.2], [57.8, 2.0], [56.3, 3.2], [57.2, 5.2], [59.6, 5.6], [60.6, 4.2], [59.2, 3.9], [58.4, 5.6], [60.0, 6.8], [62.0, 6.0], [61.6, 7.4], [59.9, 7.9]]
+	var n := [a, [[61.9, 1.0], [61.7, 3.0], [60.0, 3.9], [58.2, 3.7], [58.5, 5.9], [57.2, 6.5], [55.9, 7.0]], [[58.3, .8], [56.8, 1.6], [57.6, 4.2], [59.6, 6.4], [61.0, 6.2], [62.1, 7.6]]]
+	if Game.diff == 2: n.append([[55.3, 3.6], [57.4, 4.2], [59.0, 2.6], [61.0, 3.2], [61.2, 1.4]])
+	kb = dej(Klubka, 59, 4.5, {"id": "klub", "kdyz": "had_hra", "zona": [54, 0, 63, 9], "nitky": n}); _keep_r.append([Vector2(58.6, 4.4), 4.6])
 ## Les obřích muchomůrek: vyhlídka hned na začátku, pak rostou podél celé stezky, u kamery jen hluboko pod ní.
 func _les() -> void:
 	vyhled(2.0, 0, 7.5, {"sklon": -6.0, "odstup": 27.0, "zdvih": 3.0, "volno": 12.0, "luna": Vector4(.20, .13, .035, 1.0)})
@@ -63,9 +71,11 @@ func solve(b: Bot) -> void:
 	await b.melody(sova); await b.flag("mel"); await b.go(49.9, -11.8); await b.go(46.5, -6); await b.dvere(46.5, -1.6); await b.go(46.5, 2.8, .3)
 	if Game.diff > 0: await b.go(45.5, 5.5)
 	await b.push(b1, 1, 0, 3); await b.wait(1)
-	await b.go(50.4, 5.5); await b.jump(51.5, 5.5, .5); await b.jump(55.2, 5.5); await b.go(58.8, s2.position.z); await b.use(s2.position.x, s2.position.z); await b.flag("had"); await b.go(62, 4.5); await b.go(65, 4.5)
+	await b.go(50.4, 5.5); await b.jump(51.5, 5.5, .5); await b.jump(55.2, 5.5); await b.go(58.8, s2.position.z); await b.use(s2.position.x, s2.position.z); await kb.resit(b); await b.flag("had", 30.0); await b.go(62, 4.5); await b.go(65, 4.5)
 	await b.go(69.4, 3.4); await b.brush(70.5, 3.4); await b.go(68, -1); await b.brush(68, -2.6); await b.wait(.5); await b.bounce(68, -2.6, 68, -5.6); await b.go(69.3, -6.5); await b.until(func(): return pos_plos(1).x < 71.4); await b.jump(71.2, -6.5); await b.until(func(): return pos_plos(1).x > 75.6); await b.jump(78, -6.5)
 	await b.carry(pk, [[80.6, -6.0]], ros, -.6, 1.4); await b.flag("kosa"); await b.until(func(): return not talking, 30.0); await b.wait(1.2); await b.go(81.6, -6.5); await b.go(86.5, -6.5); await b.go(90.2, -9.5); await b.use(91.4, -9.5); await b.wait(1); await b.go(91.4, -6.5); await _ruka(b); await b.go(116.8, -6.4, .8)
 func _ruka(b: Bot) -> void:
 	await b.hledac(hl, [[97, -7.2], [101.6, -5.6], [106.2, -7.2], [110.6, -5.6], [115.2, -6.4]])
 func pos_plos(i: int) -> Vector3: return things.filter(func(q): return q is Plosina)[i].global_position
+## Zkouška vzhledu: rozjitá nitka.
+func zk_kl() -> void: set_flag("had_hra", true); kb._k = kb._b[0].size() / 2; kb._rek = true; player.global_position = kb._b[0][kb._k + 2]

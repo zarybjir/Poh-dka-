@@ -46,7 +46,8 @@ func go(x: float, z: float, tol := .22, tmax := 14.0) -> void:
 		var s := clampf(d.length() * 2.2, .28, 1.0)
 		if p().ice: _move(((d * 1.7).limit_length(3.6) - p().velocity * Vector3(1, 0, 1)).limit_length(1.0))     # na ledě brzdí předem
 		else: _move(d.normalized() * s)
-		await tick(); t += get_physics_process_delta_time(); stuck = stuck + 1 if pos().distance_to(last) < .004 else 0.0; last = pos()
+		await tick(); t += get_physics_process_delta_time(); if vzdej and pos().distance_to(last) > 2.5: stop(); return      # bublina ho odnesla
+		stuck = stuck + 1 if pos().distance_to(last) < .004 else 0.0; last = pos()
 		if stuck > (260.0 if p().ice else 24.0):
 			stuck = 0.0; var bok := Vector3(-d.z, 0, d.x).normalized()
 			if not L.is_floor(pos().x + bok.x, pos().z + bok.z): bok = -bok
@@ -78,7 +79,7 @@ func jump(x: float, z: float, tol := .6, tmax := 3.0, na: Node3D = null) -> void
 		Input.action_release("skok"); stop(); while p().dead: await tick()
 		for i in 4: await tick()
 		if Vector2(pos().x - x, pos().z - z).length() < tol + .25 or na and p().is_on_floor() and absf(pos().y - na.global_position.y) < .3 and Vector2(pos().x - x, pos().z - z).length() < 1.1: return
-		if vzdej and Vector2(pos().x - s.x, pos().z - s.z).length() > 3.0: return
+		if vzdej and (Vector2(pos().x - s.x, pos().z - s.z).length() > 3.0 or att == 3): return
 		if Vector2(pos().x - s.x, pos().z - s.z).length() > 1.2 or pos().y < s.y - .5:
 			if leze: return
 			await go(s.x, s.z)

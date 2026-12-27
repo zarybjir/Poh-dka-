@@ -4,9 +4,10 @@ extends Vec
 ## Vysvobození z role: nitky = počet nitek, na kterých postava visí; strih = přetrhne je mávnutí štětcem; barva = vezme si zpátky svou barvu;
 ## az = podmínka, po které je volná; prines = co se stane, když dostane, co jí Vypravěč napsal chtít (role se jen opakuje); stripek = vzpomínka, kterou pak řekne.
 ## dokresli = klíč z Kresby: než se zbaví role, musí jí děti dokreslit, co Vypravěč vygumoval. pred = věty před kreslením; dil = uzly modelu, které se tím objeví;
-## cepice = čepice, která se tím objeví; po_kresbe = co se stane hned potom; rovnou = na řadu to přijde po prvním mávnutí na nitky; vidi = věty před hádankou.
+## cepice = čepice, která se tím objeví; po_kresbe = co se stane hned potom; rovnou = na řadu to přijde po prvním mávnutí na nitky; vidi = věty před zadáním hry.
 var ceka := false             # na řadě je kreslení
 var hotova := false           # už je dokreslená
+var hraje := false            # zadala hru (zada = věta, hra = příznak, který hru ukončí)
 var _dily := []
 var nit: Nitky
 const SEDA := Color(.74, .73, .74, .86)      # postava bez barvy
@@ -22,7 +23,7 @@ func setup() -> void:
 	if p.has("dil"): rig.set_meta("dil", true); for q in p.dil + p.get("pozdeji", []): var u: Node3D = rig.m.find_child(q, true, false); u.visible = false; if q in p.dil: _dily.append(u)
 	if p.has("chce"): _want()
 	elif p.has("barva"): L.icon(self, p.barva, h + .75).set_meta("bublina", true)
-	elif p.has("hadanka"): L.bubble_icon(self, "?", h + .6)
+	elif p.has("zada"): L.bubble_icon(self, "?", h + .6)
 var _wi: Node3D
 func _want() -> void:
 	_wi = Node3D.new(); add_child(_wi); _wi.position.y = float(p.get("vyska", 1.1)) + .75; var q := Mats.model(p.get("vzor", p.chce)); L.sketchify(q, Color.WHITE); if not p.get("nacrt", false): Mats.apply(q); q = Mats.model(p.get("vzor", p.chce))
@@ -74,9 +75,8 @@ func dokresli() -> void:
 	elif not has_meta("vykric"): set_meta("vykric", true); L.bubble_icon(self, "!", float(p.get("vyska", 1.1)) + .6)
 	_busy = false
 func _po_kresbe() -> void:
-	if not p.has("hadanka"): await _finish(); return
-	if p.has("vidi"): await L.talk(p.vidi, self)
-	if await L.riddle(p.hadanka, self): await _finish()
+	if not p.has("zada"): await _finish(); return
+	await L.talk(p.get("vidi", []) + [p.zada], self); hraje = true; L.set_flag(id + "_hra", true)
 func _finish() -> void:
 	done = true; if _wi: _wi.visible = false
 	for c in get_children(): if c.has_meta("bublina"): c.visible = false
@@ -89,14 +89,15 @@ func _finish() -> void:
 	if p.get("da", "") == "klic": pl().keys += 1; Zvuk.play("klic"); L.fly_to_hud(global_position + Vector3.UP, "klic"); L.hud.refresh()
 	if p.get("da", "") == "pismeno": L.got_letter(p.get("cislo", 0), global_position + Vector3.UP)
 	flag(); await get_tree().create_timer(2.0, false).timeout; if is_instance_valid(rig): rig.pose = p.get("poza", "stoj")
-func can_use(q: Hrac) -> bool: return not _busy and q.held == null and (ceka or p.has("reci") or p.has("hadanka")) and visible
+func can_use(q: Hrac) -> bool: return not _busy and q.held == null and (ceka or p.has("reci")) and visible
 func use(_q: Hrac) -> void:
 	_busy = true
 	if ceka: await dokresli(); return
-	if p.has("hadanka") and not done:
-		if p.has("reci") and not _said: await L.talk(p.reci, self)
-		if p.has("dokresli") and not hotova: _said = true; await dokresli(); return
-		_said = true; var ok: bool = await L.riddle(p.hadanka, self); if ok: await _finish()
+	if p.has("zada") and not done:
+		if hraje: await L.talk([p.zada], self)
+		else:
+			if not _said: await L.talk(p.reci, self)
+			_said = true; await dokresli(); return
 	else: await L.talk(p.po if done and p.has("po") else p.reci, self)
 	if not done: L.set_flag("mluvil", true)
 	_busy = false
@@ -106,9 +107,10 @@ func tick(_dt: float) -> void:
 	if p.has("az") and not done and not _busy and not ceka and L.cond(p.az) and not L.talking:
 		if p.has("dokresli") and not hotova: await dokresli()
 		else: _busy = true; await _finish(); _busy = false
+	if hraje and not done and not _busy and L.cond(p.hra) and not L.talking: hraje = false; _busy = true; await _finish(); _busy = false
 	if ceka and not _busy and near(6.0): L.rada("dok_rada", id)
 	if near(5.0, 3.0) and p.get("otaci", true) and rig.pose != "spi": var d := pl().global_position - global_position; rig.rotation.y = lerp_angle(rig.rotation.y, atan2(d.x, d.z), .06)
 	if p.get("samo", false) and not _said and not ceka and near(3.2) and not _busy and pl().is_on_floor():
 		_said = true; _busy = true; await L.talk(p.reci, self); _busy = false; L.set_flag("mluvil", true)
 		if p.has("dokresli") and not p.has("az"): await dokresli()
-		elif not ["chce", "barva", "az", "strih", "hadanka"].any(func(k): return p.has(k)): flag()
+		elif not ["chce", "barva", "az", "strih", "zada"].any(func(k): return p.has(k)): flag()

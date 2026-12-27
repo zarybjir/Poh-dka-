@@ -1,6 +1,6 @@
 extends Level
-## 2-3: zvonky u hrnečků, stavidla (páky), hádanka, souboj s vodníkem Brčálem.
-var zv: Vec; var pk := []; var zb: Vec; var boss_: Boss; var ky: Vec; var mo: Vec; var ba: Vec; var tr: Vec; var vis: Visici; var vo: SamaVoda
+## 2-3: zvonky u hrnečků, házení žabek, tečka na schovávané, souboj s vodníkem Brčálem.
+var zv: Vec; var zk: Zabky; var zb: Vec; var boss_: Boss; var ky: Vec; var mo: Vec; var ba: Vec; var tr: Vec; var vis: Visici; var vo: SamaVoda
 func build() -> void:
 	title = "Vodníkův dvůr"
 	voda(34, -30, 40, 19, -.6); voda(34, -11, 21, 6, -.6); voda(50, -11, 23, 4, -.6); voda(66, -8, 7, 4, -.6); pole(-4, -3, 14, 6, 0); pole(10, -5, 10, 10, 0); pole(20, -1, 2, 3, 0); pole(22, -5, 12, 10, 0)
@@ -9,13 +9,12 @@ func build() -> void:
 	kruh(62, 0, 5.4, 0); pole(50, -1, 7, 3, 0); pole(67, -1, 6, 3, 0); pole(73, -4, 10, 8, 0)
 	cesta([[-3, 0], [33.5, .5]], 2); cesta([[40, 0], [57, .5]], 2); cesta([[67, .5], [80, .5]], 2); kruh_t(62, 0, 2.2); start(-1, 0)
 	kulisa("mlyn", 28, -10, {"plocha": 5, "h": .5, "toci": "kolo", "osa_toc": Vector3.BACK, "rychlost": .5}); _hrnicky(); kulisa("lampa", 41, -4.4); kulisa("lampa", 49, -4.4); kulisa("studna", 14.5, -8.5, {"plocha": 2.5}); kulisa("chalupa", 78, -9, {"plocha": 4, "h": .5})
-	dej(Napoveda, 8, 0, {"veta": "u23_zvonky", "nez": "mel"}); dej(Napoveda, 24, 0, {"veta": "u23_paky", "nez": "a&!b&c"}); dej(Napoveda, 42, 0, {"veta": "u23_zluta", "nez": "mo"}); dej(Napoveda, 52, .5, {"veta": "u23_boss", "vzdy": true, "nez": "boss"})
+	dej(Napoveda, 8, 0, {"veta": "u23_zvonky", "nez": "mel"}); dej(Napoveda, 42, 0, {"veta": "u23_zluta", "nez": "mo"}); dej(Napoveda, 52, .5, {"veta": "u23_boss", "vzdy": true, "nez": "boss"})
 	zv = dej(Melodie, 15, -3.6, {"model": "zaba", "skupina": "z", "id": "mel", "tony": [[0, 1, 2], [0, 2, 1, 3], [3, 1, 0, 2, 1]]})
 	for i in Hra.diff(3, 4, 4): dej(Zvonek, 12.4 + i * 1.8, 1.8, {"ton": i, "skupina": "z", "model": "zvonek"})
 	dej(Brana, 20.6, .5, {"kdyz": "mel"})
-	# stavidla: obrázek u brány ukazuje, které páky mají být nahoře
-	for i in 3: pk.append(dej(Paka, 25.5 + i * 2.2, -3.4, {"id": ["a", "b", "c"][i], "stav": i == 1 and Game.diff > 0})); dej(Kulisa, 31.6 + i * .8 - .8, -4.2, {"model": ["tvar_hvezda", "tvar_mesic", "tvar_hvezda"][i], "y": 1.6, "meritko": .8, "rot": -45})
-	dej(Kulisa, 31.6, -4.3, {"model": "cedule", "meritko": 1.5, "rot": -20}); dej(Most, 34, 0, {"delka": 6.0, "kdyz": "a&!b&c"})
+	# házení žabek: kamínek doskáče přes vodu ke zvonu a most se zvedne
+	zk = dej(Zabky, 32.8, -2.6, {"id": "zab", "zona": [27, -5, 34, 2], "cil": 40.6}); dej(Most, 34, 0, {"delka": 6.0, "kdyz": "zab"})
 	dej(Kasna, 42.4, -2.8, {}); zb = dej(Npc, 46, -3.4, {"model": "zajic" if false else "zaba", "vyska": .8, "reci": ["zaba_u23"], "samo": true, "id": "zb"}); vo = dej(SamaVoda, 45, 0, {"kdyz": "zb", "id": "had", "zona": [40, -5, 50, 5], "mista": [[41.4, 3.6], [48.8, -3.2], [44.2, .4], [41.2, -1.0], [48.6, 1.6]], "utek": [38.0, 1.5]}); dej(Brana, 50.6, .5, {"kdyz": "had"})
 	ky = dej(Kalisek, 47.4, 3.4, {"barva": "y"}); mo = dej(Nacrt, 45, 6.5, {"barva": "y", "delka": 4.0, "id": "mo"}); voda(45, 5, 4, 4, -.6); pole(49, 5, 3, 3, 0); tr = dej(Truhla, 50.8, 5.8, {"obsah": "pismeno", "cislo": 1})
 	nepritel("kanka", 13, -1); nepritel("letavka", 18, 0, {"od": 1}); nepritel("kanka", 28, 1.5); nepritel("plivnik", 32.5, 3.6, {}); nepritel("pichlous", 26, 3, {"od": 1, "trasa": [[23, 3], [30, 3]]}); nepritel("kalamarnik", 45, 1, {"od": 1}); nepritel("kanka", 44, 2, {"do": 0}); nepritel("letavka", 43, 7, {"od": 2})
@@ -39,8 +38,10 @@ func _process(dt: float) -> void:
 	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(62, 0, 0), 4.4): boss_.begin()
 func solve(b: Bot) -> void:
 	await b.go(10.6, -1.4); await b.melody(zv); await b.flag("mel"); await b.go(19, .5); await b.go(24, 0)
-	await b.at(pk[0], 0, 1.1); if Game.diff > 0: await b.at(pk[1], 0, 1.1)
-	await b.at(pk[2], 0, 1.1); await b.wait(1.5); await b.go(33, -3.4); await b.go(33, 0); await b.go(41, 0); await b.go(42.4, -.6)
+	await b.go(28, -1); await zk.resit(b); await b.wait(1.5); await b.go(33, -3.4); await b.go(33, 0); await b.go(41, 0); await b.go(42.4, -.6)
 	await b.go(47.4, 1); await b.at(ky, 0, -1.1, true); await b.go(43.4, 4); await b.go(43.4, 6.5); await b.brush(45, 6.5); await b.wait(1.2); await b.go(49.6, 6.6); await b.at(tr, 0, 1.2); await b.wait(.8); await b.go(49.6, 6.5); await b.go(43.6, 6.5); await b.go(43.4, 2); await b.go(46, -2.2)
 	await b.flag("zb", 30); await vo.resit(b); await b.until(func(): return not talking, 20.0); await b.go(49, .5); await b.wait(1); await b.go(60, .5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(66, .5); await b.dvere(71, .5); await b.go(74, .5); await b.visi(vis); await b.go(81, -2.4); await b.go(79.6, .5, .8)
 func zk_voda() -> void: set_flag("zb", true); vo._rek = true; vo._kde = player.global_position + Vector3(1.0, 0, .3)
+
+## Zkouška vzhledu: letící žabka.
+func zk_za() -> void: zk._rek = true; zk.use(player)
