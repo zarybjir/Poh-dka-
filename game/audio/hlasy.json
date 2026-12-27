@@ -139,10 +139,6 @@
   "kdo": "jiskra",
   "text": "Sova má hádanku. Zeptej se jí."
  },
- "u13_tvary": {
-  "kdo": "jiskra",
-  "text": "U brány chybí tvary. Najdi je a polož každý na jeho místo."
- },
  "u13_dlazdice": {
   "kdo": "jiskra",
   "text": "Projdi se po všech dlaždicích, ať jsou barevné."
@@ -343,13 +339,9 @@
   "kdo": "jiskra",
   "text": "Musíme nahoru do věže. Modrá pomůže."
  },
- "u52_paprsek": {
-  "kdo": "jiskra",
-  "text": "Natoč zrcadla, ať paprsek doletí ke krystalu."
- },
  "u52_hodiny": {
   "kdo": "jiskra",
-  "text": "Hodiny stojí. Vrať jim ozubená kola."
+  "text": "Poslouchej, kolikrát kukačka zakuká. Pak obří ručičku dotlač na stejné číslo."
  },
  "u52_stonek": {
   "kdo": "jiskra",
@@ -361,7 +353,7 @@
  },
  "u53_pecete": {
   "kdo": "jiskra",
-  "text": "Bránu drží tři pečetě. Písnička, dlaždice a koruna."
+  "text": "Bránu drží tři pečetě. Písnička, loutka a koruna."
  },
  "u53_most": {
   "kdo": "jiskra",
@@ -385,11 +377,11 @@
  },
  "zaba_u23": {
   "kdo": "zaba",
-  "text": "Kvák! Tu ukolébavku si děti broukaly, když nás kreslily. Teď hádej."
+  "text": "Kvák! Tu ukolébavku si děti broukaly, když nás kreslily. A pak si hrály na schovávanou, než ji Vypravěč škrtl. Jedna tečka se pořád schovává. Najdeš ji?"
  },
  "zaba_u23b": {
   "kdo": "zaba",
-  "text": "Kvák! Správně. Jedna prý utekla, a od té doby Brčál zuří."
+  "text": "Kvák! To byla tečka! Jedna prý utekla už dávno, a od té doby Brčál zuří."
  },
  "mysak_1": {
   "kdo": "mysak",
@@ -409,11 +401,11 @@
  },
  "permonik_u33": {
   "kdo": "permonik",
-  "text": "Dál je dračí hnízdo. Projde jen ten, kdo ví, na koho si dát pozor."
+  "text": "Zdař Bůh! Dál je dračí hnízdo. Projde jen ten, kdo mě porazí v kameni, nůžkách a papíru. Vypravěč tu hru škrtl, ale my dole hrajeme pořád."
  },
  "permonik_u33b": {
   "kdo": "permonik",
-  "text": "Tak je to! A Škvárek není zlý. Jenom má taky nitky."
+  "text": "Tak jo, vyhráli jste! A něco vám povím. Škvárek není zlý. Jenom má taky nitky."
  },
  "snehulak_1": {
   "kdo": "snehulak",
@@ -449,11 +441,11 @@
  },
  "sova_u51": {
   "kdo": "sova",
-  "text": "Hú. Zase se potkáváme. Mám pro tebe poslední hádanku."
+  "text": "Hú, zase vy! Vypravěč nám v knihovně škrtl i hru na čepičku. Prý se tu má sedět potichu. Zahrajeme si ji?"
  },
  "sova_ano2": {
   "kdo": "sova",
-  "text": "Hú! Moudrá hlava. Zlaté písmeno je tvoje."
+  "text": "Hú! Tak čepičku máme zpátky. Zlaté písmeno je tvoje."
  },
  "kankal_1": {
   "kdo": "kankal",
@@ -1079,10 +1071,6 @@
   "kdo": "princezna",
   "text": "To srdce nakreslila tatínkovi Anička. Červenou pastelkou, hned na první stránce."
  },
- "had_konec": {
-  "kdo": "sova",
-  "text": "Stojí v každé knize, a nikdo se s ním nechce potkat. Co je to?"
- },
  "st_u51": {
   "kdo": "sova",
   "text": "Když to slovo někdo přečte, kniha se zavře a ono zůstane ve tmě samo. Možná není zlé. Možná se bojí."
@@ -1378,5 +1366,141 @@
  "u22_kola": {
   "kdo": "jiskra",
   "text": "Z vlka je vlak! Jenže nemá kola. Tak mu je nakreslíme."
+ },
+ "voda_0": {
+  "kdo": "jiskra",
+  "text": "Sleduj kruh pod nohama. Modrý je samá voda, červený hoří!"
+ },
+ "voda_1": {
+  "kdo": "zaba",
+  "text": "Samá voda!"
+ },
+ "voda_2": {
+  "kdo": "zaba",
+  "text": "Přihořívá!"
+ },
+ "voda_3": {
+  "kdo": "zaba",
+  "text": "Hoří, hoří!"
+ },
+ "voda_4": {
+  "kdo": "zaba",
+  "text": "Kvák, utekla! Hledej znovu!"
+ },
+ "knp_0": {
+  "kdo": "jiskra",
+  "text": "Podívej se na stín na plátně. Tohle má za zády. Vyber to, co ho porazí!"
+ },
+ "knp_2": {
+  "kdo": "permonik",
+  "text": "Kámen, nůžky, papír, teď!"
+ },
+ "knp_k": {
+  "kdo": "jiskra",
+  "text": "Kámen ztupí nůžky."
+ },
+ "knp_n": {
+  "kdo": "jiskra",
+  "text": "Nůžky přestřihnou papír."
+ },
+ "knp_p": {
+  "kdo": "jiskra",
+  "text": "Papír zabalí kámen."
+ },
+ "knp_ano": {
+  "kdo": "permonik",
+  "text": "Jejda! To byla náhoda. Ještě jednou!"
+ },
+ "knp_posl": {
+  "kdo": "permonik",
+  "text": "Teď už se nedám! Budu si to pořád rozmýšlet."
+ },
+ "knp_ne": {
+  "kdo": "permonik",
+  "text": "Heč, bod pro mě! Zkus to znovu."
+ },
+ "knp_st": {
+  "kdo": "permonik",
+  "text": "Oba stejně! To se nepočítá."
+ },
+ "cap_0": {
+  "kdo": "jiskra",
+  "text": "Sova zavolá barvu a ty se jí honem dotkni, než se kruh zavře!"
+ },
+ "cap_r": {
+  "kdo": "sova",
+  "text": "Čáp ztratil čepičku, měla barvu barvičku… červenou!"
+ },
+ "cap_b": {
+  "kdo": "sova",
+  "text": "Čáp ztratil čepičku, měla barvu barvičku… modrou!"
+ },
+ "cap_y": {
+  "kdo": "sova",
+  "text": "Čáp ztratil čepičku, měla barvu barvičku… žlutou!"
+ },
+ "cap_g": {
+  "kdo": "sova",
+  "text": "Čáp ztratil čepičku, měla barvu barvičku… zelenou!"
+ },
+ "cap_o": {
+  "kdo": "sova",
+  "text": "Čáp ztratil čepičku, měla barvu barvičku… oranžovou!"
+ },
+ "cap_p": {
+  "kdo": "sova",
+  "text": "Čáp ztratil čepičku, měla barvu barvičku… fialovou!"
+ },
+ "cap_mix": {
+  "kdo": "jiskra",
+  "text": "Ta barva tu nikde není! Tak si ji vyrob. Namíchej ji a obarvi bílé klubko."
+ },
+ "cap_ne": {
+  "kdo": "sova",
+  "text": "Klov! To bylo pozdě. Ještě jednou!"
+ },
+ "stop_0": {
+  "kdo": "jiskra",
+  "text": "Houpačky lítají moc rychle. Zazvoň na zvon a čas se zastaví. Jenom si počkej, až budou v řadě!"
+ },
+ "kuk_ne": {
+  "kdo": "jiskra",
+  "text": "Kdepak. Poslouchej ještě jednou a počítej se mnou hvězdičky."
+ },
+ "lout_1": {
+  "kdo": "vypravec",
+  "text": "Loutka dělá jen to, co jí řekne ten, kdo drží nitky."
+ },
+ "lout_2": {
+  "kdo": "jiskra",
+  "text": "Hele, ona dělá všechno po tobě! Choď a skákej a doveď ji na hvězdu."
+ },
+ "lout_3": {
+  "kdo": "jiskra",
+  "text": "Už ji nikdo nedrží. Vidíš, jak tancuje?"
+ },
+ "bab_1": {
+  "kdo": "pernicek",
+  "text": "Kdo je tam? Já nic nevidím! Vypravěč mi zavázal oči, a teď netrefím domů."
+ },
+ "bab_0": {
+  "kdo": "jiskra",
+  "text": "Neboj se, Perníčku! Jde za zvukem. Skoč si a on přijde. Doveď ho domů, ale kolem polevy!"
+ },
+ "bab_kde": {
+  "kdo": "pernicek",
+  "text": "Kdepak jste?"
+ },
+ "bab_mam": {
+  "kdo": "pernicek",
+  "text": "Mám tě! Mám tě!"
+ },
+ "bab_fuj": {
+  "kdo": "pernicek",
+  "text": "Fuj, poleva! Tudy ne."
+ },
+ "bab_2": {
+  "kdo": "pernicek",
+  "text": "Jsem doma! Vidíte, to byla slepá bába. Tu nám Vypravěč taky škrtl."
  }
 }

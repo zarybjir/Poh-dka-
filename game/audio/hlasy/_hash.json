@@ -527,6 +527,30 @@
 "hash": "e4dce7a38bc93864",
 "zdroj": "gemini"
 },
+"knp_0": {
+"cer": 0.0,
+"delka": 6.41,
+"hash": "5cd6e40dcf7333fa",
+"zdroj": "gemini"
+},
+"knp_k": {
+"cer": 0.0,
+"delka": 1.93,
+"hash": "0eef54c94d1c0765",
+"zdroj": "gemini"
+},
+"knp_n": {
+"cer": 0.0,
+"delka": 2.28,
+"hash": "64c82bec87f20622",
+"zdroj": "gemini"
+},
+"knp_p": {
+"cer": 0.0,
+"delka": 1.85,
+"hash": "32d9237a30e715ea",
+"zdroj": "gemini"
+},
 "lava_1": {
 "cer": 0.0,
 "delka": 3.52,
@@ -1953,6 +1977,12 @@
 "cer": 0.0,
 "delka": 3.47,
 "hash": "de026f5593201e96",
+"zdroj": "gemini"
+},
+"voda_0": {
+"cer": 0.0,
+"delka": 5.34,
+"hash": "721679f0caa2edcc",
 "zdroj": "gemini"
 },
 "volni_1": {

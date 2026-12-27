@@ -739,6 +739,20 @@
    ],
    "smycka": false,
    "db": 0
+  },
+  "kukacka": {
+   "varianty": [
+    "efekty/kukacka.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "tik": {
+   "varianty": [
+    "efekty/tik.ogg"
+   ],
+   "smycka": false,
+   "db": 0
   }
  }
 }

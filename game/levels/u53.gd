@@ -1,6 +1,6 @@
 extends Level
-## 5-3: hradby, tři pečeti (melodie, dlaždice, tvar), finále s Kaňkalem a jeho vybarvení.
-var ml: Vec; var pt: Vec; var ko: Vec; var so: Vec; var boss_: Boss; var tr: Vec; var _konec := false; var kon: Konec; var pis := []; var sok := []; var kal := []; var hon_: Vec
+## 5-3: hradby, tři pečeti (melodie, loutkové divadlo, koruna), finále s Kaňkalem a jeho vybarvení.
+var ml: Vec; var lt: Loutka; var ko: Vec; var so: Vec; var boss_: Boss; var tr: Vec; var _konec := false; var kon: Konec; var pis := []; var sok := []; var kal := []; var hon_: Vec
 func build() -> void:
 	title = "Inkoustový trůn"
 	pole(-4, -3, 12, 6, 0); pole(8, -6, 18, 12, 0); pole(26, -1, 2, 3, 0); pole(28, -4, 6, 8, 0); dira(34, -4, 6, 8); pole(40, -4, 6, 8, 0); pole(46, -1, 2, 3, 0)
@@ -12,14 +12,14 @@ func build() -> void:
 	dej(Napoveda, -28.4, .5, {"veta": "kalamar", "nez": "kal1", "r": 2.4}); hon_ = dej(Hon, -33, .5, {"druh": "guma", "trasa": [[-33, .5], [-16, .5], [-3, .5]], "start": [-24.6, .5, 1.6], "rychlost": 3.5, "id": "guma"})
 	for i in 5: kap([[-25 + i * 1.8, .5 + sin(i * 1.4) * 1.1, 0.0], [-13 + i * 1.9, .5 - sin(i * 1.4) * 1.1, 0.0]])
 	dej(Kasna, -1.4, -1.8, {"dosah": 3.2}); kulisa("svicen", -31, -2.4); kulisa("knihy_stoh", -29.4, -2.4) if Mats.has("knihy_stoh") else null
-	_stul(); kulisa("trun", 67.2, 4.4, {"rot": -90}); kulisa("svicen", 9, -5.2); kulisa("svicen", 25, -5.2); kulisa("svicen", 41, -3.4); kulisa("svicen", 45, -3.4); kulisa("svicen", 41, 3.4); kulisa("svicen", 45, 3.4)
+	_stul(); kulisa("trun", 67.2, 4.4, {"rot": -90}); kulisa("svicen", 9, -5.2); kulisa("svicen", 16.4, -5.2); kulisa("svicen", 41, -3.4); kulisa("svicen", 45, -3.4); kulisa("svicen", 41, 3.4); kulisa("svicen", 45, 3.4)
 	dej(Napoveda, 10, .5, {"veta": "u53_pecete", "nez": "mel&dl&ko"}); dej(Napoveda, 31, .5, {"veta": "u53_most", "nez": "p1"}); dej(Napoveda, 48.4, .5, {"veta": "u53_boss", "vzdy": true, "r": 2.6, "nez": "boss"})
 	ml = dej(Melodie, 11, -4.6, {"model": "zaba", "skupina": "z", "id": "mel", "tony": [[0, 1, 2], [0, 2, 1, 3], [0, 2, 3, 1, 0, 3]]}); for i in Hra.diff(3, 4, 4): dej(Zvonek, 9.6 + i * 1.7, -2.4, {"ton": i, "skupina": "z", "model": "zvonek"})
-	pt = dej(Policko, 19.5, -4.5, {"id": "dl", "jeden_tah": true, "mapa": ["S##", "###"] if Game.diff == 0 else ["S###", "####", "#.##"]})
+	_keep_r.append([Vector2(19.4, -4), 3.2]); _keep_r.append([Vector2(22.6, -4), 3.2]); lt = dej(Loutka, 21, -4, {"id": "dl", "zona": [8, -2, 26, 6], "jeviste": [17.4, -5.7, 24.4, -2.5], "start": [18.2, -4.0], "hvezda": [23.7, -4.0], "zrcadlo": Game.diff == 2, "ploty": [[20.0, -5.7, 20.35, -2.5]] if Game.diff < 2 else [[19.6, -5.7, 19.95, -2.5], [22.2, -5.7, 22.5, -2.5]], "kaluze": [[21.6, -5.7, 22.4, -4.3]] if Game.diff == 0 else [[21.5, -5.7, 22.3, -2.5]] if Game.diff == 1 else [[20.6, -5.7, 21.4, -2.5]]})
 	ko = dej(Nosit, 15.5, 7.2, {"model": "koruna"}); so = dej(Sokl, 22, 3.8, {"chce": "koruna", "id": "ko"}); dej(Brana, 26.6, .5, {"kdyz": "mel&dl&ko"})
 	dej(Kalisek, 29.6, -2.8, {"barva": "r"}); dej(Kalisek, 31.4, -2.8, {"barva": "y"}); dej(Kalisek, 33, -2.8, {"barva": "b"}); dej(Nacrt, 33.6, .5, {"barva": "y", "delka": 6.8, "id": "p1"})
 	dvere_spolu(43.5, .5); dej(Kasna, 42.0, -2.0, {"dosah": 3.6}); tr = dej(Truhla, 30.8, 3.2, {"obsah": "pismeno", "cislo": 2})
-	nepritel("kanka", 13, 2); nepritel("letavka", 18, 1); nepritel("kalamarnik", 17, 4, {"od": 1}); nepritel("kanka", 20, 2, {"od": 1}); nepritel("tlustokanka", 23, 0, {"od": 2}); nepritel("letavka", 31, 1, {"od": 1}); nepritel("kanka", 42, 1.4); nepritel("pichlous", 44, 2, {"od": 1, "trasa": [[41, 2], [45, 2]]})
+	nepritel("kanka", 13, 2); nepritel("letavka", 18, 1); nepritel("kalamarnik", 17, 4, {"od": 1}); nepritel("kanka", 10, 4, {"od": 1}); nepritel("letavka", 31, 1, {"od": 1}); nepritel("kanka", 42, 1.4); nepritel("pichlous", 44, 2, {"od": 1, "trasa": [[41, 2], [45, 2]]})
 	rada_kapek(0, .5, 7, .5, 4); rada_kapek(10, .5, 24, .5, 6); rada_kapek(35, .5, 39, .5, 3); rada_kapek(41, .5, 45, .5, 3)
 	dej(Pismeno, 14.6, 6.6, {"cislo": 0}); dej(Pismeno, 24.8, 5.0, {"cislo": 1}); for a in 3: dej(Srdicko, 58 + cos(a * TAU / 3 + 1.0) * 8.6, .5 + sin(a * TAU / 3 + 1.0) * 8.6)
 	for q in [["r", 0.0], ["b", 1.0], ["y", 2.0], ["r", 3.0], ["b", 4.0], ["y", 5.0]]: var a: float = q[1] * TAU / 6 + PI / 6; dej(Kalisek, 58 + cos(a) * 7.0, .5 + sin(a) * 7.0, {"barva": q[0]})
@@ -98,10 +98,7 @@ func _usvit() -> void:
 	for i in 2: Zar.nalad(self, i, {"mlhy": Color(.62, .34, .50), "nahore": Color(.16, .14, .46), "dole": Color(1.0, .62, .44), "mrak": Color(1.0, .66, .56), "druh": 1.0}, 0.0 if i else .01)
 func solve(b: Bot) -> void:
 	await b.go(-28.2, -1.2); await b.use(-27.2, -1.6); await b.go(-26.6, .5); await b.go(-16.4, .5); await b.use(-15.4, -.4); await b.go(-14.4, .5); await b.go(-3, .5)
-	await b.go(9.4, -1); await b.melody(ml); await b.go(16.6, -.5); await b.go(18.2, -4.4)
-	var cs := [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1]] if Game.diff == 0 else [[0, 0], [0, 1], [0, 2]]
-	if Game.diff > 0: cs = [[0, 2], [0, 1], [0, 0], [1, 0], [1, 1], [2, 1], [2, 0], [3, 0], [3, 1], [3, 2], [2, 2]]; await b.go(18.2, -2.4)
-	for q in cs: await b.go(19.5 + q[0], -4.5 + q[1], .15)
+	await b.go(9.4, -1); await b.melody(ml); await b.go(22.0 if Game.diff == 2 else 10.6, .9); await lt.resit(b)
 	await b.flag("dl"); await b.go(17, 1); await b.go(15.5, 3); await b.carry(ko, [[15.5, 4], [19, 3]], so, -1.1, 0.0); await b.flag("ko"); await b.go(20.8, 2.2); await b.go(24.4, 2.4); await b.go(24.8, 4.8); await b.go(25, .5); await b.wait(1); await b.go(30.8, .5); await b.at(tr, 0, -1.2); await b.go(31.4, 0); await b.brush(31.4, -2.8); await b.go(32.2, .5); await b.brush(33.6, .5); await b.flag("p1"); await b.wait(1)
 	await b.go(41.6, .5); await b.dvere(43.5, .5); await b.go(45.6, .5); await b.go(47, .5); await b.wait(.3); await b.until(func(): return get_flag("lou") and not talking, 60.0); await b.go(50.6, .5); await b.boss(boss_, 300.0); await b.until(func(): return kon.bezi, 60.0, "začátek finále"); await b.ruce(kon); await b.until(func(): return sok.size() == 2 and not talking, 60.0, "písmena"); await b.carry(pis[0], [[53, 2.0]], sok[0], -.4, 1.1); await b.carry(pis[1], [[55.4, 1.6]], sok[1], -.4, 1.1); await b.flag("konec", 60); await b.until(func(): return not talking, 30.0); await b.go(58, 2, 1.0); await b.go(59, 4.6, .8)
 ## Zkouška závěru: přeskočí souboj a sama položí obě písmena.
@@ -109,3 +106,4 @@ func zk_konec() -> void:
 	boss_._sh.visible = false; boss_.colorize(); herci["kankal"] = boss_.rig; boss_.rig.global_position = Vector3(68.4, 2.2, -1.0); set_meta("ka_nit", Nitky.na(self, boss_.rig, 3, 15.0, 1.2)); kon.visible = true; kon.enabled = false; cam.odst = 35.0; _pismena(); while sok.size() < 2 or talking: await get_tree().physics_frame
 	zk_poloz()
 func zk_poloz() -> void: for i in 2: sok[i].place(pis[i])
+func zk_lou() -> void: lt._rek = true; lt._rekl = true; lt._q.x = 19.4
