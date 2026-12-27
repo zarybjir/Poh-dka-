@@ -52,6 +52,7 @@ var _shp: CapsuleShape3D
 var _busy := 0.0
 var odraz := 0            # kolikátý odraz od želé po sobě (na zemi se nuluje)
 var odrazu := 0
+var _brzdi := false
 var skl := 0.0             # rychlost skluzu po břiše, 0 = neklouže
 var dlouhy := false        # letí skokem ze skluzu
 var _skl_hit := []
@@ -234,6 +235,8 @@ func _physics_process(dt: float) -> void:
 	var acc := (38.0 if fl else 0.0 if frozen else 20.0)      # kdo při scéně zrovna skáče, doletí
 	ice = fl and L.slippery(global_position)
 	if ice: acc = 5.0 if iv.length() > .1 else 2.2
+	if iv.length() > .1 or not ice or velocity.length() < .3: _brzdi = _brzdi and not fl
+	elif _brzdi: acc = 13.0      # po dlouhém skoku pustil směr: zastaví, nesjede z další hrany
 	if skl > 0.0: hv = dir * skl
 	elif dlouhy and not fl: hv = hv.move_toward((w.normalized() if w.length() > .2 else hv.normalized()) * SKL * .96, 9.0 * dt)
 	else: hv = hv.move_toward(tv + (wind if not fl or wind.length() > 1.0 else Vector3.ZERO), acc * dt)
@@ -251,7 +254,7 @@ func _physics_process(dt: float) -> void:
 		rig.squash(-clampf(-pv * .02, .05, .25)); Zvuk.play("dopad", randf_range(.95, 1.05), -8 if pv > -9 else -3)
 		if pv < -8: L.dust(global_position, 5)
 	if is_on_floor() or _op > 0.0:
-		if dlouhy and _air > .15: dlouhy = false; if (want or Game.mobil) and iv.length() > .1 and L.slippery(global_position): skl = minf(SKL, Vector2(velocity.x, velocity.z).length() + .6); _skl_hit = []
+		if dlouhy and _air > .15: dlouhy = false; _brzdi = iv.length() < .1; if (want or Game.mobil) and iv.length() > .1 and L.slippery(global_position): skl = minf(SKL, Vector2(velocity.x, velocity.z).length() + .6); _skl_hit = []
 		_air = 0.0
 	_push(w, dt, ctl)
 	if ctl:
@@ -509,7 +512,8 @@ func hurt(from: Vector3, dmg := 1) -> void:
 	if held: drop(false)
 	if hearts <= 0: konec()
 func fell() -> void:
-	falls += 1; Zvuk.play("pad")
+	falls += 1; if Game.args.has("bot"): print("res://pad %.0f s  %s" % [L.time, str(global_position.snapped(Vector3.ONE * .1))])
+	Zvuk.play("pad")
 	if um > 0 and inv <= 0.0: hearts -= 1; L.hud.refresh()     # hned po zásahu nebo po návratu pád srdíčko nestojí
 	if hearts <= 0: konec()
 	elif L.parak(self) and not L.vidno(safe) and L.postup(safe) < L.postup(L.parak(self).global_position): za(L.parak(self), false)

@@ -18,6 +18,8 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Úseky s vlastním pohybem světa (24, `scripts/useky.gd`): automat je hraje jako součást úrovní. Prošel všech 15 úrovní na obtížnosti Dobrodružství, většinu i na lehčí a těžší, všechny ve dvou nebo ve třech, a stupeň Nejmenší ve všech světech. Ve více hráčích automat v 5-2 předává barvu kamarádovi přímo, plácnutí samo nezkouší. V 4-3 na nejtěžší obtížnosti ho jednou ze tří pokusů zdržela kutálející se koule.
 - Stupeň Nejmenší: bot, který jen drží směr a neskáče, projde všech 15 úrovní. Nošení na zádech: 1-1, 1-2, 1-3, 2-1, 2-3, 3-3, 4-1, 4-3 ve dvou, 4-3 i ve třech, s různými stupni.
 - Vodítko (`scripts/vodic.gd`): `--bot=u12 --vod` vypíše pořadí kroků, které by Jiskra ukázala, `--vodic=1` ho ukáže hned (pro snímky). Pořadí kroků u nové věci k postupu patří do `KROKY`.
+- Zlatá slova, překlepy, průvodci, velryba: `--volej=zk_zlata`, `--volej=zk_taj --taj=X`, `--pruvodce`, u42 `--volej=zk_vel`, `--obrazovka=slova [--vse]`. Výhled a písmena slov schovaná za terénem hlídá `--bot=uXY --zakryt`, místa pádů vypisuje automat (`res://pad`). Na Pohádce automat projde všech 15 úrovní bez pádu.
+- Víc běhů téhož: `--seed=N`.
 - Dokreslování: `--obrazovka=kresleni` projde čekání postavy, výběr, tah ovladačem i prstem, zavření a uložení vlastní kresby (u11, u12, u13, u31, u41, u43 a volná stránka). Automat v úrovních kreslení přeskakuje.
 - Kamera: `--obrazovka=kamera [--mobil]` (ukázka brány, vyhlídka, rozhovor během nich, páčka mimo střed). Bot s `--ukazky` hraje i s ukázkami bran a vyhlídkami.
 - Záchrana: `--obrazovka=zachrana` (věc puštěná do propasti, scéna uprostřed skoku, výběr po pauze, poškozený postup).

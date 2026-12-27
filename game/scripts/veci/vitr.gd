@@ -10,5 +10,5 @@ func tick(_dt: float) -> void:
 	_p.emitting = o
 	for h in L.hraci:
 		var d := h.global_position - global_position; var ins: bool = o and absf(d.x) < p.w * .5 and absf(d.z) < p.d * .5
-		if ins: h.wind = Vector3(p.sila[0], 0, p.sila[1]) * Hra.diff(.7, 1.0, 1.15); act[h] = true; Zvuk.loop("okoli_led", .8)
+		if ins: h.wind = Vector3(p.sila[0], 0, p.sila[1]) * Hra.diff(.45, 1.0, 1.15); act[h] = true; Zvuk.loop("okoli_led", .8)
 		elif act.has(h): act.erase(h); h.wind = Vector3.ZERO

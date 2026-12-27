@@ -33,12 +33,19 @@ OPRAVY = [[("jiskra", ["u53_pecete", "sk21_3"]), ("jezibaba", ["st_u13", "volni_
 # Postavy, jejichž věty dřív vznikly různými modely a v jedné scéně měnily hlas: všechny jejich věty jednou dávkou. Poslední dávka platí, starší střih přepíše.
 JEDNIM = "zaba jezibaba mysak permonik sova pernicek princezna kankal".split()
 NOVE = [[("jiskra", ["vlak_skok", "obrys_3", "paleta_2", "u21_zaba", "pras_1", "skluz_1", "u42_bedna", "u42_bedna2"])]]
+# Zlatá slova, průvodci, překlepy, velryba a úpravy příběhu. Postavy z JEDNIM je mají ve své celé dávce, jen žába dostane jedinou novou větu zvlášť.
+VLNA = [[("vypravec", "zaver_2 zaver_3 s53_3 bn_2 zl_u43 taj_ryma taj_konev ve_0 ve_4 sk42_3 noc_v pod_v bo_1 ji_6".split())],
+ [("jiskra", "predloha zl_0 zl_u11 zl_u12 zl_u13 zl_u21 zl_u22 zl_u23 zl_u31 zl_u32 zl_u33 zl_u41 zl_u42 zl_u51 zl_u52 zl_u53 ve_1 ve_2 ve_3 ve_5 ve_6".split())],
+ [("jiskra", "u53_boss s53_13 hrave_1 taj_tost taj_vosa taj_zora taj_let taj_sad taj_mouka taj_loutka taj_soda taj_moda taj_kava taj_hlava taj_slava taj_krab sk42_4 pod_jiskra ji_5".split())],
+ [("anicka", [f"{k}_anicka" for k in ("pomoc", "d1", "d2", "d3", "pod")]), ("lucinka", [f"{k}_lucinka" for k in ("pomoc", "d1", "d2", "d3", "pod")])],
+ [("kubik", [f"{k}_kubik" for k in ("pomoc", "d1", "d2", "d3", "pod")]), ("zajic", ["st_u11", "jde_zajic"])],
+ [("snehulak", ["st_u41", "jde_snehulak"]), ("jezek", ["st_u42", "jde_jezek"])], [("zaba", ["jde_zaba"])]]
 DOTOCENE = {"lo_1", "lo_2", "ji_3"}      # přibyly později, vlastní dávka, aby se neposílalo znovu všechno
 def davky():
     v = {k: [i for i, h in H.items() if h["kdo"] == k and i not in HOTOVE] for k in P}; pozd = [i for i in v["vypravec"] if i in DOTOCENE]; v["vypravec"] = [i for i in v["vypravec"] if i not in DOTOCENE]; D = [[("vypravec", pozd)]]
     for k, n in (("vypravec", 2), ("jiskra", 4)): L = v[k]; q = -(-len(L)//n); D += [[(k, L[i:i+q])] for i in range(0, len(L), q)]
     D += [[(k, v[k])] for k in "kankal jezibaba zaba mysak".split()]
-    return D + [[(a, v[a]), (b, v[b])] for a, b in (("sova", "zajic"), ("permonik", "princezna"), ("snehulak", "jezek"), ("medved", "kral_led"), ("drak", "rak"), ("vodnik", "pernicek"))] + DETI + OPRAVY + PRIDANE + [[(k, [i for i, h in H.items() if h["kdo"] == k])] for k in JEDNIM] + NOVE
+    return D + [[(a, v[a]), (b, v[b])] for a, b in (("sova", "zajic"), ("permonik", "princezna"), ("snehulak", "jezek"), ("medved", "kral_led"), ("drak", "rak"), ("vodnik", "pernicek"))] + DETI + OPRAVY + PRIDANE + [[(k, [i for i, h in H.items() if h["kdo"] == k and i != "jde_zaba"])] for k in JEDNIM] + NOVE + VLNA
 def otisk(d): return hashlib.sha1(json.dumps([(P[k][0], [H[i]["text"] for i in L]) for k, L in d]).encode()).hexdigest()[:10]
 def ucet(t=None):
     f = f"{TMP}/ucet.json"; d = json.load(open(f)) if os.path.exists(f) else []

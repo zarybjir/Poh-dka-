@@ -104,7 +104,8 @@ func skluz_tunel() -> void:
 	zem(0, -3, 6, 7); mez(6, 19); zem(6, -1, 14, 3, 0, 1); dej(Tunel, 10.5, .5, 0, {"delka": 3.0, "model": "kmen_tunel"}); zly("kanka", 14.5, .5); zly("kanka", 16.5, .5, 0, {"od": 1}); if G_() == 4: zem(20, -1, 1, 3, 0, 1)
 	oblouk(20, 25, .5, .3, .3, 1.5); zem(25, -3, 7, 7)
 func skluz_let() -> void:
-	zem(0, -4, 4, 9); mez(4, 25, -8.0); zem(4, -1, 7, 3, 0, 1); zem(17, -1, 6, 3, -2.4, 1); zem(29, -4, 8, 9, -4.8); oblouk(11, 17, .5, .4, -2.0, 1.9, 6); oblouk(23, 29, .5, -2.0, -4.4, 1.9, 6); rekni(2.2, "skluz_3", 2.4)
+	zem(0, -4, 4, 9); mez(4, 25, -8.0); zem(4, -1, 7, 3, 0, 1); zem(17, -1, 6, 3, -2.4, 1); if G_() == 4: zem(23, -1, 1, 3, -2.4, 1)
+	zem(29, -4, 8, 9, -4.8); oblouk(11, 17, .5, .4, -2.0, 1.9, 6); oblouk(23, 29, .5, -2.0, -4.4, 1.9, 6); rekni(2.2, "skluz_3", 2.4)
 func skluz_kuzelky() -> void:
 	zem(0, -3, 5, 7); zem(5, -3, 11, 7, 0, 1); for q in [[9, .5], [11, -.5], [11, 1.5], [13, -1.5], [13, .5], [13, 2.5]]: zly("kanka", q[0], q[1])
 	zem(16, -3, 10, 7); rekni(2.8, "skluz_1"); rada_k(6, 15, .5, 5)
@@ -205,7 +206,7 @@ func _hr(a: Array) -> Array: return a if G_() == 5 else a.map(func(q): return q 
 func _r_skluz() -> void: await zkus(3.4, 15, func(): await sklouzni(5.4, [], 15.6), "skluz 1"); await zkus(17.0, 29, func(): await sklouzni(19.0, _hr([24]), 29.6), "skluz 2")
 func _r_skluz_retez() -> void: await zkus(2.0, 35, func(): await sklouzni(4.4, _hr([10, 20, 30]), 35.6), "řetěz skluzů")
 func _r_skluz_tunel() -> void: await zkus(4.6, 25, func(): await sklouzni(7.4, _hr([20]), 25.6), "skluz tunelem")
-func _r_skluz_let() -> void: await zkus(2.0, 17, func(): await sklouzni(5.0, [11], 17.6), "let 1"); await zkus(17.4, 29, func(): await sklouzni(18.4, [23], 29.6), "let 2")
+func _r_skluz_let() -> void: await zkus(2.0, 17, func(): await sklouzni(5.0, [11], 17.6), "let 1"); await zkus(17.4, 29, func(): await sklouzni(20.0, _hr([23]), 29.6), "let 2")
 func _r_skluz_kuzelky() -> void: await zkus(3.4, 16, func(): await sklouzni(5.6, [], 16.6), "kuželky")
 func po_listech(od: int, do_: int, x: float) -> void:
 	for i in range(od, do_ + 1):

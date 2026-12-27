@@ -5,7 +5,7 @@ func build() -> void:
 	title = "Perníková chaloupka"; styl.cesta = "pernik"
 	pole(-4, -3, 14, 6, 0); pole(10, -5, 14, 10, 0); pole(12, -10, 4, 5, 1); pole(20, 5, 4, 4, 0); pole(24, -1, 1, 3, 0)
 	pole(25, -5, 13, 10, 0); pole(38, -1, 1, 3, 0); pole(39, -3, 7, 6, 0); pole(41, -9, 4, 6, 0)
-	voda(41, -17, 4, 8, -.7); pole(41, -12, 1, 1, 0); pole(43, -14, 2, 1, 0)
+	voda(41, -17, 4, 8, -.7); pole(41, -12, 1, 1, 0); pole(43, -14, 2, 1, 0); if Game.diff == 0: pole(42, -16, 2, 1, 0)
 	voda(45, -17, 5, 8, -.7); pole(47, -14, 2, 2, 0); pole(39, -30, 11, 13, 0); pole(50, -25, 1, 3, 0); kruh(60, -23.5, 9.0, 0); pole(69, -25, 9, 4, 0)
 	cesta([[-3, 0], [24, .5], [46, .5]], 2); cesta([[43, 0], [43, -9]], 2); cesta([[43, -17], [44, -23.5], [52, -23.5]], 2); cesta([[68, -23.5], [77, -23.5]], 2)
 	start(-1, 0)
@@ -41,6 +41,7 @@ func solve(b: Bot) -> void:
 	var pt := [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1], [0, 2], [1, 2], [2, 2]] if Game.diff == 0 else [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [1, 2], [2, 2], [2, 3], [3, 3], [3, 2], [3, 1], [2, 1], [2, 0], [3, 0]]
 	if Game.diff > 0: pt = [[1, 0], [0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [1, 2], [2, 2], [2, 3], [3, 3], [3, 2], [3, 1], [2, 1], [2, 0], [3, 0]]; await b.go(30.5, -3)
 	for q in pt: await b.go(29.5 + q[0], -1.5 + q[1], .15)
-	await b.flag("dl"); await b.go(35.4, -3); await b.use(36.6, -3.8); await b.wait(.8); await b.go(37, .5); await b.go(41, 0); await b.go(43, -3); await b.dvere(43, -6); await b.go(41.8, -8.6); await b.jump(41.5, -11.5, .35); await b.jump(43.7, -13.5, .35); await b.jump(43.5, -17.8); await b.go(44, -24.5); await b.go(43.8, -26); await b.flag("jezi"); await b.go(49, -23.5); await b.go(54, -23.5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(67, -23.5); await b.go(70.6, -23.5); await b.wait(.3); await b.until(func(): return jz != null and not talking, 60.0); await b.osvobod(jz); await b.go(74, -23.5, .8)
+	await b.flag("dl"); await b.go(35.4, -3); await b.use(36.6, -3.8); await b.wait(.8); await b.go(37, .5); await b.go(41, 0); await b.go(43, -3); await b.dvere(43, -6); await b.go(41.8, -8.6); await b.jump(41.5, -11.5, .35); await b.jump(43.7, -13.5, .35); if Game.diff == 0: await b.jump(43.1, -15.5, .35)
+	await b.jump(43.5, -17.8); await b.go(44, -24.5); await b.go(43.8, -26); await b.flag("jezi"); await b.go(49, -23.5); await b.go(54, -23.5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(67, -23.5); await b.go(70.6, -23.5); await b.wait(.3); await b.until(func(): return jz != null and not talking, 60.0); await b.osvobod(jz); await b.go(74, -23.5, .8)
 func zk_bab() -> void: sb._rek = true; sb.zvuk(player.global_position)
 func zk_bab2() -> void: sb._rek = true; sb._q = player.global_position + Vector3(-1.2, 0, -.6); sb.rig.rotation.y = .8; sb._stop = 99.0; sb.rig.global_position = sb._q
