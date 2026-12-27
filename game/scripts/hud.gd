@@ -106,7 +106,7 @@ func _process(dt: float) -> void:
 		if _hits[i].t <= 0.0: _hits.remove_at(i)
 	var p := sim.player
 	var sp := p.speed / float(p.stats.get("vmax", 100.0))
-	_spd = lerpf(_spd, clampf(clampf((sp - 0.95) * 1.2, 0.0, 1.0) + (0.35 if p.in_boost and p.boost > 0.0 else 0.0) + 0.45 * sim.rush + 0.55 * smoothstep(230.0, 680.0, p.speed), 0.0, 1.5), 1.0 - exp(-dt * 4.0))
+	_spd = lerpf(_spd, clampf(clampf((sp - 0.95) * 1.2, 0.0, 1.0) + (0.35 if p.boosting else 0.0) + 0.45 * sim.rush + 0.55 * smoothstep(230.0, 680.0, p.speed), 0.0, 1.5), 1.0 - exp(-dt * 4.0))
 	sun_glare(sim.cam, dt)
 	post_mat.set_shader_parameter("black", sim.black)
 	post_mat.set_shader_parameter("red", sim.red)

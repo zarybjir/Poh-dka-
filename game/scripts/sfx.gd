@@ -183,10 +183,10 @@ func engine(a: Aircraft, _dt: float, sim: Seat) -> void:
 	_suf = "" if sim.idx == 0 else "#2"
 	var on := 0.0 if a.gone or a.dead else 1.0
 	var sp: float = a.speed / float(a.stats.vmax)
-	var load_ := a.throttle * 0.75 + sp * 0.25 + (0.28 if a.in_boost and a.boost > 0.0 else 0.0)
+	var load_ := a.throttle * 0.75 + sp * 0.25 + (0.28 if a.boosting else 0.0)
 	var cab := 0.75 if sim.cam_mode == 1 else 1.0
 	if a.stats.get("ring", false):
-		var bk := 1.0 if a.in_boost and a.boost > 0.0 else 0.0
+		var bk := 1.0 if a.boosting else 0.0
 		_loop_vol("engine_ring", on * (0.30 + 0.55 * a.throttle) * cab, 0.62 + 0.42 * a.throttle + 0.22 * minf(sp, 1.4), "Motor")
 		_loop_vol("ring_boost", on * (0.16 * a.throttle + 0.85 * bk) * cab, 0.80 + 0.25 * sp, "Motor")
 	elif a.stats.get("jet", false):
@@ -209,7 +209,7 @@ func engine(a: Aircraft, _dt: float, sim: Seat) -> void:
 	wet = maxf(wet, on * a.mist * (0.10 + 0.22 * sp))
 	if wet > 0.02 or loops.has("rain_loop"): _loop_vol("rain_loop", wet, 1.0 + 0.25 * a.mist)
 	if sim.idx == 0: _enemy_loops(sim.sim)
-	var bo := a.in_boost and a.boost > 0.0 and on > 0.0
+	var bo := a.boosting and on > 0.0
 	if bo != _boost_was.get(_suf, false):
 		_boost_was[_suf] = bo
 		play("boost_on" if bo else "boost_off", -5.0)

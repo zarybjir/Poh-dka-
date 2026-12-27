@@ -110,7 +110,7 @@ func visual(dt: float) -> void:
 		robot.step(dt)
 		return
 	var on := not a.dead
-	var bo := on and a.in_boost and a.boost > 0.0
+	var bo := on and a.boosting
 	var tgt := 1.0 if bo else (0.0 if a.gear and a.gear.ext > 0.05 else 0.42 * smoothstep(300.0, 540.0, a.speed))
 	if bo != _was:
 		_was = bo

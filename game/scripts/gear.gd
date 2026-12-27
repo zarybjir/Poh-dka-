@@ -204,8 +204,8 @@ func roll(dt: float) -> void:
 	var A: float = st.accel
 	var p := a.global_position
 	var vr := v / vs
-	var boosting := a.in_boost and a.boost > 0.0
-	a.boost = maxf(a.boost - dt / float(st.boost_t), 0.0) if boosting else minf(a.boost + dt / (float(st.boost_t) * 3.2), 1.0)
+	a.use_boost(dt)
+	var boosting := a.boosting
 	var thr := (a.throttle * a.throttle * 0.25 + a.throttle * 0.75) * (1.0 + (float(st.get("boost_k", 0.75)) if boosting else 0.0)) * (0.55 + 0.45 * clampf(a.hp / a.max_hp * 1.6, 0.0, 1.0))
 	var acc := A * thr * 1.05 * (1.35 - 0.5 * minf(v / vmax, 2.0)) - A * 0.85 * v * v / (vmax * vmax) * 1.15
 	var grass := not field.deck and absf(field.local(p).z) > field.width * 0.5

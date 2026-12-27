@@ -32,6 +32,8 @@ var town_tex: Texture2D
 var shape_data: PackedByteArray
 var detail_data: PackedByteArray
 
+var vektory := 3 # 1 pohyb mraků pro rekonstrukci obrazu, 2 historie podle nejbližšího okraje; jinak jen pro porovnání v testech
+
 var _rd: RenderingDevice
 var _sh := {}
 var _pipe := {}
@@ -50,6 +52,7 @@ var _size := Vector2i.ZERO
 var _frame := 0
 var _prev_vp := Projection()
 var _hist_ok := false
+var _no_vel: RID # náhrada, když obraz vektory pohybu nemá
 
 func _init() -> void:
 	effect_callback_type = CompositorEffect.EFFECT_CALLBACK_TYPE_PRE_TRANSPARENT
@@ -60,7 +63,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _rd:
 		for d: Dictionary in [_low, _sh]:
 			for v: RID in d.values(): _rd.free_rid(v)
-		for r: RID in [_s_lin, _s_rep, _shape, _detail, _ubo]:
+		for r: RID in [_s_lin, _s_rep, _shape, _detail, _ubo, _no_vel]:
 			if r.is_valid(): _rd.free_rid(r)
 		_veil_n -= 1
 		if _veil_n == 0:
@@ -106,7 +109,8 @@ func _setup() -> void:
 	_s_rep = _rd.sampler_create(ss)
 	_shape = _tex3(shape_data, 128)
 	_detail = _tex3(detail_data, 32)
-	_ubo = _rd.uniform_buffer_create(128 + 16 * 19)
+	_ubo = _rd.uniform_buffer_create(128 + 16 * 20)
+	_no_vel = _mk(1, 1, RenderingDevice.DATA_FORMAT_R16G16_SFLOAT)
 	_veil_n += 1
 	if not _veil.is_valid(): _veil = _mk(480, 300, RenderingDevice.DATA_FORMAT_R16G16_SFLOAT)
 	_show_veil.call_deferred()
@@ -197,6 +201,8 @@ func _render_callback(_type: int, data: RenderData) -> void:
 		bolt.x, bolt.y, bolt.z, bolt.w, expo.x, expo.y, expo.z, expo.w, kind.x, kind.y, kind.z, kind.w])
 	for v: Vector4 in planes: a.append_array([v.x, v.y, v.z, v.w])
 	a.append_array([town.x, town.y, town.z, town.w])
+	var mv := rsb.has_texture(&"render_buffers", &"velocity")
+	a.append_array([1.0 if mv and _hist_ok and vektory & 1 else 0.0, 1.0 if vektory & 2 else 0.0, 0.0, 0.0])
 	_prev_vp = vp
 	var bytes := a.to_byte_array()
 	_rd.buffer_update(_ubo, 0, bytes.size(), bytes)
@@ -212,7 +218,7 @@ func _render_callback(_type: int, data: RenderData) -> void:
 	var gl := Vector2i(ceili(low.x / 8.0), ceili(low.y / 8.0))
 	_pass("march", [_ub(), _us(1, depth, _s_lin), _us(2, _shape, _s_rep), _us(3, _detail, _s_rep), _us(4, we, _s_rep), _us(5, sh, _s_lin), _us(6, bl, _s_rep), _ui(7, _low.col), _ui(8, _low.dep), _us(9, fsh, _s_lin), _us(10, tw, _s_lin)], gl)
 	_pass("temporal", [_ub(), _us(1, _low.col, _s_lin), _us(2, _low.dep, _s_lin), _us(3, hin, _s_lin), _ui(4, hout)], gl)
-	_pass("compose", [_ub(), _us(1, depth, _s_lin), _us(2, hout, _s_lin), _us(3, _low.dep, _s_lin), _ui(4, color)], Vector2i(ceili(full.x / 8.0), ceili(full.y / 8.0)))
+	_pass("compose", [_ub(), _us(1, depth, _s_lin), _us(2, hout, _s_lin), _us(3, _low.dep, _s_lin), _ui(4, color), _ui(5, rsb.get_velocity_layer(0) if mv else _no_vel)], Vector2i(ceili(full.x / 8.0), ceili(full.y / 8.0)))
 	_pass("veil", [_ub(), _us(1, hout, _s_lin), _us(2, _low.dep, _s_lin), _ui(3, _veil)], Vector2i(60, 38))
 	_hist_ok = true
 

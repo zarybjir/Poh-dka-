@@ -217,7 +217,7 @@ func step(dt: float) -> void:
 	t += dt
 	var live := r.a == null or not r.a.dead
 	var strain := 0.0
-	if r.a: strain = maxf(1.0 if r.a.in_boost and r.a.boost > 0.0 else 0.0, smoothstep(7.0, 14.0, absf(r.a.g_load)))
+	if r.a: strain = maxf(1.0 if r.a.boosting else 0.0, smoothstep(7.0, 14.0, absf(r.a.g_load)))
 	_sq = lerpf(_sq, strain, 1.0 - exp(-dt * 6.0))
 	_vel = 0.0
 	var welding := false

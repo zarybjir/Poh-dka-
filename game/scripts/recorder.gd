@@ -78,7 +78,7 @@ func _put(n: Node3D, kind: String) -> void:
 		r[12] = c.in_yaw
 		r[13] = c.throttle
 		r[14] = c.g_load
-		if c.in_boost and c.boost > 0.0: f |= 4
+		if c.boosting: f |= 4
 		if c.smoke_on: f |= 8
 		if c.on_fire: f |= 16
 		r[15] = clampf(c.hp / c.max_hp, 0.0, 1.0)

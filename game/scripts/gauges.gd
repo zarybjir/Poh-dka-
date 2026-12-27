@@ -116,7 +116,7 @@ func update(dt: float) -> void:
 	_put("asi", Vector4(_scale(_ease("asi", kmh, f) / asi_max), 0, 0, 0))
 	_put("alt", Vector4(h / 1000.0 * TAU, h / 10000.0 * TAU, 0, 0))
 	_put("vsi", Vector4(-PI / 2.0 + clampf(_ease("vsi", vs, f * 0.6) / (60.0 if not ft else 120.0), -1.0, 1.0) * 2.75, 0, 0, 0))
-	var thr := 0.0 if p.dead else clampf(0.22 + 0.66 * p.throttle + (0.10 if p.in_boost and p.boost > 0.0 else 0.0), 0.0, 1.0)
+	var thr := 0.0 if p.dead else clampf(0.22 + 0.66 * p.throttle + (0.10 if p.boosting else 0.0), 0.0, 1.0)
 	_put("rpm", Vector4(_scale(_ease("rpm", thr, f * 0.35) + sin(sim.time * 31.0) * 0.0015), 0, 0, 0))
 	var g := _ease("g", p.g_load, f)
 	_gmax = maxf(_gmax, g)

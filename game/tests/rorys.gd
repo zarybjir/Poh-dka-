@@ -79,6 +79,25 @@ func _measure() -> void:
 	ok(top2 * 3.6 > 2400.0, "s posílením %d km/h" % int(top2 * 3.6))
 	ok(boom and p.extra.sweep > 0.98, "překročení rychlosti zvuku, složení křídel %.2f" % p.extra.sweep)
 	p.in_boost = false
+	# tlačítko držené i po vyčerpání: posílení se nesmí přepínat a kamera cukat
+	fly(Vector3(-11000, hi, 0), Vector3.RIGHT, 300.0)
+	p.boost = 0.03
+	var sw := 0
+	var was := true
+	var cuk := 0.0
+	var fo := [st.cam.fov, st.cam.fov]
+	for i in 60 * 3:
+		p.throttle = 1.0
+		p.in_boost = true
+		p.step(1.0 / 60.0)
+		st.render(1.0 / 60.0)
+		if i > 90: cuk = maxf(cuk, absf(st.cam.fov - 2.0 * fo[1] + fo[0]))
+		fo = [fo[1], st.cam.fov]
+		if p.boosting != was: sw += 1
+		was = p.boosting
+	ok(sw == 1 and cuk < 0.05, "vyčerpané posílení: přepnutí %d, cukání záběru %.3f°" % [sw, cuk])
+	p.in_boost = false
+	p.step(1.0 / 60.0)
 	# zatáčka
 	fly(Vector3(0, hi, 0), Vector3.RIGHT, 400.0)
 	p.throttle = 0.6

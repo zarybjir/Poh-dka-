@@ -18,6 +18,10 @@ var in_yaw := 0.0 # + doprava
 var in_boost := false
 var in_brake := false
 var boost := 1.0
+## Posílení právě běží. Po vyčerpání zůstane vypnuté, dokud se tlačítko nepustí; jinak by se zapínalo a vypínalo každý snímek.
+var boosting: bool:
+	get: return in_boost and boost > 0.0 and not _dry
+var _dry := false
 var assist := 1 # 0 bez pomoci, 1 standardní, 2 zjednodušené
 var hp := 100.0
 var max_hp := 100.0
@@ -226,11 +230,7 @@ func step(dt: float) -> void:
 	lift = clampf(lift, -G * gmax * 0.6, G * gmax) * (1.0 - 0.10 * ice)
 	var vmax: float = stats.vmax
 	var A: float = stats.accel
-	var boosting := in_boost and boost > 0.0
-	if boosting:
-		boost = maxf(boost - dt / float(stats.boost_t), 0.0)
-	else:
-		boost = minf(boost + dt / (float(stats.boost_t) * 3.2), 1.0)
+	use_boost(dt)
 	var health := 0.55 + 0.45 * clampf(hp / max_hp * 1.6, 0.0, 1.0)
 	var thr := (throttle * throttle * 0.25 + throttle * 0.75) * (1.0 + (float(stats.get("boost_k", 0.75)) if boosting else 0.0)) * health
 	var thrust := A * thr * (1.35 - 0.5 * minf(speed / vmax, 2.0)) * (0.6 + 0.4 * rho)
@@ -298,6 +298,13 @@ func step(dt: float) -> void:
 	if gear: gear.touch(dt)
 	if stats.get("jet", false) == false and hp < max_hp * 0.35: on_fire = true
 	elif hp < max_hp * 0.3: on_fire = true
+
+func use_boost(dt: float) -> void:
+	if not in_boost: _dry = false
+	if boosting:
+		boost = maxf(boost - dt / float(stats.boost_t), 0.0)
+		_dry = boost <= 0.0
+	else: boost = minf(boost + dt / (float(stats.boost_t) * 3.2), 1.0)
 
 func _assist(b: Basis) -> Vector3:
 	var p := in_pitch
@@ -402,7 +409,7 @@ func _trails(dt: float) -> void:
 			t.setup(sim.world, Color(1, 1, 1, 0.42), 0.06, 0.22, 1.1)
 			vapors.append(t)
 	var amt := absf(g_load) > 3.8 and speed > 60.0 and not dead
-	if extra and in_boost and boost > 0.0 and not dead: amt = true
+	if extra and boosting and not dead: amt = true
 	for i in vapors.size():
 		vapors[i].feed(tips[i].global_position, amt, dt)
 

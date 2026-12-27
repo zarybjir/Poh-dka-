@@ -524,7 +524,7 @@ func _camera(dt: float) -> void:
 	var b := Basis(_cam_rot)
 	var L: float = player.stats.get("length", 9.0)
 	var sp := clampf(player.speed / float(player.stats.vmax), 0.0, 1.6)
-	var bo := player.in_boost and player.boost > 0.0
+	var bo := player.boosting
 	var hs := smoothstep(230.0, 700.0, player.speed)
 	# zrychlení kameru na okamžik odsune, brzdění ji přitáhne
 	var acc := (player.speed - _v0) / maxf(dt, 0.001) if dt > 0.0 else 0.0

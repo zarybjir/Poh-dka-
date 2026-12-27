@@ -26,6 +26,7 @@ layout(set = 0, binding = 0, std140) uniform U {
 	vec4 kind;      // 0 kupa .. 1 souvislá vrstva, prosvětlení mlhy mezi kamerou a letadlem, délka letadla, je kamera v mraku
 	vec4 pl[6];     // dvě letadla: poloha a poloviční rozpětí, osa křídel, osa trupu a poloviční délka
 	vec4 town;      // noční svit města do mraků: barva, síla
+	vec4 pohyb;     // zapisovat vektory pohybu mraků, historie podle nejbližšího okraje
 } u;
 #include "atmo.gdshaderinc"
 
@@ -221,6 +222,7 @@ void main() {
 		bool in_layer = ta <= 0.0;
 		float ovc = clamp(u.misc.w, 0.0, 1.0);
 		int empty = 0;
+		float hop_l = 0.0;
 		if (in_layer) t = 4.0 + 5.0 * bn;
 		for (int i = 0; i < N * 2 + (in_layer ? 24 : 0); i++) {
 			if (t > tb || ct < 0.015) break;
@@ -231,8 +233,9 @@ void main() {
 			float d = density(p, inside && t < 18000.0, t);
 			if (!inside) {
 				// hledání mraku dlouhým krokem, po nálezu návrat zpět
-				if (d > 0.0) { inside = true; empty = 0; t = max(t - hop * 0.5, 2.0); continue; }
-				t += hop;
+				if (d > 0.0) { inside = true; empty = 0; t = max(t - hop_l * 0.9, 2.0); continue; }
+				hop_l = hop * (0.75 + 0.5 * fract(bn + float(i) * 0.7548777));
+				t += hop_l;
 				continue;
 			}
 			d *= mix(u.kind.y, 1.0, smoothstep(u.kind.z, u.kind.z * 3.5 + 20.0, t));
@@ -300,18 +303,20 @@ void main() {
 	vec4 cur = texelFetch(cur_tex, id, 0);
 	vec2 dp = texelFetch(dep_tex, id, 0).rg;
 	// okolí jen v podobné vzdálenosti, aby se u obrysu letadla nemíchala historie mraku před ním a za ním
-	vec4 m1 = cur, m2 = cur * cur; float mw = 1.0;
+	vec4 m1 = cur, m2 = cur * cur; float mw = 1.0, zc = dp.y;
 	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
 		if (x == 0 && y == 0) continue;
 		ivec2 n = clamp(id + ivec2(x, y), ivec2(0), sz - 1);
 		float w = 0.002 / (0.002 + max(abs(texelFetch(dep_tex, n, 0).r - dp.x) / max(min(dp.x, 60000.0), 1.0) - 0.25, 0.0));
 		vec4 s = texelFetch(cur_tex, n, 0);
 		m1 += s * w; m2 += s * s * w; mw += w;
+		// okraj mraku se posouvá s mrakem, ne s oblohou za ním
+		if (w > 0.5 && u.pohyb.y > 0.5) zc = min(zc, texelFetch(dep_tex, n, 0).g);
 	}
 	m1 /= mw; m2 /= mw;
 	vec4 sg = sqrt(max(m2 - m1 * m1, vec4(0.0)));
 	vec3 rv = ray_dir(uv);
-	vec3 wp = u.cam[3].xyz + mat3(u.cam) * normalize(rv) * min(dp.y, 60000.0);
+	vec3 wp = u.cam[3].xyz + mat3(u.cam) * normalize(rv) * min(zc, 60000.0);
 	vec4 pc = u.prev_vp * vec4(wp, 1.0);
 	vec4 o = cur;
 	if (u.misc.z > 0.5 && pc.w > 0.0) {
@@ -331,6 +336,7 @@ layout(set = 0, binding = 1) uniform sampler2D depth_tex;
 layout(set = 0, binding = 2) uniform sampler2D low_tex;
 layout(set = 0, binding = 3) uniform sampler2D dep_tex;
 layout(set = 0, binding = 4, rgba16f) uniform image2D color;
+layout(set = 0, binding = 5, rg16f) uniform writeonly image2D vel_img;
 void main() {
 	ivec2 id = ivec2(gl_GlobalInvocationID.xy);
 	if (id.x >= int(u.res.z) || id.y >= int(u.res.w)) return;
@@ -352,6 +358,15 @@ void main() {
 		near = min(near, abs(zz - z) / max(min(z, 60000.0), 1.0));
 	}
 	s /= ws;
+	if (u.pohyb.x > 0.5 && z > 250.0) {
+		// Rekonstrukce obrazu by jinak brala mrak za nehybnou oblohu nebo krajinu za ním a při rychlém letu by problikával.
+		float zc = 1e6;
+		for (int k = 0; k < 4; k++) zc = min(zc, texelFetch(dep_tex, clamp(b + ivec2(k & 1, k >> 1), ivec2(0), sz - 1), 0).g);
+		if (zc < 45000.0 && zc < z * 0.85 && s.a < (d <= 0.0 ? 0.9 : 0.5)) {
+			vec4 pc = u.prev_vp * vec4(u.cam[3].xyz + mat3(u.cam) * normalize(ray_dir(uv)) * zc, 1.0);
+			if (pc.w > 0.0) imageStore(vel_img, id, vec4(pc.xy / pc.w * vec2(0.5, -0.5) + 0.5 - uv, 0.0, 0.0));
+		}
+	}
 	if (near > 0.4) {
 		// tenký předmět nebo mezera u obrysu: vzorek ve stejné vzdálenosti se hledá v širším okolí
 		vec4 e = vec4(0.0); float we = 0.0, zf = 0.0, tf = 1.0; vec4 sf = s;
