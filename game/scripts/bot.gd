@@ -47,7 +47,7 @@ func go(x: float, z: float, tol := .22, tmax := 14.0) -> void:
 		if p().ice: _move(((d * 1.7).limit_length(3.6) - p().velocity * Vector3(1, 0, 1)).limit_length(1.0))     # na ledě brzdí předem
 		else: _move(d.normalized() * s)
 		await tick(); t += get_physics_process_delta_time(); stuck = stuck + 1 if pos().distance_to(last) < .004 else 0.0; last = pos()
-		if stuck > (60.0 if p().ice else 24.0):
+		if stuck > (260.0 if p().ice else 24.0):
 			stuck = 0.0; var bok := Vector3(-d.z, 0, d.x).normalized()
 			if not L.is_floor(pos().x + bok.x, pos().z + bok.z): bok = -bok
 			_move(bok); for i in 22: await tick()      # stojí o překážku: ukročí stranou
@@ -202,7 +202,7 @@ func namichej(c: String, zbyva := 2) -> void:
 	var bo := .8 if L.is_floor(m.x + 1.4, m.y) else -.8; stin().posli(h, m.x + bo, m.y); await go(m.x, m.y); await until(func(): return stin().hotov(h), 15.0, "sraz")
 	for i in 3: if not p().ma(c): await tap("pouzit"); await wait(.5)
 	stin().volno(h)
-	if not p().ma(c) and not h.ma(z[1]) and zbyva > 0: await wait(1.0); await namichej(c, zbyva - 1); return      # druhý si mezitím při boji namočil štětec jinam
+	if not p().ma(c) and zbyva > 0: await wait(1.0); await namichej(c, zbyva - 1); return      # druhý si mezitím při boji namočil štětec jinam
 	if not p().ma(c): bad("plácnutí %s: %s a %s, druhý %s, vzdál %.1f" % [c, p().zas, h.zas, h.global_position, p().global_position.distance_to(h.global_position)])
 	else: await vyber(c)
 ## Přestřihne postavě nitky nebo jí vrátí barvu a počká, až domluví.
@@ -349,7 +349,7 @@ func release() -> void: for a in ["vlevo", "vpravo", "nahoru", "dolu", "skok", "
 func boss(b: Boss, tmax := 240.0) -> void:
 	if fail != "": return
 	var t0 := L.time
-	while is_instance_valid(b) and not b.dead:
+	while fail == "" and is_instance_valid(b) and not b.dead:
 		if L.time - t0 > tmax: bad("boss"); return
 		if p().dead or p().frozen: await tick(); continue
 		var out := (b.c - pos()) * Vector3(1, 0, 1)

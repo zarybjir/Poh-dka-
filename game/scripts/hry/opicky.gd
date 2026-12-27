@@ -71,7 +71,7 @@ func tick(dt: float) -> void:
 			for k in u:
 				if u[k] and not _byl.get(k, false):
 					_stin(k); _t = 9.0
-					if k == _rada_[_i]: _i += 1; Zvuk.play("spravne", .9 + _i * .1, -3); L.burst(h.global_position + Vector3.UP, Color(1, .85, .4), 8, "hvezda")
+					if k == _rada_[_i] or h.um < 0: _i += 1; Zvuk.play("spravne", .9 + _i * .1, -3); L.burst(h.global_position + Vector3.UP, Color(1, .85, .4), 8, "hvezda")
 					else: _byl = u; _st = "cekej"; _spatne(); return
 					if _i >= _rada_.size(): _st = "cekej"; _dobre(); return
 			_byl = u; if _t <= 0.0: _ukaz()

@@ -59,8 +59,29 @@ Každá postava přišla o věc, kterou jí kdysi někdo z dětí nakreslil. Nit
 Tentýž druh úkolu se vrací, jen když v něm přibyl nový nápad.
 - Zvonky: 1-2 (naučit se), 2-3 (žabí ukolébavka), 5-3 (tatáž ukolébavka jako pečeť, tentokrát ji děti znají). Ve 4-2 už nejsou, dál pustí ježek, kterému se vrátí barva jablek.
 - Páky podle obrázků: jen 2-3. Ve 3-2 je místo nich barevné světlo.
+- Kamenná bedna na desku: jen 4-2 a pod horu ve 3-1.
+- Tvary a kvízy s výběrem ze tří obrázků: nikde. Místo nich jsou hry ze dvorka (níže).
 - Bedna do vody: jen 1-2. Ve 2-2 se přes vodu kreslí.
 - Obří ruka: jen 1-2. V 5-1 se místo ní hraje Cukr, káva, limonáda.
+
+## Hry ze dvorka
+Vypravěč je z knihy vyškrtl, protože „do pohádky nepatří“. Postavy je hrají dál a děti je s nimi vracejí. Hraje se celým tělem: běháním, skokem, dřepem, štětcem, nikdy výběrem z nabídky. Základ je `scripts/hry/hricka.gd`.
+
+| Úroveň | Hra | S kým | Co dítě dělá | Nahradila |
+|---|---|---|---|---|
+| 1-3 | Slepá bába | Perníček | skáče a mává, Perníček se zavázanýma očima jde za zvukem; dovést ho domů kolem kaluží polevy | tvary na podstavcích |
+| 2-2 | Škatulata, hejbejte se | mlýnské myšky | běhá za hudby, po ztichnutí si stoupne na volné kolo | řadu tvarů |
+| 2-3 | Samá voda, přihořívá, hoří | žába | hledá schovanou tečku, kruh pod nohama mění barvu | kvíz |
+| 3-1 | Na opičky | vlastní stín | opakuje po stínu skok, dřep a mávnutí | dvě bedny na desky |
+| 3-3 | Kámen, nůžky, papír | permoník | vybere věc rukou, stín na plachtě prozradí, co má soupeř | kvíz |
+| 4-3 | Koulovačka | sněhuláci a princezna | nabírá sníh a hází po těch, kdo vykukují; pravá koruna hřeje | výběr koruny ze tří |
+| 5-1 | Čáp ztratil čepičku | sova | dotkne se zavolané barvy včas, chybějící si namíchá | kvíz a druhé barevné dveře |
+| 5-2 | Houpačky a zvon | – | zazvoní a čas se zastaví, jen je třeba počkat, až budou houpačky v řadě | zrcadla |
+| 5-2 | Kukačkové hodiny | kukačka | spočítá zakukání a dotlačí obří ručičku | ozubená kola |
+| 5-3 | Loutkové divadlo | loutka | vede loutku vlastní chůzí a skoky | pečeť s dlaždicemi |
+
+- Prohra nic nebere, kolo se jen zopakuje. Nejmenšímu se ve škatulatech kolo nepočítá a sněhuláci na něj neházejí.
+- Ve více hráčích hrají všichni, kdo jsou v místnosti. Na opičky předvádí ten, kdo stojí ve světle.
 
 ## Rady
 Jiskra na sebe čeká: další rada zazní, až domluví předchozí (`Level.ticho()`). Větu, která navazuje na událost, pouští `jiskra_pak()`.

@@ -40,6 +40,7 @@ func tick(dt: float) -> void:
 		var n: bool = h.is_on_floor(); if n and _nad.get(h, false): zvuk(h.global_position); Zvuk.play("dopad", .9)
 		_nad[h] = not n; var s: bool = h._swing > 0; if s and not _mav.get(h, false): zvuk(h.global_position)
 		_mav[h] = s
+		if h.um < 0 and n and _q.distance_to(h.global_position) > 1.1 and fmod(t, 1.3) < dt: zvuk(h.global_position)      # nejmenším stačí chodit, slyší jejich kroky
 	_stop -= dt; if _stop > 0.0: rig.speed = 0.0; return
 	_ticho += dt; var d := _kam - _q; d.y = 0
 	if _jde and d.length() > .12:
@@ -63,6 +64,7 @@ func resit(b: Bot) -> void:
 	for q in p.cesta:
 		if hotovo or b.fail != "": break
 		var o := Vector3(q[0], 0, q[1])
+		if b.p().um < 0: await b.go(q[0], q[1], .4); await b.until(func(): return hotovo or _stop <= 0.0 and Vector2(_q.x - q[0], _q.z - q[1]).length() < 1.5, 16.0, "Perníček dojde za nejmenším"); continue
 		for i in 3:
 			await b.go(q[0], q[1], .3); await b.jump(q[0], q[1], .5); await b.go(q[2][0], q[2][1], .4); await b.until(func(): return hotovo or not _jde and _stop <= 0.0, 14.0, "Perníček dojde"); await b.wait(.2)
 			if hotovo or o.distance_to(Vector3(_q.x, 0, _q.z)) < 1.2: break
