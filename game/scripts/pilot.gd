@@ -236,5 +236,6 @@ func _shoot(dir: Vector3, dt: float) -> void:
 			o = a.guns[_gun].global_position
 		var sp := lerpf(0.012, 0.005, skill)
 		var d := (a.fwd().lerp(dir, 0.75) + Vector3(randf_range(-sp, sp), randf_range(-sp, sp), randf_range(-sp, sp))).normalized()
-		sim.combat.fire(o, a.vel + d * float(a.stats.get("bullet_v", 850.0)), a.team, a.stats.get("dmg", 3.0), a)
-	sim.gun_sound(a)
+		sim.combat.fire(o, a.vel + d * float(a.stats.get("bullet_v", 850.0)), a.team, a.stats.get("dmg", 3.0), a, 1.6, a.stats.get("laser", false))
+		if a.stats.get("laser", false): Sfx.play3d("laser_shot", o)
+	if not a.stats.get("laser", false): sim.gun_sound(a)

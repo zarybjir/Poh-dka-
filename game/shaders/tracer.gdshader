@@ -7,7 +7,7 @@ void vertex() {
 	float dist = distance(CAMERA_POSITION_WORLD, o);
 	vec3 s = normalize(cross(d, CAMERA_POSITION_WORLD - o) + vec3(1e-4));
 	bool laser = COLOR.a < 0.5;
-	float w = laser ? max(0.30, dist * 0.0030) : max(0.09, dist * 0.0011);
+	float w = laser ? max(0.42, dist * 0.0052) : max(0.09, dist * 0.0011);
 	vec3 p = o + d * VERTEX.y + s * VERTEX.x * w * 2.0;
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(p, 1.0);
 	c = COLOR;
@@ -18,7 +18,7 @@ void fragment() {
 		// laser: bílé jádro, barevná záře a měkké konce
 		float x = abs(UV.x * 2.0 - 1.0);
 		float k = smoothstep(0.0, 0.03, UV.y) * smoothstep(1.0, 0.55, UV.y);
-		ALBEDO = (vec3(0.85, 1.0, 1.0) * smoothstep(0.34, 0.12, x) * 26.0 + c.rgb * (pow(1.0 - x, 2.2) * 11.0)) * k;
+		ALBEDO = (vec3(0.85, 1.0, 1.0) * smoothstep(0.26, 0.08, x) * 34.0 + c.rgb * (pow(1.0 - x, 2.6) * 22.0)) * k;
 	} else {
 	float e = 1.0 - abs(UV.x * 2.0 - 1.0);
 	float l = smoothstep(1.0, 0.0, UV.y) * smoothstep(0.0, 0.08, UV.y);

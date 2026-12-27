@@ -149,7 +149,13 @@ func begin() -> void:
 	gauges.update(0.0) # ciferníky se vykreslí už při načítání
 
 func control(dt: float) -> void:
-	if bot: bot.control(dt)
+	if bot:
+		bot.control(dt)
+		if player.extra: # autopilot neumí trať nadzvukovou rychlostí
+			player.in_boost = false
+			var lim := 105.0 if world.region.city else 135.0
+			if player.speed > lim: player.throttle = 0.0
+			player.in_brake = player.in_brake or player.speed > lim * 1.2
 	else: _input_player(dt)
 
 func tick(h: float, p0: Vector3) -> void:
@@ -201,7 +207,7 @@ func fire_guns(on: bool, dt: float) -> void:
 	_gun_acc += float(player.stats.rof) * dt
 	var bv: float = player.stats.bullet_v
 	var laser: bool = player.stats.get("laser", false)
-	while _gun_acc >= 1.0:
+	while _gun_acc >= (2.0 if laser and _gun_i % 2 == 0 else 1.0): # lasery střílejí v páru
 		_gun_acc -= 1.0
 		var g := player.guns.size()
 		var o := player.global_transform * Vector3(2.0 if _gun_i % 2 else -2.0, -0.3, -2.0)
@@ -223,7 +229,7 @@ func fire_guns(on: bool, dt: float) -> void:
 			if ang < cone and cone > 0.0: dir = dir.slerp(want, 0.85)
 		dir = (dir + Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * (0.0005 if laser else 0.0018)).normalized()
 		combat.fire(o, player.vel + dir * bv, team, player.stats.dmg, player, 1.6, laser)
-		if laser: Sfx.laser(idx)
+		if laser and _gun_i % 2 == 0: Sfx.laser(idx)
 	_buzz(0.12, 0.25, 0.06)
 	shake = maxf(shake, 0.06)
 

@@ -219,7 +219,7 @@ func draw_tracers() -> void:
 			var o: Node3D = bo[i] if is_instance_valid(bo[i]) else null
 			var ln := BEAM if o == null else clampf((bp[i] - o.global_position).dot(d) - 4.0, 1.0, BEAM)
 			mm.set_instance_transform(i, Transform3D(Basis(Vector3(1, 0, 0), d * ln, Vector3(0, 0, 1)), bp[i] - d * ln * 0.5))
-			mm.set_instance_color(i, Color(0.10, 0.85, 1.0, 0.0)) # nulové krytí = vzhled paprsku
+			mm.set_instance_color(i, Color(0.04, 0.62, 1.0, 0.0) if bt[i] == 0 else Color(1.0, 0.22, 0.04, 0.0)) # nulové krytí = vzhled paprsku
 			continue
 		# osa Y = směr, zbytek dopočítá shader
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3(1, 0, 0), d * 9.0, Vector3(0, 0, 1)), bp[i]))

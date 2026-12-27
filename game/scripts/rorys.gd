@@ -133,13 +133,13 @@ func visual(dt: float) -> void:
 			var s := a.sim.seat_of(a)
 			if s: s.add_shake(0.75)
 	elif m < 0.96: _super = false
-	_pop = maxf(_pop - dt * 2.2, 0.0)
+	_pop = maxf(_pop - dt * 2.8, 0.0)
 	var k := smoothstep(0.93, 0.99, m) * (1.0 - smoothstep(1.02, 1.10, m)) if on else 0.0
-	k = maxf(k, _pop * _pop * 0.8)
+	k = maxf(k, _pop * _pop * 0.6)
 	_cone.visible = k > 0.01
 	if _cone.visible:
 		_cm.set_shader_parameter("k", k)
-		_cm.set_shader_parameter("rozpeti", 1.0 + (1.0 - _pop) * 0.9 if _pop > 0.0 else lerpf(0.75, 1.0, k))
+		_cm.set_shader_parameter("rozpeti", 1.0 + (1.0 - _pop) * 0.6 if _pop > 0.0 else lerpf(0.75, 1.0, k))
 	robot.step(dt)
 
 func _glow(k: float) -> void:
