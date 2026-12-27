@@ -9,7 +9,7 @@ func build() -> void:
 	pole(125, -4, 8, 8, -1.8); dira(133, -7, 28, 15); pole(161, -4, 8, 8, 3)      # molo, moře pro velrybu a břeh, kam ji gejzír dopraví
 	for q in [[41, -6, 2, 6], [45, 0, 2, 6], [49, -6, 2, 7], [53, 1, 1, 5]]: dira(q[0], q[1], q[2], q[3])
 	if Game.diff > 0: dira(43, 3, 2, 2)
-	cesta([[-3, .5], [6, .5]], 2, 2); cesta([[17, .5], [19, .5]], 2, 2); cesta([[30, .5], [38, .5]], 2, 2); cesta([[56, .5], [65, .5]], 2, 2); cesta([[65, .5], [118, .5]], 2, 2); cesta([[161, .5], [167, .5]], 2, 2); start(-1, .5)
+	cesta([[-3, .5], [6, .5]], 2, 2); cesta([[17, .5], [19, .5]], 2, 2); cesta([[30, .5], [38, .5]], 2, 2); cesta([[56, .5], [65, .5]], 2, 2); cesta([[65, .5], [118, .5]], 2, 2); cesta([[125, .5], [133, .5]], 2, 2); cesta([[129, .5], [129, 2.4]], 2, 2); cesta([[161, .5], [167, .5]], 2, 2); start(-1, .5)
 	styl.mlha_y = -8.0; styl.okoli_blizko = 2; VelrybiOcas.more(self, -2.7)
 	# dominanta: velryba pod ledem; ocas se vynoří ze zamrzlého moře hned na začátku
 	vyhled(-.5, .5, 5.6, {"sklon": 7, "odstup": 34, "zdvih": 4.4, "volno": 12, "klin": 32, "amp": .7, "hory_od": 1}); VelrybiOcas.new(self, obr("ocas_velryby", -.5, .5, 1.0, 20.0, -2.8, 1.25), obr("ledove_kry", -.5, .5, 1.0, 20.0, -2.7, 1.3)); Svetla.polarni(self, Svetla.bod(-.5, 2.0, .5, 8, 80), 90.0, 20.0, Color(.15, .9, .8), Color(.35, .3, 1.0), .7)
@@ -34,7 +34,7 @@ func build() -> void:
 	ob1 = dej(Obrys, 89.4, 1.6, {"id": "ob1"}); dk.append(dej(Deska, 94.4, -2.4, {"id": "g1", "odstin": "b9b0ff"})); dej(Brana, 98.5, .5, {"kdyz": "g1", "natrvalo": false})
 	ob2 = dej(Obrys, 101.4, 2.4, {"id": "ob2"}); dk.append(dej(Deska, 105, -3.6, {"id": "g2", "odstin": "b9b0ff"})); dej(Brana, 113.5, .5, {"kdyz": "g2" if Game.diff == 0 else "g2&g3", "natrvalo": false}); dej(Deska, 110.5, 2.5, {"id": "g3", "jen_bedna": Game.diff > 0, "drzi": Game.diff == 0}); b9 = dej(Bedna, 106.5, 2.5, {"od": 1}); rada_kapek(87, .5, 97, .5, 5); rada_kapek(100, .5, 112, .5, 5); dej(Srdicko, 112, -4)
 	# velryba: z ryby bude velryba a převeze děti přes moře, kam Vypravěč žádnou cestu nenapsal
-	ryb = dej(Slovo, 128.4, -2.4, {"slovo": "RYBA", "cil": "VELRYBA", "kus": "VEL", "id": "vel", "vec": [6.0, 0, 2.0], "pis": [0, 2.3, 0], "tajne": {"M": ["RÝMA", Taj.ryma.bind(self)]}}); pv = dej(Nosit, 126.4, 2.4, {"model": "pismeno_VEL", "odstin": "ffd23a"}); dej(Nosit, 131.4, 3.0, {"model": "pismeno_M", "odstin": "ff7a4d"}); dej(Napoveda, 127.6, .5, {"veta": "ve_2", "nez": "vel", "r": 3.0, "vzdy": true})
+	ryb = dej(Slovo, 128.4, -2.4, {"slovo": "RYBA", "cil": "VELRYBA", "kus": "VEL", "id": "vel", "vec": [6.0, 0, 2.0], "pis": [0, 2.3, 0], "tajne": {"M": ["RÝMA", Taj.ryma.bind(self)]}}); pv = dej(Nosit, 129.0, 1.8, {"model": "pismeno_VEL", "odstin": "ffd23a"}); dej(Nosit, 131.4, 3.0, {"model": "pismeno_M", "odstin": "ff7a4d"}); dej(Napoveda, 127.6, .5, {"veta": "ve_2", "nez": "vel", "r": 3.0, "vzdy": true})
 	vel = dej(Velryba, 135.8, .5, {"y": -1.8, "kdyz": "vel", "id": "plavba", "kam": [157.0, .5], "breh": [163.2, .5], "vety": [[.12, "ve_4"], [.45, "ve_5"]]}); for i in 9: kap([[139.0 + i * 2.0, .5 + sin(i * .9) * .9, -1.5 + (.9 if i % 3 == 1 else 0.0)]])
 	for q in [[139.5, -6.6, .7, 1], [148.0, 7.2, .9, 0], [154.0, -7.4, .8, 0]]: var l1 := Mats.model("ledove_kry", true); ter.add_child(l1); l1.position = Vector3(q[0], -2.75, q[1]); l1.scale = Vector3(q[2], .45, q[2]); l1.rotation.y = q[0]
 	dej(Vitr, 47, .5, {"w": 18.0, "d": 12.0, "sila": [0, 0.8], "strida": [2.0, 2.6], "kdyz": "vanice"}); dej(Vitr, 100, .5, {"w": 26.0, "d": 9.0, "sila": [0, .8], "strida": [2.0, 3.0], "kdyz": "vanice"})
@@ -42,7 +42,7 @@ func _kamen(x: float, z: float) -> void: dej(Kulisa, x, z, {"model": "skala_snih
 func _process(dt: float) -> void:
 	super(dt)
 	if not _oc and player and u(Vector3(-1.5, 0, .5), 2.2) and ticho(): _oc = true; _ocas()
-	if not _sk and player and u(Vector3(36, 0, .5), 1.5) and not talking: _sk = true; Pribeh.prepis(self, Vector3(44, .5, 0), Vector3(39.5, 0, -1.6), "sk42_1", "sk42_2", _vanice)
+	if not _sk and player and u(Vector3(36, 0, .5), 1.5) and not talking: _sk = true; Pribeh.prepis(self, Vector3(44, .5, 0), Vector3(39.5, 0, -1.6), "sk42_1", "sk42_2", _vanice, ["sk42_3", "sk42_4"])
 func _ocas() -> void: hud.pas("ve_0", Zvuk.say("ve_0")); await get_tree().create_timer(dl(1.0), false).timeout; jiskra_pak("ve_1")
 func _vanice() -> void:
 	set_flag("vanice", true); Zvuk.play("lavina", 1.3); cam.shake = .5; create_tween().tween_property(_slunce, "light_energy", _slunce.light_energy * .45, dl(1.6)); var e := _env.environment; create_tween().tween_property(e, "fog_density", maxf(e.fog_density, .004) * 1.8, dl(1.6))
@@ -61,7 +61,7 @@ func solve(b: Bot) -> void:
 	for i in 4: if player.global_position.x < 98.0: await _obkresli(b, ob1, [[92, .5], [94.4, -2.4]], "g1", [[95.6, .4], [100, .5]])
 	if Game.diff > 0: await b.go(105.2, 1.2); await b.push(b9, 1, 0, 4); await b.flag("g3")
 	for i in 4: if player.global_position.x < 113.0: await _obkresli(b, ob2, [[101.6, .4], [101.8, -2.6], [103.9, -3.4, 1], [105, -3.6]], "g2", [[106, -1.0], [110.6, .5], [115.4, .5]])
-	await b.go(118.4, .5); await b.go(126.2, .5); await b.carry(pv, [[127.0, .4]], ryb, -.6, 1.2); await b.flag("vel"); await b.until(func(): return vel.enabled and not talking, 40.0, "velryba"); await b.go(132.2, .5, .3); await b.go(135.8, .5, .5); await b.flag("plavba", 60); await b.until(func(): return not talking, 30.0); await b.go(166, .6, .8)
+	await b.go(118.4, .5); await b.go(126.2, .5); await b.carry(pv, [[128.4, .4]], ryb, -.6, 1.2); await b.flag("vel"); await b.until(func(): return vel.enabled and not talking, 40.0, "velryba"); await b.go(132.2, .5, .3); await b.go(135.8, .5, .5); await b.flag("plavba", 60); await b.until(func(): return not talking, 30.0); await b.go(166, .6, .8)
 func _obkresli(b: Bot, o: Obrys, tam: Array, f: String, ven: Array) -> void:
 	await b.at(o, 0, .4); await b.wait(.2)
 	for q in tam: if q.size() > 2: await b.jump(q[0], q[1], .5)
@@ -72,3 +72,5 @@ func _obkresli(b: Bot, o: Obrys, tam: Array, f: String, ven: Array) -> void:
 func zk_br() -> void:
 	br._kolo = br._obrazky().size() - 1; for e in br._te: e[0].queue_free()
 	br._te.clear(); br._novy(); br._a = br._b.size() / 2; br._rek = true; player.global_position = br._b[br._a + 1]; br._prekresli()
+func zk_vel() -> void:
+	player.global_position = Vector3(131.0, -1.7, .5); cam.jump_to(player.global_position); talking = false; set_flag("vel", true); await get_tree().create_timer(6.5, false).timeout; player.global_position = vel.global_position + Vector3(0, .1, .2); talking = false; mraz(false)

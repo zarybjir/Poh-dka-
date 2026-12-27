@@ -29,7 +29,8 @@ func _toc() -> void: _ru.basis = Basis.looking_at(smer(_uh), Vector3.UP)
 func _kol() -> int: return Hra.diff(2, 3, 3)
 func _nove() -> void:
 	var a := range(2, Hra.diff(7, 10, 13)); for q in _bylo: a.erase(q)
-	a.erase(roundi(_uh) % 12); cil = a[randi() % a.size()]; _bylo.append(cil); _volej()
+	a = a.filter(func(x): return absf(wrapf(x - _uh, -6.0, 6.0)) > 1.5)      # sousední číslo by ručička dojela sama
+	cil = a[randi() % a.size()]; _bylo.append(cil); _volej()
 ## Vykoukne z hodin a zakuká. Hvězdičky nad ciferníkem počítají s ní.
 func _volej() -> void:
 	_kuka = true; for q in _hv.get_children(): q.queue_free()
@@ -55,7 +56,7 @@ func tick(dt: float) -> void:
 		_klid = 0.0; _hnul = true; if fmod(t, .28) < dt: Zvuk.play("tik", .7, -4)
 	else: _klid += dt
 	if not tl and _klid > .35:
-		var c := float(roundi(_uh)); if absf(wrapf(cil - _uh, -6.0, 6.0)) < Hra.diff(1.1, .85, .5): c = cil      # stačí dotlačit ručičku skoro na místo
+		var c := float(roundi(_uh)); if _hnul and absf(wrapf(cil - _uh, -6.0, 6.0)) < Hra.diff(1.1, .85, .5): c = cil      # stačí dotlačit ručičku skoro na místo
 		_uh = fposmod(_uh + wrapf(c - _uh, -6, 6) * minf(1.0, dt * 9.0), 12.0)
 	_toc(); if _kuka: return
 	_znovu -= dt

@@ -79,7 +79,7 @@ func _tajne(h: Vec, c: String) -> void:
 	for j in w.length():      # ostatní písmena se srovnají a kde se změní čárka, vymění se i ta
 		if j == i: continue
 		var o: Node3D = _l[j if not vl or j < i else j - 1]; var x := (j - (w.length() - 1) * .5) * krok(w.length()); create_tween().tween_property(o, "position:x", x, L.dl(.3)); if a[j if not vl or j < i else j - 1] != w[j]: o.visible = false; var n := _pis(w[j], Color(1, .97, .88)); n.position = Vector3(x, 0, 0); pr.append([o, n])
-	var q := _pis(c, Color("7a6cf0")); q.position = Vector3((i - (w.length() - 1) * .5) * krok(w.length()), 2.4, 0); if stare: stare.visible = false
+	var q := _pis(c, Color("ff6fb5")); q.position = Vector3((i - (w.length() - 1) * .5) * krok(w.length()), 2.4, 0); if stare: stare.visible = false
 	create_tween().tween_property(q, "position:y", 0.0, L.dl(.35)).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT); await L.cekej(.45); Zvuk.play("razitko", 1.2); Zvuk.play("promena", 1.3); await L.cekej(.3); L.konec_sceny(); await e[1].call()
 	if is_instance_valid(q): var tw := q.create_tween(); tw.tween_property(q, "scale", Vector3.ONE * .02, .3); tw.tween_callback(q.queue_free)
 	if stare: stare.visible = true

@@ -128,7 +128,7 @@ static func ryma(L: Level) -> void:
 	await L.cekej(2.4); _dar(L, "ryma", L.player.global_position); L.konec_sceny()
 ## KRÁL → KRAB: král s klepety přeběhne bokem.
 static func krab(L: Level, x: float, z: float) -> void:
-	var p := _na(L, x, z); L.scena(p + Vector3.UP * .5); L.zoom = 21.0; var r := L.objev("rak", x, z); r.create_tween().tween_property(r, "scale", Vector3.ONE * 1.5, L.dl(.4)); var kr := Mats.model("koruna", true); r.add_child(kr); kr.position.y = r.m.find_children("*", "MeshInstance3D", true, false).reduce(func(a: float, q: MeshInstance3D) -> float: return maxf(a, (r.global_transform.affine_inverse() * q.global_transform * q.get_aabb()).end.y), .4) - .12; kr.scale = Vector3.ONE * .7; L.hud.whisper("taj_krab", Zvuk.say("taj_krab")); var a := 0.0
+	var p := _na(L, x, z); L.scena(p + Vector3.UP * .5); L.zoom = 21.0; var r := L.objev("rak", x, z); r.create_tween().tween_property(r, "scale", Vector3.ONE * 1.5, L.dl(.4)); var kr := Mats.model("koruna", true); r.add_child(kr); kr.position.y = r.m.find_children("*", "MeshInstance3D", true, false).reduce(func(a: float, q: MeshInstance3D) -> float: return maxf(a, (r.global_transform.affine_inverse() * q.global_transform * q.get_aabb()).end.y), .4) - .34; kr.scale = Vector3.ONE * .7; L.hud.whisper("taj_krab", Zvuk.say("taj_krab")); var a := 0.0
 	while a < TAU * 2.0 and not L.rychle(): await L.get_tree().process_frame; a += L.get_process_delta_time() * 3.6; r.global_position = p + Kamera.right() * sin(a) * 1.3; r.speed = 1.0
 	_dar(L, "krab", p); L.zmiz(r); L.konec_sceny()
 ## KONEC → KONEV: konev zalije podlahu a vyrostou kytky. Vypravěč se málem prozradí.

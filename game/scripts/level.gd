@@ -482,6 +482,13 @@ func dojdi(r: Rig, x: float, z: float, dur: float, skok := 0.0) -> void:
 	var a := r.global_position; var g := Vector3(x, floor_at(x, z) if is_floor(x, z) else a.y, z); r.rotation.y = atan2(g.x - a.x, g.z - a.z); r.speed = 1.0; r.pose = "beh" if skok <= 0.0 else "skok"
 	var t := create_tween(); t.tween_method(func(k: float): if is_instance_valid(r): r.global_position = a.lerp(g, k) + Vector3.UP * sin(k * PI) * skok, 0.0, 1.0, dl(dur)); await t.finished
 	if is_instance_valid(r): r.speed = 0.0; r.pose = "stoj"; if skok > 0.0: r.squash(-.25)
+## Zkoušky vzhledu (--volej=…): složené zlaté slovo a hravé slovo s písmenem --taj=X.
+func zk_zlata() -> void:
+	talking = false; if Game.args.has("x"): player.global_position = floor_pos(Vector3(float(Game.args.x), 0, float(Game.args.get("z", "0")))) + Vector3.UP * .05; cam.jump_to(player.global_position)
+	await get_tree().create_timer(.4, false).timeout; talking = false; zlata.ceka = true; zlata.dohraj()
+func zk_taj() -> void:
+	var s: Slovo = things.filter(func(q): return q is Slovo)[0]; var n: Vec = things.filter(func(q): return q is Nosit and q.key == "pismeno_" + str(Game.args.taj))[0]; talking = false
+	player.global_position = floor_pos(s.global_position + Vector3(-1.0, 0, 2.0)) + Vector3.UP * .05; cam.jump_to(player.global_position); s._tajne(n, Game.args.taj)
 ## Věc přidaná až za hry.
 func pridej(c: GDScript, x: float, z: float, p := {}) -> Vec:
 	var v := dej(c, x, z, p)

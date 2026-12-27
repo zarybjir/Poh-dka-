@@ -1,5 +1,5 @@
 # Stav prací
-Stav: hra je hotová a vydaná. Poslední velká změna: opravy podle hraní na Legionu a vodítko, aby dítě nemuselo hádat, co dál (2026-12-27, zatím nevydáno). Předtím: šest dalších her místo slabších míst (klubka, obruč, žabky, prasátka, bruslení, honěná; 2026-12-27). Předtím: deset her ze dvorka místo opakujících se úkolů (2026-12-27). Předtím: dokreslování chybějících věcí postavám, oprava mrkve v 1-1, rychlejší načítání (2026-12-26). Předtím: vlastní obtížnost pro každé dítě, nošení na zádech, výběr ovladače a rozložení, souboje s bossy ve třech dějstvích, každý svět z vlastní hmoty (2026-12-26)
+Stav: hra je hotová a vydaná. Poslední velká změna: opravy podle hraní na Legionu a vodítko, aby dítě nemuselo hádat, co dál (2026-12-27, vydáno). Rozpracováno po dalším hraní (nevydáno): zlaté slabiky a dětský pokoj, vedlejší postavy jdou s dětmi, další překlepy a hravá slova, plavba na velrybě, šest úprav příběhu, průhledné věci před postavou; chybí namluvit nové a změněné věty. Předtím: šest dalších her místo slabších míst (klubka, obruč, žabky, prasátka, bruslení, honěná; 2026-12-27). Předtím: deset her ze dvorka místo opakujících se úkolů (2026-12-27). Předtím: dokreslování chybějících věcí postavám, oprava mrkve v 1-1, rychlejší načítání (2026-12-26). Předtím: vlastní obtížnost pro každé dítě, nošení na zádech, výběr ovladače a rozložení, souboje s bossy ve třech dějstvích, každý svět z vlastní hmoty (2026-12-26)
 
 ## Proměna vzhledu (rozhodnutí)
 Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, příze, pletenina, šála podle barvy hráče. Kaňky = mokrý lesklý inkoust.
@@ -11,7 +11,7 @@ Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, pří
 - [x] Automatické aktualizace: `balicek/spustit.sh`, `balicek/aktualizace.sh`, `scripts/aktualizace.gd`; při chybné verzi se vrátí předchozí
 - [x] Hlasy: délka samohlásek, pauzy, tempo a melodie konců vět podle měření (`tools/zvuk/prednes.py`, `vyslovnost.py`); poslech je na uživateli, slabé věty vylepší `hlasy.py --slabe 60`
 
-Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC → NEKONEC, 7 tajných slov, 15 stránek, album, 6 bonusů, 2 bonusové úrovně (u61, u62), hra pro 1 až 3 hráče, postavy, světlo, ikony, obrázky, hlasy, hudba.
+Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC → NEKONEC, 22 slov z překlepů, 15 stránek, album, 6 bonusů, 2 bonusové úrovně (u61, u62), hra pro 1 až 3 hráče, postavy, světlo, ikony, obrázky, hlasy, hudba.
 
 ## Ověřeno
 - Automatický hráč: 15 úrovní × 3 obtížnosti, u61 a u62, všechny úrovně i pro 2 nebo 3 hráče. Bot si doplňuje srdíčka, výsledek proto neříká nic o náročnosti pro děti. Po poslední kontrole znovu: u11 a u22, u52, u53 (i ve dvou a třech), u23, u42.

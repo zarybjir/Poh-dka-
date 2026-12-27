@@ -16,7 +16,7 @@ var _q := Vector3.ZERO
 var _mm := {}               # koho už chytil, toho chvíli nechá
 var _oci: MeshInstance3D
 func setup() -> void:
-	enabled = false; rig = Rig.new("pernicek"); add_child(rig); rig.scale = Vector3.ONE * 1.45; _q = Vector3(p.start[0], global_position.y, p.start[1]); _odkud = _q; rig.global_position = _q; rig.rotation.y = -.785; L.herci["pernicek"] = rig
+	enabled = false; rig = Rig.new("pernicek"); add_child(rig); Mats.pruhledna(rig); rig.scale = Vector3.ONE * 1.45; _q = Vector3(p.start[0], global_position.y, p.start[1]); _odkud = _q; rig.global_position = _q; rig.rotation.y = -.785; L.herci["pernicek"] = rig
 	var r := RandomNumberGenerator.new(); r.seed = 5
 	for a in p.kaluze:
 		var x: float = a[2] - a[0]; var z: float = a[3] - a[1]; var n := int(maxf(x, z) * 1.6)

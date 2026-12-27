@@ -28,7 +28,7 @@ Vlněné děti v papírovém světě, kde je inkoust živel. Krajina jsou natrž
 | 3-2 | „Rostl tam strom z křišťálu a házel duhy.“ | obří krystalový strom, duhové skvrny na zemi |
 | 3-3 | „Šli jsme mezi žebry a dole tekla láva.“ | oblouky žeber, lávopády, poklad |
 | 4-1 | „Kopec dýchal. Byl to medvěd.“ | zasněžený kopec se zvedá a klesá, vidět uši a čenich, polární záře |
-| 4-2 | „Pod ledem plavala velryba.“ | velryba v hloubce pod čirým ledem (hotová v teren.gdshader), její ocas nebo hřbet na obzoru |
+| 4-2 | „Pod ledem plavala velryba.“ | velryba v hloubce pod čirým ledem (hotová v teren.gdshader), její ocas nebo hřbet na obzoru; na konci úrovně se z RYBY stane VELRYBA a děti na ní jedou |
 | 4-3 | „Palác měl ledové varhany a hrály, když jsme šli kolem.“ | zamrzlý vodopád jako varhany, píšťaly se rozsvěcejí podle hráče |
 | 5-1 | „Knihy tam létaly jako ptáci.“ | věže knih do oblak, hejno knih máchajících deskami |
 | 5-2 | „Měsíc byl ciferník.“ | obří ciferník jako měsíc, ručičky jdou, ozubená kola v mlze |

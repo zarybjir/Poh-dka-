@@ -677,6 +677,6 @@ def slabika(tx, vys=.42, c=("#f0a81c", "#ffe86a")):
     b = blend([bm], .06, 4, .22); bm = move(b, rot=(pi/2, 0, 0)); X = [v.co.x for v in bm.verts]; k = vys/(.729*2.4)
     move(bm, (-(min(X)+max(X))/2*k, 0, 0), s=k); m = Model(); m.p(bm, "kov", *c, sh=.12, ang=180); m.hotovo(ao=.25)
 for k_, v_ in SLAB.items(): PIS.update({f"slabika_{k_}_{i}": (lambda t=t: slabika(t)) for i, t in enumerate(v_.split())})
-PIS.update({f"pismeno_{n}": (lambda c=c: slabika(c, .60)) for n, c in (("AA", "Á"), ("OO", "Ó"), ("YY", "Ý"))}); PIS["pismeno_VEL"] = lambda: slabika("VEL", .60)
+PIS.update({f"pismeno_{n}": (lambda c=c: slabika(c, .905)) for n, c in (("AA", "Á"), ("OO", "Ó"), ("YY", "Ý"))}); PIS["pismeno_VEL"] = lambda: slabika("VEL", .905)      # verzálka vyjde 0,6 m jako u ostatních písmen
 if __name__ == "__main__":
     R = {k.rstrip("_"): v for k, v in list(globals().items()) if callable(v) and getattr(v, "__module__", "") == "__main__" and k not in ("nyty", "sloupek", "brectan", "oblouk", "lano", "krystal_hrot", "kolo_oz", "pismeno", "slabika", "jablko_tvar", "leknovy_kvet", "OHEN", "OBL", "DIRA", "koule_v")}; R = {k: v for k, v in R.items() if k != "<lambda>"}; R.update(PIS); main(R)

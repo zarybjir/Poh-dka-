@@ -133,10 +133,17 @@ def u21(s):
     q = [(60, 640), (70, 300), (250, 110), (450, 70), (650, 110), (830, 300), (840, 640)]; s.vypln(q, "b", tl=.4, krok=16); s.tah(q, "b", 13); [s.tah([(a, 130+abs(a-450)*.25), (a+(a-450)*.18, 300)], "t", 8) for a in range(200, 720, 100)]
     z = [(300, 470), (640, 330), (640, 610)]; s.vypln(z, "y", tl=.7, hl=False); s.tah([(255, 470), (315, 470)], "k", 26); zabka(s, 640, 590, .82)
     for k, x in (("anicka", 170), ("kubik", 330), ("lucinka", 470)): s.dite(k, x, 632, .72)
+def podpisy(s, cele):
+    """První stránka knihy: podpisy tří dětí. Rozmazané (střípek) jsou vidět jen první písmena."""
+    for t, x, y, v, c in (("ANIČKA", 400, 180, 62, "r"), ("KUBÍK", 410, 310, 62, "b"), ("LUCINKA", 396, 436, 56, "p")):
+        s.slovo(t if cele else t[0], x, y, v, c, 12)
+        if not cele: s.vypln([(x+v*.95, y-6), (x+v*len(t)*.9, y+2), (x+v*len(t)*.92, y+v*.95), (x+v*.95, y+v)], c, krok=8, tl=.55, hl=False); [s.tah([(x+v*1.0, y+v*k), (x+v*len(t)*.55, y+v*k+s.r.uniform(-9, 9)), (x+v*len(t)*.93, y+v*k)], c, 17, tl=.6) for k in (.25, .5, .75)]
 def u22(s):
-    q = [(330, 70), (850, 70), (850, 600), (330, 600)]; s.vypln(q, "h", tl=.55, krok=15, hl=False); s.tah(q, "k", 9, uz=True, rovne=True); q = [(370, 120), (812, 120), (812, 550), (370, 550)]; s.vypln(q, "w", tl=1, krok=8, hl=False)
-    s.slovo("ANIČKA", 400, 180, 62, "r", 12); s.slovo("KUBÍK", 410, 310, 62, "b", 12); s.slovo("LUCINKA", 396, 436, 56, "p", 12)
+    q = [(330, 70), (850, 70), (850, 600), (330, 600)]; s.vypln(q, "h", tl=.55, krok=15, hl=False); s.tah(q, "k", 9, uz=True, rovne=True); q = [(370, 120), (812, 120), (812, 550), (370, 550)]; s.vypln(q, "w", tl=1, krok=8, hl=False); podpisy(s, False)
     s.bub(190, 520, 92, 74, c="s"); s.bub(236, 430, 50, 42, c="s"); [s.bub(236+z*36, 388, 28, c="l", w=6) for z in (-1, 1)]; s.oci(244, 424, 16, 5); s.tah([(284, 438), (292, 440)], "k", 14); s.tah([(100, 540), (40, 500), (60, 430)], "l", 8); s.trava(612, "h")
+def prvni(s):
+    q = [(70, 50), (830, 50), (830, 625), (70, 625)]; s.tah(q, "h", 9, uz=True, rovne=True); podpisy(s, True); s.slunce(150, 140); s.srdce(770, 120, 30)
+    s.dite("anicka", 140, 590, .60, 1); s.dite("kubik", 240, 590, .60); s.dite("lucinka", 322, 590, .48); [s.pastelka(500+i*92, 580, c, -12, 60) for i, c in enumerate("rbp")]; s.tah([(120, 604), (780, 606)], "g", 10)
 def u23(s):
     s.vypln([(20, 20), (880, 20), (880, 330), (20, 330)], "z", krok=17, tl=.3, hl=False); [s.tah([(x, y), (x+2, y+1)], "y", 15) for x, y in ((120, 80), (260, 150), (420, 60), (600, 120), (770, 70), (820, 210))]; s.deti(620, .95, (180, 400, 610), 1)
     for x, y, c in ((300, 300, "r"), (520, 260, "b"), (700, 330, "p")): s.bub(x, y, 74, 46, c="w", o=c); s.tah([(x-20, y+44), (x-36, y+76), (x+4, y+46)], c, 8)

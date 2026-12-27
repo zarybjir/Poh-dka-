@@ -20,10 +20,10 @@ Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hr
 | 3-2 Krystalový sál | paprsky, světlo jako klíč; **barevné světlo**: paprsek si z obarveného zrcadla odnese barvu | **Láva stoupá**: výstup po schodech před stoupající lávou | Kaňkal beze slova rozsvítí celý sál motýly | krystaly |
 | 3-3 Škvárkovo hnízdo | DRAK → RAK | souboj, kde se zlo zmenší na raka | drak se bál, že bude zapomenut | láva |
 | 4-1 Zasněžená pláň | LED → MED | **Lavina** | medvěd | ráno |
-| 4-2 Klouzavý labyrint | **Obrys**: hráč se nechá obkreslit a obrys drží desku | vypravěč přepíše slunce na vánici | vypravěč poprvé otevřeně zuří | vánice |
+| 4-2 Klouzavý labyrint | **Obrys**: hráč se nechá obkreslit a obrys drží desku; **RYBA → VELRYBA** převeze děti přes moře | vypravěč přepíše slunce na vánici | Vypravěč poprvé otevřeně zuří a prozradí, že se bojí tmy; velrybu, kterou „vůbec nikdo neviděl“, si děti vrátí do příběhu | vánice |
 | 4-3 Palác krále Rampoucha | nitky drží i lustry, ustřižený lustr spadne | souboj | **zvrat**: král prozradí, kdo drží nitky, záchrana druhého kamaráda | podvečer |
 | 5-1 Zakletá knihovna | **Vypravěč lže**: dveře, které doporučí, jsou past; HAD → HRAD | **Cukr, káva, limonáda**: Vypravěč odříkává se zavřenýma očima, pak se nikdo nesmí hnout | hráč poprvé neposlechne | okna |
-| 5-2 Věž s hodinami | **Den a noc**: ručička přepíná, na hvězdy se dá šlapat jen v noci; NIC → NOC | věž se pod hráčem maže | Kaňkal: „Jsem jen tečka.“ | den a noc |
+| 5-2 Věž s hodinami | **Den a noc**: ručička přepíná, na hvězdy se dá šlapat jen v noci; NIC → NOC | věž se pod hráčem maže | **zvrat**: na první stránce jsou podpisy dětí, knihu nakreslily ony | den a noc |
 | 5-3 Inkoustový trůn | KONEC → NEKONEC | písmena jako obři, ruce loutkaře | Vypravěč je slovo KONEC | tma, pak úsvit |
 
 ## Každý svět se hýbe jinak
@@ -44,6 +44,8 @@ Hmota světa určuje i to, jak se v něm dítě pohybuje. Pohyb se nikde nevysv�
 ## Kde se dokresluje
 Každá postava přišla o věc, kterou jí kdysi někdo z dětí nakreslil. Nitky jí dorostou, dokud ji nemá zpátky.
 
+Výkres (`Predloha`) leží přímo na cestě před postavou, nejde ho minout. Děti ho nesou s sebou (malá kresba pod štětcem) a postavě ho dají samy: vyletí a ukáže, co na obrázku chybí.
+
 | Úroveň | Kdo | Co chybí | Nápověda |
 |---|---|---|---|
 | 1-1 | zajíc | kapsa na mrkev | dětská kresba u cesty |
@@ -54,6 +56,27 @@ Každá postava přišla o věc, kterou jí kdysi někdo z dětí nakreslil. Nit
 | 4-1 | sněhulák | šála | klepe se, i když led roztál |
 | 4-3 | král Rampouch | srdce | uprostřed souboje, hned po prvním dějství |
 | 5-3 | děti samy | cokoli | prázdná stránka na konci, kresba zůstane v knize |
+
+## Vedlejší postavy jdou s dětmi
+Kdo se zbaví nitek, nezůstane stát (`scripts/pruvodce.gd`, parametr `jde` u `Npc`). Přidá se k dětem a vydrží s nimi i do další úrovně (`ODKUD`). Vždy jde jen jedna postava, nová vystřídá starou.
+- Drží se stopy hráče po pevné zemi, takže nikam nespadne a nepřekáží. Při jízdě a útěku se schová, při souboji fandí zdálky.
+- Pomáhá třemi způsoby: hodí po kaňce, co má po ruce (mrkev, jablko, sníh…), a ta se chvíli motá; při posledním srdci hodí srdíčko; ukáže „!“ na schovanou stránku nebo slabiku.
+- Než děti přijdou, postavy bez nitek přecházejí kolem svého místa a na příchozí zamávají. Zavřené a zavěšené postavy stojí.
+- V 5-3 přijdou všechny vysvobozené postavy na pomoc.
+
+## Zlaté slabiky a dětský pokoj
+V každé úrovni jsou tři zlaté slabiky a složí jedno slovo (`scripts/zlata.gd`). Slovo nad hlavou ožije, věc se nakreslí a chvíli něco dělá. Slova jsou stopy k tomu, kdo knihu nakreslil: všechna patří do dětského pokoje. Ten se v albu (tlačítko Slova) postupně zaplňuje a celý se ukáže u závěrečného „Dobrou noc“.
+
+| Úroveň | Slovo | Co udělá | Úroveň | Slovo | Co udělá |
+|---|---|---|---|---|---|
+| 1-1 | PEŘINA | skáče se po ní | 3-3 | KAMARÁD | přiběhnou postavy, kterým děti pomohly |
+| 1-2 | MEDVÍDEK | jde kus cesty s dětmi | 4-1 | KAKAO | zahřeje, srdíčka |
+| 1-3 | PASTELKA | sama maluje | 4-2 | POLŠTÁŘE | zaženou kaňky |
+| 2-1 | BATERKA | posvítí na schovanou stránku | 4-3 | LAMPIČKA | svítí; mluví o ní Vypravěč sám |
+| 2-2 | MAŠINKA | krouží kolem dětí | 5-1 | POHÁDKA | tři kresby ze začátku knihy |
+| 2-3 | LODIČKA | krouží kolem dětí | 5-2 | PODPISY | A, K a L |
+| 3-1 | SVĚTÝLKO | svítí ve tmě | 5-3 | ZAČÁTEK | protějšek slova KONEC |
+| 3-2 | MOTÝLEK | vyletí hejno motýlů | | | |
 
 ## Každý úkol jednou
 Tentýž druh úkolu se vrací, jen když v něm přibyl nový nápad.
@@ -98,9 +121,12 @@ Jiskra na sebe čeká: další rada zazní, až domluví předchozí (`Level.tic
 
 1. Kaňkal není zloděj: na začátku přestřihne nitky a celou dobu pomáhá (1-1, 3-2, 5-2).
 2. Vypravěč, který radil, drží nitky a začne lhát (4-3, 5-1).
-3. Vypravěč pověsí na nitky i hrdinu: postava jde sama, ovladač jen škube. Přestřihne je Kaňkal (5-3).
-4. Vypravěč je slovo KONEC (5-3).
-5. Jiskra není víla, je začátek. Konec se bál, protože začátek neznal (náznak v 5-1, odhalení po 5-3).
+3. Knihu nakreslily Anička, Kubík a Lucinka. Na první stránce najdou vlastní podpisy a pochopí, proč v ní umějí všechno dokreslit (5-2). Do té doby postavy mluví jen o „zvědavé holce“, „klukovi, který se bál tmy“ a „vzteklé holčičce“; stopy jsou i ve zlatých slovech.
+4. Vypravěč pověsí na nitky i hrdinu: postava jde sama, ovladač jen škube. Přestřihne je Kaňkal (5-3). Vypravěč za to chytí jeho a souboj je Kaňkalovo vysvobozování.
+5. Vypravěč je slovo KONEC (5-3). Nebyl zlý, bál se tmy, do které se kniha zavře (náznaky ve 4-2, 4-3 u lampičky a v 5-2).
+6. Jiskra není víla, je začátek. Konec se bál, protože začátek neznal (náznak v 5-1, odhalení po 5-3). Dostane od ní práci: každý večer říct „pokračování příště“.
+
+Povahy: Anička je zvědavá a kouká, kdo za čím stojí. Kubík se bojí tmy a nakonec do ní pro písmeno dojde sám. Lucinka se vzteká a kouše. Poznat jsou z vět při únosu, po záchraně i u podpisů.
 
 ## Jak se rozvíjí barvy
 1. Svět 1: jedna barva, jeden účinek (červená pruží).
@@ -120,7 +146,7 @@ Každý souboj má tři dějství (`Boss.faze()`), v Pohádce změní pravidla k
 | Brčál | hází bubliny, štětec je vrátí | bublinu odpálí zpátky, hraje se tenis | vrací dvakrát a ze země tryská voda |
 | Škvárek | ze stropu padají krystaly, ty se po něm hází | rozžhaví pruhy země, jeden nehoří | zhasne světlo a dupe dvakrát |
 | Rampouch | rozjede se a narazí do zdi, pak platí oranžová | od zdi se jednou odrazí | celý zamrzne a zima (modrá) se z něj musí vzít |
-| Kaňkal | bublina v barvě, kterou je třeba namíchat | rychlejší střídání | odmítne bojovat, inkoust hází netrpělivý Vypravěč |
+| Kaňkal | visí na nitkách a Vypravěč s ním hýbe; bublina v barvě, kterou je třeba namíchat, každý zásah přestřihne nitku | rychlejší střídání | drží ho poslední nitka, sedne si a inkoust hází Vypravěč sám |
 
 Prohlédnutí jednoho dějství: `--uroven=u33 --boss --volej=begin --faze=1`. S `--bot=u33 --jen_boss --faze=1` bot jen bojuje, úroveň nedokončí a hlásí CHYBA.
 
@@ -129,7 +155,7 @@ Po bossovi 1. až 4. světa se otevře závěrečná stránka (`Kniha.kapitola`)
 
 ## Tajemství a bonusy
 
-**Druhá slova.** Klamná písmena nejsou chyba, jsou to tajemství. Místo „špatně“ se stane něco veselého, slovo se pak vrátí a hádanka jde dořešit.
+**Druhá slova.** Klamná písmena nejsou chyba, jsou to tajemství. Místo „špatně“ se stane něco veselého, slovo se pak vrátí a hádanka jde dořešit. Každý překlep jde zkoušet pořád dokola, kapky dá jen poprvé. Nalezená slova ukazuje album (tlačítko Slova). Seznam je v `Taj.SLOVA`.
 
 | Slovo | Řešení | Tajné slovo | Co se stane |
 |---|---|---|---|
@@ -140,6 +166,22 @@ Po bossovi 1. až 4. světa se otevře závěrečná stránka (`Kniha.kapitola`)
 | HAD | HRAD | HLAD | had dostane hlad a vyplivne, co snědl |
 | NIC | NOC | NIT | z nebe spadne nit a na ní dárek |
 | VLK | VLAK | VLEK | vlk hrdinu kousek poveze |
+| KOST | MOST | TOST | topinka vyskočí jako z topinkovače |
+| ROSA | KOSA | VOSA | vosa hráče obletí |
+| HORA | NORA | ZORA | nebe zrůžoví a rozlije se barva |
+| LED | MED | LET | všichni se vznesou a obletí kolečko |
+| HAD | HRAD | SAD | vyrostou jabloně a spadnou jablka |
+| RYBA | VELRYBA (zlatý kus VEL) | RÝMA | Vypravěč kýchne a otřese stránkou |
+
+**Hravá slova.** Nic neřeší, jen leží u cesty a každé písmeno s nimi udělá něco jiného.
+
+| Úroveň | Slovo | Co z něj jde vyrobit |
+|---|---|---|
+| 2-1 | LOUKA | MOUKA (všichni jsou bílí), LOUTKA (tančí bez nitek) |
+| 2-3 | VODA | SODA (bublinky nadnášejí), MÓDA (každý má jiný klobouk) |
+| 3-2 | LÁVA | KÁVA (dvacet sekund rychlejší běh), HLAVA (velké hlavy), SLÁVA (ohňostroj) |
+| 4-3 | KRÁL | KRAB (s korunou a bokem) |
+| 5-3 | KONEC | KONEV (zalije kytky a Vypravěč se málem prozradí) |
 
 **Vytržené stránky.** V každé úrovni jedna, schovaná: za vodopádem, pod kloboukem, za tajným slovem, na místě, kam se dostanou jen dva spolu (sám hráč k němu má delší cestu). Celkem 15.
 

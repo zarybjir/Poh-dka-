@@ -49,7 +49,7 @@ func tick(dt: float) -> void:
 	if _ces >= 1.0: _gejzir()
 ## Kdo nestihl nastoupit, toho velryba hodí na hřbet ocasem.
 func _vypluj(js: Array) -> void:
-	_pl = true; Zvuk.play("netopyr", .35, -2); var i := 0
+	_pl = true; var ky := _kry.create_tween().set_parallel(); ky.tween_property(_kry, "position:y", _kry.position.y - 2.6, 1.6).set_trans(Tween.TRANS_SINE); ky.tween_property(_kry, "scale", Vector3(1.6, .4, 1.6), 1.6); ky.chain().tween_callback(func(): _kry.visible = false); Zvuk.play("netopyr", .35, -2); var i := 0
 	for h in L.hraci: if not h in js: h.global_position = global_position + Vector3(-1.0 + i * .8, .05, .4); h.velocity = Vector3.ZERO; i += 1; L.burst(h.global_position + Vector3.UP * .5, Color(.8, .95, 1), 12)
 func _gejzir() -> void:
 	_hot = true; L.scena(global_position + Vector3(2.0, 2.0, 0)); L.zoom = 27.0; await L.cekej(.3); m.create_tween().tween_property(m, "position:y", -.35, L.dl(.3)); await L.cekej(.35); m.create_tween().tween_property(m, "position:y", .1, L.dl(.2)); Zvuk.play("rozliti", .8); Zvuk.play("skok_houba", .8); L.cam.shake = .4

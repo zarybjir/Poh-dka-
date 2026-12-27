@@ -22,7 +22,7 @@ func build() -> void:
 	dej(Louze, 71, .5, {"w": 1.8}); dej(Louze, 74, -.4, {"w": 1.6, "od": 1})
 	rada_kapek(0, .5, 6, .5, 4); kap([[8.6, .5, 1.4], [8.6, .5, 2.8]]); kap([[11.4, .5], [15.4, .5, 3.3], [17.5, .5, 3.3], [19.6, .5, 3.3], [23, .5]]); rada_kapek(26, 4.3, 38, 4.3, 5); kap([[45.3, .5, 3.7], [46.9, 1.4, 4.9], [47.5, .5, 5.5]]); rada_kapek(57, 1.4, 62, 1.4, 3); rada_kapek(67, .5, 76, .5, 4)
 	dej(Pismeno, 11.5, 6.2, {"cislo": 0}); dej(Pismeno, 53, 3.2, {"cislo": 1}); tr = dej(Truhla, 78.6, -3.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 38, 4, {}); dej(Srdicko, 66.4, 4, {}); dej(Cil, 170, .4)
-	nic = dej(Slovo, 78.6, .5, {"slovo": "NIC", "cil": "NOC", "id": "noc1", "vec": [5, 0, 0], "pis": [1.4, 3.0, -1.4], "po": func(): noc(true), "tajne": {"T": ["NIT", Taj.nit.bind(self, 75.4, 3.0)]}}); pc = dej(Nosit, 67, -3.6, {"model": "pismeno_O", "odstin": "ff7a4d"}); dej(Nosit, 69, 4, {"model": "pismeno_T", "odstin": "ff7a4d"}); dej(Stranka, 77.6, 3.6, {"kdyz": "taj"}); dej(Napoveda, 76.6, .5, {"veta": "u52_nic", "nez": "noc1", "vzdy": true})
+	nic = dej(Slovo, 78.6, .5, {"slovo": "NIC", "cil": "NOC", "id": "noc1", "vec": [5, 0, 0], "pis": [1.4, 3.0, -1.4], "po": func(): noc(true); await rekni("noc_v"), "tajne": {"T": ["NIT", Taj.nit.bind(self, 75.4, 3.0)]}}); pc = dej(Nosit, 67, -3.6, {"model": "pismeno_O", "odstin": "ff7a4d"}); dej(Nosit, 69, 4, {"model": "pismeno_T", "odstin": "ff7a4d"}); dej(Stranka, 77.6, 3.6, {"kdyz": "taj"}); dej(Napoveda, 76.6, .5, {"veta": "u52_nic", "nez": "noc1", "vzdy": true})
 	for i in 5: dej(Dlazdice, 81.2 + i * 2.4, [.5, 1.3, .3, -.6, .5][i], {"kdyz": "noc", "y": 7.0})
 	dej(Kasna, 93.6, -1.4, {"dosah": 3.6}); hd.append(dej(Hodiny, 95.4, 2.8, {"kdyz": "noc1"})); dej(Napoveda, 94, 1, {"veta": "noc_1", "nez": "den1"})
 	var DN := ["!noc", "!noc", "!noc", "!noc"] if Game.diff == 0 else ["!noc", "!noc", "noc", "noc"]
@@ -50,7 +50,19 @@ func _process(dt: float) -> void:
 	super(dt)
 	if not _s1 and player and u(Vector3(165.5, 16, 0), 1.8) and not talking: _s1 = true; _tecka()
 func _tecka() -> void:
-	scena(Vector3(167, 16.6, 0)); zoom = 22.0; var k := objev("kankal", 168.2, -1.0, VOID, "kankal"); k.pose = "sedi"; await cekej(.5); await rekni("s52_1"); k.pose = "stoj"; await cekej(.5); zmiz(k); herci.erase("kankal"); konec_sceny(); noc(true); pridej(Vzkaz, 168.2, -1.0, {"stripek": "u52", "r": 2.4})
+	scena(Vector3(167, 16.6, 0)); zoom = 22.0; var k := objev("kankal", 168.2, -1.0, VOID, "kankal"); k.pose = "sedi"; await cekej(.5); await rekni("s52_1"); k.pose = "stoj"; await rekni("s52_2"); await _podpisy(); await cekej(.3); zmiz(k); herci.erase("kankal"); konec_sceny(); noc(true); pridej(Vzkaz, 168.2, -1.0, {"stripek": "u52", "r": 2.4})
+## Zvrat: na první stránce jsou podpisy. Děti poznají vlastní písmo.
+func _podpisy() -> void:
+	var r := {}; var i := 0; for h in hraci: r[h.kdo] = h.rig
+	for d in ["anicka", "kubik", "lucinka"]:
+		if not r.has(d): var g := objev(d, 165.4 + i * 1.1, 1.7 + i * .2); g.rotation.y = 1.2; r[d] = g; i += 1
+		herci[d] = r[d]
+	hud.karta("prvni"); Zvuk.play("vytrzena_stranka"); await cekej(.9)
+	for d in ["anicka", "kubik", "lucinka"]: await rekni("pod_" + d)
+	hud.karta(""); jiskra.hop(); for d in r: r[d].set_meta("poza", "jasa")
+	await rekni("pod_jiskra"); await rekni("pod_v"); cam.shake = .4
+	for d in r:
+		r[d].remove_meta("poza"); herci.erase(d); if not hraci.any(func(h): return h.rig == r[d]): zmiz(r[d])
 func solve(b: Bot) -> void:
 	await b.at(k.b0, 0, 1.1, true); await b.go(7, .5); await b.brush(8.6, .5); await b.wait(.6); await b.lift(gz, 11.4, .5)
 	await b.go(11.5, 5.8); await b.go(11.6, 3.0); await b.face(12.6, 3.0)

@@ -18,7 +18,7 @@ func _pad() -> void:
 	flag(); L.konec_sceny(); solid(Vector3(.6, 1, .6), Vector3(0, .5, 0)); rig.pose = "stoj"
 func tick(dt: float) -> void:
 	if not _tu:
-		if on(): _tu = true; enabled = true; rig = Rig.new(koho); add_child(rig); m = rig; rig.pose = "nitky"; nit = Nitky.na(self, rig, 3); rig.rotation.y = -.785; Zvuk.play("nitka", .6)
+		if on(): _tu = true; enabled = true; rig = Rig.new(koho); add_child(rig); Mats.pruhledna(rig); m = rig; rig.pose = "nitky"; nit = Nitky.na(self, rig, 3); rig.rotation.y = -.785; Zvuk.play("nitka", .6)
 		else: return
 	if not done: _y = move_toward(_y, 1.05 + sin(t * 1.7) * .12, dt * 5.0); rig.rotation.z = sin(t * 1.3) * .12
 	rig.position.y = _y

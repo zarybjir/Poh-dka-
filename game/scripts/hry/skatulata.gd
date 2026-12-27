@@ -14,7 +14,7 @@ var _ni := 0
 var _kolo := 0
 func setup() -> void:
 	enabled = false
-	for i in int(p.get("mysi", 3)): var r := Rig.new("mysak"); add_child(r); r.scale = Vector3.ONE * 1.25; mysi.append({"r": r, "q": Vector3.ZERO, "ma": false, "ven": false, "ceka": 0.0, "i": i}); r.position = Vector3(cos(i * 2.1) * 2.2, 0, sin(i * 2.1) * 2.2); mysi[i].q = r.position
+	for i in int(p.get("mysi", 3)): var r := Rig.new("mysak"); add_child(r); Mats.pruhledna(r); r.scale = Vector3.ONE * 1.25; mysi.append({"r": r, "q": Vector3.ZERO, "ma": false, "ven": false, "ceka": 0.0, "i": i}); r.position = Vector3(cos(i * 2.1) * 2.2, 0, sin(i * 2.1) * 2.2); mysi[i].q = r.position
 	L.herci["mysak"] = mysi[0].r
 func _kol() -> int: return mini(mysi.size(), Hra.diff(2, 3, 3))
 func _disk(i: int, n: int) -> void:

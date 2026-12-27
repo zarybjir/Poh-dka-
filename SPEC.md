@@ -6,7 +6,7 @@ Pohádková izometrická 3D plošinovka s hádankami pro děti od 6 let, s volit
 ## Příběh
 Skřítek Kaňkal rozlil v kouzelné knize pohádek inkoust a barvy z ní zmizely. Tři děti, Anička, Kubík a Lucinka, vstoupí do knihy s kouzelným štětcem,
 provází je světluška Jiskra. Barvy se vracejí stránku po stránce. Kaňkal je tečka, která nechtěla udělat za pohádkou konec, a hodný Vypravěč je slovo KONEC. Děti ho přepíšou na NEKONEC. Jiskra je začátek.
-Každá postava visí na nitkách role, kterou jí Vypravěč napsal. Děti ji vysvobodí a dostanou střípek, dětskou kresbu s kouskem příběhu. Patnáct střípků (album) dohromady vypráví, kdo pohádku nakreslil a proč se nikdy nedočkala konce.
+Každá postava visí na nitkách role, kterou jí Vypravěč napsal. Děti ji vysvobodí a dostanou střípek, dětskou kresbu s kouskem příběhu, a postava pak jde kus cesty s nimi. Patnáct střípků (album) dohromady vypráví, kdo pohádku nakreslil a proč se nikdy nedočkala konce.
 
 ## Prostředí
 - Godot 4.7.1, Forward+ (Vulkan), GDScript. Nativní Linux x86_64, bez závislostí.
@@ -17,7 +17,7 @@ Každá postava visí na nitkách role, kterou jí Vypravěč napsal. Děti ji v
 - Pohyb: chůze a běh, skok (proměnná výška), dřep a plazení, tlačení a tahání beden, zvednutí / nesení / hod, použití (páky, postavy), štětec (barvení, zahnání kaněk), dupnutí na nepřítele.
 - Barvy se sbírají na paletu: červená, modrá, žlutá, od každé nejvýš 3 dávky. Tlačítko palety (Q, LB i RB, na dotyku ikona) otevře kolo už krátkým stiskem a kolo zůstane otevřené, dokud si hráč nevybere nebo ho nezavře. Barvy se míchají jen v kole a jen když si hráč míchanou barvu sám vybere: zelená = modrá+žlutá, oranžová = červená+žlutá, fialová = červená+modrá. Barva jde z věci i brát: barva, která ve věci je, se mávnutím vezme na paletu, barva, která v ní chybí, se přidá (fialová − modrá = červená). Vybrat jde i prázdná sklenička, ta jen bere. Než hráč mávne, ukáže se u něj výsledek. Od 4. světa jsou věci přemalované na špatnou barvu a bublina nad nimi ukazuje správnou. Piják na podlaze vysaje paletu, takže se místnost řeší jen barvami, které v ní jsou, a kdo je z ní vynese, tomu se vrátí do původních věcí. Každá barva má i značku kvůli barvosleposti: červená jablko, modrá kapka, žlutá hvězda, zelená list, oranžová plamen, fialová obláček.
 - O tom, čím se náčrt stane, rozhoduje barva: červená pruží (muchomůrka), modrá zvedá (vodní výtah), žlutá svítí a nese (most), zelená roste (stonek), oranžová hřeje (oheň, taje led), fialová se vznáší (obláček). Barvit jde i bedny.
-- Sběr: kapky barvy (běžné), v každé úrovni 3 zlatá písmena (skrytá), za ně kloboučky v šatně.
+- Sběr: kapky barvy (běžné), v každé úrovni 3 zlaté slabiky (skryté), které složí slovo a to v úrovni ožije; za ně kloboučky v šatně a věci v kresbě dětského pokoje.
 - Nepřátelé: kaňka, létavka (inkoustový netopýr), pichlouš (ostny, nedá se na něj dupnout), plivník (stojí a plive), tlustokaňka (rozdělí se), kalamářník (kalamář se štítem zepředu). Zahnaný nepřítel se změní v motýla nebo květinu.
 - Světy, každý 3 úrovně, třetí končí bossem: 1 Perníkový les (Velká kaňka), 2 Vodníkův mlýn (vodník Brčál), 3 Dračí jeskyně (drak Škvárek), 4 Ledové království (král Rampouch), 5 Inkoustový zámek (Kaňkal).
 - Hádanky: desky a bedny, páky v kombinaci, barvy a míchání, opakování melodie, tvary do otvorů, počítání, doplnění řady, zrcadla a paprsek, posuv po ledu, ozubená kola, vybarvení všech políček jedním tahem, slovní hádanky sovy s obrázkovou odpovědí, úkoly pro postavy.
