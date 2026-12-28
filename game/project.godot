@@ -10,6 +10,7 @@ config/custom_user_dir_name="ztracene-barvy"
 config/icon="res://ui/ikona.png"
 boot_splash/bg_color=Color(0.93, 0.88, 0.78, 1)
 boot_splash/show_image=false
+run/flush_stdout_on_print=true
 
 [autoload]
 Game="*res://scripts/game.gd"

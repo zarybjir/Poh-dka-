@@ -23,10 +23,20 @@ function Popis([string]$Soubor) {
   for ($y = 0; $y -lt 12; $y++) { $r = ""; for ($x = 0; $x -lt 24; $x++) { $c = $m.GetPixel($x, $y); $h = "{0:X2}{1:X2}{2:X2}" -f $c.R, $c.G, $c.B; $barvy[$h] = 1; $r += "$h " }; Write-Host "  # $r" }
   $b.Dispose(); return $barvy.Count
 }
+# Když hra spadne, najde, ve kterém modulu, a spustí ji znovu s hlídáním paměti pod ladicím programem.
+function Pad([string]$Jmeno, [string[]]$Arg) {
+  Get-WinEvent -FilterHashtable @{LogName = "Application"; ProviderName = "Application Error"} -MaxEvents 3 -ErrorAction SilentlyContinue | ForEach-Object { ($_.Message -split "`n")[0..6] | ForEach-Object { Write-Host "  @ $_" } }
+  $K = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64"; if (-not (Test-Path "$K\cdb.exe")) { Write-Host "  cdb není k dispozici"; return }
+  & "$K\gflags.exe" /p /enable (Split-Path $E -Leaf) /full | Out-Null
+  $p = Start-Process "$K\cdb.exe" -ArgumentList (@("-g", "-G", "-logo", "$D\$Jmeno.cdb.txt", "-c", "`"!analyze -v; ~*kn 40; lm; q`"", $E) + $Arg) -PassThru; $null = $p.Handle
+  if (-not $p.WaitForExit(420000)) { Write-Host "  ladění nestihlo doběhnout"; Stop-Process -Id $p.Id -Force; Get-Process ztracene-barvy -ErrorAction SilentlyContinue | Stop-Process -Force }
+  & "$K\gflags.exe" /p /disable (Split-Path $E -Leaf) | Out-Null
+  Get-Content "$D\$Jmeno.cdb.txt" -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch "^ModLoad|^\*\*\*|^$" } | Select-Object -First 160 | ForEach-Object { Write-Host "  @ $_" }
+}
 $chyba = 0
 foreach ($u in "u11", "u12") {
   Spust "bot_$u" @("--headless", "--fixed-fps", "60", "--", "--bot=$u", "--obtiznost=0", "--limit=700") 300
-  if (-not (Select-String -Path "$D\bot_$u.log" -Pattern "VYSLEDEK $u .* OK " -Quiet -ErrorAction SilentlyContinue)) { Write-Host "CHYBA: $u automat neprošel"; $chyba = 1 }
+  if (-not (Select-String -Path "$D\bot_$u.log" -Pattern "VYSLEDEK $u .* OK " -Quiet -ErrorAction SilentlyContinue)) { Write-Host "CHYBA: $u automat neprošel"; $chyba = 1; Pad "bot_$u" @("--headless", "--fixed-fps", "60", "--", "--bot=$u", "--obtiznost=0", "--limit=700") }
 }
 Spust "titul" @("--windowed", "--resolution", "960x600", "--", "--obrazovka=titul", "--snimek=$D\titul.png") 400
 Spust "uroven" @("--windowed", "--resolution", "960x600", "--", "--uroven=u12", "--mista=46:-7", "--barva=1", "--snimek=$D\uroven.png") 600
