@@ -46,6 +46,11 @@ func setup(s: Sim, h: Node3D, model: Node3D, key: String) -> void:
 	if not _pts.has(key): _pts[key] = _surface(body.mesh)
 	_pt = _pts[key]
 
+## Povrch modelu se čte zpátky z grafické paměti a hra na to čeká, proto už při načítání mise
+static func predem(root: Node, key: String) -> void:
+	var b := root.find_child("Body", true, false) as MeshInstance3D
+	if b and b.mesh and not _pts.has(key): _pts[key] = _surface(b.mesh)
+
 ## Náhodná místa na povrchu, rovnoměrně podle plochy
 static func _surface(mesh: Mesh) -> Array:
 	var p := PackedVector3Array()

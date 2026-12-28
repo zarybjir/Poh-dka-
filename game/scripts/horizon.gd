@@ -52,7 +52,7 @@ func update(c: Vector3, vel: Vector3) -> bool:
 	if _task < 0 and c.distance_squared_to(_last) > 324.0:
 		_last = c
 		# kamera se do příštího výpočtu posune vpřed a nejvýš o rezervu výš
-		_next_eye = c + vel * 0.12 + Vector3(0, 26.0 + absf(vel.y) * 0.25, 0)
+		_next_eye = c + vel * 0.18 + Vector3(0, 26.0 + absf(vel.y) * 0.25, 0)
 		_next = PackedFloat32Array()
 		_task = WorkerThreadPool.add_task(_run.bind(_next_eye))
 	return fresh

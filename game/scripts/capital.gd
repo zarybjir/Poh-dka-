@@ -69,7 +69,7 @@ func setup(s: Sim, k: String, st: Dictionary) -> void:
 	model = Node3D.new()
 	add_child(model)
 	if ResourceLoader.exists(st.model):
-		model.add_child((load(st.model) as PackedScene).instantiate())
+		model.add_child(Mats.scena(st.model).instantiate())
 	else:
 		var m := MeshInstance3D.new()
 		var sm := SphereMesh.new()

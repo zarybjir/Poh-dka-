@@ -88,7 +88,7 @@ func _load_model() -> void:
 	add_child(model)
 	var p: String = stats.get("model", "")
 	if p != "" and ResourceLoader.exists(p):
-		model.add_child((load(p) as PackedScene).instantiate())
+		model.add_child(Mats.scena(p).instantiate())
 	else:
 		var m := MeshInstance3D.new()
 		var b := PrismMesh.new()

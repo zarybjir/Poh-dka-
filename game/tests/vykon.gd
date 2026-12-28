@@ -267,27 +267,32 @@ func _zakryt(w: World, cam: Camera3D, n: int) -> void:
 			w.update(c, 1.0 / 60.0)
 			OS.delay_msec(4)
 			i += 1
+		while w._zakryt < 4: w.update(c, 0.0001) # zákryt se promítá postupně ve čtyřech snímcích
 		cam.position = c
 		cam.rotation = Vector3(randf_range(-0.25, 0.1), -look, 0)
 		var im: Array[Image] = []
-		for k in 2:
-			if k == 1:
+		# první dva snímky jsou stejné a ukážou, kolik bodů se mezi snímky mění samo
+		for k in 3:
+			if k == 2:
 				w.horizon.ready_ = false
 				w.terrain.apply_hidden()
+				if w.steny:
+					w.steny._skryt.clear()
+					w.steny.update_cam(c, Vector3.INF, true)
 				w.forest.apply_hidden()
 			for f in 2: await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			im.append(get_viewport().get_texture().get_image())
 			if k == 0: print("ZAKRYTO terén ", w.terrain.hidden_n, "/", w.terrain._keys.size(), " les ", w.forest.hidden_n, "/", w.forest._inst.size())
-		var m := im[0].compute_image_metrics(im[1], false)
-		var df := 0
+		var df := [0, 0]
 		for y in im[0].get_height(): for x in im[0].get_width():
-			var d := im[0].get_pixel(x, y) - im[1].get_pixel(x, y)
-			if absf(d.r) + absf(d.g) + absf(d.b) > 0.06: df += 1
-		if df > 0:
+			for k in 2:
+				var d := im[1].get_pixel(x, y) - im[k * 2].get_pixel(x, y)
+				if absf(d.r) + absf(d.g) + absf(d.b) > 0.06: df[k] += 1
+		if df[1] > df[0] * 1.05 + 20:
 			bad += 1
-			for k in 2: im[k].save_png("%s/zakryt_%s_%d_%d.png" % [Game.args.get("out", "/tmp"), w.region.id, q, k])
-		print("VYKON pohled ", q, " výška ", agl, " rozdílných bodů ", df, " max ", m.max)
+			for k in 2: im[k + 1].save_png("%s/zakryt_%s_%d_%d.png" % [Game.args.get("out", "/tmp"), w.region.id, q, k])
+		print("VYKON pohled ", q, " výška ", agl, " rozdílných bodů ", df[1], ", samovolně ", df[0])
 	print("VYKON pohledů s rozdílem ", bad, " z ", n)
 	get_tree().quit()
 

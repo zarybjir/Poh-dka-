@@ -184,6 +184,7 @@ func plates(at: Vector3, v: Vector3, n: int) -> void:
 	pm.angular_velocity_max = 900.0
 	pm.scale_min = 0.5
 	pm.scale_max = 1.8
+	_plech = pm
 	p.process_material = pm
 	p.draw_pass_1 = _plate_mesh
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -648,6 +649,14 @@ func burner(parent: Node3D, off: Vector3, s: float, fire := true) -> Array[GPUPa
 		p.emitting = true
 	return out
 
+# Materiály se drží po celý let. Godot shader zahodí s posledním materiálem, který ho používá, a pro další raketu by ho překládal
+# znovu, což je zásek i přes sto milisekund.
+var _raketa: StandardMaterial3D
+var _puma: StandardMaterial3D
+var _puma_mesh: Mesh
+var _plech: ParticleProcessMaterial
+var _zare := {} # barva -> materiál záře
+
 func missile_node() -> Node3D:
 	var n := Node3D.new()
 	var b := MeshInstance3D.new()
@@ -658,10 +667,11 @@ func missile_node() -> Node3D:
 	c.radial_segments = 10
 	b.mesh = c
 	b.rotation_degrees = Vector3(-90, 0, 0)
-	var sm := StandardMaterial3D.new()
-	sm.albedo_color = Color(0.82, 0.83, 0.85)
-	sm.roughness = 0.4
-	b.material_override = sm
+	if _raketa == null:
+		_raketa = StandardMaterial3D.new()
+		_raketa.albedo_color = Color(0.82, 0.83, 0.85)
+		_raketa.roughness = 0.4
+	b.material_override = _raketa
 	n.add_child(b)
 	n.add_child(_glow(Color(12, 7, 3), 1.6, Vector3(0, 0, 1.4)))
 	return n
@@ -669,24 +679,27 @@ func missile_node() -> Node3D:
 ## Puma s vejčitou špicí a čtyřmi stabilizátory, 2,2 m
 func bomb_node() -> Node3D:
 	var n := Node3D.new()
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var pr := [Vector2(-1.1, 0.0), Vector2(-1.02, 0.07), Vector2(-0.86, 0.125), Vector2(-0.6, 0.17), Vector2(-0.3, 0.185), Vector2(0.2, 0.18), Vector2(0.55, 0.14), Vector2(0.9, 0.08), Vector2(1.05, 0.06)]
-	for i in pr.size() - 1:
-		for k in 14:
-			var u0 := Vector2.from_angle(k * TAU / 14.0)
-			var u1 := Vector2.from_angle((k + 1) * TAU / 14.0)
-			var a: Vector2 = pr[i]
-			var b: Vector2 = pr[i + 1]
-			var q := [Vector3(u0.x * a.y, u0.y * a.y, a.x), Vector3(u1.x * a.y, u1.y * a.y, a.x), Vector3(u1.x * b.y, u1.y * b.y, b.x), Vector3(u0.x * b.y, u0.y * b.y, b.x)]
-			for j: int in [0, 1, 2, 0, 2, 3]: st.add_vertex(q[j])
-	st.generate_normals()
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.105, 0.115, 0.075)
-	m.roughness = 0.55
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if _puma == null:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var pr := [Vector2(-1.1, 0.0), Vector2(-1.02, 0.07), Vector2(-0.86, 0.125), Vector2(-0.6, 0.17), Vector2(-0.3, 0.185), Vector2(0.2, 0.18), Vector2(0.55, 0.14), Vector2(0.9, 0.08), Vector2(1.05, 0.06)]
+		for i in pr.size() - 1:
+			for k in 14:
+				var u0 := Vector2.from_angle(k * TAU / 14.0)
+				var u1 := Vector2.from_angle((k + 1) * TAU / 14.0)
+				var a: Vector2 = pr[i]
+				var b: Vector2 = pr[i + 1]
+				var q := [Vector3(u0.x * a.y, u0.y * a.y, a.x), Vector3(u1.x * a.y, u1.y * a.y, a.x), Vector3(u1.x * b.y, u1.y * b.y, b.x), Vector3(u0.x * b.y, u0.y * b.y, b.x)]
+				for j: int in [0, 1, 2, 0, 2, 3]: st.add_vertex(q[j])
+		st.generate_normals()
+		_puma_mesh = st.commit()
+		_puma = StandardMaterial3D.new()
+		_puma.albedo_color = Color(0.105, 0.115, 0.075)
+		_puma.roughness = 0.55
+		_puma.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var m := _puma
 	var b := MeshInstance3D.new()
-	b.mesh = st.commit()
+	b.mesh = _puma_mesh
 	b.material_override = m
 	n.add_child(b)
 	for k in 2:
@@ -722,18 +735,20 @@ func _glow(c: Color, s: float, off: Vector3) -> MeshInstance3D:
 		g.offsets = PackedFloat32Array([0, 0.15, 0.4, 1])
 		g.colors = PackedColorArray([Color.WHITE, Color(0.55, 0.55, 0.55), Color(0.1, 0.1, 0.1), Color.BLACK])
 		_glow_tex.gradient = g
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	m.billboard_keep_scale = true
-	m.albedo_texture = _glow_tex
-	m.albedo_color = c
+	if not _zare.has(c):
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.billboard_keep_scale = true
+		m.albedo_texture = _glow_tex
+		m.albedo_color = c
+		_zare[c] = m
 	var mi := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(s, s)
 	mi.mesh = q
-	mi.material_override = m
+	mi.material_override = _zare[c]
 	mi.position = off
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi

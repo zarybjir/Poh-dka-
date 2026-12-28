@@ -4,6 +4,13 @@ class_name Mats
 static var _lit: Shader
 static var _glass: Shader
 
+## Modely letadel a cílů, drží se po celý let. Uvolněný model by se při příletu dalšího protivníka četl z disku znovu.
+static var _sceny := {}
+static func scena(p: String) -> PackedScene:
+	if not _sceny.has(p): _sceny[p] = load(p)
+	return _sceny[p]
+static func uvolni() -> void: _sceny.clear()
+
 static func convert(root: Node, w: World, opts := {}) -> Array[ShaderMaterial]:
 	if _lit == null:
 		_lit = load("res://shaders/lit.gdshader")

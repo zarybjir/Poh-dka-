@@ -96,6 +96,7 @@ func open_menu() -> void:
 
 func _clear_flight() -> void:
 	Game.duo = false
+	Mats.uvolni()
 	if sim:
 		sim.cleanup()
 		sim.queue_free()
@@ -372,17 +373,20 @@ func _warmup() -> void:
 	sim.fx.flak(p + Vector3(10, 0, 0))
 	sim.fx.ground_burst(p + Vector3(-10, 0, 0), 1.0)
 	# stopy, raketa, světlice, oheň a protivníci této mise se poprvé vykreslí už tady
-	var tmp: Array[Node] = [sim.fx.flare_node(p), sim.fx.missile_node(), sim.fx.warm_trail(p)]
+	var tmp: Array[Node] = [sim.fx.flare_node(p), sim.fx.missile_node(), sim.fx.warm_trail(p), sim.fx.bomb_node()]
 	sim.fx.add_child(tmp[1])
 	(tmp[1] as Node3D).global_position = p
+	sim.fx.add_child(tmp[3])
+	(tmp[3] as Node3D).global_position = p + Vector3(4, 0, 0)
 	tmp.append_array(sim.fx.burner(tmp[1], Vector3.ZERO, 1.0))
 	tmp.append_array(sim.fx.warm_wreck(sim.player, p + sim.player.fwd() * 20.0))
 	for q in sim.seats: for m in q.muzzle: m.visible = true
 	for f: String in _enemy_files(cur):
-		var e := (load(f) as PackedScene).instantiate() as Node3D
+		var e := Mats.scena(f).instantiate() as Node3D
 		sim.add_child(e)
 		e.global_position = p + sim.player.fwd() * 40.0
 		Mats.convert(e, world)
+		Skody.predem(e, f)
 		tmp.append(e)
 	for q in sim.seats: q.hud.warm = true
 	if world.birds: world.birds.warm(p)

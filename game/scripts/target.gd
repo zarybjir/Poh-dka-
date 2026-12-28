@@ -45,7 +45,7 @@ func setup(s: Sim, k: String, p: Vector3) -> void:
 	_home = p
 	rotation.y = randf() * TAU
 	if ResourceLoader.exists(d.file):
-		model = (load(d.file) as PackedScene).instantiate()
+		model = Mats.scena(d.file).instantiate()
 	else:
 		var m := MeshInstance3D.new()
 		m.mesh = SphereMesh.new() if k == "balloon" else BoxMesh.new()

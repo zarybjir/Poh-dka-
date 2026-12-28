@@ -234,6 +234,8 @@ func _thin_start(key: Vector3i) -> void:
 
 ## Hotové dlaždice nahradí ty celé; obraz je stejný, ubudou jen prázdná místa
 func _thin_take(most: int) -> void:
+	var t0 := Time.get_ticks_usec()
+	var live_ := most < 1000
 	for key: Vector3i in _thin.keys():
 		var t: Array = _thin[key]
 		if not WorkerThreadPool.is_task_completed(t[0]):
@@ -253,7 +255,7 @@ func _thin_take(most: int) -> void:
 		RenderingServer.instance_set_base(_inst[key][0], m)
 		_inst[key][3] = m
 		most -= 1
-		if most <= 0: return
+		if most <= 0 or live_ and Time.get_ticks_usec() - t0 > 1000: return
 
 func _quads(n: int) -> ArrayMesh:
 	var v := PackedVector3Array()
@@ -415,9 +417,11 @@ func set_view(k: float, shadow: float) -> void:
 	if mm_mat: mm_mat.set_shader_parameter("thr", dist.x)
 	_last = Vector3(1e9, 0, 0)
 
-func apply_hidden() -> void:
-	hidden_n = 0
+## Dílů je přes tisíc, za letu se proto kontrola dělí na poloviny (cast 0 a 1), -1 = všechny naráz
+func apply_hidden(cast := -1) -> void:
+	if cast < 1: hidden_n = 0
 	for k: Vector3i in _inst:
+		if cast >= 0 and (k.x + k.y) & 1 != cast: continue
 		var e: Array = _inst[k]
 		var h := horizon.hidden(k.x * CH - Region.NEAR * 0.5, k.y * CH - Region.NEAR * 0.5, CH, e[2])
 		if h: hidden_n += 1
@@ -467,21 +471,24 @@ func tree_at(x: int, z: int) -> Dictionary:
 	var grow: float = (0.50 + 0.62 * f.call(h, 24)) * lerpf(1.0, 0.5, smoothstep(tree_line - 350.0, tree_line + 50.0, y)) * lerpf(0.75, 1.0, d)
 	return {p = Vector3(px, y - 0.35, pz), sp = sp, s = grow, yaw = f.call(h2, 24) * TAU, r = f.call(h2, 0), tint = f.call(h2, 4), j = f.call(h2, 12)}
 
+var _kolo := 0
 func _mesh_cells(es: Array) -> void:
 	if tri_mesh.is_empty(): return
 	var R := dist.x * 1.19 + 40.0
 	var r := int(ceil(R / MC)) + 1
 	var live := world.wtime > 0.5 # za letu se dlaždice počítají na jiném jádru
 	var took := 0
+	var t0 := Time.get_ticks_usec()
 	for k: Vector2i in _jobs.keys():
 		if not WorkerThreadPool.is_task_completed(_jobs[k][0]): continue
 		WorkerThreadPool.wait_for_task_completion(_jobs[k][0])
 		_cells[k] = _build_cell(_jobs[k][1][0])
 		_jobs.erase(k)
 		took += 1
-		if took >= 4: break # nejvýš čtyři hotové na snímek
+		if took >= 4 or live and Time.get_ticks_usec() - t0 > 1000: break # nejvýš čtyři hotové a jedna milisekunda na snímek
 	# buňky, kde už jsou všechny stromy dál než hranice sítí, se nekreslí vůbec
-	for k: Vector2i in _cells:
+	_kolo = (_kolo + 1) % 4
+	if not live or _kolo == 0: for k: Vector2i in _cells:
 		var on := false
 		for c: Vector3 in es:
 			var ex := maxf(absf((k.x + 0.5) * MC - Region.NEAR * 0.5 - c.x) - MC * 0.5 - 1.0, 0.0)

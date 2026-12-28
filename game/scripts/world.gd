@@ -615,6 +615,15 @@ func sail(x: float, z: float, m := 0.0) -> bool:
 		if absf(q.x) < 120.0 + m and q.z > -260.0 - m and q.z < 900.0 + m: return false
 	return true
 
+## Nový výpočet zákrytu se promítne do krajiny postupně ve čtyřech snímcích, naráz by jeden snímek prodloužil o několik milisekund
+var _zakryt := 4
+func _zakryj(i: int, hned := false) -> void:
+	if hned: _zakryt = 4
+	match i:
+		0: terrain.apply_hidden()
+		1: if steny: steny.apply_hidden(horizon)
+		_: forest.apply_hidden(i - 2)
+
 func update(c: Vector3, dt: float, c2 := Vector3.INF) -> void:
 	wtime += dt
 	cloud_off += Vector2(-wind.x, -wind.z) * dt * 1.5
@@ -643,9 +652,11 @@ func update(c: Vector3, dt: float, c2 := Vector3.INF) -> void:
 	forest.update_cam(c, c2)
 	if steny: steny.update_cam(c, c2, dt <= 0.0)
 	if fresh:
-		terrain.apply_hidden()
-		if steny: steny.apply_hidden(horizon)
-		forest.apply_hidden()
+		if dt <= 0.0 or not horizon.ready_: for i in 4: _zakryj(i, true)
+		else: _zakryt = 0
+	if _zakryt < 4:
+		_zakryj(_zakryt)
+		_zakryt += 1
 	props.step(dt)
 	birds.step(c, dt)
 	if city: city.update_cam(c, c2)
