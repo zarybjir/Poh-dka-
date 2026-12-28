@@ -39,7 +39,8 @@ VLNA = [[("vypravec", "zaver_2 zaver_3 s53_3 bn_2 zl_u43 taj_ryma taj_konev ve_0
  [("jiskra", "u53_boss s53_13 hrave_1 taj_tost taj_vosa taj_zora taj_let taj_sad taj_mouka taj_loutka taj_soda taj_moda taj_kava taj_hlava taj_slava taj_krab sk42_4 pod_jiskra ji_5".split())],
  [("anicka", [f"{k}_anicka" for k in ("pomoc", "d1", "d2", "d3", "pod")]), ("lucinka", [f"{k}_lucinka" for k in ("pomoc", "d1", "d2", "d3", "pod")])],
  [("kubik", [f"{k}_kubik" for k in ("pomoc", "d1", "d2", "d3", "pod")]), ("zajic", ["st_u11", "jde_zajic"])],
- [("snehulak", ["st_u41", "jde_snehulak"]), ("jezek", ["st_u42", "jde_jezek"])], [("zaba", ["jde_zaba"])]]
+ [("snehulak", ["st_u41", "jde_snehulak"]), ("jezek", ["st_u42", "jde_jezek"])], [("zaba", ["jde_zaba"])],
+ [("jiskra", "kalamar kalamar_2 u11_barvy u32_oblacek oblacek_2 umi_p umi_g umi_o".split())]]
 DOTOCENE = {"lo_1", "lo_2", "ji_3"}      # přibyly později, vlastní dávka, aby se neposílalo znovu všechno
 def davky():
     v = {k: [i for i, h in H.items() if h["kdo"] == k and i not in HOTOVE] for k in P}; pozd = [i for i in v["vypravec"] if i in DOTOCENE]; v["vypravec"] = [i for i in v["vypravec"] if i not in DOTOCENE]; D = [[("vypravec", pozd)]]

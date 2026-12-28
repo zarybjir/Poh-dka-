@@ -15,7 +15,7 @@ func build() -> void:
 	bm = dej(Bedna, 27.5, -4.5, {}); dej(Napoveda, 28.2, -1.4, {"veta": "u22_mysak", "nez": "venku", "r": 2.6, "vzdy": true})
 	kb = dej(Kalisek, 21.8, 2.8, {"barva": "b"}); ky = dej(Kalisek, 23.6, 2.8, {"barva": "y"}); d1 = dej(Brana, 25.5, 0, {"barva": "g", "id": "d1"}); 
 	for z in [[-4, -1.6], [1.6, 4]]: _zed(25.5, z[0], z[1])
-	kal = dej(Kalamar, 29.8, 2.6, {"naznak": [[31, 1.2], [33.4, 1.2], [36, .4]], "metry": 7.0, "id": "kal"}); dej(Kalamar, 37.2, 2.8, {"metry": 7.0, "id": "kal_zpet", "mer": .34}); dej(Srdicko, 39.5, 5.6)
+	kal = dej(Kalamar, 29.8, 2.6, {"naznak": [[31, 1.2], [33.4, 1.2], [36, .4]], "metry": 7.0, "id": "kal", "ukaz": true}); dej(Kalamar, 37.2, 2.8, {"metry": 7.0, "id": "kal_zpet", "mer": .34}); dej(Srdicko, 39.5, 5.6)
 	dej(Kasna, 38, -2.6, {}); dej(Predloha, 42.2, -.4, {"k": "u22"})
 	v1 = dej(Plosina, 46.4, 0, {"model": "vor", "body": [[52.6, 0, 0]], "rychlost": 1.8, "jizda": true}); pa = dej(Nosit, 55.2, 3.4, {"model": "pismeno_A", "odstin": "ff7a4d"}); dej(Nosit, 56.4, 2.7, {"model": "pismeno_E", "odstin": "ff7a4d"}); dej(Stranka, 59.6, 1.2, {"kdyz": "taj"})
 	vlk = dej(Slovo, 58.4, -1.3, {"slovo": "VLK", "cil": "VLAK", "id": "vlak", "zmizi": true, "model_z": "vlk", "vec": [.4, -.5, -2.3], "pis": [.2, 2.7, -2.0], "mer_z": 1.0, "rot": -45, "po": _kola, "tajne": {"E": ["VLEK", Taj.vlek.bind(self, 57.0, .3)]}}); dej(Napoveda, 57.4, 0, {"veta": "u22_vlk", "nez": "vlak", "vzdy": true})

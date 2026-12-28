@@ -75,7 +75,7 @@ func talire_nahoru() -> void:
 	zem(17, -3, 3, 7, 3.6); zem(20, -3, 4, 7); zly("kanka", 18.4, 2.2, 3.6, {"od": 1})
 # ================= 3 škrabací obrázek: cestu tmou je třeba si vyškrábat =================
 func skrab() -> void:
-	zem(0, -3, 5, 7); cesta([[0, .5], [5, .5]]); mez(5, 4); rekni(2.8, "skrab_1"); rada(Vryp, 6, .5, 2, 2.0); zem(9, -3, 4, 7); rekni(11, "skrab_2"); mez(13, 10)
+	zem(0, -3, 5, 7); cesta([[0, .5], [5, .5]]); mez(5, 4); rekni(2.8, "skrab_1"); krok(Vryp, 6, .5, 0.0, {"ukaz": true}); krok(Vryp, 8, .5); zem(9, -3, 4, 7); rekni(11, "skrab_2"); mez(13, 10)
 	for q in [[14, .5], [16, .5], [16, 2.5], [18, 2.5], [20, 2.5], [20, .5], [22, .5]]: krok(Vryp, q[0], q[1]); kap([q])
 	zem(23, -3, 5, 7)
 func rozcesti() -> void:

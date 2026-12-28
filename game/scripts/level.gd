@@ -366,6 +366,11 @@ func sketchify(n: Node, c: Color) -> void:
 	for q in n.get_children(): sketchify(q, c)
 func icon(v: Vec, c: String, y: float, small := false) -> Node3D:
 	var n := Ikona.new(); v.add_child(n); n.position.y = y; n.setup(Game.SHAPE[c], .55 if small else .75); return n
+## Pod ikonou smíchané barvy je vidět, z čeho vznikne: jablko + kapka = obláček.
+func recept(ic: Node3D, c: String) -> void:
+	if not Game.Z_CEHO.has(c) or Game.diff > 1: return
+	for i in 2: var q := Mats.model(Game.SHAPE[Game.Z_CEHO[c][i]], true); q.scale = Vector3.ONE * .62; q.position = Vector3(-.5 if i == 0 else .5, -.78, 0); ic.add_child(q); Mats.glow(q, .35)
+	var l := Label3D.new(); l.text = "+"; l.font = Hud.font(); l.font_size = 150; l.outline_size = 40; l.pixel_size = .004; l.outline_modulate = Color(.25, .15, .25); l.position = Vector3(0, -.55, .05); ic.add_child(l)
 ## Věc se dokreslí (od 0 do 1), nebo ji pero zase odkreslí (od 1 do 0): prázdno, inkoustová linka, náčrt, barva.
 func kresli(n: Node3D, dur := .9, od := 0.0, do_ := 1.0, zvuk := true) -> Tween:
 	n.visible = true; var g: Array = n.find_children("*", "GeometryInstance3D", true, false); if n is GeometryInstance3D: g.append(n)
@@ -421,7 +426,9 @@ func dvere_spolu(x: float, z: float, smer := [1, 0], p := {}) -> void:
 			dej(Kulisa, q.x, q.y, {"model": "sud", "kol": [1.0, 1.9, 1.0], "meritko": 1.05})
 	p.merge({"kdyz": "%sa|%sb" % [n, n], "natrvalo": false, "id": n, "malba": 6.0}); var g := dej(Brana, x, z, p); g.set_meta("spolu", [dej(Deska, a.x, a.y, {"id": n + "a", "odstin": "ffb0c8"}), dej(Deska, b.x, b.y, {"id": n + "b", "odstin": "ffb0c8"})]); g.set_meta("smer", w); g.set_meta("bok", bok); dej(Napoveda, x - w.x * 2.6, z - w.y * 2.6, {"veta": "dvere_spolu", "nez": n})
 func hint_color(c: String) -> void: jiskra_say("barva_" + c)
-func toast_color(n: String, a: String, b: String) -> void: hud.mix(n, a, b); jiskra_say("mix_" + n, true)
+func toast_color(n: String, a: String, b: String) -> void:
+	hud.mix(n, a, b); jiskra_say("mix_" + n, true)
+	if Game.diff < 2 and not enemies.any(func(e): return is_instance_valid(e) and e is Boss and e.active): jiskra_pak("umi_" + n)
 
 # ---------------------------------------------------------------- řeč
 func jiskra_say(k: String, once := false) -> void:
@@ -486,6 +493,7 @@ func dojdi(r: Rig, x: float, z: float, dur: float, skok := 0.0) -> void:
 func zk_zlata() -> void:
 	talking = false; if Game.args.has("x"): player.global_position = floor_pos(Vector3(float(Game.args.x), 0, float(Game.args.get("z", "0")))) + Vector3.UP * .05; cam.jump_to(player.global_position)
 	await get_tree().create_timer(.4, false).timeout; talking = false; zlata.ceka = true; zlata.dohraj()
+func zk_nic() -> void: talking = false
 func zk_taj() -> void:
 	var s: Slovo = things.filter(func(q): return q is Slovo)[0]; var n: Vec = things.filter(func(q): return q is Nosit and q.key == "pismeno_" + str(Game.args.taj))[0]; talking = false
 	player.global_position = floor_pos(s.global_position + Vector3(-1.0, 0, 2.0)) + Vector3.UP * .05; cam.jump_to(player.global_position); s._tajne(n, Game.args.taj)

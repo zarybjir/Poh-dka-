@@ -1,6 +1,7 @@
 class_name Kalamar
 extends Vec
 ## Kalamář: kdo si do něj namočí štětec, tomu se nad prázdnem kreslí pod nohama cesta z inkoustu. Ostatní po ní mohou jít také.
+## ukaz = Jiskra nejdřív předvede, jak se cesta kreslí.
 ## metry = kolik cesty nakreslí, schne = za kolik sekund se kus cesty vypije, naznak [[x,z],...] = čárkovaný návrh trasy, y = výška cesty.
 const KROK := .5
 var _zb := {}          # hráč → zbývající metry
@@ -26,9 +27,10 @@ func painted(q: Hrac) -> void: if can_use(q): _namoc(q)
 func _namoc(q: Hrac) -> void:
 	for k in L.things: if k is Kalamar and k != self and k._zb.has(q): k._dopsal(q, false)
 	_zb[q] = _max; pouzito = true; q.nakres = self; pop(1.0); Zvuk.play("namoceni", .8); Zvuk.play("skrt", 1.2, -4); L.burst(global_position + Vector3.UP * 1.2, Color("2a1c66"), 18); Game.rumble(.2, .3, .15)
+	if Game.diff < 2: L.jiskra_say("kalamar_2", true)
 	var t2 := m.create_tween(); t2.tween_property(m, "scale", m.scale * Vector3(1.15, .85, 1.15), .1); t2.tween_property(m, "scale", Vector3.ONE * p.get("mer", .42), .3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if not _kap.has(q): var k := Mats.model("kapka", true); Mats.tint(k, Color("3b2a8c")); q.add_child(k); _kap[q] = k
-	var b := q.brush.find_child("barva", true, false); if b: Mats.tint(b, Color("1d1346"))
+	if not _kap.has(q): var k := Mats.model("kapka", true); Mats.tint(k, Color("26345c")); q.add_child(k); _kap[q] = k
+	var b := q.brush.find_child("barva", true, false); if b: Mats.tint(b, Color("141c38"))
 	flag()
 func _dopsal(q: Hrac, zvuk := true) -> void:
 	_zb.erase(q); if _kap.has(q): _kap[q].queue_free(); _kap.erase(q)
@@ -38,7 +40,20 @@ func _pevne(q: Vector3) -> bool: return L.is_floor(q.x, q.z) and absf(L.floor_at
 func _cara(q: Vector3, r: float) -> bool:
 	for c in _cary: if c[1] >= 0.0 and Vector2(c[0].position.x - q.x, c[0].position.z - q.z).length() < r: return true
 	return false
+## Jiskra se namočí a proletí trasu, inkoust za ní hned mizí. Není pevný, projít jde až po vlastní cestě.
+func _predved() -> void:
+	_uk = true; var j := L.jiskra; j.predvadi = global_position + Vector3.UP * 1.5; await L.cekej(.8); j.predvadi = global_position + Vector3.UP * .9; await L.cekej(.3); pop(1.0); Zvuk.play("namoceni", 1.2); L.burst(global_position + Vector3.UP * 1.2, Color("18223f"), 14); await L.cekej(.25)
+	var b: Array = p.naznak
+	for i in range(1, b.size()):
+		var a := Vector3(b[i - 1][0], _y, b[i - 1][1]); var c := Vector3(b[i][0], _y, b[i][1]); var n := int(a.distance_to(c) / .55)
+		for k in n + 1:
+			if pouzito or not is_inside_tree(): break
+			var g := a.lerp(c, float(k) / maxi(1, n)); j.predvadi = g + Vector3.UP * .75; var q := Cara.new(); L.add_child(q); q.global_position = g; q.setup(); q.collision_layer = 0; q.scale = Vector3(.75, 1, .75); Zvuk.play("stetec", randf_range(1.5, 1.8), -12); get_tree().create_timer(1.3, false).timeout.connect(func(): if is_instance_valid(q): q.pryc())
+			await L.cekej(.16)
+	j.predvadi = null
+var _uk := false
 func tick(dt: float) -> void:
+	if p.get("ukaz", false) and not _uk and not pouzito and on() and near(5.0, 3.0) and not L.talking: _predved()
 	if _na: _na.visible = _zb.is_empty() and on() and near(12.0, 4.0); if _na.visible: for i in _na.get_child_count(): _na.get_child(i).scale = Vector3.ONE * (.75 + .35 * maxf(0.0, sin(t * 4.0 - i * .6)))
 	for q: Hrac in _zb.keys():
 		if not is_instance_valid(q): _zb.erase(q); continue
@@ -78,7 +93,7 @@ class Cara extends AnimatableBody3D:
 		if _me.is_empty(): for i in 4: _me.append([_kolo(.80, .05, .10, i + 1), _kolo(.93, .03, .09, i + 1)])
 		collision_layer = 1; collision_mask = 0; var c := CollisionShape3D.new(); var s := BoxShape3D.new(); s.size = Vector3(1.35, .3, 1.35); c.shape = s; c.position.y = -.15; add_child(c)
 		_m = Node3D.new(); add_child(_m); _m.rotation.y = randf() * TAU; var v: Array = _me[randi() % 4]
-		for i in 2: var q := MeshInstance3D.new(); q.mesh = v[i]; q.material_override = Mats.get_mat("lesk.louze" if i == 0 else "hladka.ciste", true); Mats.tint(q, [Color("241760"), Color(1, .97, .88)][i]); q.position.y = [-.02, -.09][i]; _m.add_child(q)
-		for i in 3: var q := MeshInstance3D.new(); var k := SphereMesh.new(); k.radius = .07 + .03 * i; k.height = .5; k.radial_segments = 10; k.rings = 6; q.mesh = k; q.material_override = Mats.get_mat("lesk.inkoust", true); Mats.tint(q, Color("241760")); q.position = Vector3(cos(i * 2.3) * .5, -.25, sin(i * 2.3) * .5); _m.add_child(q); var tw := q.create_tween(); q.scale.y = .2; tw.tween_property(q, "scale:y", randf_range(.7, 1.7), 1.6).set_trans(Tween.TRANS_SINE)
+		for i in 2: var q := MeshInstance3D.new(); q.mesh = v[i]; q.material_override = Mats.get_mat("lesk.louze" if i == 0 else "hladka.ciste", true); Mats.tint(q, [Color("18223f"), Color(1, .97, .88)][i]); q.position.y = [-.02, -.09][i]; _m.add_child(q)
+		for i in 3: var q := MeshInstance3D.new(); var k := SphereMesh.new(); k.radius = .07 + .03 * i; k.height = .5; k.radial_segments = 10; k.rings = 6; q.mesh = k; q.material_override = Mats.get_mat("lesk.inkoust", true); Mats.tint(q, Color("18223f")); q.position = Vector3(cos(i * 2.3) * .5, -.25, sin(i * 2.3) * .5); _m.add_child(q); var tw := q.create_tween(); q.scale.y = .2; tw.tween_property(q, "scale:y", randf_range(.7, 1.7), 1.6).set_trans(Tween.TRANS_SINE)
 		_m.scale = Vector3(.1, 1, .1); var t := _m.create_tween(); t.tween_property(_m, "scale", Vector3.ONE, .22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	func pryc() -> void: collision_layer = 0; var t := _m.create_tween(); t.tween_property(_m, "scale", Vector3(.02, .3, .02), .3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); t.tween_callback(queue_free)

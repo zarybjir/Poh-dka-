@@ -24,7 +24,8 @@ func setup() -> void:
 		"p": var s := Mats.model("oblacek"); gh.add_child(s); reach = 1.0; s.position.y = .12
 	# Náčrt ukáže barvu, kterou chce; jen Hrdina ji hádá podle tvaru věci
 	var vi: bool = Game.diff < 2 or p.get("ukaz", p.has("start")); L.sketchify(gh, Hra.c(c) if vi else Color(1, .97, .88))
-	if vi: _ic = L.icon(self, c, p.get("ikona_y", 1.7))
+	if vi:
+		_ic = L.icon(self, c, p.get("ikona_y", 1.7)); if not p.has("start"): L.recept(_ic, c)
 	else: _ic = Node3D.new(); add_child(_ic); _ic.position.y = p.get("ikona_y", 1.7); L.bubble_icon(self, "?", 0.0); var q := get_child(get_child_count() - 1); remove_child(q); _ic.add_child(q)
 	if c == "y": _ic.position += _ax() * .5
 	if p.get("start", "") != "":      # Vypravěč ji přemaloval: má špatnou barvu a bublina ukazuje správnou
@@ -113,7 +114,7 @@ func live(fx: bool, c := "") -> void:
 		"p":
 			_pl = Plosina.new(); _pl.L = L; _pl.p = p.duplicate(); _pl.p.erase("kdyz"); if not _pl.p.has("body"): _pl.p.body = [[global_position.x, global_position.y + (.9 if c != p.barva else 2.6), global_position.z]]
 			_pl.p.model = "oblacek"; _pl.p.cekani = p.get("cekani", 1.4); add_child(_pl); _pl.top_level = true; _pl.global_position = global_position + Vector3.UP * .12; _pl.setup(); Mats.tint(_pl.m, Color.WHITE.lerp(Hra.c("p"), .55))
-			if fx: Zvuk.play("oblacek")
+			if fx: Zvuk.play("oblacek"); if c == p.barva and p.has("body"): L.jiskra_pak("oblacek_2")
 	flag(c == p.barva); if p.has("cas") and Game.diff == 2: _tl = p.cas
 func tick(dt: float) -> void:
 	if p.has("kdyz") and not done: _objev()

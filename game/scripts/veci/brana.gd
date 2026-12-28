@@ -11,7 +11,7 @@ func setup() -> void:
 	m = model({"mriz": "brana", "velka": "brana_velka", "led": "stena_led", "trny": "stena_trny", "barva": "dvere_barevne"}.get(d, "brana")); if p.get("osa", "x") == "x": m.rotation.y = PI / 2
 	_b = solid(Vector3(.5, 3.4, w) if p.get("osa", "x") == "x" else Vector3(w, 3.4, .5), Vector3(0, 1.7, 0)); reach = w * .35
 	if p.has("vys"): m.scale.y = p.vys
-	if p.has("barva"): Mats.tint(part("barva") if part("barva") else m, Hra.c(p.barva).lerp(Color.WHITE, .15)); L.icon(self, p.barva, 1.5)
+	if p.has("barva"): Mats.tint(part("barva") if part("barva") else m, Hra.c(p.barva).lerp(Color.WHITE, .15)); var ik := L.icon(self, p.barva, 1.9); ik.position += Vector3(-.75, 0, 0) if p.get("osa", "x") == "x" else Vector3(0, 0, .75); L.recept(ik, p.barva)      # před dveřmi, ne v nich
 	if p.get("klic", false): _lock = model("zamek"); _lock.position = Vector3(-.35, 1.0, 0) if p.get("osa", "x") == "x" else Vector3(0, 1.0, .35); _lock.rotation.y = -PI / 2 if p.get("osa", "x") == "x" else 0.0
 func paintable() -> bool: return p.has("barva") and not open
 func painted(q: Hrac) -> void:
@@ -25,7 +25,8 @@ func tick(_dt: float) -> void:
 		var o = on() or (open and p.get("natrvalo", true))
 		if o != open and (o or not near(1.3, 2.5)): set_open(o)
 func set_open(o: bool) -> void:
-	open = o; flag(o); if _tw: _tw.kill()
+	open = o; flag(o); for q in get_children(): if q is Ikona: q.visible = not o
+	if _tw: _tw.kill()
 	_tw = create_tween().set_parallel(); var d: String = p.get("druh", "mriz"); var far := o and not near(9.0, 9.0)
 	if o and L.time > 1.0 and not _byla: _byla = true; L.solved(self, p.get("malba", 16.0), far)
 	Zvuk.play("led_taje" if d == "led" else "brana", 1.0, 0.0)

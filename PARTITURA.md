@@ -135,6 +135,11 @@ Povahy: Anička je zvědavá a kouká, kdo za čím stojí. Kubík se bojí tmy 
 4. Svět 4: Vypravěč věci přemaloval, barva se z nich bere. 4-1: z fialového gejzíru červená na oheň. 4-3: čtyři věci a žádný kalíšek, barvy se mezi nimi přelévají a vyjdou přesně (`u43.gd`, pole T).
 5. Svět 5: 5-2 dvě patra, kde se z jedné věci bere a do druhé přidává. Různé barvy dají i jiné cesty nahoru, to je v pořádku.
 
+Vysvětlení barev a kreslení cesty:
+- Po prvním namíchání Jiskra řekne, co barva umí (`umi_g`, `umi_o`, `umi_p`). Pod ikonou věci, která chce smíchanou barvu, je recept: jablko + kapka = obláček. Na Hrdinovi recept není.
+- Nový způsob kreslení podlahy se nejdřív předvede (parametr `ukaz`): v 1-1 a 2-2 si Jiskra namočí v kalamáři a proletí trasu, ve 3-1 odškrábne první kus cesty. Pevný je až inkoust od dítěte.
+- Inkoust je modročerný, aby se nepletl s fialovou. Ikona fialového obláčku patří jen k věcem, které fialovou opravdu chtějí.
+
 Místnost s pijákem musí mít v přemalovaných věcech přesně tolik barev, kolik jich řešení potřebuje. Zahnané kaňky v ní barvu neupustí.
 
 ## Souboje s bossy

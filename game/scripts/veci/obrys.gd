@@ -12,7 +12,7 @@ var _ram: Node3D
 func setup() -> void:
 	reach = .5; m = Node3D.new(); add_child(m); var q := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(1.7, .06, 1.7); q.mesh = b; q.material_override = Mats.get_mat("papir", true); q.position.y = .03; m.add_child(q)
 	for i in 4: var l := MeshInstance3D.new(); var c := BoxMesh.new(); c.size = Vector3(1.86, .10, .12); l.mesh = c; l.material_override = Mats.get_mat("drevo", true); Mats.tint(l, Color("c98a52")); l.position = Vector3(0, .05, .87).rotated(Vector3.UP, i * PI / 2); l.rotation.y = i * PI / 2; m.add_child(l)
-	_ram = model("stetec", true); _ram.rotation = Vector3(0, .6, 1.3); _ram.position = Vector3(1.05, .16, .3); L.icon(self, "p", 1.8, true)
+	_ram = model("stetec", true); _ram.rotation = Vector3(0, .6, 1.3); _ram.position = Vector3(1.05, .16, .3); var ik := Ikona.new(); add_child(ik); ik.position.y = 1.7; ik.setup("stetec", .8)      # fialový tvar tu sváděl k barvení
 func can_use(q: Hrac) -> bool: return _h == null and q.held == null and near(1.3)
 func use(q: Hrac) -> void:
 	if _r: _r.queue_free(); _r = null

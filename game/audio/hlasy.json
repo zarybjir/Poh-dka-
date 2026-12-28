@@ -105,7 +105,7 @@
  },
  "kalamar": {
   "kdo": "jiskra",
-  "text": "Namoč štětec do kalamáře a vykroč. Cesta se nakreslí pod nohama."
+  "text": "Kalamář plný inkoustu! Namoč do něj štětec a vykroč nad díru. Cesta se ti nakreslí pod nohama."
  },
  "kalamar_dosel": {
   "kdo": "jiskra",
@@ -241,7 +241,7 @@
  },
  "u32_oblacek": {
   "kdo": "jiskra",
-  "text": "Obláček ožije fialovou. Smíchej červenou a modrou."
+  "text": "Na obláčku se dá přeletět propast. Chce fialovou. Smíchej červenou a modrou."
  },
  "u33_ohen": {
   "kdo": "jiskra",
@@ -1810,5 +1810,29 @@
  "ji_6": {
   "kdo": "vypravec",
   "text": "Pokračování příště… To zní skoro jako dobrou noc."
+ },
+ "kalamar_2": {
+  "kdo": "jiskra",
+  "text": "Teď běž po čárkách! Kapka nad hlavou ukazuje, kolik inkoustu ještě zbývá."
+ },
+ "u11_barvy": {
+  "kdo": "jiskra",
+  "text": "Podívej na zem! Kudy projdeš, tam se vrátí barvy."
+ },
+ "oblacek_2": {
+  "kdo": "jiskra",
+  "text": "Nastup si, obláček nás převeze!"
+ },
+ "umi_p": {
+  "kdo": "jiskra",
+  "text": "Fialová je lehoučká. Co s ní vybarvíš, to se vznese."
+ },
+ "umi_g": {
+  "kdo": "jiskra",
+  "text": "Zelená roste. Co s ní vybarvíš, to vyrazí nahoru."
+ },
+ "umi_o": {
+  "kdo": "jiskra",
+  "text": "Oranžová hřeje. Zapálí oheň a roztaví led."
  }
 }
