@@ -1834,5 +1834,41 @@
  "umi_o": {
   "kdo": "jiskra",
   "text": "Oranžová hřeje. Zapálí oheň a roztaví led."
+ },
+ "pritel": {
+  "kdo": "jiskra",
+  "text": "Podívej, kaňka má zase barvu! Už se nezlobí a chce pomáhat."
+ },
+ "pritel_r": {
+  "kdo": "jiskra",
+  "text": "Červená kaňka pruží. Skoč jí na hlavu!"
+ },
+ "pritel_b": {
+  "kdo": "jiskra",
+  "text": "Modrá kaňka chrlí vodu. Stoupni si na ni a vynese tě nahoru."
+ },
+ "pritel_y": {
+  "kdo": "jiskra",
+  "text": "Žlutá kaňka svítí a letí s námi. U ní se ukážou skryté kresby."
+ },
+ "pritel_g": {
+  "kdo": "jiskra",
+  "text": "Zelená kaňka vyrostla. Dá se na ni vylézt jako na schod."
+ },
+ "pritel_o": {
+  "kdo": "jiskra",
+  "text": "Oranžová kaňka hřeje. Kdo se u ní ohřeje, dostane zpátky srdíčko."
+ },
+ "pritel_p": {
+  "kdo": "jiskra",
+  "text": "Fialová kaňka udělala obláček. Nastup si, kousek tě sveze!"
+ },
+ "poupe_1": {
+  "kdo": "jiskra",
+  "text": "Tohle poupě nemá svou barvu. Zkus na něj různé barvy, s každou udělá něco jiného."
+ },
+ "poupe_2": {
+  "kdo": "jiskra",
+  "text": "Když ho obarvíš jinak, promění se."
  }
 }

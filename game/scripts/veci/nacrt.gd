@@ -3,7 +3,7 @@ extends Vec
 ## Náčrt, který ožije jakoukoli barvou: barva určí, čím se stane. p.barva = co je na něm předkreslené (doporučená barva, jen ta nastaví příznak).
 ## Suchý štětec barvu bere zpátky na paletu, mokrý ji přidá, správná barva z něj udělá rovnou správnou věc (Hrac.smichej). Správně obarvenou věc už mokrý štětec nezmění.
 ## start = barva, na kterou ho Vypravěč přemaloval. Bublina nad ním pak ukazuje správnou.
-## barva r pružicí houba (v), b gejzír (h), y most ze světla (delka, osa), g stonek, o oheň, p obláček (body, rychlost).
+## barva r pružicí houba (v), b gejzír (h), y most ze světla (delka, osa), g schodiště z listů (h, smer [x,z]; stojí na jeho začátku, vodorovně měří h * SCHODY), o oheň, p obláček (body, rychlost).
 var done := false
 var bar := ""              # barva, kterou náčrt právě má
 var gh: Node3D
@@ -19,7 +19,7 @@ func setup() -> void:
 		"r": gh.add_child(Mats.model("houba_pruzna")); reach = .5
 		"b": gh.add_child(Fx.column(.75, 1.15)); reach = .5
 		"y": gh.add_child(_obrys_mostu()); reach = .3
-		"g": var s := Mats.model("stonek"); s.scale = Vector3(1, float(p.get("h", 3.0)) / 4.0, 1); gh.add_child(s); reach = .4
+		"g": gh.add_child(_schody()); reach = .5
 		"o": var s := Mats.model("ohniste"); gh.add_child(s); reach = .4
 		"p": var s := Mats.model("oblacek"); gh.add_child(s); reach = 1.0; s.position.y = .12
 	# Náčrt ukáže barvu, kterou chce; jen Hrdina ji hádá podle tvaru věci
@@ -45,6 +45,20 @@ func _bridge() -> Node3D:
 	for i in k:
 		var q := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(l / k * .86, .14, 1.9) if p.get("osa", "x") == "x" else Vector3(1.9, .14, l / k * .86); q.mesh = b; q.position = a * ((i + .5) * l / k) - Vector3.UP * .07; q.material_override = Mats.get_mat("hladka", true); n.add_child(q)
 	return n
+## Schodiště z listů: vodorovná délka je násobek výšky. RAMPA = stoupání, zbytek do SCHODY je květ nahoře.
+const RAMPA := 4.4 / 3.0
+const SCHODY := 5.4 / 3.0
+func _gh() -> float: return p.get("h", 3.0) if p.barva == "g" else minf(p.get("h", 1.8), 1.8)
+## Kam schodiště míří: podle p.smer, jinak k nejbližšímu vyššímu okraji.
+func _smer() -> Vector3:
+	if p.has("smer"): return Vector3(p.smer[0], 0, p.smer[1])
+	var h := _gh(); for d in [Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK, Vector3.LEFT]: var q: Vector3 = global_position + d * (h * SCHODY + .5); if absf(L.floor_at(q.x, q.z) - global_position.y - h) < .4: return d
+	return Vector3.RIGHT
+func _schody() -> Node3D: var n := Node3D.new(); var d := _smer(); n.add_child(Mats.model("stonek")); n.scale = Vector3.ONE * _gh() / 3.0; n.scale.z = 1.0; n.rotation.y = atan2(-d.z, d.x); return n
+## Vodorovná vzdálenost od věci. U schodiště se měří ke celé jeho délce.
+func _odstup(q: Vector3) -> float:
+	var d := q - global_position; d.y = 0; if bar != "g": return d.length()
+	var s := _smer(); return (d - s * clampf(d.dot(s), 0.0, _gh() * SCHODY)).length()
 func paintable() -> bool: return visible
 ## kdyz = náčrt se na zemi objeví, až když podmínka platí.
 func _objev() -> void:
@@ -66,7 +80,7 @@ func painted(q: Hrac) -> void:
 	if r[0] == "": return
 	live(true, r[0])
 	if r[1] == "" and st != "": L.hud.mix(r[0], Game.Z_CEHO[r[0]][0], Game.Z_CEHO[r[0]][1])
-	if r[0] != p.barva and st == "":
+	if r[0] != p.barva and st == "" and p.barva != "":
 		if Game.diff == 0: L.wrong(self)
 		_porad()
 ## Vznikla jiná věc, než kterou místo potřebuje: Jiskra zopakuje radu, která k náčrtu patří.
@@ -83,10 +97,10 @@ var _od := -9.0
 ## Stojí na ní někdo? Pak se pod ním věc nesmí ztratit.
 func _stoji() -> bool:
 	var l: float = absf(p.get("delka", 4.0)) if bar == "y" else 1.6
-	return L.hraci.any(func(h): var d: Vector3 = h.global_position - global_position; return not h.dead and (d.y > .5 and Vector2(d.x, d.z).length() < 1.6 or bar == "p" and _pl.jede(h) or bar == "y" and absf(d.y) < .5 and not L.is_floor(h.global_position.x, h.global_position.z) and Vector2(d.x, d.z).length() < l + 1.0))
+	return L.hraci.any(func(h): var d: Vector3 = h.global_position - global_position; return not h.dead and (d.y > (.1 if bar == "g" else .5) and _odstup(h.global_position) < (1.1 if bar == "g" else 1.6) or bar == "p" and _pl.jede(h) or bar == "y" and absf(d.y) < .5 and not L.is_floor(h.global_position.x, h.global_position.z) and Vector2(d.x, d.z).length() < l + 1.0))
 func live(fx: bool, c := "") -> void:
 	if c == "": c = p.barva
-	bar = c; done = true; _od = L.time; _ic.visible = c != p.barva; if p.has("start"): reach = {"p": 1.0, "g": .8}.get(c, .5)
+	bar = c; done = true; _od = L.time; _ic.visible = c != p.barva and p.barva != ""; if p.has("start"): reach = {"p": 1.0, "g": .6}.get(c, .5)
 	gh.visible = false
 	if fx: Zvuk.play("rozliti", 1.2, -4); L.burst(global_position + Vector3.UP * .6, Hra.c(c), 22); L.malba.splash(global_position, p.get("malba", 9.0)); Game.rumble(.2, .4, .2)
 	match c:
@@ -101,12 +115,14 @@ func live(fx: bool, c := "") -> void:
 			var l: float = absf(p.get("delka", 4.0)); _b = solid(Vector3(l, .3, 1.9) if p.get("osa", "x") == "x" else Vector3(1.9, .3, l), _ax() * l * .5 - Vector3.UP * .15, 1)
 			if fx: Zvuk.play("most", 1.3)
 		"g":
-			m = model("stonek"); var sy: float = float(p.get("h", 3.0)) / 4.0; m.scale = Vector3(1, .02, 1); var tw := create_tween(); tw.tween_property(m, "scale", Vector3(1, sy, 1), .9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			if fx: Zvuk.play("stonek_roste")
-			for i in 5:
-				var q := part("list_%d" % (i + 1)); var o := Vector3(cos(i * 1.257) * 1.1, .8 * (i + 1) * sy, sin(i * 1.257) * 1.1)
-				if q: var r := q.position; var c0 := Mats.center(q); o = Vector3(c0.x, r.y * sy if r.y > .1 else c0.y * sy, c0.z)
-				solid(Vector3(1.15, .16, 1.15), o - Vector3.UP * .08, 1)
+			var uz := _schody(); add_child(uz); m = uz; var g := uz.get_child(0); if fx: Zvuk.play("stonek_roste")
+			for i in 10:      # listy vyrostou jeden po druhém, nahoře se rozevře květ
+				var q := g.find_child("list_%d" % (i + 1) if i < 9 else "kvet", true, false) as Node3D; if q == null: continue
+				var o := q.scale; q.scale = o * .01; var tw := create_tween(); tw.tween_interval(.08 + i * .07); tw.tween_property(q, "scale", o, .35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			var h := _gh(); var x := h * RAMPA; var k := h * SCHODY; var b := 0.86      # klín pod listy: po schodech se jde pouhou chůzí
+			var cv := ConvexPolygonShape3D.new(); cv.points = PackedVector3Array([Vector3(0, 0, -b), Vector3(0, 0, b), Vector3(x, 0, -b), Vector3(x, 0, b), Vector3(x, h, -b), Vector3(x, h, b)])
+			_b = AnimatableBody3D.new(); _b.sync_to_physics = false; _b.collision_layer = 1; _b.collision_mask = 0; var cs := CollisionShape3D.new(); cs.shape = cv; _b.add_child(cs)
+			var c2 := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(k - x, .2, 1.72); c2.shape = bx; c2.position = Vector3((k + x) * .5, h - .1, 0); _b.add_child(c2); _b.rotation.y = uz.rotation.y; add_child(_b)
 		"o":
 			m = model("ohniste"); var f := part("plamen"); if f: f.scale = Vector3.ONE * .01; create_tween().tween_property(f, "scale", Vector3.ONE, .5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			var li := OmniLight3D.new(); li.light_color = Color(1, .6, .25); li.light_energy = 2.5; li.omni_range = 6; li.position.y = 1.0; add_child(li)
@@ -115,7 +131,7 @@ func live(fx: bool, c := "") -> void:
 			_pl = Plosina.new(); _pl.L = L; _pl.p = p.duplicate(); _pl.p.erase("kdyz"); if not _pl.p.has("body"): _pl.p.body = [[global_position.x, global_position.y + (.9 if c != p.barva else 2.6), global_position.z]]
 			_pl.p.model = "oblacek"; _pl.p.cekani = p.get("cekani", 1.4); add_child(_pl); _pl.top_level = true; _pl.global_position = global_position + Vector3.UP * .12; _pl.setup(); Mats.tint(_pl.m, Color.WHITE.lerp(Hra.c("p"), .55))
 			if fx: Zvuk.play("oblacek"); if c == p.barva and p.has("body"): L.jiskra_pak("oblacek_2")
-	flag(c == p.barva); if p.has("cas") and Game.diff == 2: _tl = p.cas
+	flag(c == p.barva or p.barva == ""); if p.has("cas") and Game.diff == 2: _tl = p.cas
 func tick(dt: float) -> void:
 	if p.has("kdyz") and not done: _objev()
 	if done:

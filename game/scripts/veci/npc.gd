@@ -29,8 +29,11 @@ func _want() -> void:
 	_wi = Node3D.new(); add_child(_wi); _wi.position.y = float(p.get("vyska", 1.1)) + .75; var q := Mats.model(p.get("vzor", p.chce)); L.sketchify(q, Color.WHITE); if not p.get("nacrt", false): Mats.apply(q); q = Mats.model(p.get("vzor", p.chce))
 	q.scale = Vector3.ONE * .8; _wi.add_child(q); L.bubble_icon(self, "", _wi.position.y + .3)
 func accepts(h: Vec) -> bool: return p.has("chce") and not done and not ceka and not hotova and h is Nosit
-func paintable() -> bool: return visible and not done and not _busy and (p.get("strih", false) or p.has("barva") or nit != null and p.has("dokresli"))
+func paintable() -> bool: return visible and not _busy and L.ma_paletu() and done and not has_meta("odesel") or visible and not done and not _busy and (p.get("strih", false) or p.has("barva") or nit != null and p.has("dokresli"))
 func painted(q: Hrac) -> void:
+	if done:      # hotovou postavu barva jen polechtá a za chvíli se smyje
+		if q.color == "": return
+		var c := Hra.c(q.color); rig.squash(-.3); rig.play("jasa", .8); Zvuk.play("spravne", 1.6, -8); L.burst(global_position + Vector3.UP * .8, c, 12); create_tween().tween_method(func(k: float): if is_instance_valid(rig): Mats.flash(rig, Color(c, k)), .6, 0.0, 4.0); return
 	if p.has("dokresli"): _dorostly(); return
 	if p.get("strih", false):
 		nit.strihni(1); rig.play("au", .35); rig.squash(-.2); Zvuk.play("spravne")

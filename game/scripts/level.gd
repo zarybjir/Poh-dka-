@@ -494,6 +494,13 @@ func zk_zlata() -> void:
 	talking = false; if Game.args.has("x"): player.global_position = floor_pos(Vector3(float(Game.args.x), 0, float(Game.args.get("z", "0")))) + Vector3.UP * .05; cam.jump_to(player.global_position)
 	await get_tree().create_timer(.4, false).timeout; talking = false; zlata.ceka = true; zlata.dohraj()
 func zk_nic() -> void: talking = false
+## Zkouška vzhledu: všech šest obarvených kaněk a šest obarvených poupat kolem hráče.
+func zk_barvy() -> void:
+	talking = false; var i := 0
+	for c in Game.SHAPE:
+		var o := player.global_position + Vector3(-2.6 + (i % 3) * 2.6, 0, -2.4 if i < 3 else 2.4); Kamarad.novy(self, ["kanka", "kanka", "letavka", "plivnik", "kanka", "pichlous"][i], c, o, player); i += 1
+func zk_poupata() -> void:
+	talking = false; for i in 2: var q := Poupe.new(); q.L = self; q.p = {}; things.append(q); add_child(q); q.global_position = player.global_position + Vector3(-1.4 + i * 2.8, 0, -1.6); q.setup(); if i: q.live(true, "g")
 func zk_taj() -> void:
 	var s: Slovo = things.filter(func(q): return q is Slovo)[0]; var n: Vec = things.filter(func(q): return q is Nosit and q.key == "pismeno_" + str(Game.args.taj))[0]; talking = false
 	player.global_position = floor_pos(s.global_position + Vector3(-1.0, 0, 2.0)) + Vector3.UP * .05; cam.jump_to(player.global_position); s._tajne(n, Game.args.taj)

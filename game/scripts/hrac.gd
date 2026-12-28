@@ -483,7 +483,7 @@ func _swing_upd(dt: float) -> void:
 		else: _swing_hit.append(t); t.painted(self)
 	if best and not _swing_hit.any(func(q): return is_instance_valid(q) and _single(q)): _swing_hit.append(best); best.painted(self)
 ## Z těchto věcí zasáhne jeden mách jen tu nejbližší.
-func _single(q: Object) -> bool: return q is Zvonek or q is Policko or q is Kalisek or q is Nacrt or q is Bedna or q is Npc or q is Brana or q is KVybarveni
+func _single(q: Object) -> bool: return q is Zvonek or q is Policko or q is Kalisek or q is Nacrt or q is Bedna or q is Npc and not q.done or q is Kamarad or q is Brana or q is KVybarveni
 func _in_arc(p: Vector3, r: float) -> bool:
 	var d := p - global_position
 	if absf(d.y) > 1.7: return false

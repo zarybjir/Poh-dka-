@@ -15,7 +15,7 @@ func build() -> void:
 	zd = dej(ZabiDest, 15, 0, {"kdyz": "zaby"}); zd.cile = lek; dej(Plosina, 64, 2.9, {"model": "lekin", "y": 3.0}); dej(Stranka, 64, 2.9, {"y": 3.0})
 	kb = dej(Kalisek, 28.6, 2.8, {"barva": "b"}); gz = dej(Nacrt, 30.6, 0, {"barva": "b", "h": 3.0, "id": "gz"})
 	if Game.hraci.size() > 1: dej(Kalisek, 34.4, 2.8, {"barva": "b"})      # ve dvou má každý jen jednu barvu, nahoře musí být obě
-	ky = dej(Kalisek, 34.4, -2.8, {"barva": "y"}); st = dej(Nacrt, 38, 0, {"barva": "g", "h": 3.0, "id": "st"})
+	ky = dej(Kalisek, 34.4, -2.8, {"barva": "y"}); st = dej(Nacrt, 34.8, 0, {"barva": "g", "h": 3.0, "id": "st"})
 	# Kola mají 24, 16 a 10 stejných zubů. Hřídele jsou na součet roztečných poloměrů (r * .925), takže do sebe zapadají.
 	var P := [["ozubene_kolo_l", 51.5, 1.2], ["ozubene_kolo_m", 53.35, .8], ["ozubene_kolo_s", 54.552, .5]]; var where := [[44, -3], [58, 9.6], [47.4, 2.8]]
 	for i in 3:
@@ -41,7 +41,7 @@ func _zaba(q: Vector3, c: float) -> void:
 func solve(b: Bot) -> void:
 	await b.go(5.6, 0); await b.wait(.3); await b.until(func(): return not talking, 60.0); await b.go(7.4, 0); await _tun(b)
 	await b.go(25.4, -.8); await b.wait(.5); await b.until(func(): return not talking, 30.0); await b.osvobod(zab); await b.go(28.6, 1.7); await b.at(kb, 0, -1.1, true); await b.go(28.6, 0); await b.brush(30.6, 0); await b.wait(.6); await b.lift(gz, 33.4, 0)
-	await b.at(ky, 0, 1.1, true); await b.go(35.6, 0); await b.go(36.2, 0); await b.brush(38, 0); await b.wait(1.2); await b.climb(st, 41, -.9)
+	await b.at(ky, 0, 1.1, true); await b.go(33.4, 0); await b.brush(34.8, 0); await b.wait(1.2); await b.climb(st, 41, -.9)
 	await k[0].resit(b, [[45.6, -.6], [50.4, -.4]]); await b.go(50, -.5); await b.go(49.5, .8); await b.jump(47.8, 1.0)
 	await b.carry(k[2], [[49.6, 2.6], [50.5, 0]], h[2])
 	for i in 6: if not get_flag("k2"): await _ostrov(b)

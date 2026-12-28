@@ -276,15 +276,11 @@ func pull(b: Vec, dx: int, dz: int, n := 1) -> void:
 ## Vyleze po listech stonku a skočí na x,z.
 func climb(n: Vec, x: float, z: float) -> void:
 	if fail != "": return
-	var q := n.global_position; var sy: float = float(n.p.get("h", 3.0)) / 4.0
-	for pokus in 4:
-		var ok := true; await go(q.x - 2.5, q.z, .4)
-		for i in 5:
-			var a := PI + i * PI / 3; leze = true; await jump(q.x + 1.1 * cos(a), q.z - 1.1 * sin(a), .3); leze = false
-			if pos().y < q.y + .8 * (i + 1) * sy - .4: ok = false; break
-		if ok: break
-		if pokus == 3: bad("spadl ze stonku"); return
-	await jump(x, z)
+	var q := n.global_position; var d: Vector3 = n._smer(); var k: float = n._gh() * Nacrt.SCHODY
+	for pokus in 3:
+		await go(q.x - d.x * .5, q.z - d.z * .5, .35); await go(q.x + d.x * (k - .4), q.z + d.z * (k - .4), .4, 12.0)
+		if pos().y > q.y + n._gh() - .4: await go(x, z); return
+	bad("nevyšel po listech")
 ## Vyjede na gejzíru a skočí na x,z.
 func lift(n: Vec, x: float, z: float) -> void:
 	if fail != "": return

@@ -222,19 +222,35 @@ def oblacek():
     m.p(fn(b, lambda c: Vector((c.x, c.y, c.z if c.z < -.02 or c.xy.length > .8 else -.02+(c.z+.02)*.2))), "snih", "#ffffff", sh=.0, shade=lambda co, no: mix(lin("#c9d2f2"), lin("#ffffff"), min(1, max(0, (co.z+.62)/.45)))[:3], ang=180)
     m.hotovo(ao=.45, zem=False)
 def stonek():
-    m = Model(); q = rnd(3); K = []; n = 26
-    osa = lambda z: Vector((.10*math.sin(z*1.7), .10*math.cos(z*1.3)-.1, z))
-    m.p(tube([osa(z) for z in np.linspace(0, 4.5, 22)], [.17*(1-.6*t)+.05*math.exp(-t*18) for t in np.linspace(0, 1, 22)], 9), "hladka", "#3f8a34", "#7fc34a", sh=.15)
-    m.p(tube([osa(z)+P(.19*(1-.6*z/4.4), z*3.1) for z in np.linspace(0, 4.4, 40)], [.065*(1-.5*t) for t in np.linspace(0, 1, 40)], 6), "hladka", "#5ea53c", "#a5dc5c", sh=.1)
-    for i in range(5):
-        a = pi+i*pi/3; z = .8*(i+1); c = P(1.1, a, z); k = f"list_{i+1}"; m.uzel(k, c); A, Z = velky_list(1.30, 1.12, .07, 20, .16, .04, seed=i)
-        m.p(move(A, c, (0, 0, a)), "listi", "#4f9a35", "#93cf4c", u=k, sh=.1, var=.06, cn=.1); m.p(move(Z, c, (0, 0, a)), "hladka", "#c4e87a", u=k, sh=0)
-        s = osa(z-.45); m.p(tube(curve([s, s+P(.35, a, .12), P(.72, a, z-.12), P(.95, a, z-.05)], 3), [.06]*5+[.05]*3+[.045, .03], 6), "hladka", "#4f9a35", "#8fce4e", u=k, sh=.1)
-    for z, a in ((1.25, 2.0), (2.1, .2), (3.0, 3.6), (3.7, 1.2)):   # úponky a květy
-        s = osa(z); m.p(tube([s+P(.12+.30*t, a+.6*math.sin(t*9)*.4, .30*t+.08*math.sin(t*12)) for t in np.linspace(0, 1, 12)], [.022*(1-.6*t) for t in np.linspace(0, 1, 12)], 4), "hladka", "#8fce4e", "#c9f07c")
-        f = s+P(.24, a+1.6, .05); m.p(merge(*[move(ball((.075, .05, .022), (.075, 0, 0), 1), f, (.0, -.5, a+1.6+j*TAU/5)) for j in range(5)]), "hladka", "#e86a9c", "#ffd0e0", sh=0); m.p(ball(.035, f+Vector((0, 0, .02)), 1), "hladka", "#ffd23c")
-    m.p(kolem(lambda i: move(list_tvar(.5+.1*(i % 2), .26, .03, 4, ohyb=.3), (.1, 0, .03), (0, -.25, 0)), 6), "listi", ZEL, ZEL2)
-    m.p(tube([osa(4.45)+Vector((.16*(1-t*.8)*math.cos(t*8)-.16, 0, .16*(1-t*.8)*math.sin(t*8)+.1*t)) for t in np.linspace(0, 1, 14)], [.05*(1-.6*t) for t in np.linspace(0, 1, 14)], 6), "hladka", "#8fce4e", "#c9f07c")
+    """Květina jako schodiště: 9 širokých listů stoupá podél +X do výšky 3 m (vodorovně 4,4 m), nahoře leží rozevřený květ jako podesta. Celkem 5,4 m."""
+    m = Model(); N = 9; X = 4.4; H = 3.0; sk = H/X
+    osa = lambda x: Vector((x, .10*math.sin(x*2.1), max(-.05, x*sk-.34-.10*math.exp(-x))))
+    m.p(tube([osa(x) for x in np.linspace(-.35, 5.0, 26)], [.20*(1-.35*t) for t in np.linspace(0, 1, 26)], 9), "hladka", "#3f8a34", "#7fc34a", sh=.15)
+    m.p(tube([osa(x)+Vector((0, .20*math.cos(x*3.6), .17*math.sin(x*3.6))) for x in np.linspace(-.2, 4.9, 46)], [.06*(1-.4*t) for t in np.linspace(0, 1, 46)], 6), "hladka", "#5ea53c", "#a5dc5c", sh=.1)
+    for i in range(N):
+        s = 1 if i % 2 else -1; z = (i+.5)*H/N; c = Vector(((i+.5)*X/N, 0, z)); k = f"list_{i+1}"; m.uzel(k, c); A, Z = velky_list(1.95, .86, .08, 22, .10, .05, vlna=.012, seed=i)
+        r = (0, 0, s*pi/2+(-.07 if i % 3 else .06)); m.p(move(A, c, r), "listi", "#4f9a35", "#93cf4c" if i % 2 else "#a4da58", u=k, sh=.1, var=.05, cn=.1); m.p(move(Z, c, r), "hladka", "#d2f08c", u=k, sh=0)
+        o = osa(c.x); m.p(tube(curve([o, o+Vector((0, -s*.35, -.04)), Vector((c.x, -s*.62, z-.13)), Vector((c.x, -s*.86, z-.02))], 4), [.055]*8+[.045, .04, .035, .03, .025], 6), "hladka", "#4f9a35", "#8fce4e", u=k, sh=.1)
+        if i > 1:      # opěrný úponek k zemi, aby byla cesta podepřená
+            y = s*.62; m.p(tube(curve([(c.x-.1, y, 0), (c.x+.12, y*1.12, z*.35), (c.x-.08, y*.95, z*.7), (c.x, y*.8, z-.08)], 4), [.05]*6+[.045]*4+[.04]*3, 6), "hladka", "#3f8a34", "#7fc34a", sh=.1)
+            f = Vector((c.x+.02, y*1.12+s*.10, z*.42)); m.p(merge(*[move(ball((.085, .055, .024), (.085, 0, 0), 1), f, (s*1.2, 0, 0+j*0)) if 0 else move(move(ball((.085, .055, .024), (.085, 0, 0), 1), (0, 0, 0), (0, 0, j*TAU/5)), f, (-s*1.25, 0, 0)) for j in range(5)]), "hladka", ("#e86a9c", "#f2b23a", "#7a8cf0")[i % 3], ("#ffd0e0", "#fff0a8", "#d5dcff")[i % 3], sh=0); m.p(ball(.04, f+Vector((0, s*.03, .0)), 1), "hladka", "#ffe27a")
+    # květ: rovný terč ve výšce H, okvětní lístky kolem něj jen mírně vzhůru
+    k = m.uzel("kvet", (4.9, 0, H-.1)); c = Vector((4.88, 0, H))
+    for n, R, r0, col in ((11, .62, .10, ("#d8407e", "#ff9cc4")), (11, .46, .0, ("#ee6aa0", "#ffc4dc"))):
+        m.p(merge(*[move(list_tvar(.62, .46, .05, 6, prohnuti=-.10, ohyb=-.10), (0, 0, 0), (0, 0, 0)) if 0 else move(move(list_tvar(.62, .46, .05, 6, prohnuti=-.10, ohyb=-.12), (R, 0, -.07-r0*.5)), c, (0, 0, TAU*(j+(.5 if r0 else 0))/n)) for j in range(n)]), "hladka", *col, u=k, sh=.12)
+    m.p(move(lathe([(0, -.16), (.40, -.14), (.66, -.06), (.70, -.02), (.62, .0), (0, .012)], 26), c), "hladka", "#f0a81c", "#ffe27a", u=k, sh=.08)
+    m.p(merge(*[move(ball((.045, .045, .022), P(.09+.125*(j//7), j*2.4, .012), 1), c) for j in range(34)]), "hladka", "#e8932a", "#ffc94a", u=k, sh=0)
+    m.p(tube(curve([osa(4.75), osa(4.75)+Vector((.1, 0, .12)), c+Vector((0, 0, -.12))], 4), [.13]*9, 8), "hladka", "#5ea53c", "#8fce4e", u=k, sh=.1)
+    m.p(kolem(lambda i: move(list_tvar(.62+.12*(i % 2), .32, .03, 4, ohyb=.3), (.12, 0, .03), (0, -.25, 0)), 7), "listi", ZEL, ZEL2)
+    m.hotovo()
+def poupe():
+    """Zavřené bílé poupě na krátkém stonku: čeká na barvu."""
+    m = Model(); m.p(tube([(0, 0, 0), (.03, .02, .22), (0, 0, .42)], [.07, .055, .06], 8), "hladka", "#3f8a34", "#7fc34a", sh=.15)
+    m.p(kolem(lambda i: move(list_tvar(.56, .30, .035, 5, ohyb=.25), (.05, 0, .06), (0, -.45, 0)), 4, faze=.4), "listi", ZEL, ZEL2)
+    m.p(fn(ball((.27, .27, .36), (0, 0, .74), 3), lambda c: Vector((c.x*(1-.55*max(0, (c.z-.74)/.36)**2), c.y*(1-.55*max(0, (c.z-.74)/.36)**2), c.z+.10*max(0, (c.z-.74)/.36)**2))), "hladka", "#f1e6d8", "#ffffff", sh=.12)
+    for j in range(5):
+        a = TAU*j/5; m.p(tube([P(.10, a, .42), P(.285, a+.25, .64), P(.275, a+.55, .84), P(.10, a+.95, 1.10), P(.015, a+1.1, 1.2)], [.02, .034, .034, .026, .012], 6), "hladka", "#e6d2c6", "#fff6ee", sh=.05)
+    m.p(kolem(lambda i: move(list_tvar(.30, .20, .03, 4, ohyb=-.3), (.06, 0, .42), (0, -.95, 0)), 5), "hladka", "#5ea53c", "#93cf4c", sh=.1)
     m.hotovo()
 def list_plosina():
     m = Model(); A, Z = velky_list(1.75, 1.6, .09, 26, .15, .06, seed=4)

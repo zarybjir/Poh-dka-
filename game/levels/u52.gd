@@ -15,7 +15,7 @@ func build() -> void:
 	zv = dej(Stopky, 12.6, 3.0, {"hlavni": true, "zona": [9.8, 25.0], "za": 21.3, "id": "p"}); dej(Stopky, 22.4, 3.2, {})
 	dej(Kasna, 27.4, -3.0, {})
 	ku = dej(Kukacka, 32.4, .3, {"r": 3.9, "zona": [26, -5, 39, 5], "id": G})
-	dej(Brana, 39.8, .5, {"kdyz": G}); k.p = dej(Nacrt, 42.8, 2.8, {"barva": "r", "start": "p", "id": "pr", "ikona_y": 2.6, "v": 10.5}); st = dej(Nacrt, 46.4, .5, {"barva": "g", "start": "y", "delka": 1.5, "h": 3.0, "id": "st", "ikona_y": 1.9})
+	dej(Brana, 39.8, .5, {"kdyz": G}); k.p = dej(Nacrt, 42.8, 2.8, {"barva": "r", "start": "p", "id": "pr", "ikona_y": 2.6, "v": 10.5}); st = dej(Nacrt, 42.8, .5, {"barva": "g", "start": "y", "delka": 1.5, "h": 3.0, "id": "st", "ikona_y": 1.9})
 	dej(Kasna, 49.6, 2.8, {}); k.r = dej(Kalisek, 50, -2.8, {"barva": "r"}); dej(Kalisek, 52.0, -2.8, {"barva": "b"})      # jediná modrá by se dala vynést dolů přes piják nebo přepsat červenou a cesta nahoru by zmizela
 	ob = dej(Nacrt, 55.2, .5, {"barva": "p", "start": "g", "h": 1.6, "ikona_y": 2.8, "id": "ob", "body": [[59.4, 6.6, 2.2], [63.8, 7.0, .5]], "rychlost": 1.7})
 	nepritel("kanka", 5, 2); nepritel("kanka", 22.6, -2.4, {"od": 1}); nepritel("kalamarnik", 43.6, -2.4, {"od": 1}); nepritel("letavka", 45, -1, {"od": 1}); nepritel("letavka", 60, .5, {"od": 2}); nepritel("tlustokanka", 70, 1); nepritel("plivnik", 78.6, 3.8, {"od": 1}); nepritel("pichlous", 74, 2, {"od": 1, "trasa": [[68, 2.4], [76, 2.4]]}); nepritel("kanka", 72, -2, {"od": 1})
