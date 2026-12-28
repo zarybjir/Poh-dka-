@@ -2,10 +2,26 @@
 param([string]$Zip = "ztracene-barvy-windows.zip")
 $ErrorActionPreference = "Stop"; $D = Join-Path (Get-Location) "zkouska"; New-Item -ItemType Directory -Force $D | Out-Null
 Expand-Archive $Zip -DestinationPath hra -Force; $E = (Get-ChildItem hra -Recurse -Filter *.exe | Select-Object -First 1).FullName; Write-Host $E
+# Spustí hru, počká na konec a vypíše důležité řádky protokolu. Opakované hlášky se vypíšou jednou s počtem.
 function Spust([string]$Jmeno, [string[]]$Arg, [int]$Limit) {
-  $p = Start-Process $E -ArgumentList (@("--log-file", "$D\$Jmeno.log") + $Arg) -PassThru
-  if (-not $p.WaitForExit($Limit * 1000)) { Write-Host "$Jmeno`: nestihlo se za $Limit s"; Stop-Process -Id $p.Id -Force }
-  if (Test-Path "$D\$Jmeno.log") { Get-Content "$D\$Jmeno.log" -Encoding utf8 | Select-String "VYSLEDEK|SELHAL|SCRIPT ERROR|ERROR: |Vulkan|D3D12|OpenGL" | Select-Object -First 25 | ForEach-Object { Write-Host "  $_" } } else { Write-Host "$Jmeno`: chybí protokol" }
+  $L = "$D\$Jmeno.log"; $t = Get-Date
+  $p = Start-Process $E -ArgumentList (@("--log-file", $L) + $Arg) -PassThru -RedirectStandardOutput "$D\$Jmeno.out.txt" -RedirectStandardError "$D\$Jmeno.err.txt"; $null = $p.Handle
+  if ($p.WaitForExit($Limit * 1000)) { $kod = $p.ExitCode } else { $kod = "nestihlo se za $Limit s"; Stop-Process -Id $p.Id -Force }
+  Write-Host ("== {0}: kód {1}, {2:n0} s" -f $Jmeno, $kod, ((Get-Date) - $t).TotalSeconds)
+  foreach ($f in $L, "$D\$Jmeno.err.txt") {
+    if (-not (Test-Path $f)) { Write-Host "  chybí $f"; continue }
+    $r = @(Get-Content $f -Encoding utf8); Write-Host "  $(Split-Path $f -Leaf): $($r.Count) řádků"
+    $r | Select-String "VYSLEDEK|SELHAL|ERROR|WARNING|Vulkan|D3D12|OpenGL|crash" | Group-Object Line | Select-Object -First 15 | ForEach-Object { Write-Host ("  {0}x {1}" -f $_.Count, $_.Name) }
+    $r | Select-Object -Last 6 | ForEach-Object { Write-Host "    | $_" }
+  }
+}
+# Popíše snímek mřížkou 24 × 12 průměrných barev (RRGGBB), aby byl obsah poznat i ze záznamu zkoušky.
+function Popis([string]$Soubor) {
+  Add-Type -AssemblyName System.Drawing; $b = [System.Drawing.Image]::FromFile($Soubor); $m = New-Object System.Drawing.Bitmap 24, 12
+  $g = [System.Drawing.Graphics]::FromImage($m); $g.InterpolationMode = "HighQualityBicubic"; $g.DrawImage($b, 0, 0, 24, 12); $barvy = @{}
+  Write-Host "  $(Split-Path $Soubor -Leaf) $($b.Width)x$($b.Height)"
+  for ($y = 0; $y -lt 12; $y++) { $r = ""; for ($x = 0; $x -lt 24; $x++) { $c = $m.GetPixel($x, $y); $h = "{0:X2}{1:X2}{2:X2}" -f $c.R, $c.G, $c.B; $barvy[$h] = 1; $r += "$h " }; Write-Host "  # $r" }
+  $b.Dispose(); return $barvy.Count
 }
 $chyba = 0
 foreach ($u in "u11", "u12") {
@@ -14,5 +30,5 @@ foreach ($u in "u11", "u12") {
 }
 Spust "titul" @("--windowed", "--resolution", "960x600", "--", "--obrazovka=titul", "--snimek=$D\titul.png") 400
 Spust "uroven" @("--windowed", "--resolution", "960x600", "--", "--uroven=u12", "--mista=46:-7", "--barva=1", "--snimek=$D\uroven.png") 600
-foreach ($s in "titul", "uroven") { if (-not (Test-Path "$D\$s.png")) { Write-Host "CHYBA: chybí snímek $s"; $chyba = 1 } }
+foreach ($s in "titul", "uroven") { if (-not (Test-Path "$D\$s.png")) { Write-Host "CHYBA: chybí snímek $s"; $chyba = 1; continue }; $n = Popis "$D\$s.png"; if ($n -lt 60) { Write-Host "CHYBA: snímek $s je skoro jednobarevný ($n)"; $chyba = 1 } }
 exit $chyba
