@@ -1,5 +1,5 @@
 # Stav prací
-Stav: hra je hotová a vydaná. Poslední velká změna: opravy podle hraní na Legionu a vodítko, aby dítě nemuselo hádat, co dál (2026-12-27, vydáno). Rozpracováno po dalším hraní (nevydáno): zlaté slabiky a dětský pokoj, vedlejší postavy jdou s dětmi, další překlepy a hravá slova, plavba na velrybě, šest úprav příběhu, průhledné věci před postavou; chybí namluvit nové a změněné věty. Předtím: šest dalších her místo slabších míst (klubka, obruč, žabky, prasátka, bruslení, honěná; 2026-12-27). Předtím: deset her ze dvorka místo opakujících se úkolů (2026-12-27). Předtím: dokreslování chybějících věcí postavám, oprava mrkve v 1-1, rychlejší načítání (2026-12-26). Předtím: vlastní obtížnost pro každé dítě, nošení na zádech, výběr ovladače a rozložení, souboje s bossy ve třech dějstvích, každý svět z vlastní hmoty (2026-12-26)
+Stav: hra je hotová a vydaná. Poslední velká změna: opravy podle hraní na Legionu a vodítko, aby dítě nemuselo hádat, co dál (2026-12-27, vydáno). Rozpracováno po dalším hraní (nevydáno): zlaté slabiky a dětský pokoj, vedlejší postavy jdou s dětmi, další překlepy a hravá slova, plavba na velrybě, šest úprav příběhu, průhledné věci před postavou; chybí namluvit nové a změněné věty. Předtím: šest dalších her místo slabších míst (klubka, obruč, žabky, prasátka, bruslení, honěná; 2026-12-27). Předtím: deset her ze dvorka místo opakujících se úkolů (2026-12-27). Předtím: dokreslování chybějících věcí postavám, oprava mrkve v 1-1, rychlejší načítání (2026-12-26). Předtím: vlastní obtížnost pro každé dítě, nošení na zádech, výběr ovladače a rozložení, souboje s bossy ve třech dějstvích, každý svět z vlastní hmoty (2026-12-26) Hlasy: 11 vět z 500 zatím nemá nahrávku (perníček, myšák, sova, ježibaba, permoník, princezna, `umi_o`), dokud nejsou hotové, verze se nevydává.
 
 ## Proměna vzhledu (rozhodnutí)
 Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, příze, pletenina, šála podle barvy hráče. Kaňky = mokrý lesklý inkoust.
@@ -20,6 +20,7 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Vodítko (`scripts/vodic.gd`): `--bot=u12 --vod` vypíše pořadí kroků, které by Jiskra ukázala, `--vodic=1` ho ukáže hned (pro snímky). Pořadí kroků u nové věci k postupu patří do `KROKY`.
 - Zlatá slova, překlepy, průvodci, velryba: `--volej=zk_zlata`, `--volej=zk_taj --taj=X`, `--pruvodce`, u42 `--volej=zk_vel`, `--obrazovka=slova [--vse]`. Výhled a písmena slov schovaná za terénem hlídá `--bot=uXY --zakryt`, místa pádů vypisuje automat (`res://pad`). Na Pohádce automat projde všech 15 úrovní bez pádu.
 - Tajná místa: `--bot=u12 --tajna` (všech sedm na třech obtížnostech), `--bot=u21 --tajna`, `--bot=u22 --tajna`. Mapa: `--uroven=u12 --volej=zk_mapa`. Krámek a album: `--obrazovka=kramek`, `--obrazovka=album`. Kaňky a poupě: `--volej=zk_barvy`, `--volej=zk_poupata`. Víc hráčů: `--volej=zk_zatoulal`, `--volej=zk_pridan`.
+- Windows (`balicek/zkouska-windows.ps1`, při každém pushi na Windows Serveru): automat v 1-1 a 1-2, snímek titulku a 1-2, zavření okna křížkem s uložením. Hra končí přes `Game.konec()`, protože úklid Godotu 4.7.1 na Windows padal. Při pádu zkouška vypíše místo z ladicího programu.
 - Víc běhů téhož: `--seed=N`.
 - Dokreslování: `--obrazovka=kresleni` projde čekání postavy, výběr, tah ovladačem i prstem, zavření a uložení vlastní kresby (u11, u12, u13, u31, u41, u43 a volná stránka). Automat v úrovních kreslení přeskakuje.
 - Kamera: `--obrazovka=kamera [--mobil]` (ukázka brány, vyhlídka, rozhovor během nich, páčka mimo střed). Bot s `--ukazky` hraje i s ukázkami bran a vyhlídkami.
@@ -34,7 +35,7 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 
 ## Neověřeno
 - Přestavba 1-2 s dětmi: jestli je rozcestí srozumitelné a tajná místa baví. Podle toho se předělají další úrovně.
-- Windows na skutečném počítači s grafickou kartou a ovladačem.
+- Windows na skutečném počítači: plynulost, ovladač, zvuk, Vulkan (server má jen DirectX 12 bez grafické karty).
 - Hry ze dvorka (šestnáct, `scripts/hry/`) s dětmi: tempo, srozumitelnost a zábavnost posoudí jen děti. Automat prochází 15 úrovní na třech obtížnostech, ve dvou, ve třech a v mobilní podobě.
 - Telefon: uživatel hru spustil, první verze byla pomalá při spouštění a v nastavení. Po úpravě znovu nezkoušeno: plynulost, zahřívání, velikost tlačítek, zvuk. V přestávce je vidět počet snímků a rozlišení obrazu.
 - Skutečné Legion Go S: plynulost, ovladač, zvuk, přidání do Steamu.
