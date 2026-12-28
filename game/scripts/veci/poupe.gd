@@ -8,7 +8,10 @@ func setup() -> void:
 func _gh() -> float: return p.h
 func live(fx: bool, k := "") -> void: super(fx, k); _priznak(); if fx: L.jiskra_say("poupe_2", true)
 func _undo() -> void: super(); _priznak()
-func _priznak() -> void: if id != "": for k in Game.SHAPE: L.set_flag("%s_%s" % [id, k], k == bar)
+func _priznak() -> void:
+	if id != "": for k in Game.SHAPE: L.set_flag("%s_%s" % [id, k], k == bar)
+	if bar == "o": L.lamps.append(self)      # u ohýnku se ukážou skryté kresby
+	else: L.lamps.erase(self)
 func _porad() -> void: pass
 func tick(dt: float) -> void:
 	super(dt); if not done and gh: gh.rotation.z = sin(t * 1.3) * .05; gh.rotation.x = cos(t * 1.1) * .04

@@ -104,16 +104,15 @@ func _vec(id: String) -> Vec:
 	return null
 func krok() -> Dictionary:
 	_id = ""; var h := L.player; var x := L.postup(h.global_position)
-	for k: String in KROKY.get(L.id, []):
+	for k: String in L.kroky():
 		if L.get_flag(k): continue
 		if _byl.has(k): var w := _vec(k); if not w is Deska or x > L.postup(w.global_position) + 4.0: continue
 		if k == "@bedna":
-			if h.global_position.x > 53.0: continue
-			var b := _bedna(Vector3(51.5, 0, 5.5)); if b == null: continue
-			_id = k; return {"v": b, "u": "tlac", "tx": "tlačit do vody", "kam": Vector3(51.5, 0, 5.5)} if h.global_position.x > 40.0 else {"v": b}
+			var b := _bedna(Vector3(55.5, 5, 5.5)); if b == null: continue
+			_id = k; return {"v": b, "u": "tlac", "tx": "tlačit do vody", "kam": Vector3(55.5, 0, 5.5)}
 		if k == "boss": _id = k; for e in L.enemies: if is_instance_valid(e) and e is Boss: return {"v": e}
 		var v := _vec(k); if v == null or not v.visible and not v is Npc: continue
-		if L.postup(v.global_position) < x - 18.0: continue      # tudy už prošel jinak
+		if not L.volno and L.postup(v.global_position) < x - 18.0: continue      # tudy už prošel jinak
 		_id = k; var r := _krok(v, h); if r.is_empty(): _id = ""; continue
 		return r
 	for q in _veci(): if q is Cil: return {"v": q}

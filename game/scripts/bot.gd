@@ -108,7 +108,7 @@ func brush(x: float, z: float) -> void:
 	if dd.length() > 1.5:
 		var g := Vector2(x, z) - dd.normalized() * 1.4; var t := 0.0
 		while t < 3.0 and Vector2(g.x - pos().x, g.y - pos().z).length() > .2: _move(Vector3(g.x - pos().x, 0, g.y - pos().z).limit_length(1.0)); await tick(); t += .0167   # náčrt už mohl ožít při odhánění kaňky a stát v cestě
-	if L.things.any(func(t): return t is Nacrt and t.bar == t.p.barva and Vector2(t.global_position.x - x, t.global_position.z - z).length() < .7): return      # už je vybarvený
+	if L.things.any(func(t): return t is Nacrt and t.done and t.bar == t.p.barva and Vector2(t.global_position.x - x, t.global_position.z - z).length() < .7): return      # už je vybarvený
 	stop(); await face(x, z); var c := _chce(x, z)
 	if c != "" and p().color != c:
 		if not p().ma(c): await _dober(c, Vector2(x, z)); return

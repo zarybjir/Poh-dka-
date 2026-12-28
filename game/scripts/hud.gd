@@ -110,6 +110,10 @@ func _obnov_spol() -> void:
 		for i in h.max_hearts: var q := Ui.icon("srdicko", 50); b.add_child(q); if i >= h.hearts: q.modulate = Color(.25, .2, .3, .35)
 		for c in Game.SHAPE: for i in int(h.zas.get(c, 0)): var q := Ui.icon(Game.SHAPE[c], 46 if c == h.color else 34); b.add_child(q)
 func _to_ui(s: Vector2) -> Vector2: return s / get_viewport().get_visible_rect().size * root.size
+## Nalezené tajné místo: na chvíli se objeví hvězda a počet.
+func tajne(n: int, z: int) -> void:
+	var b := Ui.hbox(14); root.add_child(b); b.add_child(Ui.icon("tvar_hvezda", 84)); var l := Ui.label("Tajné místo %d z %d" % [n, z], 60, Color(1, .93, .70)); l.add_theme_color_override("font_outline_color", Color(.27, .16, .27)); l.add_theme_constant_override("outline_size", 16); b.add_child(l); b.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); b.grow_horizontal = Control.GROW_DIRECTION_BOTH; b.offset_top = 130
+	b.modulate.a = 0.0; var t := b.create_tween(); t.tween_property(b, "modulate:a", 1.0, .3); t.tween_interval(3.0); t.tween_property(b, "modulate:a", 0.0, .5); t.tween_callback(b.queue_free)
 func whisper(k: String, dur: float, tx := "") -> void:
 	var tl: String = {"u11_skok": "skok", "u11_drep": "drep", "u11_kanka": "stetec", "u12_kalisek": "stetec", "u11_zajic": "pouzit", "u12_hadanka": "pouzit", "vez_1": "pouzit", "zele_1": "skok", "talir_2": "drep", "skrab_1": "stetec", "kalamar": "pouzit", "skluz_1": "drep", "skluz_2": "skok", "skluz_3": "drep", "list_1": "skok", "list_3": "skok", "guma_2": "drep", "vlak_skok": "skok"}.get(k, ""); _whk.visible = tl != ""; if tl != "": Ui.znacka(_whk, Game.key(tl))
 	if not L.talking: _vp.visible = false
@@ -227,7 +231,7 @@ func _pause_menu() -> void:
 	for c in _pause.get_children(): c.queue_free()
 	Ui.fade(_pause); var p := PanelContainer.new(); Ui.center(_pause, p); var v := Ui.vbox(14); p.add_child(v); var h := Ui.label("Přestávka", 72, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h); var n := Ui.label(L.title, 40, Color(.72, .25, .16)); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(n)
 	var f := Ui.button("Pokračovat", resume); v.add_child(f); v.add_child(Ui.button("Vrátit bedny a jít ke kašně", func(): resume(); L.to_checkpoint(); L.do_kasny()))
-	v.add_child(Ui.button("Hráči", _hraci)); v.add_child(Ui.button("Ovládání", _controls)); v.add_child(Ui.button("Nastavení", func(): _swap(Ui.settings(_pause_menu)))); v.add_child(Ui.button("Zpět do knihy", func(): resume(); Main.I.book(L.world))); f.grab_focus()
+	v.add_child(Ui.button("Mapa", func(): _swap(Mapa.new(L, _pause_menu)))); v.add_child(Ui.button("Hráči", _hraci)); v.add_child(Ui.button("Ovládání", _controls)); v.add_child(Ui.button("Nastavení", func(): _swap(Ui.settings(_pause_menu)))); v.add_child(Ui.button("Zpět do knihy", func(): resume(); Main.I.book(L.world))); f.grab_focus()
 	if Game.mobil and Game.tempo != "": var tm := Ui.label(Game.tempo, 28, Color(.4, .28, .36)); tm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(tm)
 func _swap(c: Control) -> void:
 	_pod = true

@@ -1966,5 +1966,37 @@
  "pomoc_mysak": {
   "kdo": "mysak",
   "text": "Píp! Pusť mě! Já chci dolů!"
+ },
+ "u12_rozcesti": {
+  "kdo": "jiskra",
+  "text": "Tři cesty a uprostřed rozkreslený most. Za každou cestu přibude kus. Je jedno, kterou se začne."
+ },
+ "u12_kus1": {
+  "kdo": "jiskra",
+  "text": "Kus mostu je hotový! Zbývají ještě dvě cesty."
+ },
+ "u12_kus2": {
+  "kdo": "jiskra",
+  "text": "Další kus mostu! Zbývá poslední cesta."
+ },
+ "u12_kus3": {
+  "kdo": "jiskra",
+  "text": "Most je celý! Dá se přejít na druhou stranu."
+ },
+ "u12_dvere": {
+  "kdo": "jiskra",
+  "text": "Na skále jsou nakreslené dveře. Chybí jim jen barva."
+ },
+ "u12_tma": {
+  "kdo": "jiskra",
+  "text": "Tamhle je truhla, ale cesta není vidět. Žlutá kaňka by na ni posvítila."
+ },
+ "stopa_1": {
+  "kdo": "jiskra",
+  "text": "Obrázek! Ukazuje, kde ještě roste takové poupě a jaká barva mu sluší."
+ },
+ "tajne_1": {
+  "kdo": "jiskra",
+  "text": "Tajné místo! Mapa v přestávce ukáže, kde ještě nikdo nebyl."
  }
 }

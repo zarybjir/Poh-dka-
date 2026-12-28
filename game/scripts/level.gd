@@ -231,7 +231,7 @@ func _process(dt: float) -> void:
 	_rozhled(dt)
 	if _sc > 0 and Input.is_action_just_pressed("pauza"): _preskoc = true; hud.advance.emit()
 	if Input.is_action_just_pressed("napoveda") and not talking and not finished: ask_hint()
-	_drops_upd()
+	_drops_upd(); if ready_ and not finished: _mapuj(dt)
 ## Rozhlédnutí pravou páčkou. Páčka, která se v klidu nevrací na střed, by kameru držela stranou: stálá malá výchylka se proto po chvíli odečte. Při hraní dotykem se páčky neposlouchají.
 var _klid := Vector2.ZERO
 var _drzi := Vector2.ZERO
@@ -281,6 +281,37 @@ func _zmer() -> void:
 		var c: Vector2i = f[i]; i += 1
 		for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: if not _dal.has(c + o) and (ter.cells.has(c + o) or ter.holes.has(c + o)): _dal[c + o] = _dal[c] + 1; f.append(c + o)
 func postup(p: Vector3) -> float: return _dal.get(Vector2i(floori(p.x), floori(p.z)), p.x)
+## Mapa: kam už hráči došli (čtverce 3 × 3 m, ukládá se), a tajná místa [název, střed, poloměr].
+const MRIZ := 3
+var tajna := []
+var _mt := 0.0
+func tajne(n: String, x: float, z: float, r := 1.8) -> void: tajna.append([n, Vector2(x, z), r])
+func nalezena() -> Array: return Game.save.tajna.get(id, [])
+func _klic(x: float, z: float) -> int: return (floori(x / MRIZ) + 500) * 1000 + floori(z / MRIZ) + 500
+func byl_tu(c: Vector2i) -> bool: return _byli.has(_klic(c.x + .5, c.y + .5))
+var _byli := {}
+func _mapuj(dt: float) -> void:
+	_mt += dt; if _mt < .1: return
+	_mt = 0.0
+	if _byli.is_empty(): for k in Game.save.mapa.get(id, []): _byli[int(k)] = true
+	for h in hraci:
+		if h.dead: continue
+		var p: Vector3 = h.global_position
+		for o in [Vector2.ZERO, Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2)]: var k := _klic(p.x + o.x, p.z + o.y); if not _byli.has(k): _byli[k] = true; Game.save.mapa[id] = _byli.keys()
+		for q in tajna: if not q[0] in nalezena() and q[1].distance_to(Vector2(p.x, p.z)) < q[2] and h.is_on_floor(): _nasli(q[0], p)
+func _nasli(n: String, p: Vector3) -> void:
+	Game.save.tajna.get_or_add(id, []).append(n); Game.store(); Zvuk.play("vyreseno"); burst(p + Vector3.UP * 1.2, Color(1, .88, .4), 30, "hvezda"); got_drops(5, p + Vector3.UP); hud.tajne(nalezena().size(), tajna.size()); jiskra_say("tajne_1", true)
+## Dveře do skrýše: papír zakryje obraz a všichni hráči vyjdou jinde.
+var _nese := false
+func prenes(p: Vector3) -> void:
+	if _nese: return
+	_nese = true; mraz(true); var r := ColorRect.new(); r.color = Color(.97, .93, .84, 0); Ui.full(r); hud.root.add_child(r); var t := create_tween(); t.tween_property(r, "color:a", 1.0, .22); await t.finished
+	for h in hraci: var q: Vector3 = p + Vector3([0, .9, -.9][h.por], 0, .2 if h.por else 0.0); h.velocity = Vector3.ZERO; h.global_position = floor_pos(q if is_floor(q.x, q.z) else p) + Vector3.UP * .05; h.safe = floor_pos(p)
+	zat.clear(); _mimo = 0.0; cam.jump_to(floor_pos(p)); Zvuk.play("stranka"); await get_tree().create_timer(.15, false).timeout
+	_nese = false; mraz(talking); t = create_tween(); t.tween_property(r, "color:a", 0.0, .3); t.tween_callback(r.queue_free)
+## Které kroky ukazuje Jiskra a v jakém pořadí. Úroveň s rozcestím si je řadí sama podle toho, kde hráči jsou.
+func kroky() -> Array: return Vodic.KROKY.get(id, [])
+var volno := false         # úseky se dají projít v libovolném pořadí
 ## Nejbližší jiný hráč, který není v bublině.
 func parak(h: Hrac) -> Hrac:
 	var b: Hrac = null
@@ -515,6 +546,10 @@ func zk_zlata() -> void:
 	await get_tree().create_timer(.4, false).timeout; talking = false; zlata.ceka = true; zlata.dohraj()
 func zk_nic() -> void: talking = false
 ## Zkouška vzhledu: všech šest obarvených kaněk a šest obarvených poupat kolem hráče.
+func zk_pauza() -> void: hud.pause()
+func zk_mapa() -> void:
+	for c: Vector2i in ter.cells: if c.x < 50 or c.y > 0 and c.x < 60: _byli[_klic(c.x, c.y)] = true
+	Game.save.tajna[id] = ["rimsa", "zahrada"]; hud.get_tree().paused = true; hud._pause = Control.new(); Ui.full(hud._pause); hud.root.add_child(hud._pause); hud._swap(Mapa.new(self, hud.resume))
 func zk_barvy() -> void:
 	talking = false; var i := 0
 	for c in Game.SHAPE:

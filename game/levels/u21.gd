@@ -1,12 +1,14 @@
 extends Level
 ## 2-1: lekníny, gejzír (modrá), stonek (zelená = modrá + žlutá), ozubená kola mlýna.
-var kb: Vec; var ky: Vec; var gz: Vec; var st: Vec; var k := []; var h := []; var ryb: Vec; var zab: Vec; var hv: Vec; var lek := []; var zd: ZabiDest; var _sk := false
+var kb: Vec; var ky: Vec; var gz: Vec; var st: Vec; var k := []; var h := []; var ryb: Vec; var zab: Vec; var hv: Vec; var lek := []; var zd: ZabiDest; var po: Vec; var _sk := false
 const G := "k1&k2&k3"
 func build() -> void:
 	title = "Leknínová tůň"; styl.vlneni = .3
 	pole(-4, -3, 12, 6, 0); voda(8, -4, 14, 8, -.6); pole(22, -4, 10, 8, 0); pole(32, -4, 8, 8, 3); pole(40, -4, 6, 8, 6); pole(46, -4, 1, 8, 5.0); pole(47, -4, 2, 8, 4.0); pole(49, -4, 12, 8, 3)
 	voda(51, 4, 10, 4, 2.4); pole(56, 8, 4, 3, 3); voda(61, -4, 6, 8, 2.2); pole(67, -4, 11, 8, 3)
 	cesta([[-3, 0], [7.5, 0]], 2); cesta([[22, 0], [31, .5]], 2); cesta([[33, 0], [59, 0]], 2); cesta([[67, 0], [75, 0]], 2); start(-1, 0)
+	# tajné místo: obrázek ve skrýši 1-2 napoví, že poupě u žabky má být zelené
+	voda(24, 4, 6, 3, -.6); pole(25, 7, 3, 3, 2.4); po = dej(Poupe, 26.5, 2.9, {"id": "pou", "h": 2.4, "smer": [0, 1], "delka": 3.0, "osa": "z"}); dej(Truhla, 26.6, 9.2, {}); tajne("poupe", 26.5, 8.6)
 	kulisa("mlyn", 56, -9.5, {"plocha": 5, "h": 3.25, "toci": "kolo", "kdyz": G, "osa_toc": Vector3.BACK}); kulisa("lampa", 4, -2.4); _hrad(); kulisa("lavicka", 27.5, -3.4); kulisa("plot", 70, -3.5); kulisa("plot", 72, -3.5); kulisa("sud", 50, 3.2); kulisa("sud", 50.9, 3.4)
 	dej(Napoveda, 5, 0, {"veta": "u21_lekniny"}); dej(Napoveda, 27, 0, {"veta": "u21_gejzir", "nez": "gz"}); dej(Napoveda, 35, 0, {"veta": "u21_zelena", "nez": "st"}); dej(Napoveda, 42, 0, {"veta": "u21_obruc", "nez": "k1"}); dej(Napoveda, 53, 0, {"veta": "u21_kola", "nez": G})
 	for q in [[9.7, 0], [12.3, .9], [17.6, .7], [20.2, 0]]: lek.append(dej(Plosina, q[0], q[1], {"model": "lekin"}))
@@ -40,7 +42,9 @@ func _zaba(q: Vector3, c: float) -> void:
 	var z := Rig.new("zaba"); add_child(z); z.pose = "pad"; z.global_position = q + Vector3.UP * 12.0; z.rotation.y = randf() * TAU; var tw := z.create_tween(); tw.tween_interval(dl(c)); tw.tween_property(z, "global_position:y", 0.0, dl(.6)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(func(): z.squash(-.45); Zvuk.play("skok_houba", randf_range(1.1, 1.5)); z.pose = "stoj"); tw.tween_property(z, "global_position:y", 1.6, dl(.3)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_property(z, "global_position:y", 0.0, dl(.3)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_interval(1.2); tw.tween_property(z, "scale", Vector3.ONE * .03, .2); tw.tween_callback(z.queue_free)
 func solve(b: Bot) -> void:
 	await b.go(5.6, 0); await b.wait(.3); await b.until(func(): return not talking, 60.0); await b.go(7.4, 0); await _tun(b)
-	await b.go(25.4, -.8); await b.wait(.5); await b.until(func(): return not talking, 30.0); await b.osvobod(zab); await b.go(28.6, 1.7); await b.at(kb, 0, -1.1, true); await b.go(28.6, 0); await b.brush(30.6, 0); await b.wait(.6); await b.lift(gz, 33.4, 0)
+	await b.go(25.4, -.8); await b.wait(.5); await b.until(func(): return not talking, 30.0); await b.osvobod(zab)
+	if Game.args.has("tajna"): var z := player.zas; player.zas = {"g": 1}; player.set_color("g"); await b.go(26.5, 1.2); await b.brush(26.5, 2.9); await b.flag("pou_g"); await b.wait(1.2); await b.climb(po, 26.5, 8.2); await b.until(func(): return "poupe" in nalezena(), 3.0, "tajné místo"); await b.go(26.5, 6.4); await b.go(26.5, 1.4); player.zas = z; player.set_color("")
+	await b.go(28.6, 1.7); await b.at(kb, 0, -1.1, true); await b.go(28.6, 0); await b.brush(30.6, 0); await b.wait(.6); await b.lift(gz, 33.4, 0)
 	await b.at(ky, 0, 1.1, true); await b.go(33.4, 0); await b.brush(34.8, 0); await b.wait(1.2); await b.climb(st, 41, -.9)
 	await k[0].resit(b, [[45.6, -.6], [50.4, -.4]]); await b.go(50, -.5); await b.go(49.5, .8); await b.jump(47.8, 1.0)
 	await b.carry(k[2], [[49.6, 2.6], [50.5, 0]], h[2])

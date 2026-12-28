@@ -480,12 +480,12 @@ func _swing_upd(dt: float) -> void:
 	for t in L.things:
 		if not is_instance_valid(t) or t in _swing_hit or not t.enabled or not t.paintable() or not _in_arc(t.global_position, 1.35 + t.reach + (.35 if um < 0 else 0.0)): continue
 		if _single(t): 
-			var q: float = t.global_position.distance_to(global_position)
+			var q: float = t.global_position.distance_to(global_position) + (1.6 if t is Kamarad else 0.0)      # kamarád nepřekáží houbám a náčrtům
 			if q < bd: bd = q; best = t
 		else: _swing_hit.append(t); t.painted(self)
 	if best and not _swing_hit.any(func(q): return is_instance_valid(q) and _single(q)): _swing_hit.append(best); best.painted(self)
 ## Z těchto věcí zasáhne jeden mách jen tu nejbližší.
-func _single(q: Object) -> bool: return q is Zvonek or q is Policko or q is Kalisek or q is Nacrt or q is Bedna or q is Npc and not q.done or q is Kamarad or q is Brana or q is KVybarveni
+func _single(q: Object) -> bool: return q is Zvonek or q is Policko or q is Kalisek or q is Nacrt or q is Bedna or q is Npc and not q.done or q is Kamarad or q is KresbaDvere or q is Brana or q is KVybarveni
 func _in_arc(p: Vector3, r: float) -> bool:
 	var d := p - global_position
 	if absf(d.y) > 1.7: return false

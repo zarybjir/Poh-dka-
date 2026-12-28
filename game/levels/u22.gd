@@ -1,6 +1,6 @@
 extends Level
 ## 2-2: valící se sudy, barevné dveře, voda a bedny, vory, řada tvarů, myšák.
-var kb: Vec; var ky: Vec; var kr: Vec; var d1: Vec; var d2: Vec; var kal: Vec; var v1: Vec; var v2: Vec; var bm: Vec; var mys: Vec; var sk: Skatulata; var tr: Vec; var gz: Vec; var pa: Vec; var vlk: Vec; var vla: Vlak
+var kb: Vec; var ky: Vec; var kr: Vec; var d1: Vec; var d2: Vec; var kal: Vec; var v1: Vec; var v2: Vec; var bm: Vec; var mys: Vec; var sk: Skatulata; var tr: Vec; var gz: Vec; var pa: Vec; var vlk: Vec; var vla: Vlak; var po: Vec
 func build() -> void:
 	title = "Mlýnský náhon"; styl.vlneni = .55
 	pole(-4, -3, 10, 6, 0); pole(6, -7, 14, 14, 0); pole(20, -4, 11, 8, 0); pole(26, -7, 3, 3, 0)
@@ -8,6 +8,8 @@ func build() -> void:
 	voda(45, -7, 68, 12, -.6); pole(54, -2, 7, 4, 0); pole(54, 2, 3, 3, 1); pole(106, -2, 7, 4, 0)
 	pole(113, -4, 14, 8, 0); pole(127, -4, 5, 8, 3); pole(132, -4, 9, 8, 3)
 	cesta([[-3, 0], [30.5, 0]], 2); cesta([[36, 0], [44.5, 0]], 2); cesta([[113, 0], [125, 0]], 2); cesta([[127, 0], [138, 0]], 2); start(-1, 0)
+	# tajné místo: obrázek v zahradě 1-2 napoví, že poupě u myšáka má být žluté
+	voda(24, 4, 7, 5, -.6); pole(26, 9, 3, 3, 0); po = dej(Poupe, 27.4, 3.0, {"id": "pou", "h": 1.8, "smer": [-1, 0], "delka": 6.4, "osa": "z"}); dej(Truhla, 27.5, 11.2, {}); tajne("poupe", 27.4, 10.3)
 	kulisa("vetrnik", 12, -12, {"plocha": 4, "h": 1.25, "toci": "vrtule", "osa_toc": Vector3.BACK, "rychlost": .6}); _mlyn(); kulisa("mostek_kamenny", 120, -8.5, {"plocha": 3}); kulisa("lampa", 21.5, -3.5); kulisa("lampa", 114, -3.5); kulisa("sud", 7, -6.2); kulisa("sud", 8, -6.4); kulisa("sud", 18.8, -6.3)
 	dej(Napoveda, 4, 0, {"veta": "u22_sudy"}); dej(Napoveda, 22, 0, {"veta": "u22_dvere", "nez": "d1"}); dej(Napoveda, 29.4, .6, {"veta": "kalamar", "nez": "za_vodou", "r": 2.2}); dej(Napoveda, 43, 0, {"veta": "u22_vor"})
 	dej(Koule, 9, -5.5, {"model": "sud", "trasa": [[9, 5.5], [9, -5.5]], "rychlost": 3.0}); dej(Koule, 13, 5.5, {"model": "sud", "trasa": [[13, -5.5], [13, 5.5]], "rychlost": 3.4}); dej(Koule, 17, -5.5, {"model": "sud", "trasa": [[17, 5.5], [17, -5.5]], "rychlost": 4.2, "od": 1})
@@ -40,6 +42,7 @@ func solve(b: Bot) -> void:
 	await b.go(7, 0); await _mezi(b, 0); await b.go(11, 0); await _mezi(b, 1); await b.go(15, 0)
 	if Game.diff > 0: await _mezi(b, 2)
 	await b.go(20.4, 0); await b.go(21.8, 0); await b.at(kb, 0, -1.1, true); await b.at(ky, 0, -1.1, true); await b.go(24, 0); await b.brush(25.5, 0); await b.flag("d1"); await b.wait(1)
+	if Game.args.has("tajna"): var z := player.zas; player.zas = {"y": 1}; player.set_color("y"); await b.go(27.4, 1.3); await b.brush(27.4, 3.0); await b.flag("pou_y"); await b.wait(1.2); await b.go(27.4, 10.0); await b.until(func(): return "poupe" in nalezena(), 3.0, "tajné místo"); await b.go(27.4, 1.3); player.zas = z; player.set_color("")
 	await b.go(27.4, 0); await b.pull(bm, 0, 1, 1); await b.flag("mys", 40); await b.until(func(): return not talking, 40.0); await b.go(28.7, -2.2)
 	await b.go(28.6, -1); await b.go(29.8, 1.4); await b.use(29.8, 2.6); await b.go(30.5, 1.2); await b.go(33.6, 1.2, .5); await b.go(37, .4); await b.go(38, 0)
 	await b.go(44.2, 0); await b.ride(v1, 55, 0); await b.go(55.6, .8); await b.jump(55.4, 2.6); await b.go(54.7, 4.0); await b.carry(pa, [[55.4, 1.2]], vlk, -.4, .9); await b.flag("vlak"); await b.until(func(): return not talking, 30.0); await b.vlak(vla); await b.go(107.4, 0); await b.go(114, 0)
