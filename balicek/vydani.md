@@ -17,6 +17,7 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **Skály.** Stěny zblízka skutečně vystupují: převisy, římsy a odlomené kvádry mají vlastní tvar. Textury skal mají čtyřnásobek bodů. Podoba je sladěná s fotografiemi: šedý vápenec Dachsteinu v lavicích, šedozelený Glockner s rezavými skvrnami, tmavý Eiger, svisle rozpukané stěny Geirangerfjordu a červené plochy v kaňonu Zion. Balvany u země mají ostré hrany. Na nízké kvalitě obrazu zůstávají stěny bez tvarování.
 - **Nabídky.** Z konce seznamu se dá vyjet zpátky nahoru. Z první položky se nahoru přejde na poslední a z poslední dolů na první. Podržená páčka seznamem projíždí, na jeho konci se zastaví. Tlačítko Zpět funguje i na obrazovce s výsledkem.
 - **Citlivost.** Vlastní část nastavení: celková citlivost řízení, zvlášť klopení, klonění, směrovka a rozhlížení, jemnost kolem středu páčky a mrtvá zóna. Celková citlivost se dá změnit i v pauze a před vzletem.
 - **Plynulejší let.** V ostrých zatáčkách příď necuká. Na okraji oblasti se letoun vrací plynulým obloukem, dříve se skokem otočil.
@@ -27,7 +28,7 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 - **RX-1 „Rorýs“.** Nový nadzvukový letoun, v hangáru je k dispozici od začátku. Letí kolem 2 000 km/h, s posílením přes 2 500 km/h. Křídla se při posílení složí dozadu, dvě hlavně střílejí lasery.
 - **Opravný robot Šroubek.** Při poškození Rorýse vyleze z trupu, dojde k průstřelům, zavaří je a uhasí požár. Jeho stav je vidět vlevo dole.
 - **Pocit rychlosti.** Proudnice vzduchu kolem letounu, kamera reagující na zrychlení, oblak páry a třesk při překročení rychlosti zvuku.
-- **Skály a stromy.** Nové textury skalních stěn s puklinami a vrstvami. Stromy a keře už nerostou na srázech, drží se říms a mírnějších svahů.
+- **Stromy.** Stromy a keře už nerostou na srázech, drží se říms a mírnějších svahů.
 - **Tažení.** Nová položka v hlavní nabídce pro jednoho i dva hráče. Mapa oblasti je rozdělená na jedenáct úseků s frontou, která se posouvá podle výsledků bitev. Protivník mezitím chystá vlastní útoky, takže se před každým letem volí mezi útokem a obranou. Letiště dodávají letouny, sklady a údolí zásoby, stanice odhalují záměry protivníka. Ubíhají dny, mění se počasí i roční období. Sedm oblastí, tři obtížnosti, postup se ukládá po každé bitvě.
 - **Vzlet a přistání.** Letiště v horských údolích a letadlová loď s brzdicími lany a katapulty. Podvozek se vysouvá sám, sestup ukazují světla u dráhy, po dosednutí přijde hodnocení. Zastavení na dráze opraví letoun a doplní rakety i během mise. Šest nových misí a volba začátku na dráze ve volném letu.
 - **Záznam letu.** Po letu i v pauze se dá celý let přehrát z filmových kamer, zpomalit, přetočit nebo si kameru vést ručně. Poslední sestřel mise se ukáže zpomaleně i s výbuchem a odletujícími kusy, dá se to vypnout v nastavení.

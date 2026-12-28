@@ -12,8 +12,16 @@ uniform sampler2DArray t_det_n : filter_linear_mipmap_anisotropic, repeat_enable
 uniform sampler2D t_wn_a : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_wn_b : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_foam : filter_linear_mipmap, repeat_enable;
-uniform vec3 det_mean[9];
-uniform float det_size[9];
+uniform sampler2DArray t_sk_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable; // skalní stěny ve 4K: 0 kvádry, 1 lomy
+uniform sampler2DArray t_sk_n : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec3 sk_mean[2];
+uniform float sk_size[2];
+uniform float svisle = 0.0; // 1 = skála puká svisle (Zion, norské fjordy), 0 = leží v lavicích (vápenec, břidlice); podle fotografií
+uniform float kresba = 1.0; // síla kresby a stínů ve spárách
+uniform float rez = 0.0; // rezavé zvětralé plochy
+uniform int tvar = 0; // 1 = stěny zblízka skutečně vystupují
+uniform vec3 det_mean[8];
+uniform float det_size[8];
 uniform vec3 cam_pos;
 uniform vec3 cam_pos2; // druhý hráč, jinak totéž místo
 uniform float lod_k = 2.6;
@@ -43,6 +51,7 @@ uniform float stain = 0.6;       // svislé stékance
 uniform vec3 rock_tint = vec3(1.03, 1.0, 0.95);
 uniform float rock_own = 0.0;    // 1 = skála si drží teplý odstín ze snímku (pískovec)
 
+varying vec3 wtv; // skutečné místo po vytvarování stěny; mapy a kresba se čtou podle wp na původní ploše, jinak by se na stěně natáhly
 varying vec3 wp;
 varying float v_sun;
 
@@ -73,70 +82,139 @@ float surf_h(vec2 p) {
 	return max(h, sea_level);
 }
 
+// Reliéf skutečných stěn (letecké laserové měření, 0,5 m): normála, dutiny, výška
+uniform sampler2DArray t_relief : filter_linear_mipmap_anisotropic, repeat_enable;
+
+// Podíl tří směrů promítání. Ostrý přechod: dvě fotografie přes sebe by se slily do šmouh.
+vec3 strany(vec3 n) {
+	vec3 w = n * n;
+	w = w * w * w; w *= w; // n^12
+	w /= w.x + w.y + w.z;
+	w = max(w - 0.06, 0.0);
+	return w / (w.x + w.y + w.z);
+}
+const float LOM = 96.0; // velké lavice a kvádry: táž stěna ve větším měřítku
+// Snímek na stěně velikosti m; u svisle pukající skály otočený a protažený do výšky
+vec2 na_stenu(vec2 t, float m) { return svisle > 0.5 ? vec2(t.y / (m * 1.7), t.x / (m * 0.85)) : t / m; }
+vec2 otoc(vec2 q) { return svisle > 0.5 ? vec2(-q.y, -q.x * 0.6) : q; } // normála ze snímku do směrů stěny
+vec2 ohyb_lomu(vec3 p) { return vec2(vnoise(p.xz / 57.0 + p.y / 61.0), vnoise(p.zx / 53.0 - p.y / 49.0)) * 6.0; }
+
+// O kolik metrů skála vystupuje kolmo ke stěně; d = vzdálenost kamery. Závisí jen na místě a vzdálenosti, sousední dlaždice proto navazují.
+float vystup(vec3 p, vec3 n, float d) {
+	// tady naopak pozvolný přechod, jinak by se stěna na nárožích roztrhala do schodů
+	vec3 w = n * n * abs(n);
+	w /= w.x + w.y + w.z;
+	w = max(w - 0.07, 0.0);
+	w /= w.x + w.y + w.z;
+	float ka = 1.0 - smoothstep(550.0, 1150.0, d), kc = 1.0 - smoothstep(110.0, 230.0, d);
+	float px = log2(max(0.75, d / 110.0)); // velikost trojúhelníku v tomto místě
+	vec2 oh = ohyb_lomu(p);
+	float o = 0.0;
+	for (int i = 0; i < 3; i++) {
+		if (w[i] <= 0.0) continue;
+		vec2 t = i == 0 ? vec2(p.z, -p.y) : (i == 1 ? p.xz : vec2(p.x, -p.y));
+		float r = (textureLod(t_sk_a, vec3(i == 1 ? (t + oh) / LOM : na_stenu(t + oh, LOM), 0.0), px + 5.6).a - 0.62) * 6.4;
+		r += (textureLod(t_relief, vec3((t + 31.0) / 83.0, float(((i == 1 ? 2 : i / 2) + 1) % 3)), max(px + 3.8, 0.0)).a - 0.5) * 7.0;
+		if (kc > 0.0) r += kc * (textureLod(t_sk_a, vec3(i == 1 ? t / sk_size[0] : na_stenu(t, sk_size[0]), 0.0), px + 7.0).a - 0.6) * 1.5;
+		o += w[i] * r;
+	}
+	return clamp(o, -5.0, 3.0) * ka * (1.0 - 0.45 * rock_own); // pískovec je hladší
+}
+
 void vertex() {
 	float cell = MODEL_MATRIX[0].x;
 	vec2 g = VERTEX.xz; // 0..64
 	vec2 base = MODEL_MATRIX[3].xz;
+	// Bod se přesouvá na hrubší mřížku podle vzdálenosti. Na strmé stěně je dlaždice vysoká i přes sto metrů, takže hrubší soused
+	// už může být sám v přechodu; bod proto projde všemi stupni stejně jako soused a mezi dlaždicemi nevznikne škvíra.
 	vec2 p = base + g * cell;
-	float size = cell * 64.0;
-	float h0 = height_lin(p);
-	float d = min(distance(cam_pos, vec3(p.x, h0, p.y)), distance(cam_pos2, vec3(p.x, h0, p.y)));
-	float r = size * lod_k;
-	float k = clamp((d - r * 0.66) / (r * 0.28), 0.0, 1.0);
-	vec2 odd = fract(g * 0.5) * 2.0;
-	p = base + (g - odd * k) * cell;
+	float c = cell, k = 0.0;
+	for (int i = 0; i < 4; i++) {
+		float h0 = height_lin(p);
+		float d = min(distance(cam_pos, vec3(p.x, h0, p.y)), distance(cam_pos2, vec3(p.x, h0, p.y)));
+		float r = c * 64.0 * lod_k;
+		k = clamp((d - r * 0.66) / (r * 0.28), 0.0, 1.0);
+		if (k <= 0.0) break;
+		p = base + (g - fract(g * 0.5) * 2.0 * k) * c;
+		if (k < 1.0) break;
+		g = floor(g * 0.5);
+		c *= 2.0;
+	}
 	float h = surf_h(p);
 	wp = vec3(p.x, h, p.y);
-	VERTEX = vec3(g.x - odd.x * k, h, g.y - odd.y * k);
+	wtv = wp;
+	float dk = min(distance(cam_pos, wp), distance(cam_pos2, wp));
+	if (tvar > 0 && dk < 1150.0 && max(abs(p.x), abs(p.y)) < 11500.0) {
+		vec2 uv = p / NEAR_SIZE + 0.5;
+		vec2 nn = textureLod(t_normal, uv, 1.0).rg * 2.0 - 1.0;
+		vec3 n = normalize(vec3(nn.x, sqrt(max(0.02, 1.0 - dot(nn, nn))), nn.y));
+		float st = 1.0 - smoothstep(0.58, 0.74, normalize(vec3(n.x, n.y * vscale, n.z)).y);
+		if (st > 0.0) {
+			vec4 m = textureLod(t_masks, uv, 1.0);
+			st *= (1.0 - smoothstep(0.02, 0.25, m.b)) * (1.0 - smoothstep(0.02, 0.25, m.a)) * (1.0 - m.g);
+			if (st > 0.0) wtv += n * vystup(wp, n, dk) * st;
+		}
+	}
+	VERTEX = vec3((wtv.x - base.x) / cell, wtv.y, (wtv.z - base.y) / cell);
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 
-void layer(int l, vec3 p, vec3 n, float fade, out vec3 c, out vec3 nr, out float h) {
+// dw = odklon normály ve světě, jen u skály
+void layer(int l, vec3 p, vec3 n, float fade, out vec3 c, out vec3 nr, out float h, out vec3 dw) {
 	// cliffy promítá svisle, ostatní shora
 	vec2 uv = p.xz / det_size[l];
 	vec2 uv2 = uv * 0.093 + 0.13;
+	dw = vec3(0.0);
 	if (l == L_ROCK) {
-		vec3 w = pow(abs(n), vec3(4.0));
-		w /= w.x + w.y + w.z;
-		vec2 a = vec2(p.z, -p.y) / det_size[l], b = vec2(p.x, -p.y) / det_size[l];
-		vec3 m = det_mean[l];
-		// zvětšená textura by z dálky tvořila síť prasklin, stačí jemná nerovnost
-		vec4 cb = vec4(m * (0.82 + 0.36 * vnoise(p.xz / 19.0 + p.y / 23.0)), 0.5);
-		float ck = rock_own > 0.5 ? 0.42 : 0.68;
+		float cb = 0.82 + 0.36 * vnoise(p.xz / 19.0 + p.y / 23.0);
+		float vel = vnoise(p.xz / 31.0 + p.y / 27.0);
 		if (fade <= 0.01) {
 			// daleko se kresba textury už neuplatní, takže se ani nečte
-			c = cb.rgb / m;
-			c = 1.0 + (max(c, 0.45) - 1.0) * ck * (0.55 + 0.9 * vnoise(p.xz / 31.0 + p.y / 27.0));
-			h = cb.a;
+			c = vec3(1.0 + (max(cb, 0.45) - 1.0) * (rock_own > 0.5 ? 0.42 : 0.68) * (0.55 + 0.9 * vel));
+			h = 0.5;
 			nr = vec3(0.0, 0.0, 0.85);
 			return;
 		}
-		// Dvě fotografie skály se střídají po plochách desítek metrů, každá má v jiné ploše jiný posun:
-		// kresba se neopakuje a svislé pilíře přecházejí do rozbitých ploten.
-		float vyb = vnoise(p.xz / 47.0 + p.y / 39.0) * 0.65 + vnoise(p.zx / 13.0 - p.y / 17.0) * 0.35;
-		vec2 pos = floor(vec2(vnoise(p.xz / 230.0 + 5.0), vnoise(p.xz / 190.0 + 11.0)) * 3.0) * vec2(0.37, 0.53);
-		w = max(w - 0.10, 0.0);
-		w /= w.x + w.y + w.z;
+		// Rozlámané kvádry a hustě popraskaná stěna se střídají po plochách desítek metrů
+		vec3 w = strany(n);
+		float k1 = smoothstep(0.36, 0.64, vnoise(p.xz / 61.0 + p.y / 47.0) * 0.65 + vnoise(p.zx / 17.0 - p.y / 21.0) * 0.35);
 		vec4 a0 = vec4(0.0), n0 = vec4(0.0), a1 = vec4(0.0), n1 = vec4(0.0);
-		float k1 = smoothstep(0.34, 0.66, vyb);
-		vec2 wob = (vec2(vnoise(p.xz / 9.0 + p.y / 11.0), vnoise(p.zx / 8.0 + p.y / 7.0)) - 0.5) * 0.10;
+		vec3 d0 = vec3(0.0), d1 = vec3(0.0);
 		for (int i = 0; i < 3; i++) {
 			if (w[i] <= 0.0) continue;
 			vec2 t = i == 0 ? vec2(p.z, -p.y) : (i == 1 ? p.xz : vec2(p.x, -p.y));
-			// ve směru dopadu paprsku se čte s vlastní derivací, posun by jinak dělal švy
-			vec2 u0 = t / det_size[l] + wob, u1 = t / det_size[8] + wob * 0.7 + 0.31;
-			vec2 x0 = dFdx(t) / det_size[l], y0 = dFdy(t) / det_size[l], x1 = dFdx(t) / det_size[8], y1 = dFdy(t) / det_size[8];
-			if (k1 < 0.98) { a0 += w[i] * textureGrad(t_det_a, vec3(u0 + pos, 0.0), x0, y0); n0 += w[i] * textureGrad(t_det_n, vec3(u0 + pos, 0.0), x0, y0); }
-			if (k1 > 0.02) { a1 += w[i] * textureGrad(t_det_a, vec3(u1 + pos.yx, 8.0), x1, y1); n1 += w[i] * textureGrad(t_det_n, vec3(u1 + pos.yx, 8.0), x1, y1); }
+			vec3 U = i == 0 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0), V = i == 1 ? vec3(0.0, 0.0, -1.0) : vec3(0.0, 1.0, 0.0);
+			vec2 gx = dFdx(t), gy = dFdy(t);
+			if (k1 < 0.98) {
+				vec3 u = vec3(i == 1 ? t / sk_size[0] : na_stenu(t, sk_size[0]), 0.0);
+				vec2 g1 = i == 1 ? gx / sk_size[0] : na_stenu(gx, sk_size[0]), g2 = i == 1 ? gy / sk_size[0] : na_stenu(gy, sk_size[0]);
+				a0 += w[i] * textureGrad(t_sk_a, u, g1, g2);
+				vec4 q = textureGrad(t_sk_n, u, g1, g2);
+				vec2 qn = q.xy * 2.0 - 1.0;
+				if (i != 1) qn = otoc(qn);
+				n0 += w[i] * q; d0 += w[i] * (U * qn.x + V * qn.y);
+			}
+			if (k1 > 0.02) {
+				vec3 u = vec3((i == 1 ? t / sk_size[1] : na_stenu(t, sk_size[1])) + 0.31, 1.0);
+				vec2 g1 = i == 1 ? gx / sk_size[1] : na_stenu(gx, sk_size[1]), g2 = i == 1 ? gy / sk_size[1] : na_stenu(gy, sk_size[1]);
+				a1 += w[i] * textureGrad(t_sk_a, u, g1, g2);
+				vec4 q = textureGrad(t_sk_n, u, g1, g2);
+				vec2 qn = q.xy * 2.0 - 1.0;
+				if (i != 1) qn = otoc(qn);
+				n1 += w[i] * q; d1 += w[i] * (U * qn.x + V * qn.y);
+			}
 		}
 		// přechod sleduje výšku kamene, ne rovnou čáru
 		float km = k1 <= 0.02 ? 0.0 : (k1 >= 0.98 ? 1.0 : smoothstep(-0.12, 0.12, (a1.a + k1) - (a0.a + 1.0 - k1)));
-		vec4 ca = mix(vec4(a0.rgb / m, a0.a), vec4(a1.rgb / det_mean[8], a1.a), km), cn = mix(n0, n1, km);
-		c = mix(cb.rgb / m, ca.rgb * sqrt(cb.rgb / m), fade);
-		c = mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 0.30);
-		c = 1.0 + (clamp(c, 0.30, 1.9) - 1.0) * (rock_own > 0.5 ? 0.55 : 0.80) * (0.70 + 0.6 * vnoise(p.xz / 31.0 + p.y / 27.0));
-		h = mix(cb.a, ca.a, fade);
-		nr = vec3((cn.rg * 2.0 - 1.0) * fade * 1.05, mix(0.85, cn.b, fade));
+		vec4 cn = mix(n0, n1, km);
+		vec3 ca = mix(a0.rgb / sk_mean[0], a1.rgb / sk_mean[1], km);
+		h = mix(0.5, mix(a0.a, a1.a, km), fade);
+		dw = mix(d0, d1, km) * fade * (1.0 - 0.35 * rock_own);
+		c = mix(vec3(cb), ca * sqrt(cb), fade);
+		c = mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 0.45);
+		c = 1.0 + (clamp(c, 0.18, 1.9) - 1.0) * 0.95 * kresba * (0.75 + 0.5 * vel);
+		c *= mix(1.0, 0.45 + 0.62 * cn.a, fade * kresba); // spáry a převisy ve stínu
+		nr = vec3(0.0, 0.0, mix(0.85, cn.b, fade));
 		return;
 	}
 	vec3 m = det_mean[l];
@@ -151,9 +229,8 @@ void layer(int l, vec3 p, vec3 n, float fade, out vec3 c, out vec3 nr, out float
 }
 
 // Struktura skály a suti v měřítku desítek až stovek metrů: x = jas, yz = sklon v rovině terénu
-// Skutečný reliéf skalních stěn (letecké laserové měření, 0,5 m): římsy, komíny, odlomené hrany.
+// Římsy, komíny a odlomené hrany z naměřeného reliéfu.
 // dw = odklon normály ve světě, x = dutiny, y = výška, z = drobný vlastní stín
-uniform sampler2DArray t_relief : filter_linear_mipmap_anisotropic, repeat_enable;
 vec3 rock_relief(vec3 p, vec3 n, float tile, int sh, float shade, out vec3 dw) {
 	vec3 w = pow(abs(vec3(n.x, n.y * 0.72, n.z)), vec3(4.0));
 	w /= w.x + w.y + w.z;
@@ -302,8 +379,8 @@ void fragment() {
 	else if (w <= 0.5 && far_wl(p) > -9000.0 && wp.y <= far_wl(p) + 0.6) { wl = far_wl(p); water = true; sd = 48.0; }
 	else if (sea_level > -900.0 && wp.y <= sea_level + 0.6 && w <= 0.5) { wl = sea_level; water = true; sd = 48.0; }
 
-	vec3 view_w = normalize(wp - CAMERA_POSITION_WORLD);
-	float vdist = distance(wp, CAMERA_POSITION_WORLD);
+	vec3 view_w = normalize(wtv - CAMERA_POSITION_WORLD);
+	float vdist = distance(wtv, CAMERA_POSITION_WORLD);
 	float vd = vdist / view_k; // podle ní slábnou podrobnosti, view_k je nastavená vzdálenost podrobností
 	// Kresba menší než bod obrazu se nepočítá, ani když ji nastavená vzdálenost dovoluje: 1 km = asi 1 m na bod.
 	#define VIDET(a, b) (1.0 - smoothstep(a, b, vdist))
@@ -440,23 +517,23 @@ void fragment() {
 			wr *= q0; ws *= q0; wg += mv * (1.0 - hl * 0.7); wf += mv * hl * 0.7;
 		}
 		alb = mix(alb, rock_col(alb), clamp((wr + ws) * 1.15, 0.0, 1.0)); // skála a suť bez zelené
-		vec3 c = vec3(1.0); vec3 nr = vec3(0.0, 0.0, 0.9);
+		vec3 c = vec3(1.0); vec3 nr = vec3(0.0, 0.0, 0.9); vec3 skn = vec3(0.0);
 		// pod souvislým sněhem není z povrchu nic vidět
 		bool buried = snow > 0.999 && forest <= 0.0 && mk.a <= 0.05 && (winter > 0.99 || mk.g <= 0.0);
 		if (mid > 0.01 && !buried) {
-			vec3 cc[4]; vec3 cn[4]; float hh[4]; float ww[4] = {wr, ws, wg, wf};
+			vec3 cc[4]; vec3 cn[4]; vec3 cw[4]; float hh[4]; float ww[4] = {wr, ws, wg, wf};
 			float mx = 0.0;
 			for (int i = 0; i < 4; i++) {
-				if (ww[i] > 0.04) { layer(i == 1 && rock_own > 0.5 ? 7 : i, wp, n, fade, cc[i], cn[i], hh[i]); hh[i] = hh[i] * 0.5 + ww[i]; mx = max(mx, hh[i]); }
+				if (ww[i] > 0.04) { layer(i == 1 && rock_own > 0.5 ? 7 : i, wp, n, fade, cc[i], cn[i], hh[i], cw[i]); hh[i] = hh[i] * 0.5 + ww[i]; mx = max(mx, hh[i]); }
 				else { hh[i] = -1.0; }
 			}
 			float t = 0.0; c = vec3(0.0); nr = vec3(0.0);
 			for (int i = 0; i < 4; i++) {
 				if (hh[i] < 0.0) continue;
 				float b = max(hh[i] - mx + 0.22, 0.0);
-				c += b * cc[i]; nr += b * cn[i]; t += b;
+				c += b * cc[i]; nr += b * cn[i]; skn += b * cw[i]; t += b;
 			}
-			c /= t; nr /= t;
+			c /= t; nr /= t; skn /= t;
 			c = mix(vec3(1.0), clamp(c, 0.38, 2.2), mix(0.55, 1.0, fade) * mid);
 			nr.xy *= mid;
 		}
@@ -486,28 +563,34 @@ void fragment() {
 				d0 *= f0;
 			}
 			float blizko = smoothstep(200.0, 1300.0, vdist); // bod měření má 0,4 m, zblízka by dělal rozmazané černé pruhy
-			relv = mix(1.0, mix(1.0, m1.z, mix(0.30, 1.0, blizko)) * mix(1.0, m2.z, mix(0.55, 1.0, blizko)), rk * 0.8);
+			relv = mix(1.0, mix(1.0, m1.z, mix(0.30, 1.0, blizko)) * mix(1.0, m2.z, mix(0.55, 1.0, blizko)), rk * 0.8 * (0.4 + 0.6 * kresba));
 			rl = mix(0.72 + (rl - 0.72) * 0.55, rl, blizko);
-			reld = (d1 * 1.15 + d2 * 0.70 * f2 + d0 * 1.5) * rk;
+			reld = (d1 * 1.15 + d2 * 0.70 * f2 + d0 * 1.5) * rk * (0.4 + 0.6 * kresba);
 			float rgh = rk * smoothstep(0.93, 0.70, nc.y);
 			vec3 cl = rgh > 0.02 ? cliff(wp, n, vd) : vec3(0.5, 0.0, 0.0);
 			float rgs = rk * smoothstep(0.90, 0.72, nc.y) * (1.0 - smoothstep(900.0, 3200.0, vdist));
 			if (rgs > 0.02) {
-				// lomy a plotny velikosti domu: tatáž fotografie ve čtyřnásobném měřítku na převládající stěně
+				// lomy a plotny velikosti domu: tatáž stěna ve větším měřítku, podle ní skála i vystupuje
 				vec3 an = abs(n);
-				float sikmo = smoothstep(0.35, 0.65, an.x / max(an.x + an.z, 1e-3));
-				vec2 ohyb = vec2(vnoise(p / 37.0 + wp.y / 41.0), vnoise(p.yx / 33.0 - wp.y / 29.0)) * 7.0;
-				vec2 ux = (vec2(wp.z, -wp.y) + ohyb) / 71.0, uz = (vec2(wp.x, -wp.y) + ohyb) / 71.0;
+				float sikmo = smoothstep(0.42, 0.58, an.x / max(an.x + an.z, 1e-3));
+				vec2 ohyb = ohyb_lomu(wp);
+				vec2 ux = na_stenu(vec2(wp.z, -wp.y) + ohyb, LOM), uz = na_stenu(vec2(wp.x, -wp.y) + ohyb, LOM);
 				vec2 nx = vec2(0.0), nz = vec2(0.0);
-				vec4 qx = sikmo > 0.01 ? texture(t_det_a, vec3(ux, 0.0)) : vec4(0.0), qz = sikmo < 0.99 ? texture(t_det_a, vec3(uz, 0.0)) : vec4(0.0);
-				if (sikmo > 0.01) nx = texture(t_det_n, vec3(ux, 0.0)).rg * 2.0 - 1.0;
-				if (sikmo < 0.99) nz = texture(t_det_n, vec3(uz, 0.0)).rg * 2.0 - 1.0;
-				float lv = dot(mix(qz.rgb, qx.rgb, sikmo), vec3(0.3, 0.6, 0.1)) / dot(det_mean[0], vec3(0.3, 0.6, 0.1));
-				alb *= mix(1.0, clamp(lv, 0.55, 1.5), rgs * 0.55);
+				vec4 qx = sikmo > 0.01 ? texture(t_sk_a, vec3(ux, 0.0)) : vec4(0.0), qz = sikmo < 0.99 ? texture(t_sk_a, vec3(uz, 0.0)) : vec4(0.0);
+				if (sikmo > 0.01) nx = otoc(texture(t_sk_n, vec3(ux, 0.0)).rg * 2.0 - 1.0);
+				if (sikmo < 0.99) nz = otoc(texture(t_sk_n, vec3(uz, 0.0)).rg * 2.0 - 1.0);
+				float lv = dot(mix(qz.rgb, qx.rgb, sikmo), vec3(0.3, 0.6, 0.1)) / dot(sk_mean[0], vec3(0.3, 0.6, 0.1));
+				alb *= mix(1.0, clamp(lv, 0.55, 1.5), rgs * 0.55 * kresba);
 				reld += (vec3(0.0, nx.y, nx.x) * sikmo + vec3(nz.x, nz.y, 0.0) * (1.0 - sikmo)) * rgs * 1.25;
 				rl = max(rl + (lv - 1.0) * 0.20 * rgs, 0.46);
 			}
-			alb *= mix(1.0, clamp(rl, 0.36, 1.8) * 1.12, rk);
+			// Podle fotografií je světlo na stěně klidnější, než jak ho dává samotné měření
+			alb *= mix(1.0, mix(1.0, clamp(rl, 0.36, 1.8) * 1.12, 0.35 + 0.65 * kresba), rk);
+			if (rez > 0.0) {
+				// v Zionu jsou to červené plochy protažené do výšky, v Alpách drobnější rezavé skvrny
+				float sk = vnoise(p / 71.0 + wp.y / mix(43.0, 190.0, svisle)) * 0.65 + vnoise(p.yx / 19.0 - wp.y / mix(13.0, 70.0, svisle)) * 0.35;
+				alb *= mix(vec3(1.0), rock_own > 0.5 ? vec3(1.10, 0.76, 0.60) : vec3(1.24, 0.95, 0.76), rez * rk * smoothstep(0.50, 0.74, sk));
+			}
 			alb *= mix(vec3(1.0), mix(vec3(1.07, 1.0, 0.90), vec3(0.95, 1.0, 1.05), vnoise(p / 240.0 + wp.y / 170.0)), rk * 0.8);
 			alb *= mix(1.0, mix(0.76, 1.24, cl.x), rgh * strata);
 			alb *= mix(vec3(1.0), mix(vec3(0.60, 0.59, 0.59), vec3(0.50, 0.42, 0.40), rock_own), cl.y * rgh * steep * stain);
@@ -588,8 +671,8 @@ void fragment() {
 		// sníh
 		float snowk = 0.0;
 		if (snow > 0.01) {
-			vec3 sc, sn; float sh;
-			layer(mk.g > 0.5 && winter < 0.5 && vnoise(p / 60.0) > 0.62 ? L_ICE : L_SNOW, wp, n, fade, sc, sn, sh);
+			vec3 sc, sn, sw; float sh;
+			layer(mk.g > 0.5 && winter < 0.5 && vnoise(p / 60.0) > 0.62 ? L_ICE : L_SNOW, wp, n, fade, sc, sn, sh, sw);
 			float sm = smoothstep(0.35, 0.65, snow + (sh - 0.5) * 0.25);
 			vec3 snowc = vec3(0.80, 0.835, 0.88) * mix(vec3(1.0), sc, 0.35);
 			// zimní les zůstává prosvítat tmavý
@@ -611,7 +694,7 @@ void fragment() {
 		vec3 tx = normalize(vec3(n.y, -n.x, 0.0));
 		vec3 tz = normalize(vec3(0.0, -n.z, n.y));
 		mnr *= 1.0 - 0.75 * snowk;
-		vec3 dn = normalize(n + (tx * nr.x + tz * nr.y) * 0.9 + tx * mnr.x + tz * mnr.y + reld * (1.0 - 0.7 * snowk) + vec3(0.0, ledge * 0.8, 0.0) * (1.0 - snowk));
+		vec3 dn = normalize(n + (tx * nr.x + tz * nr.y) * 0.9 + tx * mnr.x + tz * mnr.y + (reld + skn * mid) * (1.0 - 0.7 * snowk) + vec3(0.0, ledge * 0.8, 0.0) * (1.0 - snowk));
 		NORMAL = normalize((VIEW_MATRIX * vec4(dn, 0.0)).xyz);
 		ROUGHNESS = clamp(rough, 0.3, 1.0);
 		SPECULAR = mix(0.25, 0.07, max(wg, wf) * (1.0 - snowk));

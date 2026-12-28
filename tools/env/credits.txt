@@ -1,6 +1,6 @@
 Modely a textury z Poly Haven, licence CC0, adresa https://polyhaven.com/a/<název>:
 Poly Haven – Rob Tuytel: rocks_ground_01, aerial_rocks_01, forest_leaves_02, forrest_ground_01, white_plaster_02, grey_roof_01, roof_slates_02, factory_brick
-Poly Haven – Amal Kumar: marble_cliff_04, marble_cliff_05, clay_roof_tiles_03, box_profile_metal_sheet
+Poly Haven – Amal Kumar: marble_cliff_02, marble_cliff_04, marble_cliff_06, clay_roof_tiles_03, box_profile_metal_sheet
 Poly Haven – Dimitrios Savva: wood_plank_wall, wood_floor_deck, hangar_concrete_floor
 Poly Haven – Dimitrios Savva, Rico Cilliers: weathered_brown_planks
 Poly Haven – Jenelle van Heerden, Dimitrios Savva: worn_corrugated_iron

@@ -1,0 +1,22 @@
+{
+ "kvadry": {
+  "zdroj": "marble_cliff_06",
+  "mean_linear": [
+   0.2653,
+   0.2698,
+   0.2699
+  ],
+  "tile_m": 36.0,
+  "vyska": 0.548
+ },
+ "lomy": {
+  "zdroj": "marble_cliff_02",
+  "mean_linear": [
+   0.2672,
+   0.27,
+   0.2678
+  ],
+  "tile_m": 27.0,
+  "vyska": 0.489
+ }
+}

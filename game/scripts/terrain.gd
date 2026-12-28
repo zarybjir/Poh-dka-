@@ -4,6 +4,7 @@ extends Node3D
 
 const LEAF := 192.0
 const LEVELS := 9 # 192 m * 2^9 = 98304 m
+var jemne := 0 # kolikrát se nejmenší dlaždice u kamery ještě půlí, aby se skalní stěny daly vytvarovat (0 = krok 3 m, 2 = 0,75 m)
 var region: Region
 var mat: ShaderMaterial
 var mesh: ArrayMesh
@@ -72,20 +73,20 @@ func update_cam(c: Vector3, force := false, c2 := Vector3.INF) -> void:
 		var i := _acquire()
 		_keys[k] = i
 		var q: Vector3i = k
-		var s := LEAF * (1 << q.x)
+		var s := LEAF * pow(2.0, q.x)
 		var x0 := q.y * s - Region.FAR * 0.5
 		var z0 := q.z * s - Region.FAR * 0.5
 		var cell := s / 64.0
 		var rid := _pool[i]
 		RenderingServer.instance_set_transform(rid, Transform3D(Basis.from_scale(Vector3(cell, 1, cell)), Vector3(x0, 0, z0)))
 		var mm := _mm(q.x, q.y, q.z)
-		RenderingServer.instance_set_custom_aabb(rid, AABB(Vector3(0, mm.x - 5.0, 0), Vector3(64, mm.y - mm.x + 40.0, 64)))
+		RenderingServer.instance_set_custom_aabb(rid, AABB(Vector3(-4.0 / cell, mm.x - 8.0, -4.0 / cell), Vector3(64 + 8.0 / cell, mm.y - mm.x + 43.0, 64 + 8.0 / cell)))
 		RenderingServer.instance_set_visible(rid, not _hid(q))
 		RenderingServer.instance_teleport(rid)
 
 func _hid(q: Vector3i) -> bool:
 	if horizon == null or not horizon.ready_: return false
-	var s := LEAF * (1 << q.x)
+	var s := LEAF * pow(2.0, q.x)
 	return horizon.hidden(q.y * s - Region.FAR * 0.5, q.z * s - Region.FAR * 0.5, s, _mm(q.x, q.y, q.z).y + 5.0)
 
 ## Po novém výpočtu zákrytu skryje díly za hřebeny a ukáže ty, které se vynořily
@@ -97,6 +98,10 @@ func apply_hidden() -> void:
 		RenderingServer.instance_set_visible(_pool[_keys[q]], not h)
 
 func _mm(l: int, x: int, z: int) -> Vector2:
+	if l < 0:
+		x >>= -l
+		z >>= -l
+		l = 0
 	var a := region.mm_levels[l]
 	var n := 512 >> l
 	var k := (z * n + x) * 2
@@ -111,8 +116,8 @@ func _acquire() -> int:
 	return _pool.size() - 1
 
 func _select(l: int, x: int, z: int, c: Vector3) -> void:
-	if l > 0:
-		var s := LEAF * (1 << l)
+	if l > -jemne:
+		var s := LEAF * pow(2.0, l)
 		var x0 := x * s - Region.FAR * 0.5
 		var z0 := z * s - Region.FAR * 0.5
 		var mm := _mm(l, x, z)

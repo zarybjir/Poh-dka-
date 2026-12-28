@@ -8,9 +8,9 @@ uniform sampler2D t_a : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D t_n : filter_linear_mipmap, repeat_disable;
 uniform sampler2D t_albedo : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D t_normal : filter_linear_mipmap, repeat_disable;
-uniform sampler2DArray t_det_a : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2DArray t_det_n : filter_linear_mipmap, repeat_enable;
-uniform vec3 det_mean[9];
+uniform sampler2DArray t_sk_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable; // tytéž snímky skály jako na stěnách
+uniform sampler2DArray t_sk_n : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec3 sk_mean[2];
 uniform vec3 cam_pos;
 uniform float cell = 9.0;
 uniform float range_ = 280.0;
@@ -49,13 +49,13 @@ void vertex() {
 	vec2 p = (i + 0.5 + (h2 - 0.5) * (0.98 - 2.0 * r)) * cell;
 	bool ok = max(abs(p.x), abs(p.y)) < 11500.0;
 	vec2 uv = p / NEAR_SIZE + 0.5;
-	vec4 mk = textureLod(t_masks, uv, 0.0);
+	vec4 mk = ok ? textureLod(t_masks, uv, 0.0) : vec4(0.0);
 	ok = ok && mk.b < 0.40 && mk.a < 0.42;
 	vec2 dq = p - draha.xy;
 	ok = ok && !(abs(dot(dq, draha.zw)) < draha_r.x && abs(dot(dq, vec2(-draha.w, draha.z))) < draha_r.y);
 	float d = distance(p, cam_pos.xz);
 	float s = 1.0 - smoothstep(range_ * 0.72, range_ * 0.97, d);
-	ok = ok && s > 0.02;
+	ok = ok && s > 0.02 && (shrub || hd < 0.56); // hustší balvany nikde nejsou, prázdná buňka se dál nepočítá
 	vec3 wp = vec3(0.0);
 	q = UV;
 	if (ok) {
@@ -108,6 +108,17 @@ void vertex() {
 			v -= cn * max(dot(v, cn) - 0.52, 0.0);
 			vec3 cm = normalize(vec3(h2.y - 0.5, 0.15, h.x - 0.4));
 			v -= cm * max(dot(v, cm) - 0.60, 0.0);
+			vec3 co = normalize(vec3(0.5 - h2.y, 0.25 + 0.5 * h.x, h2.x - 0.3));
+			v -= co * max(dot(v, co) - 0.66, 0.0);
+			// hrubé hrany a pukliny podle výšky ze snímku skály; na dálku je síť příliš hrubá a tvar zůstane hladký
+			float jm = 1.0 - smoothstep(130.0, 220.0, d);
+			if (jm > 0.0) {
+				vec3 sw = abs(shape) * shape * shape;
+				sw = abs(sw) / (abs(sw.x) + abs(sw.y) + abs(sw.z));
+				vec3 so = shape * 0.17 + sd * 0.37;
+				float vy = sw.x * textureLod(t_sk_a, vec3(so.zy, 1.0), 6.0).a + sw.y * textureLod(t_sk_a, vec3(so.xz, 1.0), 6.0).a + sw.z * textureLod(t_sk_a, vec3(so.xy, 1.0), 6.0).a;
+				v *= 1.0 + (vy - 0.5) * 0.55 * jm;
+			}
 			v *= vec3(1.0 + 0.5 * h2.x, 0.62 + 0.45 * h2.y, 1.0);
 			float a = h.y * TAU;
 			v.xz = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * v.xz;
@@ -150,15 +161,15 @@ void fragment() {
 		n = normalize(cross(dFdy(wpos), dFdx(wpos)));
 		if (dot(n, normalize(CAMERA_POSITION_WORLD - wpos)) < 0.0) n = -n;
 		vec3 on = normalize(obl);
-		vec3 w = pow(abs(on), vec3(3.0));
+		vec3 w = pow(abs(normalize(on + n * 1.5)), vec3(5.0)); // podle skutečného lomu, jinak se kresba na rovných plochách natáhne
 		w /= w.x + w.y + w.z;
-		vec3 o = wpos / 3.4 + uvr.xyz;
-		vec4 t = w.x * texture(t_det_a, vec3(o.zy, 0.0)) + w.y * texture(t_det_a, vec3(o.xz, 0.0)) + w.z * texture(t_det_a, vec3(o.xy, 0.0));
-		vec2 bx = texture(t_det_n, vec3(o.zy, 0.0)).rg * 2.0 - 1.0, by = texture(t_det_n, vec3(o.xz, 0.0)).rg * 2.0 - 1.0, bz = texture(t_det_n, vec3(o.xy, 0.0)).rg * 2.0 - 1.0;
+		vec3 o = wpos / 4.6 + uvr.xyz;
+		vec4 t = w.x * texture(t_sk_a, vec3(o.zy, 1.0)) + w.y * texture(t_sk_a, vec3(o.xz, 1.0)) + w.z * texture(t_sk_a, vec3(o.xy, 1.0));
+		vec2 bx = texture(t_sk_n, vec3(o.zy, 1.0)).rg * 2.0 - 1.0, by = texture(t_sk_n, vec3(o.xz, 1.0)).rg * 2.0 - 1.0, bz = texture(t_sk_n, vec3(o.xy, 1.0)).rg * 2.0 - 1.0;
 		vec3 rel = w.x * vec3(0.0, bx.y, bx.x) + w.y * vec3(by.x, 0.0, by.y) + w.z * vec3(bz.x, bz.y, 0.0);
 		// lom je vidět jen zčásti, hrany sítě se ztratí v oblém tvaru a reliéfu
 		vec3 kn = normalize(mix(on, n, 0.45) + rel * 0.9);
-		a = tone * clamp(mix(1.0, dot(t.rgb, vec3(0.3, 0.6, 0.1)) / dot(det_mean[0], vec3(0.3, 0.6, 0.1)), 1.15), 0.3, 1.9);
+		a = tone * clamp(mix(1.0, dot(t.rgb, vec3(0.3, 0.6, 0.1)) / dot(sk_mean[1], vec3(0.3, 0.6, 0.1)), 1.15), 0.3, 1.9);
 		// sníh leží na vodorovných místech a okraj sleduje nerovnosti kamene
 		float sn = snowy * smoothstep(0.42, 0.56, on.y + (t.a - 0.5) * 0.35 + rel.y * 0.25 + (vnoise(o.xz * 2.3) - 0.5) * 0.35);
 		n = normalize(mix(kn, on + rel * 0.12, sn));

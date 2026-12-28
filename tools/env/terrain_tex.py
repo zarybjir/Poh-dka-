@@ -107,7 +107,6 @@ def grass():
 def make():
     Y = {}
     L = equalise(load('marble_cliff_04'), .22, [1.0, .985, .955], .27, 260, .8, .80); yield 'rock_cliff', L, 17
-    L = equalise(load('marble_cliff_05'), .55, [1.0, .995, .975], .28, 260, .7, 1.35); yield 'rock_slab', L, 24
     L = equalise(load('rocks_ground_01'), .40, [1.0, .985, .955], .27, 200, .9, .95); yield 'rock_scree', L, 5
     yield 'grass_alpine', grass(), 5
     L = equalise(load('aerial_rocks_01'), .85, [.99, 1.01, .78], .22, 200, .85, .95); yield 'grass_rocky', L, 40

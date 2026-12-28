@@ -36,7 +36,7 @@ func _build() -> void:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/ground.gdshader")
 		w.register(m)
-		for k in ["t_albedo", "t_normal", "t_det_a", "t_det_n", "det_mean", "snow_line", "vscale", "rock_own", "rock_tint", "winter"]:
+		for k in ["t_albedo", "t_normal", "t_sk_a", "t_sk_n", "sk_mean", "snow_line", "vscale", "rock_own", "rock_tint", "winter"]:
 			m.set_shader_parameter(k, tm.get_shader_parameter(k))
 		m.set_shader_parameter("shrub", shrub)
 		if w.region.meta.has("airfield"):
@@ -57,9 +57,9 @@ func _build() -> void:
 			m.set_shader_parameter("view_xy", xy)
 			_add(n, cell, _quad(), m, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 		else:
-			_add(n, cell, _ball(1), m, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, _ball(0))
+			_add(n, cell, _ball(1), m, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, _ball(0), [_ball([1, 2, 2, 3][q]), _ball([1, 1, 1, 2][q])])
 			# stín vrhá zjednodušený tvar
-			_add(n, cell, _ball(0), m, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+			_add(n, cell, _ball(0), m, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, [], [_ball([0, 1, 1, 2][q]), _ball(0)])
 		mats.append(m)
 
 var _turn := 0
@@ -95,12 +95,14 @@ func _range(a: Vector2, r: float) -> Vector2:
 			o = Vector2(minf(o.x, q.x), maxf(o.y, q.y))
 	return o if o.x < o.y else Vector2(-1e4, 1e4)
 
-func _add(n: int, cell: float, s: Array, mat: ShaderMaterial, sh: GeometryInstance3D.ShadowCastingSetting, far := []) -> void:
+func _add(n: int, cell: float, s: Array, mat: ShaderMaterial, sh: GeometryInstance3D.ShadowCastingSetting, far := [], close := []) -> void:
 	var h := n / 2
 	for z in range(-h, h, PART):
 		for x in range(-h, h, PART):
 			var near := Vector2(maxi(maxi(x, -x - PART), 0), maxi(maxi(z, -z - PART), 0)).length() * cell
-			var m := _grid(h, far if near > FAR and not far.is_empty() else s, x, z, mini(x + PART, h), mini(z + PART, h))
+			var t := far if near > FAR and not far.is_empty() else s
+			if not close.is_empty() and near < 120.0: t = close[0] if near == 0.0 else close[1] # u kamery má kámen skutečné hrany
+			var m := _grid(h, t, x, z, mini(x + PART, h), mini(z + PART, h))
 			if m == null: continue
 			var mi := MeshInstance3D.new()
 			mi.mesh = m

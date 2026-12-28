@@ -345,9 +345,13 @@ func _sky(cfg: Dictionary) -> void:
 static var _det_a: Texture2DArray
 static var _det_n: Texture2DArray
 static var _relief: Texture2DArray
+static var _sk_a: Texture2DArray # skalní stěny ve 4K
+static var _sk_n: Texture2DArray
+static var _sk_mean := PackedVector3Array()
+static var _sk_size := PackedFloat32Array()
 static var _det_mean := PackedVector3Array()
 static var _det_size := PackedFloat32Array()
-const LAYERS := ["rock_cliff", "rock_scree", "grass_alpine", "forest_floor", "snow", "ice", "asphalt", "grass_rocky", "rock_slab"]
+const LAYERS := ["rock_cliff", "rock_scree", "grass_alpine", "forest_floor", "snow", "ice", "asphalt", "grass_rocky"]
 
 static func _load_layers() -> void:
 	if _det_a: return
@@ -371,6 +375,19 @@ static func _load_layers() -> void:
 	_det_a.create_from_images(a)
 	_det_n = Texture2DArray.new()
 	_det_n.create_from_images(n)
+	var st: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textures/stena.json"))
+	var sa: Array[Image] = []
+	var sn: Array[Image] = []
+	for l: String in ["kvadry", "lomy"]:
+		sa.append((load("res://textures/stena_%s_ah.webp" % l) as Texture2D).get_image())
+		sn.append((load("res://textures/stena_%s_nr.webp" % l) as Texture2D).get_image())
+		var m: Array = st[l].mean_linear
+		_sk_mean.append(Vector3(m[0], m[1], m[2]))
+		_sk_size.append(float(st[l].tile_m))
+	_sk_a = Texture2DArray.new()
+	_sk_a.create_from_images(sa)
+	_sk_n = Texture2DArray.new()
+	_sk_n.create_from_images(sn)
 
 func _terrain(cfg: Dictionary) -> void:
 	_load_layers()
@@ -390,6 +407,11 @@ func _terrain(cfg: Dictionary) -> void:
 	m.set_shader_parameter("t_det_n", _det_n)
 	m.set_shader_parameter("det_mean", _det_mean)
 	m.set_shader_parameter("t_relief", _relief)
+	m.set_shader_parameter("t_sk_a", _sk_a)
+	m.set_shader_parameter("t_sk_n", _sk_n)
+	m.set_shader_parameter("sk_mean", _sk_mean)
+	m.set_shader_parameter("sk_size", _sk_size)
+	m.set_shader_parameter("tvar", mini(_jemne(), 1))
 	m.set_shader_parameter("det_size", _det_size)
 	m.set_shader_parameter("t_wn_a", _load_tex("water_normal_a"))
 	m.set_shader_parameter("t_wn_b", _load_tex("water_normal_b"))
@@ -411,17 +433,22 @@ func _terrain(cfg: Dictionary) -> void:
 	m.set_shader_parameter("sun_col", sun_col)
 	m.set_shader_parameter("sky_amb", amb)
 	m.set_shader_parameter("quality", quality)
-	# vápenec má lavice, norská rula svislé stékance
-	var rk: Array = {"hallstatt": [0.5, 0.55, Vector3(1.05, 1.0, 0.92)], "glockner": [0.4, 0.5, Vector3(1.02, 1.0, 0.95)], "geiranger": [0.3, 1.0, Vector3(1.0, 0.99, 0.97)],
-		"eiger": [0.35, 0.6, Vector3(0.74, 0.74, 0.735)], "zion": [0.35, 0.35, Vector3(1.55, 0.92, 0.62), 1.0]}[region.id]
+	# Podle fotografií: vápenec Dachsteinu je neutrálně šedý a leží v lavicích, Glockner a Eiger jsou studeně šedé,
+	# norská rula a zionský pískovec pukají svisle a mají svislé stékance. [lavice, stékance, barva, vlastní barva, svisle, kresba, rez]
+	var rk: Array = {"hallstatt": [0.5, 0.45, Vector3(0.935, 0.98, 1.045), 0.0, 0.0, 0.7, 0.15], "glockner": [0.4, 0.25, Vector3(0.675, 0.755, 0.815), 0.0, 0.0, 0.75, 0.5], "geiranger": [0.3, 0.8, Vector3(0.98, 0.99, 0.99), 0.0, 1.0, 0.65, 0.15],
+		"eiger": [0.45, 0.5, Vector3(0.69, 0.735, 0.80), 0.0, 0.0, 0.7, 0.2], "zion": [0.35, 0.8, Vector3(1.55, 0.92, 0.62), 1.0, 1.0, 0.5, 0.75]}[region.id]
 	m.set_shader_parameter("strata", rk[0])
 	m.set_shader_parameter("stain", rk[1])
 	m.set_shader_parameter("rock_tint", rk[2])
 	var vy: float = {"hallstatt": 1250.0, "glockner": 1500.0, "geiranger": 420.0, "eiger": 1250.0}.get(region.id, -9999.0)
 	if vy > -9000.0: m.set_shader_parameter("udoli_y", region.up(vy))
-	m.set_shader_parameter("rock_own", rk[3] if rk.size() > 3 else 0.0) # pískovec si nechává barvu ze snímku
+	m.set_shader_parameter("rock_own", rk[3]) # pískovec si nechává barvu ze snímku
+	m.set_shader_parameter("svisle", rk[4])
+	m.set_shader_parameter("kresba", rk[5])
+	m.set_shader_parameter("rez", rk[6])
 	terrain = Terrain.new()
 	add_child(terrain)
+	terrain.jemne = _jemne()
 	terrain.setup(region, m, LOD[quality])
 
 func _city_ground() -> void:
@@ -525,6 +552,8 @@ const NIGHT_EX := 2.4
 const VIEW_K := [1.0, 1.5, 2.2, 3.2]
 # Hustota sítě terénu. Víc už není vidět: trojúhelníky menší než bod obrazu jen nutí grafiku počítat povrch několikrát.
 const LOD := [1.7, 2.1, 2.3, 2.4]
+## Kolikrát se dlaždice terénu u kamery půlí navíc, aby skalní stěny zblízka skutečně vystupovaly
+func _jemne() -> int: return 0 if Game.args.has("bez_tvaru") else [0, 1, 2, 2][quality]
 
 ## Vzdálenost podrobností 0 až 3. Dá se měnit i za letu.
 func set_view(v: int) -> void:
@@ -533,6 +562,9 @@ func set_view(v: int) -> void:
 	var k: float = VIEW_K[view]
 	_shadows()
 	(terrain.mat as ShaderMaterial).set_shader_parameter("view_k", k)
+	if not region.city and terrain.jemne != _jemne():
+		terrain.jemne = _jemne()
+		terrain.mat.set_shader_parameter("tvar", mini(_jemne(), 1))
 	terrain.set_lod(LOD[quality])
 	forest.set_view(k, sun.directional_shadow_max_distance)
 	if city: city.set_view(k, sun.directional_shadow_max_distance)

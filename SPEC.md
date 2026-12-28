@@ -84,3 +84,6 @@ průlety kruhy, akrobacie a vzdušné souboje.
 - 2026-12-27: Myš vybírá položky nabídky jen při skutečném pohybu. Seznam posunutý pod stojícím, na konzoli neviditelným kurzorem dříve bral výběr zpátky. Hlídá to `tests/nabidky.tscn`, tuhle část jen při běhu s oknem.
 - 2026-12-27: Omezení úhlu náběhu je spojité, předtím se v ostrých zatáčkách zapínalo a vypínalo několikrát za sekundu. Na hranici oblasti letoun řídí krátce autopilot (`_turn_back` v `scripts/seat.gd`), skok zůstal jen jako pojistka. Obojí měří `tests/plynulost.tscn`.
 - 2026-12-27: Mraky se skládají s ohledem na posun snímku z FSR2 a jejich historie se do mezí okolí jen přitahuje. Obrys se vždy hýbe s mrakem.
+- 2026-12-28: Skalní stěny do 1 150 m od kamery vystupují přímo v síti terénu (`vystup` v `terrain.gdshader`), podle výšky ze snímku skály a z naměřeného reliéfu. Dlaždice u kamery se kvůli tomu půlí až na krok 0,75 m. Srážky počítají s původní plochou, odchylka je nejvýš pět metrů. Na nízké kvalitě je tvarování vypnuté.
+- 2026-12-28: Mapy a kresba se na stěně čtou podle původního, nevytvarovaného místa. Jinak by se na svislé stěně natáhly do pruhů.
+- 2026-12-28: Barva, směr puklin, kontrast a rezavé plochy skály se nastavují pro každou oblast zvlášť (`rk` v `scripts/world.gd`) podle fotografií z Wikimedia Commons. Fotografie sloužily jen k porovnání, ve hře nejsou.
