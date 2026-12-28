@@ -25,7 +25,7 @@ var grid := PackedByteArray()
 var _list := PackedFloat32Array()
 var _dirty := false
 var world: World
-const KDE := ["terrain.gdshader", "ground.gdshader", "tree_imp.gdshader", "tree_mesh.gdshader"]
+const KDE := ["terrain.gdshader", "stena.gdshader", "ground.gdshader", "tree_imp.gdshader", "tree_mesh.gdshader"]
 var _do := INF                   # přehrávání: později vzniklé zásahy se neukazují
 
 func _init() -> void:

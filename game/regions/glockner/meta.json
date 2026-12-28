@@ -4309,7 +4309,8 @@
   "Overture Maps buildings may include Microsoft ML Buildings (ODbL), Google Open Buildings (CC BY 4.0) and Esri Community Maps contributors (CC BY 4.0).",
   "Terrain Tiles: Mapzen / Tilezen Joerd, AWS Open Data.",
   "Austria terrain: © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich (CC BY 3.0 AT / CC BY 4.0).",
-  "Global fallback terrain: SRTM / GMTED2010 / ETOPO1 – courtesy of the U.S. Geological Survey and NOAA; EU-DEM produced using Copernicus data and information funded by the European Union."
+  "Global fallback terrain: SRTM / GMTED2010 / ETOPO1 – courtesy of the U.S. Geological Survey and NOAA; EU-DEM produced using Copernicus data and information funded by the European Union.",
+  "Cliff faces (steny_*.zst): rebuilt from ALS DTM 1 m, Stichtag 15.09.2023, © BEV – Bundesamt für Eich- und Vermessungswesen (CC BY 4.0), altered."
  ],
  "vscale": 1.3
 }

@@ -118,7 +118,7 @@ func _live(w: World, cam: Camera3D) -> void:
 		FileAccess.open(f + ".done", FileAccess.WRITE).store_string("ok")
 
 func _inc(src: String, dir: String) -> String:
-	for n in ["hladina", "rany", "podzim", "mrak", "terrain_common", "atmo", "lit", "lit_light", "city_common", "city_facade", "traffic"]:
+	for n in ["teren_telo", "hladina", "rany", "podzim", "mrak", "terrain_common", "atmo", "lit", "lit_light", "city_common", "city_facade", "traffic"]:
 		var t := '#include "%s.gdshaderinc"' % n
 		if src.contains(t): src = src.replace(t, _inc(FileAccess.get_file_as_string("%s/%s.gdshaderinc" % [dir, n]), dir))
 	return src

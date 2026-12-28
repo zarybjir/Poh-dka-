@@ -13,13 +13,19 @@ Převzaté soubory a data použité ve hře Nad hřebeny. Soubor vytváří `too
 - Overture Maps buildings may include Microsoft ML Buildings (ODbL), Google Open Buildings (CC BY 4.0) and Esri Community Maps contributors (CC BY 4.0).
 - Terrain Tiles: Mapzen / Tilezen Joerd, AWS Open Data.
 - Global fallback terrain: SRTM / GMTED2010 / ETOPO1 – courtesy of the U.S. Geological Survey and NOAA; EU-DEM produced using Copernicus data and information funded by the European Union.
+- Cliff faces (steny_*.zst): rebuilt from the airborne laser point cloud swissSURFACE3D (2021–2023), © swisstopo (Open Government Data), altered.
 - Patagonia terrain: Copernicus DEM GLO-30, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Granite towers remodelled from OpenStreetMap summit data.
+- Granite towers and cliff faces (steny_*.zst): own model after photographs, summit positions and heights © OpenStreetMap contributors (ODbL 1.0).
 - Norway terrain: © Kartverket (CC BY 4.0).
+- Cliff faces (steny_*.zst): rebuilt from the national height model DTM (hoydedata.no), © Kartverket (CC BY 4.0), altered.
 - Austria terrain: © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich (CC BY 3.0 AT / CC BY 4.0).
+- Cliff faces (steny_*.zst): rebuilt from ALS DTM 1 m, Stichtag 15.09.2023, © BEV – Bundesamt für Eich- und Vermessungswesen (CC BY 4.0), altered.
 - Terén: USGS 3DEP (volné dílo).
 - Letecké snímky: USDA NAIP přes USGS The National Map (volné dílo).
 - Yosemite terrain: U.S. Geological Survey, 3D Elevation Program (3DEP) 1-meter DEM, project CA_YosemiteNP_2019_D19, and 1/3 arc-second DEM (public domain). Data courtesy of the U.S. Geological Survey, https://www.usgs.gov/3d-elevation-program
+- Cliff faces (steny_*.zst): rebuilt from the U.S. Geological Survey 3DEP lidar point cloud and 1-meter DEM, project CA_YosemiteNP_2019_D19 (public domain), altered.
 - Utah terrain: U.S. Geological Survey, 3D Elevation Program (3DEP) 1-meter DEM, projects UT_ZionNP_QL1_2016, UT_ZionNP_QL2_2016, UT_WashingtonCo_2016, UT_StatewideKane_2020_A20, and 1/3 arc-second DEM (public domain). Data courtesy of the U.S. Geological Survey, https://www.usgs.gov/3d-elevation-program
+- Cliff faces (steny_*.zst): rebuilt from the U.S. Geological Survey 3DEP 1-meter DEM (public domain), altered.
 - Rock relief textures (game/textures/relief_*.png) and cliff detail in all Alpine and Norwegian areas (tools/terrain/rock_tiles.npy): derived from swissALTI3D 0.5 m, © swisstopo (Open Government Data).
 - Soubory game/regions/*/buildings.bin a kanál cest v masks.png jsou odvozené z dat OpenStreetMap a Overture Maps a šíří se pod licencí ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/
 

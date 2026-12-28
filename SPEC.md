@@ -48,6 +48,9 @@ průlety kruhy, akrobacie a vzdušné souboje.
   - `masks.png` 4096² RGBA: R hustota lesa, G ledovec/trvalý sníh, B voda jako SDF, A cesty jako SDF.
     SDF: 0.5 = hranice, větší = uvnitř, rozsah ±48 m (voda), ±24 m (cesty).
   - `buildings.bin`: int32 počet, pak float32 ×7 na budovu: x, z, délka, šířka, otočení rad (kolem Y), výška, typ.
+  - `steny_*.zst` + `steny.json`: skutečné skalní stěny jako trojúhelníkové sítě ve čtyřech stupních podrobnosti
+    (formát popisuje `balik()` v `tools/terrain/steny.py`, čte je `scripts/steny.gd`). `steny_zona.zst` (2048², R8) říká,
+    kde za ně ustoupí terén. Srážky počítají dál s výškovou mapou.
   - `meta.json`: h_min, h_max, seznam jezer/hladin, názvy vrcholů a míst se souřadnicemi, zdroje.
 
   - Volitelně `vscale` (převýšení kolem hladiny údolí) a `routes` (tratě v kaňonech: x, z, výška nad zemí).
@@ -58,6 +61,8 @@ průlety kruhy, akrobacie a vzdušné souboje.
 - `t_gi`: předpočítané odražené světlo a zakrytí oblohy horami, počítá se při načtení oblasti.
 
 ## Rozhodnutí
+- 2026-12-28: Svislé stěny ve všech horských oblastech jsou prostorové sítě, výšková mapa má na jednom místě jen jednu výšku a stěnu roztáhne. Eiger je z laserového mračna bodů swissSURFACE3D, včetně jasu odrazu, který ukazuje skutečné stékance a žíly. El Capitan je z laserového mračna USGS (86 bodů/m²). Zbytek Yosemite, Zion, Geiranger, Hallstatt a Glockner jsou z metrových výškových modelů, mračno pro ně veřejně není nebo se stahuje příliš pomalu. Podrobnost vybírá celý blok 192 m najednou, jednotlivé díly by u hranice chyběly. Terén u svislé hrany klesá až k patě, jinak by jeho hrubé trojúhelníky stěnou prorážely. Líc trojúhelníku je po směru hodin. Každá oblast má kolem 15 km² největších stěn, zbytek zůstává na výškové mapě. Parametr `--bez_sten` je vypne.
+- 2026-12-28: Fitz Roy a Cerro Torre laserové měření nemají. Věže jsou vymodelované prostorově podle proporcí z fotografií (`tools/terrain/fitzroy_veze.py`), výšková mapa je k nim dorovnaná. Nahrazuje to kuželovité tvary z `fitzroy_towers.py`.
 - 2026-12-24: Nativní Godot místo webu kvůli výkonu a Vulkanu na SteamOS.
 - 2026-12-24: Skutečný terén místo generovaného, protože je nejvěrnější.
 - 2026-12-25: Hory v původních oblastech jsou převýšené a doplněné o reliéf skutečných stěn kvůli členitosti. Výškoměr ukazuje původní nadmořskou výšku.

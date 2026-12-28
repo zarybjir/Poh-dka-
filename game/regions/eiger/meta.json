@@ -3430,7 +3430,8 @@
   "© OpenStreetMap contributors, Overture Maps Foundation (ODbL 1.0). https://www.openstreetmap.org/copyright",
   "Overture Maps buildings may include Microsoft ML Buildings (ODbL), Google Open Buildings (CC BY 4.0) and Esri Community Maps contributors (CC BY 4.0).",
   "Terrain Tiles: Mapzen / Tilezen Joerd, AWS Open Data.",
-  "Global fallback terrain: SRTM / GMTED2010 / ETOPO1 – courtesy of the U.S. Geological Survey and NOAA; EU-DEM produced using Copernicus data and information funded by the European Union."
+  "Global fallback terrain: SRTM / GMTED2010 / ETOPO1 – courtesy of the U.S. Geological Survey and NOAA; EU-DEM produced using Copernicus data and information funded by the European Union.",
+  "Cliff faces (steny_*.zst): rebuilt from the airborne laser point cloud swissSURFACE3D (2021–2023), © swisstopo (Open Government Data), altered."
  ],
  "routes": [
   {

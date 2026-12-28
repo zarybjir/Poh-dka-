@@ -109,6 +109,10 @@ func _ready() -> void:
 					for k in w.forest._inst: RenderingServer.instance_set_visible(w.forest._inst[k][0], false)
 				"teren":
 					for r in w.terrain._pool: RenderingServer.instance_set_visible(r, false)
+				"steny":
+					if w.steny:
+						for r in w.steny._rid: RenderingServer.instance_set_visible(r, false)
+						w.steny._blok.clear()
 			if b.begins_with("dosah"): # dosah stínů stromů v mapě stínů
 				w.forest.sh_dist = float(b.substr(5))
 				w.forest._last = Vector3(1e9, 0, 0)

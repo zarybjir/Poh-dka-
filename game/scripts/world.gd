@@ -9,6 +9,7 @@ static var tex_dir := "res://textures"
 
 var region: Region
 var terrain: Terrain
+var steny: Steny # skutečné skalní stěny z laserového měření, jen tam, kde existuje
 ## Pohled jednoho hráče: vlastní expozice, historie mraků, zákryt hor, tráva a déšť kolem kamery
 class Eye:
 	var cam: Camera3D
@@ -447,7 +448,7 @@ func _terrain(cfg: Dictionary) -> void:
 	# norská rula a zionský pískovec pukají svisle a mají svislé stékance. [lavice, stékance, barva, vlastní barva, svisle, kresba, rez]
 	var rk: Array = {"hallstatt": [0.5, 0.45, Vector3(0.935, 0.98, 1.045), 0.0, 0.0, 0.7, 0.15], "glockner": [0.4, 0.25, Vector3(0.675, 0.755, 0.815), 0.0, 0.0, 0.75, 0.5], "geiranger": [0.3, 0.8, Vector3(0.98, 0.99, 0.99), 0.0, 1.0, 0.65, 0.15],
 		"eiger": [0.45, 0.5, Vector3(0.69, 0.735, 0.80), 0.0, 0.0, 0.7, 0.2], "zion": [0.35, 0.8, Vector3(1.55, 0.92, 0.62), 1.0, 1.0, 0.5, 0.75],
-		"yosemite": [0.05, 0.95, Vector3(1.03, 0.985, 0.92), 0.0, 1.0, 0.5, 0.1], "fitzroy": [0.05, 0.45, Vector3(0.94, 0.865, 0.79), 0.0, 1.0, 0.75, 0.4]}[region.id]
+		"yosemite": [0.05, 0.95, Vector3(1.03, 0.985, 0.92), 0.0, 1.0, 0.5, 0.1], "fitzroy": [0.05, 0.45, Vector3(0.83, 0.765, 0.70), 0.0, 1.0, 0.75, 0.4]}[region.id]
 	m.set_shader_parameter("strata", rk[0])
 	m.set_shader_parameter("stain", rk[1])
 	m.set_shader_parameter("rock_tint", rk[2])
@@ -461,6 +462,15 @@ func _terrain(cfg: Dictionary) -> void:
 	add_child(terrain)
 	terrain.jemne = _jemne()
 	terrain.setup(region, m, LOD[quality])
+	if Steny.jsou(region) and DisplayServer.get_name() != "headless":
+		steny = Steny.new()
+		add_child(steny)
+		var sm: ShaderMaterial = m.duplicate()
+		sm.shader = load("res://shaders/stena.gdshader")
+		register(sm)
+		steny.setup(region, sm, STENY_K[quality])
+		m.set_shader_parameter("t_steny", steny.t_zona)
+		m.set_shader_parameter("steny_on", true)
 
 func _city_ground() -> void:
 	var m := ShaderMaterial.new()
@@ -562,6 +572,7 @@ func _shadows() -> void:
 const NIGHT_EX := 2.4
 const VIEW_K := [1.0, 1.5, 2.2, 3.2]
 # Hustota sítě terénu. Víc už není vidět: trojúhelníky menší než bod obrazu jen nutí grafiku počítat povrch několikrát.
+const STENY_K := [0.6, 0.8, 1.0, 1.15]
 const LOD := [1.7, 2.1, 2.3, 2.4]
 ## Kolikrát se dlaždice terénu u kamery půlí navíc, aby skalní stěny zblízka skutečně vystupovaly
 func _jemne() -> int: return 0 if Game.args.has("bez_tvaru") else [0, 1, 2, 2][quality]
@@ -577,6 +588,9 @@ func set_view(v: int) -> void:
 		terrain.jemne = _jemne()
 		terrain.mat.set_shader_parameter("tvar", mini(_jemne(), 1))
 	terrain.set_lod(LOD[quality])
+	if steny:
+		steny.mat.set_shader_parameter("view_k", k)
+		steny.set_lod(STENY_K[quality] * sqrt(k))
 	forest.set_view(k, sun.directional_shadow_max_distance)
 	if city: city.set_view(k, sun.directional_shadow_max_distance)
 	if not region.city:
@@ -627,8 +641,10 @@ func update(c: Vector3, dt: float, c2 := Vector3.INF) -> void:
 		e.clouds.time = wtime
 	terrain.update_cam(c, false, c2)
 	forest.update_cam(c, c2)
+	if steny: steny.update_cam(c, c2, dt <= 0.0)
 	if fresh:
 		terrain.apply_hidden()
+		if steny: steny.apply_hidden(horizon)
 		forest.apply_hidden()
 	props.step(dt)
 	birds.step(c, dt)
