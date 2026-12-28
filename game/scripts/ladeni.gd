@@ -4,6 +4,7 @@ static func run(m: Main) -> void:
 	if Game.args.has("bot"): seed(hash(Game.args.bot) + int(Game.args.get("seed", "0")))
 	var id: String = Game.args.get("uroven", Game.args.get("bot", "u11")); var l := Main.make(id); var t0 := Time.get_ticks_msec(); l.prepare(); print("příprava ms ", Time.get_ticks_msec() - t0); m.swap(l); await m.get_tree().process_frame
 	if Game.args.has("bot"): await _bot(m, l); return
+	if Game.args.has("preklady"): await _preklady(m, l); return
 	if Game.args.has("mapa"): _mapa(l, Game.args.mapa.split(":")); m.get_tree().quit(); return
 	Game.test = not Game.args.has("sceny")
 	if Game.args.has("barva"): l.malba.splash(l.start_p, 500, 9999.0, 400.0)
@@ -289,3 +290,24 @@ static func _kamera(m: Main) -> void:
 	L.konec_sceny(); await cekej.call(1.6); over.call("a po něm se záběr dokončí", L.cam.pitch < 15.0); await cekej.call(7.0); over.call("pak je volno", L.cam.pitch > 37.0 and not L.player.frozen)
 	if Game.mobil: packa.call(1.0); await cekej.call(.2); Game.pad = false; await cekej.call(.2); over.call("při dotyku se páčka neposlouchá", L.cam.look == Vector2.ZERO)
 	t.quit()
+
+## --preklady: kamera obletí úroveň a vypíše, kolik shaderů se překládá až při prvním zobrazení (každý překlad je cuknutí). Pak ukáže věci, které vznikají za hry.
+static func _preklady(m: Main, l: Level) -> void:
+	var M := {"kresleni": Performance.PIPELINE_COMPILATIONS_DRAW, "povrch": Performance.PIPELINE_COMPILATIONS_SURFACE, "sit": Performance.PIPELINE_COMPILATIONS_MESH, "spec": Performance.PIPELINE_COMPILATIONS_SPECIALIZATION}
+	var po := {}; var stav := func(co: String) -> void:
+		var r := {}; for k in M: var w := int(Performance.get_monitor(M[k])); if w > po.get(k, 0): r[k] = w - po.get(k, 0); po[k] = w
+		if r.has("kresleni") or r.has("povrch") or r.has("sit"): print("PREKL %s %s" % [co, r])
+	Game.test = false; l.talking = false; l.mraz(true); var ti := Time.get_ticks_msec(); if not Game.args.has("bez_zahrati"): await Zahrati.spust(l)
+	for i in 6: await RenderingServer.frame_post_draw
+	stav.call("za papírem (%d ms)" % (Time.get_ticks_msec() - ti)); var b := l.ter.bounds; var x := b.position.x + 3.0; var c := Vector3.ZERO
+	while x < b.end.x:
+		for z in [b.position.y + b.size.y * .3, b.position.y + b.size.y * .7]: c = Vector3(x, l.ter.any_height(x, z), z); l.cam.jump_to(c); for i in 2: await RenderingServer.frame_post_draw
+		stav.call("x=%d" % int(x)); x += 9.0
+	for t in l.things: if is_instance_valid(t) and t is Node3D: t.visible = true
+	var p := l.start_p; l.cam.jump_to(p); for i in 2: await RenderingServer.frame_post_draw
+	stav.call("zpět na začátek")
+	for q in Game.SHAPE: Kamarad.novy(l, "kanka", q, p + Vector3(randf() * 4.0 - 2.0, 0, randf() * 4.0 - 2.0), l.player); for i in 2: await RenderingServer.frame_post_draw; stav.call("kamarád " + q)
+	for q in ["kapka", "hvezda", "prach", "snih", "list", "para"]: l.burst(p + Vector3.UP, Color.WHITE, 8, q); for i in 2: await RenderingServer.frame_post_draw; stav.call("efekt " + q)
+	for q in ["zajic", "sova", "zaba", "mysak", "permonik", "snehulak", "jezek", "princezna"]: Pruvodce.prijmi(l, q, p); for i in 2: await RenderingServer.frame_post_draw; stav.call("průvodce " + q)
+	for q in ["sova", "jiskra"]: l.bubble_icon(l.player, "!", 1.5); l.toast_color("g", "b", "y"); for i in 2: await RenderingServer.frame_post_draw; stav.call("hlášky")
+	print("PREKL hotovo ", po); m.get_tree().quit()

@@ -55,23 +55,32 @@ func cas(co: String) -> void:
 	if args.has("casy"): var n := Time.get_ticks_msec(); print("res://cas %6d ms  +%5d  %s" % [n, n - _cas0, co]); _cas0 = n
 func _ready() -> void: cas("jádro"); apply_settings()
 ## Přizpůsobení rozlišení 3D obrazu: měří čas grafiky a drží ho pod 60 snímky za sekundu. Rozhraní zůstává ostré.
+## Každá změna sama způsobí cuknutí (nové vyrovnávací paměti). Uprostřed úrovně se proto obraz jen zmenšuje, a to jen když hra opravdu nestíhá; zvětšuje se až mezi úrovněmi.
+## Samotný čas grafiky nestačí: kapesní čip při malé zátěži zpomalí takt a čas vypadá delší, i když hra stíhá.
 var _sc := 1.0
 var _gt := 0.0
 var _gn := 0
 var _gs := 0.0
+var _gd := 0.0
+var _gmax := 0.0             # nejdelší průměr v úrovni; podle něj se obraz po ní zase zvětší
 var zrcadlo := RID()
 func _process(dt: float) -> void:
 	if test: return
 	if mobil: _mobil_tempo(dt); return
+	if Hra.L == null or not is_instance_valid(Hra.L) or not Hra.L.ready_ or get_tree().paused: _gt = -3.0; _gn = 0; _gs = 0.0; _gd = 0.0; return      # po načtení se obraz ještě ustaluje
+	_gt += dt; if _gt < 0.0 or dt > .2: return
 	var g := RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
 	if g <= 0.0: return
 	if zrcadlo.is_valid(): g += RenderingServer.viewport_get_measured_render_time_gpu(zrcadlo)      # odraz se kreslí zvlášť
-	_gt += dt; _gs += minf(g, 60.0); _gn += 1
-	if _gt < 1.5: return
-	var a := _gs / _gn; _gt = 0; _gs = 0; _gn = 0; var top: float = [.67, 1.0, 1.0][int(set_.kvalita)]; var n := _sc
-	if a > 14.5: n = maxf(.5, _sc - (.2 if a > 22.0 else .1))
-	elif a < 9.0 and _sc < top: n = minf(top, _sc + .1)
-	if absf(n - _sc) > .01: _scale(n)
+	_gs += minf(g, 60.0); _gd += dt; _gn += 1
+	if _gt < 3.0: return
+	var a := _gs / _gn; var d := _gd / _gn * 1000.0; _gt = 0.0; _gs = 0.0; _gd = 0.0; _gn = 0; _gmax = maxf(_gmax, a)
+	if a > 14.5 and d > 17.6 and _sc > .51: _gmax = 0.0; _scale(maxf(.5, _sc - (.2 if a > 22.0 else .1)))
+## Volá se za papírem, než se ukáže další úroveň: když byla minulá v pohodě, obraz se zvětší.
+func pred_urovni() -> void:
+	if test or mobil: return
+	var top: float = [.67, 1.0, 1.0][int(set_.kvalita)]; if _gmax > 0.0 and _gmax < 10.0 and _sc < top: _scale(minf(top, _sc + .1))
+	_gmax = 0.0; _gt = -3.0
 ## Mobily neumějí spolehlivě změřit čas grafiky, proto se řídí počtem snímků. Rozlišení klesne po dvou slabých měřeních za sebou.
 ## Když to nepomůže, brzdí něco jiného: rozlišení se vrátí a zůstane.
 var tempo := ""              # poslední měření, ukazuje se v přestávce

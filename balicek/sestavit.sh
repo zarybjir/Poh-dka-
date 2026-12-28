@@ -5,7 +5,9 @@ set -euo pipefail
 K="$(cd "$(dirname "$0")/.." && pwd)"
 D="$K/dist/ztracene-barvy"; B=ztracene-barvy.x86_64; V="${VERZE:-$(date -u +%Y%m%d%H%M)}"
 rm -rf "$D"; mkdir -p "$D/hra"
-godot --headless --path "$K/game" --export-release Linux "$D/hra/$B" 2>&1 | grep -v -E '^$|savepack' | tail -20
+# Shadery se předem přeloží (shader baker), na to je potřeba Vulkan, i softwarový. Bez něj export projde, jen se překládají až u hráče.
+G=(godot --headless); if command -v xvfb-run >/dev/null; then G=(xvfb-run -a -s "-screen 0 400x300x24" godot); fi
+"${G[@]}" --path "$K/game" --export-release Linux "$D/hra/$B" 2>&1 | grep -v -E '^$|savepack' | tail -20
 [ -s "$D/hra/$B" ] && [ -s "$D/hra/ztracene-barvy.pck" ] || { echo "Export selhal" >&2; exit 1; }
 echo "$V" > "$D/hra/verze.txt"
 cp "$K/balicek/spustit.sh" "$K/balicek/aktualizace.sh" "$D/hra/"; cp "$K/balicek/spustit.sh" "$D/$B"

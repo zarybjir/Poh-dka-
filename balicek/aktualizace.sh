@@ -6,6 +6,7 @@ URL="${AKTUALIZACE_URL:-https://github.com/zarybjir/Poh-dka-/releases/download/z
 B=ztracene-barvy.x86_64
 K="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; cd "$K" || exit 1
 stav() { echo "$*" > stav.txt.cast && mv -f stav.txt.cast stav.txt; }
+renice -n 19 -p $$ >/dev/null 2>&1; command -v ionice >/dev/null && ionice -c 3 -p $$ >/dev/null 2>&1      # hra má přednost, stahování a rozbalení ji nesmí zpomalit
 exec 9>&-                                             # zámek spouštěče nedržet
 exec 8>"$K/.zamek-aktualizace"; if command -v flock >/dev/null; then flock -n 8 || exit 0; fi
 [ -w "$K" ] || exit 0

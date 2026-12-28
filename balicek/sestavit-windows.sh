@@ -4,7 +4,9 @@
 set -euo pipefail
 K="$(cd "$(dirname "$0")/.." && pwd)"; D="$K/dist/windows/ztracene-barvy"; Z="$K/dist/ztracene-barvy-windows.zip"; V="${VERZE:-$(date -u +%Y%m%d%H%M)}"
 rm -rf "$K/dist/windows" "$Z"; mkdir -p "$D"
-godot --headless --path "$K/game" --export-release Windows "$D/ztracene-barvy.exe" 2>&1 | grep -v -E '^$|savepack' | tail -20
+# Shadery se předem přeloží (shader baker), na to je potřeba Vulkan, i softwarový. Bez něj export projde, jen se překládají až u hráče.
+G=(godot --headless); if command -v xvfb-run >/dev/null; then G=(xvfb-run -a -s "-screen 0 400x300x24" godot); fi
+"${G[@]}" --path "$K/game" --export-release Windows "$D/ztracene-barvy.exe" 2>&1 | grep -v -E '^$|savepack' | tail -20
 [ "$(stat -c %s "$D/ztracene-barvy.exe" 2>/dev/null || echo 0)" -gt 150000000 ] || { echo "Export pro Windows selhal" >&2; exit 1; }      # samotný engine bez dat je menší
 echo "$V" > "$D/verze.txt"; cp "$K/CREDITS.md" "$D/"
 python3 - "$K/dist/windows" "$Z" <<'P'

@@ -41,9 +41,9 @@ static func make(id: String) -> Level:
 	var l: Level = load("res://levels/%s.gd" % id).new(); l.id = id; l.world = {"u61": 0, "u62": 4}.get(id, int(id[1]) - 1); return l
 func play(id: String) -> void:
 	if not _smi(): return
-	await cover(true, id); var l := make(id); var th := WorkerThreadPool.add_task(l.prepare)
+	await cover(true, id); Game.pred_urovni(); var l := make(id); var th := WorkerThreadPool.add_task(l.prepare)
 	while not WorkerThreadPool.is_task_completed(th): await get_tree().process_frame
-	WorkerThreadPool.wait_for_task_completion(th); Game.cas("příprava ve vlákně"); Game.last_level = id; swap(l); Game.cas("vložení do scény"); for i in 6: await get_tree().process_frame
+	WorkerThreadPool.wait_for_task_completion(th); Game.cas("příprava ve vlákně"); Game.last_level = id; swap(l); Game.cas("vložení do scény"); await Zahrati.spust(l); for i in 6: await get_tree().process_frame
 	await cover(false); _bezi = false
 func ending() -> void: if _smi(): await cover(true); var k := Kniha.new(); k.start_ = "zaver"; swap(k); await cover(false); _bezi = false
 func menu() -> void: if _smi(): await cover(true); Game.cas("krytí"); swap(Titul.new()); Game.cas("scéna titulku"); await cover(false); _bezi = false
