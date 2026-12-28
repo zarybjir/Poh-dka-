@@ -145,7 +145,7 @@ func brushed(h: Hrac) -> void:
 	if _louze: _vynor()
 	if shielded(h): Zvuk.play("stit"); h.velocity -= h.dir * 4.0; rig.squash(.2); return
 	_kn = (global_position - h.global_position).normalized() * Vector3(1, 0, 1) * 6.0
-	if h.color != "" and L.ma_paletu() and not L.enemies.any(func(e): return is_instance_valid(e) and e is Boss and e.active): _barvic = h      # při souboji s bossem by pomocníci překáželi
+	if h.color != "" and L.ma_paletu() and not L._spech(): _barvic = h      # při souboji s bossem by pomocníci překáželi
 	damage(h.color)
 func stomped(h: Hrac) -> void:
 	if druh == "kalamarnik" and stun <= 0: stun = Hra.diff(3.0, 2.2, 1.6); rig.squash(-.5); Zvuk.play("stit", 1.2); return

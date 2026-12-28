@@ -35,7 +35,7 @@ func _ready() -> void:
 	var cr := ColorRect.new(); Ui.full(cr); var cm := ShaderMaterial.new(); cm.shader = preload("res://shaders/papir.gdshader"); cm.set_shader_parameter("papir", Mats.tex("papir")); cr.material = cm; cr.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(cr)
 	Ui.full(root); root.theme = Ui.theme(); root.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(root)
 	_top = Control.new(); Ui.full(_top); _top.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(_top)
-	pa = Paleta.new(); pa.L = L; root.add_child(pa)
+	var si := Sipky.new(); si.L = L; _top.add_child(si); pa = Paleta.new(); pa.L = L; root.add_child(pa)
 	_hearts.position = Vector2(34, 26); _hearts.alignment = BoxContainer.ALIGNMENT_BEGIN; _top.add_child(_hearts)
 	_brush = Ui.icon("stetec", 130); _brush.position = Vector2(30, 112); _top.add_child(_brush); _bshape = Ui.icon("tvar_jablko", 74); _bshape.position = Vector2(120, 168); _top.add_child(_bshape); _keys.position = Vector2(34, 366); _top.add_child(_keys)
 	var r := Ui.hbox(14); r.set_anchors_preset(Control.PRESET_TOP_RIGHT); r.grow_horizontal = Control.GROW_DIRECTION_BEGIN; r.position = Vector2(-34, 24); r.offset_right = -34; _top.add_child(r); r.add_child(_lets); r.add_child(Ui.icon("kapka", 70)); _drops = Ui.outlined(Ui.label("0", 52)); r.add_child(_drops)
@@ -64,7 +64,7 @@ func refresh() -> void:
 		var t := Ui.icon(Zlata.model(L.id, i), 78)
 		if not (float(i) in Game.save.pismena.get(L.id, []) or i in Game.save.pismena.get(L.id, [])): t.modulate = Color(.25, .2, .3, .4)
 		_lets.add_child(t); t.visible = Game.ORDER.has(L.id)
-	_drops.text = str(L.drops_n)
+	_drops.text = str(int(Game.save.kapky))
 	for q in _keys.get_children(): q.free()
 	for i in L.player.keys: _keys.add_child(Ui.icon("klic", 84))
 func _process(dt: float) -> void:
@@ -262,4 +262,4 @@ func results() -> void:
 	var b := Ui.hbox(24); v.add_child(b); var i := Game.ORDER.find(L.id)
 	var nx := Ui.button("Závěr příběhu", func(): Main.I.ending()) if L.id == "u53" else Ui.button("Další stránka", func(): Main.I.play(Game.ORDER[i + 1])) if i >= 0 and i + 1 < Game.ORDER.size() and (i % 3) < 2 else Ui.button("Závěr kapitoly", func(): Main.I.kapitola(L.world)) if i % 3 == 2 and L.world < 4 else Ui.button("Zpět do knihy", func(): Main.I.book(L.world))
 	b.add_child(nx); if i % 3 < 2: b.add_child(Ui.button("Kniha", func(): Main.I.book(L.world)))
-	b.add_child(Ui.button("Znovu", func(): Main.I.play(L.id))); await get_tree().create_timer(.8).timeout; if is_instance_valid(nx): nx.grab_focus()
+	b.add_child(Ui.button("Krámek", func(): Main.I.kramek())); b.add_child(Ui.button("Znovu", func(): Main.I.play(L.id))); await get_tree().create_timer(.8).timeout; if is_instance_valid(nx): nx.grab_focus()

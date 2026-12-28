@@ -1870,5 +1870,101 @@
  "poupe_2": {
   "kdo": "jiskra",
   "text": "Když ho obarvíš jinak, promění se."
+ },
+ "kramek_1": {
+  "kdo": "jiskra",
+  "text": "Tady se kapky vymění za zvířátka, za stopy za štětcem a za bonusy."
+ },
+ "studna_1": {
+  "kdo": "jiskra",
+  "text": "Tahle studánka vyschla. Kapky z tvé zásoby ji zase naplní."
+ },
+ "studna_2": {
+  "kdo": "jiskra",
+  "text": "Ještě pár kapek chybí. Najdeme další a vrátíme se."
+ },
+ "studna_3": {
+  "kdo": "jiskra",
+  "text": "Studánka je plná! Všechno kolem rozkvetlo a něco se otevřelo."
+ },
+ "ka_u11": {
+  "kdo": "kankal",
+  "text": "Byla jednou jedna kaňka. Byla malá a neměla žádnou barvu."
+ },
+ "ka_u12": {
+  "kdo": "kankal",
+  "text": "Kam přišla, tam ji utírali. Nikdo se jí nezeptal, jak se jmenuje."
+ },
+ "ka_u13": {
+  "kdo": "kankal",
+  "text": "Schovala se za perníkovou chaloupku a chvíli se zlobila."
+ },
+ "ka_u21": {
+  "kdo": "kankal",
+  "text": "Potom spadla do vody. A zjistila, že umí plavat!"
+ },
+ "ka_u22": {
+  "kdo": "kankal",
+  "text": "Ve mlýně se zamotala do kola. Točila se, až se jí z toho motala hlava."
+ },
+ "ka_u23": {
+  "kdo": "kankal",
+  "text": "Vodník jí půjčil hrneček. Vešla se do něj celá."
+ },
+ "ka_u31": {
+  "kdo": "kankal",
+  "text": "Pod horou byla tma. Kaňka se nebála. Byla přece taky tmavá."
+ },
+ "ka_u32": {
+  "kdo": "kankal",
+  "text": "Krystaly se jí zeptaly, jakou má ráda barvu. Nevěděla, a tak zkusila všechny."
+ },
+ "ka_u33": {
+  "kdo": "kankal",
+  "text": "S červenou skákala. Se žlutou svítila. A s modrou tančila."
+ },
+ "ka_u41": {
+  "kdo": "kankal",
+  "text": "V zimě potkala sněhuláka. Stáli vedle sebe, bílý a černá, a slušelo jim to."
+ },
+ "ka_u42": {
+  "kdo": "kankal",
+  "text": "Moře jí řeklo: Taky jsem začínalo jako jedna kapka."
+ },
+ "ka_u43": {
+  "kdo": "kankal",
+  "text": "Princezna ji pozvala na čaj. Kaňka udělala na ubrus kaňku a všichni se smáli."
+ },
+ "ka_u51": {
+  "kdo": "kankal",
+  "text": "Pak kaňka našla prázdnou stránku. A vedle ní ležela pastelka."
+ },
+ "ka_u52": {
+  "kdo": "kankal",
+  "text": "Nakreslila si ruce, nohy a velikou pusu."
+ },
+ "ka_u53": {
+  "kdo": "kankal",
+  "text": "A víte, jak se jmenuje? Kaňkal! To jsem totiž já."
+ },
+ "zatoulal": {
+  "kdo": "jiskra",
+  "text": "Pozor, ať se neztratíme! Šipka ukazuje, kde máme kamaráda."
+ },
+ "pri_1": {
+  "kdo": "jiskra",
+  "text": "Podívej, kdo to letí! Škubni nitkami, ať prasknou!"
+ },
+ "pri_2": {
+  "kdo": "jiskra",
+  "text": "Hurá, jsme zase spolu! Ale někdo odnesl našeho kamaráda. Pojďme ho zachránit."
+ },
+ "pomoc_pernicek": {
+  "kdo": "pernicek",
+  "text": "Pomoc! Držte mě, nebo se rozdrobím!"
+ },
+ "pomoc_mysak": {
+  "kdo": "mysak",
+  "text": "Píp! Pusť mě! Já chci dolů!"
  }
 }

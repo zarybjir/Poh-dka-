@@ -21,6 +21,7 @@ var keys: int:            # klíče mají hráči společné
 var por := 0               # pořadí hráče
 var kdo := "kubik"
 var vst := Vstup.new()
+var visi := false          # visí na nitkách uprostřed scény, nepadá
 var aktiv := 0.0           # jak moc se hráč v poslední době hýbal
 var _za: Hrac = null       # bublina letí za tímto hráčem
 var _za_t := 0.0
@@ -205,6 +206,7 @@ func _process(dt: float) -> void:
 	if brush: brush.rotation.x = lerpf(brush.rotation.x, 2.75 if _swing > 0.0 else 1.6, 1.0 - exp(-dt * 26.0))
 func _physics_process(dt: float) -> void:
 	vst.tick(); inv = maxf(0, inv - dt); _busy = maxf(0, _busy - dt); aktiv = lerpf(aktiv, Vector2(velocity.x, velocity.z).length() if not dead else 0.0, dt * .8)
+	if visi: velocity = Vector3.ZERO; return
 	if _za: _let(dt); return
 	if nosic: _vez(dt); return
 	if dead: if pal >= 0.0: _zavri()

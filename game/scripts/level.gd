@@ -192,7 +192,7 @@ func _ready() -> void:
 	for t in things:
 		if (t is Kulisa or t.p.has("plocha")) and not t.p.has("y"): t.position.y = ter.any_height(t.position.x, t.position.z)
 		add_child(t); t.setup()
-	for t in things: if t is Melodie: t.link()
+	for t in things: if t is Melodie or t is Studanka: t.link()
 	for e in enemies: add_child(e); e.setup()
 	_make_drops(); add_child(cam); add_child(Odraz.new(self))
 	for v: Dictionary in _vyhledy: v.y = v.get("y", base_y(v.x, v.z)); add_child(Obzor.new(self, v)); cam.vyhledy.append([Vector3(v.get("kam_x", v.x), v.y, v.z), v.r, v.get("sklon", 7.0), v.get("odstup", 34.0), v.get("zdvih", 3.6)])
@@ -207,7 +207,8 @@ func _ready() -> void:
 	malba.splash(start_p, 12.0, 14.0, 1.0)
 	if styl.get("tma", false): var l := OmniLight3D.new(); l.light_color = Color(1, .85, .6); l.light_energy = 1.3; l.omni_range = 6.5; l.position = Vector3(0, 1.6, 0); player.add_child(l)
 	if styl.get("tma", false): for h in hraci.slice(1): var l2 := OmniLight3D.new(); l2.light_color = Color(1, .85, .6); l2.light_energy = .8; l2.omni_range = 5.0; l2.position = Vector3(0, 1.6, 0); h.add_child(l2)
-	Zvuk.music(music if music != "" else Game.WORLDS[world]); Zvuk.ambient(Game.WORLDS[world]); hud.refresh(); ready_ = true; Pribeh.kamaradi(self); Pruvodce.zacatek(self); began()
+	Zvuk.music(music if music != "" else Game.WORLDS[world]); Zvuk.ambient(Game.WORLDS[world]); hud.refresh(); ready_ = true; Pribeh.kamaradi(self); Pruvodce.zacatek(self); Mazlik.zacatek(self); await Pribeh.pridan(self)
+	began()
 func began() -> void: pass
 # --- listy knihy: otevřená je vždy jedna strana, skok ji otočí
 var useky: Useky
@@ -245,6 +246,7 @@ func _rozhled(dt: float) -> void:
 ## Kamera sleduje střed mezi hráči a podle rozestupu se oddálí. Kdo zůstane mimo obraz, toho bublina odnese k ostatním.
 func _sleduj(dt: float) -> void:
 	var zivi := hraci.filter(func(h): return not h.dead and h.nosic == null)
+	_zatoulani(dt, zivi); zivi = zivi.filter(func(h): return not zat.has(h))
 	if hraci.size() == 1:
 		if not player.dead: cam.target = cam.target.lerp(player.global_position + player.dir * (0.0 if player.frozen else 2.6 if player.skl > 0.0 or player.dlouhy else .8), 1.0 if time < .1 else minf(1, dt * 6.0))
 		return
@@ -255,9 +257,22 @@ func _sleduj(dt: float) -> void:
 	var s := maxf((mx.x - mn.x) / 9.5, (mx.y - mn.y) / 7.3); if not Game.args.has("odstup") and zoom <= 0.0: cam.odst = maxf(cam.odst, 24.5 * clampf(s, 1.0, 1.55))
 	if s > 1.64 and _sc == 0 and zivi.size() > 1: _mimo += dt
 	else: _mimo = 0.0
-	if _mimo > .8:
+	if _mimo > (.8 if _spech() else .35):
 		_mimo = 0.0; var l: Hrac = zivi[0]; for h in zivi: if postup(h.global_position) - postup(l.global_position) < (3.0 if h.aktiv < l.aktiv else -3.0): l = h
-		l.za(parak(l), false)
+		if _spech(): l.za(parak(l), false)
+		else: zat[l] = 0.0; jiskra_pak("zatoulal")
+## Kdo se zatoulal: hráč → jak dlouho je mimo obraz. Záběr zůstane u ostatních, na kraji je k němu šipka a teprve po chvíli ho bublina přinese zpátky.
+var zat := {}
+const NAVRAT := 9.0
+## Při jízdě, honičce a souboji se na nikoho čekat nedá, tam bublina přiletí hned.
+func _spech() -> bool: return enemies.any(func(e): return is_instance_valid(e) and e is Boss and e.active and not e.dead) or things.any(func(q): return is_instance_valid(q) and (q is Vlak or q is Hon or q is Stoupa or q is Cukr or q is Konec) and q.get("bezi") == true)
+func _zatoulani(dt: float, zivi: Array) -> void:
+	for h in zat.keys():
+		if not h in zivi or _sc > 0 and rychle(): zat.erase(h); continue
+		var q: Vector3 = h.global_position - cam.target
+		if absf(q.dot(Kamera.right())) < 8.2 and absf(q.dot(Kamera.up_dir())) < 6.4: zat.erase(h); continue
+		if _sc == 0 and not talking: zat[h] += dt
+		if zat[h] > NAVRAT or _spech(): zat.erase(h); var k := parak(h); if k: h.za(k, false)
 ## Vzdálenost od začátku po podlaze: kdo ji má menší, ten je vzadu.
 var _dal := {}
 func _zmer() -> void:
@@ -269,7 +284,7 @@ func postup(p: Vector3) -> float: return _dal.get(Vector2i(floori(p.x), floori(p
 ## Nejbližší jiný hráč, který není v bublině.
 func parak(h: Hrac) -> Hrac:
 	var b: Hrac = null
-	for q in hraci: if q != h and not q.dead and q.nosic == null and (b == null or q.global_position.distance_to(h.global_position) < b.global_position.distance_to(h.global_position)): b = q
+	for q in hraci: if q != h and not q.dead and q.nosic == null and not zat.has(q) and (b == null or q.global_position.distance_to(h.global_position) < b.global_position.distance_to(h.global_position)): b = q
 	return b
 func vidno(p: Vector3) -> bool: var q := p - cam.target; return absf(q.dot(Kamera.right())) < 7.0 and absf(q.dot(Kamera.up_dir())) < 6.0
 ## Všichni hráči se vrátí ke kašně.
@@ -356,6 +371,7 @@ func dust(p: Vector3, n: int) -> void: Fx.burst(self, p + Vector3.UP * .1, {0: C
 func fountain(p: Vector3) -> void: for i in 4: Fx.burst(self, p, Color.from_hsv(i * .25, .65, 1), 12, "hvezda" if i % 2 else "kapka", 6.5, .26)
 func stroke(h: Hrac) -> void:
 	if Game.args.has("bot"): return
+	if Game.stopa() != "": Fx.burst(self, h.global_position + h.dir + Vector3.UP * .7, Color.WHITE if Game.stopa() == "snih" else Color.from_hsv(randf_range(.08, .16) if Game.stopa() == "hvezda" else randf_range(.2, .4), .6, 1), 14, Game.stopa(), 3.0, .3)
 	if Game.bonus("duha"): burst(h.global_position + h.dir + Vector3.UP * .6, Color.from_hsv(randf(), .6, 1), 6, "hvezda")
 	var s := Tah.new(); add_child(s); s.go(h, Hra.c(h.color) if h.color != "" else Color(1, .97, .85))
 func sketchify(n: Node, c: Color) -> void:
@@ -476,7 +492,11 @@ func rekni(k: String, who: Node = null) -> void:
 	if w == "jiskra": jiskra.hop()
 	await hud.speak(k, l, false); if is_instance_valid(g): g.talk = 0
 ## Dva unesení: děti, za které nikdo nehraje, a místo hrajících dětí Perníček a Myšák.
-func jini() -> Array: return (["anicka", "kubik", "lucinka"].filter(func(q): return not Game.hraci.any(func(h): return h.h == q)) + ["pernicek", "mysak"]).slice(0, 2)
+func jini() -> Array:
+	var u: Array = Game.save.unos; if u.size() != 2: return _jini()
+	var o := []; for q in u: o.append(q if not Game.hraci.any(func(h): return h.h == q) else ["pernicek", "mysak"].filter(func(w): return not w in u and not w in o)[0])
+	return o
+func _jini() -> Array: return (["anicka", "kubik", "lucinka"].filter(func(q): return not Game.hraci.any(func(h): return h.h == q)) + ["pernicek", "mysak"]).slice(0, 2)
 ## Postava se zjeví v obláčku inkoustu.
 func objev(druh: String, x: float, z: float, y := VOID, kdo := "") -> Rig:
 	var r := Rig.new(druh); add_child(r); r.global_position = Vector3(x, y if y > VOID else floor_at(x, z), z); r.rotation.y = -.785; r.scale = Vector3.ONE * .05; r.create_tween().tween_property(r, "scale", Vector3.ONE, dl(.35)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); burst(r.global_position + Vector3.UP * .7, Color("4a3b86"), 18); Zvuk.play("prasknuti", .8); if kdo != "": herci[kdo] = r
@@ -499,6 +519,10 @@ func zk_barvy() -> void:
 	talking = false; var i := 0
 	for c in Game.SHAPE:
 		var o := player.global_position + Vector3(-2.6 + (i % 3) * 2.6, 0, -2.4 if i < 3 else 2.4); Kamarad.novy(self, ["kanka", "kanka", "letavka", "plivnik", "kanka", "pichlous"][i], c, o, player); i += 1
+func zk_studna() -> void:
+	talking = false; Game.save.kapky = 60; Game.save.zapnuto = ["motyl", "kotatko", "dracek"]; Mazlik.zacatek(self); var q := Studanka.new(); q.L = self; q.p = {}; things.append(q); add_child(q); q.global_position = player.global_position + Vector3(1.4, 0, -1.4); q.setup(); q.use(player)
+func zk_zatoulal() -> void: talking = false; hraci[1].global_position = floor_pos(player.global_position + Vector3(-19, 0, 0)) + Vector3.UP * .1
+func zk_pridan() -> void: talking = false; Pribeh._pridej(self, hraci[1], "pernicek")
 func zk_poupata() -> void:
 	talking = false; for i in 2: var q := Poupe.new(); q.L = self; q.p = {}; things.append(q); add_child(q); q.global_position = player.global_position + Vector3(-1.4 + i * 2.8, 0, -1.6); q.setup(); if i: q.live(true, "g")
 func zk_taj() -> void:

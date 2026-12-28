@@ -258,6 +258,14 @@ def studna():
     m.p(move(lathe([(.10, -.72), (.10, .72)], 10), (0, 0, 1.62), (0, pi/2, 0)), "hladka", DR1, DR2); m.p(merge(*[move(lathe([(.12, -.03), (.135, 0), (.12, .03)], 9, cap=False), (x, 0, 1.62), (0, pi/2, 0)) for x in np.linspace(-.24, .24, 8)]), "latka", "#c79a5c", "#edcc92"); m.p(tube([(.80, 0, 1.62), (.98, 0, 1.62), (.99, 0, 1.38), (1.14, 0, 1.38)], .03, 6), "kov", "#4d4a78", "#9a9ad0")
     m.p(tube([(0, -.12, 1.62), (0, -.12, 1.42)], .022, 4), "latka", "#edcc92", u="vedro"); m.p(lathe([(.13, 1.05), (.17, 1.30), (.15, 1.30), (.12, 1.10)], 12, (0, -.12, 0)), "drevo", DR1, DR2, u="vedro"); m.p(lathe([(.16, 1.19), (.172, 1.21), (.165, 1.24)], 12, (0, -.12, 0), False), "kov", "#4d4a78", "#9a9ad0", u="vedro"); m.p(tube([(.16*math.cos(a), -.12, 1.29+.15*math.sin(a)) for a in np.linspace(0, pi, 7)], .014, 4), "kov", "#4d4a78", "#9a9ad0", u="vedro")
     strecha(m, sedlo(.88, 1.12, 1.92, 2.72, 1.12, .08, sw=True), 7, 4, RED, ("#5a3028", "#8a4a38"), .08, r_okraj=.05, hreben=(6, .08, ("#8a2f28", "#c85840"))); mech(m, [P(.86, a, .05) for a in (-2.3, -.8, 1.4, 3)], .16); kytice(m, (.95, -.55, 0), 4, .2, 3); m.hotovo(ao=.6, dosah=.5)
+def studanka():
+    """Studánka s vysokým kamenem vzadu. Uzel voda je hladina, ve hře se zvedá, jak děti nalévají kapky; kvitky vyrostou, až je plná."""
+    m = Model(); [m.p(k, "hladka", KM1, KM2, var=.12, sh=.15) for k in kamenny_kruh(.74, .27, 11, .26, 0, 5, .06)]; [m.p(k, "hladka", "#b9b2c4", "#ece6ec", var=.06, sh=.1) for k in kamenny_kruh(.75, .13, 10, .32, .25, 7, .04, faze=.3)]
+    m.p(lathe([(.64, .03), (0, .03)], 18), "hladka", "#8d8296", "#a89cae", sh=0)
+    m.p(kamen((.62, .30, .92), (0, .74, .52), 11, 2, 9), "hladka", KM1, KM2, sh=.2); m.p(kamen((.34, .28, .55), (-.58, .62, .30), 4, 2, 8), "hladka", KM1, KM2, sh=.2); m.p(kamen((.30, .26, .42), (.58, .64, .24), 8, 2, 8), "hladka", KM1, KM2, sh=.2)
+    m.p(move(lathe([(.075, 0), (.085, .16), (.060, .20)], 10), (0, .60, .62), (pi/2, 0, 0)), "hladka", "#b9b2c4", "#ece6ec")
+    m.uzel("voda", (0, 0, .08)); m.p(lathe([(.63, .30), (.40, .325), (0, .33)], 22), "lesk", "#2f8fd0", "#7fd4f6", u="voda", sh=0, cn=0)
+    mech(m, [P(.92, a, .04) for a in (-2.4, -.6, .5, 2.6)]+[(-.2, .62, .95), (.22, .66, .80)], .13); m.hotovo(ao=.6, dosah=.5)
 def plot():
     m = Model(); q = rnd(3)
     for x in (-.92, .92) if 0 else (-1.0, 0): m.p(tube([(x, 0, -.05), (x+.02, 0, .5), (x, 0, .98)], [.085, .075, .08], 7), "kura", "#8a5a3c", "#c48c58"); m.p(ball((.09, .09, .05), (x, 0, .98), 1), "hladka", "#e8c48a", sh=0)

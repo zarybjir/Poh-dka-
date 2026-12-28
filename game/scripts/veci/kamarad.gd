@@ -40,7 +40,8 @@ func _kam() -> Array:
 func obsazeny() -> bool: return L.hraci.any(func(h): return h.global_position.distance_to(_n._pl.global_position if _n and _n._pl else global_position) < 2.2)
 func odlet() -> void:
 	L.things.erase(self); L.lamps.erase(self); enabled = false; var q := Motyl.new(); L.add_child(q); q.global_position = global_position + Vector3.UP * .5; q.go(Hra.c(c)); queue_free()
-func paintable() -> bool: return true
+## Žlutá létá těsně u dítěte, štětec by ji přebarvoval omylem.
+func paintable() -> bool: return c != "y"
 ## Další barva kaňku přebarví, suchý štětec ji pustí na svobodu.
 func painted(q: Hrac) -> void:
 	if _vek < .7 or obsazeny() and c in ["g", "p", "b"] and q.global_position.y > global_position.y + .5: return
@@ -48,7 +49,7 @@ func painted(q: Hrac) -> void:
 	if q.color == "": Zvuk.play("kanka_zahnana", 1.3); odlet(); return
 	Zvuk.play("rozliti", 1.3, -4); L.burst(global_position + Vector3.UP * .5, Hra.c(q.color), 18); L.things.erase(self); L.lamps.erase(self); enabled = false; Kamarad.novy(L, p.druh, q.color, global_position, q); queue_free()
 func tick(dt: float) -> void:
-	_vek += dt
+	_vek += dt; if fmod(_vek, .5) < dt and L._spech(): odlet(); return      # při souboji a honičce by překážela
 	match c:
 		"r":
 			for h in L.hraci:

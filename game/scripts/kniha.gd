@@ -19,6 +19,7 @@ func _ready() -> void:
 	elif start_ == "kapitola": kapitola()
 	elif start_ == "satna": wardrobe()
 	elif start_ == "album": album()
+	elif start_ == "kramek": kramek()
 	elif start_ == "stripky": stripky()
 	elif start_ == "slova": slova()
 	else: page()
@@ -41,7 +42,7 @@ func page() -> void:
 		if un and (first == null or not done and Game.save.hotovo.has("u%d%d" % [w + 1, i - 1])): first = b
 	var bar := Ui.hbox(18); bar.position = Vector2(80, 948); bar.size = Vector2(1600, 90); _bk.add_child(bar)
 	var pv := Ui.button("◀", func(): turn(-1), 40); var nx := Ui.button("▶", func(): turn(1), 40); pv.disabled = w == 0; nx.disabled = w == 4
-	for q in [pv, Ui.button("Hráči", func(): _mode = "hraci"; await Vyber.otevri(_ui); page(), 38), Ui.button("Šatna", wardrobe, 38), Ui.button("Album", album, 38), Ui.button("Titul", func(): Main.I.menu(), 38), nx]: q.custom_minimum_size.y = 82; bar.add_child(q)
+	for q in [pv, Ui.button("Hráči", func(): _mode = "hraci"; await Vyber.otevri(_ui); page(), 38), Ui.button("Šatna", wardrobe, 38), Ui.button("Krámek", kramek, 38), Ui.button("Album", album, 38), Ui.button("Titul", func(): Main.I.menu(), 38), nx]: q.custom_minimum_size.y = 82; bar.add_child(q)
 	var ic := Ui.icon("kapka", 62); bar.add_child(ic); bar.add_child(Ui.label(str(Game.save.kapky), 42)); bar.add_child(Ui.icon("pismeno_A", 62)); bar.add_child(Ui.label("%d / 45" % Game.stars(), 42))
 	if first: first.grab_focus()
 	else: pv.grab_focus()
@@ -129,26 +130,61 @@ func wardrobe() -> void:
 		b.add_child(ic); if not un: var n := Ui.hbox(4); n.position = Vector2(40, 146); n.add_child(Ui.icon("pismeno_A", 40)); n.add_child(Ui.label(str(Game.HAT_COST[i]), 32)); b.add_child(n)
 		b.focus_entered.connect(func(): Zvuk.play("menu_pohyb", 1, -6); Ui.wiggle(b)); b.pressed.connect(func(): Zvuk.play("menu_ok"); Game.dej_cepici(kdo[0], hname); show.call()); g.add_child(b); kar[hname] = b; if hname == Game.save.cepice: fb = b
 	var z := Ui.button("Zpět do knihy", page, 38); z.position = Vector2(1180, 948); z.custom_minimum_size.y = 82; _bk.add_child(z); await get_tree().process_frame; if fb and is_instance_valid(fb): fb.grab_focus()
-## Album: vytržené stránky a bonusy za ně nebo za kapky.
+## Album: vytržené stránky. Skládají pohádku o kaňce; vybraná se zvětší a přečte. Za všech patnáct se otevře tajná stránka.
 func album() -> void:
-	_clear(); _mode = "album"; var n: int = Game.save.stranky.size(); _lab("Vytržené stránky", Rect2(80, 66, 760, 90), 66, Ui.title(), Color(.55, .16, .14))
+	_clear(); _mode = "album"; var vse: bool = Game.args.has("vse"); var n: int = 15 if vse else Game.save.stranky.size(); _lab("Vytržené stránky", Rect2(80, 66, 760, 90), 66, Ui.title(), Color(.55, .16, .14)); _lab("%d z 15" % n, Rect2(80, 946, 760, 60), 40)
+	var vel := Control.new(); vel.position = Vector2(930, 120); _bk.add_child(vel); var tx := _lab("Každá vytržená stránka je kousek pohádky o jedné kaňce. Schovávají se v odbočkách a v tajných koutech." if n == 0 else "", Rect2(930, 590, 730, 190), 40, Ui.font("baloo-2", 600)); var prvni: Button = null
 	for i in Game.ORDER.size():
-		var id: String = Game.ORDER[i]; var mam: bool = Game.save.stranky.has(id) or Game.args.has("vse"); var r := Rect2(86 + (i % 3) * 256, 164 + (i / 3) * 156, 236, 142); var z := ColorRect.new(); z.position = r.position; z.size = r.size; z.color = Color(.45, .35, .3, .13); _bk.add_child(z)
-		if mam: _bk.add_child(_pic(id, Rect2(r.position + Vector2(6, 5), r.size - Vector2(12, 10)), true)); z.color = Color(1, 1, 1, .5)
-		else: _lab("?", r, 60, Ui.title(), Color(.45, .35, .3, .4))
-	_lab("%d z 15" % n, Rect2(80, 946, 760, 60), 40); _lab("Bonusy", Rect2(910, 66, 770, 90), 66, Ui.title(), Color(.55, .16, .14)); var prvni: Button = null
-	for i in Game.BONUSY.size():
-		var q: Array = Game.BONUSY[i]; var mam := Game.bonus_mam(q); var zap := Game.bonus(q[0]); var koupit: bool = not mam and q[4] > 0 and Game.save.kapky >= q[4]; var b := Button.new(); b.position = Vector2(910, 160 + i * 128); b.size = Vector2(770, 120); b.set_meta("bonus", q[0])
-		for e in [["normal", "karta"], ["focus", "karta_f"], ["hover", "karta_f"], ["pressed", "karta_f"], ["disabled", "tlac_v"]]: b.add_theme_stylebox_override(e[0], Ui.box(e[1], 44, 10))
-		_bk.add_child(b); var ic := Ui.icon(q[2], 88); ic.position = Vector2(20, 16); b.add_child(ic); ic.modulate = Color.WHITE if mam else Color(.3, .25, .35, .5)
-		var l := Ui.label(q[1], 36); l.position = Vector2(126, 12); b.add_child(l); var po := Ui.label(q[6] if q[0] != "honicka" or Game.save.honicka == 0 else "Rekord: " + Ui.metru(int(Game.save.honicka)), 25, Ui.INK, Ui.font("baloo-2", 600)); po.position = Vector2(126, 58); po.size = Vector2(420, 58); po.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; po.add_theme_constant_override("line_spacing", -9); b.add_child(po)
-		var h := Ui.hbox(4); h.position = Vector2(536, 30); h.size = Vector2(204, 60); h.alignment = BoxContainer.ALIGNMENT_END; b.add_child(h)
-		if mam: h.add_child(Ui.label(("Zapnuto" if zap else "Vypnuto") if q[5] == "prep" else "Hrát", 34, Color("2f7d3a") if zap or q[5] == "hra" else Ui.INK))
-		else:
-			h.add_child(Ui.label(str(q[3]), 34)); h.add_child(Ui.icon("knizka", 46))
-			if q[4] > 0: h.add_child(Ui.label("/ %d" % q[4], 34, Color("2f7d3a") if koupit else Ui.INK)); h.add_child(Ui.icon("kapka", 42))
-		b.focus_entered.connect(func(): Zvuk.play("menu_pohyb", 1, -6)); b.mouse_entered.connect(func(): b.grab_focus()); b.pressed.connect(_bonus.bind(q)); if prvni == null or b.get_meta("bonus") == _bon: prvni = b
-	var bar := Ui.hbox(18); bar.position = Vector2(910, 940); bar.size = Vector2(770, 90); _bk.add_child(bar); bar.add_child(Ui.icon("kapka", 62)); bar.add_child(Ui.label(str(Game.save.kapky), 42)); var zs := Ui.button("Střípky", stripky, 38); zs.custom_minimum_size.y = 82; bar.add_child(zs); var zd := Ui.button("Slova", slova, 38); zd.custom_minimum_size.y = 82; bar.add_child(zd); var zp := Ui.button("Zpět do knihy", page, 38); zp.custom_minimum_size.y = 82; bar.add_child(zp); await get_tree().process_frame; if is_instance_valid(prvni): prvni.grab_focus()
+		var id: String = Game.ORDER[i]; var mam: bool = vse or Game.save.stranky.has(id); var b := _karta(Rect2(86 + (i % 3) * 256, 164 + (i / 3) * 156, 240, 150)); b.disabled = not mam
+		if not mam: var o := Ui.label("?", 60, Color(.45, .35, .3, .5), Ui.title()); o.size = b.size; o.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; o.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; b.add_child(o); continue
+		var k := _pic(id, Rect2(10, 8, 220, 132)); b.add_child(k); if prvni == null: prvni = b
+		b.focus_entered.connect(func():
+			for c in vel.get_children(): c.queue_free()
+			var v := _pic(id, Rect2(0, 0, 730, 460)); v.rotation = .012; vel.add_child(v); tx.text = Zvuk.text("ka_" + id); Zvuk.play("menu_pohyb", 1, -6))
+		b.pressed.connect(func(): Zvuk.hush(); Zvuk.say("ka_" + id))
+	var te := _karta(Rect2(930, 796, 730, 120)); te.disabled = n < 15; var ic := Ui.icon("jiskra", 88); ic.position = Vector2(20, 16); te.add_child(ic); ic.modulate = Color.WHITE if n >= 15 else Color(.3, .25, .35, .5)
+	var l := Ui.label("Tři tečky", 38); l.position = Vector2(126, 12); te.add_child(l); var po := Ui.label("Tajná stránka, která v knize chyběla." if n >= 15 else "Otevře se, až bude pohádka celá.", 27, Ui.INK, Ui.font("baloo-2", 600)); po.position = Vector2(126, 62); te.add_child(po); te.pressed.connect(func(): Zvuk.play("menu_ok"); Main.I.play("u61"))
+	var bar := Ui.hbox(18); bar.position = Vector2(910, 940); bar.size = Vector2(770, 90); _bk.add_child(bar)
+	for q in [Ui.button("Střípky", stripky, 38), Ui.button("Slova", slova, 38), Ui.button("Zpět do knihy", page, 38)]: q.custom_minimum_size.y = 82; bar.add_child(q)
+	await get_tree().process_frame; if is_instance_valid(prvni): prvni.grab_focus()
+	elif is_instance_valid(bar): Ui.focus_first(bar)
+func _karta(r: Rect2) -> Button:
+	var b := Button.new(); b.position = r.position; b.size = r.size; for e in [["normal", "karta"], ["focus", "karta_f"], ["hover", "karta_f"], ["pressed", "karta_f"], ["disabled", "tlac_v"]]: b.add_theme_stylebox_override(e[0], Ui.box(e[1], 30, 6))
+	_bk.add_child(b); b.mouse_entered.connect(func(): if not b.disabled: b.grab_focus()); return b
+## Krámek: zvířátka, stopy za štětcem a bonusy, všechno za kapky.
+var _bon := ""
+func kramek() -> void:
+	_clear(); _mode = "album"; var kap := int(Game.save.kapky); _lab("Krámek", Rect2(80, 60, 760, 90), 72, Ui.title(), Color(.55, .16, .14)); _lab("Bonusy", Rect2(910, 60, 770, 90), 66, Ui.title(), Color(.55, .16, .14)); var prvni: Button = null
+	_lab("Zvířátka", Rect2(86, 146, 750, 50), 36, Ui.font("baloo-2", 600)); _lab("Stopy za štětcem", Rect2(86, 632, 750, 50), 36, Ui.font("baloo-2", 600)); var tx := _lab("", Rect2(930, 770, 730, 130), 36, Ui.font("baloo-2", 600)); var iz := 0; var is_ := 0; var ip := 0
+	for q in Game.KRAMEK:
+		var mam := Game.bonus_mam(q); var zap := Game.bonus(q[0]); var sir: bool = q[4] in ["prep", "hra"]; var r: Rect2
+		if q[4] == "zvire": r = Rect2(86 + (iz % 3) * 254, 198 + (iz / 3) * 216, 242, 208) if iz < 3 else Rect2(213 + (iz - 3) * 254, 414, 242, 208); iz += 1
+		elif q[4] == "stopa": r = Rect2(86 + is_ * 190, 686, 180, 208); is_ += 1
+		else: r = Rect2(930, 160 + ip * 148, 730, 138); ip += 1
+		var b := _karta(r); b.set_meta("bonus", q[0]); var ic := Ui.icon(q[2], 104 if not sir else 100); ic.position = Vector2((r.size.x - 104) * .5, 10) if not sir else Vector2(22, 18); b.add_child(ic); if q[0] == "motyl": ic.self_modulate = Color(1, .66, .86)
+		if not mam and kap < q[3]: ic.modulate = Color(1, 1, 1, .45)
+		var l := Ui.label(q[1], 38 if sir else 28); b.add_child(l)
+		if sir: l.position = Vector2(144, 40)
+		else: l.position = Vector2(0, 112); l.size.x = r.size.x; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var h := Ui.hbox(4); h.position = Vector2(486, 38) if sir else Vector2(0, 150); h.size = Vector2(214, 60) if sir else Vector2(r.size.x, 46); if sir: h.alignment = BoxContainer.ALIGNMENT_END
+		b.add_child(h)
+		if mam: h.add_child(Ui.label("Hrát" if q[4] == "hra" else (("Jde s dětmi" if q[4] == "zvire" else "Zapnuto") if zap else ("Doma" if q[4] == "zvire" else "Vypnuto")), 34 if sir else 26, Color("2f7d3a") if zap or q[4] == "hra" else Ui.INK))
+		else: h.add_child(Ui.label(str(q[3]), 36 if sir else 30, Color("2f7d3a") if kap >= q[3] else Ui.INK)); h.add_child(Ui.icon("kapka", 46 if sir else 40))
+		var popis: String = q[5] if q[0] != "honicka" or Game.save.honicka == 0 else "Rekord: " + Ui.metru(int(Game.save.honicka)); if not mam and kap < q[3]: popis += "\nChybí %s." % Game.kapek(q[3] - kap)
+		b.focus_entered.connect(func(): tx.text = popis; Zvuk.play("menu_pohyb", 1, -6)); b.pressed.connect(_kup.bind(q)); if prvni == null or q[0] == _bon: prvni = b
+	var bar := Ui.hbox(18); bar.position = Vector2(910, 940); bar.size = Vector2(770, 90); _bk.add_child(bar); bar.add_child(Ui.icon("kapka", 62)); bar.add_child(Ui.label(str(kap), 46)); var zp := Ui.button("Zpět do knihy", page, 38); zp.custom_minimum_size.y = 82; bar.add_child(zp)
+	if not Game.args.has("obrazovka") and _bon == "": Zvuk.say("kramek_1")
+	await get_tree().process_frame; if is_instance_valid(prvni): prvni.grab_focus()
+func _kup(q: Array) -> void:
+	_bon = q[0]
+	if not Game.bonus_mam(q):
+		if Game.save.kapky < q[3]: Zvuk.play("spatna_barva"); return
+		Game.save.kapky -= q[3]; Game.save.bonusy.append(q[0]); Zvuk.play("vyreseno"); if q[4] != "hra" and not Game.bonus(q[0]): Game.prepni(q)
+		Game.store(); kramek(); return
+	if q[4] == "hra": Zvuk.play("menu_ok"); Main.I.play("u62"); return
+	if Game.prepni(q): Zvuk.play("kapka", 1.4)
+	else: Zvuk.play("menu_zpet")
+	kramek()
 ## Střípky: dětské kresby, které vyprávějí, co bylo v knize před Vypravěčem. Vybraná se zvětší a přečte.
 func stripky() -> void:
 	_clear(); _mode = "album"; Zvuk.play("stranka"); var n: int = Game.save.stripky.size(); _lab("Střípky příběhu", Rect2(80, 66, 760, 90), 66, Ui.title(), Color(.55, .16, .14)); _lab("%d z 15" % (15 if Game.args.has("vse") else n), Rect2(80, 946, 760, 60), 40)
@@ -185,13 +221,3 @@ func slova() -> void:
 	var zp := Ui.button("Zpět do alba", album, 38); zp.position = Vector2(1240, 940); zp.custom_minimum_size.y = 82; _bk.add_child(zp); await get_tree().process_frame
 	if is_instance_valid(prvni): prvni.grab_focus()
 	elif is_instance_valid(zp): zp.grab_focus()
-var _bon := ""
-func _bonus(q: Array) -> void:
-	_bon = q[0]
-	if not Game.bonus_mam(q):
-		if q[4] == 0 or Game.save.kapky < q[4]: Zvuk.play("spatna_barva"); return
-		Game.save.kapky -= q[4]; Game.save.bonusy.append(q[0]); Zvuk.play("vyreseno"); Game.store(); album(); return
-	if q[5] == "hra": Zvuk.play("menu_ok"); Main.I.play("u61" if q[0] == "tecky" else "u62"); return
-	if Game.bonus(q[0]): Game.save.zapnuto.erase(q[0]); Zvuk.play("menu_zpet")
-	else: Game.save.zapnuto.append(q[0]); Zvuk.play("kapka", 1.4)
-	Game.store(); album()

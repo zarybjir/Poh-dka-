@@ -238,7 +238,8 @@ static func screen(m: Main) -> void:
 		"cepice": k = _cepice()
 		"dary": k = _dary()
 		"satna": k = Kniha.new(); k.start_ = "satna"
-		"album": k = Kniha.new(); k.start_ = "album"; Game.save.stranky = ["u11", "u12", "u21", "u23", "u31"]; Game.save.kapky = 340; Game.save.zapnuto = ["duha"]
+		"album": k = Kniha.new(); k.start_ = "album"; Game.save.stranky = ["u11", "u12", "u21", "u23", "u31"]
+		"kramek": k = Kniha.new(); k.start_ = "kramek"; Game.save.kapky = 130; Game.save.bonusy = ["kotatko", "duha", "hlavy"]; Game.save.zapnuto = ["kotatko", "duha"]
 		"stripky": k = Kniha.new(); k.start_ = "stripky"; Game.save.stripky = ["u11", "u12", "u13", "u21", "u22"]
 		"slova": k = Kniha.new(); k.start_ = "slova"; Game.save.preklepy = ["HOST", "VOSA", "KAVA", "LET"]; for q in ["u11", "u12", "u22", "u43"]: Game.save.pismena[q] = [0, 1, 2]
 		"ovladani": Vstup.zkusebni = ["joy0", "joy1"]; Game.hraci = [{"h": "anicka", "d": "joy0"}, {"h": "kubik", "d": "joy1"}, {"h": "lucinka", "d": "kb1"}]; Game.dej_rozlozeni(1, "n"); k = Titul.new(); var c := CanvasLayer.new(); c.layer = 50; m.add_child(c); var cc := Control.new(); cc.theme = Ui.theme(); Ui.full(cc); c.add_child(cc); Ui.center(cc, Ovladani.new(func(): return))

@@ -13,7 +13,7 @@ const WORLD_NAMES := ["Perníkový les", "Vodníkův mlýn", "Dračí jeskyně",
 const HATS := ["", "cep_papirova", "cep_kvetiny", "cep_muchomurka", "cep_kuchar", "cep_zajic", "cep_namornik", "cep_carodej", "cep_rytir", "cep_ledova", "cep_drak", "cep_koruna", "cep_duha"]
 const HAT_COST := [0, 2, 5, 8, 11, 15, 19, 23, 27, 31, 35, 40, 45]
 var set_ := {"obtiznost": 0, "hudba": .7, "zvuky": .9, "hlas": 1.0, "kvalita": 1, "pomoc_smer": true, "titulky": true, "vibrace": true, "cela_obrazovka": true, "aktualizace": true, "rozlozeni": {}, "ovladac": "", "sc": []}
-var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "stranky": [], "bonusy": [], "zapnuto": [], "honicka": 0, "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false, "stripky": [], "preklepy": [], "volni": [], "vek": {}}
+var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "stranky": [], "bonusy": [], "zapnuto": [], "honicka": 0, "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false, "stripky": [], "preklepy": [], "volni": [], "vek": {}, "studny": [], "kramek": false, "unos": []}
 ## Stupeň si volí každé dítě zvlášť: -1 = nejmenší … 2 = hrdina. Hádanky a nepřátelé se řídí nejvyšším z nich.
 const STUPNE := ["Nejmenší", "Pohádka", "Dobrodružství", "Hrdina"]
 const STUPNE_OD := ["od 3 let", "od 6 let", "od 8 let", "od 10 let"]
@@ -46,6 +46,7 @@ func _enter_tree() -> void:
 	Input.joy_connection_changed.connect(_ovladac)
 	if args.has("obtiznost"): set_.obtiznost = int(args.obtiznost)
 	if args.has("veky"): var vk: PackedStringArray = args.veky.split(","); for i in mini(vk.size(), hraci.size()): save.vek[hraci[i].h] = int(vk[i])
+	if args.has("unos"): save.unos = Array(args.unos.split(","))
 	process_mode = Node.PROCESS_MODE_ALWAYS
 ## Měření spouštění: --casy vypisuje, co kolik trvalo.
 var _cas0 := 0
@@ -207,7 +208,12 @@ func load_all() -> void:
 			if not set_.rozlozeni is Dictionary: set_.rozlozeni = {}
 			set_.ovladac = str(set_.ovladac)
 			if not save.hrdina in DETI: save.hrdina = "kubik"
-			set_.obtiznost = clampi(int(set_.obtiznost), 0, 2); set_.kvalita = clampi(int(set_.kvalita), 0, 2); save.kapky = int(save.kapky); return
+			set_.obtiznost = clampi(int(set_.obtiznost), 0, 2); set_.kvalita = clampi(int(set_.kvalita), 0, 2); save.kapky = int(save.kapky); _na_kramek(); return
+## Bonusy se dřív otevíraly i za stránky. Co děti měly, zůstane jejich.
+func _na_kramek() -> void:
+	if save.kramek: return
+	save.kramek = true; var kdy := {"duha": 2, "hlavy": 4, "boty": 6, "honicka": 8, "kankal": 11}
+	for k in kdy: if save.stranky.size() >= kdy[k] and not k in save.bonusy: save.bonusy.append(k)
 static func _typ(v: Variant) -> int: return TYPE_FLOAT if v is int else typeof(v)
 func store() -> void:
 	if test: return
@@ -233,15 +239,36 @@ func _obraz() -> void:
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.screen_space_aa = [Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA, Viewport.SCREEN_SPACE_AA_SMAA][q]
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096][q], true)
 	if not test and not mobil and DisplayServer.get_name() != "headless": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if set_.cela_obrazovka else DisplayServer.WINDOW_MODE_WINDOWED)
-## Bonusy: klíč, název, obrázek, potřebné stránky, cena v kapkách (0 = jen stránky), druh (prep = přepínač, hra = spustí se), popis.
-const BONUSY := [
-	["duha", "Duhový štětec", "cep_duha", 2, 120, "prep", "Za štětcem zůstává duha."],
-	["hlavy", "Velké hlavy", "cep_muchomurka", 4, 200, "prep", "Všem v pohádce narostou hlavy."],
-	["boty", "Skákací boty", "kapka", 6, 300, "prep", "Všichni hráči skáčou výš."],
-	["honicka", "Velká honička", "stetec", 8, 350, "hra", "Před obří gumou se utíká co nejdál."],
-	["kankal", "Hrát za Kaňkala", "kankal", 11, 500, "prep", "Prvního hráče vystřídá Kaňkal."],
-	["tecky", "Tři tečky", "jiskra", 15, 0, "hra", "Tajná stránka, která v knize chyběla."]]
-func bonus_mam(b: Array) -> bool: return args.has("vse") or save.stranky.size() >= b[3] or save.bonusy.has(b[0])
+## Krámek: klíč, název, obrázek, cena v kapkách, druh (zvire = chodí s dětmi, stopa = za štětcem, prep = přepínač, hra = spustí se), popis.
+const KRAMEK := [
+	["motyl", "Motýlek", "motyl", 60, "zvire", "Poletuje nad hlavou a nosí kapky, které leží kolem."],
+	["kotatko", "Kotě", "kotatko", 90, "zvire", "Chodí s dětmi a nosí kapky, které leží kolem."],
+	["stenatko", "Štěně", "stenatko", 120, "zvire", "Chodí s dětmi a nosí kapky, které leží kolem."],
+	["kachnatko", "Kachně", "kachnatko", 150, "zvire", "Chodí s dětmi a nosí kapky, které leží kolem."],
+	["dracek", "Dráček", "dracek", 260, "zvire", "Chodí s dětmi a nosí kapky, které leží kolem."],
+	["s_hvezda", "Hvězdičky", "tvar_hvezda", 50, "stopa", "Za štětcem padají hvězdičky."],
+	["s_list", "Lístečky", "tvar_list", 70, "stopa", "Za štětcem poletují lístečky."],
+	["s_snih", "Vločky", "cep_ledova", 90, "stopa", "Za štětcem sněží."],
+	["duha", "Duha", "cep_duha", 120, "stopa", "Za štětcem zůstává duha."],
+	["hlavy", "Velké hlavy", "cep_muchomurka", 200, "prep", "Všem v pohádce narostou hlavy."],
+	["boty", "Skákací boty", "cep_zajic", 300, "prep", "Všichni hráči skáčou výš."],
+	["honicka", "Velká honička", "stetec", 350, "hra", "Před obří gumou se utíká co nejdál."],
+	["kankal", "Hrát za Kaňkala", "kankal", 500, "prep", "Prvního hráče vystřídá Kaňkal."]]
+const ZVIRAT := 3      # tolik zvířátek jde s dětmi najednou
+func bonus_mam(q: Array) -> bool: return args.has("vse") or save.bonusy.has(q[0])
+## Zapne nebo vypne koupenou věc. Stopa za štětcem je jen jedna, zvířátka nejvýš tři (nejstarší zůstane doma).
+func prepni(q: Array) -> bool:
+	if bonus(q[0]): save.zapnuto.erase(q[0]); store(); return false
+	var druh := func(k: String, d: String) -> bool: return KRAMEK.any(func(w): return w[0] == k and w[4] == d)
+	if q[4] == "stopa": save.zapnuto = save.zapnuto.filter(func(k): return not druh.call(k, "stopa"))
+	if q[4] == "zvire": var z: Array = save.zapnuto.filter(func(k): return druh.call(k, "zvire")); if z.size() >= ZVIRAT: save.zapnuto.erase(z[0])
+	save.zapnuto.append(q[0]); store(); return true
+func zviratka() -> Array: return save.zapnuto.filter(func(k): return KRAMEK.any(func(w): return w[0] == k and w[4] == "zvire"))
+## Druh kapiček, které padají za štětcem ("" = žádné).
+func stopa() -> String:
+	for k in ["hvezda", "list", "snih"]: if bonus("s_" + k): return k
+	return ""
+static func kapek(n: int) -> String: return "%d %s" % [n, "kapka" if n == 1 else ("kapky" if n in [2, 3, 4] else "kapek")]
 func bonus(k: String) -> bool: return k in save.zapnuto
 func stars() -> int:
 	var n := 0

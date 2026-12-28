@@ -48,5 +48,6 @@ func play(id: String) -> void:
 func ending() -> void: if _smi(): await cover(true); var k := Kniha.new(); k.start_ = "zaver"; swap(k); await cover(false); _bezi = false
 func menu() -> void: if _smi(): await cover(true); Game.cas("krytí"); swap(Titul.new()); Game.cas("scéna titulku"); await cover(false); _bezi = false
 func album() -> void: if _smi(): await cover(true); var k := Kniha.new(); k.start_ = "album"; swap(k); await cover(false); _bezi = false
+func kramek() -> void: if _smi(): await cover(true); var k := Kniha.new(); k.start_ = "kramek"; swap(k); await cover(false); _bezi = false
 func kapitola(w: int) -> void: if _smi(): await cover(true); var k := Kniha.new(); k.w = w; k.start_ = "kapitola"; swap(k); await cover(false); _bezi = false
 func book(w := 0) -> void: if _smi(): await cover(true); var k := Kniha.new(); k.w = w; swap(k); await cover(false); _bezi = false
