@@ -200,7 +200,7 @@ Po bossovi 1. až 4. světa se otevře závěrečná stránka (`Kniha.kapitola`)
 | Stopy za štětcem | hvězdičky, lístečky, vločky, duha | 50, 70, 90, 120 |
 | Bonusy | velké hlavy, skákací boty, velká honička, hrát za Kaňkala | 200, 300, 350, 500 |
 
-## Průzkum (1-2, zkušební přestavba)
+## Průzkum (1-2, první pokus, ve hře ho nahradil les)
 Paseka uprostřed, tři cesty v libovolném pořadí: hudební houby (vlevo nahoru), voda se sovou (vpravo dolů), slovo ROSA (rovně). Každá dokreslí třetinu mostu a vrátí děti zkratkou. Jiskra ukazuje nejdřív cestu, na které děti zrovna jsou (`kroky()` v `u12.gd`).
 
 | Tajné místo | Jak se tam dostat |
@@ -213,3 +213,21 @@ Paseka uprostřed, tři cesty v libovolném pořadí: hudební houby (vlevo naho
 
 Stopy mezi úrovněmi (`stopa.gd`): obrázek ve skrýši ukazuje zelené poupě u žabky (2-1), kresba u ohýnku žluté poupě u myšáka (2-2).
 Tajná místa se zapisují funkcí `tajne(název, x, z, r)`, ukládají se a na mapě mají hvězdu.
+
+## Les osmi pastelek (u10, celý první svět)
+Uprostřed je paseka s ohněm, od ní vedou cesty na všechny strany. Pořadí určují děti, Jiskra jen napoví nejbližší věc.
+
+| Pastelka | Kde | Jak |
+|---|---|---|
+| oranžová | louka na západě | červená kaňka vyhodí na skálu pro mrkev, zajíc |
+| fialová | ostrov na jihu | fialová kaňka převeze přes vodu, nebo žába |
+| žlutá | hudební houby na východě | melodie |
+| hnědá | jihovýchod | slepá bába s Perníčkem |
+| modrá | výšina se sovou | hádanka |
+| růžová | vysoká skála u sovy | červená kaňka, nebo ji sova přinese |
+| červená | severozápad | KOST → MOST |
+| zelená | za trním na jihozápadě | oranžová kaňka trní spálí |
+
+Pastelky patří do stojanu na severu, brána k ježibabě a Velké kaňce se otevře po 4 (Pohádka) nebo 5. Zbylé jdou dohledat i potom. Po všech osmi začíná další návštěva znovu.
+Kaňky se rodí z převržených kalamářů (`kankoviste.gd`), takže nářadí nikdy nedojde. Slabiky všech tří slov prvního světa jsou v lese.
+Místa pro myšáka, permoníka a žábu otevřou až postavy z dalších světů: důvod se vrátit.

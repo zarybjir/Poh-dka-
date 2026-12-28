@@ -21,7 +21,10 @@ static func pokoj(s: float, vse := false) -> Control:
 		var q: Array = POKOJ[id]; var i := Ui.icon(q[0], q[3] * me); i.position = Vector2(q[1] - q[3] * .5, q[2] - q[3] * .5) * me; i.set_meta("slovo", id); k.add_child(i)
 	if vse or cele("u52"): for j in 3: var i := Ui.icon("pismeno_" + "AKL"[j], 62 * me); i.position = Vector2(66 + j * 62, 214 + [0, -12, 4][j]) * me; i.rotation = [-.12, .05, .14][j]; i.set_meta("slovo", "u52"); k.add_child(i)
 	return k
-func mam(nove: bool) -> void: if SL.has(L.id) and (L.letters.size() == 3 or nove and cele(L.id)) and not L.get_flag("zlata"): L.set_flag("zlata", true); ceka = true
+var id := ""                 # které slovo se skládá (v lese jsou tři)
+func mam(nove: bool, k: String) -> void:
+	if not SL.has(k) or L.get_flag("zlata" + k) or bezi or ceka: return
+	if (k == L.id and L.letters.size() == 3 or nove and cele(k)): L.set_flag("zlata" + k, true); id = k; ceka = true
 func _klid() -> bool: return L.ready_ and not L.finished and L.ticho() and L._sc == 0 and L.hraci.all(func(h): return not h.dead and h.is_on_floor() and not h.frozen) and not L.vod._klid() and L.nearest_enemy(L.player.global_position, 5.0) == null and L.safe_at(L.player.global_position)
 var _k := 0.0
 func _process(dt: float) -> void:
@@ -29,7 +32,9 @@ func _process(dt: float) -> void:
 	_k = _k + dt if _klid() else 0.0
 	if _k > (.05 if L.rychle() else .7): _hraj()
 ## Hráč je v cíli: slovo se ukáže ještě před koncem úrovně.
-func dohraj() -> void: _konec = true; if not bezi: _hraj()
+func dohraj() -> void:
+	_konec = true; if id == "": id = L.id
+	if not bezi: _hraj()
 ## Místo na zemi vedle hráče, kam se věc vejde.
 func _misto(r := 1.9) -> Vector3:
 	var s := L.player.global_position
@@ -39,14 +44,14 @@ func _misto(r := 1.9) -> Vector3:
 func _hraj() -> void:
 	ceka = false; bezi = true; var s := L.player.global_position; L.scena(s + Vector3.UP * 1.1); L.zoom = 17.0; var n := Node3D.new(); L.add_child(n); n.global_position = s + Vector3.UP * 2.7; n.rotation.y = -.785
 	var u: Array[Node3D] = []; var w := []; var cel := 0.0
-	for i in 3: var q := Mats.model(model(L.id, i), true); q.scale = Vector3.ONE * 1.75; n.add_child(q); u.append(q); var a := _sirka(q); w.append(a); cel += a + (.09 if i else 0.0)
+	for i in 3: var q := Mats.model(model(id, i), true); q.scale = Vector3.ONE * 1.75; n.add_child(q); u.append(q); var a := _sirka(q); w.append(a); cel += a + (.09 if i else 0.0)
 	var x := -cel * .5; var t := create_tween().set_parallel()
 	for i in 3: var g := Vector3(x + w[i] * .5, 0, 0); x += w[i] + .09; u[i].position = g + Vector3([-3.6, 0, 3.6][i], [.4, 2.8, .4][i], 0); u[i].rotation.y = [2.6, -2.6, 2.6][i]; t.tween_property(u[i], "position", g, L.dl(.6)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(L.dl(.14 * i)); t.tween_property(u[i], "rotation:y", 0.0, L.dl(.6)).set_delay(L.dl(.14 * i))
 	Zvuk.play("hod", 1.2); await t.finished; Zvuk.play("razitko", 1.15); Zvuk.play("promena", 1.2); L.cam.shake = .3; L.burst(n.global_position, Color(1, .85, .3), 26, "hvezda"); Game.rumble(.3, .5, .3)
 	for i in 3: var tw := u[i].create_tween(); tw.tween_property(u[i], "position:y", .28, L.dl(.12)).set_delay(L.dl(.07 * i)); tw.tween_property(u[i], "position:y", 0.0, L.dl(.25)).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	await L.cekej(.35); var v: Node3D = null; var m := _misto()
-	if VEC.has(L.id): v = Rig.new("medved") if L.id == "u12" else Mats.model(VEC[L.id][0], true); L.add_child(v); v.global_position = m; v.rotation.y = -.785; v.scale = Vector3.ONE * float(VEC[L.id][1]); L.kresli(v, .9)
-	_ucinek(v, m); await L.rekni("zl_" + L.id)
+	if VEC.has(id): v = Rig.new("medved") if id == "u12" else Mats.model(VEC[id][0], true); L.add_child(v); v.global_position = m; v.rotation.y = -.785; v.scale = Vector3.ONE * float(VEC[id][1]); L.kresli(v, .9)
+	_ucinek(v, m); await L.rekni("zl_" + id)
 	while not _hotov: await get_tree().process_frame
 	L.got_drops(15, s + Vector3.UP); L.malba.splash(s, 16.0); L.fountain(s + Vector3.UP); var k := n.create_tween(); k.tween_property(n, "scale", Vector3.ONE * .02, L.dl(.35)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); k.tween_callback(n.queue_free)
 	if is_instance_valid(v): L.kresli(v, .6, 1.0, 0.0).tween_callback(v.queue_free)
@@ -57,7 +62,7 @@ func _sirka(q: Node3D) -> float:
 var _hotov := false
 func _ucinek(v: Node3D, m: Vector3) -> void:
 	_hotov = false
-	match L.id:
+	match id:
 		"u11": await _skakej(m)
 		"u12": _srdicka(); Pruvodce.prijmi(L, "medved", m, "", .5); v.visible = false
 		"u13": await _maluj(v)
@@ -92,16 +97,16 @@ func _maluj(v: Node3D) -> void:
 	L.malba.splash(s, 34.0); Zvuk.play("rozliti")
 ## Baterka, světýlko, lampička: světlo zůstane s hráčem a ukáže, kde je schovaná stránka.
 func _svit(v: Node3D, m: Vector3) -> void:
-	if v.global_position.y < m.y + .3 and L.id == "u21": v.global_position.y += .9
+	if v.global_position.y < m.y + .3 and id == "u21": v.global_position.y += .9
 	var l := OmniLight3D.new(); l.light_color = Color(1, .86, .5); l.omni_range = 7.5; l.light_energy = 0.0; l.shadow_enabled = false; l.position = Vector3(0, 1.7, 0); L.player.add_child(l); l.create_tween().tween_property(l, "light_energy", 1.6, L.dl(.8)); await L.cekej(1.6)
 	for t in L.things: if t is Stranka and t.on() and not t.get_meta("vzato", false) and not L.rychle(): L.cam.focus = t.global_position + Vector3.UP * .5; L.burst(t.global_position + Vector3.UP, Color(1, .9, .5), 20, "hvezda"); Zvuk.play("kapka", 1.7); await L.cekej(1.8); L.cam.focus = L.player.global_position + Vector3.UP * 1.1; await L.cekej(.6)
 ## Mašinka, lodička a motýlek krouží kolem hráče a sypou kapky.
 func _krouzi(v: Node3D) -> void:
 	var s := L.player.global_position; var a := 0.0; var d := 0.0
 	while a < TAU * 1.6 and not L.rychle():
-		await get_tree().process_frame; var dt := get_process_delta_time(); a += dt * 2.6; d += dt; v.global_position = s + Vector3(cos(a) * 2.0, .05 + (1.2 + sin(a * 3.0) * .3 if L.id == "u32" else absf(sin(a * 4.0)) * .06), sin(a) * 2.0); v.rotation.y = -a if L.id != "u32" else -a + PI
+		await get_tree().process_frame; var dt := get_process_delta_time(); a += dt * 2.6; d += dt; v.global_position = s + Vector3(cos(a) * 2.0, .05 + (1.2 + sin(a * 3.0) * .3 if id == "u32" else absf(sin(a * 4.0)) * .06), sin(a) * 2.0); v.rotation.y = -a if id != "u32" else -a + PI
 		if d > .5: d = 0.0; L.got_drops(1, v.global_position + Vector3.UP * .4)
-	if L.id == "u32" and not L.rychle(): for i in 5: var q := Motyl.new(); L.add_child(q); q.global_position = s + Vector3.UP * (1.0 + i * .2); q.go(Color.from_hsv(i * .2, .6, 1.0))
+	if id == "u32" and not L.rychle(): for i in 5: var q := Motyl.new(); L.add_child(q); q.global_position = s + Vector3.UP * (1.0 + i * .2); q.go(Color.from_hsv(i * .2, .6, 1.0))
 ## Kamarád: přiběhnou všichni, komu už děti pomohly.
 func _kamaradi() -> void:
 	var s := L.player.global_position; var k := Pruvodce.volni().slice(-4); if k.is_empty(): k = ["zajic", "zaba"]

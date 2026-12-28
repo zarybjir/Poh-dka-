@@ -254,13 +254,25 @@ func _sleduj(dt: float) -> void:
 	var mn := Vector2(1e9, 1e9); var mx := -mn; var y := 0.0
 	for h in zivi: var q := Vector2(h.global_position.dot(Kamera.right()), h.global_position.dot(Kamera.up_dir())); mn = mn.min(q); mx = mx.max(q); y += h.global_position.y / zivi.size()
 	var c := (mn + mx) * .5; cam.target = cam.target.lerp(Kamera.right() * c.x + Kamera.up_dir() * c.y + Vector3.UP * y, 1.0 if time < .1 else minf(1, dt * 5.0))
-	var s := maxf((mx.x - mn.x) / 9.5, (mx.y - mn.y) / 7.3); if not Game.args.has("odstup") and zoom <= 0.0: cam.odst = maxf(cam.odst, 24.5 * clampf(s, 1.0, 1.55))
-	if s > 1.64 and _sc == 0 and zivi.size() > 1: _mimo += dt
+	var s := maxf((mx.x - mn.x) / 9.5, (mx.y - mn.y) / 7.3); if not Game.args.has("odstup") and zoom <= 0.0: cam.odst = maxf(cam.odst, 24.5 * clampf(s, 1.0, 1.8 if otevreny else 1.55))
+	if s > (1.9 if otevreny else 1.64) and _sc == 0 and zivi.size() > 1: _mimo += dt
 	else: _mimo = 0.0
 	if _mimo > (.8 if _spech() else .35):
-		_mimo = 0.0; var l: Hrac = zivi[0]; for h in zivi: if postup(h.global_position) - postup(l.global_position) < (3.0 if h.aktiv < l.aktiv else -3.0): l = h
+		_mimo = 0.0; var l := _pozadu(zivi)
 		if _spech(): l.za(parak(l), false)
 		else: zat[l] = 0.0; jiskra_pak("zatoulal")
+## Kdo je vzadu. V otevřené úrovni žádné „vzadu“ není: zatoulaný je ten, kdo je od ostatních nejdál a nejmíň se hýbe, a ze dvou ten, kdo stojí nebo je menší.
+func _pozadu(zivi: Array) -> Hrac:
+	var l: Hrac = zivi[0]
+	if not otevreny or _spech():
+		for h in zivi: if postup(h.global_position) - postup(l.global_position) < (3.0 if h.aktiv < l.aktiv else -3.0): l = h
+	elif zivi.size() > 2:
+		var d := -1e9
+		for h in zivi:
+			var e: float = -6.0 * h.aktiv; for q in zivi: e += h.global_position.distance_to(q.global_position)
+			if e > d: d = e; l = h
+	else: var m: Hrac = zivi[1]; if l.aktiv > m.aktiv if absf(l.aktiv - m.aktiv) > 1.5 else l.um >= m.um: l = m
+	return l
 ## Kdo se zatoulal: hráč → jak dlouho je mimo obraz. Záběr zůstane u ostatních, na kraji je k němu šipka a teprve po chvíli ho bublina přinese zpátky.
 var zat := {}
 const NAVRAT := 9.0
@@ -312,6 +324,7 @@ func prenes(p: Vector3) -> void:
 ## Které kroky ukazuje Jiskra a v jakém pořadí. Úroveň s rozcestím si je řadí sama podle toho, kde hráči jsou.
 func kroky() -> Array: return Vodic.KROKY.get(id, [])
 var volno := false         # úseky se dají projít v libovolném pořadí
+var otevreny := false      # mapa bez začátku a konce, každý hráč může jít jinam
 ## Nejbližší jiný hráč, který není v bublině.
 func parak(h: Hrac) -> Hrac:
 	var b: Hrac = null
@@ -381,12 +394,14 @@ var _st := 0.0
 func got_drops(n: int, pos: Vector3) -> void:
 	drops_n += n; Game.save.kapky += n; Zvuk.play("kapka", 1.0 + minf(_streak, 12) * .05, -5); burst(pos, Color.from_hsv(randf(), .6, 1), 5); hud.refresh()
 	if drops_n % 50 < n and drops_n >= 50 and hrac(pos).heal(): Zvuk.play("srdicko")
-func got_letter(n: int, pos: Vector3) -> void:
-	letters[str(n)] = true; var bylo := Zlata.cele(id); var a: Array = Game.save.pismena.get(id, []); if not float(n) in a and not n in a: a.append(n); Game.save.pismena[id] = a; Game.store()
-	Zvuk.play("pismeno"); burst(pos, Color(1, .85, .3), 26, "hvezda"); fly_to_hud(pos, "pismeno", n); hud.refresh(); Game.rumble(.3, .5, .3); zlata.mam(not bylo)
+func got_letter(n: int, pos: Vector3, k := "") -> void:
+	if k == "": k = id
+	letters[(k if k != id else "") + str(n)] = true; var bylo := Zlata.cele(k); var a: Array = Game.save.pismena.get(k, []); if not float(n) in a and not n in a: a.append(n); Game.save.pismena[k] = a; Game.store()
+	Zvuk.play("pismeno"); burst(pos, Color(1, .85, .3), 26, "hvezda"); fly_to_hud(pos, "pismeno" if k == id else "slabika_%s_%d" % [k, n], n); hud.refresh(); Game.rumble(.3, .5, .3); zlata.mam(not bylo, k)
 
-func got_page(pos: Vector3) -> void:
-	if not id in Game.save.stranky: Game.save.stranky.append(id); Game.store()
+func got_page(pos: Vector3, k := "") -> void:
+	if k == "": k = id
+	if not k in Game.save.stranky: Game.save.stranky.append(k); Game.store()
 	Zvuk.play("vytrzena_stranka"); burst(pos, Color(1, .92, .7), 30, "hvezda"); fountain(pos); Game.rumble(.3, .6, .4); hud.nalez_stranky(Game.save.stranky.size()); jiskra_say("stranka_1", true)
 ## Den a noc: světlo se během chvíle promění.
 func noc(n: bool) -> void:
@@ -429,7 +444,7 @@ func bubble_icon(v: Node3D, tx: String, y: float) -> void:
 func fly_to_hud(p: Vector3, what: String, cislo := 0) -> void: hud.fly(cam.unproject_position(p), what, cislo)
 ## Hádanka vyřešená: rozlije barvu; když je cíl daleko, kamera ho ukáže.
 func solved(v: Vec, r: float, far: bool) -> void:
-	malba.splash(v.global_position, r); Zvuk.play("rozliti", 1.0, -3)
+	malba.splash(v.global_position, r * (.4 if otevreny else 1.0)); Zvuk.play("rozliti", 1.0, -3)
 	if far and (not Game.test or Game.args.has("ukazky")) and not player.dead and not talking and not vidno(v.global_position): _ukaz(v.global_position)
 ## Kamera krátce ukáže místo mimo obraz. Filmové pruhy dají najevo, že se dívá schválně; rozhovor nebo další ukázka ji převezme.
 var _uk := 0
@@ -583,6 +598,9 @@ func finish() -> void:
 	if Game.test: return
 	await ended(); await get_tree().create_timer(1.6, false).timeout; hud.results()
 func ended() -> void: pass
+## Kdo už je volný a může jít s dětmi, a co se stane po nalezení pastelky (otevřený les).
+func volni() -> Array: return Pruvodce.volni()
+func pastelka(_q: Vec) -> void: pass
 
 # ---------------------------------------------------------------- porost a voda
 const NIZKE := ["trs_travy", "trs_kytky", "trs_jetel", "kaminky", "papirky", "pusinky", "cukr", "hobliny", "knofliky"]

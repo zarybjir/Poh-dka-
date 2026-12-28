@@ -1,5 +1,5 @@
 # Stav prací
-Stav: hra je hotová a vydaná. Poslední velká změna: opravy podle hraní na Legionu a vodítko, aby dítě nemuselo hádat, co dál (2026-12-27, vydáno). Rozpracováno po dalším hraní (nevydáno): zlaté slabiky a dětský pokoj, vedlejší postavy jdou s dětmi, další překlepy a hravá slova, plavba na velrybě, šest úprav příběhu, průhledné věci před postavou; chybí namluvit nové a změněné věty. Předtím: šest dalších her místo slabších míst (klubka, obruč, žabky, prasátka, bruslení, honěná; 2026-12-27). Předtím: deset her ze dvorka místo opakujících se úkolů (2026-12-27). Předtím: dokreslování chybějících věcí postavám, oprava mrkve v 1-1, rychlejší načítání (2026-12-26). Předtím: vlastní obtížnost pro každé dítě, nošení na zádech, výběr ovladače a rozložení, souboje s bossy ve třech dějstvích, každý svět z vlastní hmoty (2026-12-26) Hlasy: 11 vět z 500 zatím nemá nahrávku (perníček, myšák, sova, ježibaba, permoník, princezna, `umi_o`), dokud nejsou hotové, verze se nevydává.
+Stav: hra je vydaná (naposledy 2026-12-28, oprava sekání). Hotové, ale nevydané: první svět jako jedna otevřená mapa `u10`, kaňka jako nářadí, dovednosti postav. Vydat až po souhlasu uživatele. Chybí nahrávky: 11 vět postav a 16 vět lesa (do té doby jen titulek).
 
 ## Proměna vzhledu (rozhodnutí)
 Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, příze, pletenina, šála podle barvy hráče. Kaňky = mokrý lesklý inkoust.
@@ -33,8 +33,10 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 
 - Android: dotyk vkládanými prsty (`--mobil --obrazovka=dotyk`, 18 kontrol), stejná zkouška v emulátoru Androidu 14 při každém pushi (`balicek/zkouska-android.sh`), a to přes OpenGL. Přes Vulkan hra v emulátoru naběhne, obraz ale emulátor nezobrazí ani u prázdného projektu. Mobilní podoba na počítači: `--rendering-method mobile -- --mobil`.
 
+- Les `u10`: automat na třech obtížnostech, ve dvou i ve třech; jednotlivé kouty `--bot=u10 --cast=zajic|most|ostrov|trni|kosa|haj|bab|vysina|sever|zahrada|postavy`, návrat do rozehraného lesa `--cast=navrat --pastelky=5` (nebo 8). Po změně kaňky znovu všech 15 starších úrovní a `--tajna` v 1-2, 2-1, 2-2.
+
 ## Neověřeno
-- Přestavba 1-2 s dětmi: jestli je rozcestí srozumitelné a tajná místa baví. Podle toho se předělají další úrovně.
+- Les `u10` s dětmi: jestli je baví a jestli se v něm vyznají. Na skutečném zařízení plynulost.
 - Windows na skutečném počítači: plynulost, ovladač, zvuk, Vulkan (server má jen DirectX 12 bez grafické karty).
 - Hry ze dvorka (šestnáct, `scripts/hry/`) s dětmi: tempo, srozumitelnost a zábavnost posoudí jen děti. Automat prochází 15 úrovní na třech obtížnostech, ve dvou, ve třech a v mobilní podobě.
 - Telefon: uživatel hru spustil, první verze byla pomalá při spouštění a v nastavení. Po úpravě znovu nezkoušeno: plynulost, zahřívání, velikost tlačítek, zvuk. V přestávce je vidět počet snímků a rozlišení obrazu.

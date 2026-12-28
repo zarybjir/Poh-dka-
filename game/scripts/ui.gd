@@ -30,6 +30,15 @@ static func wiggle(c: Control) -> void:
 static func icon(n: String, s := 80.0) -> TextureRect:
 	var t := TextureRect.new(); var p := "res://ui/ikony/%s.png" % n; if ResourceLoader.exists(p): t.texture = load(p)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.custom_minimum_size = Vector2(s, s); t.size = Vector2(s, s); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; return t
+## Malá pastelka jako znak. Bez barvy je z ní jen obrys.
+static func pastelka(c: Color, ma: bool, s := 78.0) -> Control:
+	var q := Control.new(); q.custom_minimum_size = Vector2(s * .5, s); q.size = q.custom_minimum_size; q.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	q.draw.connect(func():
+		var w := s * .34; var x := s * .08; var t := s * .30; var ob := Color(.25, .2, .3, 1.0 if ma else .35); var b := c if ma else Color(.25, .2, .3, .14)
+		var tvar := PackedVector2Array([Vector2(x, t), Vector2(x + w * .5, s * .04), Vector2(x + w, t), Vector2(x + w, s * .94), Vector2(x, s * .94)])
+		q.draw_colored_polygon(tvar, b); if ma: q.draw_colored_polygon(PackedVector2Array([Vector2(x, t), Vector2(x + w * .28, s * .15), Vector2(x + w * .72, s * .15), Vector2(x + w, t)]), Color("f3d2a0")); q.draw_rect(Rect2(x + w * .16, t + s * .05, w * .2, s * .5), c.lightened(.35))
+		tvar.append(tvar[0]); q.draw_polyline(tvar, ob, maxf(2.0, s * .045), true))
+	return q
 static func hbox(sep := 16) -> HBoxContainer: var b := HBoxContainer.new(); b.add_theme_constant_override("separation", sep); b.alignment = BoxContainer.ALIGNMENT_CENTER; return b
 static func vbox(sep := 16) -> VBoxContainer: var b := VBoxContainer.new(); b.add_theme_constant_override("separation", sep); b.alignment = BoxContainer.ALIGNMENT_CENTER; return b
 static func key(k: String, s := 58) -> Control:

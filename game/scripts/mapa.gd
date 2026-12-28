@@ -9,6 +9,7 @@ func _init(l: Level, zpet: Callable) -> void:
 	var k := Kresba.new(); k.L = l; k.custom_minimum_size = Vector2(SIR, VYS); v.add_child(k)
 	var tx := "Bílá místa zatím nikdo neprozkoumal."
 	if not l.tajna.is_empty(): tx = "Tajná místa: %d z %d" % [l.nalezena().size(), l.tajna.size()]
+	if l.otevreny: tx = "Pastelky: %d z 8.  %s" % [Barvicka.kolik(), tx]
 	var q := Ui.label(tx, 38, Color(.4, .28, .36)); q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(q); var b := Ui.button("Zpět", zpet); v.add_child(b)
 class Kresba extends Control:
 	var L: Level
@@ -29,6 +30,11 @@ class Kresba extends Control:
 			if not is_instance_valid(t): continue
 			var p := o + Vector2(t.global_position.x, t.global_position.z) * k
 			if t is Stranka and t.visible and L.byl_tu(Vector2i(floori(t.global_position.x), floori(t.global_position.z))): draw_circle(p, 5.0, Color(.72, .25, .16))
+		if L.otevreny: for t in L.things: if is_instance_valid(t) and t is Barvicka: _pastelka(o + Vector2(t.global_position.x, t.global_position.z) * k, Barvicka.barva(t.p.k), Barvicka.mam(t.p.k))
 		for q in L.nalezena(): for t in L.tajna: if t[0] == q: _obr("ui/ikony/tvar_hvezda.png", o + t[1] * k, 46.0)
 		for h in L.hraci: var p := o + Vector2(h.global_position.x, h.global_position.z) * k; draw_circle(p, 15.0, Color.WHITE); draw_circle(p, 11.0, Game.HRAC_C[h.por % 3])
+	## Nalezená pastelka je barevná, ztracená jen obrys: tady někde se má hledat.
+	func _pastelka(p: Vector2, c: Color, ma: bool) -> void:
+		var t := PackedVector2Array(); for q in [Vector2(-9, -10), Vector2(0, -26), Vector2(9, -10), Vector2(9, 24), Vector2(-9, 24)]: t.append(p + q)
+		draw_colored_polygon(t, c if ma else Color(1, 1, 1, .85)); t.append(t[0]); draw_polyline(t, Color(.33, .24, .30), 3.0, true)
 	func _obr(n: String, p: Vector2, s: float) -> void: draw_texture_rect(load("res://" + n), Rect2(p - Vector2(s, s) * .5, Vector2(s, s)), false)

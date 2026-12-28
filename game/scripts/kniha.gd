@@ -9,7 +9,7 @@ var _bk := Control.new()
 var _busy := false
 var _mode := ""
 var _tok := 0
-static var NAMES := {"u61": "Tři tečky", "u62": "Velká honička", "u11": "Na kraji lesa", "u12": "Muchomůrková stezka", "u13": "Perníková chaloupka", "u21": "Leknínová tůň", "u22": "Mlýnský náhon", "u23": "Vodníkův dvůr", "u31": "Dračí brána", "u32": "Krystalový sál", "u33": "Škvárkovo hnízdo", "u41": "Zasněžená pláň", "u42": "Klouzavý labyrint", "u43": "Palác krále Rampoucha", "u51": "Zakletá knihovna", "u52": "Věž s hodinami", "u53": "Inkoustový trůn"}
+static var NAMES := {"u10": "Les osmi pastelek", "u61": "Tři tečky", "u62": "Velká honička", "u11": "Na kraji lesa", "u12": "Muchomůrková stezka", "u13": "Perníková chaloupka", "u21": "Leknínová tůň", "u22": "Mlýnský náhon", "u23": "Vodníkův dvůr", "u31": "Dračí brána", "u32": "Krystalový sál", "u33": "Škvárkovo hnízdo", "u41": "Zasněžená pláň", "u42": "Klouzavý labyrint", "u43": "Palác krále Rampoucha", "u51": "Zakletá knihovna", "u52": "Věž s hodinami", "u53": "Inkoustový trůn"}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; add_child(_ui); Ui.full(_root); _root.theme = Ui.theme(); _ui.add_child(_root)
 	var bg := TextureRect.new(); bg.texture = Mats.tex("drevo"); bg.stretch_mode = TextureRect.STRETCH_TILE; Ui.full(bg); bg.modulate = Color(.52, .34, .27); _root.add_child(bg); var g := TextureRect.new(); var gr := GradientTexture2D.new(); var gg := Gradient.new(); gg.set_color(0, Color(1, .85, .6, .30)); gg.set_color(1, Color(.08, .03, .10, .75)); gr.gradient = gg; gr.fill = GradientTexture2D.FILL_RADIAL; gr.fill_from = Vector2(.5, .42); gr.fill_to = Vector2(1.08, .95); g.texture = gr; Ui.full(g); _root.add_child(g)
@@ -33,7 +33,8 @@ func page() -> void:
 	_clear(); _mode = "strana"; var any := Game.unlocked("u%d1" % (w + 1)); var alldone := range(1, 4).all(func(i): return Game.save.hotovo.has("u%d%d" % [w + 1, i]))
 	_bk.add_child(_pic("svet_%d" % (w + 1), Rect2(80, 190, 770, 620), alldone)); _lab(Game.WORLD_NAMES[w], Rect2(80, 80, 760, 110), 78, Ui.title(), Color(.55, .16, .14)); _lab(Zvuk.text("svet_%d" % (w + 1)), Rect2(110, 805, 710, 130), 33, Ui.font("baloo-2", 600))
 	var y := 92.0; var first: Button = null
-	for i in range(1, 4):
+	if w == 0: first = _les(y)
+	for i in range(1, 4) if w > 0 else []:
 		var id := "u%d%d" % [w + 1, i]; var un := Game.unlocked(id); var done: bool = Game.save.hotovo.has(id); var b := Button.new(); b.position = Vector2(915, y); b.size = Vector2(765, 262); b.disabled = not un; for e in [["normal", "karta"], ["focus", "karta_f"], ["hover", "karta_f"], ["pressed", "karta_f"], ["disabled", "tlac_v"]]: b.add_theme_stylebox_override(e[0], Ui.box(e[1], 36, 16))
 		_bk.add_child(b); b.add_child(_pic(id, Rect2(14, 14, 330, 230), done)); var l := Ui.label("%d.  %s" % [i, NAMES[id]] if un else "?", 37); l.add_theme_constant_override("line_spacing", -14); l.position = Vector2(356, 22); l.size = Vector2(395, 104); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; b.add_child(l)
 		var got: Array = Game.save.pismena.get(id, []); for k in 3: var t := Ui.icon(Zlata.model(id, k), 88); t.position = Vector2(356 + k * 92, 144); t.modulate = Color.WHITE if (k in got or float(k) in got) else Color(.25, .2, .3, .28); b.add_child(t)
@@ -46,6 +47,16 @@ func page() -> void:
 	var ic := Ui.icon("kapka", 62); bar.add_child(ic); bar.add_child(Ui.label(str(Game.save.kapky), 42)); bar.add_child(Ui.icon("pismeno_A", 62)); bar.add_child(Ui.label("%d / 45" % Game.stars(), 42))
 	if first: first.grab_focus()
 	else: pv.grab_focus()
+## První svět je jedna velká mapa: místo tří stránek jedna karta s pastelkami, které už děti našly.
+func _les(y: float) -> Button:
+	var b := Button.new(); b.position = Vector2(915, y); b.size = Vector2(765, 818); for e in [["normal", "karta"], ["focus", "karta_f"], ["hover", "karta_f"], ["pressed", "karta_f"]]: b.add_theme_stylebox_override(e[0], Ui.box(e[1], 36, 16))
+	_bk.add_child(b); b.add_child(_pic("u10", Rect2(18, 18, 729, 430), Game.save.hotovo.has("u13") or Barvicka.kolik() > 0)); var l := Ui.label(NAMES.u10, 52); l.position = Vector2(20, 452); l.size = Vector2(725, 70); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.add_child(l)
+	var i := 0; for k: String in Barvicka.BARVY: var q := Ui.pastelka(Barvicka.barva(k), Barvicka.mam(k), 116); q.position = Vector2(130 + i * 66, 528); b.add_child(q); i += 1
+	i = 0
+	for id in ["u11", "u12", "u13"]:
+		var got: Array = Game.save.pismena.get(id, []); for k in 3: var t := Ui.icon(Zlata.model(id, k), 72); t.position = Vector2(20 + i * 246 + k * 76, 676); t.modulate = Color.WHITE if (k in got or float(k) in got) else Color(.25, .2, .3, .28); b.add_child(t)
+		i += 1
+	b.focus_entered.connect(func(): Zvuk.play("menu_pohyb", 1, -6); Ui.wiggle(b)); b.mouse_entered.connect(b.grab_focus); b.pressed.connect(func(): if not _busy: Zvuk.play("menu_ok"); Main.I.play("u10")); return b
 func turn(d: int) -> void:
 	if _busy or w + d < 0 or w + d > 4: return
 	_busy = true; w += d; Zvuk.play("stranka"); var fl := ColorRect.new(); fl.color = Color(.97, .92, .80); fl.size = Vector2(840, 1000); fl.position = Vector2(880 if d > 0 else 40, 50); fl.pivot_offset = Vector2(0 if d > 0 else 840, 0); _bk.add_child(fl); fl.scale.x = 0.0 if d < 0 else 1.0
@@ -75,11 +86,23 @@ func story(ids: Array, done: Callable) -> void:
 	Zvuk.hush(); done.call()
 ## Závěr kapitoly: obrázek světa se vybarví před očima, přibudou tři dokončené stránky a vypravěč otiskne své oblíbené slovo.
 ## Slovo KONEC ho prozrazuje (viz 5-3). Ve čtvrté kapitole mu ho Kaňkal škrtne.
+## Závěr prvního světa: obrázek lesa, nalezené pastelky a zlaté slabiky.
+func _les_zaver() -> Array:
+	var st := []; var y := [70.0, 420.0, 560.0]
+	for i in 3: var r := Control.new(); r.position = Vector2(935, y[i]); r.size = Vector2(730, [330, 120, 90][i]); r.pivot_offset = r.size * .5; r.scale = Vector2.ZERO; _bk.add_child(r); st.append(r)
+	st[0].add_child(_pic("u10", Rect2(90, 0, 550, 330), true)); var i := 0
+	for k: String in Barvicka.BARVY: var q := Ui.pastelka(Barvicka.barva(k), Barvicka.mam(k), 116); q.position = Vector2(112 + i * 66, 0); st[1].add_child(q); i += 1
+	i = 0
+	for id in ["u11", "u12", "u13"]:
+		var got: Array = Game.save.pismena.get(id, []); for q in 3: var t := Ui.icon(Zlata.model(id, q), 72); t.position = Vector2(i * 246 + q * 76, 0); t.modulate = Color.WHITE if (q in got or float(q) in got) else Color(.25, .2, .3, .28); st[2].add_child(t)
+		i += 1
+	return st
 func kapitola() -> void:
 	_mode = "kapitola"; _clear(); var tk := _tok; Zvuk.music("vitezstvi"); Zvuk.play("stranka"); var v := "kap_%d" % (w + 1)
 	var pic := _pic("svet_%d" % (w + 1), Rect2(80, 220, 770, 620), false); _bk.add_child(pic); var ma: ShaderMaterial = pic.material; _lab(Game.WORLD_NAMES[w], Rect2(80, 90, 760, 110), 78, Ui.title(), Color(.55, .16, .14))
 	var y := 96.0; var st := []
-	for i in range(1, 4):
+	if w == 0: st = _les_zaver()
+	for i in range(1, 4) if w > 0 else []:
 		var id := "u%d%d" % [w + 1, i]; var r := Control.new(); r.position = Vector2(935, y); r.size = Vector2(730, 190); r.pivot_offset = Vector2(150, 95); r.scale = Vector2.ZERO; _bk.add_child(r); r.add_child(_pic(id, Rect2(0, 0, 280, 186), true)); var l := Ui.label(NAMES[id], 40); l.position = Vector2(300, 0); l.size = Vector2(430, 100); l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.add_child(l)
 		var got: Array = Game.save.pismena.get(id, [])
 		for q in 3: var t := Ui.icon(Zlata.model(id, q), 74); t.position = Vector2(300 + q * 80, 104); t.modulate = Color.WHITE if (q in got or float(q) in got) else Color(.25, .2, .3, .28); r.add_child(t)

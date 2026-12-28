@@ -1998,5 +1998,69 @@
  "tajne_1": {
   "kdo": "jiskra",
   "text": "Tajné místo! Mapa v přestávce ukáže, kde ještě nikdo nebyl."
+ },
+ "les_start": {
+  "kdo": "jiskra",
+  "text": "To je paseka! Odsud můžeme jít, kam chceme. V lese se ztratilo osm pastelek."
+ },
+ "les_pastelka": {
+  "kdo": "jiskra",
+  "text": "Pastelka! Kus lesa má zase svou barvu."
+ },
+ "les_dost": {
+  "kdo": "jiskra",
+  "text": "Pastelek už je dost! Patří do stojanu u cesty na sever."
+ },
+ "les_vse": {
+  "kdo": "jiskra",
+  "text": "Všech osm pastelek! Celý les má své barvy."
+ },
+ "les_brana": {
+  "kdo": "jiskra",
+  "text": "Do stojanu patří pastelky. Až jich bude dost, brána se otevře."
+ },
+ "les_kankoviste": {
+  "kdo": "jiskra",
+  "text": "Z převrženého kalamáře vylézají kaňky. Obarvená kaňka se bude hodit!"
+ },
+ "les_mrkev": {
+  "kdo": "jiskra",
+  "text": "Skála je vysoká. Co kdybychom k ní donesli červenou kaňku a skočili na ni?"
+ },
+ "les_ostrov": {
+  "kdo": "jiskra",
+  "text": "Na ostrov je to daleko. Fialová kaňka by nás kousek svezla."
+ },
+ "les_vyska": {
+  "kdo": "jiskra",
+  "text": "Nahoru na skálu vynese modrá kaňka. Nebo tam pro nás zaletí sova!"
+ },
+ "les_trni": {
+  "kdo": "jiskra",
+  "text": "Trní nás nepustí. Spálí ho oranžová kaňka. Nebo zkusíme změnit slovo rosa."
+ },
+ "les_nora": {
+  "kdo": "jiskra",
+  "text": "Zajíc vyhrabal noru! Kampak asi vede?"
+ },
+ "kan_poloz": {
+  "kdo": "jiskra",
+  "text": "Kaňku teď neseme. Postavíme ji tam, kde nám pomůže."
+ },
+ "misto_kdo": {
+  "kdo": "jiskra",
+  "text": "Tady pomůže kamarád z obrázku. Čeká na pasece u ohně."
+ },
+ "misto_nikdo": {
+  "kdo": "jiskra",
+  "text": "Tady pomůže někdo, koho ještě neznáme. Vrátíme se sem později."
+ },
+ "tabor_2": {
+  "kdo": "jiskra",
+  "text": "Vybrat si můžeme, kdo půjde s námi. Ostatní počkají u ohně."
+ },
+ "les_zajic": {
+  "kdo": "zajic",
+  "text": "Kapsa! Mrkev drží a nikam nepadá. A podívejte, co v ní ještě bylo!"
  }
 }

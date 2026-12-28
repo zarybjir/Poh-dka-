@@ -437,7 +437,7 @@ func _nearest(f: Callable, r: float) -> Vec:
 		if not is_instance_valid(t) or not t.enabled: continue
 		var d: Vector3 = t.global_position - global_position
 		if absf(d.y) > 1.6: continue
-		d.y = 0; var l := d.length() - t.reach - maxf(0, d.normalized().dot(dir)) * .3
+		d.y = 0; var l := d.length() - t.reach - maxf(0, d.normalized().dot(dir)) * .3 + (.7 if t is Kamarad else 0.0)      # co se dá udělat jinak, má před zvednutím kaňky přednost
 		if l < bd and f.call(t): bd = l; best = t
 	return best
 ## Základní barva, kterou hráč nese: vybraná, nebo jiná, co má v paletě.
@@ -549,7 +549,7 @@ func _let(dt: float) -> void:
 	if _za_t > doba and (_za.is_on_floor() or _za_t > doba + 4.0): var s := _za.global_position; var s2 := _za.safe; _za = null; _z_bubliny(_za_plne); global_position = s + Vector3.UP * .35; safe = s if L.safe_at(s) else s2; reset_physics_interpolation()
 func _do_bubliny(kam := safe) -> void:
 	if nosic: nosic = null; process_physics_priority = 0
-	dead = true; skl = 0.0; dlouhy = false; odraz = 0; _kam = null; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.enabled = true; h.global_position = kam
+	dead = true; skl = 0.0; dlouhy = false; odraz = 0; _kam = null; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.enabled = true; h.global_position = kam; if h is Kamarad: h._postav()
 	_bub.visible = true; rig.pose = "bublina"; rig.visible = true; _col.disabled = true; Zvuk.play("navrat")
 func _z_bubliny(plne: bool) -> void:
 	_bub.visible = false; dead = false; _col.disabled = false; inv = 1.5; velocity = Vector3.ZERO; _vy = 0; Zvuk.play("prasknuti"); if plne: hearts = max_hearts

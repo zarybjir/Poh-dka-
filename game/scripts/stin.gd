@@ -16,6 +16,8 @@ func _physics_process(_dt: float) -> void:
 		if h.dead: if not _bd.get(h, false): bubliny += 1
 		_bd[h] = h.dead; var i: int = _i.get(h, 0); var s: Dictionary = h.vst.sim
 		if _uk.has(h) and not h.dead: _ukol(h, s); continue
+		if i < _st.size() and h.global_position.distance_to(_st[i][0]) > 5.0:      # noře nebo dveře přenesly všechny: stopu chytí tam, kde je mu nejblíž
+			var b := 1e9; for k in range(maxi(0, _st.size() - 200), _st.size()): var l: float = _st[k][0].distance_to(h.global_position); if l < b: b = l; i = k
 		if h.dead: _i[h] = maxi(0, _st.size() - 2); s.smer = Vector2.ZERO; s.skok = false; continue
 		var odstup: int = 6 + h.por * 4
 		while i < _st.size() - odstup and Vector2(_st[i][0].x - h.global_position.x, _st[i][0].z - h.global_position.z).length() < .45: i += 1
