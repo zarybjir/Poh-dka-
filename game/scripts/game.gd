@@ -96,16 +96,10 @@ func tuk(a: String) -> void:
 	Input.action_press(a); await get_tree().process_frame; await get_tree().process_frame; Input.action_release(a)
 func _udalost(a: String) -> void:
 	for je in [true, false]: var e := InputEventAction.new(); e.action = a; e.pressed = je; Input.parse_input_event(e); await get_tree().process_frame
-## Uloží postup a skončí. Na Windows hra při běžném zavírání padala (poškozená paměť), proto se nejdřív uvolní scéna a sdílené modely.
+## Uloží postup a skončí. Godot 4.7.1 na Windows při úklidu po 1-1 a titulku spadne (zkouška 28. 12. 2026), proto se tam proces po uložení ukončí rovnou.
 func konec(kod := 0) -> void:
-	store(); var zp: String = args.get("konec", "vse")
-	if zp != "hned":
-		var m := Main.I; if is_instance_valid(m) and m and m.cur: Hra.L = null; m.cur.queue_free(); m.cur = null
-		for i in 4: await get_tree().process_frame
-	if zp in ["vse", "zabit"]:
-		for d: Dictionary in [Mats._m, Mats._scn, Mats._mm, Fx._g, Fx._pm, Ui._f, Mekky._gm]: d.clear()
-		Fx._kor = null; Mekky._val = null; Sala._mt = null; Nitky._m = null; Stuha._m = null; await get_tree().process_frame
-	if zp == "zabit": OS.kill(OS.get_process_id())
+	store()
+	if OS.get_name() == "Windows": OS.kill(OS.get_process_id())
 	get_tree().quit(kod)
 ## Systémové gesto Zpět a odchod z aplikace.
 func _notification(co: int) -> void:

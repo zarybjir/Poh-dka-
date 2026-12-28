@@ -8,6 +8,7 @@ function Spust([string]$Jmeno, [string[]]$Arg, [int]$Limit) {
   $p = Start-Process $E -ArgumentList (@("--log-file", $L) + $Arg) -PassThru -RedirectStandardOutput "$D\$Jmeno.out.txt" -RedirectStandardError "$D\$Jmeno.err.txt"; $null = $p.Handle
   if ($p.WaitForExit($Limit * 1000)) { $kod = $p.ExitCode } else { $kod = "nestihlo se za $Limit s"; Stop-Process -Id $p.Id -Force }
   Write-Host ("== {0}: kód {1}, {2:n0} s" -f $Jmeno, $kod, ((Get-Date) - $t).TotalSeconds)
+  $script:kod = $kod
   foreach ($f in $L, "$D\$Jmeno.err.txt") {
     if (-not (Test-Path $f)) { Write-Host "  chybí $f"; continue }
     $r = @(Get-Content $f -Encoding utf8); Write-Host "  $(Split-Path $f -Leaf): $($r.Count) řádků"
@@ -34,17 +35,17 @@ function Pad([string]$Jmeno, [string[]]$Arg) {
   Get-Content "$D\$Jmeno.cdb.txt" -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch "^ModLoad|^\*\*\*|^$" } | Select-Object -First 160 | ForEach-Object { Write-Host "  @ $_" }
 }
 $chyba = 0
-$pokus = @{}      # dočasné porovnání způsobů ukončení
-foreach ($q in "u11 hned", "u11 scena", "u11 vse", "u11 zabit", "u13 hned", "u21 hned", "u31 hned", "u41 hned") { $u, $k = $q -split " "; $x = Start-Process $E -ArgumentList @("--headless", "--fixed-fps", "60", "--", "--bot=$u", "--obtiznost=0", "--limit=700", "--konec=$k") -PassThru -RedirectStandardOutput "$D\p_$u$k.txt" -RedirectStandardError "$D\e_$u$k.txt"; $null = $x.Handle; $pokus[$q] = $x }
-$x = Start-Process $E -ArgumentList @("--headless", "--fixed-fps", "60", "--quit-after", "200") -PassThru; $null = $x.Handle; $pokus["titul"] = $x
-$x = Start-Process $E -ArgumentList @("--headless", "--fixed-fps", "60", "--quit-after", "2") -PassThru; $null = $x.Handle; $pokus["start"] = $x
-foreach ($q in $pokus.Keys) { if (-not $pokus[$q].WaitForExit(200000)) { Stop-Process -Id $pokus[$q].Id -Force }; Write-Host "POKUS $q kód $($pokus[$q].ExitCode)" }
-Pad "pad" @("--headless", "--fixed-fps", "60", "--", "--bot=u11", "--obtiznost=0", "--limit=700", "--konec=hned")
 foreach ($u in "u11", "u12") {
   Spust "bot_$u" @("--headless", "--fixed-fps", "60", "--", "--bot=$u", "--obtiznost=0", "--limit=700") 300
-  if (-not (Select-String -Path "$D\bot_$u.log" -Pattern "VYSLEDEK $u .* OK " -Quiet -ErrorAction SilentlyContinue)) { Write-Host "CHYBA: $u automat neprošel"; $chyba = 1; Pad "bot_$u" @("--headless", "--fixed-fps", "60", "--", "--bot=$u", "--obtiznost=0", "--limit=700") }
+  if (-not (Select-String -Path "$D\bot_$u.log" -Pattern "VYSLEDEK $u .* OK " -Quiet -ErrorAction SilentlyContinue) -or $kod -ne 0) { Write-Host "CHYBA: $u automat neprošel nebo hra spadla"; $chyba = 1; Pad "bot_$u" @("--headless", "--fixed-fps", "60", "--", "--bot=$u", "--obtiznost=0", "--limit=700") }
 }
-Spust "titul" @("--windowed", "--resolution", "960x600", "--", "--obrazovka=titul", "--snimek=$D\titul.png") 400
-Spust "uroven" @("--windowed", "--resolution", "960x600", "--", "--uroven=u12", "--mista=46:-7", "--barva=1", "--snimek=$D\uroven.png") 600
+Spust "titul" @("--windowed", "--resolution", "960x600", "--", "--obrazovka=titul", "--snimek=$D\titul.png") 400; if ($kod -ne 0) { Write-Host "CHYBA: titul skončil s kódem $kod"; $chyba = 1 }
+Spust "uroven" @("--windowed", "--resolution", "960x600", "--", "--uroven=u12", "--mista=46:-7", "--barva=1", "--snimek=$D\uroven.png") 600; if ($kod -ne 0) { Write-Host "CHYBA: uroven skončil s kódem $kod"; $chyba = 1 }
+# Zavření okna křížkem jako u hráče: hra se uloží a skončí bez pádu.
+$p = Start-Process $E -ArgumentList @("--windowed", "--resolution", "960x600", "--log-file", "$D\okno.log") -PassThru; $null = $p.Handle
+for ($i = 0; $i -lt 60 -and $p.MainWindowHandle -eq 0 -and -not $p.HasExited; $i++) { Start-Sleep 1; $p.Refresh() }
+Start-Sleep 30; $zavreno = $p.CloseMainWindow(); $konec = $p.WaitForExit(60000); $ulozeno = @(Get-ChildItem "$env:APPDATA\ztracene-barvy" -Filter *.json -ErrorAction SilentlyContinue).Name -join " "
+if ($konec) { $kod = $p.ExitCode } else { $kod = "neskončila"; Stop-Process -Id $p.Id -Force }
+Write-Host "== okno: zavřeno $zavreno, kód $kod, uloženo: $ulozeno"; if ($kod -ne 0 -or -not $ulozeno) { Write-Host "CHYBA: zavření okna"; $chyba = 1; Get-Content "$D\okno.log" -Encoding utf8 | Select-Object -Last 20 | ForEach-Object { Write-Host "    | $_" } }
 foreach ($s in "titul", "uroven") { if (-not (Test-Path "$D\$s.png")) { Write-Host "CHYBA: chybí snímek $s"; $chyba = 1; continue }; $n = Popis "$D\$s.png"; if ($n -lt 60) { Write-Host "CHYBA: snímek $s je skoro jednobarevný ($n)"; $chyba = 1 } }
 exit $chyba
