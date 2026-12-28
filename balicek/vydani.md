@@ -17,7 +17,7 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
-- **Skutečné skalní stěny.** Největší stěny ve všech horských oblastech jsou nově prostorové podle leteckého měření: rampy, komíny, pilíře i převisy severní stěny Eigeru, El Capitan s hranou Nose, Half Dome, kaňon Zion, stěny Geirangerfjordu a Dachstein. U Eigeru sedí i tmavé stékance a žíly.
+- **Skutečné skalní stěny.** Největší stěny ve všech horských oblastech jsou nově prostorové podle leteckého měření: rampy, komíny, pilíře i převisy severní stěny Eigeru, El Capitan s hranou Nose, Half Dome, kaňon Zion, stěny Geirangerfjordu a Dachstein. Eiger, El Capitan a Half Dome jsou z laserového měření, sedí u nich i jednotlivé trhliny, tmavé stékance a žíly.
 - **Yosemite.** Nová oblast v Kalifornii: kilometrová stěna El Capitan, Half Dome, Clouds Rest, kaňon Tenaya a přes dvacet vodopádů vedených podle skutečných toků. Přistát se dá na louce přímo pod El Capitanem.
 - **Fitz Roy a Cerro Torre.** Nová oblast v argentinské Patagonii: žulové věže vymodelované podle fotografií nad ledovci, horská jezera, bukové lesy a městečko El Chaltén.
 - V obou oblastech je volný let, vlny protivníků, bitvy, tažení a denní výzva. Přibyl oddíl **Žulové stěny** s pěti misemi, čtyři časovky a dvě přistání.

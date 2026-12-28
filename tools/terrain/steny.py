@@ -215,14 +215,16 @@ def sit(r, okno=None):
 def pevne(fs, l):
     """triangles of one level that hang on to the ground: a wall always reaches the rim of the footprint somewhere, a piece that does not is a crown of a tree, a floating flake or a hollow inside"""
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
-    n0 = 0; A = []; B = []; K = {}; X = []; I = []; O = []; rim = []
+    n0 = 0; A = []; B = []; K = {}; X = []; I = []; O = []; rim = []; VV = []
     for p in fs:
         d = np.load(p)
         if f'v{l}' not in d: continue
         v, f = d[f'v{l}'], d[f'f{l}']; b = int(os.path.basename(p)[:5]); x = v[:, 0] - ((b % NB) * BLK - SIZ); z = v[:, 2] - ((b // NB) * BLK - SIZ); m = [2., 3., 5., 9.][l]; q = np.nonzero(np.minimum(np.minimum(x, BLK - x), np.minimum(z, BLK - z)) < m)[0]
-        A += [f[:, 0] + n0, f[:, 1] + n0]; B += [f[:, 1] + n0, f[:, 2] + n0]; X.append(v[q]); I.append(q + n0); O.append(np.full(len(q), b)); rim.append(d[f'e{l}'] < .1); K[p] = (n0, len(v)); n0 += len(v)
+        A += [f[:, 0] + n0, f[:, 1] + n0]; B += [f[:, 1] + n0, f[:, 2] + n0]; X.append(v[q]); I.append(q + n0); O.append(np.full(len(q), b)); rim.append(d[f'e{l}'] < .1); VV.append(v); K[p] = (n0, len(v)); n0 += len(v)
     X, I, O = map(np.concatenate, (X, I, O)); t = cKDTree(X); pr = t.query_pairs([1.6, 2.6, 5., 10.][l], output_type='ndarray'); pr = pr[O[pr[:, 0]] != O[pr[:, 1]]]
-    a = np.concatenate(A + [I[pr[:, 0]]]); b = np.concatenate(B + [I[pr[:, 1]]]); n, lab = cc(coo_matrix((np.ones(len(a), np.int8), (a, b)), (n0, n0)), False); ok = np.zeros(n, bool); ok[lab[np.concatenate(rim)]] = True; ok |= np.bincount(lab, minlength=n) > .05 * n0; ok = ok[lab]
+    a = np.concatenate(A + [I[pr[:, 0]]]); b = np.concatenate(B + [I[pr[:, 1]]]); n, lab = cc(coo_matrix((np.ones(len(a), np.int8), (a, b)), (n0, n0)), False); ok = np.zeros(n, bool); ok[lab[np.concatenate(rim)]] = True; o = np.argsort(lab, kind='stable'); st = np.searchsorted(lab[o], np.arange(n)); W = np.concatenate(VV)[o]
+    ok |= (np.maximum.reduceat(W, st) - np.minimum.reduceat(W, st)).max(1) > 100.     # a plate that big is a part of the wall cut off by a gap in the survey
+    ok = ok[lab]
     return {p: ok[i:i + k] for p, (i, k) in K.items()}
 
 def balik(r):
