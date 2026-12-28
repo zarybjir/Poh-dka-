@@ -1,5 +1,5 @@
 # Stav prací
-Stav: hra je vydaná (naposledy 2026-12-28, oprava sekání). Hotové, ale nevydané: první svět jako jedna otevřená mapa `u10`, kaňka jako nářadí, dovednosti postav. Vydat až po souhlasu uživatele. Chybí nahrávky: 11 vět postav a 16 vět lesa (do té doby jen titulek).
+Stav: hra je vydaná (naposledy 2026-12-28, verze 202612282317): první svět jako jedna otevřená mapa `u10`, kaňka jako nářadí, dovednosti postav. Chybí nahrávky: 11 vět postav a 16 vět lesa (do té doby jen titulek).
 
 ## Proměna vzhledu (rozhodnutí)
 Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, příze, pletenina, šála podle barvy hráče. Kaňky = mokrý lesklý inkoust.
