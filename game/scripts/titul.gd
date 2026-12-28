@@ -32,7 +32,7 @@ func main() -> void:
 	var v := Ui.vbox(18); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_top = 40; v.offset_bottom = -50; v.alignment = BoxContainer.ALIGNMENT_BEGIN; _root.add_child(v); _logo(v); var sp := Control.new(); sp.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(sp)
 	var h := Ui.hbox(26); v.add_child(h); var has: bool = Game.save.hotovo.size() > 0 or Game.save.uvod
 	h.add_child(Ui.button("Pokračovat" if has else "Hrát", func(): _go(has), 54)); if has: h.add_child(Ui.button("Od začátku", _ask_new))
-	h.add_child(Ui.button("Ovládání", func(): _swap(Hud.controls(main)))); h.add_child(Ui.button("Nastavení", func(): _swap(Ui.settings(main)))); h.add_child(Ui.button("Zdroje", _credits)); h.add_child(Ui.button("Konec", func(): Game.store(); get_tree().quit()))
+	h.add_child(Ui.button("Ovládání", func(): _swap(Hud.controls(main)))); h.add_child(Ui.button("Nastavení", func(): _swap(Ui.settings(main)))); h.add_child(Ui.button("Zdroje", _credits)); h.add_child(Ui.button("Konec", func(): Game.konec()))
 	var ve := Ui.label("", 24, Color(1, 1, 1, .85), Ui.font("baloo-2", 600)); ve.name = "verze"; ve.add_theme_color_override("font_outline_color", Ui.INK); ve.add_theme_constant_override("outline_size", 8); ve.add_theme_constant_override("line_spacing", -8); _root.add_child(ve); ve.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT); ve.grow_vertical = Control.GROW_DIRECTION_BEGIN; ve.offset_left = 30; ve.offset_bottom = -20; ve.text = Aktualizace.radek()
 	await get_tree().process_frame; Ui.focus_first(h)
 func _go(has: bool) -> void:

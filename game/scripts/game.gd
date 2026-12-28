@@ -40,6 +40,7 @@ func _enter_tree() -> void:
 		var kv := a.trim_prefix("--").split("=", true, 1); args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	test = args.has("bot") or args.has("snimek"); mobil = OS.has_feature("mobile") or args.has("mobil")
 	if mobil: set_.kvalita = 0; pad = false; posledni = "dotyk"; get_tree().quit_on_go_back = false
+	get_tree().auto_accept_quit = false
 	load_all(); _inputs()
 	hraci = [{"h": save.hrdina, "d": "vse" if test else jeden()}]
 	for i in int(args.get("hraci", "1")) - 1: hraci.append({"h": DETI.filter(func(q): return not hraci.any(func(w): return w.h == q))[0], "d": "sim"})
@@ -95,8 +96,20 @@ func tuk(a: String) -> void:
 	Input.action_press(a); await get_tree().process_frame; await get_tree().process_frame; Input.action_release(a)
 func _udalost(a: String) -> void:
 	for je in [true, false]: var e := InputEventAction.new(); e.action = a; e.pressed = je; Input.parse_input_event(e); await get_tree().process_frame
+## Uloží postup a skončí. Na Windows hra při běžném zavírání padala (poškozená paměť), proto se nejdřív uvolní scéna a sdílené modely.
+func konec(kod := 0) -> void:
+	store(); var zp: String = args.get("konec", "vse")
+	if zp != "hned":
+		var m := Main.I; if is_instance_valid(m) and m and m.cur: Hra.L = null; m.cur.queue_free(); m.cur = null
+		for i in 4: await get_tree().process_frame
+	if zp in ["vse", "zabit"]:
+		for d: Dictionary in [Mats._m, Mats._scn, Mats._mm, Fx._g, Fx._pm, Ui._f, Mekky._gm]: d.clear()
+		Fx._kor = null; Mekky._val = null; Sala._mt = null; Nitky._m = null; Stuha._m = null; await get_tree().process_frame
+	if zp == "zabit": OS.kill(OS.get_process_id())
+	get_tree().quit(kod)
 ## Systémové gesto Zpět a odchod z aplikace.
 func _notification(co: int) -> void:
+	if co == NOTIFICATION_WM_CLOSE_REQUEST: konec(); return
 	if co == NOTIFICATION_WM_GO_BACK_REQUEST: _udalost("pauza" if is_instance_valid(Hra.L) and Hra.L else "ui_cancel")
 	elif co == NOTIFICATION_APPLICATION_PAUSED: store(); if is_instance_valid(Hra.L) and Hra.L and Hra.L.hud and Hra.L.ready_ and not Hra.L.finished and not Hra.L.talking and not get_tree().paused: Hra.L.hud.pause()
 func _scale(s: float) -> void:

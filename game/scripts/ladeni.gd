@@ -72,7 +72,7 @@ static func _bot(m: Main, l: Level) -> void:
 	while not l.finished and b.fail == "" and l.time < lim: await m.get_tree().physics_frame
 	if za: za.vypis()
 	b.release(); if l.has_node("stin"): print("VYSLEDEK hracu=%d bublin=%d preneseno=%d neseni=%d" % [l.hraci.size(), l.get_node("stin").bubliny, b.preneseno, l.get_node("stin").neseni])
-	print("VYSLEDEK %s obtiznost=%d %s cas=%.0f s pady=%d zasahy=%d dobito=%d pismena=%d kapky=%d/%d skutecny=%.0f s %s" % [l.id, Game.diff, "OK" if l.finished else "CHYBA", l.time, l.player.falls, l.player.hits, b.dobito, l.letters.size(), l.drops_n, l.drops_all, (Time.get_ticks_msec() - t0) / 1000.0, b.fail]); m.get_tree().quit(0 if l.finished else 1)
+	print("VYSLEDEK %s obtiznost=%d %s cas=%.0f s pady=%d zasahy=%d dobito=%d pismena=%d kapky=%d/%d skutecny=%.0f s %s" % [l.id, Game.diff, "OK" if l.finished else "CHYBA", l.time, l.player.falls, l.player.hits, b.dobito, l.letters.size(), l.drops_n, l.drops_all, (Time.get_ticks_msec() - t0) / 1000.0, b.fail]); Game.konec(0 if l.finished else 1)
 static func _shots(m: Main, l: Level) -> void:
 	var i := 0; var od := float(Game.args.get("od", "0")); var do_ := float(Game.args.get("do", "9999"))
 	while is_instance_valid(l):
@@ -249,7 +249,7 @@ static func screen(m: Main) -> void:
 		"nastaveni": k = Titul.new(); var c := CanvasLayer.new(); c.layer = 50; m.add_child(c); c.add_child(Ui.settings(func(): return))
 		"uvod": k = Kniha.new(); k.start_ = "uvod"
 		_: Game.save.zaver = Game.args.has("zaver_po"); k = Titul.new()
-	m.swap(k); await m.get_tree().create_timer(float(Game.args.get("cas", "1.5"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek); m.get_tree().quit()
+	m.swap(k); await m.get_tree().create_timer(float(Game.args.get("cas", "1.5"))).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek); Game.konec()
 ## Kamera: ukázka brány nesmí přerušit rozhovor, páčka mimo střed nesmí obraz držet stranou.
 ## Co se dřív dalo zaseknout nebo ztratit: věc puštěná do propasti, scéna uprostřed skoku, výběr po pauze, poškozený postup.
 static func _zachrana(m: Main) -> void:

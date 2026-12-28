@@ -34,6 +34,12 @@ function Pad([string]$Jmeno, [string[]]$Arg) {
   Get-Content "$D\$Jmeno.cdb.txt" -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch "^ModLoad|^\*\*\*|^$" } | Select-Object -First 160 | ForEach-Object { Write-Host "  @ $_" }
 }
 $chyba = 0
+$pokus = @{}      # dočasné porovnání způsobů ukončení
+foreach ($q in "u11 hned", "u11 scena", "u11 vse", "u11 zabit", "u13 hned", "u21 hned", "u31 hned", "u41 hned") { $u, $k = $q -split " "; $x = Start-Process $E -ArgumentList @("--headless", "--fixed-fps", "60", "--", "--bot=$u", "--obtiznost=0", "--limit=700", "--konec=$k") -PassThru -RedirectStandardOutput "$D\p_$u$k.txt" -RedirectStandardError "$D\e_$u$k.txt"; $null = $x.Handle; $pokus[$q] = $x }
+$x = Start-Process $E -ArgumentList @("--headless", "--fixed-fps", "60", "--quit-after", "200") -PassThru; $null = $x.Handle; $pokus["titul"] = $x
+$x = Start-Process $E -ArgumentList @("--headless", "--fixed-fps", "60", "--quit-after", "2") -PassThru; $null = $x.Handle; $pokus["start"] = $x
+foreach ($q in $pokus.Keys) { if (-not $pokus[$q].WaitForExit(200000)) { Stop-Process -Id $pokus[$q].Id -Force }; Write-Host "POKUS $q kód $($pokus[$q].ExitCode)" }
+Pad "pad" @("--headless", "--fixed-fps", "60", "--", "--bot=u11", "--obtiznost=0", "--limit=700", "--konec=hned")
 foreach ($u in "u11", "u12") {
   Spust "bot_$u" @("--headless", "--fixed-fps", "60", "--", "--bot=$u", "--obtiznost=0", "--limit=700") 300
   if (-not (Select-String -Path "$D\bot_$u.log" -Pattern "VYSLEDEK $u .* OK " -Quiet -ErrorAction SilentlyContinue)) { Write-Host "CHYBA: $u automat neprošel"; $chyba = 1; Pad "bot_$u" @("--headless", "--fixed-fps", "60", "--", "--bot=$u", "--obtiznost=0", "--limit=700") }
