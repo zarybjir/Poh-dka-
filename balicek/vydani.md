@@ -1,6 +1,6 @@
 **Ztracené barvy** je pohádková 3D plošinovka s hádankami pro děti od 6 let, s mladším sourozencem i od 3, pro jednoho až tři hráče u jedné obrazovky. Skřítek Kaňkal rozlil v knize pohádek inkoust a barvy zmizely. Anička, Kubík a Lucinka je vracejí kouzelným štětcem.
 
-5 světů, každý z jiné hmoty (dort, porcelán, škrabací obrázek, peřiny, knihy), a v každém se hraje jinak: po želé se skáče stále výš, porcelán praská a je třeba přeběhnout, cesta tmou se vyškrábe štětcem, po peřinách se klouže po břiše a listy knih se otáčejí s každým skokem. Postavám chybí věci, které jim někdo z příběhu vyškrtl: děti je najdou na kresbě a samy dokreslí. Mezi hádankami čeká šestnáct her ze dvorka, které Vypravěč z knihy vyškrtl: slepá bába, škatulata, samá voda, čáp ztratil čepičku, koulovačka a další. 15 úrovní, 5 soubojů s bossy, tajné stránky, bonusy a 4 obtížnosti. Každé dítě má svou.
+5 světů, každý z jiné hmoty (dort, porcelán, škrabací obrázek, peřiny, knihy), a v každém se hraje jinak: po želé se skáče stále výš, porcelán praská a je třeba přeběhnout, cesta tmou se vyškrábe štětcem, po peřinách se klouže po břiše a listy knih se otáčejí s každým skokem. Postavám chybí věci, které jim někdo z příběhu vyškrtl: děti je najdou na kresbě a samy dokreslí. Mezi hádankami čeká šestnáct her ze dvorka, které Vypravěč z knihy vyškrtl: slepá bába, škatulata, samá voda, čáp ztratil čepičku, koulovačka a další. 15 úrovní, 5 soubojů s bossy, tajná místa, krámek se zvířátky a 4 obtížnosti. Každé dítě má svou.
 
 ## Instalace (SteamOS, Lenovo Legion Go S, Steam Deck, jiný Linux x86_64)
 V režimu plochy otevřít Konsole a vložit:
@@ -15,6 +15,14 @@ Skript hru nainstaluje do `~/Games/ztracene-barvy` a přidá ji do Steamu mezi h
 Hra se aktualizuje sama. Po spuštění zjistí na pozadí novou verzi, stáhne ji (asi 140 MB) a použije ji při příštím spuštění. Kdyby se nová verze nespustila, vrátí se předchozí. Vypnout to lze v Nastavení → Automatické aktualizace.
 
 Verze vydané před 25. 12. 2026 to ještě neumějí, je potřeba je jednou znovu nainstalovat příkazem výše.
+
+## Windows
+Pro 64bitový Windows 10 a 11 a grafickou kartu s Vulkanem nebo DirectX 12.
+
+1. Dole na této stránce stáhnout `ztracene-barvy-windows.zip` (asi 170 MB) a rozbalit ho.
+2. Spustit `ztracene-barvy.exe`. Hra není podepsaná, Windows proto může zobrazit modré okno „Systém Windows ochránil váš počítač“. Pokračuje se přes „Další informace“ a „Přesto spustit“.
+
+Nic se neinstaluje. Nová verze se stáhne a rozbalí přes starou, postup zůstane. Automatické aktualizace se Windows netýkají.
 
 ## Ovládání
 | | Ovladač | Klávesnice |
@@ -53,4 +61,4 @@ Pro telefon nebo tablet se 64bitovým Androidem 7 a novějším a s Vulkanem. Je
 Obraz je proti Linuxu zjednodušený: méně rostlin, hrubší modely, bez zrcadlení ve vodě. Hra si sama snižuje rozlišení, když nestíhá. Naměřený počet snímků za sekundu je dole v okně Přestávka. Laděná je zatím hlavně první úroveň, další jdou hrát také. Automatické aktualizace se Androidu netýkají, nová verze se nainstaluje přes starou a postup zůstane. Kdyby ji telefon odmítl, je potřeba starou nejdřív odebrat a postup se tím smaže.
 
 ## Co není vyzkoušené
-Hra zatím neběžela na skutečném Legion Go S. Plynulost, ovladač a zvuk jsou ověřené jen na počítači bez grafické karty. Zrychlené spouštění pro Android zatím nebylo vyzkoušené na telefonu. Plynulosti pomůže Nastavení → Obraz → úsporný.
+Hra zatím neběžela na skutečném Legion Go S. Plynulost, ovladač a zvuk jsou ověřené jen na počítači bez grafické karty, a to platí i pro Windows. Zrychlené spouštění pro Android zatím nebylo vyzkoušené na telefonu. Plynulosti pomůže Nastavení → Obraz → úsporný.

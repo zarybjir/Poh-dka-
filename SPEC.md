@@ -18,6 +18,9 @@ Každá postava visí na nitkách role, kterou jí Vypravěč napsal. Děti ji v
 - Barvy se sbírají na paletu: červená, modrá, žlutá, od každé nejvýš 3 dávky. Tlačítko palety (Q, LB i RB, na dotyku ikona) otevře kolo už krátkým stiskem a kolo zůstane otevřené, dokud si hráč nevybere nebo ho nezavře. Barvy se míchají jen v kole a jen když si hráč míchanou barvu sám vybere: zelená = modrá+žlutá, oranžová = červená+žlutá, fialová = červená+modrá. Barva jde z věci i brát: barva, která ve věci je, se mávnutím vezme na paletu, barva, která v ní chybí, se přidá (fialová − modrá = červená). Vybrat jde i prázdná sklenička, ta jen bere. Než hráč mávne, ukáže se u něj výsledek. Od 4. světa jsou věci přemalované na špatnou barvu a bublina nad nimi ukazuje správnou. Piják na podlaze vysaje paletu, takže se místnost řeší jen barvami, které v ní jsou, a kdo je z ní vynese, tomu se vrátí do původních věcí. Každá barva má i značku kvůli barvosleposti: červená jablko, modrá kapka, žlutá hvězda, zelená list, oranžová plamen, fialová obláček.
 - O tom, čím se náčrt stane, rozhoduje barva: červená pruží (muchomůrka), modrá zvedá (vodní výtah), žlutá svítí a nese (most), zelená roste (stonek), oranžová hřeje (oheň, taje led), fialová se vznáší (obláček). Barvit jde i bedny.
 - Sběr: kapky barvy (běžné), v každé úrovni 3 zlaté slabiky (skryté), které složí slovo a to v úrovni ožije; za ně kloboučky v šatně a věci v kresbě dětského pokoje.
+- Kaňky nejsou zlé, jen jim chybí barva. Skok je rozplácne a dají pár kapek, obarvení z nich udělá kamarády (`kamarad.gd`): červená pruží, modrá zvedá, žlutá svítí a odkryje skryté kresby, zelená je schod, oranžová hřeje, fialová kousek odveze.
+- Kapky mají cenu: v krámku se za ně kupují zvířátka, stopy za štětcem a bonusy, v úrovni naplní vyschlou studánku (`studanka.gd`). Stránky skládají pohádku o kaňce a otevřou tajnou úroveň.
+- Průzkum: 1-2 má rozcestí se třemi cestami v libovolném pořadí a sedm tajných míst. Mapa v přestávce je barevná tam, kde už hráči byli.
 - Nepřátelé: kaňka, létavka (inkoustový netopýr), pichlouš (ostny, nedá se na něj dupnout), plivník (stojí a plive), tlustokaňka (rozdělí se), kalamářník (kalamář se štítem zepředu). Zahnaný nepřítel se změní v motýla nebo květinu.
 - Světy, každý 3 úrovně, třetí končí bossem: 1 Perníkový les (Velká kaňka), 2 Vodníkův mlýn (vodník Brčál), 3 Dračí jeskyně (drak Škvárek), 4 Ledové království (král Rampouch), 5 Inkoustový zámek (Kaňkal).
 - Hádanky: desky a bedny, páky v kombinaci, barvy a míchání, opakování melodie, tvary do otvorů, počítání, doplnění řady, zrcadla a paprsek, posuv po ledu, ozubená kola, vybarvení všech políček jedním tahem, slovní hádanky sovy s obrázkovou odpovědí, úkoly pro postavy.
@@ -25,11 +28,11 @@ Každá postava visí na nitkách role, kterou jí Vypravěč napsal. Děti ji v
 - Hádanky, nepřátelé a bossové se řídí nejvyšším zvoleným stupněm (`Game.diff`), tresty a pomoc stupněm dítěte (`Hrac.um`, `Hrac.po`, `Hrac.ztrata`). Hra nikdy nekončí, návrat je ke kašně barev.
 - Nošení: podržením „použít“ u kamaráda se menší vyhoupne většímu na záda. Větší s ním běhá, skáče a plazí se, má sílu dvou na těžkou bednu. Menší ze zad mává štětcem, míchá plácnutím a seskočí skokem.
 - Ovládání: každý hráč si vybere ovladač a jeho rozložení (Xbox: A dole, Nintendo: A vpravo), na obrazovce Ovládání nebo při výběru postavy. Hra si rozložení pamatuje podle ovladače.
-- Dva a tři hráči: každý nese jednu základní barvu, míchá se plácnutím. Dveře pro všechny, dvojité desky a těžké bedny jeden hráč nezvládne.
+- Dva a tři hráči: každý nese jednu základní barvu, míchá se plácnutím. K tomu, kdo se zatoulá, ukazuje šipka, bublina ho vrátí po 9 s. Kdo se přidá v rozehrané hře, přetrhne si nitky sám a ruka místo něj odnese Perníčka nebo Myšáka. Dveře pro všechny, dvojité desky a těžké bedny jeden hráč nezvládne.
 - Vše důležité je namluvené, protože šestileté dítě nemusí číst. Nápovědu lze vyvolat tlačítkem.
 
 ## Mimo rozsah
-- Hra po síti, Windows, Android.
+- Hra po síti, vydání v obchodech.
 
 ## Hotovo znamená
 - [x] 15 úrovní s 5 bossy, každou projde automatický hráč skutečným vstupem na všech obtížnostech.
@@ -83,3 +86,5 @@ Každá postava visí na nitkách role, kterou jí Vypravěč napsal. Děti ji v
 - 2026-12-27: Dítě nesmí hádat, co dál (přání uživatele). Po chvíli bez postupu (9 s Nejmenší, 15 Pohádka, 30 Dobrodružství, 75 Hrdina), po chybě nebo po stisku nápovědy doletí Jiskra k věci, která je na řadě, a štítek ukáže tlačítko, barvu a co udělat. V souboji ukáže slabou chvíli bosse.
 - 2026-12-27: Náčrt ukazuje barvu, kterou chce, na všech obtížnostech kromě Hrdiny. Nevybarvený most je jen obrys, aby nevypadal pochozí.
 - 2026-12-27: Po několika pádech na stejném místě (2 Nejmenší, 3 Pohádka, 5 Dobrodružství) bublina přenese hráče za díru. Nesplněný úkol nikdy nepřeskočí.
+- 2026-12-28: Verze pro Windows (přání uživatele „uměl bys to portnout na windows?“): jeden .exe v ZIPu, bez automatických aktualizací, zkouší se na Windows v GitHubu.
+- 2026-12-28: Průzkum, obarvené kaňky, kapky s cenou, květina jako schodiště (přání uživatele: hra je lineární, kapky nemají hodnotu). Zkušební přestavba jen v 1-2, další úrovně až podle toho, jak děti baví. 1-1 zůstává jednoduchá.

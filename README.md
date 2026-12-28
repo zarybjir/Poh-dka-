@@ -1,6 +1,6 @@
 # Ztracené barvy
 
-Pohádková 3D plošinovka s hádankami pro děti od 6 let a pro 1 až 3 hráče, s vlastní obtížností pro každé dítě. Pro Lenovo Legion Go S (SteamOS) a jiný Linux x86_64.
+Pohádková 3D plošinovka s hádankami pro děti od 6 let a pro 1 až 3 hráče, s vlastní obtížností pro každé dítě. Pro Lenovo Legion Go S (SteamOS), jiný Linux x86_64 a Windows.
 
 ![Ikona](game/ui/ikona.png)
 
@@ -21,5 +21,6 @@ Vyžaduje Godot 4.7.1 s exportními šablonami.
 ```
 cd game && godot --headless --import && cd ..
 balicek/sestavit.sh        # dist/ztracene-barvy-linux.tar.gz
+balicek/sestavit-windows.sh # dist/ztracene-barvy-windows.zip, jde sestavit i na Linuxu
 balicek/instalace.sh       # instalace z balíčku vedle skriptu, nebo z vydání
 ```

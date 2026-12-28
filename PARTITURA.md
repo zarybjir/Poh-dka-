@@ -11,7 +11,7 @@ Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hr
 | Úroveň | Vlastní nápad | Napínavá pasáž | Příběh | Světlo |
 |---|---|---|---|---|
 | 1-1 Na kraji lesa | KOST → MOST | přestřižené nitky, ruka z nebe | děti jsou loutky, Kaňkal stříhá | ráno |
-| 1-2 Muchomůrková stezka | vypravěčova věta se přepíše a most zmizí; ROSA → KOSA | **Ruka hledá**: stín obří ruky přejíždí stezku, schovat se jde jen pod klobouk muchomůrky | Kaňkal vypadá jako zloděj | odpoledne |
+| 1-2 Muchomůrková stezka | rozcestí se třemi cestami, z nichž každá dokreslí kus mostu; vypravěčova věta se přepíše a most zmizí; ROSA → KOSA | **Ruka hledá**: stín obří ruky přejíždí stezku, schovat se jde jen pod klobouk muchomůrky | Kaňkal vypadá jako zloděj | odpoledne |
 | 1-3 Perníková chaloupka | tvary, vybarvené dlaždice | Velká kaňka na nitkách | ježibaba chce varovat a zkamení na nitkách | podvečer |
 | 2-1 Leknínová tůň | mlýnské kolo jako výtah | déšť žab, lekníny se pod dopady potápějí | vypravěč píše nesmysly, protože spěchá | ráno |
 | 2-2 Mlýnský náhon | cesta nakreslená přes vodu; VLK → VLAK, kterému děti nakreslí kola | **Jízda vlakem**, za ním guma maže koleje, větve a klády | poprvé je vidět, že stránku někdo maže | odpoledne |
@@ -190,15 +190,26 @@ Po bossovi 1. až 4. světa se otevře závěrečná stránka (`Kniha.kapitola`)
 
 **Vytržené stránky.** V každé úrovni jedna, schovaná: za vodopádem, pod kloboukem, za tajným slovem, na místě, kam se dostanou jen dva spolu (sám hráč k němu má delší cestu). Celkem 15.
 
-**Album v knize** ukáže nalezené stránky složené do jednoho obrázku a odemyká bonusy. Kapky barvy jsou měna, stránky jsou klíč:
+**Album v knize** skládá nalezené stránky do pohádky o kaňce (věty `ka_uXY`). Patnáct stránek otevře Tři tečky (tajná úroveň, příběh Kaňkala po konci). Na nejlehčí obtížnosti prozradí stránky Jiskra cinknutím.
 
-| Bonus | Stránky | nebo kapky |
+**Krámek** (`Game.KRAMEK`, `kniha.gd`) prodává za kapky, stránky v něm nic neodemykají. Co si děti odemkly dřív, zůstalo jim.
+
+| Druh | Věc | Kapky |
 |---|---|---|
-| Duhový štětec | 2 | 120 |
-| Velké hlavy | 4 | 200 |
-| Skákací boty | 6 | 300 |
-| Velká honička (útěk před gumou, trať je pokaždé jiná, rekord v metrech) | 8 | 350 |
-| Hrát za Kaňkala | 11 | 500 |
-| Tři tečky (tajná úroveň, příběh Kaňkala po konci) | 15 | jen stránky |
+| Zvířátka (`mazlik.gd`, chodí s dětmi a sbírají kapky) | motýlek, kotě, štěně, kachně, dráček | 60, 90, 120, 150, 260 |
+| Stopy za štětcem | hvězdičky, lístečky, vločky, duha | 50, 70, 90, 120 |
+| Bonusy | velké hlavy, skákací boty, velká honička, hrát za Kaňkala | 200, 300, 350, 500 |
 
-Nejlehčí obtížnost odemkne vše také, stránky na ní prozradí Jiskra cinknutím.
+## Průzkum (1-2, zkušební přestavba)
+Paseka uprostřed, tři cesty v libovolném pořadí: hudební houby (vlevo nahoru), voda se sovou (vpravo dolů), slovo ROSA (rovně). Každá dokreslí třetinu mostu a vrátí děti zkratkou. Jiskra ukazuje nejdřív cestu, na které děti zrovna jsou (`kroky()` v `u12.gd`).
+
+| Tajné místo | Jak se tam dostat |
+|---|---|
+| Římsa se slabikou u hudebních hub | na obarvenou kaňku (červená, modrá), nebo jinou oklikou |
+| Skrýš | dveře nakreslené na skále vybarvit čímkoli (`kresba_dvere.gd`) |
+| Truhla za tmou nad pasekou | žlutá kaňka ukáže skryté kameny |
+| Zahrada | naplnit studánku kapkami, otevře se můstek |
+| Věž, ostrov, ostrov v mracích | poupě v zahradě (`poupe.gd`): červená vyhodí, žlutá je most, fialová odveze; modrá a zelená vedou na nižší římsy, u ohýnku se ukáže kresba |
+
+Stopy mezi úrovněmi (`stopa.gd`): obrázek ve skrýši ukazuje zelené poupě u žabky (2-1), kresba u ohýnku žluté poupě u myšáka (2-2).
+Tajná místa se zapisují funkcí `tajne(název, x, z, r)`, ukládají se a na mapě mají hvězdu.

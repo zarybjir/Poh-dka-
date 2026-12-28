@@ -19,6 +19,7 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Stupeň Nejmenší: bot, který jen drží směr a neskáče, projde všech 15 úrovní. Nošení na zádech: 1-1, 1-2, 1-3, 2-1, 2-3, 3-3, 4-1, 4-3 ve dvou, 4-3 i ve třech, s různými stupni.
 - Vodítko (`scripts/vodic.gd`): `--bot=u12 --vod` vypíše pořadí kroků, které by Jiskra ukázala, `--vodic=1` ho ukáže hned (pro snímky). Pořadí kroků u nové věci k postupu patří do `KROKY`.
 - Zlatá slova, překlepy, průvodci, velryba: `--volej=zk_zlata`, `--volej=zk_taj --taj=X`, `--pruvodce`, u42 `--volej=zk_vel`, `--obrazovka=slova [--vse]`. Výhled a písmena slov schovaná za terénem hlídá `--bot=uXY --zakryt`, místa pádů vypisuje automat (`res://pad`). Na Pohádce automat projde všech 15 úrovní bez pádu.
+- Tajná místa: `--bot=u12 --tajna` (všech sedm na třech obtížnostech), `--bot=u21 --tajna`, `--bot=u22 --tajna`. Mapa: `--uroven=u12 --volej=zk_mapa`. Krámek a album: `--obrazovka=kramek`, `--obrazovka=album`. Kaňky a poupě: `--volej=zk_barvy`, `--volej=zk_poupata`. Víc hráčů: `--volej=zk_zatoulal`, `--volej=zk_pridan`.
 - Víc běhů téhož: `--seed=N`.
 - Dokreslování: `--obrazovka=kresleni` projde čekání postavy, výběr, tah ovladačem i prstem, zavření a uložení vlastní kresby (u11, u12, u13, u31, u41, u43 a volná stránka). Automat v úrovních kreslení přeskakuje.
 - Kamera: `--obrazovka=kamera [--mobil]` (ukázka brány, vyhlídka, rozhovor během nich, páčka mimo střed). Bot s `--ukazky` hraje i s ukázkami bran a vyhlídkami.
@@ -32,6 +33,8 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Android: dotyk vkládanými prsty (`--mobil --obrazovka=dotyk`, 18 kontrol), stejná zkouška v emulátoru Androidu 14 při každém pushi (`balicek/zkouska-android.sh`), a to přes OpenGL. Přes Vulkan hra v emulátoru naběhne, obraz ale emulátor nezobrazí ani u prázdného projektu. Mobilní podoba na počítači: `--rendering-method mobile -- --mobil`.
 
 ## Neověřeno
+- Přestavba 1-2 s dětmi: jestli je rozcestí srozumitelné a tajná místa baví. Podle toho se předělají další úrovně.
+- Windows na skutečném počítači s grafickou kartou a ovladačem.
 - Hry ze dvorka (šestnáct, `scripts/hry/`) s dětmi: tempo, srozumitelnost a zábavnost posoudí jen děti. Automat prochází 15 úrovní na třech obtížnostech, ve dvou, ve třech a v mobilní podobě.
 - Telefon: uživatel hru spustil, první verze byla pomalá při spouštění a v nastavení. Po úpravě znovu nezkoušeno: plynulost, zahřívání, velikost tlačítek, zvuk. V přestávce je vidět počet snímků a rozlišení obrazu.
 - Skutečné Legion Go S: plynulost, ovladač, zvuk, přidání do Steamu.
