@@ -25,6 +25,15 @@ func _enter_tree() -> void:
 	_load(OPTS, opt)
 	_actions()
 
+## Krajiny leží v samostatných souborech vedle programu; při spuštění z projektu žádné nejsou.
+## Připojují se před načtením první scény.
+func _init() -> void: _oblasti()
+
+func _oblasti() -> void:
+	var d := OS.get_executable_path().get_base_dir()
+	for f in DirAccess.get_files_at(d):
+		if f.begins_with("oblast_") and f.ends_with(".pck") and not ProjectSettings.load_resource_pack(d + "/" + f, false): push_error("Soubor krajiny nejde otevřít: " + f)
+
 func _ready() -> void:
 	apply_options()
 

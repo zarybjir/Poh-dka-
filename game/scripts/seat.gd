@@ -40,6 +40,11 @@ var missiles_max := 4
 var missiles_left := 4
 var flares_left := 6
 var missile_cd := 0.0
+var bombs_max := 0
+var _bomb_t := 0.0
+var bombs_left := 0
+var bomb_at: Array = []   # předpokládaný dopad pumy: [bod, čas]
+var bomb_ok := false     # tlačítko raket teď shodí pumu
 var muzzle: Array[MeshInstance3D] = []
 var black := 0.0
 var red := 0.0
@@ -120,6 +125,8 @@ func setup() -> void:
 	missiles_max = st.get("missiles", 4)
 	missiles_max += int(sim.cfg.get("extra_missiles", 0))
 	missiles_left = missiles_max
+	bombs_max = st.get("bombs", 0)
+	bombs_left = bombs_max
 	flares_left = st.get("flares", 6)
 	for g in player.guns:
 		var m := fx.muzzle_node(st.get("laser", false))
@@ -165,6 +172,10 @@ func tick(h: float, p0: Vector3) -> void:
 		tricks.step(h)
 		_player_env(h)
 		_lock(h)
+		_bomb_t -= h
+		if _bomb_t <= 0.0:
+			_bomb_t = 0.033
+			_bombs()
 	_collide()
 
 func render(dt: float) -> void:
@@ -317,6 +328,9 @@ func cycle_target(auto := false) -> void:
 
 func launch() -> void:
 	if player.dead: return
+	if bomb_ok:
+		bomb()
+		return
 	if lock_target != null and not is_instance_valid(lock_target): lock_target = null; locked = false
 	if missiles_left <= 0 or missile_cd > 0.0 or not weapons: 
 		Sfx.play("ui_error")
@@ -331,6 +345,31 @@ func launch() -> void:
 	combat.fire_missile(player.global_transform * Vector3(3.0 * s, -0.9, 0), player.vel + player.fwd() * 40.0, lock_target, player, team, float(player.stats.get("missile_dmg", 80.0)), 2.1, 330.0)
 	add_shake(0.25)
 	_buzz(0.5, 0.4, 0.25)
+
+## Kam by puma dopadla a jestli ji tlačítko raket shodí. Zaměřený letoun má přednost před pumou,
+## pozemní cíl jen tehdy, když na něj puma nesedí.
+func _bombs() -> void:
+	bomb_ok = false
+	bomb_at = []
+	if bombs_left <= 0 or not weapons or player.dead or player.gear.field != null: return
+	bomb_at = combat.bomb_point(player.global_position + Vector3(0, -1.5, 0), player.vel + Vector3(0, -4, 0))
+	if bomb_at.is_empty(): return
+	var p: Vector3 = bomb_at[0]
+	if missiles_left > 0 and locked and is_instance_valid(lock_target):
+		bomb_ok = lock_target is Target and lock_target.kind != "balloon" and lock_target.global_position.distance_to(p) < lock_target.radius + 30.0
+		return
+	# bez zaměřeného cíle jen tam, kam je vidět
+	bomb_ok = not cam.is_position_behind(p) and Rect2(Vector2.ZERO, cam.get_viewport().get_visible_rect().size).has_point(cam.unproject_position(p))
+
+func bomb() -> void:
+	if bombs_left <= 0 or missile_cd > 0.0 or not weapons or player.dead:
+		Sfx.play("ui_error")
+		return
+	bombs_left -= 1
+	missile_cd = 0.35
+	combat.drop_bomb(player.global_position + Vector3(0, -1.5, 0), player.vel + Vector3(0, -4, 0), player, team, 260.0)
+	Sfx.play("ui_move", -4.0, 0.6)
+	_buzz(0.35, 0.2, 0.12)
 
 func flare() -> void:
 	if player.dead: return
@@ -503,6 +542,7 @@ func respawn(p: Vector3, dir: Vector3) -> void:
 	player.gear.reset()
 	player.spawn(p, dir, Planes.cruise(player.stats))
 	missiles_left = maxi(missiles_left, missiles_max / 2)
+	bombs_left = maxi(bombs_left, bombs_max / 2)
 	flares_left = maxi(flares_left, 3)
 	tricks.reset()
 	black = 0.0

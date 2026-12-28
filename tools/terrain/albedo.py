@@ -17,14 +17,14 @@ def fill(a, ok, s):
         t = ~done & (w > .02); out[t] = v[t]; done |= t
     return out
 
-GAIN = {'hallstatt': 1.28, 'glockner': 1.28, 'geiranger': 1.28}
+GAIN = {'hallstatt': 1.28, 'glockner': 1.28, 'geiranger': 1.28, 'yosemite': 1.12, 'fitzroy': 1.20}
 def base(r, near):
     t = 'near' if near else 'far'; c = np.asarray(r.load('c_' + t)); a = c[[2, 1, 0]].transpose(1, 2, 0).astype(np.float32); del c; s = 1.0 if near else .35
     f = r.load('m_forest' if near else 'far_forest'); g = r.load('m_glacier' if near else 'far_glacier'); sn = r.load(f'c_{t}_snow'); best = r.load(f'c_{t}_best')
     w = r.load('w_sdf')[PAD:-PAD, PAD:-PAD] if near else r.load('far_w_sdf'); n = a.shape[0]; step = 6. if near else 48.
     h = r.load('h_final')[PAD:-PAD, PAD:-PAD] if near else r.load('far_final')
     # blue shadow light on a cliff looks like snow: real summer snow is on a glacier, high up, or seen lit by the sun
-    hi = {'hallstatt': 2250., 'glockner': 2450., 'geiranger': 1150., 'eiger': 2750.}[r.id]; sn = sn * np.maximum(np.maximum(smooth(best, .12, .3), smooth(g, .1, .4)), smooth(h, hi - 150, hi + 100))
+    hi = {'hallstatt': 2250., 'glockner': 2450., 'geiranger': 1150., 'eiger': 2750., 'yosemite': 3500., 'fitzroy': 1500.}[r.id]; sn = sn * np.maximum(np.maximum(smooth(best, .12, .3), smooth(g, .1, .4)), smooth(h, hi - 150, hi + 100))
     # hard switch snow / no snow between dates leaves speckled rims: median there
     hs = (sn > .5).astype(np.uint8); rim = cv2.dilate(hs, np.ones((5, 5), np.uint8)) - cv2.erode(hs, np.ones((5, 5), np.uint8)); k = blur(rim.astype(np.float32), 1)[..., None]
     if k.max() > 0: a = a + (np.dstack([cv2.medianBlur(a[..., q], 5) for q in range(3)]) - a) * np.clip(k * 1.5, 0, 1)
@@ -63,6 +63,11 @@ def base(r, near):
     L = lum(a)[..., None]; sat = np.clip((a.max(2) - a.min(2)) / np.maximum(a.max(2), 1e-3), 0, 1)[..., None]; a = L + (a - L) * np.where(sat > .72, .72 / sat, 1)
     # limestone and gneiss read pinkish in the composite: pull bare rock towards neutral
     nor = r.id == 'geiranger'; rk = smooth(lum(a), *((.085, .16) if nor else (.12, .24)))[..., None] * (1 - snow)[..., None]; L = lum(a)[..., None]; a = a + (L * np.array([1.03, 1.0, .945], np.float32) - a) * rk * .45; a = a * (1 + rk * .22) if nor else a
+    if r.id == 'yosemite':      # granite as photographed in sunlight: R/G 1.07, B/G 0.94; soil and dry grass less pink
+        L = lum(a)[..., None]; k = smooth(L, .10, .22) * (1 - snow)[..., None]; a = a + (L * np.array([1.045, .995, .925], np.float32) - a) * k * .6; a[..., 0] *= 1 - .05 * (1 - k[..., 0]) * smooth(L[..., 0], .05, .10)
+    if r.id == 'fitzroy' and near:      # rebuilt towers: warm Fitz Roy granite with joints and rust streaks, snow only on ledges
+        k = np.maximum(smooth(blur(r.load('tower_mask')[PAD:-PAD, PAD:-PAD], 1), .3, .9), .0) * smooth(sl, 1.2, 2.0); u = noise(n, n, 38, 6, 921, False); v = noise(n, n, 170, 6, 922, False); g0 = np.array([.300, .262, .205], np.float32) * np.exp(u * .28 + v * .22)[..., None]
+        g0 = g0 * (1 + np.clip(v, 0, 1)[..., None] * np.array([.10, 0, -.12], np.float32)); a = a + (g0 - a) * (k * .85)[..., None]; del g0, u, v
     # water: no satellite water colour, shore pixels contaminated by water are refilled from land
     rim = 11. if near else 50.; land = fill(a, (w < -rim), [2.5, 6, 20, 60]); mix = smooth(-w, rim * .6, rim * 1.5)[..., None]; a -= land; a *= mix; a += land; del land, mix
     nz = noise(n, n, 90, step, 91, False)[..., None]; bank = np.array([.125, .12, .095], np.float32) * (1 + .3 * nz); deep = np.array([.030, .040, .036], np.float32); alg = np.array([.070, .080, .052], np.float32)

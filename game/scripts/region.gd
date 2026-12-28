@@ -281,8 +281,14 @@ func _bil(a: PackedByteArray, n: int, u: float, v: float) -> float:
 	var h1 := lerpf(a.decode_u16(k2), a.decode_u16(k2 + 2), fx)
 	return h_min + lerpf(h0, h1, fy) / 65535.0 * h_rng
 
+## Krátery ve výšce země; bez poškození prázdné
+var rany: Rany
+
 ## Výška dna / terénu
 func ground(x: float, z: float) -> float:
+	return _zem_h(x, z) + (rany.height(x, z) if rany != null and rany.any else 0.0)
+
+func _zem_h(x: float, z: float) -> float:
 	var m := maxf(absf(x), absf(z))
 	if m < 11600.0:
 		return _bil(raw, N, x / NEAR + 0.5, z / NEAR + 0.5)

@@ -160,6 +160,7 @@ func seek(x: float) -> void:
 	while _wi < rec.wounds.size() and rec.wounds[_wi][0] < t:
 		_wound(rec.wounds[_wi], false)
 		_wi += 1
+	sim.world.region.rany.until(t)
 	_actors(0.0)
 	if _black: _black.color.a = 1.0
 
@@ -174,6 +175,7 @@ func _wound(e: Array, fly: bool) -> void:
 		"patch": s.patch(a[1])
 
 func _events() -> void:
+	sim.world.region.rany.until(t)
 	while _wi < rec.wounds.size() and rec.wounds[_wi][0] <= t:
 		_wound(rec.wounds[_wi], true)
 		_wi += 1
@@ -254,20 +256,22 @@ func _missile(i: int, dt: float) -> void:
 		if _puppet.has(i): _drop(i)
 		return
 	if not _puppet.has(i):
-		var n := sim.fx.missile_node()
+		var pu: bool = rec.actors[i].puma
+		var n := sim.fx.bomb_node() if pu else sim.fx.missile_node()
 		add_child(n)
 		_puppet[i] = n
+		if pu: return
 		var r := Trail.new()
 		add_child(r)
 		r.setup(sim.world, Color(0.93, 0.93, 0.95, 0.55), 0.2, 1.5, 2.6)
 		_trail[i] = r
 	var p := Vector3(s[0], s[1], s[2])
 	(_puppet[i] as Node3D).global_transform = Transform3D(Basis(Quaternion(s[3], s[4], s[5], s[6]).normalized()), p)
-	(_trail[i] as Trail).feed(p, true, dt)
+	if _trail.has(i): (_trail[i] as Trail).feed(p, true, dt)
 
 func _drop(i: int) -> void:
 	(_puppet[i] as Node).queue_free()
-	(_trail[i] as Trail).finish()
+	if _trail.has(i): (_trail[i] as Trail).finish()
 	_puppet.erase(i)
 	_trail.erase(i)
 
@@ -374,6 +378,7 @@ func finish() -> void:
 		_wound(rec.wounds[_wi], false)
 		_wi += 1
 	t = rec.clock
+	sim.world.region.rany.until(INF)
 	for i in rec.actors.size():
 		var a := rec.actors[i]
 		if a.kind == "missile" or not is_instance_valid(a.node): continue

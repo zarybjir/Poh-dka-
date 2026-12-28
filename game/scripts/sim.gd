@@ -113,6 +113,7 @@ func setup(w: World, c: Dictionary) -> void:
 	world = w
 	cfg = c
 	rec = Recorder.new()
+	world.region.rany.clear()
 	rec.setup(self)
 	var defs: Array = cfg.get("seats", [{}])
 	for i in defs.size():

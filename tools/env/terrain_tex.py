@@ -104,6 +104,14 @@ def grass():
     L['h'] = norm01(L['h'], .5, 99.7); L['ao'] = np.clip(.25+.85*L['ao'], 0, 1)
     L['c'] = L['c']*(.45+.55*L['ao'])[..., None]                          # part of the occlusion into albedo: survives mips
     L = equalise(L, .8, [.84, 1.03, .50], .20, lf=120, lfk=.9, contrast=.85); L['r'] = np.full((N, N), .82, np.float32)-.1*L['h']; return L
+def soil():
+    """dug-out crater soil: dry clods with darker gravel and stones showing between them"""
+    A = load('brown_mud_dry'); B = load('brown_mud_rocks_01'); ha = norm01(A['h']); hb = norm01(B['h'])
+    m = spec(2.2, 1, 9, seed=31)*.16; k = np.clip((hb+m-ha*.75-.02)/.16+.5, 0, 1)                    # stones win where they stand higher
+    L = {q: A[q]*(1-(k[..., None] if A[q].ndim == 3 else k))+B[q]*(k[..., None] if A[q].ndim == 3 else k) for q in ('c', 'n', 'r', 'ao')}
+    L['h'] = np.maximum(ha*.9, hb*k); n = L['n']*np.array([1.5, 1.5, 1], np.float32); L['n'] = n/np.linalg.norm(n, axis=-1, keepdims=True)
+    L['c'] = L['c']*(.30+.70*np.clip(L['ao'], 0, 1)*np.clip(.45+.9*L['h'], 0, 1.25))[..., None]     # gaps between clods stay dark in mips
+    return equalise(L, 1.0, [1.10, .97, .78], .12, 220, .8, 1.15)
 def make():
     Y = {}
     L = equalise(load('marble_cliff_04'), .22, [1.0, .985, .955], .27, 260, .8, .80); yield 'rock_cliff', L, 17
@@ -114,6 +122,7 @@ def make():
     yield 'snow', snow(), 18
     yield 'ice', ice(), 60
     L = equalise(load('asphalt_04'), .5, [1., 1., 1.], .13, 60, .85, .9); yield 'asphalt', L, 12
+    yield 'hlina', soil(), 6
 def dither(a, bits, seed):
     q = 2**bits-1; r = np.random.default_rng(seed).random(a.shape)-.5 if bits < 7 else 0
     return np.clip(np.round(np.round(np.clip(a, 0, 1)*q+r*0)*255/q), 0, 255).astype(np.uint8)
@@ -133,7 +142,7 @@ if __name__ == '__main__':
         # 128 must stay the flat normal
         nq = np.clip(np.round(n[..., :2]*63)*2+128, 0, 255).astype(np.uint8)
         nr = np.dstack([nq[..., 0], nq[..., 1], dither(L['r'], 4, 3), dither(L['ao'], 4, 4)])
-        if name in ('grass_alpine', 'forest_floor', 'grass_rocky', 'rock_scree', 'asphalt'): nr = np.dstack([np.clip(np.round((nr[..., :2]-127.5)/4)*4+127.5, 0, 255), np.clip(np.round(nr[..., 2:]/12.)*12, 0, 255)]).round().astype(np.uint8)      # noisy layers: coarser steps, smaller files
+        if name in ('grass_alpine', 'forest_floor', 'grass_rocky', 'rock_scree', 'asphalt', 'hlina'): nr = np.dstack([np.clip(np.round((nr[..., :2]-127.5)/4)*4+127.5, 0, 255), np.clip(np.round(nr[..., 2:]/12.)*12, 0, 255)]).round().astype(np.uint8)      # noisy layers: coarser steps, smaller files
         Image.fromarray(nr).save(f'{OUT}/{name}_nr.webp', lossless=True, quality=80, method=4, exact=True)
         info['layers'][name] = dict(index=info['order'].index(name), files=[f'{name}_ah.webp', f'{name}_nr.webp'], mean_linear=[round(float(x), 4) for x in mean], mean_roughness=round(float(L['r'].mean()), 3), height_mean=round(float(h.mean()), 3), tile_m=size)
         print(name, mean, os.path.getsize(f'{OUT}/{name}_ah.webp')/1e6, os.path.getsize(f'{OUT}/{name}_nr.webp')/1e6, flush=True)

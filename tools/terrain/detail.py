@@ -61,6 +61,7 @@ def grad(h, s):
 #            gully octaves (wavelength, amplitude), crag (wavelength, amplitude), ledges amplitude, plateau amplitude
 CFG = {'hallstatt': dict(g=[(70, 1.2), (36, 1.0), (20, .4)], crag=[(60, 1.8)], ledge=1.2, plat=.2, bump=3.0),
        'glockner':  dict(g=[(70, 1.3), (36, 1.1), (20, .4)], crag=[(60, 2.0)], ledge=0, plat=.2, bump=3.0),
+       'fitzroy':   dict(g=[(120, 5.0), (58, 2.4), (28, .8)], crag=[(150, 6.), (70, 3.0)], ledge=0, plat=.5, bump=6.0),
        'geiranger': dict(g=[(260, 11.), (120, 6.0), (58, 2.6), (28, .8)], crag=[(210, 9.), (70, 3.4)], ledge=0, plat=1.6, bump=9.0)}
 
 def run(r):
@@ -81,7 +82,7 @@ def run(r):
         bare = blur((wc == 60).astype(np.float32), 3); warp = noise(N, N, 700, 6, 41, False) * 60
         ph = (h + warp) / 34 * 6.2831853; out += C['ledge'] * np.sin(ph + .6 * np.sin(ph)) * smooth(s, .5, 1.) * (1 - smooth(s, 1.9, 2.6)) * bare * keep
     p = noise(N, N, 85, 6, 51, False) * np.clip(1.1 + 2 * noise(N, N, 400, 6, 61, False), .1, 2); nat = blur(np.isin(wc, (30, 60, 100, 20)).astype(np.float32), 3)
-    hi = smooth(h, 500, 800) if r.id == 'geiranger' else smooth(h, 1300, 1700)
+    hi = smooth(h, 500, 800) if r.id == 'geiranger' else smooth(h, 900, 1200) if r.id == 'fitzroy' else smooth(h, 1300, 1700)
     out += p * C['plat'] * smooth(s, .06, .3) * (1 - steep) * nat * hi * keep
     # outcrops: rock that is brighter than its surroundings in the satellite composite stands slightly proud of it
     c = np.log(np.maximum(np.asarray(r.load('c_near', 'r')[:3]).mean(0), .02)); sn = (r.load('c_near_snow') > .12).astype(np.float32); fo = (wc[PAD:-PAD, PAD:-PAD] == 10).astype(np.float32)

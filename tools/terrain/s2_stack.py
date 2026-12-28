@@ -11,7 +11,7 @@ NF = 5        # far dates per tile
 
 def choose(r):
     a = pickle.load(open(r.work + '/s2_scenes.pkl', 'rb')); g = {}
-    utm = 32600 + r.utm
+    utm = epsg(r.id)
     for x in a:
         if x['near_valid'] > .15 and x['epsg'] == utm: g.setdefault((x['date'], x['name'][:3]), []).append(x)
     for k, v in g.items():      # one granule per tile (reprocessed / split datatakes appear twice)
@@ -24,11 +24,13 @@ def choose(r):
         t = sum(x['near_valid'] for x in v)
         if t < .97 * full: continue
         c, s, d = (sum(x[q] * x['near_valid'] for x in v) / t for q in ('near_cloud', 'near_snow', 'near_dark'))
-        L.append((c * 5 + s * 1.5 + d * .8, k, v, c, s, d))
+        L.append((c * 5 + s * 1.5 + d * .8 + (.9 * (1 - math.sin(math.radians(v[0]['el']))) if r.id == 'fitzroy' else 0), k, v, c, s, d))
     L.sort(key=lambda q: q[0]); near = L[:NS]
     far = {}
     for t in sorted({x['tile'] for x in a}):
-        c = [x for x in a if x['tile'] == t and x['far_valid'] > .02]; m = max(x['far_valid'] for x in c)
+        c = [x for x in a if x['tile'] == t and x['far_valid'] > .02]
+        if not c: continue
+        m = max(x['far_valid'] for x in c)
         c = [x for x in c if x['far_valid'] > .93 * m]; c.sort(key=lambda x: x['far_cloud'] * 4 + x['far_snow'] * 1.5 + x['far_dark'] * .8); far[t] = c[:NF]
     return near, far
 

@@ -212,13 +212,13 @@ if [ -z "${ZNOVU:-}" ] && [ -n "$N" ] && [ -x "$CIL/nad-hrebeny.x86_64" ] && [ -
 else
 VOLNO="$(df -Pk "$(dirname "$CIL")" | awk 'NR==2 {print int($4/1024)}')"
 rekni "Volné místo: $VOLNO MB"
-[ "${VOLNO:-0}" -ge "${MISTO:-3100}" ] || chyba "Na disku je málo místa, při instalaci je potřeba 3,1 GB."
+[ "${VOLNO:-0}" -ge "${MISTO:-4300}" ] || chyba "Na disku je málo místa, při instalaci je potřeba 4,3 GB."
 
 if [ -f "$ZDROJ" ]; then
 	ARCHIV="$ZDROJ"
 else
 	KROK="stahování"
-	rekni "Krok 1 ze 4: stahování hry (1,2 GB)"
+	rekni "Krok 1 ze 4: stahování hry (1,7 GB)"
 	mkdir -p "$STAZENO"
 	POKUS=0; CHYB=0; ARCHIV=""
 	while :; do

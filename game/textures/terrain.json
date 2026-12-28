@@ -8,7 +8,8 @@
   "forest_floor",
   "snow",
   "ice",
-  "asphalt"
+  "asphalt",
+  "hlina"
  ],
  "packing": {
   "ah": "RGB sRGB albedo, A height 0..1 linear",
@@ -134,6 +135,21 @@
    "mean_roughness": 0.931,
    "height_mean": 0.454,
    "tile_m": 12
+  },
+  "hlina": {
+   "index": 8,
+   "files": [
+    "hlina_ah.webp",
+    "hlina_nr.webp"
+   ],
+   "mean_linear": [
+    0.1251,
+    0.1199,
+    0.0983
+   ],
+   "mean_roughness": 0.554,
+   "height_mean": 0.528,
+   "tile_m": 6
   }
  }
 }

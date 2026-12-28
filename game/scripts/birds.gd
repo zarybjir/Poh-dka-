@@ -10,7 +10,7 @@ const KINDS := {
 	"orel": {span = 3.8, n = [1, 3], hz = 1.5, flap = 0.10, v = 15.0, r = 62.0, agl = [90.0, 220.0], top = Vector3(0.075, 0.042, 0.022), low = Vector3(0.055, 0.035, 0.022), tip = Vector3(0.018, 0.014, 0.012), form = "krouzi"},
 	"kondor": {span = 4.6, n = [2, 5], hz = 1.0, flap = 0.06, v = 15.0, r = 75.0, agl = [90.0, 240.0], top = Vector3(0.012, 0.011, 0.011), low = Vector3(0.02, 0.018, 0.018), tip = Vector3(0.008, 0.008, 0.008), form = "krouzi"},
 }
-const HOME := {"newyork": ["racci"], "dubaj": ["racci"], "hallstatt": ["kavce", "kavce", "orel", "husy"], "glockner": ["kavce", "orel"], "geiranger": ["racci", "racci", "racci", "orel", "husy"], "eiger": ["kavce", "kavce", "orel"], "zion": ["kondor", "kondor", "kavce"]}
+const HOME := {"newyork": ["racci"], "dubaj": ["racci"], "hallstatt": ["kavce", "kavce", "orel", "husy"], "glockner": ["kavce", "orel"], "geiranger": ["racci", "racci", "racci", "orel", "husy"], "eiger": ["kavce", "kavce", "orel"], "zion": ["kondor", "kondor", "kavce"], "yosemite": ["orel", "kavce", "kavce"], "fitzroy": ["kondor", "kondor", "husy"]}
 
 var w: World
 var flocks: Array[Dictionary] = []

@@ -393,6 +393,7 @@ func _endless() -> void:
 		for q in sim.seats:
 			if not q.player.dead: q.player.hp = minf(q.player.hp + q.player.max_hp * 0.3, q.player.max_hp)
 			q.missiles_left = mini(q.missiles_left + 2, q.missiles_max)
+			q.bombs_left = mini(q.bombs_left + 2, q.bombs_max)
 			q.flares_left += 2
 		sim.add_score(250 * wave)
 	Sfx.say("wave_start", true)

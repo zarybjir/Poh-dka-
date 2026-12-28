@@ -18,9 +18,12 @@ REGIONS = {
     'geiranger': dict(lat=62.130, lon=7.050,  name='Geirangerfjord', utm=32),
     'eiger':     dict(lat=46.588, lon=7.970,  name='Eiger a Lauterbrunnen', utm=32),
     'zion':      dict(lat=37.265, lon=-112.970, name='Kaňon Zion', utm=12),
+    'yosemite':  dict(lat=37.745, lon=-119.585, name='Yosemite', utm=11),
+    'fitzroy':   dict(lat=-49.285, lon=-73.005, name='Fitz Roy', utm=18, south=True),
     'newyork':   dict(lat=40.745, lon=-73.985, name='New York', utm=18),
     'dubaj':     dict(lat=25.165, lon=55.240, name='Dubaj', utm=40),
 }
+def epsg(rid): return (32700 if REGIONS[rid].get('south') else 32600) + REGIONS[rid]['utm']
 CITY = ('newyork', 'dubaj')
 
 # centre x, z, heading [deg, 0 = north, clockwise], length, width
@@ -30,6 +33,8 @@ AIRFIELD = {
     'geiranger': dict(x=6335., z=-4405., heading=164., length=850., width=40., name='Eidsvatnet'),
     'zion':      dict(x=-7300., z=9900., heading=4., length=850., width=40., name='Rockville Bench'),
     'eiger':     dict(x=-7041., z=-9772., heading=226.5, length=850., width=40., name='Interlaken', paved=True),
+    'yosemite':  dict(x=-4640., z=2380., heading=86., length=850., width=40., name='El Capitan Meadow'),
+    'fitzroy':   dict(x=10320., z=7020., heading=324., length=850., width=40., name='Río de las Vueltas'),
 }
 def airfield_dist(rid, X, Z, grow_l=0., grow_w=0.):
     """Distance outside the (grown) runway rectangle in metres, 0 inside."""

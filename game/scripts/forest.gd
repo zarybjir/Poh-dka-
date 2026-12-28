@@ -65,10 +65,12 @@ func setup(w: World) -> void:
 		"geiranger": {spruce_a = [0.8, 0, 350], spruce_b = [0.7, 0, 450], spruce_c = [0.3, 0, 300], beech_a = [0.0, 0, 1], birch_a = [4.0, 0, 9000], pine_a = [2.0, 0, 600]},
 		"eiger": {spruce_a = [3.2, 0, 9000], spruce_b = [2.8, 0, 9000], spruce_c = [1.8, 0, 1600], beech_a = [1.6, 0, 1150], birch_a = [0.4, 0, 1200], pine_a = [0.6, 1200, 9000]},
 		"zion": {spruce_a = [0.3, 2100, 9000], spruce_b = [0.4, 2000, 9000], spruce_c = [0.0, 0, 1], beech_a = [1.2, 0, 1400], birch_a = [0.6, 0, 1450], pine_a = [3.4, 0, 9000]},
+		"yosemite": {spruce_a = [1.0, 1300, 9000], spruce_b = [1.5, 1200, 9000], spruce_c = [0.3, 0, 1500], beech_a = [1.0, 0, 1450], birch_a = [0.2, 0, 1400], pine_a = [3.4, 0, 9000]},
+		"fitzroy": {spruce_a = [0.0, 0, 1], spruce_b = [0.0, 0, 1], spruce_c = [0.0, 0, 1], beech_a = [3.6, 0, 9000], birch_a = [0.9, 0, 9000], pine_a = [0.0, 0, 1]},
 		"newyork": {spruce_a = [0.05, -9000, 9000], spruce_b = [0.0, 0, 1], spruce_c = [0.0, 0, 1], beech_a = [3.0, -9000, 9000], birch_a = [1.2, -9000, 9000], pine_a = [0.2, -9000, 9000]},
 		"dubaj": {spruce_a = [0.0, 0, 1], spruce_b = [0.0, 0, 1], spruce_c = [0.0, 0, 1], beech_a = [1.0, -9000, 9000], birch_a = [0.6, -9000, 9000], pine_a = [0.0, 0, 1]},
 	}[w.region.id]
-	tree_line = {"newyork": 9000.0, "dubaj": 9000.0, "hallstatt": 1800.0, "glockner": 2050.0, "geiranger": 850.0, "eiger": 1900.0, "zion": 3200.0}[w.region.id]
+	tree_line = {"newyork": 9000.0, "dubaj": 9000.0, "hallstatt": 1800.0, "glockner": 2050.0, "geiranger": 850.0, "eiger": 1900.0, "zion": 3200.0, "yosemite": 3050.0, "fitzroy": 1150.0}[w.region.id]
 	tree_line = w.region.up(tree_line)
 	for i in names.size():
 		var s: Array = mix_.get(names[i], [0.0, 0, 9000])

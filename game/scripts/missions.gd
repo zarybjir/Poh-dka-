@@ -7,6 +7,8 @@ const REGIONS := {
 	"geiranger": {name = "Geirangerfjord", winter = 0.0, music = "flight_fjord", start = [-1300, -9500, 450, 178]},
 	"eiger": {name = "Eiger a Lauterbrunnen", winter = 0.0, music = "flight_alps", start = [-5200, -5000, 480, 176]},
 	"zion": {name = "Kaňon Zion", winter = 0.0, music = "flight_fjord", start = [-1900, 8000, 330, 25]},
+	"yosemite": {name = "Yosemite a El Capitan", winter = 0.0, music = "flight_alps", start = [-8300, 2850, 420, 78]},
+	"fitzroy": {name = "Fitz Roy a Cerro Torre", winter = 0.0, music = "flight_winter", start = [8300, 5700, 480, 303]},
 	"newyork": {name = "New York", winter = 0.0, music = "race", start = [-3900, 7600, 260, 38]},
 	"dubaj": {name = "Dubaj", winter = 0.0, music = "flight_fjord", start = [7600, -9000, 260, 222]},
 }
@@ -24,6 +26,8 @@ const FUSCHER := [[7600, -11200, 160], [6900, -9200, 100], [6300, -7200, 80], [5
 const TAUERN := [[-7300, -11000, 150], [-7200, -9300, 110], [-6900, -7600, 110], [-5800, -7100, 70], [-5900, -5700, 60], [-6700, -4300, 80], [-6700, -2900, 80], [-7200, -1200, 80], [-7300, 700, 80], [-7100, 2700, 70], [-7300, 4700, 80], [-6900, 6800, 90], [-6300, 8600, 90], [-6200, 10600, 90]]
 const FJORD := [[-1500, -10800, 60], [-1250, -8200, 40], [-1100, -5400, 40], [-2400, -3500, 40], [-4300, -1700, 40], [-5200, 500, 40], [-4300, 2500, 40], [-2600, 3600, 40], [-800, 4400, 35], [1200, 4100, 35], [2700, 3000, 35], [3500, 1600, 35], [5000, 1150, 35], [6700, 1800, 40], [7500, 2900, 50]]
 const EIDSDAL := [[5400, -11200, 130], [5000, -9300, 80], [5200, -7500, 60], [5400, -6000, 45], [6200, -4500, 55], [6700, -2700, 70], [6900, -1000, 80], [6300, 700, 120], [4700, 1200, 40], [3400, 1700, 35], [2700, 3000, 35], [1100, 4100, 35], [-900, 4450, 35], [-2700, 3500, 35], [-4700, 2300, 40], [-6500, 2400, 45], [-7900, 3600, 60]]
+# okruh kolem masivu Fitz Roy: od městečka El Chaltén k ledovci Torre, přes sedlo Paso del Cuadrado a pod východní stěnou zpět
+const VEZE := [[8300, 5600, 200], [5600, 4700, 150], [2800, 4300, 120], [300, 4100, 110], [-1200, 3500, 110], [-2400, 3000, 110], [-3300, 2450, 110], [-3950, 1800, 110], [-4250, 900, 120], [-4300, 0, 180], [-4400, -800, 300], [-4350, -1600, 220], [-4250, -2250, 150], [-3850, -2950, 150], [-3300, -3500, 160], [-2470, -3950, 160], [-1300, -3400, 200], [-300, -2500, 180], [500, -1600, 160], [1050, -700, 120], [2600, 600, 120], [5000, 2200, 90], [7600, 4400, 140]]
 
 const CAMPAIGN := [
 	{id = "kruhy", name = "Kruhy nad jezerem", region = "hallstatt", brief = "rings_alps", weather = "polojasno", sun_elev = 34.0, sun_az = 150.0, music = "flight_alps", weapons = false,
@@ -108,6 +112,26 @@ const CITIES := [
 		phases = [{t = "kill", text = "Zničení bezpilotních letounů", waves = [[{type = "drone", n = 4}], [{type = "drone", n = 4, dist = 2800.0}, {type = "fighter", n = 1, dist = 3200.0}], [{type = "drone", n = 3}, {type = "fighter", n = 2, dist = 3200.0}]]}]},
 ]
 
+## Yosemite a Patagonie, přístupné od začátku
+const GRANITE := [
+	{id = "yo_udoli", name = "Yosemitské údolí", region = "yosemite", weather = "jasno", sun_elev = 26.0, sun_az = 245.0, music = "flight_alps", weapons = false,
+		desc = "Trať vede proti proudu řeky Merced pod stěnou El Capitanu, kolem Yosemitských vodopádů až pod Half Dome.", medals = [0, 7000, 10500],
+		phases = [{t = "rings", text = "Průlet údolím", count = 24, route = "yosemite_valley", agl = 75.0, limit = 330.0, max_miss = 7}]},
+	{id = "yo_zavod", name = "Závod k Tenaya Lake", region = "yosemite", weather = "polojasno", sun_elev = 34.0, sun_az = 200.0, music = "race", weapons = false, medal_by = "place", medals = [3, 2, 1],
+		desc = "Závod úzkým kaňonem Tenaya mezi stěnou Half Dome a hřebenem Clouds Rest.",
+		phases = [{t = "rings", text = "Závod kaňonem", count = 22, route = "tenaya", agl = 100.0, rivals = 3, pace = 0.84}]},
+	{id = "yo_boj", name = "Souboj pod Half Dome", region = "yosemite", weather = "polojasno", sun_elev = 17.0, sun_az = 262.0, music = "combat_1", skill = 0.4, start = [-3600, 1900, 900, 78],
+		desc = "Stíhači protivníka obsadili vzdušný prostor nad údolím. Souboj probíhá v podvečer mezi žulovými stěnami.", medals = [0, 4200, 6600],
+		phases = [{t = "kill", text = "Obrana údolí", waves = [[{type = "scout", n = 3}], [{type = "fighter", n = 3, dist = 3000.0}], [{type = "fighter", n = 2, dist = 3400.0}, {type = "ace", n = 1, dist = 3600.0}]]}]},
+	{id = "fr_veze", name = "Kolem Fitz Roye", region = "fitzroy", weather = "polojasno", sun_elev = 24.0, sun_az = 65.0, music = "flight_winter", weapons = false,
+		desc = "Okruh kolem masivu Fitz Roy. Trať stoupá od městečka El Chaltén k ledovci pod Cerro Torre, přechází sedlo a vrací se pod východní stěnou.", medals = [0, 7000, 10500],
+		phases = [{t = "rings", text = "Okruh kolem masivu", count = 28, route = VEZE, limit = 400.0, max_miss = 8}]},
+	{id = "fr_pumy", name = "Nálet v údolí Vueltas", region = "fitzroy", weather = "zataženo", sun_elev = 30.0, sun_az = 330.0, music = "combat_2", skill = 0.35, start = [8700, 4300, 420, 345], plane = "p4", stock = true, lives = 3,
+		desc = "Děla a radar chrání cestu na sever. Letoun MB.5 nese čtyři pumy: kroužek na zemi ukazuje místo dopadu, pumu shodí tlačítko raket.", medals = [0, 3000, 4600],
+		phases = [{t = "kill", text = "Zničení děl a radaru", waves = [[{type = "flak", n = 2, at = [[8350, 300], [8500, -900]]}, {type = "radar", n = 1, at = [[7900, -2300]]}]]},
+			{t = "kill", text = "Zničení postavení u ústí Río Eléctrico", waves = [[{type = "flak", n = 2, at = [[6900, -5400], [6500, -7000]]}, {type = "sam", n = 1, at = [[5900, -8600]]}, {type = "scout", n = 2, dist = 3000.0}]]}]},
+]
+
 ## Vzlety a přistání, přístupné od začátku
 const LANDINGS := [
 	{id = "pr_obertraun", name = "Přistání v Obertraunu", region = "hallstatt", weather = "jasno", sun_elev = 24.0, sun_az = 232.0, music = "flight_alps", weapons = false, approach = 4200.0, off = 160.0, lives = 3,
@@ -128,9 +152,15 @@ const LANDINGS := [
 	{id = "pr_lod_fjord", name = "Paluba ve fjordu", region = "geiranger", weather = "bouře", sun_elev = 22.0, sun_az = 230.0, music = "combat_2", weapons = false, approach = 3600.0, field = 1, off = -80.0, lives = 3,
 		desc = "Loď kotví mezi stěnami Geirangerfjordu. Přistání za bouře a silných poryvů.", medals = [0, 1500, 2000],
 		phases = [{t = "land", field = 1, text = "Přistání na palubě"}]},
+	{id = "pr_elcap", name = "Louka pod El Capitanem", region = "yosemite", weather = "jasno", sun_elev = 28.0, sun_az = 250.0, music = "flight_alps", weapons = false, approach = 3600.0, off = 80.0, lives = 3,
+		desc = "Sestup mezi stěnami Yosemitského údolí na krátkou dráhu přímo pod El Capitanem.", medals = [0, 1700, 2150],
+		phases = [{t = "land", text = "Přistání a zastavení na dráze"}]},
+	{id = "pr_chalten", name = "Patagonský vítr", region = "fitzroy", weather = "bouře", sun_elev = 26.0, sun_az = 40.0, music = "flight_winter", weapons = false, start_field = 0, lives = 3,
+		desc = "Vzlet z dráhy u řeky Vueltas a návrat v silném patagonském větru.", medals = [0, 2100, 2550],
+		phases = [{t = "takeoff", text = "Vzlet a stoupání", up = 300.0}, {t = "land", text = "Návrat a přistání na dráze"}]},
 ]
 ## Plochy k přistání podle oblasti, první má pořadí 0
-const FIELDS := {"hallstatt": ["Obertraun"], "glockner": ["Ferleiten"], "geiranger": ["Eidsvatnet", "Letadlová loď"], "eiger": ["Interlaken"], "zion": ["Rockville Bench"], "newyork": ["Letadlová loď"], "dubaj": ["Letadlová loď"]}
+const FIELDS := {"hallstatt": ["Obertraun"], "glockner": ["Ferleiten"], "geiranger": ["Eidsvatnet", "Letadlová loď"], "eiger": ["Interlaken"], "zion": ["Rockville Bench"], "yosemite": ["El Capitan Meadow"], "fitzroy": ["Río de las Vueltas"], "newyork": ["Letadlová loď"], "dubaj": ["Letadlová loď"]}
 
 const RACES := [
 	{id = "cas_jezero", name = "Okruh na jezeře", region = "hallstatt", weather = "jasno", sun_elev = 30.0, sun_az = 145.0, route = LAKE_LOOP, count = 14, laps = 2, closed = true, start_o = 900.0, medals = [0, 0, 0],
@@ -144,13 +174,17 @@ const RACES := [
 	{id = "cas_zion", name = "Zion", region = "zion", autumn = 1.0, weather = "jasno", sun_elev = 20.0, sun_az = 250.0, route = "zion_canyon", agl = 48.0, count = 26, desc = "Celý kaňon Zion od Springdale k Temple of Sinawava."},
 	{id = "cas_lauterbrunnen", name = "Lauterbrunnen", region = "eiger", winter = 1.0, weather = "jasno", sun_elev = 30.0, sun_az = 200.0, route = "lauterbrunnen", agl = 55.0, count = 28, desc = "Celé údolí mezi stěnami od Zweilütschinen pod Schmadribach."},
 	{id = "cas_jungfrau", name = "Jungfraujoch", region = "eiger", weather = "jasno", sun_elev = 17.0, sun_az = 255.0, route = "jungfraujoch", agl = 110.0, count = 26, desc = "Po Velkém Aletschském ledovci do sedla a prudce dolů přes severní stěny."},
+	{id = "cas_yosemite", name = "Yosemitské údolí", region = "yosemite", weather = "jasno", sun_elev = 22.0, sun_az = 250.0, route = "yosemite_valley", agl = 55.0, count = 28, desc = "Celé údolí řeky Merced od Arch Rock pod El Capitanem k jezeru Mirror Lake."},
+	{id = "cas_vodopady", name = "Vernal a Nevada Fall", region = "yosemite", autumn = 1.0, weather = "polojasno", sun_elev = 36.0, sun_az = 215.0, route = "merced_falls", agl = 80.0, count = 22, desc = "Prudké stoupání soutěskou podél dvou vodopádů do údolí Little Yosemite."},
+	{id = "cas_torre", name = "Ledovec Torre", region = "fitzroy", autumn = 1.0, weather = "jasno", sun_elev = 16.0, sun_az = 75.0, route = "torre", agl = 75.0, count = 28, desc = "Od řeky Fitz Roy přes jezero Laguna Torre na ledovec pod věží Cerro Torre."},
+	{id = "cas_fitzroy", name = "Okruh Fitz Roy", region = "fitzroy", weather = "jasno", sun_elev = 13.0, sun_az = 80.0, route = VEZE, count = 30, desc = "Celý masiv dokola, přes sedlo Paso del Cuadrado a pod východní stěnou Fitz Roye."},
 	{id = "cas_eastriver", name = "East River", region = "newyork", weather = "jasno", sun_elev = 34.0, sun_az = 150.0, route = "mosty", count = 28, desc = "Od Sochy Svobody po hladině pod čtyřmi mosty až k Randallovu ostrovu."},
 	{id = "cas_pristav", name = "Newyorský přístav", region = "newyork", weather = "polojasno", night = true, sun_elev = 35.0, sun_az = 200.0, route = "pristav", count = 26, desc = "Noční trať kolem Sochy Svobody, po řece Hudson a mezi věžemi dolního Manhattanu."},
 	{id = "cas_dubaj", name = "Dubajské centrum", region = "dubaj", weather = "jasno", sun_elev = 26.0, sun_az = 245.0, route = "silnice", count = 28, desc = "Dubajským rámem, mezi věžemi a kolem Burdž Chalífy k jihozápadu města."},
 	{id = "cas_marina", name = "Pobřeží a Marina", region = "dubaj", weather = "jasno", night = true, sun_elev = 38.0, sun_az = 190.0, route = "pobrezi", count = 28, desc = "Noční trať podél pobřeží, mezi věžemi čtvrti Marina a nad Palmou Džumejra."},
 ]
 # časy pro stříbro a zlato (sekundy); nastaveno podle průletů autopilota
-const RACE_T := {"cas_mraky": [230, 180, 150], "cas_jezero": [300, 236, 198], "cas_gosau": [248, 195, 163], "cas_pasterze": [196, 155, 130], "cas_hochtor": [228, 179, 150], "cas_fjord": [314, 247, 207], "cas_eidsdal": [278, 218, 183], "cas_zion": [121, 95, 80], "cas_lauterbrunnen": [135, 106, 89], "cas_jungfrau": [126, 99, 83], "cas_eastriver": [190, 150, 126], "cas_pristav": [148, 117, 98], "cas_dubaj": [175, 138, 116], "cas_marina": [208, 164, 138]}
+const RACE_T := {"cas_mraky": [230, 180, 150], "cas_jezero": [300, 236, 198], "cas_gosau": [248, 195, 163], "cas_pasterze": [196, 155, 130], "cas_hochtor": [228, 179, 150], "cas_fjord": [314, 247, 207], "cas_eidsdal": [278, 218, 183], "cas_zion": [121, 95, 80], "cas_lauterbrunnen": [135, 106, 89], "cas_jungfrau": [126, 99, 83], "cas_yosemite": [152, 120, 101], "cas_vodopady": [108, 85, 72], "cas_torre": [169, 133, 112], "cas_fitzroy": [298, 235, 198], "cas_eastriver": [190, 150, 126], "cas_pristav": [148, 117, 98], "cas_dubaj": [175, 138, 116], "cas_marina": [208, 164, 138]}
 
 const TUTORIAL := {id = "vycvik", name = "Výcvik", region = "hallstatt", weather = "jasno", sun_elev = 40.0, sun_az = 160.0, music = "flight_alps", start = [2300, -7600, 550, 175], medals = [0, 0, 0],
 	desc = "Základy řízení, průlety kruhy, střelba a akrobacie. Letoun lze ztratit bez omezení počtu pokusů.", phases = [{t = "tutorial", text = ""}]}
@@ -159,6 +193,8 @@ const TUTORIAL := {id = "vycvik", name = "Výcvik", region = "hallstatt", weathe
 const DAY_EXTRA := [
 	["eiger", "eiger_nordwand", "Pod severní stěnou Eigeru", 80.0], ["eiger", "sefinental", "Sefinental", 70.0], ["eiger", "luetschine", "Lütschinental", 70.0], ["eiger", "rottal", "Rottal pod Jungfrau", 80.0],
 	["zion", "narrows", "The Narrows", 60.0], ["zion", "parunuweap", "Parunuweap", 55.0], ["zion", "left_fork", "Levá větev North Creek", 60.0], ["zion", "right_fork", "Pravá větev North Creek", 60.0], ["zion", "pine_creek", "Pine Creek", 60.0],
+	["yosemite", "tenaya", "Kaňon Tenaya", 85.0], ["yosemite", "illilouette", "Soutěska Illilouette", 80.0],
+	["fitzroy", "vueltas", "Río de las Vueltas", 60.0], ["fitzroy", "electrico", "Río Eléctrico", 70.0], ["fitzroy", "rio_blanco", "Río Blanco", 70.0],
 	["newyork", "manhattan", "Kolem Manhattanu", 0.0]]
 
 static func today() -> String: return Time.get_date_string_from_system()
@@ -178,11 +214,11 @@ static func daily(day := "") -> Dictionary:
 		if x[3] > 0.0: d.agl = x[3]
 	var line: String = d.name
 	var city: bool = d.region in ["newyork", "dubaj"]
-	var wx: Array = {"zion": ["jasno", "polojasno", "kupy", "opar", "bouře"], "dubaj": ["jasno", "polojasno", "opar"], "newyork": ["jasno", "polojasno", "kupy", "zataženo", "bouře"], "glockner": ["jasno", "polojasno", "kupy", "sněžení", "zataženo"]}.get(d.region, ["jasno", "polojasno", "kupy", "opar", "zataženo", "bouře"])
+	var wx: Array = {"zion": ["jasno", "polojasno", "kupy", "opar", "bouře"], "yosemite": ["jasno", "polojasno", "kupy", "opar", "bouře"], "dubaj": ["jasno", "polojasno", "opar"], "newyork": ["jasno", "polojasno", "kupy", "zataženo", "bouře"], "glockner": ["jasno", "polojasno", "kupy", "sněžení", "zataženo"]}.get(d.region, ["jasno", "polojasno", "kupy", "opar", "zataženo", "bouře"])
 	# roční období: v horách jaro až zima, ve městech bez sněhu
 	var se := rng.randi() % 3
 	d.autumn = 1.0 if se == 1 and d.region not in ["dubaj", "glockner"] else 0.0
-	d.winter = 1.0 if d.region == "glockner" or (se == 2 and d.region in ["hallstatt", "geiranger", "eiger"]) else 0.0
+	d.winter = 1.0 if d.region == "glockner" or (se == 2 and d.region in ["hallstatt", "geiranger", "eiger", "yosemite", "fitzroy"]) else 0.0
 	if d.winter > 0.5: wx = ["jasno", "polojasno", "kupy", "sněžení", "zataženo"]
 	if d.get("id", "") != "cas_mraky": d.weather = wx[rng.randi() % wx.size()]
 	var tod := rng.randi() % 4
@@ -240,7 +276,7 @@ static func by_id(id: String) -> Dictionary:
 		var m := by_id(id.substr(4))
 		m.seats = [{team = 0, dev = -1, plane = "p2", paint = 2, prefs = {}}, {team = 0, dev = -1, plane = "p3", paint = 4, prefs = {}}]
 		return m
-	for a: Array in [CAMPAIGN, CITIES, LANDINGS, RACES]:
+	for a: Array in [CAMPAIGN, CITIES, GRANITE, LANDINGS, RACES]:
 		for m: Dictionary in a: if m.id == id: return prep(m)
 	if id.begins_with("vlny_"): return endless(id.substr(5))
 	if id.begins_with("tazeni_"):
@@ -274,12 +310,12 @@ static func next_mission() -> Dictionary:
 
 static func after(id: String) -> Dictionary:
 	if id == "vycvik": return prep(CAMPAIGN[0])
-	for a: Array in [CAMPAIGN, CITIES, LANDINGS]:
+	for a: Array in [CAMPAIGN, CITIES, GRANITE, LANDINGS]:
 		for i in a.size() - 1: if a[i].id == id: return prep(a[i + 1])
 	return {}
 
 static func endless(r: String) -> Dictionary:
-	var w: Array = {"hallstatt": ["polojasno", 26.0, 230.0], "glockner": ["jasno", 18.0, 215.0], "geiranger": ["zataženo", 22.0, 250.0], "eiger": ["polojasno", 32.0, 205.0], "zion": ["jasno", 28.0, 235.0], "newyork": ["polojasno", 30.0, 220.0], "dubaj": ["jasno", 24.0, 250.0]}[r]
+	var w: Array = {"hallstatt": ["polojasno", 26.0, 230.0], "glockner": ["jasno", 18.0, 215.0], "geiranger": ["zataženo", 22.0, 250.0], "eiger": ["polojasno", 32.0, 205.0], "zion": ["jasno", 28.0, 235.0], "yosemite": ["jasno", 30.0, 235.0], "fitzroy": ["kupy", 26.0, 320.0], "newyork": ["polojasno", 30.0, 220.0], "dubaj": ["jasno", 24.0, 250.0]}[r]
 	var s: Array = (REGIONS[r].start as Array).duplicate()
 	s[2] = 900
 	return {id = "vlny_" + r, name = "Vlny protivníků", region = r, weather = w[0], sun_elev = w[1], sun_az = w[2], winter = REGIONS[r].winter, music = "combat_1", mode = "endless", lives = 1, start = s, medals = [0, 0, 0],

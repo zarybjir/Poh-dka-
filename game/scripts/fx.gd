@@ -231,8 +231,60 @@ static func _burn_tex() -> ImageTexture:
 		_burn = ImageTexture.create_from_image(im)
 	return _burn
 
-## Spálená zem po dopadu
-func scorch(at: Vector3, size: float) -> void:
+## Kráter po výbuchu na zemi. r = poloměr v metrech, k = podíl hloubky (0 jen spálená zem).
+## V horách se změní terén, stromy i sníh, ve městech a na letišti zůstane skvrna.
+func rana(at: Vector3, r: float, k := 1.0) -> void:
+	var g := w.region
+	if g.is_water(at.x, at.z): return
+	if g.city or _draha(at, r * 2.0) or maxf(absf(at.x), absf(at.z)) > 11400.0:
+		_skvrna(at, r * 2.2)
+		return
+	# na srázu kráter nevznikne, jen odprýskne povrch; u vody by se dno propadlo pod hladinu
+	k *= smoothstep(0.52, 0.82, g.normal(at.x, at.z).y)
+	for i in 6:
+		var d := Vector2.from_angle(i * TAU / 6.0) * r * 1.3
+		if g.is_water(at.x + d.x, at.z + d.y): k = 0.0
+	var m := g.mask(at.x, at.z)
+	var les := m.r > 0.35 and g.normal(at.x, at.z).y > 0.7
+	g.rany.add(at.x, at.z, r, k, randf() * TAU, sim.rec.clock if sim.rec else 0.0)
+	if les and r > 3.0: _ohen(at, r)
+
+func _draha(at: Vector3, kraj: float) -> bool:
+	if not w.region.meta.has("airfield"): return false
+	var a: Dictionary = w.region.meta.airfield
+	var h := deg_to_rad(float(a.heading))
+	var d := Vector2(at.x - float(a.x), at.z - float(a.z))
+	var f := Vector2(sin(h), -cos(h))
+	return absf(d.dot(f)) < float(a.length) * 0.5 + kraj and absf(d.dot(f.orthogonal())) < float(a.width) * 0.5 + kraj
+
+## Les po výbuchu chvíli hoří. Dým je na kreslení drahý, proto nejvýš čtyři ohniska.
+var _ohne: Array[Node3D] = []
+func _ohen(at: Vector3, r: float) -> void:
+	if DisplayServer.get_name() == "headless" or w.weather.rain > 0.5 or _far(at): return
+	for o in _ohne: if is_instance_valid(o) and o.global_position.distance_to(at) < 60.0: return
+	var n := Node3D.new()
+	add_child(n)
+	var d := Vector2.from_angle(randf() * TAU) * r * 1.4
+	n.global_position = Vector3(at.x + d.x, w.region.ground(at.x + d.x, at.z + d.y) + 0.5, at.z + d.y)
+	var ps := burner(n, Vector3.ZERO, clampf(r * 0.22, 1.2, 2.4))
+	_ohne.append(n)
+	var tw := n.create_tween()
+	tw.tween_interval(22.0)
+	tw.tween_callback(func() -> void: ps[1].emitting = false)
+	tw.tween_interval(12.0)
+	tw.tween_callback(func() -> void: ps[0].emitting = false)
+	tw.tween_interval(5.0)
+	tw.tween_callback(func() -> void:
+		_ohne.erase(n)
+		n.queue_free())
+	if _ohne.size() > 4:
+		var o: Node3D = _ohne.pop_front()
+		if is_instance_valid(o): o.queue_free()
+
+## Spálená zem po dopadu; size je poloměr zasažené plochy
+func scorch(at: Vector3, size: float) -> void: rana(at, size * 0.42, 0.8)
+
+func _skvrna(at: Vector3, size: float) -> void:
 	if DisplayServer.get_name() == "headless" or w.region.is_water(at.x, at.z): return
 	var d := Decal.new()
 	d.texture_albedo = _burn_tex()
@@ -248,7 +300,7 @@ func scorch(at: Vector3, size: float) -> void:
 	d.global_transform = Transform3D(Basis(x, n, x.cross(n)) * Basis(Vector3.UP, randf() * TAU), Vector3(at.x, w.region.surface(at.x, at.z), at.z))
 	_marks.append(d)
 	if sim.rec: sim.rec.ev("show", [d])
-	if _marks.size() > 14: (_marks.pop_front() as Decal).queue_free()
+	if _marks.size() > 24: (_marks.pop_front() as Decal).queue_free()
 
 ## Vrak na místě dopadu: ohořelý trup bez křídel, hoří a kouří
 func wreck(a: Aircraft) -> void:
@@ -612,6 +664,40 @@ func missile_node() -> Node3D:
 	b.material_override = sm
 	n.add_child(b)
 	n.add_child(_glow(Color(12, 7, 3), 1.6, Vector3(0, 0, 1.4)))
+	return n
+
+## Puma s vejčitou špicí a čtyřmi stabilizátory, 2,2 m
+func bomb_node() -> Node3D:
+	var n := Node3D.new()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pr := [Vector2(-1.1, 0.0), Vector2(-1.02, 0.07), Vector2(-0.86, 0.125), Vector2(-0.6, 0.17), Vector2(-0.3, 0.185), Vector2(0.2, 0.18), Vector2(0.55, 0.14), Vector2(0.9, 0.08), Vector2(1.05, 0.06)]
+	for i in pr.size() - 1:
+		for k in 14:
+			var u0 := Vector2.from_angle(k * TAU / 14.0)
+			var u1 := Vector2.from_angle((k + 1) * TAU / 14.0)
+			var a: Vector2 = pr[i]
+			var b: Vector2 = pr[i + 1]
+			var q := [Vector3(u0.x * a.y, u0.y * a.y, a.x), Vector3(u1.x * a.y, u1.y * a.y, a.x), Vector3(u1.x * b.y, u1.y * b.y, b.x), Vector3(u0.x * b.y, u0.y * b.y, b.x)]
+			for j: int in [0, 1, 2, 0, 2, 3]: st.add_vertex(q[j])
+	st.generate_normals()
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.105, 0.115, 0.075)
+	m.roughness = 0.55
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var b := MeshInstance3D.new()
+	b.mesh = st.commit()
+	b.material_override = m
+	n.add_child(b)
+	for k in 2:
+		var f := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.52, 0.015, 0.42)
+		f.mesh = bm
+		f.material_override = m
+		f.position.z = 0.88
+		f.rotation.z = PI * (0.25 + 0.5 * k)
+		n.add_child(f)
 	return n
 
 func flare_node(p: Vector3) -> Node3D:

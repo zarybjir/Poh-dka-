@@ -4,14 +4,14 @@ height_usgs.py merge   priority merge with feathered project borders -> raw_near
 import cv2, rasterio, glob
 from rasterio.windows import from_bounds, Window
 from common import *
-from usgs_list import HOST, PROJ
+from usgs_list import HOST, PROJ, PROJ_YOS
 os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', CURL_CA_BUNDLE='/root/.ccr/ca-bundle.crt', GDAL_HTTP_MAX_RETRY='5', GDAL_CACHEMAX='256')
-PAD = 128; N = NEAR_N + 2 * PAD; NAD = 'EPSG:26912'      # tiles: NAD83 UTM 12N, NAVD88 (NAD83 = WGS84 within ~1 m here)
+PAD = 128; N = NEAR_N + 2 * PAD; NAD = 26912      # tiles: NAD83 UTM 12N (Yosemite 11N), NAVD88 (NAD83 = WGS84 within ~1 m here)
 SUB = 6                                                   # 1 m samples per cell side
 
 def tile(r, key, B=256):
     """Resample one 10 km tile into the 6 m grid; returns nothing, writes [mean, q15, q50, count] blocks of the project layer."""
-    prj = key.split('Projects/')[1].split('/')[0]; nm = os.path.basename(key); d0 = os.path.join(WORK, 'zion', 'dl'); os.makedirs(d0, exist_ok=True); p = os.path.join(d0, nm); lay = os.path.join(r.work, 'usgs'); os.makedirs(lay, exist_ok=True)
+    prj = key.split('Projects/')[1].split('/')[0]; nm = os.path.basename(key); d0 = os.path.join(WORK, r.id, 'dl'); os.makedirs(d0, exist_ok=True); p = os.path.join(d0, nm); lay = os.path.join(r.work, 'usgs'); os.makedirs(lay, exist_ok=True)
     done = os.path.join(lay, nm + '.done')
     if os.path.exists(done): return
     t0 = time.time()
@@ -25,9 +25,9 @@ def tile(r, key, B=256):
             time.sleep(3 * k + 2)
     t1 = time.time(); fp = os.path.join(lay, prj + '.npy')
     A = np.lib.format.open_memmap(fp, 'r+' if os.path.exists(fp) else 'w+', np.float32, (4, N, N))
-    tr = Transformer.from_crs(r.crs, NAD, always_xy=True); inv = Transformer.from_crs(NAD, r.crs, always_xy=True)
+    tr = Transformer.from_crs(r.crs, f'EPSG:{NAD}', always_xy=True); inv = Transformer.from_crs(f'EPSG:{NAD}', r.crs, always_xy=True)
     with rasterio.open(p) as d:
-        assert d.crs.to_epsg() == 26912, d.crs
+        assert d.crs.to_epsg() == NAD, d.crs
         T = d.transform; b = d.bounds; nod = d.nodata if d.nodata is not None else -999999
         X, Y = inv.transform([b.left, b.right, b.left, b.right], [b.bottom, b.bottom, b.top, b.top]); org = -N * 3.0
         i0, i1 = [int(np.clip((v - org) / 6, 0, N)) for v in (min(X) - 6, max(X) + 6)]; j0, j1 = [int(np.clip((v - org) / 6, 0, N)) for v in (-max(Y) - 6, -min(Y) + 6)]; n = 0
@@ -95,12 +95,13 @@ def merge(r):
     f = dem13(r, axis(FAR_N, FAR_SIZE), FAR_SIZE / 2); r.save('raw_far', f); print('far', f.min(), f.max(), flush=True)
 
 if __name__ == '__main__':
-    r = Region('zion'); cv2.setNumThreads(1)
+    r = Region(sys.argv[2] if len(sys.argv) > 2 else 'zion'); cv2.setNumThreads(1); yos = r.id == 'yosemite'
+    if yos: PROJ, NAD = PROJ_YOS, 26911
     if sys.argv[1] == 'tiles':
-        d = json.load(open(os.path.join(WORK, 'zion', 'usgs_tiles.json'))); import re
+        d = json.load(open(os.path.join(WORK, r.id, 'usgs_tiles.json'))); import re
         for p in PROJ:
             for k, s in d[p]:
                 m = re.search(r'_x(\d+)y(\d+)_', k)
-                if '1M_11' in k or int(m[1]) not in (31, 32, 33) or int(m[2]) not in (412, 413, 414, 415): continue
+                if ('1M_11' in k) != yos or int(m[1]) not in ((25, 26, 27, 28) if yos else (31, 32, 33)) or int(m[2]) not in ((416, 417, 418, 419, 420) if yos else (412, 413, 414, 415)): continue
                 tile(r, k)
     else: merge(r)

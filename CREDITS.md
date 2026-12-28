@@ -13,10 +13,12 @@ Převzaté soubory a data použité ve hře Nad hřebeny. Soubor vytváří `too
 - Overture Maps buildings may include Microsoft ML Buildings (ODbL), Google Open Buildings (CC BY 4.0) and Esri Community Maps contributors (CC BY 4.0).
 - Terrain Tiles: Mapzen / Tilezen Joerd, AWS Open Data.
 - Global fallback terrain: SRTM / GMTED2010 / ETOPO1 – courtesy of the U.S. Geological Survey and NOAA; EU-DEM produced using Copernicus data and information funded by the European Union.
+- Patagonia terrain: Copernicus DEM GLO-30, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Granite towers remodelled from OpenStreetMap summit data.
 - Norway terrain: © Kartverket (CC BY 4.0).
 - Austria terrain: © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich (CC BY 3.0 AT / CC BY 4.0).
 - Terén: USGS 3DEP (volné dílo).
 - Letecké snímky: USDA NAIP přes USGS The National Map (volné dílo).
+- Yosemite terrain: U.S. Geological Survey, 3D Elevation Program (3DEP) 1-meter DEM, project CA_YosemiteNP_2019_D19, and 1/3 arc-second DEM (public domain). Data courtesy of the U.S. Geological Survey, https://www.usgs.gov/3d-elevation-program
 - Utah terrain: U.S. Geological Survey, 3D Elevation Program (3DEP) 1-meter DEM, projects UT_ZionNP_QL1_2016, UT_ZionNP_QL2_2016, UT_WashingtonCo_2016, UT_StatewideKane_2020_A20, and 1/3 arc-second DEM (public domain). Data courtesy of the U.S. Geological Survey, https://www.usgs.gov/3d-elevation-program
 - Rock relief textures (game/textures/relief_*.png) and cliff detail in all Alpine and Norwegian areas (tools/terrain/rock_tiles.npy): derived from swissALTI3D 0.5 m, © swisstopo (Open Government Data).
 - Soubory game/regions/*/buildings.bin a kanál cest v masks.png jsou odvozené z dat OpenStreetMap a Overture Maps a šíří se pod licencí ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/
@@ -43,7 +45,7 @@ Převzaté soubory a data použité ve hře Nad hřebeny. Soubor vytváří `too
 ## Prostředí a textury
 
 - Modely a textury z Poly Haven, licence CC0, adresa https://polyhaven.com/a/<název>:
-- Poly Haven – Rob Tuytel: rocks_ground_01, aerial_rocks_01, forest_leaves_02, forrest_ground_01, white_plaster_02, grey_roof_01, roof_slates_02, factory_brick
+- Poly Haven – Rob Tuytel: rocks_ground_01, brown_mud_dry, brown_mud_rocks_01, aerial_rocks_01, forest_leaves_02, forrest_ground_01, white_plaster_02, grey_roof_01, roof_slates_02, factory_brick
 - Poly Haven – Amal Kumar: marble_cliff_02, marble_cliff_04, marble_cliff_06, clay_roof_tiles_03, box_profile_metal_sheet
 - Poly Haven – Dimitrios Savva: wood_plank_wall, wood_floor_deck, hangar_concrete_floor
 - Poly Haven – Dimitrios Savva, Rico Cilliers: weathered_brown_planks

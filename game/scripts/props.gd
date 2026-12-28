@@ -292,6 +292,10 @@ func _falls() -> void:
 	var l: Array = reg.meta.get("waterfalls", [])
 	for d: Dictionary in l:
 		var many := str(d.get("name", "")).to_lower().contains("sju") or str(d.get("name", "")).to_lower().contains("sedm") or str(d.get("name", "")).to_lower().contains("syv")
+		if d.has("line"):
+			# tok je zmapovaný, pás vody vede přesně po něm
+			_water(_along(d.line), foam, clampf(float(d.drop) * 0.05, 9.0, 24.0) * _rng.randf_range(0.8, 1.2))
+			continue
 		var rep := 6 if many else 1
 		for k in rep:
 			var off := (k - rep * 0.5 + _rng.randf_range(-0.25, 0.25)) * 55.0
@@ -327,6 +331,31 @@ func _fall(c: Vector2, off: float, foam: Texture2D, wid: float) -> void:
 		dirv = (dirv * 0.6 + g.normalized() * 0.4).normalized()
 		p += dirv * 5.0
 	if pts.size() < 8 or pts[0].y - pts[-1].y < 45.0: return
+	_water(pts, foam, wid)
+
+## Body po pěti metrech podél lomené čáry [[x, z], …], kousek před povrchem skály
+func _along(l: Array) -> Array[Vector3]:
+	var o: Array[Vector3] = []
+	var hi := INF
+	for i in l.size() - 1:
+		var a := Vector2(l[i][0], l[i][1])
+		var b := Vector2(l[i + 1][0], l[i + 1][1])
+		var n := maxi(int(a.distance_to(b) / 5.0), 1)
+		for k in n + (1 if i == l.size() - 2 else 0):
+			var p := a.lerp(b, float(k) / n)
+			var g := Vector3(p.x, minf(reg.surface(p.x, p.y), hi), p.y)
+			hi = g.y
+			g += reg.normal(p.x, p.y) * 1.6
+			# svislý pád se rozdělí, aby se pás na hraně nelámal
+			if not o.is_empty():
+				var c := int(o[-1].distance_to(g) / 9.0)
+				var f := o[-1]
+				for j in range(1, c): o.append(f.lerp(g, float(j) / c))
+			o.append(g)
+	return o
+
+func _water(pts: Array[Vector3], foam: Texture2D, wid: float) -> void:
+	if pts.size() < 4: return
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var L := 0.0
@@ -362,7 +391,7 @@ func _fall(c: Vector2, off: float, foam: Texture2D, wid: float) -> void:
 	add_child(mi)
 	# tříšť tam, kde končí svislý pád
 	var foot := pts.size() - 1
-	for i in range(8, pts.size()):
+	for i in range(mini(8, pts.size() - 1), pts.size()):
 		if reg.normal(pts[i].x, pts[i].z).y > 0.80 and pts[0].y - pts[i].y > 40.0:
 			foot = i
 			break

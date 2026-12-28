@@ -16,7 +16,7 @@ uniform sampler2DArray t_det_n : filter_linear_mipmap_anisotropic, repeat_enable
 uniform sampler2D t_wn_a : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_wn_b : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_foam : filter_linear_mipmap, repeat_enable;
-uniform vec3 det_mean[8];
+uniform vec3 det_mean[9];
 uniform vec3 cam_pos;
 uniform vec3 cam_pos2;
 uniform float lod_k = 2.6;

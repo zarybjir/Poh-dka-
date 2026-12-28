@@ -7,6 +7,10 @@ uniform float noc = 0.0;
 vec3 lamp_light(vec3 wp, float h) { vec3 g = sqrt(texture(t_glow, wp.xz / NEAR_SIZE + 0.5).rgb); return g * 7.0 * noc * exp(-h / 9.0); }
 
 #include "tree_common.gdshaderinc"
+#include "rany.gdshaderinc"
+varying flat vec2 zlom; // výška lomu v metrech, ohoření
+varying float vm; // výška nad zemí v metrech
+varying flat float sir; // šířka obrázku stromu v metrech
 #include "podzim.gdshaderinc"
 varying flat vec4 lis;
 #include "lit_light.gdshaderinc"
@@ -56,6 +60,9 @@ varying flat float seam;
 varying float csh; // stín mraků je proti stromu obrovský, stačí ve vrcholech
 void vertex() {
 	lis = vec4(0.0);
+	zlom = vec2(99.0, 0.0);
+	vm = 0.0;
+	sir = 8.0;
 	// dlaždice nemá žádné vrcholy, jen pořadová čísla: místo v mřížce a roh čtverce
 	int nr = VERTEX_ID >> 2, corner = VERTEX_ID & 3;
 	vec2 uv0 = vec2(corner == 1 || corner == 2 ? 1.0 : 0.0, corner > 1 ? 1.0 : 0.0);
@@ -69,8 +76,13 @@ void vertex() {
 	vec3 wp = vec3(0.0);
 	if (ok) {
 		base.y = height_lin(p);
+		if (rany_on) {
+			zlom = rany_strom(p, tf(h2, 0u));
+			if (zlom.x <= 0.0) ok = false;
+			base.y += rany_h(p);
+		}
 		// od 38° les řídne, nad 46° neroste
-		if (svah(p, base.y) > 0.78 + 0.26 * tf(h2, 16u)) ok = false;
+		if (ok && svah(p, height_lin(p)) > 0.78 + 0.26 * tf(h2, 16u)) ok = false;
 	}
 	if (ok) {
 		// strom celý mimo záběr (nebo mimo tuto vrstvu stínů) se dál nepočítá
@@ -133,9 +145,12 @@ void vertex() {
 			q = uv0;
 			vec4 z = view_sz[id];
 			float S = grow * s;
+			if (e == 2 && zlom.x < 90.0) S *= 0.45; // shora zbyl z koruny jen střed
 			float wide = stride == 1 ? 1.0 : 1.0;
 			wp = base + (rt * (uv0.x - 0.5) * z.x * wide + up * ((1.0 - uv0.y) - z.z) * z.y) * S;
 			wp.y -= 0.35 + vdist * 0.0006;
+			vm = e == 2 ? 0.0 : wp.y - base.y;
+			sir = e == 2 ? 0.0 : z.x * S;
 			hgt = clamp((wp.y - base.y) / (z.y * S * 0.9), 0.0, 1.0);
 			rot = vec2(cos(yaw), sin(yaw));
 			tint = tf(h2, 4u);
@@ -158,12 +173,16 @@ void fragment() {
 	float mip = max(0.5 * log2(max(dot(gx, gx), dot(gy, gy)) * 4096.0 * 4096.0 + 1e-6), 0.0);
 	float al = a.a * (1.0 + mip * 0.22);
 	if (al < 0.5) discard;
+	if (zlom.x < 90.0 || zlom.y > 0.02) {
+		if (!rany_torzo(vec2((q.x - 0.5) * sir, vm), zlom, vdist * 0.0011)) discard;
+	}
 	vec4 n = textureGrad(t_n, uv, gx, gy);
 	vec3 t = normalize(n.rgb * 2.0 - 1.0);
 	t = vec3(t.x * rot.x + t.z * rot.y, t.y, -t.x * rot.y + t.z * rot.x);
 	if (!FRONT_FACING) {}
 	if (lis.a > 0.0) a.rgb = obarvi(a.rgb, lis);
-	a.rgb = mix(a.rgb, vec3(0.60, 0.65, 0.71), snowy * 0.38 * smoothstep(0.10, 0.65, t.y) * n.a);
+	a.rgb = mix(a.rgb, vec3(0.012, 0.010, 0.009), zlom.y * 0.92);
+	a.rgb = mix(a.rgb, vec3(0.60, 0.65, 0.71), snowy * (1.0 - zlom.y) * 0.38 * smoothstep(0.10, 0.65, t.y) * n.a);
 	NORMAL = normalize((VIEW_MATRIX * vec4(t, 0.0)).xyz);
 	float self_ = mix(0.42, 1.0, smoothstep(0.05, 0.75, hgt));
 	ALBEDO = a.rgb * bright * mix(0.5, 1.15, n.a) * mix(vec3(0.80, 0.86, 0.85), vec3(1.16, 1.08, 0.92), tint);

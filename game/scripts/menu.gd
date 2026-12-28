@@ -225,8 +225,8 @@ func _more() -> void:
 	var bt: float = Game.save.best.get(dy.id, 0.0)
 	_btn(v, "Denní výzva" + ("    " + Style.time(bt) if bt > 0.0 else ""), func() -> void: app.start(dy), 42)
 	v.add_child(_ind(Style.label(dy.line, 28, Style.DIM)))
-	for r: Array in [["cities", "Města", "Šest misí nad New Yorkem a Dubají", Missions.CITIES], ["landings", "Vzlety a přistání", "Letiště v údolích a letadlová loď", Missions.LANDINGS],
-			["race", "Časovka", "Čtrnáct tratí s duchem nejlepší jízdy", Missions.RACES], ["endless", "Vlny protivníků", "Obrana proti sílícím vlnám", []]]:
+	for r: Array in [["cities", "Města", "Šest misí nad New Yorkem a Dubají", Missions.CITIES], ["granite", "Žulové stěny", "Pět misí v Yosemitu a v Patagonii", Missions.GRANITE], ["landings", "Vzlety a přistání", "Letiště v údolích a letadlová loď", Missions.LANDINGS],
+			["race", "Časovka", "Osmnáct tratí s duchem nejlepší jízdy", Missions.RACES], ["endless", "Vlny protivníků", "Obrana proti sílícím vlnám", []]]:
 		var n := 0
 		for m: Dictionary in r[3]: n += int(int(Game.save.medals.get(m.id, 0)) > 0)
 		_btn(v, r[1] + ("    %d / %d" % [n, (r[3] as Array).size()] if (r[3] as Array).size() > 0 else ""), func() -> void: app.go(r[0]), 42)
@@ -235,6 +235,7 @@ func _more() -> void:
 	v.add_child(_ind(Style.label("Základy řízení, střelby a akrobacie", 28, Style.DIM)))
 	_hint(["accept", "Potvrdit", "back", "Zpět"])
 func _cities() -> void: _list("Města", Missions.CITIES, false)
+func _granite() -> void: _list("Žulové stěny", Missions.GRANITE, false)
 func _race() -> void: _list("Časovka", Missions.RACES, false)
 
 ## Volba jednoho nebo dvou hráčů u misí, kde má druhý letoun co dělat
@@ -755,7 +756,7 @@ func _hangar_fill(keep := -1) -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 12
 	info.add_child(gap)
-	for r: Array in [["Rychlost", sqrt(s.vmax / 560.0), "%d km/h" % int(s.vmax * 3.6)], ["Obratnost", (s.roll * 0.13 + s.pitch * 0.25) / 1.43, ""], ["Zrychlení", s.accel / 19.0, ""], ["Odolnost", s.hp / 310.0, ""], ["Palebná síla", s.dmg * s.rof / 330.0, ""], ["Rakety", s.missiles / 14.0, str(s.missiles)]]:
+	for r: Array in [["Rychlost", sqrt(s.vmax / 560.0), "%d km/h" % int(s.vmax * 3.6)], ["Obratnost", (s.roll * 0.13 + s.pitch * 0.25) / 1.43, ""], ["Zrychlení", s.accel / 19.0, ""], ["Odolnost", s.hp / 310.0, ""], ["Palebná síla", s.dmg * s.rof / 330.0, ""], ["Rakety", s.missiles / 14.0, str(s.missiles)]] + ([["Pumy", s.bombs / 14.0, str(s.bombs)]] if s.has("bombs") else []):
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 18)
 		var l := Style.label(r[0], 28, Style.DIM)
@@ -901,7 +902,7 @@ func _controls(at: Vector2) -> void:
 	_panel(at.x - 36, at.y - 24, 690, 720)
 	var v := _col(at.x, at.y, 640, 7)
 	v.add_child(Style.label("Ovládání letu", 34, Style.ACC))
-	for r: Array in [["stick", "Klopení a klonění"], ["yaw", "Směrovka"], ["throttle", "Tah motoru"], ["boost", "Posílení výkonu"], ["brake", "Vzdušné brzdy"], ["fire", "Palba"], ["missile", "Raketa"], ["flare", "Světlice"], ["target", "Další cíl"], ["smoke", "Kouřová stopa"], ["look", "Rozhlížení"], ["wing", "Křídelník: útok, podržení formace"], ["camera", "Změna pohledu"], ["photo", "Fotorežim"], ["pause", "Pauza"]]:
+	for r: Array in [["stick", "Klopení a klonění"], ["yaw", "Směrovka"], ["throttle", "Tah motoru"], ["boost", "Posílení výkonu"], ["brake", "Vzdušné brzdy"], ["fire", "Palba"], ["missile", "Raketa, bez zaměřeného cíle puma"], ["flare", "Světlice"], ["target", "Další cíl"], ["smoke", "Kouřová stopa"], ["look", "Rozhlížení"], ["wing", "Křídelník: útok, podržení formace"], ["camera", "Změna pohledu"], ["photo", "Fotorežim"], ["pause", "Pauza"]]:
 		var h := HBoxContainer.new()
 		var a := Style.label(Game.glyph(r[0]), 29, Style.INK, 600)
 		a.custom_minimum_size.x = 270

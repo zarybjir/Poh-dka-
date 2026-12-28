@@ -11,6 +11,8 @@ ATTRIB = [
  "Austria terrain: © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich (CC BY 3.0 AT / CC BY 4.0).",
  "Norway terrain: © Kartverket (CC BY 4.0).",
  "Utah terrain: U.S. Geological Survey, 3D Elevation Program (3DEP) 1-meter DEM, projects UT_ZionNP_QL1_2016, UT_ZionNP_QL2_2016, UT_WashingtonCo_2016, UT_StatewideKane_2020_A20, and 1/3 arc-second DEM (public domain). Data courtesy of the U.S. Geological Survey, https://www.usgs.gov/3d-elevation-program",
+ "Yosemite terrain: U.S. Geological Survey, 3D Elevation Program (3DEP) 1-meter DEM, project CA_YosemiteNP_2019_D19, and 1/3 arc-second DEM (public domain). Data courtesy of the U.S. Geological Survey, https://www.usgs.gov/3d-elevation-program",
+ "Patagonia terrain: Copernicus DEM GLO-30, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Granite towers remodelled from OpenStreetMap summit data.",
  "Global fallback terrain: SRTM / GMTED2010 / ETOPO1 – courtesy of the U.S. Geological Survey and NOAA; EU-DEM produced using Copernicus data and information funded by the European Union.",
 ]
 SCENIC = {
@@ -54,9 +56,34 @@ SCENIC['zion'] = [
   ('Parunuweap Canyon', 'gorge', 5500, 9250, None, 'Rovný kaňon východní Virgin, dlouhý průlet se stěnami 300 až 600 m.'),
   ('Levá větev North Creek – k Subway', 'gorge', -7300, -5000, None, 'Kaňon pod Severním a Jižním strážným andělem.')]
 
-DROP = {'geiranger': ('Austria', 'Utah'), 'zion': ('Austria', 'Norway', 'Terrain Tiles', 'Global fallback')}      # source lines that do not apply
+SCENIC['yosemite'] = [
+  ('El Capitan – jihozápadní a jihovýchodní stěna', 'cliff', -4400, 1950, 80, 'Žulová stěna vysoká přes 900 m; let podél ní nad loukou El Capitan Meadow.'),
+  ('Tunnel View – vstup do údolí', 'gorge', -7000, 2950, 80, 'Pohled do Yosemitského údolí: vlevo El Capitan, vpravo Bridalveil Fall, v pozadí Half Dome.'),
+  ('Bridalveil Fall', 'waterfall', -5400, 2900, None, 'Vodopád vysoký 189 m mezi Cathedral Rocks a Leaning Tower.'),
+  ('Yosemitské vodopády', 'waterfall', -1050, -650, None, 'Tři stupně s celkovou výškou 739 m, nejvyšší vodopád oblasti.'),
+  ('Half Dome – severozápadní stěna', 'cliff', 4250, -500, 50, 'Kolmá stěna vysoká asi 650 m nad kaňonem Tenaya; let podél ní směrem na severovýchod.'),
+  ('Kaňon Tenaya', 'gorge', 5650, -2050, None, 'Úzký ledovcový kaňon mezi Half Dome, Clouds Rest a Mount Watkins.'),
+  ('Glacier Point', 'cliff', 1100, 1300, None, 'Vyhlídka 980 m nade dnem údolí naproti Half Dome.'),
+  ('Vernal a Nevada Fall', 'waterfall', 4050, 2000, None, 'Dva vodopády řeky Merced nad sebou, 97 m a 181 m, pod skálou Liberty Cap.'),
+  ('Cathedral Rocks a Cathedral Spires', 'cliff', -4300, 3000, 60, 'Trojice skalních bloků a dvě štíhlé věže naproti El Capitanu.'),
+  ('Clouds Rest', 'summit', 8436, -2540, None, 'Úzký žulový hřeben ve výšce 3025 m, pod ním 1300 m vysoká hladká stěna.')]
+SCENIC['fitzroy'] = [
+  ('Monte Fitz Roy – východní stěna', 'cliff', -2100, -1450, 0, 'Přes 1200 m vysoká žulová stěna nad ledovcem Piedras Blancas; let podél hřebene Poincenot – Fitz Roy – Mermoz.'),
+  ('Brecha de los Italianos', 'saddle', -2590, -930, None, 'Zářez mezi Fitz Royem a Aguja Poincenot, průlet kolmo na hřeben.'),
+  ('Laguna de los Tres a Laguna Sucia', 'lake', 1050, -700, None, 'Dvě ledovcová jezera pod Fitz Royem ve výšce 1161 m a 879 m.'),
+  ('Laguna Torre', 'lake', 190, 4250, None, 'Jezero pod ledovcem Torre s výhledem na Cerro Torre.'),
+  ('Cerro Torre – východní stěna', 'cliff', -6250, 600, 0, 'Štíhlá věž vysoká 3128 m, vedle ní Torre Egger, Punta Herrón a Cerro Standhardt.'),
+  ('Údolí ledovce Torre', 'glacier', -4900, 1400, None, 'Průlet mezi hřebenem Fitz Roye a skupinou Cerro Torre.'),
+  ('Col Standhardt', 'saddle', -6700, -90, None, 'Sedlo v hřebeni věží, za ním Jižní patagonské ledovcové pole.'),
+  ('Laguna Capri', 'lake', 5040, 2210, None, 'Lesní jezero s klasickým výhledem na celý hřeben Fitz Roye.'),
+  ('El Chaltén – El Paredón de los Cóndores', 'cliff', 8900, 5000, None, 'Městečko na soutoku řek Fitz Roy a de las Vueltas pod skalním srázem.'),
+  ('Údolí Río Eléctrico', 'gorge', 900, -6200, None, 'Úzké údolí pod Cerro Eléctrico, spojuje Río de las Vueltas s jezerem Lago Eléctrico.')]
 
-EXTRA = {}      # further peaks per region, filled by regional scripts
+DROP = {'yosemite': ('Austria', 'Norway', 'Terrain Tiles', 'Global fallback', 'Utah', 'Patagonia'), 'fitzroy': ('Austria', 'Norway', 'Terrain Tiles', 'Global fallback', 'Utah', 'Yosemite'), 'geiranger': ('Austria', 'Utah', 'Yosemite', 'Patagonia'), 'zion': ('Austria', 'Norway', 'Terrain Tiles', 'Global fallback', 'Yosemite', 'Patagonia')}      # source lines that do not apply
+
+EXTRA = {'yosemite': ['El Capitan', 'Half Dome', 'Eagle Peak', 'Sentinel Dome', 'Sentinel Rock', 'North Dome', 'Mount Watkins', 'Liberty Cap', 'Mount Broderick', 'Higher Cathedral Rock', 'Middle Cathedral Rock', 'Basket Dome', 'Mount Starr King', 'Yosemite Point', 'Middle Brother', 'Washington Column', 'Lost Arrow Spire', 'Dewey Point', 'Taft Point', 'Leaning Tower', 'Quarter Domes', 'Sunrise Mountain', 'Mount Hoffmann'],
+         'fitzroy': ['Aguja Poincenot', 'Aguja Saint-Exupéry', 'Aguja Mermoz', 'Aguja Guillaumet', 'Torre Egger', 'Punta Herrón', 'Cerro Standhardt', 'Aguja Rafael Juárez', 'Aguja de la S', 'Cerro Solo', 'El Mocho', 'Techado Negro', 'Cerro Eléctrico', 'Cerro Madsen', 'Loma del Pliegue Tumbado', 'Aguja Desmochada', 'Aguja Bífida']}      # further peaks per region, filled by regional scripts
+ELEV = {'Cerro Standhardt': 2730}      # wrong value in OpenStreetMap
 
 def run(r):
     h = r.load('h_final'); H = lambda x, z: float(h[int(np.clip((z + 12288) / 6 + PAD, 0, h.shape[0] - 1)), int(np.clip((x + 12288) / 6 + PAD, 0, h.shape[0] - 1))])
@@ -69,19 +96,24 @@ def run(r):
             if x['class'] not in ('peak', 'hill', 'volcano') or not x['name']: continue
             p = x['geom'].centroid
             if max(abs(p.x), abs(p.y)) > lim or max(abs(p.x), abs(p.y)) < lo: continue
-            c.append((x['elevation'] or sample(p.x, p.y), x['name'], p.x, p.y))
+            c.append((ELEV.get(x['name'], x['elevation']) or sample(p.x, p.y), x['name'], p.x, p.y))
         c.sort(reverse=True); out = []
         for e, nm, x, z in c:
             if all(math.hypot(x - o['x'], z - o['z']) > iso for o in out): out.append(dict(name=nm, x=round(x, 1), z=round(z, 1), elevation=round(e), y=round(sample(x, z), 1)))
             if len(out) >= n: break
         return out
     def local_peak(p):   # snap to the DEM summit
-        i, j = int((p['x'] + 12288) / 6 + PAD), int((p['z'] + 12288) / 6 + PAD); q = 14; w = h[j - q:j + q + 1, i - q:i + q + 1]; k = np.unravel_index(w.argmax(), w.shape)
+        i, j = int((p['x'] + 12288) / 6 + PAD), int((p['z'] + 12288) / 6 + PAD); q = 5 if r.id in ('yosemite', 'fitzroy') else 14; w = h[j - q:j + q + 1, i - q:i + q + 1]; k = np.unravel_index(w.argmax(), w.shape)
         p['x'], p['z'], p['y'] = round(float((i - q + k[1] - PAD + .5) * 6 - 12288), 1), round(float((j - q + k[0] - PAD + .5) * 6 - 12288), 1), round(float(w.max()), 1); return p
+    if r.id == 'fitzroy':      # names sit on the rebuilt towers
+        from fitzroy_towers import T; tw = {t[0]: t[1:3] for t in T}; lp = local_peak
+        def local_peak(p):
+            if p['name'] in tw: p['x'], p['z'] = tw[p['name']]
+            return lp(p)
     F = lambda x, z: float(ff[int(np.clip((z + 49152) / 48, 0, 2047)), int(np.clip((x + 49152) / 48, 0, 2047))])
     pk = [local_peak(p) for p in peaks(12100, 22, 1500, H)]; extra = {'hallstatt': ['Große Bischofsmütze', 'Hoher Krippenstein', 'Hoher Sarstein', 'Plassen', 'Zwölferkogel'], 'glockner': ['Kitzsteinhorn', 'Johannisberg', 'Hoher Tenn'], 'geiranger': ['Dalsnibba', 'Kvitegga'], 'zion': ['The West Temple', 'Angels Landing', 'The Great White Throne', 'The Watchman', 'Checkerboard Mesa', 'Mount Kinesava', 'Observation Point', 'Abraham Peak', 'North Guardian Angel', 'Bridge Mountain', 'The East Temple', 'Cathedral Mountain', 'The Sentinel']}.get(r.id, EXTRA.get(r.id, []))
     for x in land:
-        if x['class'] == 'peak' and x['name'] in extra and all(p['name'] != x['name'] for p in pk) and inside(x['geom'].centroid.x, x['geom'].centroid.y): c = x['geom'].centroid; pk.append(local_peak(dict(name=x['name'], x=c.x, z=c.y, elevation=x['elevation'] or round(H(c.x, c.y)))))
+        if x['class'] == 'peak' and x['name'] in extra and all(p['name'] != x['name'] for p in pk) and inside(x['geom'].centroid.x, x['geom'].centroid.y): c = x['geom'].centroid; pk.append(local_peak(dict(name=x['name'], x=c.x, z=c.y, elevation=ELEV.get(x['name'], x['elevation']) or round(H(c.x, c.y)))))
     pts = lambda src, cl: [dict(name=x['name'], x=round(x['geom'].centroid.x, 1), z=round(x['geom'].centroid.y, 1), y=round(H(x['geom'].centroid.x, x['geom'].centroid.y), 1)) for x in src if x['class'] in cl and x['name'] and inside(x['geom'].centroid.x, x['geom'].centroid.y)]
     towns = []
     for x in div:
@@ -118,7 +150,7 @@ def run(r):
     m = dict(id=r.id, name=r.name, lat=r.lat, lon=r.lon, projection=f'+proj=tmerc +lat_0={r.lat} +lon_0={r.lon} +k=1 +datum=WGS84', size=NEAR_SIZE, far_size=FAR_SIZE, h_min=rng['h_min'], h_max=rng['h_max'],
              grids=dict(height=[4096, 4096], far_height=[2048, 2048], water_level=[1024, 1024], far_water_level=[1024, 1024]),
              sdf_range=dict(water=48, road=24, far_water=384), sea_level=0.0 if r.id == 'geiranger' else None, buildings=int(len(B)), airfield=air, scenic=sc, peaks=pk, peaks_far=peaks(49000, 14, 7000, F, 13500), places=towns,
-             water=wb, water_far=fwb, waterfalls=pts(wat, {'waterfall'}), bays=pts(wat, {'bay', 'fjord', 'strait'}), saddles=pts(land, {'saddle'}), glaciers=pts(land, {'glacier'}), valleys=pts(land, {'valley'}), sources=[a for a in ATTRIB if not a.startswith(DROP.get(r.id, ('Norway', 'Utah')))])
+             water=wb, water_far=fwb, waterfalls=pts(wat, {'waterfall'}), bays=pts(wat, {'bay', 'fjord', 'strait'}), saddles=pts(land, {'saddle'}), glaciers=pts(land, {'glacier'}), valleys=pts(land, {'valley'}), sources=[a for a in ATTRIB if not a.startswith(DROP.get(r.id, ('Norway', 'Utah', 'Yosemite', 'Patagonia')))])
     if r.id == 'zion': m['waterfalls'] = []      # desert falls: dry or a trickle, the names are pools and rappels
     if os.path.exists(r.work + '/routes.json'): m['routes'] = json.load(open(r.work + '/routes.json'))
     json.dump(m, open(r.out + '/meta.json', 'w'), ensure_ascii=False, indent=1); print(r.id, 'buildings', len(B), 'peaks', len(pk), 'places', len(towns), 'water', len(wb), 'airfield', air['elevation'], 'meta kB', os.path.getsize(r.out + '/meta.json') // 1000)

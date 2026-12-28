@@ -339,7 +339,7 @@ func start(m: Dictionary) -> void:
 	pace.version = updater.version
 	pace.begin(world, cfg.region)
 	busy = false
-	Sfx.ambience({"glockner": "winter_wind", "geiranger": "fjord", "zion": "fjord", "newyork": "mesto", "dubaj": "mesto"}.get(cfg.region, "alpine_valley"))
+	Sfx.ambience({"glockner": "winter_wind", "geiranger": "fjord", "zion": "fjord", "fitzroy": "winter_wind", "newyork": "mesto", "dubaj": "mesto"}.get(cfg.region, "alpine_valley"))
 	_fade(0.0, 0.5)
 	if Game.args.has("mission"): sim.intro_t = 3.0
 	while sim and sim.intro_t < 3.3: await get_tree().process_frame

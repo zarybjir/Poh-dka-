@@ -2,6 +2,11 @@ shader_type spatial;
 render_mode cull_disabled;
 #define TRANSLUCENCY 0.35
 #include "terrain_common.gdshaderinc"
+#include "rany.gdshaderinc"
+varying flat vec2 zlom;
+varying float vm;
+varying float osa; // vzdálenost od kmene v metrech
+varying flat float osx;
 uniform sampler2D t_glow : source_color, hint_default_black, filter_linear, repeat_disable; // světlo ulic
 uniform float noc = 0.0;
 vec3 lamp_light(vec3 wp, float h) { vec3 g = sqrt(texture(t_glow, wp.xz / NEAR_SIZE + 0.5).rgb); return g * 7.0 * noc * exp(-h / 9.0); }
@@ -35,7 +40,9 @@ void vertex() {
 	cdist = min(distance(o, cam_pos), distance(o, cam_pos2));
 	seam = thr * (0.9 + 0.2 * INSTANCE_CUSTOM.x);
 	crown = vec3(0.0, 1.0, 0.0);
-	if (cdist > seam * 1.08) {
+	zlom = rany_on ? rany_strom(o.xz, INSTANCE_CUSTOM.x) : vec2(99.0, 0.0);
+	vm = 0.0; osa = 0.0; osx = 0.0;
+	if (cdist > seam * 1.08 || zlom.x <= 0.0) {
 		// dál stojí plochá podoba stromu, zbytek výpočtu se přeskočí
 		VERTEX = vec3(0.0);
 		wpos = o; occ = 0.0; hgt = 0.0; ml = vec4(0.0);
@@ -51,9 +58,13 @@ void vertex() {
 	occ = COLOR.b;
 	vec2 cr = w0.xz - o.xz;
 	crown = normalize(vec3(cr.x, length(cr) * 0.40 + 0.15, cr.y));
+	vm = w.y - o.y;
+	osa = distance(w.xz, o.xz);
+	osx = o.x;
 	hgt = clamp((w.y - o.y) / 22.0, 0.0, 1.0);
 	ml = mountain_light(w, vec3(0.0, 1.0, 0.0));
 	// posun větrem v souřadnicích stromu; stromy jsou jen otočené a stejnoměrně zvětšené
+	if (rany_on) { float rh = rany_h(o.xz); w.y += rh; wpos.y += rh; }
 	VERTEX += (w - w0) * mat3(MODEL_MATRIX) / dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz);
 	}
 }
@@ -68,11 +79,17 @@ void fragment() {
 	gx *= cap; gy *= cap;
 	vec4 a = textureGrad(t_a, UV, gx, gy);
 	if (a.a * (1.0 + max(log2(max(g.x, g.y) + 1e-5), 0.0) * 0.25) < 0.5) discard;
+	if (zlom.x < 90.0 || zlom.y > 0.02) {
+		// jehličí a listí shořelo, kmen zůstal
+		if (vm > zlom.x + (vnoise(wpos.xz * 9.0) - 0.5) * 1.4) discard;
+		if (osa > 0.35 && !rany_torzo(vec2(osa * (wpos.x > osx ? 1.0 : -1.0), vm), zlom, cdist * 0.0011)) discard;
+	}
 	if (lis.a > 0.0) a.rgb = obarvi(a.rgb, lis);
+	a.rgb = mix(a.rgb, vec3(0.012, 0.010, 0.009), zlom.y * 0.92);
 	if (snowy > 0.0) {
 		// sníh leží na větvích obrácených vzhůru, spodní strany a kmen zůstávají tmavé
 		float up = abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
-		a.rgb = mix(a.rgb, textureGrad(t_s, UV, gx, gy).rgb, mix(0.10, 0.62, smoothstep(0.10, 0.75, up)));
+		a.rgb = mix(a.rgb, textureGrad(t_s, UV, gx, gy).rgb, mix(0.10, 0.62, smoothstep(0.10, 0.75, up)) * (1.0 - zlom.y));
 	}
 	ALBEDO = a.rgb * bright * mix(vec3(0.80, 0.86, 0.85), vec3(1.16, 1.08, 0.92), tint);
 	vec4 n = textureGrad(t_n, UV, gx, gy);

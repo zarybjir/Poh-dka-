@@ -89,8 +89,8 @@ const WEATHER := {
 
 ## Základna oblačnosti podle krajiny: moře mraků plní údolí, ve městě z něj ční věže
 const CLOUD_AT := {
-	"moře": {"hallstatt": 950.0, "glockner": 1950.0, "geiranger": 480.0, "zion": 1500.0, "eiger": 1500.0, "newyork": 45.0, "dubaj": 45.0},
-	"kupy": {"hallstatt": 1900.0, "glockner": 2900.0, "geiranger": 1300.0, "zion": 2350.0, "eiger": 2900.0, "newyork": 900.0, "dubaj": 1050.0},
+	"moře": {"hallstatt": 950.0, "glockner": 1950.0, "geiranger": 480.0, "zion": 1500.0, "eiger": 1500.0, "yosemite": 1850.0, "fitzroy": 1150.0, "newyork": 45.0, "dubaj": 45.0},
+	"kupy": {"hallstatt": 1900.0, "glockner": 2900.0, "geiranger": 1300.0, "zion": 2350.0, "eiger": 2900.0, "yosemite": 3000.0, "fitzroy": 2100.0, "newyork": 900.0, "dubaj": 1050.0},
 }
 
 static func sun_from(elev_deg: float, az_deg: float) -> Vector3:
@@ -123,12 +123,14 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	await step.call(0.05, "Načítání výškových dat")
 	region = Region.new()
 	region.load_region(cfg.region)
+	region.rany = Rany.new()
+	region.rany.world = self
 	fields = Field.all(region)
 	var wx: String = cfg.get("weather", "polojasno")
 	if CLOUD_AT.has(wx):
 		weather.base = region.up(CLOUD_AT[wx].get(region.id, weather.base))
 		if wx == "moře" and region.city: weather.thick = 185.0 if region.id == "newyork" else 230.0
-	else: weather.base = region.up(weather.base) + float({"eiger": 1150.0, "zion": 500.0}.get(region.id, 0.0)) # mraky zůstávají u stejných štítů
+	else: weather.base = region.up(weather.base) + float({"eiger": 1150.0, "zion": 500.0, "yosemite": 1100.0, "fitzroy": 900.0}.get(region.id, 0.0)) # mraky zůstávají u stejných štítů
 	await step.call(0.3, "Výpočet stínů hor")
 	region.precompute(sun_dir)
 	if not region.city:
@@ -251,18 +253,26 @@ func leaf_colors(names: Array[String]) -> Array[Vector4]:
 				if n == "birch_a": c = Vector4(2.45, 1.50, 0.20, 0.97)
 				else: c = Vector4.ZERO
 			"glockner": if n == "spruce_b": c.w = 0.24
+			"yosemite": # duby na dně údolí zežloutnou, borovice a jedle zůstávají
+				if n == "beech_a": c = Vector4(2.45, 1.40, 0.18, 1.0)
+				elif n != "birch_a": c = Vector4.ZERO
+			"fitzroy": # pabuky lenga rudnou od korun po úpatí ledovců
+				if n == "beech_a": c = Vector4(2.60, 0.62, 0.16, 1.0)
+				elif n == "birch_a": c = Vector4(2.55, 0.92, 0.18, 1.0)
 		o.append(c)
 	return o
 
 ## Barva zalesněných svahů z dálky: dole listnáče, výš modříny; w = pokrytí
 func far_leaves() -> Array:
 	return {"hallstatt": [Vector4(2.2, 1.1, 0.25, 0.42), Vector4(2.4, 1.36, 0.2, 0.20), 1050.0], "eiger": [Vector4(2.2, 1.1, 0.25, 0.36), Vector4(2.4, 1.36, 0.2, 0.26), 1150.0], "glockner": [Vector4(2.3, 1.4, 0.2, 0.24), Vector4(2.4, 1.36, 0.2, 0.36), 1400.0],
-		"geiranger": [Vector4(2.3, 1.45, 0.25, 0.60), Vector4(2.3, 1.35, 0.25, 0.85), 420.0], "zion": [Vector4(2.4, 1.6, 0.2, 0.40), Vector4(1.0, 1.0, 1.0, 0.0), 1450.0]}.get(region.id, [Vector4(2.2, 0.95, 0.25, 0.8), Vector4(2.2, 0.95, 0.25, 0.8), 9000.0])
+		"geiranger": [Vector4(2.3, 1.45, 0.25, 0.60), Vector4(2.3, 1.35, 0.25, 0.85), 420.0], "zion": [Vector4(2.4, 1.6, 0.2, 0.40), Vector4(1.0, 1.0, 1.0, 0.0), 1450.0],
+		"yosemite": [Vector4(2.4, 1.5, 0.2, 0.22), Vector4(1.0, 1.0, 1.0, 0.0), 1450.0], "fitzroy": [Vector4(2.55, 0.80, 0.18, 0.95), Vector4(2.6, 0.62, 0.16, 0.98), 750.0]}.get(region.id, [Vector4(2.2, 0.95, 0.25, 0.8), Vector4(2.2, 0.95, 0.25, 0.8), 9000.0])
 
 ## Materiál dostane společné textury a bude se mu obnovovat posun mraků.
 func register(m: ShaderMaterial) -> ShaderMaterial:
 	for k in common: m.set_shader_parameter(k, common[k])
 	mats.append(m)
+	if region and region.rany: region.rany.use(m)
 	return m
 
 ## Barevné ladění: mírná S-křivka, teplá světla a nepatrně chladné stíny. Nejtmavší místa neztmavuje.
@@ -351,7 +361,7 @@ static var _sk_mean := PackedVector3Array()
 static var _sk_size := PackedFloat32Array()
 static var _det_mean := PackedVector3Array()
 static var _det_size := PackedFloat32Array()
-const LAYERS := ["rock_cliff", "rock_scree", "grass_alpine", "forest_floor", "snow", "ice", "asphalt", "grass_rocky"]
+const LAYERS := ["rock_cliff", "rock_scree", "grass_alpine", "forest_floor", "snow", "ice", "asphalt", "grass_rocky", "hlina"]
 
 static func _load_layers() -> void:
 	if _det_a: return
@@ -422,7 +432,7 @@ func _terrain(cfg: Dictionary) -> void:
 		m.set_shader_parameter("podzim_dole", fl[0])
 		m.set_shader_parameter("podzim_nahore", fl[1])
 		m.set_shader_parameter("podzim_y", region.up(fl[2]))
-	m.set_shader_parameter("snow_line", region.up(cfg.get("snow_line", 2700.0)))
+	m.set_shader_parameter("snow_line", region.up(cfg.get("snow_line", {"yosemite": 3700.0, "fitzroy": 1900.0}.get(region.id, 2700.0))))
 	m.set_shader_parameter("vscale", region.vscale)
 	m.set_shader_parameter("wet", weather.rain * (1.0 - winter))
 	if region.t_far_water:
@@ -433,14 +443,15 @@ func _terrain(cfg: Dictionary) -> void:
 	m.set_shader_parameter("sun_col", sun_col)
 	m.set_shader_parameter("sky_amb", amb)
 	m.set_shader_parameter("quality", quality)
-	# Podle fotografií: vápenec Dachsteinu je neutrálně šedý a leží v lavicích, Glockner a Eiger jsou studeně šedé,
+	# Podle fotografií: yosemitská žula je světlá, hladká a svisle pruhovaná od vody, žula Fitz Roye nahnědlá a rozpukaná, vápenec Dachsteinu je neutrálně šedý a leží v lavicích, Glockner a Eiger jsou studeně šedé,
 	# norská rula a zionský pískovec pukají svisle a mají svislé stékance. [lavice, stékance, barva, vlastní barva, svisle, kresba, rez]
 	var rk: Array = {"hallstatt": [0.5, 0.45, Vector3(0.935, 0.98, 1.045), 0.0, 0.0, 0.7, 0.15], "glockner": [0.4, 0.25, Vector3(0.675, 0.755, 0.815), 0.0, 0.0, 0.75, 0.5], "geiranger": [0.3, 0.8, Vector3(0.98, 0.99, 0.99), 0.0, 1.0, 0.65, 0.15],
-		"eiger": [0.45, 0.5, Vector3(0.69, 0.735, 0.80), 0.0, 0.0, 0.7, 0.2], "zion": [0.35, 0.8, Vector3(1.55, 0.92, 0.62), 1.0, 1.0, 0.5, 0.75]}[region.id]
+		"eiger": [0.45, 0.5, Vector3(0.69, 0.735, 0.80), 0.0, 0.0, 0.7, 0.2], "zion": [0.35, 0.8, Vector3(1.55, 0.92, 0.62), 1.0, 1.0, 0.5, 0.75],
+		"yosemite": [0.05, 0.95, Vector3(1.03, 0.985, 0.92), 0.0, 1.0, 0.5, 0.1], "fitzroy": [0.05, 0.45, Vector3(0.94, 0.865, 0.79), 0.0, 1.0, 0.75, 0.4]}[region.id]
 	m.set_shader_parameter("strata", rk[0])
 	m.set_shader_parameter("stain", rk[1])
 	m.set_shader_parameter("rock_tint", rk[2])
-	var vy: float = {"hallstatt": 1250.0, "glockner": 1500.0, "geiranger": 420.0, "eiger": 1250.0}.get(region.id, -9999.0)
+	var vy: float = {"hallstatt": 1250.0, "glockner": 1500.0, "geiranger": 420.0, "eiger": 1250.0, "yosemite": 1250.0}.get(region.id, -9999.0)
 	if vy > -9000.0: m.set_shader_parameter("udoli_y", region.up(vy))
 	m.set_shader_parameter("rock_own", rk[3]) # pískovec si nechává barvu ze snímku
 	m.set_shader_parameter("svisle", rk[4])
@@ -594,6 +605,7 @@ func update(c: Vector3, dt: float, c2 := Vector3.INF) -> void:
 	wtime += dt
 	cloud_off += Vector2(-wind.x, -wind.z) * dt * 1.5
 	if DisplayServer.get_name() == "headless": return
+	region.rany.flush()
 	var fresh := false
 	for i in (2 if c2.is_finite() and eyes.size() > 1 else 1):
 		var e := eyes[i]

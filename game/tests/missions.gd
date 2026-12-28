@@ -7,13 +7,14 @@ func _ready() -> void:
 		ids.append("vycvik")
 		for m: Dictionary in Missions.CAMPAIGN: ids.append(m.id)
 		for m: Dictionary in Missions.CITIES: ids.append(m.id)
+		for m: Dictionary in Missions.GRANITE: ids.append(m.id)
 		for m: Dictionary in Missions.RACES: ids.append(m.id)
 	else: ids = Array(str(a.ids).split(","))
 	Game.opt.assist = 1
 	for id: String in ids:
 		var cfg := Missions.by_id(id)
 		if not a.has("idle"): cfg.bot = true
-		cfg.plane = a.get("plane", "p2")
+		cfg.plane = a.get("plane", cfg.plane if cfg.get("stock", false) else "p2")
 		cfg.upgrades = {}
 		var w := World.new()
 		add_child(w)

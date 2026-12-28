@@ -13,6 +13,7 @@ var clock := 0.0
 var actors: Array[Track] = []
 
 class Track:
+	var puma := false
 	var node: Node3D
 	var kind := "air"
 	var t := PackedFloat32Array()
@@ -60,6 +61,7 @@ func _put(n: Node3D, kind: String) -> void:
 		var nt := Track.new()
 		nt.node = n
 		nt.kind = kind
+		nt.puma = n.has_meta("puma")
 		actors.append(nt)
 	var a := actors[_idx[id]]
 	var gone: bool = kind != "missile" and (n.get("gone") or not n.visible)

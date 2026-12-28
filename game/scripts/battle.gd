@@ -15,7 +15,7 @@ const COL := [Style.BLU, Style.ACC]
 const GOALS := {"duel": [5, 10, 20], "zones": [100, 200, 300], "army": [60, 100, 150], "waves": [2, 4, 6], "race": [1, 1, 1]}
 const LEN := 600.0
 ## Střed bojiště v oblasti [x, z, směr osy mezi základnami]
-const ARENA := {"hallstatt": [1900, -4200, 0], "glockner": [-700, -2100, 300], "geiranger": [-3300, 2300, 20], "eiger": [-2100, -700, 60], "zion": [-1300, 3400, 20], "newyork": [-1300, 2600, 40], "dubaj": [1200, 200, 45]}
+const ARENA := {"hallstatt": [1900, -4200, 0], "glockner": [-700, -2100, 300], "geiranger": [-3300, 2300, 20], "eiger": [-2100, -700, 60], "zion": [-1300, 3400, 20], "yosemite": [-2600, 1500, 75], "fitzroy": [5200, 1600, 300], "newyork": [-1300, 2600, 40], "dubaj": [1200, 200, 45]}
 const ZONE_R := 700.0
 const ZONE_H := 1000.0
 
@@ -180,6 +180,7 @@ func _seat(q: Seat, dt: float) -> void:
 	q.respawn(p[0], p[1])
 	q.player.last_hit_by = null
 	q.missiles_left = q.missiles_max
+	q.bombs_left = q.bombs_max
 	q.flares_left = int(q.player.stats.get("flares", 6))
 	q.heat = 0.0
 	st.god = 3.0
@@ -427,6 +428,7 @@ func _army_step(dt: float) -> void:
 			var p := e + Vector3(randf_range(-150, 150), 0, randf_range(-150, 150))
 			p.y = sim.world.region.surface(p.x, p.z)
 			sim.fx.explosion(p, 3.2, true)
+			sim.fx.rana(p, 8.0)
 			if q.n == 0:
 				pts[1 - q.team] = maxf(pts[1 - q.team] - 9.0, 0.0)
 				tell("%s: základna bombardována" % TEAM[1 - q.team], COL[1 - q.team])
@@ -446,6 +448,7 @@ func _next_wave() -> void:
 				continue
 			q.player.hp = minf(q.player.hp + q.player.max_hp * 0.35, q.player.max_hp)
 			q.missiles_left = mini(q.missiles_left + 2, q.missiles_max)
+			q.bombs_left = mini(q.bombs_left + 2, q.bombs_max)
 			q.flares_left += 2
 	Sfx.say("wave_start", true)
 	for q in sim.seats: q.hud.objective(("Vlna %d z %d" % [wave, int(b.need)]) if b.has("need") else "Vlna %d" % wave)

@@ -8,8 +8,9 @@ TILES = {'hallstatt': ['33/T/UN', '33/T/VN', '33/U/UP', '33/U/VP'], 'glockner': 
          'geiranger': ['32/V/LP', '32/V/MP', '32/V/LQ', '32/V/MQ'],
          'eiger': ['32/T/MS', '32/T/LS', '32/T/MT', '32/T/LT'],
          'zion': ['12/S/TG', '12/S/UG', '12/S/TF', '12/S/UF'],
+         'yosemite': ['11/S/KB', '11/S/KC', '11/S/LB', '11/S/LC'], 'fitzroy': ['18/F/XL', '18/F/XK', '18/F/WL', '18/F/WK'],
          'newyork': ['18/T/WL', '18/T/WK', '18/T/XL', '18/T/XK'], 'dubaj': ['40/R/CN', '40/R/BN', '40/R/CP', '40/R/BP']}
-MONTHS = {'hallstatt': (7, 8, 9), 'glockner': (7, 8, 9), 'geiranger': (7, 8, 9), 'eiger': (7, 8, 9), 'zion': (5, 6, 7), 'newyork': (6, 7), 'dubaj': (5, 6)}      # zion: sun 65-73 deg, before/around the solstice
+MONTHS = {'hallstatt': (7, 8, 9), 'glockner': (7, 8, 9), 'geiranger': (7, 8, 9), 'eiger': (7, 8, 9), 'zion': (5, 6, 7), 'yosemite': (7, 8, 9), 'fitzroy': (1, 2, 3, 12), 'newyork': (6, 7), 'dubaj': (5, 6)}      # zion: sun 65-73 deg, before/around the solstice
 YEARS = range(2019, 2027)
 os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR', CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif', GDAL_HTTP_MAX_RETRY='5', GDAL_HTTP_RETRY_DELAY='2',
                   CURL_CA_BUNDLE='/root/.ccr/ca-bundle.crt', AWS_NO_SIGN_REQUEST='YES', GDAL_CACHEMAX='256', VSI_CACHE='TRUE')

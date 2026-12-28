@@ -53,6 +53,10 @@ func _live(w: World, cam: Camera3D) -> void:
 		for line in txt.split("\n", false):
 			var c := line.split(" ", false)
 			match c[0]:
+				"rana": # x,z,r,hloubka
+					var rv := c[1].split_floats(",")
+					w.region.rany.add(rv[0], rv[1], rv[2], rv[3], rv[0])
+				"zadne": w.region.rany.clear()
 				"quit":
 					get_tree().quit()
 					return
@@ -86,9 +90,9 @@ func _live(w: World, cam: Camera3D) -> void:
 								n += 1
 								print("mrak ", at, " teplota ", w.mrak.temp(at.y), " proud ", w.mrak.draft(at))
 								break
-				"bod": # bod jméno x,y,z,yaw,pitch snímků: absolutní výška
+				"bod", "nad": # bod jméno x,y,z,yaw,pitch snímků: absolutní výška, nad: výška nad zemí
 					var v := c[2].split_floats(",")
-					cam.position = Vector3(v[0], v[1], v[2])
+					cam.position = Vector3(v[0], v[1] + (w.region.surface(v[0], v[2]) if c[0] == "nad" else 0.0), v[2])
 					cam.rotation = Vector3(deg_to_rad(v[4]), deg_to_rad(-v[3]), 0)
 					w.update(cam.position, 0.0)
 					w.clouds.kind.w = 1.0 if w.in_cloud(cam.position) > 0.0 else 0.0
@@ -114,7 +118,7 @@ func _live(w: World, cam: Camera3D) -> void:
 		FileAccess.open(f + ".done", FileAccess.WRITE).store_string("ok")
 
 func _inc(src: String, dir: String) -> String:
-	for n in ["hladina", "podzim", "mrak", "terrain_common", "atmo", "lit", "lit_light", "city_common", "city_facade", "traffic"]:
+	for n in ["hladina", "rany", "podzim", "mrak", "terrain_common", "atmo", "lit", "lit_light", "city_common", "city_facade", "traffic"]:
 		var t := '#include "%s.gdshaderinc"' % n
 		if src.contains(t): src = src.replace(t, _inc(FileAccess.get_file_as_string("%s/%s.gdshaderinc" % [dir, n]), dir))
 	return src

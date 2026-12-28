@@ -321,6 +321,10 @@ func _service(v: float, dt: float) -> void:
 			seat.missiles_left += 1
 			Sfx.play("ui_move", -8.0, 0.8)
 			full = false
+		elif seat.weapons and seat.bombs_left < seat.bombs_max:
+			seat.bombs_left += 1
+			Sfx.play("ui_move", -8.0, 0.7)
+			full = false
 		elif seat.flares_left < int(a.stats.get("flares", 6)):
 			seat.flares_left += 1
 			full = false

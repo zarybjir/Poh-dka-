@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 // Balvany a keře na zemi kolem kamery. Poloha se počítá na GPU a keře sedí na skvrnách, které kreslí terén.
 #include "terrain_common.gdshaderinc"
+#include "rany.gdshaderinc"
 #include "lit_light.gdshaderinc"
 uniform bool shrub = false;
 uniform sampler2D t_a : source_color, filter_linear_mipmap, repeat_disable;
@@ -68,13 +69,14 @@ void vertex() {
 		float green = ((al.g - al.r) + (al.g - al.b) * 0.25) / max(lum, 0.01);
 		float veg = smoothstep(0.08, 0.30, green) * smoothstep(0.62, 0.78, ny);
 		float forest = mk.r * smoothstep(0.68, 0.79, ny_v);
-		float y = height_lin(p);
+		float y = height_lin(p) + rany_h(p);
+		float rq = rany_blizko(p);
 		snowy = max(winter, smoothstep(-60.0, 120.0, y - snow_line));
 		vec3 base = vec3(p.x, y, p.y);
 		if (shrub) {
 			float bd = (1.0 - forest) * (1.0 - snowy) * smoothstep(0.70, 0.80, ny_v);
 			bd *= rock_own > 0.5 ? smoothstep(0.66, 0.80, ny) * (0.25 + 0.6 * vnoise(p / 95.0)) : veg * (1.0 - forest) * smoothstep(0.50, 0.72, vnoise(p / 120.0) * 0.7 + vnoise(p / 37.0) * 0.3) * 0.6;
-			ok = hd < bd;
+			ok = hd < bd && rq > 2.3;
 			vec3 v = IN_SHADOW_PASS ? sun_dir : normalize(cam_pos - base);
 			float el = asin(clamp(v.y, -1.0, 1.0)), az = atan(v.x, v.z);
 			int e = el < 0.43 ? 0 : (el < 1.05 ? 1 : 2);
@@ -97,7 +99,7 @@ void vertex() {
 			float bare = 1.0 - veg;
 			float cl = smoothstep(0.42, 0.78, vnoise(p / 64.0) * 0.65 + vnoise(p / 23.0 + 4.0) * 0.35);
 			float dn = mix(0.05, 0.26, bare) * (0.25 + 1.9 * cl) * smoothstep(0.74, 0.88, ny_v) * (1.0 - forest); // na prudším svahu by se kámen neudržel
-			ok = hd < dn;
+			ok = hd < dn && rq > 1.05;
 			float sz = (0.45 + 2.9 * pow(h.x, 4.0) + 0.55 * h.y) * mix(0.8, 1.1, bare) * s;
 			vec3 v = shape;
 			vec3 sd = vec3(h, h2.x) * 40.0;

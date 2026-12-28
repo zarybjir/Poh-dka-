@@ -7,11 +7,11 @@ const PLAYER := [
 	{id = "p1", m = "zlin", tilt = 4.0, price = 0, vmax = 118.0, vstall = 27.0, accel = 10.5, gmax = 9.0, pitch = 1.75, roll = 4.6, yaw = 0.75, hp = 90.0, rof = 16.0, dmg = 3.0, bullet_v = 800.0, boost_t = 5.0, missiles = 2, flares = 5},
 	{id = "p2", m = "trojan", tilt = 7.0, eye = Vector3(0, -0.16, 0.0), price = 5000, vmax = 150.0, vstall = 35.0, accel = 10.5, gmax = 8.5, pitch = 1.45, roll = 3.3, yaw = 0.6, hp = 125.0, rof = 26.0, dmg = 3.2, bullet_v = 850.0, boost_t = 6.0, missiles = 4, flares = 6},
 	{id = "p3", m = "warhawk", tilt = 4.0, price = 11000, vmax = 164.0, vstall = 38.0, accel = 11.5, gmax = 8.5, pitch = 1.40, roll = 3.6, yaw = 0.55, hp = 145.0, rof = 30.0, dmg = 3.4, bullet_v = 880.0, boost_t = 7.0, missiles = 4, flares = 7},
-	{id = "p4", m = "mb5", tilt = 5.0, price = 19000, vmax = 172.0, vstall = 41.0, accel = 12.0, gmax = 8.0, pitch = 1.25, roll = 3.0, yaw = 0.5, hp = 200.0, rof = 22.0, dmg = 6.5, bullet_v = 860.0, boost_t = 7.0, missiles = 6, flares = 8, cannon = true},
+	{id = "p4", m = "mb5", tilt = 5.0, price = 19000, vmax = 172.0, vstall = 41.0, accel = 12.0, gmax = 8.0, pitch = 1.25, roll = 3.0, yaw = 0.5, hp = 200.0, rof = 22.0, dmg = 6.5, bullet_v = 860.0, boost_t = 7.0, missiles = 6, bombs = 4, flares = 8, cannon = true},
 	{id = "p5", m = "viper", tilt = 10.0, price = 32000, vmax = 225.0, vstall = 50.0, accel = 15.0, gmax = 9.0, pitch = 1.35, roll = 3.8, yaw = 0.45, hp = 175.0, rof = 28.0, dmg = 6.0, bullet_v = 980.0, boost_t = 9.0, missiles = 8, flares = 10, cannon = true, jet = true},
 	{id = "p6", m = "rorys", tilt = 6.0, price = 0, vmax = 535.0, vstall = 46.0, accel = 62.0, gmax = 20.0, pitch = 1.65, roll = 4.4, yaw = 0.5, hp = 190.0, rof = 18.0, dmg = 11.5, bullet_v = 2600.0, boost_t = 12.0, boost_k = 1.15, missiles = 6, flares = 8, laser = true, jet = true, ring = true, gsuit = 3.0, cam = 0.76, cam_h = 0.36},
 	{id = "p7", m = "vazka", tilt = 6.0, price = 0, vmax = 290.0, vstall = 24.0, accel = 46.0, gmax = 30.0, pitch = 2.8, roll = 5.6, yaw = 1.5, resp = 9.0, hp = 160.0, rof = 20.0, dmg = 8.0, bullet_v = 2600.0, boost_t = 8.0, boost_k = 1.0, missiles = 6, flares = 10, laser = true, jet = true, vector = true, gimbal = 9.0, gsuit = 4.5, cam = 0.62, cam_h = 0.29},
-	{id = "p8", m = "f35", tilt = 7.0, price = 0, vmax = 330.0, vstall = 40.0, accel = 23.0, gmax = 17.0, pitch = 2.1, roll = 4.9, yaw = 0.7, resp = 7.0, hp = 190.0, rof = 38.0, dmg = 6.5, bullet_v = 1050.0, boost_t = 10.0, boost_k = 0.85, missiles = 10, flares = 12, cannon = true, jet = true, stovl = true, gsuit = 2.0, cam = 0.66, cam_h = 0.29},
+	{id = "p8", m = "f35", tilt = 7.0, price = 0, vmax = 330.0, vstall = 40.0, accel = 23.0, gmax = 17.0, pitch = 2.1, roll = 4.9, yaw = 0.7, resp = 7.0, hp = 190.0, rof = 38.0, dmg = 6.5, bullet_v = 1050.0, boost_t = 10.0, boost_k = 0.85, missiles = 10, bombs = 6, flares = 12, cannon = true, jet = true, stovl = true, gsuit = 2.0, cam = 0.66, cam_h = 0.29},
 ]
 const UPG := {
 	engine = ["Motor", "Rychlost a zrychlení", [1000, 2500, 5000]],
@@ -66,6 +66,7 @@ static func stats(id: String, upg: Dictionary) -> Dictionary:
 	s.dmg *= 1.0 + 0.12 * gu
 	s.heat = 0.20 - 0.04 * gu
 	s.missiles += po * 2
+	if s.has("bombs"): s.bombs += po
 	s.flares += po * 2
 	s.lock_time = 1.6 - 0.25 * po
 	s.lock_range = 2400.0 + 300.0 * po

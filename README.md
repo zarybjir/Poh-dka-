@@ -2,7 +2,7 @@
 
 Letecká hra nad skutečnými horami a městy pro Lenovo Legion Go S se systémem SteamOS. Běží i na jiném Linuxu x86_64 s podporou Vulkanu.
 
-- Pět oblastí podle skutečných výškových a satelitních dat: Hallstatt a Dachstein, Großglockner v zimě, Geirangerfjord, Zion v Utahu a Eiger s údolím Lauterbrunnen. Každá měří 24,6 × 24,6 km.
+- Sedm oblastí podle skutečných výškových a satelitních dat: Hallstatt a Dachstein, Großglockner v zimě, Geirangerfjord, Zion v Utahu, Eiger s údolím Lauterbrunnen, Yosemite s El Capitanem a Patagonie s Fitz Royem. Každá měří 24,6 × 24,6 km.
 - New York a Dubaj podle skutečných půdorysů a výšek budov, ve dne i v noci, se šesti misemi.
 - Kampaň s 18 misemi: průlety kaňony, tratě s kruhy, závody, letecký den, doprovod, útok na pozemní cíle, vzdušné souboje a závěrečná vzducholoď.
 - Bitvy pro jednoho nebo dva hráče na jedné obrazovce: letecký souboj, zabírání bodů, souboj armád, vlny protivníků a závod kruhy. Proti sobě i společně, s letouny řízenými počítačem.
@@ -20,7 +20,7 @@ V režimu plochy otevřít Konsole a vložit:
 curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/instalace.sh | bash
 ```
 
-Stahuje se přibližně 1,2 GB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a přidá ji do knihovny Steamu, pokud to systém umožňuje. Jinak se přidá ve Steamu přes **Hry > Přidat hru mimo Steam**. Opětovné spuštění hru aktualizuje, uložený postup zůstává.
+Stahuje se přibližně 1,7 GB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a přidá ji do knihovny Steamu, pokud to systém umožňuje. Jinak se přidá ve Steamu přes **Hry > Přidat hru mimo Steam**. Opětovné spuštění hru aktualizuje, uložený postup zůstává.
 
 Vydání se aktualizuje ručním spuštěním běhu **Sestavení** (Actions > Sestavení > Run workflow).
 

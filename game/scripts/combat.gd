@@ -17,6 +17,7 @@ class Missile:
 	var turn := 1.6
 	var speed := 260.0
 	var snd: Node
+	var puma := false
 
 var sim: Sim
 # pole střel: poloha, rychlost, zbývající čas, tým, poškození, barva, vlastník
@@ -102,6 +103,56 @@ func fire_missile(p: Vector3, v: Vector3, target: Node3D, owner_: Node, team: in
 	Sfx.play3d("missile_launch", p)
 	return m
 
+## Puma: letí jen setrvačností a tíhou, dopad ukazuje zaměřovač
+func drop_bomb(p: Vector3, v: Vector3, owner_: Node, team: int, dmg: float) -> Missile:
+	var m := Missile.new()
+	m.puma = true
+	m.pos = p
+	m.vel = v
+	m.owner = owner_
+	m.team = team
+	m.dmg = dmg
+	m.life = 60.0
+	m.node = sim.fx.bomb_node()
+	m.node.set_meta("puma", true)
+	add_child(m.node)
+	m.node.global_position = p
+	missiles.append(m)
+	return m
+
+## Kam puma puštěná z místa p rychlostí v dopadne; [bod, čas], prázdné mimo oblast
+func bomb_point(p: Vector3, v: Vector3) -> Array:
+	var h := 0.2
+	for i in 160:
+		var n := p + v * h + Vector3(0, -4.9 * h * h, 0)
+		var g := sim.world.region.obstacle(n.x, n.z)
+		if g > n.y:
+			var a := p
+			var b := n
+			for k in 5:
+				var c := (a + b) * 0.5
+				if sim.world.region.obstacle(c.x, c.z) > c.y: b = c
+				else: a = c
+			b.y = sim.world.region.obstacle(b.x, b.z)
+			return [b, i * h]
+		p = n
+		v.y -= 9.8 * h
+	return []
+
+func _puma(m: Missile, at: Vector3, zem: bool) -> void:
+	var voda := sim.world.region.is_water(at.x, at.z)
+	sim.fx.explosion(at, 3.0, true)
+	if zem and not ghost and not voda and at.y < sim.world.region.ground(at.x, at.z) + 4.0: sim.fx.rana(at, randf_range(9.5, 11.5))
+	sim.shake_at(at, 0.7, 900.0)
+	if ghost: return
+	var by: Node = m.owner if is_instance_valid(m.owner) else null
+	var q := sim.seat_of(by)
+	for t in sim.team_targets(1 - m.team):
+		var d := maxf(t.global_position.distance_to(at) - t.radius, 0.0)
+		if d > 45.0: continue
+		t.hit(m.dmg * (1.0 if d < 10.0 else 1.0 - (d - 10.0) / 40.0), t.global_position, by)
+		if q: sim.on_player_hit(t, q)
+
 func drop_flare(p: Vector3, v: Vector3, team := 0) -> void:
 	if sim.rec: sim.rec.ev("flare", [p, v, team])
 	flares.append({pos = p, vel = v, life = 3.2, team = team, node = sim.fx.flare_node(p)})
@@ -122,7 +173,7 @@ func clear() -> void:
 	bp.clear(); bv.clear(); bl.clear(); bt.clear(); bd.clear(); bo.clear(); bk.clear()
 	for m in missiles:
 		if is_instance_valid(m.node): m.node.queue_free()
-		m.trail.finish()
+		if m.trail: m.trail.finish()
 	missiles.clear()
 	for f in flares: if is_instance_valid(f.node): f.node.queue_free()
 	flares.clear()
@@ -231,6 +282,7 @@ func _missiles(dt: float) -> void:
 		var m := missiles[i]
 		m.life -= dt
 		var boom := m.life <= 0.0
+		if m.puma: m.vel.y -= 9.8 * dt
 		var tp := Vector3.ZERO
 		var has: bool = is_instance_valid(m.target) and not m.target.dead
 		if has:
@@ -269,13 +321,22 @@ func _missiles(dt: float) -> void:
 				if sh: sim.on_player_hit(m.target, sh)
 				np = close
 				boom = true
-		if sim.world.region.obstacle(np.x, np.z) > np.y: boom = true
+		var gy := sim.world.region.obstacle(np.x, np.z)
+		var zem := gy > np.y
+		if zem:
+			boom = true
+			np.y = gy
 		m.pos = np
 		m.node.global_position = np
 		if m.vel.length() > 1.0: m.node.look_at(np + m.vel, Vector3.UP if absf(m.vel.normalized().y) < 0.99 else Vector3.RIGHT)
-		m.trail.feed(np, true, dt)
-		if boom:
-			sim.fx.explosion(np, 0.9, false)
+		if m.trail: m.trail.feed(np, true, dt)
+		if boom and m.puma:
+			_puma(m, np, zem)
+			m.node.queue_free()
+			missiles.remove_at(i)
+		elif boom:
+			sim.fx.explosion(np, 0.9 if not zem else 1.1, zem)
+			if zem and not ghost and np.y < sim.world.region.ground(np.x, np.z) + 4.0: sim.fx.rana(np, 4.5, 1.0)
 			m.node.queue_free()
 			m.trail.finish()
 			missiles.remove_at(i)

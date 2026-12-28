@@ -17,7 +17,7 @@ průlety kruhy, akrobacie a vzdušné souboje.
 
 ## První verze
 - 2 města: New York a Dubaj, den i noc.
-- 5 horských oblastí: Hallstatt a Dachstein (léto), Großglockner (zima), Geirangerfjord (večer, fjordy), Zion (kaňony), Eiger a Lauterbrunnen.
+- 7 horských oblastí: Hallstatt a Dachstein (léto), Großglockner (zima), Geirangerfjord (večer, fjordy), Zion (kaňony), Eiger a Lauterbrunnen, Yosemite (El Capitan, Half Dome), Patagonie (Fitz Roy, Cerro Torre).
 - Občasná hejna ptáků a paraglidisté (`birds.gd`). Ptáci nemají vliv na hru.
 - Kampaň s misemi: kruhy, závod, boj, akrobacie, doprovod, útok na pozemní cíle, závěrečný souboj.
 - Bitvy pro 1–2 hráče na rozdělené obrazovce: souboj, zabírání bodů, souboj armád, vlny, závod. Proti sobě i společně, libovolné přiřazení ovladačů.
@@ -87,3 +87,9 @@ průlety kruhy, akrobacie a vzdušné souboje.
 - 2026-12-28: Skalní stěny do 1 150 m od kamery vystupují přímo v síti terénu (`vystup` v `terrain.gdshader`), podle výšky ze snímku skály a z naměřeného reliéfu. Dlaždice u kamery se kvůli tomu půlí až na krok 0,75 m. Srážky počítají s původní plochou, odchylka je nejvýš pět metrů. Na nízké kvalitě je tvarování vypnuté.
 - 2026-12-28: Mapy a kresba se na stěně čtou podle původního, nevytvarovaného místa. Jinak by se na svislé stěně natáhly do pruhů.
 - 2026-12-28: Barva, směr puklin, kontrast a rezavé plochy skály se nastavují pro každou oblast zvlášť (`rk` v `scripts/world.gd`) podle fotografií z Wikimedia Commons. Fotografie sloužily jen k porovnání, ve hře nejsou.
+- 2026-12-28: Krajina se dá poškodit: krátery, spáleniště, vyhozená hlína, roztátý sníh a polámané ohořelé stromy (`scripts/rany.gd`, `shaders/rany.gdshaderinc`). Drží do konce letu, nejvýš 255 zásahů, starší mizí. Grafika i procesor počítají stejný tvar, takže s krátery počítají i srážky. V záznamu letu se objevují ve správný čas. Na letišti, na vodě a ve městech kráter nevznikne, zůstane skvrna. Budovy se neboří. Hlídá to `tests/rany.tscn`.
+- 2026-12-28: MB.5 a F-35B nesou pumy. Shazuje je tlačítko raket, když není zaměřený cíl nebo když puma na zaměřený pozemní cíl sedí. Volné tlačítko na ovladači už není.
+- 2026-12-28: Každá krajina je ve vydání samostatný soubor `oblast_<id>.pck` (`balicek/oblasti.gd`), hra je připojí při startu. Jeden společný soubor se blížil 2 GB, což je u GitHubu nejvyšší velikost.
+- 2026-12-28: Nové oblasti `yosemite` (laserové měření USGS 3DEP) a `fitzroy` (Copernicus GLO-30). Třicetimetrová data věže Fitz Roye a Cerro Torre zarovnají, proto jejich tvar domodeloval `tools/terrain/fitzroy_towers.py` podle poloh a výšek z OpenStreetMap a podle fotografií.
+- 2026-12-28: Vodopády s položkou `line` v `meta.json` vedou přesně podle zmapovaného toku (`tools/terrain/falls.py`), ostatní dál hledají nejprudší místo v okolí.
+- 2026-12-28: Povrch kráterů má vlastní vrstvu `hlina` (hroudy a kameny, `tools/env/terrain_tex.py`), čtenou ve dvou měřítkách.

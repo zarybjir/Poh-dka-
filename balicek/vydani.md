@@ -1,13 +1,13 @@
 Letecká hra nad skutečnými horami a městy pro Lenovo Legion Go S se systémem SteamOS. Běží i na jiném Linuxu x86_64 s podporou Vulkanu.
 
-- Pět oblastí podle skutečných výškových a satelitních dat: Hallstatt a Dachstein, Großglockner v zimě, Geirangerfjord, Zion v Utahu a Eiger s údolím Lauterbrunnen. Každá měří 24,6 × 24,6 km.
+- Sedm oblastí podle skutečných výškových a satelitních dat: Hallstatt a Dachstein, Großglockner v zimě, Geirangerfjord, Zion v Utahu, Eiger s údolím Lauterbrunnen, Yosemite s El Capitanem a Patagonie s Fitz Royem. Každá měří 24,6 × 24,6 km.
 - Dvě města podle skutečných půdorysů a výšek budov: New York a Dubaj, ve dne i v noci.
 - Kampaň s 18 misemi: průlety kaňony, tratě s kruhy, závody, letecký den, doprovod, útok na pozemní cíle, vzdušné souboje a závěrečná vzducholoď.
-- Šest misí nad městy, přístupných od začátku.
+- Šest misí nad městy a pět mezi žulovými stěnami, přístupných od začátku.
 - Bitvy pro jednoho nebo dva hráče na jedné obrazovce: letecký souboj, zabírání bodů, souboj armád, vlny protivníků a závod kruhy. Proti sobě i společně, s letouny řízenými počítačem.
 - Dynamické tažení s mapou a frontou pro jednoho nebo dva hráče.
 - Vzlety a přistání na letištích i na letadlové lodi, záznam letu a denní výzva.
-- Čtrnáct časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
+- Osmnáct časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
 - Akrobacie s rozpoznáním prvků a násobičem bodů.
 - Osm letadel, vylepšení a zbarvení.
 - Lety v mracích se skutečnou ztrátou viditelnosti, turbulencí a námrazou.
@@ -17,6 +17,11 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **Yosemite.** Nová oblast v Kalifornii: kilometrová stěna El Capitan, Half Dome, Clouds Rest, kaňon Tenaya a přes dvacet vodopádů vedených podle skutečných toků. Přistát se dá na louce přímo pod El Capitanem.
+- **Fitz Roy a Cerro Torre.** Nová oblast v argentinské Patagonii: žulové věže nad ledovci, horská jezera, bukové lesy a městečko El Chaltén.
+- V obou oblastech je volný let, vlny protivníků, bitvy, tažení a denní výzva. Přibyl oddíl **Žulové stěny** s pěti misemi, čtyři časovky a dvě přistání.
+- **Poškození krajiny.** Rakety, pumy a dopadající letouny nechávají krátery s vyvýšeným okrajem, rozházenou hlínou a spálenou zemí. Stromy kolem jsou polámané a ohořelé, les chvíli hoří a sníh v okolí roztaje. Stopy zůstávají do konce letu a jsou i v záznamu.
+- **Pumy.** MB.5 nese čtyři a F-35B šest. Místo dopadu ukazuje kroužek na zemi. Vyzkoušet se dají v misi Nálet v údolí Vueltas. Pumu shodí tlačítko raket, když není zaměřený cíl.
 - **Skály.** Stěny zblízka skutečně vystupují: převisy, římsy a odlomené kvádry mají vlastní tvar. Textury skal mají čtyřnásobek bodů. Podoba je sladěná s fotografiemi: šedý vápenec Dachsteinu v lavicích, šedozelený Glockner s rezavými skvrnami, tmavý Eiger, svisle rozpukané stěny Geirangerfjordu a červené plochy v kaňonu Zion. Balvany u země mají ostré hrany. Na nízké kvalitě obrazu zůstávají stěny bez tvarování.
 - **Nabídky.** Z konce seznamu se dá vyjet zpátky nahoru. Z první položky se nahoru přejde na poslední a z poslední dolů na první. Podržená páčka seznamem projíždí, na jeho konci se zastaví. Tlačítko Zpět funguje i na obrazovce s výsledkem.
 - **Citlivost.** Vlastní část nastavení: celková citlivost řízení, zvlášť klopení, klonění, směrovka a rozhlížení, jemnost kolem středu páčky a mrtvá zóna. Celková citlivost se dá změnit i v pauze a před vzletem.
@@ -29,7 +34,7 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 - **Opravný robot Šroubek.** Při poškození Rorýse vyleze z trupu, dojde k průstřelům, zavaří je a uhasí požár. Jeho stav je vidět vlevo dole.
 - **Pocit rychlosti.** Proudnice vzduchu kolem letounu, kamera reagující na zrychlení, oblak páry a třesk při překročení rychlosti zvuku.
 - **Stromy.** Stromy a keře už nerostou na srázech, drží se říms a mírnějších svahů.
-- **Tažení.** Nová položka v hlavní nabídce pro jednoho i dva hráče. Mapa oblasti je rozdělená na jedenáct úseků s frontou, která se posouvá podle výsledků bitev. Protivník mezitím chystá vlastní útoky, takže se před každým letem volí mezi útokem a obranou. Letiště dodávají letouny, sklady a údolí zásoby, stanice odhalují záměry protivníka. Ubíhají dny, mění se počasí i roční období. Sedm oblastí, tři obtížnosti, postup se ukládá po každé bitvě.
+- **Tažení.** Nová položka v hlavní nabídce pro jednoho i dva hráče. Mapa oblasti je rozdělená na jedenáct úseků s frontou, která se posouvá podle výsledků bitev. Protivník mezitím chystá vlastní útoky, takže se před každým letem volí mezi útokem a obranou. Letiště dodávají letouny, sklady a údolí zásoby, stanice odhalují záměry protivníka. Ubíhají dny, mění se počasí i roční období. Devět oblastí, tři obtížnosti, postup se ukládá po každé bitvě.
 - **Vzlet a přistání.** Letiště v horských údolích a letadlová loď s brzdicími lany a katapulty. Podvozek se vysouvá sám, sestup ukazují světla u dráhy, po dosednutí přijde hodnocení. Zastavení na dráze opraví letoun a doplní rakety i během mise. Šest nových misí a volba začátku na dráze ve volném letu.
 - **Záznam letu.** Po letu i v pauze se dá celý let přehrát z filmových kamer, zpomalit, přetočit nebo si kameru vést ručně. Poslední sestřel mise se ukáže zpomaleně i s výbuchem a odletujícími kusy, dá se to vypnout v nastavení.
 - **Podzim a zima.** Zlaté modříny, zbarvené listnáče a borůvčí na podzim, zasněžená údolí v zimě. Volba je ve volném letu, období mají i některé tratě a mise.
@@ -91,7 +96,7 @@ V režimu plochy otevřít Konsole a vložit:
 curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/instalace.sh | bash
 ```
 
-Stahuje se přibližně 1,2 GB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a sám ji přidá do knihovny Steamu do oddílu **Mimo Steam**. Běžící Steam se kvůli tomu může jednou restartovat. Výsledek skript na konci vypíše. Uložený postup zůstává.
+Stahuje se přibližně 1,7 GB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a sám ji přidá do knihovny Steamu do oddílu **Mimo Steam**. Běžící Steam se kvůli tomu může jednou restartovat. Výsledek skript na konci vypíše. Uložený postup zůstává.
 
 ## Aktualizace
 
@@ -107,7 +112,7 @@ Stahuje se přibližně 1,2 GB. Skript nepotřebuje práva správce. Hru uloží
 | Posílení výkonu | LT | Shift |
 | Brzda | stisk levé páčky | X |
 | Střelba | RT | mezerník |
-| Raketa | A | F |
+| Raketa, bez zaměřeného cíle puma | A | F |
 | Světlice | B | C |
 | Další cíl | X | T |
 | Křídelník: útok na cíl nebo krytí, podržení: formace | stisk pravé páčky | 1 krytí, 2 útok, 3 formace |

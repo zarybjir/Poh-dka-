@@ -220,6 +220,7 @@ func _draw() -> void:
 	if not p.gone:
 		_flight(S, C, p, K)
 		_targets(S, C, p)
+		_puma(S)
 		_ring(S, C, p)
 		if not sim.mission.marks.is_empty(): _marks(S, p)
 	if sim.mission is Battle: _battle(S, C, p)
@@ -229,6 +230,10 @@ func _draw() -> void:
 	var y := S.y - 56.0
 	if sim.weapons:
 		_tx(Vector2(x, y), "RAKETY  %d" % sim.missiles_left, 30, Style.INK if sim.missiles_left > 0 else Style.HUD2, 2)
+		var pu := sim.bombs_max > 0
+		if pu:
+			_tx(Vector2(x, y - 38), "PUMY  %d" % sim.bombs_left, 30, Style.ACC if sim.bomb_ok else (Style.INK if sim.bombs_left > 0 else Style.HUD2), 2)
+			y -= 38
 		_tx(Vector2(x, y - 38), "SVĚTLICE  %d" % sim.flares_left, 30, Style.INK if sim.flares_left > 0 else Style.HUD2, 2)
 		_tx(Vector2(x, y - 76), "LASERY" if p.stats.get("laser", false) else ("KANÓN" if p.stats.get("cannon", false) else "KULOMETY"), 24, Style.RED if sim.overheat else Style.HUD2, 2)
 		_bar(Vector2(x - 230, y - 90), Vector2(110, 8), sim.heat, Style.RED if sim.heat > 0.75 or sim.overheat else Style.INK)
@@ -458,6 +463,18 @@ func _edge(S: Vector2, C: Vector2, w: Vector3, col: Color, tx: String) -> void:
 	var n := Vector2(-v.y, v.x)
 	c.draw_colored_polygon(PackedVector2Array([q + v * 22, q - v * 6 + n * 13, q - v * 6 - n * 13]), col)
 	if tx != "": _tx(q - v * 30 + Vector2(0, 8), tx, 24, col, 1)
+
+## Zaměřovač dopadu pumy; plný je, když ji tlačítko raket shodí
+func _puma(S: Vector2) -> void:
+	if sim.bomb_at.is_empty(): return
+	var q: Variant = _proj(sim.bomb_at[0])
+	if q == null or not Rect2(Vector2.ZERO, S).has_point(q): return
+	var col := Style.ACC if sim.bomb_ok else Color(Style.INK, 0.45)
+	c.draw_arc(q, 20, 0, TAU, 40, Color(0, 0, 0, 0.35), 4.5, true)
+	c.draw_arc(q, 20, 0, TAU, 40, col, 2.5, true)
+	c.draw_circle(q, 3.0, col)
+	for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]: c.draw_line(q + d * 20.0, q + d * 29.0, col, 2.5, true)
+	if sim.bomb_ok: _tx(q + Vector2(38, 8), "%.0f s" % sim.bomb_at[1], 22, col)
 
 func _ring(S: Vector2, C: Vector2, p: Aircraft) -> void:
 	var r := sim.rings

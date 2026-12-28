@@ -72,4 +72,4 @@ def make(r):
     Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).save(f"{G}/ui/mapa_{r}.webp", quality=86, method=6)
     print(r, n, os.path.getsize(f"{G}/ui/mapa_{r}.webp"))
 
-for r in sys.argv[1:] or ["hallstatt", "glockner", "geiranger", "eiger", "zion", "newyork", "dubaj"]: make(r)
+for r in sys.argv[1:] or ["hallstatt", "glockner", "geiranger", "eiger", "zion", "yosemite", "fitzroy", "newyork", "dubaj"]: make(r)
