@@ -25,6 +25,7 @@ static func datum(v: String) -> String: return "%d. %d. %s, %s:%s" % [int(v.subs
 ## Řádek pro titul: číslo verze a co se děje.
 static func radek() -> String:
 	if Game.mobil: return "Zkušební verze pro Android"
+	if OS.get_name() == "Windows": var w := OS.get_executable_path().get_base_dir() + "/verze.txt"; return "Verze " + datum(FileAccess.get_file_as_string(w).strip_edges()) if not OS.has_feature("editor") and FileAccess.file_exists(w) else ""
 	var d := slozka()
 	if d == "": return ""
 	var s := "" if not FileAccess.file_exists(d + "/../stav.txt") else FileAccess.get_file_as_string(d + "/../stav.txt").strip_edges(); var t := "Verze " + verze()
@@ -37,4 +38,5 @@ static func radek() -> String:
 static func pojistka() -> void:
 	match OS.get_name():
 		"Linux": OS.create_process("/bin/sh", ["-c", "sleep 5; kill -9 %d 2>/dev/null" % OS.get_process_id()])
+		"Windows": OS.create_process("cmd.exe", ["/c", "ping -n 6 127.0.0.1 >nul & taskkill /F /FI \"PID eq %d\" /FI \"IMAGENAME eq %s\"" % [OS.get_process_id(), OS.get_executable_path().get_file()]])
 		"Android": OS.kill(OS.get_process_id())
