@@ -10,7 +10,7 @@ const L3 := 0.30
 
 static func uzel(w: World, kralovna := false) -> Node3D:
 	var n := Node3D.new()
-	var o := {barva = Vector3(1.9, 0.75, 0.55), drsnost = 0.8} if kralovna else {barva = Vector3(1.35, 1.25, 1.15)}
+	var o := {barva = Vector3(0.95, 0.42, 0.34), drsnost = 1.35} if kralovna else {barva = Vector3(1.35, 1.25, 1.15)}
 	var t := Node3D.new()
 	t.name = "Telo"
 	n.add_child(t)

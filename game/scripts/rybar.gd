@@ -1129,7 +1129,10 @@ func _obraz_brehu(dt: float) -> void:
 	jesk.obraz()
 	_celovka.visible = w.moon or w.sun_dir.y < 0.05 or jesk.uvnitr
 	_celovka.shadow_enabled = jesk.uvnitr
-	_celovka.spot_range = 26.0 if jesk.uvnitr else 16.0
+	_celovka.spot_range = 34.0 if jesk.uvnitr else 16.0
+	_celovka.spot_attenuation = 0.62 if jesk.uvnitr else 1.1
+	_celovka.light_energy = (4.6 if jesk.uvnitr else 2.6) / maxf(w.base_exposure, 0.3)
+	_celovka.light_color = Color(1.0, 0.95, 0.86) if jesk.uvnitr else Color(1.0, 0.90, 0.74)
 	_celovka.global_transform = Transform3D(t.basis * Basis(Vector3.RIGHT, -0.12), t.origin + Vector3(0, 0.14, 0))
 	udice.visible = false
 	hud.obnov(dt)

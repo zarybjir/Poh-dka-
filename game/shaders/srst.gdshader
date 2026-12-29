@@ -27,14 +27,17 @@ void vertex() {
 }
 float ha(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 void fragment() {
-	vec3 q = kl * hustota;
+	// s dálkou se chlupy spojují do silnějších pramenů, aby na obrazovce nikdy nebyly tenčí než dva body
+	float stopa = max(length(dFdx(kl)), length(dFdy(kl))) * hustota;
+	float hrub = exp2(clamp(ceil(log2(max(stopa, 0.001) / 0.42)), 0.0, 3.0));
+	vec3 q = kl * hustota / hrub;
 	// dlouhá srst má silnější prameny
 	q *= mix(1.25, 0.62, smoothstep(0.012, 0.06, dl));
 	vec3 c = floor(q);
 	float h = ha(c);
 	float h2 = ha(c + 71.3);
 	// z dálky jsou chlupy menší než bod obrazu: místo nich zbude hladká srst průměrné barvy
-	float dal = smoothstep(0.3, 0.95, max(length(dFdx(kl)), length(dFdy(kl))) * hustota);
+	float dal = smoothstep(0.45, 1.1, stopa / hrub);
 	h = mix(h, 0.5, dal);
 	h2 = mix(h2, 0.5, dal);
 	if (vr > 0.0) {
@@ -50,6 +53,9 @@ void fragment() {
 	vec3 a = COLOR.rgb * kor * mix(0.78, 1.24, h2);
 	// podsada je světlejší a tmavý konec chlupu tlumí jednobarevnost
 	a = mix(a, a * vec3(1.18, 1.08, 0.94), vr * h);
+	// prameny a chomáče delší srsti drží kresbu i z dálky, kde jednotlivé chlupy splynou
+	float pra = vnoise(vec2(kl.y * 11.0 + kl.x * 7.0, kl.z * 34.0 + kl.x * 23.0)) * 0.6 + vnoise(vec2(kl.y * 26.0 - kl.x * 15.0, kl.z * 71.0)) * 0.4;
+	if (dl > 0.0012) a *= mix(1.0, 0.45 + 1.1 * pra, smoothstep(0.010, 0.045, dl) * mix(0.45, 0.85, dal));
 	if (dl > 0.0012) a = mix(a, plast.rgb * (0.35 + 1.3 * dot(a, vec3(0.3, 0.6, 0.1)) + 0.25 * h), plast.a);
 	ALBEDO = a * mix(1.0, 0.6, mokro);
 	ROUGHNESS = COLOR.a < 0.002 ? 0.12 : (dl < 0.0012 ? 0.55 : mix(0.72, 0.42, mokro));

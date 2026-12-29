@@ -14,8 +14,8 @@ const DB := {
 	# obyvatelé jeskyní: vid = z kolika metrů cesty hráče zpozorují, rana = síla útoku, dos = dosah
 	pavouk = {n = "Jeskynní pavouk", hp = 38.0, v = [0.8, 2.4, 4.4], l = 0.44, h = 0.30, r = 0.26, hl = [0.22, 0.30], maso = 0, kuze = 0, zdvih = 0.1, m = "pavouk", s = 1.0, vid = 9.0, rana = 9.0, dos = 1.35},
 	kralovna = {n = "Pavoučí královna", hp = 430.0, v = [0.9, 3.0, 4.6], l = 1.0, h = 0.66, r = 0.55, hl = [0.5, 0.66], maso = 0, kuze = 0, zdvih = 0.1, m = "pavouk", s = 2.2, vid = 11.0, rana = 20.0, dos = 2.2, sef = true},
-	vlk_b = {n = "Ledový vlk", hp = 70.0, v = [1.3, 3.6, 7.4], l = 0.74, h = 0.64, r = 0.21, hl = [0.74, 0.74], maso = 2, kuze = 1, zdvih = 0.10, m = "vlk", s = 1.03, vid = 13.0, rana = 12.0, dos = 1.7, plast = Vector4(0.74, 0.78, 0.82, 0.85)},
-	vlk_a = {n = "Vůdce ledové smečky", hp = 380.0, v = [1.4, 4.0, 7.6], l = 1.02, h = 0.88, r = 0.32, hl = [1.02, 1.0], maso = 4, kuze = 3, zdvih = 0.13, m = "vlk", s = 1.42, vid = 14.0, rana = 22.0, dos = 2.1, plast = Vector4(0.86, 0.89, 0.92, 0.94), sef = true},
+	vlk_b = {n = "Ledový vlk", hp = 70.0, v = [1.3, 3.6, 7.4], l = 0.74, h = 0.64, r = 0.21, hl = [0.74, 0.74], maso = 2, kuze = 1, zdvih = 0.10, m = "vlk", s = 1.03, vid = 13.0, rana = 12.0, dos = 1.7, plast = Vector4(0.52, 0.56, 0.61, 0.75)},
+	vlk_a = {n = "Vůdce ledové smečky", hp = 380.0, v = [1.4, 4.0, 7.6], l = 1.02, h = 0.88, r = 0.32, hl = [1.02, 1.0], maso = 4, kuze = 3, zdvih = 0.13, m = "vlk", s = 1.42, vid = 14.0, rana = 22.0, dos = 2.1, plast = Vector4(0.66, 0.70, 0.75, 0.80), sef = true},
 	medved_j = {n = "Jeskynní medvěd", hp = 560.0, v = [1.1, 3.0, 6.4], l = 1.45, h = 1.05, r = 0.56, hl = [1.45, 1.12], maso = 14, kuze = 5, zdvih = 0.15, m = "medved", s = 1.34, vid = 11.0, rana = 30.0, dos = 2.6, plast = Vector4(0.20, 0.155, 0.12, 0.55), sef = true},
 }
 ## Co kromě masa a kůže zůstane z úlovku

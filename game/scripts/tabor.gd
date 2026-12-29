@@ -423,7 +423,7 @@ func _krok_ohne(dt: float) -> void:
 		_svetlo.global_position = r.seat.cam.global_transform * (Vector3(0.28, 0.12, -0.55) if poch else Vector3(0.26, -0.16, -0.62))
 	elif hot: _svetlo.global_position = Vector3(bl.d.x, bl.d.y + 0.95, bl.d.z)
 	_svetlo.shadow_enabled = c.jesk != null and (poch or luc)
-	_svetlo.light_color = Color(1.0, 0.56, 0.24) if not luc else Color(1.0, 0.72, 0.42)
+	_svetlo.light_color = Color(1.0, 0.56, 0.24) if not luc else Color(1.0, 0.79, 0.55)
 	_svetlo.omni_range = 11.0 if c.jesk == null else (15.0 if luc else 13.0)
 	var bl_ := 0.84 + 0.10 * sin(_t * 11.0) + 0.08 * sin(_t * 17.3 + 1.0) + 0.05 * sin(_t * 29.0)
 	if luc: bl_ = 0.97 + 0.03 * sin(_t * 7.0)

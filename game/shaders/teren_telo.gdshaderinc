@@ -54,6 +54,7 @@ uniform float rock_own = 0.0;    // 1 = skála si drží teplý odstín ze sním
 
 uniform sampler2D t_steny : filter_linear, repeat_disable; // 1 = stojí tu stěna z laserového měření, terén za ni ustoupí
 uniform bool steny_on = false;
+uniform vec2 vchod = vec2(1e7); // nejbližší vchod do jeskyně
 #ifdef STENA
 varying vec3 v_n;
 varying vec4 v_st; // jas skály z odrazu laseru, dutiny, podíl stěny (na okraji sítě přechází do terénu)
@@ -170,6 +171,7 @@ void vertex() {
 		if (st > 0.0) {
 			vec4 m = textureLod(t_masks, uv, 1.0);
 			st *= (1.0 - smoothstep(0.02, 0.25, m.b)) * (1.0 - smoothstep(0.02, 0.25, m.a)) * (1.0 - m.g);
+			st *= smoothstep(8.0, 20.0, distance(p, vchod)); // u vchodu do jeskyně drží terén přesně výškovou mapu
 			if (st > 0.0) wtv += n * vystup(wp, n, dk) * st;
 		}
 	}

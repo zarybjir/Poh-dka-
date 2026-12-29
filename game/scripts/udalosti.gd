@@ -135,9 +135,7 @@ func spust(d: String) -> bool:
 			if _svetlo:
 				var n := Node3D.new()
 				add_child(n)
-				var b := Stavby.model(w, "balvan_a")
-				var bb := b.mesh.get_aabb().size
-				b.scale = Vector3.ONE * 1.7 / maxf(bb.x, maxf(bb.y, bb.z))
+				var b := Stavby.balvan(w, "balvan_a", 1.7)
 				b.position.y = -0.25
 				n.add_child(b)
 				for i in 3:

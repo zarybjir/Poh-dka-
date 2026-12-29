@@ -17,6 +17,6 @@ void fragment() {
 	vec3 n = normalize(vec3(q.x, 1.0, q.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
-	ALBEDO = vec3(0.012, 0.045, 0.050); ROUGHNESS = 0.07; ALPHA = mix(0.62, 0.95, fr);
+	ALBEDO = vec3(0.020, 0.105, 0.110); ROUGHNESS = 0.09; ALPHA = mix(0.38, 0.92, fr);
 	v_sun = 0.0;
 }

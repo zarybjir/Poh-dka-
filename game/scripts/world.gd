@@ -486,6 +486,7 @@ func _terrain(cfg: Dictionary) -> void:
 	m.set_shader_parameter("strata", rk[0])
 	m.set_shader_parameter("stain", rk[1])
 	m.set_shader_parameter("rock_tint", rk[2])
+	barva_skaly = rk[2]
 	var vy: float = {"hallstatt": 1250.0, "glockner": 1500.0, "geiranger": 420.0, "eiger": 1250.0, "yosemite": 1250.0}.get(region.id, -9999.0)
 	if vy > -9000.0: m.set_shader_parameter("udoli_y", region.up(vy))
 	m.set_shader_parameter("rock_own", rk[3]) # pískovec si nechává barvu ze snímku
@@ -663,6 +664,8 @@ func _zakryj(i: int, hned := false) -> void:
 ## V podzemí krajina nic nekreslí ani nepočítá, zůstane jen tma a vlastní světla jeskyně
 var _skryto: Array[Node3D] = []
 var pod_zemi := false
+func vchod(v: Vector2) -> void: if terrain: terrain.mat.set_shader_parameter("vchod", v)
+var barva_skaly := Vector3.ONE # odstín skály v této oblasti, pro balvany u vchodů a závalů
 func podzemi(on: bool) -> void:
 	if on == pod_zemi: return
 	pod_zemi = on
@@ -681,7 +684,7 @@ func podzemi(on: bool) -> void:
 	if on:
 		_amb0 = [env.ambient_light_color, env.ambient_light_energy]
 		env.ambient_light_color = Color(0.55, 0.62, 0.75)
-		env.ambient_light_energy = 0.0035 / maxf(base_exposure, 0.3)
+		env.ambient_light_energy = 0.008 / maxf(base_exposure, 0.3)
 	elif not _amb0.is_empty():
 		env.ambient_light_color = _amb0[0]
 		env.ambient_light_energy = _amb0[1]

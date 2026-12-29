@@ -218,7 +218,7 @@ func _draw() -> void:
 func _vlevo(S: Vector2) -> void:
 	var s := Vybava.st()
 	var u := Vybava.uroven()
-	_tx(Vector2(60, 84), str(r.pod.get("voda", "")), 44, Style.INK, 0, 600)
+	_tx(Vector2(60, 84), str(r.jesk.tady.get("jm", "")) if r.jesk.uvnitr else str(r.pod.get("voda", "")), 44, Style.INK, 0, 600)
 	_tx(Vector2(60, 122), "%s   ·   %s" % [["Šero, ryby jsou nejaktivnější", "Den", "Noc"][r.lov.doba], "%d °C" % int(r.w.weather.get("teplota", 14)) if r.w.weather.has("teplota") else str(Missions.WX.get(r.sim.cfg.get("weather", ""), ""))], 26, Style.HUD2)
 	var a := Vybava.potreba(u)
 	var b := Vybava.potreba(u + 1)
@@ -403,7 +403,7 @@ func _breh(S: Vector2, C: Vector2) -> void:
 		i += 1
 	if Pobyt.nastroj("kompas"):
 		var k := r.taj.nejblizsi()
-		if not k.is_empty(): _smer(S, Vector3(k.v.x, 0, k.v.y), "Kompas  %s" % r._m(k.d), i)
+		if not k.is_empty() and k.n != "jeskyně": _smer(S, Vector3(k.v.x, 0, k.v.y), "Kompas  %s" % r._m(k.d), i)
 
 ## Lov: pozornost zvěře, směr větru a zranění
 func _lov(S: Vector2, C: Vector2) -> void:

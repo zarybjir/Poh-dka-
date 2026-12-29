@@ -290,8 +290,25 @@ func _postav_vchod(j: Dictionary) -> void:
 	add_child(_venek)
 	if mat: _tvar_vchodu(_venek, str(j.druh))
 	_venek.global_transform = Transform3D(Basis(Vector3.UP, -float(j.kam)), Vector3(float(j.x), y, float(j.z)))
+	if mat:
+		w.vchod(Vector2(float(j.x), float(j.z)))
+		_ostroh(_venek, str(j.id).hash())
 	vchod_zdi = {at = Vector2(float(j.x), float(j.z)), cs = Vector2(cos(-float(j.kam)), sin(-float(j.kam))), y = y, zdi = [[-2.7, -2.4, -1.25, 0.35], [1.25, -2.4, 2.7, 0.35], [-1.3, -2.4, 1.3, -0.75]], zem = [], rad = 3.4}
 	r.tabor._prekazky()
+
+## Velké balvany zapuštěné do svahu kolem ústí, aby vchod vyrůstal ze skály
+func _ostroh(n: Node3D, sem: int) -> void:
+	var g := RandomNumberGenerator.new()
+	g.seed = sem
+	for q: Vector3 in [Vector3(-4.6, -1.8, 4.2), Vector3(4.7, -1.6, 4.4), Vector3(-3.4, -3.9, 4.8), Vector3(3.3, -4.1, 4.6), Vector3(0.2, -4.4, 5.6), Vector3(-6.9, -2.6, 3.4), Vector3(7.0, -3.0, 3.6), Vector3(-1.8, -6.6, 4.6), Vector3(2.4, -6.9, 4.2), Vector3(-5.6, 0.7, 1.7), Vector3(5.9, 0.4, 1.9), Vector3(-7.6, 0.2, 1.2), Vector3(-5.2, -5.6, 3.8), Vector3(5.4, -5.8, 3.9)]:
+		var p := n.to_global(Vector3(q.x + g.randf_range(-0.5, 0.5), 0, q.y + g.randf_range(-0.4, 0.4)))
+		p.y = c.teren(p.x, p.z) # počátek balvanu je na spodní straně: zapustit podle nejnižšího místa pod ním, ať nevisí nad svahem
+		for u in 6: p.y = minf(p.y, c.teren(p.x + cos(u * 1.05) * q.z * 0.42, p.z + sin(u * 1.05) * q.z * 0.42) + q.z * 0.10)
+		p.y -= q.z * g.randf_range(0.10, 0.18)
+		var b := Stavby.balvan(w, "balvan_a" if g.randf() < 0.5 else "balvan_b", q.z)
+		var v := b.scale.x
+		n.add_child(b)
+		b.global_transform = Transform3D(Basis(Vector3.UP, g.randf() * TAU) * Basis(Vector3.RIGHT, g.randf_range(-0.22, 0.22)).scaled(Vector3(v, v * g.randf_range(1.0, 1.35), v)), p)
 
 func _tvar_vchodu(n: Node3D, druh: String) -> void:
 	var q := MeshInstance3D.new()
@@ -313,9 +330,8 @@ func _tvar_vchodu(n: Node3D, druh: String) -> void:
 		L += [[Vector3(1.95 * s, 0.25, 0.0), 1.25], [Vector3(1.80 * s, 1.35, -0.45), 1.05], [Vector3(1.95 * s, 0.35, -1.5), 1.6], [Vector3(3.0 * s, 0.15, -0.6), 1.0], [Vector3(1.55 * s, 2.25, -0.75), 0.95], [Vector3(2.7 * s, 1.5, -1.6), 1.3], [Vector3(2.6 * s, 0.0, 1.1), 0.45], [Vector3(3.5 * s, 0.0, 0.5), 0.35]]
 	L += [[Vector3(-0.55, 2.95, -0.62), 0.95], [Vector3(0.60, 3.05, -0.70), 1.0], [Vector3(0.05, 3.5, -1.5), 1.5], [Vector3(-1.7, 3.0, -1.7), 1.3], [Vector3(1.8, 3.1, -1.8), 1.3], [Vector3(0.0, 1.5, -2.3), 1.6]]
 	for x: Array in L:
-		var b := Stavby.model(w, "balvan_a" if g.randf() < 0.5 else "balvan_b")
-		var bb: AABB = b.mesh.get_aabb()
-		var v: float = 2.0 * float(x[1]) / maxf(bb.size.x, maxf(bb.size.y, bb.size.z))
+		var b := Stavby.balvan(w, "balvan_a" if g.randf() < 0.5 else "balvan_b", 2.0 * float(x[1]))
+		var v := b.scale.x
 		b.transform = Transform3D(Basis(Vector3.UP, g.randf() * TAU) * Basis(Vector3.RIGHT, g.randf_range(-0.5, 0.5)).scaled(Vector3(v, v * g.randf_range(0.8, 1.05), v)), x[0])
 		n.add_child(b)
 	if druh == "stola":
@@ -429,6 +445,7 @@ func _zarid(site: Array) -> void:
 		mat.set_shader_parameter("prusvit", 0.75 if druh == "led" else 0.0)
 		var den := Vector3(0.75, 0.86, 1.0) * (0.10 if w.moon else 1.0) / maxf(w.env.tonemap_exposure, 0.05)
 		mat.set_shader_parameter("denni", den * 0.42)
+		mat.set_shader_parameter("led_svit", 1.0 / maxf(w.base_exposure, 0.3))
 		for m: Mesh in site:
 			var n := MeshInstance3D.new()
 			n.mesh = m
@@ -538,7 +555,7 @@ func _dulni() -> void:
 			if not pr.is_finite() or a.distance_to(pr) > 0.55:
 				Stavby.kv(p, a + Vector3(0, 0.025, 0), Vector3(0.42, 0.035, 0.075), bs, j * 0.37)
 				pr = a
-	_vnitrek.add_child(Stavby._uzel(w, {kura = k, rez = e, prkna = p, zelezo = ko}))
+	_vnitrek.add_child(Stavby._uzel(w, {vydreva = k, vydreva_c = e, vydreva_p = p, zelezo = ko}))
 
 func _pavuciny(g: RandomNumberGenerator) -> void:
 	var m := ShaderMaterial.new()

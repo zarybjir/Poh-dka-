@@ -28,7 +28,11 @@ func _ready() -> void:
 				app.start(Missions.free_flight(q[0], q[1], float(q[2]), float(q[3]), 0, q.size() > 4 and q[4] == "1"))
 				RenderingServer.render_loop_enabled = false # načítání a úvod letu se nekreslí, šetří čas
 				while app.sim == null or app.loading != null: await get_tree().process_frame
-				while app.sim.state == "intro": await get_tree().process_frame
+				app.sim.set_process(false)
+				for i in 3000:
+					if app.sim.state != "intro": break
+					app.sim.advance(1.0 / 60.0)
+				app.sim.set_process(true)
 				RenderingServer.render_loop_enabled = true
 			"mrak": # mrak:odstup[,poměrná výška ve vrstvě, kurz, sklon]: letoun před nejbližší mrak
 				while app.sim == null or app.sim.state == "intro": await get_tree().process_frame
@@ -162,8 +166,10 @@ func _ready() -> void:
 				if r.tabor.visible == false: r.tabor.zapni(true)
 				var j: Dictionary = Jeskyne.mista(app.world.region.id).jeskyne[0]
 				j.druh = q[0]
+				j.jm = {krapnik = "Krápníková jeskyně", stola = "Stará štola", led = "Ledová jeskyně"}[q[0]]
 				j.n = int(q[1])
 				RenderingServer.render_loop_enabled = false
+				if r.jesk.uvnitr: await r.jesk.ven(true)
 				r.jesk.vstup(j)
 				while not r.jesk.uvnitr or r.jesk.nac:
 					r.jesk.krok(0.02)

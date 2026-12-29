@@ -96,12 +96,12 @@ V, T = pole((-.42, -.38, -.25), (.42, .38, .16), .013, ruda); objekt("ruda_lozis
 def krumpac(P):
     x, y, z = P.T; f = kapsle(P*[1, .8, 1], (0, 0, -.42), (0, 0, .30), .016, .018)
     k = np.stack([x, y, z-.27+x*x*.55], 1); h = np.stack([np.abs(k[:, 0])-.30, np.abs(k[:, 1])-.018*(1-.75*np.abs(x)/.30), np.abs(k[:, 2])-.024*(1-.80*np.abs(x)/.30)], 1); g = np.minimum(h.max(1), 0)+np.linalg.norm(np.maximum(h, 0), axis=1)-.002; g = np.minimum(g, np.stack([np.abs(x)-.036, np.abs(y)-.029, np.abs(z-.27)-.036], 1).max(1)-.003); return np.minimum(f, g)
-def kov(P, zel): c = np.where(zel[:, None], np.array([.20, .20, .21])*(1+hluk(P, 40)[:, None]*.35), np.array([.20, .12, .06])*(1+.25*hluk(P*[1, 1, .12], 90, 2)[:, None])); return np.concatenate([c, np.where(zel, .1, .8)[:, None]], 1)
-V, T = pole((-.33, -.05, -.46), (.33, .05, .34), .0062, krumpac); objekt("krumpac", V, T, lambda P, N: kov(P, (np.abs(P[:, 0]) > .024) | ((P[:, 2] > .228) & (P[:, 2] < .312) & (np.abs(P[:, 1]) > .017))), 4200)
+def kov(P, zel): o = ss(.16, .31, np.abs(P[:, 0]))[:, None]; c = np.where(zel[:, None], np.array([.050, .050, .054])*(1+hluk(P, 40)[:, None]*.6)*(1+1.9*o), np.array([.115, .068, .034])*(1+.45*hluk(P*[1, 1, .12], 90, 2)[:, None])); return np.concatenate([c, np.where(zel, .1, .8)[:, None]], 1)
+V, T = pole((-.33, -.05, -.46), (.33, .05, .34), .0042, krumpac); objekt("krumpac", V, T, lambda P, N: kov(P, (np.abs(P[:, 0]) > .024) | ((P[:, 2] > .228) & (P[:, 2] < .312) & (np.abs(P[:, 1]) > .017))), 7000)
 def hrot(P):
     x, y, z = P.T; s = .036*ss(1.0, .80, z)*ss(.62, .70, z); f = np.maximum(np.abs(x)/1.+np.abs(y)*3.2-s, np.maximum(.62-z, z-1.0)); return np.minimum(kapsle(P, (0, 0, -.85), (0, 0, .66), .0145, .013), f*.7)
 def b_hrot(P, N): z = P[:, 2] > .665; c = kov(P, z); v = (np.abs(P[:, 2]-.63) < .035); c[v, :3] = np.array([.16, .12, .07]); return c
-V, T = pole((-.05, -.03, -.9), (.05, .03, 1.02), .0048, hrot); objekt("ostep", V, T, b_hrot, 2600)
+V, T = pole((-.05, -.03, -.9), (.05, .03, 1.02), .0040, hrot); objekt("ostep", V, T, b_hrot, 4200)
 # ---------------------------------------------------------------- netopýr: tělo a blány, křídla ohýbá shader podle x
 V = [(0, -.05, .012), (0, .05, 0), (.012, 0, -.008), (-.012, 0, -.008), (0, 0, .018), (.006, -.045, .028), (-.006, -.045, .028)]; T = [(0, 2, 4), (0, 4, 3), (0, 3, 2), (1, 4, 2), (1, 3, 4), (1, 2, 3), (0, 4, 5), (0, 6, 4)]
 for s in (-1, 1): k = len(V); V += [(s*.01, -.03, .01), (s*.07, -.055, .012), (s*.16, -.03, .008), (s*.10, .03, .004), (s*.05, .03, .004), (s*.01, .04, .004)]; T += [(k, k+1, k+5), (k+1, k+4, k+5), (k+1, k+3, k+4), (k+1, k+2, k+3)]

@@ -43,6 +43,22 @@ static func model(w: World, jm: String) -> MeshInstance3D:
 	for i in n.mesh.get_surface_count(): n.set_surface_override_material(i, _modely[jm][1][i])
 	return n
 
+## Balvan v barvě místní skály; vevnitř v jeskyni má vlastní odstín
+static func balvan(w: World, jm: String, velikost: float, odstin := Vector3.ZERO) -> MeshInstance3D:
+	var b := model(w, jm)
+	var o := odstin if odstin != Vector3.ZERO else w.barva_skaly * 0.20
+	var k := "balvan%s%s" % [jm, o]
+	if not _modely.has(k):
+		var m := (b.get_surface_override_material(0) as ShaderMaterial).duplicate() as ShaderMaterial
+		m.set_shader_parameter("paint", Color(o.x, o.y, o.z).linear_to_srgb())
+		m.set_shader_parameter("paint_mix", 0.88)
+		w.register(m)
+		_modely[k] = m
+	for i in b.mesh.get_surface_count(): b.set_surface_override_material(i, _modely[k])
+	var s := b.mesh.get_aabb().size
+	b.scale = Vector3.ONE * velikost / maxf(s.x, maxf(s.y, s.z))
+	return b
+
 ## Vlastní model s barvou ve vrcholech (tools/pobyt/jeskynni.py)
 static func nalez(w: World, jm: String, o := {}) -> MeshInstance3D:
 	if not _modely.has(jm):
@@ -170,7 +186,10 @@ static func _mat(w: World, k: String) -> ShaderMaterial:
 	if k == "hlina": return barva(w, "hlina", Color(0.40, 0.25, 0.16), 0.9)
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/lit.gdshader")
-	var t: Array = {kura = ["kura_smrk", Color(1.0, 0.86, 0.72), 0.92], loupana = ["prkna", Color(1.45, 1.22, 0.95), 0.8], prkna = ["prkna", Color(1.15, 1.02, 0.86), 0.85], rez = ["prkna", Color(2.0, 1.65, 1.15), 0.8]}[k]
+	var t: Array = {kura = ["kura_smrk", Color(1.0, 0.86, 0.72), 0.92], loupana = ["prkna", Color(1.45, 1.22, 0.95), 0.8], prkna = ["prkna", Color(1.15, 1.02, 0.86), 0.85], rez = ["prkna", Color(2.0, 1.65, 1.15), 0.8], vydreva = ["prkna", Color.WHITE, 0.9], vydreva_c = ["prkna", Color(1.3, 1.3, 1.3), 0.9], vydreva_p = ["prkna", Color(0.8, 0.8, 0.8), 0.9]}[k]
+	if k.begins_with("vydreva"): # staré zašedlé dřevo ve štole
+		m.set_shader_parameter("paint", Color(0.62, 0.55, 0.46))
+		m.set_shader_parameter("paint_mix", 0.72)
 	m.set_shader_parameter("t_a", load(DIR + t[0] + "_col.webp"))
 	m.set_shader_parameter("t_n", load(DIR + t[0] + "_nrm.webp"))
 	m.set_shader_parameter("col", t[1])
