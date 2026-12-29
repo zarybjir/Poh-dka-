@@ -1,5 +1,5 @@
 # Stav prací
-Stav: vydaná je verze 202612291255 (první svět jako les s výukou). Ve větvi je nevydaná přestavba prvního světa na **Zrušenou oslavu**, čeká na vyzkoušení a souhlas uživatele.
+Stav: hra je vydaná (naposledy 2026-12-29, verze 202612291753): první svět je **Zrušená oslava**. Uživatel ji zkouší, další světy až po jeho souhlasu.
 
 Poslední změna: **Zrušená oslava** (viz PARTITURA a SPEC). Místa mají vlastní zem, stěny a velkou věc, která se po vysvobození rozhýbe, vrchol je noc na dortu. Přemalování a nošení kaněk zrušeno v celé hře. Ve více hráčích bublina neodnese toho, kdo právě řeší hádanku, ale přinese ostatní k němu. Čeká na namluvení: dávky 80 až 85 v `gemini.py` (`les_*` z výuky, `osl_*`, `svet_1`, `kap_1`, `s11_1`), do té doby jen titulky.
 
