@@ -390,6 +390,7 @@ func _warmup() -> void:
 		tmp.append(e)
 	for q in sim.seats: q.hud.warm = true
 	if world.birds: world.birds.warm(p)
+	if sim.provoz: sim.provoz.warm(p)
 	if world.precip: world.precip.warm(p)
 	sim.combat.fire(p, Vector3(0, 0, 1), 0, 0.0, null, 0.2)
 	sim.fx.laser_hit(p, false, Vector3.ZERO)
@@ -398,6 +399,7 @@ func _warmup() -> void:
 	for i in 6: await get_tree().process_frame
 	for q in sim.seats: q.hud.warm = false
 	if world.birds: world.birds.clear()
+	if sim.provoz: sim.provoz.ready_()
 	if world.precip and world.precip._bolt: world.precip._bolt.visible = false
 	for q in sim.seats: for m in q.muzzle: m.visible = false
 	for n in tmp: if is_instance_valid(n): n.queue_free()

@@ -13,7 +13,7 @@ varying float tone;
 void vertex() {
 	float s = UV.x, a = abs(s);
 	float ph = INSTANCE_CUSTOM.x * 6.2832 + TIME * INSTANCE_CUSTOM.y * 6.2832;
-	float f = INSTANCE_CUSTOM.z;
+	float f = max(INSTANCE_CUSTOM.z, 0.0);
 	// loket a zápěstí: vnější část křídla se opožďuje
 	float a1 = sin(ph) * 0.62 * f + 0.10, a2 = sin(ph - 1.05) * 0.85 * f - 0.05;
 	if (UV.y > 0.5) {
@@ -25,6 +25,14 @@ void vertex() {
 		float an = mix(a1, a1 + a2, step(hinge, x));
 		NORMAL = vec3(-sin(an) * sign(VERTEX.x), cos(an), 0.0);
 	} else VERTEX.y -= sin(ph) * 0.025 * f;
+	if (INSTANCE_CUSTOM.z < 0.0) {
+		// sedící pták: křídla složená podél těla
+		if (UV.y > 0.5) {
+			float o = abs(VERTEX.x);
+			VERTEX = vec3(sign(VERTEX.x) * (0.030 + 0.020 * smoothstep(0.0, 0.2, o) - 0.03 * smoothstep(0.25, 0.5, o)), 0.030 - o * 0.03 - 0.02 * step(0.03, VERTEX.z), -0.06 + o * 0.42 + VERTEX.z * 0.35);
+			NORMAL = normalize(vec3(sign(VERTEX.x) * 0.8, 0.6, 0.0));
+		} else if (VERTEX.z < -0.13) VERTEX.y += (-0.13 - VERTEX.z) * 0.75; // zvednutá hlava
+	}
 	tipk = smoothstep(0.72, 0.95, a) * step(0.5, UV.y);
 	tone = INSTANCE_CUSTOM.w;
 	onor = NORMAL;

@@ -24,6 +24,7 @@ var rivals: Array[Aircraft] = []
 
 var seats: Array[Seat] = []
 var ghost: Ghost
+var provoz: Provoz # ostatní letadla ve volném letu
 var split: SplitView # rozdělená obrazovka
 
 # Mise, nabídky a zkoušky pracují s prvním hráčem.
@@ -141,6 +142,11 @@ func setup(w: World, c: Dictionary) -> void:
 	mission = Battle.new() if cfg.has("battle") else Mission.new()
 	mission.setup(self, cfg)
 	for s in seats: s.begin()
+	if world.birds: world.birds.proud = updraft
+	if Provoz.ma_smysl(cfg):
+		provoz = Provoz.new()
+		add_child(provoz)
+		provoz.setup(self)
 	world.update(player.global_position, 0.0, seats[1].player.global_position if seats.size() > 1 else Vector3.INF)
 
 func seat_of(n: Variant) -> Seat:
@@ -348,6 +354,7 @@ func _tick(h: float) -> void:
 	for p in pilots: p.think(h) if state != "intro" else null
 	for e in enemies + allies:
 		if not is_seat(e) and not e.gone and not e in rivals: e.step(h)
+	if provoz: provoz.step(h)
 	combat.step(h)
 	fx.step(h)
 	for q in seats: q.tick(h, p0[q.idx])

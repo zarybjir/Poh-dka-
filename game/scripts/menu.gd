@@ -872,6 +872,7 @@ func _options() -> void:
 	pick.call("difficulty", "Obtížnost protivníků", [0, 1, 2], ["Nízká", "Střední", "Vysoká"])
 	pick.call("last_kill", "Zpomalený poslední sestřel", [true, false], ["Zapnuto", "Vypnuto"])
 	pick.call("wingman", "Křídelník řízený počítačem", [true, false], ["Zapnuto", "Vypnuto"])
+	pick.call("provoz", "Další letadla ve volném letu", [true, false], ["Zapnuto", "Vypnuto"])
 	pick.call("aim", "Pomoc při míření", [0, 1, 2], ["Vypnuto", "Mírná", "Silná"])
 	pick.call("gforce", "Účinky přetížení", [true, false], ["Zapnuto", "Vypnuto"])
 	head.call("Ovládání")

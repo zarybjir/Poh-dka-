@@ -131,6 +131,7 @@ func advance(dt: float) -> void:
 	_actors(dt)
 	sim.combat.step(dt)
 	sim.fx.step(dt)
+	if sim.provoz: sim.provoz.step(dt)
 	sim.combat.draw_tracers()
 	_camera(dt)
 	for q in sim.seats:

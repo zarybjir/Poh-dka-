@@ -258,9 +258,9 @@ func _enemy_loops(sim: Sim) -> void:
 		var d := 1e12
 		for s in sim.seats: d = minf(d, e.global_position.distance_squared_to(s.player.global_position))
 		return d
-	for arr: Array in [sim.enemies, sim.allies, sim.rivals]:
+	for arr: Array in [sim.enemies, sim.allies, sim.rivals, sim.provoz.stroje if sim.provoz else []]:
 		for e: Node3D in arr:
-			if sim.is_seat(e) or e.gone or not (e is Aircraft or e is Capital) or e in l: continue
+			if sim.is_seat(e) or e.gone or not (e is Aircraft or e is Capital or e is Provoz.Stroj) or e in l: continue
 			if near.call(e) < 2.2e6: l.append(e)
 	l.sort_custom(func(x: Node3D, y: Node3D) -> bool: return near.call(x) < near.call(y))
 	l.resize(mini(l.size(), 5))

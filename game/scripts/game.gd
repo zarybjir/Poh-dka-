@@ -8,7 +8,7 @@ var args := {}
 var save := {credits = 0, plane = "p1", owned = ["p1", "p6", "p7", "p8"], upgrades = {}, paint = {}, medals = {}, best = {}, tutorial = false, found = {}, stats = {flights = 0, kills = 0, rings = 0, tricks = 0, time = 0.0}}
 var opt := {quality = 2, auto_quality = true, fps = 60, assist = 1, aim = 1, invert = false, sens = 1.0, sens_pitch = 1.0, sens_roll = 1.0, sens_yaw = 1.0, sens_look = 1.0, sens_fine = 0.45, fov = 62.0, shake = 1.0, blur = false, gforce = true, rumble = true, deadzone = 0.12,
 	vol_master = 0.9, vol_music = 0.65, vol_sfx = 0.9, vol_voice = 1.0, subtitles = true, fullscreen = true, perf = false, view = 2, nintendo = false, pace = {}, difficulty = 1, units = 0, update = true,
-	split_side = 0, split_quality = 1, split_view = 1, duo = {}, duo_seats = [], wingman = true, last_kill = true}
+	split_side = 0, split_quality = 1, split_view = 1, duo = {}, duo_seats = [], wingman = true, last_kill = true, provoz = true}
 var using_pad := true
 var pad_kind := "xbox"
 var _pend := {}

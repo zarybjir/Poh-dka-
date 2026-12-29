@@ -114,7 +114,7 @@ func _load_model() -> void:
 		sto = F35.new()
 		model.add_child(sto)
 		sto.setup(self, model, mats, sim.world)
-	if sim.world.moon or sim.world.night > 0.3: _nav_lights()
+	if sim.world.moon or sim.world.night > 0.3: nav_lights(model, tips)
 
 func bind_model(root: Node) -> void:
 	for n: Node in root.find_children("*", "Node3D", true, false):
@@ -130,26 +130,29 @@ func bind_model(root: Node) -> void:
 
 static var _disc_sh: Shader
 func _make_discs() -> void:
+	for p in props: prop_mats.append(disc(p))
+
+## Rozmazaný kruh místo točící se vrtule
+static func disc(p: Node3D) -> ShaderMaterial:
 	if _disc_sh == null: _disc_sh = load("res://shaders/prop_disc.gdshader")
-	for p in props:
-		var r := 1.5
-		for mi: MeshInstance3D in ([p] if p is MeshInstance3D else []) + p.find_children("*", "MeshInstance3D", true, false):
-			var ab := mi.get_aabb()
-			r = maxf(maxf(absf(ab.position.x), absf(ab.end.x)), maxf(absf(ab.position.y), absf(ab.end.y)))
-		var q := MeshInstance3D.new()
-		var qm := QuadMesh.new()
-		qm.size = Vector2(r, r) * 2.0
-		q.mesh = qm
-		var m := ShaderMaterial.new()
-		m.shader = _disc_sh
-		q.material_override = m
-		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		p.get_parent().add_child(q)
-		q.position = p.position
-		prop_mats.append(m)
+	var r := 1.5
+	for mi: MeshInstance3D in ([p] if p is MeshInstance3D else []) + p.find_children("*", "MeshInstance3D", true, false):
+		var ab := mi.get_aabb()
+		r = maxf(maxf(absf(ab.position.x), absf(ab.end.x)), maxf(absf(ab.position.y), absf(ab.end.y)))
+	var q := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(r, r) * 2.0
+	q.mesh = qm
+	var m := ShaderMaterial.new()
+	m.shader = _disc_sh
+	q.material_override = m
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.get_parent().add_child(q)
+	q.position = p.position
+	return m
 
 ## Poziční světla: vlevo červené, vpravo zelené, na ocase bílé, záblesky na koncích křídel a maják na hřbetě.
-func _nav_lights() -> void:
+static func nav_lights(model: Node3D, tips: Array[Node3D]) -> void:
 	var box := AABB()
 	var first := true
 	var inv := model.global_transform.affine_inverse()

@@ -57,20 +57,26 @@ func _build() -> void:
 		bottom = k.bottom * cos(r) + (k.z - float(t[1])) * sin(r) # záď sedí níž
 	_leg("gear_nose" if t[2] == 1 else "gear_tail", Vector3(0, t[0], t[1]), bottom + float(t[0]), 1.6 if t[2] == 1 else 0.55, 0.30 if t[2] == 1 else 0.16, 1.0, false)
 
-## Noha se zmenší nebo zvětší tak, aby kolo dosáhlo na zem
 func _leg(n: String, at: Vector3, reach: float, axle: float, r: float, side: float, inward: bool) -> void:
+	var d := leg(a.model, a.sim.world, n, at, reach, axle, r, side)
+	if d.is_empty(): return
+	d.n.visible = false
+	d.inward = inward
+	parts.append(d)
+
+## Noha se zmenší nebo zvětší tak, aby kolo dosáhlo na zem
+static func leg(model: Node3D, w: World, n: String, at: Vector3, reach: float, axle: float, r: float, side: float) -> Dictionary:
 	var f := "res://models/env/%s.glb" % n
-	if not ResourceLoader.exists(f): return
+	if not ResourceLoader.exists(f): return {}
 	var x := (load(f) as PackedScene).instantiate() as Node3D
 	var pv := Node3D.new()
-	a.model.add_child(pv)
+	model.add_child(pv)
 	pv.position = at
 	pv.add_child(x)
-	Mats.convert(x, a.sim.world, {})
+	Mats.convert(x, w, {})
 	var sc := maxf(reach, 0.2) / (axle + r)
 	x.scale = Vector3(sc * side, sc, sc)
-	pv.visible = false
-	parts.append({n = pv, wheel = x.find_child("Wheel", true, false), side = side, inward = inward, r = r * sc, nose = n == "gear_nose"})
+	return {n = pv, wheel = x.find_child("Wheel", true, false), side = side, r = r * sc, nose = n == "gear_nose"}
 
 ## Výška počátku letadla nad zemí při daném sklonu
 func stand(p: float) -> float: return k.bottom * cos(p) + k.z * sin(p)

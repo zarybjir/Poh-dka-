@@ -1,11 +1,12 @@
 class_name Birds
 extends Node3D
-## Občasná hejna ptáků před letadlem, kroužící dravci a padákové kluzáky u svahů. Jen pro oko, bez kolizí.
+## Hejna ptáků před letadlem, sedící hejna na hladině a loukách, racci za loděmi, dravci ve stoupavých proudech
+## a padákové kluzáky u svahů. Jen pro oko, bez kolizí.
 
 # rozpětí je mírně zvětšené, aby byli ptáci z letadla vidět
 const KINDS := {
-	"kavce": {span = 1.9, n = [28, 56], hz = 3.4, flap = 0.75, v = 13.0, r = 26.0, agl = [45.0, 130.0], top = Vector3(0.016, 0.016, 0.019), low = Vector3(0.022, 0.021, 0.022), tip = Vector3(0.008, 0.008, 0.01), form = "roj"},
-	"racci": {span = 2.4, n = [20, 42], hz = 2.3, flap = 0.7, v = 12.0, r = 26.0, agl = [14.0, 60.0], top = Vector3(0.42, 0.45, 0.49), low = Vector3(0.78, 0.78, 0.77), tip = Vector3(0.03, 0.03, 0.03), form = "roj"},
+	"kavce": {hlas = "kavky", span = 1.9, n = [28, 56], hz = 3.4, flap = 0.75, v = 13.0, r = 26.0, agl = [45.0, 130.0], top = Vector3(0.016, 0.016, 0.019), low = Vector3(0.022, 0.021, 0.022), tip = Vector3(0.008, 0.008, 0.01), form = "roj"},
+	"racci": {hlas = "racci", span = 2.4, n = [20, 42], hz = 2.3, flap = 0.7, v = 12.0, r = 26.0, agl = [14.0, 60.0], top = Vector3(0.42, 0.45, 0.49), low = Vector3(0.78, 0.78, 0.77), tip = Vector3(0.03, 0.03, 0.03), form = "roj"},
 	"husy": {span = 2.7, n = [11, 23], hz = 2.7, flap = 0.6, v = 19.0, r = 5.0, agl = [120.0, 260.0], top = Vector3(0.12, 0.10, 0.08), low = Vector3(0.30, 0.28, 0.25), tip = Vector3(0.03, 0.03, 0.03), form = "klin"},
 	"orel": {span = 3.8, n = [1, 3], hz = 1.5, flap = 0.10, v = 15.0, r = 62.0, agl = [90.0, 220.0], top = Vector3(0.075, 0.042, 0.022), low = Vector3(0.055, 0.035, 0.022), tip = Vector3(0.018, 0.014, 0.012), form = "krouzi"},
 	"kondor": {span = 4.6, n = [2, 5], hz = 1.0, flap = 0.06, v = 15.0, r = 75.0, agl = [90.0, 240.0], top = Vector3(0.012, 0.011, 0.011), low = Vector3(0.02, 0.018, 0.018), tip = Vector3(0.008, 0.008, 0.008), form = "krouzi"},
@@ -21,6 +22,10 @@ var _next := 9.0
 var _last := Vector3.INF
 var _vel := Vector3.ZERO
 var _rng := RandomNumberGenerator.new()
+var proud := Callable() # síla stoupavého proudu v bodě; dravci podle ní hledají místo
+var _sed := 6.0
+var _lod := 3.0
+var _kolo := 0
 static var _mesh: ArrayMesh
 
 func setup(world: World, start: Array) -> void:
@@ -44,14 +49,27 @@ func step(cam: Vector3, dt: float) -> void:
 	_last = cam
 	for i in range(flocks.size() - 1, -1, -1):
 		var f := flocks[i]
-		_flock(f, cam, dt)
+		# vzdálené hejno stačí počítat každý druhý snímek
+		f.dluh += dt
+		if (f.c as Vector3).distance_to(cam) < 450.0 or (i + _kolo) % 2 == 0:
+			_flock(f, cam, f.dluh)
+			f.dluh = 0.0
 		if (f.c as Vector3).distance_to(cam) > 1700.0:
 			f.node.queue_free()
 			flocks.remove_at(i)
+	_kolo += 1
 	_next -= dt
 	if _next < 0.0:
-		_next = _rng.randf_range(28.0, 75.0)
-		if w.weather.rain < 0.5 and flocks.size() < 3: spawn(cam, _vel)
+		_next = _rng.randf_range(14.0, 34.0)
+		if w.weather.rain < 0.5 and flocks.size() < 4: spawn(cam, _vel)
+	_sed -= dt
+	if _sed < 0.0:
+		_sed = 2.5
+		if w.weather.rain < 0.5 and flocks.size() < 4 and not w.moon and _usad(cam): _sed = _rng.randf_range(12.0, 28.0)
+	_lod -= dt
+	if _lod < 0.0:
+		_lod = 3.0
+		if w.weather.rain < 0.5 and flocks.size() < 5: _za_lodi(cam)
 	for g in gliders: _glide(g)
 
 ## Hejno se objeví daleko vpředu poblíž dráhy letu, takže není vidět, jak vzniklo
@@ -62,9 +80,23 @@ func spawn(cam: Vector3, vel: Vector3, kind := "") -> void:
 	fw = fw.normalized() if fw.length() > 8.0 else Vector3.FORWARD
 	var side := fw.cross(Vector3.UP) * _rng.randf_range(30.0, 95.0) * (1.0 if _rng.randf() < 0.5 else -1.0)
 	var c := cam + fw * _rng.randf_range(620.0, 860.0) + side
+	if d.form == "krouzi" and proud.is_valid():
+		# nejsilnější stoupavý proud v okolí, kudy se letí
+		var nej := 1.5
+		for i in 16:
+			var q := cam + fw.rotated(Vector3.UP, _rng.randf_range(-0.7, 0.7)) * _rng.randf_range(450.0, 1100.0)
+			q.y = w.region.obstacle(q.x, q.z) + _rng.randf_range(110.0, 220.0)
+			var s: float = proud.call(q)
+			if s > nej and absf(q.y - cam.y) < 450.0:
+				nej = s
+				c = q
 	var g := w.region.obstacle(c.x, c.z)
 	c.y = clampf(cam.y + _rng.randf_range(-35.0, 25.0), g + d.agl[0], maxf(g + d.agl[1], cam.y - 120.0))
-	var n := _rng.randi_range(d.n[0], d.n[1])
+	_hejno(k, c, fw)
+
+func _hejno(k: String, c: Vector3, fw: Vector3, nejvic := 99) -> Dictionary:
+	var d: Dictionary = KINDS[k]
+	var n := mini(_rng.randi_range(d.n[0], d.n[1]), nejvic)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
@@ -88,20 +120,96 @@ func spawn(cam: Vector3, vel: Vector3, kind := "") -> void:
 		mm.set_instance_custom_data(i, Color(_rng.randf(), d.hz * _rng.randf_range(0.88, 1.12), d.flap * (0.25 if glide else _rng.randf_range(0.8, 1.1)), _rng.randf_range(0.8, 1.2)))
 		b.append({p = Vector3.INF, v = Vector3.ZERO, push = Vector3.ZERO, s = d.span * _rng.randf_range(0.88, 1.1), a = _rng.randf() * TAU, k = Vector3(_rng.randf_range(0.5, 1.1), _rng.randf_range(0.35, 0.9), _rng.randf_range(0.5, 1.1)), r = sqrt(_rng.randf())})
 	var dir := (fw.rotated(Vector3.UP, _rng.randf_range(-2.4, 2.4)) * float(d.v)) if d.form != "krouzi" else Vector3.ZERO
-	flocks.append({c = c, dir = dir, d = d, node = node, birds = b, t = _rng.randf() * 50.0, sgn = 1.0 if _rng.randf() < 0.5 else -1.0, scare = 0.0})
+	flocks.append({c = c, dir = dir, d = d, node = node, birds = b, t = _rng.randf() * 50.0, sgn = 1.0 if _rng.randf() < 0.5 else -1.0, dluh = 0.0, stav = ""})
+	return flocks[-1]
+
+## Hejno sedící na hladině nebo na louce v dráze nízkého letu
+func _usad(cam: Vector3) -> bool:
+	var fw := Vector3(_vel.x, 0, _vel.z)
+	if fw.length() < 20.0 or cam.y - w.region.obstacle(cam.x, cam.z) > 320.0: return false
+	fw = fw.normalized()
+	for i in 10:
+		var p := cam + fw * _rng.randf_range(650.0, 1150.0) + fw.cross(Vector3.UP) * _rng.randf_range(-110.0, 110.0)
+		var voda := w.region.is_water(p.x, p.z)
+		if maxf(absf(p.x), absf(p.z)) > 11500.0 or not _volno(p, voda): continue
+		p.y = w.region.surface(p.x, p.z)
+		if cam.y - p.y > 380.0: continue
+		var druhy: Array = HOME.get(w.region.id, ["kavce"]).filter(func(k: String) -> bool: return KINDS[k].form != "krouzi" and (k != "kavce" or not voda))
+		if druhy.is_empty(): return false
+		var f := _hejno(druhy.pick_random(), p, fw, 36)
+		f.stav = "sedi"
+		f.voda = voda
+		f.dir = fw.rotated(Vector3.UP, _rng.randf_range(-0.8, 0.8)) * float(f.d.v)
+		var mm: MultiMesh = (f.node as MultiMeshInstance3D).multimesh
+		var br: Array = f.birds
+		for j in br.size():
+			var b: Dictionary = br[j]
+			var q := p + Vector3(cos(b.a), 0, sin(b.a)) * float(b.r) * (20.0 if voda else 15.0)
+			q.y = w.region.surface(q.x, q.z) + float(b.s) * (0.02 if voda else 0.055)
+			b.sed = q
+			b.p = q
+			b.start = -1.0
+			b.vlna = mm.get_instance_custom_data(j)
+			_poloz(mm, j, b)
+		return true
+	return false
+
+func _volno(p: Vector3, voda: bool) -> bool:
+	for o: Vector2 in [Vector2.ZERO, Vector2(22, 0), Vector2(-22, 0), Vector2(0, 22), Vector2(0, -22)]:
+		if voda:
+			if not w.sail(p.x + o.x, p.z + o.y, 60.0): return false
+		elif w.region.city or w.region.is_water(p.x + o.x, p.z + o.y) or w.region.mask(p.x + o.x, p.z + o.y).r > 0.08 or w.region.normal(p.x + o.x, p.z + o.y).y < 0.975: return false
+	for f in w.fields:
+		if f.over(p, 120.0): return false
+	return true
+
+func _poloz(mm: MultiMesh, i: int, b: Dictionary) -> void:
+	var c: Color = b.vlna
+	mm.set_instance_custom_data(i, Color(c.r, c.g, -1.0, c.a)) # složená křídla
+	mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, float(b.a) * 3.0).scaled(Vector3.ONE * float(b.s)), b.sed))
+
+## Racci doprovázejí nejbližší loď
+func _za_lodi(cam: Vector3) -> void:
+	if not (HOME.get(w.region.id, []) as Array).has("racci"): return
+	var lode: Array = w.city.things.boats if w.region.city and w.city and w.city.things else w.props.boats
+	var bl: Dictionary = {}
+	var bd := 1100.0
+	for b: Dictionary in lode:
+		if float(b.look) < 100.0: continue
+		var d := (b.n as Node3D).global_position.distance_to(cam)
+		if d < bd:
+			bd = d
+			bl = b
+	if bl.is_empty() or bd < 350.0 and _last.is_finite() and t > 5.0: return
+	for f in flocks: if f.get("lod") == bl.n: return
+	var f := _hejno("racci", (bl.n as Node3D).global_position + Vector3(0, 16, 0), Vector3.FORWARD, 22)
+	f.lod = bl.n
+	f.dir = Vector3.ZERO
 
 func _flock(f: Dictionary, cam: Vector3, dt: float) -> void:
 	f.t += dt
 	var d: Dictionary = f.d
 	var mm: MultiMesh = (f.node as MultiMeshInstance3D).multimesh
 	f.dir = (f.dir as Vector3).rotated(Vector3.UP, sin(f.t * 0.21) * 0.12 * dt)
+	if f.stav == "sedi":
+		_sedi(f, cam)
+		return
 	var c: Vector3 = f.c + f.dir * dt
+	if f.has("lod"):
+		var l: Node3D = f.lod
+		c = l.global_position - l.global_basis.z * -14.0 + Vector3(0, 15, 0)
 	var ah := c + (f.dir as Vector3) * 4.0
 	c.y = lerpf(c.y, maxf(c.y, maxf(w.region.obstacle(c.x, c.z), w.region.obstacle(ah.x, ah.z)) + d.agl[0]), minf(dt * 0.8, 1.0))
 	f.c = c
 	var fw: Vector3 = (f.dir as Vector3).normalized()
+	var vzlet: bool = f.stav == "vzlet"
+	if vzlet: f.od += dt
 	var rt := fw.cross(Vector3.UP)
 	var near := cam.distance_to(c) < 260.0
+	f.hlas = float(f.get("hlas", 1.0)) - dt
+	if f.hlas < 0.0 and cam.distance_to(c) < 330.0 and d.has("hlas"):
+		f.hlas = _rng.randf_range(2.5, 6.0)
+		Sfx.play3d(d.hlas, c, 0.0)
 	var br: Array = f.birds
 	for i in br.size():
 		var b: Dictionary = br[i]
@@ -119,6 +227,19 @@ func _flock(f: Dictionary, cam: Vector3, dt: float) -> void:
 				var k: Vector3 = b.k
 				var br_: float = d.r * (0.75 + 0.25 * sin(f.t * 0.31)) * (0.35 + 0.65 * b.r)
 				o = Vector3(sin(q * k.x + b.a), 0.45 * sin(q * k.y * 1.3 + b.a * 2.0), cos(q * k.z + b.a * 1.3)) * br_
+		if vzlet:
+			# každý pták se zvedne ve své chvíli a dohání místo v hejnu
+			if f.od < b.start: continue
+			if b.start >= 0.0:
+				b.start = -9.0
+				var cd: Color = b.vlna
+				mm.set_instance_custom_data(i, Color(cd.r, cd.g * 1.25, 1.05, cd.a))
+			var cil: Vector3 = c + o - b.push
+			var chce: Vector3 = ((cil - b.p) * 0.7).limit_length(float(d.v) * 1.35)
+			b.let = (b.get("let", Vector3(0, 3.0, 0)) as Vector3).lerp(chce, minf(dt * 1.3, 1.0))
+			var np: Vector3 = b.p + (b.let as Vector3) * dt
+			np.y = maxf(np.y, float((b.sed as Vector3).y) + 0.1)
+			o = np - c - b.push
 		# rozprchnutí před letadlem
 		var p: Vector3 = c + o + b.push
 		if near:
@@ -137,6 +258,20 @@ func _flock(f: Dictionary, cam: Vector3, dt: float) -> void:
 		if absf(up.dot(z)) > 0.96: up = Vector3.UP if absf(z.y) < 0.9 else Vector3.RIGHT
 		var x := up.cross(z).normalized()
 		mm.set_instance_transform(i, Transform3D(Basis(x, z.cross(x), z) * float(b.s), p))
+
+## Sedící hejno čeká; když se letadlo přiblíží, zvedá se od nejbližšího ptáka
+func _sedi(f: Dictionary, cam: Vector3) -> void:
+	var c: Vector3 = f.c
+	var za := cam + _vel * 1.6
+	if minf(cam.distance_to(c), za.distance_to(c)) > 190.0: return
+	f.stav = "vzlet"
+	f.od = 0.0
+	var od := Vector3(c.x - cam.x, 0, c.z - cam.z).normalized()
+	f.dir = (od + _vel.normalized() * 0.6).normalized().rotated(Vector3.UP, 0.7 * float(f.sgn)) * float(f.d.v)
+	f.c = c + Vector3(0, 12, 0)
+	for b: Dictionary in f.birds: b.start = clampf(((b.sed as Vector3).distance_to(cam) - c.distance_to(cam) + 20.0) * 0.022, 0.0, 1.2) + _rng.randf() * 0.35
+	Sfx.play3d("ptaci_vzlet", c, 3.0)
+	f.hlas = 0.5
 
 ## Síť ptáka s rozpětím 1 (letí směrem -Z)
 static func _bird() -> ArrayMesh:

@@ -598,4 +598,7 @@ func _radar(o: Vector2, R: float, p: Aircraft) -> void:
 			c.draw_colored_polygon(PackedVector2Array([q + Vector2(0, 6 * s), q + Vector2(-5, -4 * s), q + Vector2(5, -4 * s)]), col)
 	for a in sim.allies:
 		if a != p and not a.dead: c.draw_circle(put.call(a.global_position), 4.5, Style.GRN)
+	if sim.sim.provoz:
+		for a in sim.sim.provoz.stroje:
+			if not a.gone and a.global_position.distance_to(p.global_position) < 4000.0: c.draw_circle(put.call(a.global_position), 3.5, Color(Style.INK, 0.8))
 	c.draw_colored_polygon(PackedVector2Array([o + Vector2(0, -9), o + Vector2(-6, 7), o + Vector2(6, 7)]), Style.INK)

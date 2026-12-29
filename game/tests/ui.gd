@@ -96,6 +96,66 @@ func _ready() -> void:
 				for i in 5: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
+			"stroj": # stroj:druh,x,y,z[,stav]: jiné letadlo ve volném letu a kamera v jeho souřadnicích
+				app.sim.set_process(false)
+				var q := c[1].split(",")
+				var pr: Provoz = app.sim.provoz
+				var h: Aircraft = app.sim.player
+				var x: Provoz.Stroj = pr.stroje.filter(func(k: Provoz.Stroj) -> bool: return k.role == q[0])[0]
+				if x.role != "okruh":
+					pr._vypust(x, h, x.role == "host")
+					if x.stav == "ceka": x.stav = "odlet"
+					x.position = h.global_transform * Vector3(24, 3, 5 if x.role == "host" else -60)
+					x.kurz = atan2(h.vel.x, -h.vel.z)
+					x.vel = h.vel
+					x.v = h.speed
+				for i in 1500:
+					pr.step(1.0 / 60.0) if x.role == "okruh" else app.sim.advance(1.0 / 60.0)
+					if i > 90 and (q.size() < 5 or x.stav == q[4]): break
+				x.visible = true
+				print(x.role, " ", x.stav, " ", x.position, " hráč ", h.global_position)
+				var at := x.global_transform * Vector3(float(q[1]), float(q[2]), float(q[3]))
+				app.sim.cam.global_transform = Transform3D(Basis.looking_at(x.global_position - at, Vector3.UP), at)
+				for i in 5: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"nebe": # nebe:sklon: pohled za kondenzační stopou
+				app.sim.set_process(false)
+				var pr: Provoz = app.sim.provoz
+				var k: Node3D = pr._stopy[0].n
+				k.global_transform = Transform3D(Basis.looking_at(Vector3(0.8, 0, -0.6)), app.sim.player.global_position + Vector3(1500, 0, -7000) + Vector3(0, 9000, 0))
+				app.sim.cam.look_at(k.global_position + Vector3(-1500, -2500, 0))
+				for i in 5: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"ptaci": # ptaci:odstup,výška,sekund po vzletu: sedící hejno před letadlem
+				app.sim.set_process(false)
+				var q := c[1].split_floats(",")
+				var bi: Birds = app.world.birds
+				var h: Aircraft = app.sim.player
+				bi.clear()
+				var ok := false
+				var od := h.global_position
+				for i in 400:
+					var at := od + Vector3(sin(i * 0.7), 0, cos(i * 0.7)) * i * 14.0
+					at.y = app.world.region.obstacle(at.x, at.z) + 80.0
+					bi._vel = Vector3(sin(i * 1.3), 0, cos(i * 1.3)) * 80.0
+					if bi._usad(at):
+						ok = true
+						break
+				if not ok: print("žádné místo pro hejno")
+				else:
+					var f: Dictionary = bi.flocks[-1]
+					var smer := bi._vel.normalized()
+					if q[2] > 0.0:
+						for i in int(q[2] * 60.0): bi._flock(f, f.c - smer * 60.0 + Vector3(0, 30, 0), 1.0 / 60.0)
+					print("hejno ", f.d.span, " voda ", f.voda, " ", f.c, " ", f.stav)
+					var cil: Vector3 = f.birds[0].p
+					app.sim.cam.global_position = cil - smer * q[0] + Vector3(0, q[1], 0)
+					app.sim.cam.look_at(cil)
+				for i in 5: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
 			"near":
 				# letoun za prvním velkým cílem nebo protivníkem, vzdálenost v metrech
 				var g: Node3D = app.sim.enemies[0]

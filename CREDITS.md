@@ -184,6 +184,10 @@ Převzaté soubory a data použité ve hře Nad hřebeny. Soubor vytváří `too
 - "Rocket Boost Engine Loop.wav" – qubodup, CC0, https://freesound.org/people/qubodup/sounds/146770/ (upraveno)
 - "Rain from Indoors - Perfect loop" – samesamesame, CC0, https://freesound.org/people/samesamesame/sounds/242889/ (upraveno)
 - "Pentax K1000 Camera Shutter.wav" – yfjesse, CC0, https://freesound.org/people/yfjesse/sounds/579883/ (upraveno)
+- "121003 Pigeon flock fly away, wing flaps, Toronto.wav" – TRP, CC0, https://freesound.org/people/TRP/sounds/616623/ (upraveno)
+- "Birds_flapping 4.wav" – deleted_user_2104797, CC0, https://freesound.org/people/deleted_user_2104797/sounds/164474/ (upraveno)
+- "sea gulls.wav" – Snapper4298, CC0, https://freesound.org/people/Snapper4298/sounds/166703/ (upraveno)
+- "jackdaws_fleeing_after_fireworks.wav" – uair01, CC-BY 3.0, https://freesound.org/people/uair01/sounds/65290/ (upraveno)
 
 ## Program
 
