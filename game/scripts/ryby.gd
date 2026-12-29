@@ -94,7 +94,7 @@ static func legenda(id: String) -> Dictionary:
 
 ## Doba dne podle výšky slunce: [šero, den, noc]
 static func doba(w: World) -> int:
-	if w.night > 0.3: return 2
+	if w.moon: return 2 # world.night znamená jen rozsvícená města
 	return 0 if w.sun_dir.y < sin(deg_to_rad(14.0)) else 1
 const DOBY := ["šero", "den", "noc"]
 

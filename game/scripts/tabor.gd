@@ -902,6 +902,7 @@ func _skacej(k: Array, f: Vector2) -> void:
 	d[reg].append([t.p.x, t.p.z, int(t.sp), float(t.s)])
 	if d[reg].size() > 32: d[reg].pop_front()
 	_pokaceno()
+	r.trava.skacen()
 	# padá od hráče, trochu do strany
 	var u := f.rotated(randf_range(-0.35, 0.35))
 	var z := {t = 0.0, u = u, x = t, y = c.zem(t.p.x, t.p.z), n = null, uhel = 0.02, w = 0.0}

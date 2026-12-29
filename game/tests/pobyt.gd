@@ -88,6 +88,7 @@ func _ready() -> void:
 			uder += 1
 			if uder > 20: break
 		ov(uder <= 12 and Pobyt.st().pokaceno.get(app.world.region.id, []).size() == 1, "strom padl po %d ranách" % uder)
+		ov(app.sim.rybar.trava._zmena, "seznam kmenů se po pádu obnoví")
 		krok(60 * 6)
 		ov(t._volne.size() >= 4, "po stromu zůstalo %d kusů dřeva" % t._volne.size())
 		ov(c.kmen(st.p.x, st.p.z, 0.1).is_empty(), "místem poraženého stromu se dá projít")

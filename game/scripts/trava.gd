@@ -224,6 +224,9 @@ func _exit_tree() -> void:
 	_pockej()
 
 ## Po nové stavbě nebo kráteru se porost v okolí spočítá znovu
+## Poražený strom hned zmizí ze seznamu kmenů
+func skacen() -> void: _zmena = true
+
 func obnov() -> void: for g in _druhy: g.stred = Vector2i(1 << 30, 0)
 
 func _porost(p: Vector3, hned: bool) -> void:

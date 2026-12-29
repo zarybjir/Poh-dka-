@@ -41,7 +41,7 @@ func _rings() -> void:
 		l[-1].set_meta("kraj", SIDE_BOTTOM)
 		var sc := v.get_parent() as ScrollContainer
 		if sc == null: continue
-		for b in l: b.focus_entered.connect(_reveal.bind(sc, b), CONNECT_DEFERRED)
+		for b in l: if not b.focus_entered.is_connected(_reveal): b.focus_entered.connect(_reveal.bind(sc, b), CONNECT_DEFERRED)
 
 ## Posune seznam tak, aby byl vidět i nadpis nad položkou, u krajních položek celý začátek nebo konec
 func _reveal(sc: ScrollContainer, b: Control) -> void:

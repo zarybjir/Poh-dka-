@@ -164,6 +164,33 @@ func _ready() -> void:
 				z.vzpor = 1.0 if q[3] == "varuje" else 0.0
 				z.v = r.zver.DB[q[0]].v[2] if q[3] in ["utek", "utok"] else 0.0
 				for i in 20: r.zver.obraz(0.03)
+			"kacej": # kacej:postup v s[,další…]: strom před chodcem padá, snímek po každém čase
+				var r: Rybar = app.sim.rybar
+				var f := Vector2(sin(r.yaw), -cos(r.yaw))
+				var k := []
+				for d in range(20, 90):
+					for u: float in [0.0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3]:
+						var g := f.rotated(u)
+						if k.is_empty(): k = r.chodec.kmen(r.chodec.p.x + g.x * d * 0.2, r.chodec.p.z + g.y * d * 0.2, 0.5)
+				if k.is_empty(): print("žádný strom vpředu")
+				else: r.tabor._skacej(k, f)
+				var t := 0.0
+				for q in c[1].split_floats(","):
+					while t < q:
+						r.tabor._krok_padu(1.0 / 60.0)
+						t += 1.0 / 60.0
+					r.trava.krok(r.chodec.p)
+					r.render(0.05)
+					app.world.update(app.sim.cam.global_position, 0.0)
+					await get_tree().process_frame
+					await _shot(a, n)
+					n += 1
+			"stranka": # stranka:název[,stisky dolů]: stránka otevřená za hry
+				for q: Array in [["klacek", 7], ["kamen", 5], ["vlakno", 9], ["poleno", 3], ["maso", 2], ["bobule", 6]]: if Pobyt.VECI.has(q[0]): Pobyt.pridej(q[0], q[1])
+				app.open_page(c[1])
+				for i in 20: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
 			"foto": # snímek bez další změny
 				await get_tree().process_frame
 				await _shot(a, n)
