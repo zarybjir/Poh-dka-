@@ -2062,5 +2062,85 @@
  "les_zajic": {
   "kdo": "zajic",
   "text": "Kapsa! Mrkev drží a nikam nepadá. A podívejte, co v ní ještě bylo!"
+ },
+ "u01_chuze": {
+  "kdo": "jiskra",
+  "text": "Pojď za mnou! Kudy projdeš, tam se vrátí barvy."
+ },
+ "u01_skok": {
+  "kdo": "jiskra",
+  "text": "Potůček! Podívej, jak se skáče, a zkus to taky."
+ },
+ "u01_vys": {
+  "kdo": "jiskra",
+  "text": "Tenhle schod je vyšší. Když tlačítko podržíš, vyskočíš výš."
+ },
+ "u01_drep": {
+  "kdo": "jiskra",
+  "text": "Tady je nízko. Dřepni si a prolez pod kmenem."
+ },
+ "u01_kanka": {
+  "kdo": "jiskra",
+  "text": "Kaňka! Mávni na ni štětcem, nebo na ni skoč."
+ },
+ "u01_barva": {
+  "kdo": "jiskra",
+  "text": "V tom kalíšku je červená barva. Namoč do ní štětec!"
+ },
+ "u01_houba": {
+  "kdo": "jiskra",
+  "text": "Vidíš tu kresbu? Mávni na ni štětcem. Co je červené, to pruží!"
+ },
+ "u01_houba2": {
+  "kdo": "jiskra",
+  "text": "Je z ní houba! Skoč na ni a vynese tě nahoru."
+ },
+ "u01_paleta": {
+  "kdo": "jiskra",
+  "text": "Teď potřebujeme zelenou. Vznikne z modré a žluté, tak si naber obě."
+ },
+ "u01_paleta2": {
+  "kdo": "jiskra",
+  "text": "Otevři paletu a vyber si v ní zelenou."
+ },
+ "u01_spolu": {
+  "kdo": "jiskra",
+  "text": "Zelenou namícháte spolu. Jeden nabere modrou, druhý žlutou a plácnete si."
+ },
+ "u01_schody": {
+  "kdo": "jiskra",
+  "text": "Vybarvi kresbu zelenou. Zelená roste, budou z ní schody!"
+ },
+ "u01_obarvi": {
+  "kdo": "jiskra",
+  "text": "Kaňky nemusíš jen zahánět. Namoč štětec do červené a tuhle kaňku obarvi."
+ },
+ "u01_vezmi": {
+  "kdo": "jiskra",
+  "text": "Teď je z ní pomocnice! Vezmi ji do náruče."
+ },
+ "u01_postav": {
+  "kdo": "jiskra",
+  "text": "Dones ji ke skále a tam ji postav."
+ },
+ "u01_vyskoc": {
+  "kdo": "jiskra",
+  "text": "A teď na ni skoč. Vynese tě až nahoru!"
+ },
+ "u01_rada": {
+  "kdo": "jiskra",
+  "text": "Když nebudeš vědět, co dál, zmáčkni nápovědu. Přiletím a poradím."
+ },
+ "u01_konec": {
+  "kdo": "jiskra",
+  "text": "Tohle všechno už umíš! Teď hurá do lesa."
+ },
+ "les_cil": {
+  "kdo": "jiskra",
+  "text": "Najdeme je a dáme do stojanu. Až jich tam bude dost, otevře se brána k ježibabě."
+ },
+ "misto_posli": {
+  "kdo": "jiskra",
+  "text": "Tohle náš kamarád umí! Pošli ho tam tlačítkem."
  }
 }

@@ -1,5 +1,8 @@
 # Stav prací
-Stav: hra je vydaná (naposledy 2026-12-28, verze 202612282317): první svět jako jedna otevřená mapa `u10`, kaňka jako nářadí, dovednosti postav. Od 2026-12-29 jsou namluvené všechny věty (516), hlasy doplněné do vydání.
+Stav: hra je vydaná (naposledy 2026-12-29, verze 202612290912): první svět jako jedna otevřená mapa `u10`, kaňka jako nářadí, dovednosti postav. Od 2026-12-29 jsou namluvené všechny věty (516), hlasy doplněné do vydání.
+
+Připraveno, nevydáno: **První kroky** (`u01`), úvodní stránka před lesem, a obrázkový přehled **Jak se hraje** v přestávce a v knize. Opravená scéna, kdy se další dítě přidá do rozehrané hry (kvůli překlepu v `pribeh.gd` se nikdy nespustila). Čeká na namluvení: 20 vět, dávky 80 a 81 (`u01_*`, `les_cil`, `misto_posli`); bezplatný limit byl 2026-12-29 vyčerpaný, do té doby se ukazují jen jako titulky.
+
 
 ## Proměna vzhledu (rozhodnutí)
 Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, příze, pletenina, šála podle barvy hráče. Kaňky = mokrý lesklý inkoust.
@@ -36,6 +39,8 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Les `u10`: automat na třech obtížnostech, ve dvou i ve třech; jednotlivé kouty `--bot=u10 --cast=zajic|most|ostrov|trni|kosa|haj|bab|vysina|sever|zahrada|postavy`, návrat do rozehraného lesa `--cast=navrat --pastelky=5` (nebo 8). Po změně kaňky znovu všech 15 starších úrovní a `--tajna` v 1-2, 2-1, 2-2.
 
 ## Neověřeno
+- Stará úroveň 1-2 (`u12`, ve hře ji nahradil les): automat ve dvou na Pohádce uvázne u 56 -21, na ostatních obtížnostech projde.
+- První kroky: jestli dětem stačí předvedení a jestli věty nejsou moc časté.
 - Les `u10` s dětmi: jestli je baví a jestli se v něm vyznají. Na skutečném zařízení plynulost.
 - Windows na skutečném počítači: plynulost, ovladač, zvuk, Vulkan (server má jen DirectX 12 bez grafické karty).
 - Hry ze dvorka (šestnáct, `scripts/hry/`) s dětmi: tempo, srozumitelnost a zábavnost posoudí jen děti. Automat prochází 15 úrovní na třech obtížnostech, ve dvou, ve třech a v mobilní podobě.

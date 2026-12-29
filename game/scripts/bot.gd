@@ -412,7 +412,7 @@ func _utek() -> Vector3:
 	return Vector3.ZERO
 func _dodge() -> void:
 	for v in L.get_children():
-		if v is Vlna:
+		if is_instance_valid(v) and v is Vlna:
 			var q: Vector3 = pos() - v.global_position; q.y = 0; var gap: float = q.length() - v.r
 			if gap > 0 and gap < v.v * .24 and p().is_on_floor():
 				Input.action_press("skok")

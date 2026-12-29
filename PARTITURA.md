@@ -231,3 +231,20 @@ Uprostřed je paseka s ohněm, od ní vedou cesty na všechny strany. Pořadí u
 Pastelky patří do stojanu na severu, brána k ježibabě a Velké kaňce se otevře po 4 (Pohádka) nebo 5. Zbylé jdou dohledat i potom. Po všech osmi začíná další návštěva znovu.
 Kaňky se rodí z převržených kalamářů (`kankoviste.gd`), takže nářadí nikdy nedojde. Slabiky všech tří slov prvního světa jsou v lese.
 Místa pro myšáka, permoníka a žábu otevřou až postavy z dalších světů: důvod se vrátit.
+
+## První kroky (u01, stránka před lesem)
+Cesta stoupá jedním směrem, na konci je vidět les. Úvod příběhu (nitky, ruka) se hraje tady. Pořadí lekcí:
+
+1. chůze, skok přes potůček, podržený skok na vyšší schod, plazení pod kmenem
+2. kaňka zavírá bránu: mávnout štětcem nebo na ni skočit
+3. červená z kalíšku, vybarvit náčrt, houba vynese nahoru
+4. modrá a žlutá, paleta, zelené schody; ve více hráčích se místo palety učí plácnutí
+5. kaňku obarvit, vzít, postavit ke skále a skočit na ni
+6. tlačítko nápovědy
+
+- `veci/lekce.gd`: lekce začne, když je předchozí hotová a někdo je v jejím úseku. Skončí skutečně provedenou věcí, ne časem. Věta se opakuje po 15 s, nejvýš čtyřikrát; nápověda ji zopakuje kdykoli. Kdo věc udělá dřív, než na ni přijde řada, má lekci splněnou.
+- `predvadec.gd`: bílá nakreslená postavička předvádí pohyb dokola a nad hlavou má právě mačkané tlačítko.
+- Ve více hráčích lekce počká na opozdilce nejvýš 10 s.
+- `navod.gd`: osm karet Jak se hraje, vybranou kartu přečte Jiskra. Obrázky `ui/obrazky/nav_*.jpg` jsou snímky ze hry (`--volej=zk_nav`).
+- Na první návštěvě paseky Jiskra ukáže kamerou, kde je první pastelka a kam se pastelky dávají.
+- Zkoušky: `--bot=u01`, `--obrazovka=skola` (celá cesta nová hra, První kroky, les).

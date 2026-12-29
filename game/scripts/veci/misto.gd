@@ -25,7 +25,8 @@ func can_use(q: Hrac) -> bool: return not done and not _busy and q.held == null 
 func tick(_dt: float) -> void:
 	if not done and p.has("hotovo") and on("hotovo"): done = true; _b.visible = false; return
 	_b.visible = not done and not _busy and on() and near(9.0, 6.0); if not _b.visible: return
-	var s := jde_s_nami(); _b.scale = Vector3.ONE * (1.0 + (.12 * sin(t * 5.0) if s else 0.0)); (_b.get_child(1) as Sprite3D).modulate = Color.WHITE if s or volny() else Color(.2, .18, .28, .75)
+	var s := jde_s_nami(); if s and L.ticho() and near(4.0): L.jiskra_say("misto_posli", true)
+	_b.scale = Vector3.ONE * (1.0 + (.12 * sin(t * 5.0) if s else 0.0)); (_b.get_child(1) as Sprite3D).modulate = Color.WHITE if s or volny() else Color(.2, .18, .28, .75)
 func use(_q: Hrac) -> void:
 	if not volny(): nope(); L.jiskra_say("misto_nikdo"); return
 	if not jde_s_nami():

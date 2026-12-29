@@ -38,9 +38,11 @@ func _kapka(i: int) -> Control:
 	var c := Control.new(); c.custom_minimum_size = Vector2(120, 150); var k := Ui.icon(["tvar_jablko", "tvar_hvezda", "tvar_kapka"][i], 120); c.add_child(k); k.pivot_offset = Vector2(60, 110)
 	var t := k.create_tween().set_loops(); t.tween_interval(.01 + i * .16); t.tween_property(k, "position:y", -34.0, .28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT); t.tween_property(k, "position:y", 0.0, .28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN); t.tween_interval(.5 - i * .16); return c
 static func make(id: String) -> Level:
-	var l: Level = load("res://levels/%s.gd" % id).new(); l.id = id; l.world = {"u61": 0, "u62": 4}.get(id, int(id[1]) - 1); return l
+	var l: Level = load("res://levels/%s.gd" % id).new(); l.id = id; l.world = {"u01": 0, "u61": 0, "u62": 4}.get(id, int(id[1]) - 1); return l
+## Do lesa se poprvé jde přes První kroky.
 func play(id: String) -> void:
 	if not _smi(): return
+	if id == "u10" and not Game.save.skola and not Game.test: id = "u01"
 	await cover(true, id); Game.pred_urovni(); var l := make(id); var th := WorkerThreadPool.add_task(l.prepare)
 	while not WorkerThreadPool.is_task_completed(th): await get_tree().process_frame
 	WorkerThreadPool.wait_for_task_completion(th); Game.cas("příprava ve vlákně"); Game.last_level = id; swap(l); Game.cas("vložení do scény"); await Zahrati.spust(l); for i in 6: await get_tree().process_frame

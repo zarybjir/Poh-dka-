@@ -8,6 +8,7 @@ const UKOLY := {"oranzova": [-23, -2, ["zajic"]], "fialova": [1, 18, []], "zluta
 ## Kus lesa, který pastelka natrvalo vybarví: [x, z, poloměr].
 const KRAJ := {"oranzova": [-23, -1, 13.0], "fialova": [1, 19, 13.0], "zluta": [24, -1, 13.0], "hneda": [23, 18, 13.0], "modra": [21, -19, 11.0], "ruzova": [30, -23, 10.0], "cervena": [-17, -22, 15.0], "zelena": [-16, 17, 13.0]}
 var mrkev: Vec; var zajic: Vec; var kr: Vec; var gr: Vec; var mel: Vec; var kb: Klubka; var s2: Vec; var sb: SlepaBaba; var kost: Vec; var pm: Vec; var ros: Vec; var pk: Vec; var trn: Vec; var jb: Vec; var jz: Vec; var boss_: Boss; var _po := false; var po: Vec; var stu: Vec
+var uvod := false              # první návštěva: na pasece Jiskra ukáže, o co jde
 var znovu := false             # les už byl jednou celý hotový
 func ma(k: String) -> bool: return Barvicka.mam(k)
 func build() -> void:
@@ -17,7 +18,7 @@ func build() -> void:
 	kruh(0, 0, 11, 0); pole(-22, 6, 11, 8, 0); voda(-11, 7, 2, 6); pole(-9, 7, 4, 5, 0)
 	_paseka(); _louka(); _jezirko(); _haj(); _pernicek(); _vysina(); _most(); _trni(); _sever(); _zahrada()
 	start(-17, 9.4); _les()
-	dej(Napoveda, -13, 9.6, {"veta": "u11_skok", "r": 1.8}); dej(Napoveda, -5, 6, {"veta": "les_start", "r": 5.0, "vzdy": true}); dej(Napoveda, -8, 9.6, {"veta": "u11_barvy", "r": 1.6})
+	uvod = Barvicka.kolik() == 0 and not Game.save.hotovo.has("u13")
 	dej(Utikac, -9, -1.5, {"mista": [[-9, -1.5], [16.6, 3.8], [9.6, -16.4], [-18.6, -13.6], [23.6, 9.4], [-7.6, 8.4]]})
 	dej(Pismeno, -7, 10.6, {"cislo": 0, "k": "u11"}); rada_kapek(-15.4, 9.6, -7.6, 9.6, 6)
 func _pa(k: String, x: float, z: float, kdyz := "") -> Vec: return dej(Barvicka, x, z, {"k": k, "id": "pa_" + k, "kdyz": kdyz})
@@ -147,12 +148,17 @@ func pastelka(q: Vec) -> void:
 	jiskra_pak("les_vse" if n == 8 else "les_dost" if n == [4, 5, 5][Game.diff] else "les_pastelka")
 func began() -> void:
 	for k in KRAJ: if ma(k): malba.splash(Vector3(KRAJ[k][0], 0, KRAJ[k][1]), KRAJ[k][2], 60.0)
-	if not Game.save.hotovo.has("u13") and Barvicka.kolik() == 0: Pribeh.zacatek(self)
+## Co se v lese hledá a kam to patří: kamera ukáže paseku, nejbližší pastelku a stojan u brány.
+func _predstav() -> void:
+	scena(player.global_position + Vector3(1, 0, -1)); zoom = 20.0; await rekni("les_start")
+	for q in [Vector3(-23.4, 0, -2.4), Vector3(3.9, 0, -17.6)]: malba.splash(q, 5.5, 7.0)
+	cam.focus = Vector3(-23.4, 0, -2.4); zoom = 15.0; await cekej(2.6); cam.focus = Vector3(2.6, 0, -18.4); await rekni("les_cil"); await cekej(.6); konec_sceny()
 func finish() -> void:
 	super(); if finished: for k in ["u11", "u12", "u13"]: if not Game.save.hotovo.has(k): Game.save.hotovo[k] = Game.save.hotovo[id].duplicate()
 	Game.store()
 func _process(dt: float) -> void:
 	super(dt)
+	if uvod and ready_ and not talking and u(Vector3(-5, 0, 6), 5.0): uvod = false; _predstav()
 	if not _po and get_flag("boss") and u(Vector3(26.6, 0, -39.5), 1.6) and not talking: _po = true; _scena()
 	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(16, 0, -39.5), 7.2): boss_.begin()
 ## Role se jen opakuje: zajíc mrkev dostane a nitky mu ji zase vyrazí z ruky. Pomůže až to, co mu Vypravěč vygumoval: kapsa.

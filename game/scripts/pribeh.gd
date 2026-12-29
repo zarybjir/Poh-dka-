@@ -40,11 +40,11 @@ static func zacatek(L: Level) -> void:
 	L.konec_sceny()
 ## Dítě, které se přidalo až v rozehrané hře, přiletí na nitkách, samo se utrhne a ruka místo něj odnese kamaráda. Koho už děti vysvobodily, ten přijde rovnou.
 static func pridan(L: Level) -> bool:
-	var i := Game.ORDER.find(L.id); if L.id == "u10" and (Barvicka.kolik() > 0 or Game.save.hotovo.has("u13")): i = 1
+	var i := Game.ORDER.find(L.id); if L.id == "u10" and (Game.save.skola or Barvicka.kolik() > 0 or Game.save.hotovo.has("u13")): i = 1
 	var u: Array = Game.save.unos; if i < 1 or u.size() != 2: return false
 	for j in 2:
-		if i > [5, 11][j] or not L.hraci.any(func(h): return h.h == u[j]): continue
-		var h: Hrac = L.hraci.filter(func(q): return q.h == u[j])[0]; var kdo: String = L.jini()[j]; await _pridej(L, h, kdo); u[j] = kdo; Game.save.unos = u; Game.store()
+		if i > [5, 11][j] or not L.hraci.any(func(h): return h.kdo == u[j]): continue
+		var h: Hrac = L.hraci.filter(func(q): return q.kdo == u[j])[0]; var kdo: String = L.jini()[j]; await _pridej(L, h, kdo); u[j] = kdo; Game.save.unos = u; Game.store()
 	return true
 static func _pridej(L: Level, h: Hrac, kdo: String) -> void:
 	var o := L.start_p + Vector3(1.3, 0, .2); var y := L.floor_at(o.x, o.z); var zpet := h.global_position; h.brush.visible = false; L.scena(Vector3(o.x, y + .6, o.z)); L.zoom = 20.0

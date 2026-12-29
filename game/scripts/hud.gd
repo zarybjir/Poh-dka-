@@ -75,6 +75,23 @@ func _process(dt: float) -> void:
 	if _psi and (_sp.visible or _vp.visible): _spn2 += dt * 46.0; _psi.visible_characters = int(_spn2)
 	for i in L.hraci.size(): _vyzva(L.hraci[i], _vyzvy[i])
 	_ukazka()
+## Velký štítek dole: tlačítko a co se s ním dělá. Drží, dokud si dítě lekci nezkusí, potom se na chvilku rozzáří.
+var _lk: PanelContainer
+func lekce(l: Lekce, splneno := false) -> void:
+	if is_instance_valid(_lk):
+		var s := _lk; _lk = null; var t := s.create_tween(); s.pivot_offset = s.size * .5
+		if splneno: t.tween_property(s, "scale", Vector2.ONE * 1.18, .14).set_trans(Tween.TRANS_BACK); t.tween_property(s, "scale", Vector2.ONE, .14)
+		t.tween_property(s, "modulate:a", 0.0, .25); t.tween_callback(s.queue_free)
+	if l == null: return
+	_lk = PanelContainer.new(); _lk.mouse_filter = Control.MOUSE_FILTER_IGNORE; var b := Ui.hbox(18); b.mouse_filter = Control.MOUSE_FILTER_IGNORE; _lk.add_child(b); var byl := {}
+	for a: String in l.akce():
+		for h in L.hraci:
+			var k: String = _chuze(h) if a == "chuze" else h.vst.popisek(a); if not byl.has(k): byl[k] = true; b.add_child(Ui.key(k, 84))
+	b.add_child(Ui.label(l.p.tx, 54)); _top.add_child(_lk); _lk.reset_size(); _lk.position = Vector2((root.size.x - _lk.size.x) * .5, 26); _lk.modulate.a = 0.0; _lk.create_tween().tween_property(_lk, "modulate:a", 1.0, .25)
+static func _chuze(h: Hrac) -> String:
+	var d: String = h.vst.d
+	if d == "dotyk" or d == "vse" and Game.mobil and not Game.pad: return "levá půlka"
+	return "šipky" if d == "kb2" else ("WASD" if d == "kb1" or d == "vse" and not Game.pad else "páčka")
 ## Je u někoho věc, na kterou platí tlačítko Použít?
 func nabidka() -> bool: return _vyzvy.any(func(v): return v[0].visible)
 ## Štítek vodítka: barva, tlačítko a slovo nad věcí, která je na řadě. Když je mimo obraz, drží se u Jiskry.
@@ -236,9 +253,11 @@ var _pod := false
 func _pause_menu() -> void:
 	_pod = false
 	for c in _pause.get_children(): c.queue_free()
-	Ui.fade(_pause); var p := PanelContainer.new(); Ui.center(_pause, p); var v := Ui.vbox(14); p.add_child(v); var h := Ui.label("Přestávka", 72, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h); var n := Ui.label(L.title, 40, Color(.72, .25, .16)); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(n)
+	Ui.fade(_pause); var p := PanelContainer.new(); Ui.center(_pause, p); var v := Ui.vbox(9); p.add_child(v); var h := Ui.label("Přestávka", 68, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h); var n := Ui.label(L.title, 40, Color(.72, .25, .16)); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(n)
 	var f := Ui.button("Pokračovat", resume); v.add_child(f); v.add_child(Ui.button("Vrátit bedny a jít ke kašně", func(): resume(); L.to_checkpoint(); L.do_kasny()))
-	v.add_child(Ui.button("Mapa", func(): _swap(Mapa.new(L, _pause_menu)))); v.add_child(Ui.button("Hráči", _hraci)); v.add_child(Ui.button("Ovládání", _controls)); v.add_child(Ui.button("Nastavení", func(): _swap(Ui.settings(_pause_menu)))); v.add_child(Ui.button("Zpět do knihy", func(): resume(); Main.I.book(L.world))); f.grab_focus()
+	if L.id == "u01": v.add_child(Ui.button("Přeskočit První kroky", func(): resume(); Game.save.skola = true; Game.store(); Main.I.play("u10")))
+	else: v.add_child(Ui.button("Mapa", func(): _swap(Mapa.new(L, _pause_menu))))
+	v.add_child(Ui.button("Hráči", _hraci)); v.add_child(Ui.button("Jak se hraje", func(): _swap(Navod.new(_pause_menu)))); v.add_child(Ui.button("Ovládání", _controls)); v.add_child(Ui.button("Nastavení", func(): _swap(Ui.settings(_pause_menu)))); v.add_child(Ui.button("Zpět do knihy", func(): resume(); Main.I.book(L.world))); f.grab_focus()
 	if Game.mobil and Game.tempo != "": var tm := Ui.label(Game.tempo, 28, Color(.4, .28, .36)); tm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(tm)
 func _swap(c: Control) -> void:
 	_pod = true
