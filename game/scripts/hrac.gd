@@ -405,7 +405,7 @@ func _veden(w: Vector3) -> Vector3:
 	var d := w.normalized(); var a := _pod(global_position + d * .55)
 	if a > .3 and a < 1.3:
 		if is_on_wall() and not L.things.any(func(t): return t is Bedna and t.global_position.distance_to(global_position) < 1.5): _skoc_sam()      # do bedny se tlačí
-	elif a < -1.5:
+	elif a < -1.5 and nakres == null:      # s namočeným štětcem se vykročí nad díru, cesta se kreslí pod nohama
 		var dira: bool = a < -13.0 or L.hole_at(global_position.x + d.x * .55, global_position.z + d.z * .55)
 		if not _doskok(d) and not (dira and _doskok(d, 4.5)): return Vector3.ZERO if dira else w      # na zem dole se dá seběhnout
 		if L.hraci.size() > 1 and not _dop.is_empty() and _dop[0] is AnimatableBody3D and _dop[0].collision_layer == 64: _dop = []; return Vector3.ZERO      # zavřený list: počká, až se otevře

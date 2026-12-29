@@ -3,12 +3,14 @@ extends Node
 ## Vodítko: hra ví, který krok je právě na řadě, a když hráč chvíli tápe, Jiskra k němu doletí a ukáže čím na to (barva, tlačítko).
 ## Pořadí kroků je v KROKY (příznaky věcí tak, jak se úroveň prochází), co s věcí udělat, pozná _krok() podle jejího druhu.
 const KROKY := {
-	"u11": ["d1", "zajic", "most"], "u12": ["n1", "n2", "mel", "@bedna", "had", "n3", "kosa"], "u13": ["bab", "dl", "jezi", "boss", "volna", "svicky"],
+	"u11": ["d1", "zajic", "most"], "u12": ["n1", "n2", "mel", "@bedna", "?had", "had", "n3", "kosa"], "u13": ["bab", "dl", "jezi", "boss", "volna", "svicky"],
 	"u21": ["zaba", "gz", "st", "k1", "k2", "k3"], "u22": ["d1", "mys", "kal", "vlak", "jizda", "skat", "gz"], "u23": ["mel", "zab", "zb", "had", "boss", "kam1"],
-	"u31": ["pm", "so", "op", "nora"], "u32": ["k1", "k2", "k3", "ob"], "u33": ["o1", "o2", "pm", "had", "boss"],
-	"u41": ["ledsn", "sn", "o1", "med"], "u42": ["d1", "brus", "jez", "st", "g1", "g2", "vel", "plavba"], "u43": ["o1", "o2", "kou", "pr", "boss", "kam2"],
-	"u51": ["hon", "v1", "cap", "had", "z1", "z2", "z3", "hrad"], "u52": ["gz", "p", "kuk", "st", "ob", "noc1"], "u53": ["kal1", "mel", "dl", "ko", "p1", "boss", "ruce", "ne0", "ne1"],
+	"u31": ["pm", "so", "op", "nora"], "u32": ["k1", "k2", "k3", "ob"], "u33": ["o1", "o2", "o3", "pm", "had", "rak", "boss"],
+	"u41": ["?sn", "ledsn", "sn", "o1", "med"], "u42": ["d1", "brus", "jez", "st", "g1", "g3", "g2", "vel", "plavba"], "u43": ["o1", "o2", "?pr", "kou", "pr", "boss", "kam2"],
+	"u51": ["hon", "v1", "?had", "cap", "had", "z1", "z2", "z3", "hrad"], "u52": ["gz", "p", "kuk", "st", "ob", "noc1", "@hodiny"], "u53": ["kal1", "kal2", "mel", "dl", "ko", "p1", "boss", "ruce", "ne0", "ne1"],
 	"u61": ["te0", "te1"], "u62": []}
+## "?id" = promluvit s postavou id, "@" = krok bez příznaku. NEPOVINNE: kdo je minul a je blíž k dalšímu kroku, tomu se už nepřipomínají.
+const NEPOVINNE := {"u21": ["zaba"], "u22": ["mys"]}
 const DAL := 7.0              # blíž než tolik metrů letí Jiskra rovnou k věci, jinak letí kus před hráčem
 var L: Level
 var cil := {}                 # co se právě ukazuje: v = věc, b = barva, u = tlačítko, tx = slovo, kam = kam věc patří, o = posun
@@ -92,7 +94,8 @@ func _rekni() -> void:
 	_rek_t = L.time; var s := _vety(); var n: int = _rek.get(_id, 0); _rek[_id] = n + 1; L.jiskra_say(s[n % s.size()])
 func _vety() -> Array:
 	var s := []; if _id != "":
-		for q in _veci(): if q is Napoveda and _id in q.p.get("nez", "").replace("|", "&").split("&") and (not q.p.has("kdyz") or q.on()) and not q.p.veta in s: s.append(q.p.veta)
+		for q in _veci(): if q is Napoveda and _id in q.p.get("nez", "").replace("|", "&").split("&") and (not q.p.has("kdyz") or q.on()) and not q.on("nez") and not q.p.veta in s: s.append(q.p.veta)
+		if cil.v is Npc and cil.v.ceka: s = ["dok_rada"]
 		if cil.v is Hricka and cil.v.rec != "": s = [cil.v.rec]
 	if s.is_empty() and L.hint != "" and (L.hint_nez == "" or not L.cond(L.hint_nez)) and misto().distance_to(L.player.global_position) < 9.0: s.append(L.hint)
 	if cil.has("cb"): s.append("barva_" + cil.cb)
@@ -105,9 +108,17 @@ func _vec(id: String) -> Vec:
 func krok() -> Dictionary:
 	_id = ""; var h := L.player; var x := L.postup(h.global_position)
 	for k: String in L.kroky():
-		if L.get_flag(k): continue
-		if _byl.has(k): var w := _vec(k); if not w is Deska or x > L.postup(w.global_position) + 4.0: continue
+		if L.get_flag(k) and not jen_stoji(k): continue
+		if _byl.has(k) and not jen_stoji(k): var w := _vec(k); if not w is Deska or x > L.postup(w.global_position) + 4.0: continue
+		if k.begins_with("?"):
+			var n := _vec(k.substr(1)) as Npc; if n == null or not n.visible or n._said or n.done: continue
+			_id = k; return {"v": n, "u": "pouzit", "tx": "mluvit"}
+		if k == "@hodiny":
+			var c := _hodiny(h); if c == null: continue
+			_id = k; return {"v": c, "u": "stetec", "tx": "přepnout"}
+		if k == "g3" and Game.diff == 0 or k in NEPOVINNE.get(L.id, []) and _minul(k, h): continue
 		if k == "@bedna":
+			if h.global_position.x > 54.5: continue      # už je za vodou
 			var b := _bedna(Vector3(52.5, 5, 5.5)); if b == null: continue
 			_id = k; return {"v": b, "u": "tlac", "tx": "tlačit do vody", "kam": Vector3(51.5, 5, 5.5)}
 		if k == "svicky":
@@ -117,11 +128,26 @@ func krok() -> Dictionary:
 			continue
 		if k == "boss": _id = k; for e in L.enemies: if is_instance_valid(e) and e is Boss: return {"v": e}
 		var v := _vec(k); if v == null or not v.visible and not v is Npc: continue
-		if not L.volno and L.postup(v.global_position) < x - 18.0: continue      # tudy už prošel jinak
+		if not L.volno and k != "volna" and L.postup(v.global_position) < x - 18.0: continue      # tudy už prošel jinak
 		_id = k; var r := _krok(v, h); if r.is_empty(): _id = ""; continue
 		return r
 	for q in _veci(): if q is Cil: return {"v": q}
 	return {}
+## Deska je dole jen proto, že na ní dítě stojí. Sám hráč na ní musí nechat obrys.
+func jen_stoji(k: String) -> bool:
+	var v := _vec(k) as Deska; return v != null and L.hraci.size() == 1 and not v.p.get("jen_bedna", false) and v.u_mne(L.player, .72, .5) and _veci().any(func(o): return o is Obrys and o.global_position.distance_to(v.global_position) < 9.0) and not _veci().any(func(o): return o is Obrys and o.stopa().distance_to(v.global_position) < .85)
+## Nepovinný krok už je za hráčem a další je blíž.
+func _minul(k: String, h: Hrac) -> bool:
+	var v := _vec(k); if v == null or h.global_position.x < v.global_position.x + 1.5: return false
+	var a: Array = L.kroky(); for i in range(a.find(k) + 1, a.size()): var w := _vec(a[i]); if w and not L.get_flag(a[i]): return w.global_position.distance_to(h.global_position) < v.global_position.distance_to(h.global_position) + 2.0
+	return true
+## Hodiny, které je potřeba přepnout, aby se objevila nejbližší chybějící dlaždice před hráčem.
+func _hodiny(h: Hrac) -> Hodiny:
+	var x := h.global_position.x; var d: Dlazdice = null
+	for q in _veci(): if q is Dlazdice and str(q.p.get("kdyz", "")).trim_prefix("!") == "noc" and q.global_position.x > x - .5 and q.global_position.x < x + 9.0 and (d == null or q.global_position.x < d.global_position.x): d = q
+	if d == null or L.cond(d.p.kdyz): return null
+	var r: Hodiny = null; for q in _veci(): if q is Hodiny and q.on() and q.global_position.distance_to(h.global_position) < (9.0 if r == null else r.global_position.distance_to(h.global_position)): r = q
+	return r
 func _comps(c: String) -> Array: return Game.Z_CEHO.get(c, [c]) if c != "" else []
 func _ma(c: String) -> Hrac:
 	if L.player.ma(c): return L.player
@@ -181,6 +207,7 @@ func _krok(v: Vec, h: Hrac) -> Dictionary:
 	if v is Konec: return {}
 	return v.vodit() if v.has_method("vodit") else {"v": v}
 func _npc(v: Npc) -> Dictionary:
+	if v.ceka: return {"v": v, "u": "pouzit", "tx": "mluvit"}
 	if v.hraje: var w := _vec(v.p.hra); if w: return _krok(w, L.player)
 	if v.p.has("az") and not v.on("az"):
 		for a in str(v.p.az).split("&"): if not L.get_flag(a): var w := _vec(a); if w and w != v: return _krok(w, L.player)
@@ -188,7 +215,7 @@ func _npc(v: Npc) -> Dictionary:
 		for q in _veci(): if q is KVybarveni and q.bar == "": for c in q.p.barvy: if not L.get_flag("%s_%s" % [q.p.sada, c]): return _obarvi(q, c)
 	if v.p.has("chce") and not v.done and (v._said or not v.p.has("reci") or v.p.get("samo", false)): return _nes(v.p.chce, v)
 	if v.p.has("barva") and v._said: return _obarvi(v, v.p.barva)
-	if v.paintable() and (v.p.get("strih", false) or v.nit != null and not v.ceka): return {"v": v, "u": "stetec", "tx": "přestřihnout nitky"}
+	if v.paintable() and (v.p.get("strih", false) or v.nit != null and not v.ceka and not v.p.has("chce")): return {"v": v, "u": "stetec", "tx": "přestřihnout nitky"}
 	return {"v": v, "u": "pouzit", "tx": "mluvit"}
 ## Paprsek: která zrcadla ještě nemají barvu, jinak které se má otočit.
 func _paprsek(v: Krystal) -> Dictionary:

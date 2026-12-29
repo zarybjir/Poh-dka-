@@ -1,7 +1,7 @@
 # Stav prací
 Stav: vydaná verze (202612291753) má první svět jako otevřenou mapu Zrušená oslava. Uživatel ji odmítl, ve větvi je hotová náhrada a čeká na souhlas s vydáním.
 
-Poslední změna: první svět je znovu po stránkách 1-1 až 1-3 jako **cesta na oslavu** (viz PARTITURA a SPEC). V celé hře přibyl štítek úkolu, stopy po zemi, obrázky nad bránami a obyvatelé; průsvitné je jen to, co stojí před postavou. Čeká na namluvení: dávky 80 až 82 v `gemini.py`, do té doby jen titulky.
+Poslední změna: první svět je znovu po stránkách 1-1 až 1-3 jako **cesta na oslavu** (viz PARTITURA a SPEC). V celé hře přibyl štítek úkolu, stopy po zemi, obrázky nad bránami a obyvatelé; průsvitné je jen to, co stojí před postavou. Potom kontrola prvního světa a štítků celé hry (asi 60 nálezů: obcházení bran, hosté ve vzduchu, neplatné rady, nesmyslné štítky), nálezy jsou opravené. Čeká na namluvení: dávky 80 až 82 v `gemini.py`, do té doby jen titulky.
 
 ## Proměna vzhledu (rozhodnutí)
 Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, příze, pletenina, šála podle barvy hráče. Kaňky = mokrý lesklý inkoust.
@@ -36,6 +36,8 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Android: dotyk vkládanými prsty (`--mobil --obrazovka=dotyk`, 18 kontrol), stejná zkouška v emulátoru Androidu 14 při každém pushi (`balicek/zkouska-android.sh`), a to přes OpenGL. Přes Vulkan hra v emulátoru naběhne, obraz ale emulátor nezobrazí ani u prázdného projektu. Mobilní podoba na počítači: `--rendering-method mobile -- --mobil`.
 
 - První svět jako cesta na oslavu: automat na třech obtížnostech, ve dvou i ve třech. Ostatní úrovně po přidání štítku, stop a obyvatel: automat na všech třech obtížnostech, žádná chyba skriptu. Texty a obrázky úkolů: `--obrazovka=skola`. Vyhlídky všech úrovní na snímcích: postava je vždy vidět.
+
+- Kontrola logiky prvního světa: vodu ani mezery nejde přeskočit, brány obejít, hosté dojdou po zemi, úkol se sovou drží od hádanky po odpověď, tajná slova jdou složit i po proměně.
 
 ## Neověřeno
 - Výuka: jestli dětem stačí předvedení a jestli věty nejsou moc časté.

@@ -69,7 +69,8 @@ static func obrazky(L: Level) -> void:
 			if ik == "" and Ukoly.data(L.id, k): ik = Ukoly.data(L.id, k)[0].split(" ")[0]
 			var tx := Ukoly.obr(ik); if tx: o.append([k, tx])
 		for i in o.size():
-			var s := Znak.new(); s.k = o[i][0]; s.texture = o[i][1]; s.faze = i * .8; t.add_child(s); var w := (i - (o.size() - 1) * .5) * 1.05; var ox: bool = t.p.get("osa", "x") == "x"
+			var s := Znak.new(); s.k = o[i][0]; if not t.p.get("natrvalo", true): s.L = L
+			s.texture = o[i][1]; s.faze = i * .8; t.add_child(s); var w := (i - (o.size() - 1) * .5) * 1.05; var ox: bool = t.p.get("osa", "x") == "x"
 			s.position = Vector3(-.3 if ox else w, 3.0, w if ox else .3); s.y = 3.0; L.priznak.connect(s.splneno)
 ## Obrázek nad bránou.
 class Znak extends Sprite3D:
@@ -77,8 +78,9 @@ class Znak extends Sprite3D:
 	var y := 0.0
 	var faze := 0.0
 	var _pryc := false
+	var L: Level               # brána, která se zase zavře: obrázek se vrátí
 	func _ready() -> void: pixel_size = 1.05 / 256.0; billboard = BaseMaterial3D.BILLBOARD_ENABLED; cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; layers = Odraz.BEZ; visibility_range_end = 46.0
-	func _process(dt: float) -> void: faze += dt; position.y = y + sin(faze * 2.4) * .08
+	func _process(dt: float) -> void: faze += dt; position.y = y + sin(faze * 2.4) * .08; if L and _pryc and not visible and not L.get_flag(k): _pryc = false; visible = true; create_tween().tween_property(self, "scale", Vector3.ONE, .3)
 	func splneno(f: String) -> void:
 		if f != k or _pryc: return
-		_pryc = true; var u := create_tween(); u.tween_property(self, "scale", Vector3.ONE * 1.35, .2).set_trans(Tween.TRANS_BACK); u.tween_property(self, "scale", Vector3.ONE * .02, .35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); u.tween_callback(queue_free)
+		_pryc = true; var u := create_tween(); u.tween_property(self, "scale", Vector3.ONE * 1.35, .2).set_trans(Tween.TRANS_BACK); u.tween_property(self, "scale", Vector3.ONE * .02, .35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); u.tween_callback(queue_free if L == null else hide)

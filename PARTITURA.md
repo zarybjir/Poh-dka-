@@ -93,7 +93,7 @@ Vypravěč je z knihy vyškrtl, protože „do pohádky nepatří“. Postavy je
 
 | Úroveň | Hra | S kým | Co dítě dělá | Nahradila |
 |---|---|---|---|---|
-| 1-2 | Zamotaná klubka | sova | jde po nitce, kterou sova drží, a ta se mu pod nohama vybarvuje; klubko nakonec cukne a zmizí k nebi (předzvěst nitek) | kvíz |
+| 1-2 | Zamotaná klubka | sova | jde po nitce, kterou sova drží, a ta se mu pod nohama vybarvuje; klubko je odpověď na hádanku (nitka), nakonec cukne a zmizí k nebi (předzvěst nitek) | kvíz |
 | 1-3 | Slepá bába | Perníček | skáče a mává, Perníček se zavázanýma očima jde za zvukem; dovést ho domů kolem kaluží polevy | tvary na podstavcích |
 | 2-1 | Kutálení obruče | – | největší kolo mlýna neunese nikdo, žene se před sebou štětcem i tělem ze schodů až na hřídel | nošení kola |
 | 2-2 | Škatulata, hejbejte se | mlýnské myšky | běhá za hudby, po ztichnutí si stoupne na volné kolo | řadu tvarů |
@@ -224,12 +224,12 @@ Ježibaba má narozeniny a zve celý les. Děti jdou jednou cestou za Kaňkalem 
 | 1-1 rokle | perníčci s dárkem | není tu most, jen kost | KOST → MOST |
 | 1-2 zeď | perníčci s dárkem | dárek je těžký, nahoru to nejde | vybarvit houbu červenou |
 | 1-2 houby | malý perníček | houby zkoušejí písničku | melodie, potom hraje velký gramofon |
-| 1-2 voda | perníčci s dárkem | ve vodě by se rozmočili | bedna do vody |
+| 1-2 voda | perníčci s dárkem | ve vodě by se rozmočili | bedna do vody, přes plovoucí bednu přeskočit |
 | 1-3 dlaždice | malý perníček | koberec pro hosty je zašedlý | vybarvit dlaždice |
 | 1-3 brána | perníčci s dárkem | za branou něco dupe | ježibaba, Velká kaňka |
 
 - Závěr 1-3: ježibaba jde s dětmi na palouk, dort má šest svíček. Zapálí se mávnutím nebo dotykem, setmí se, začne ohňostroj a otevře se cíl. Na oslavě jezdí kolotoč a vláček.
-- Host je `veci/host.gd`: `dela` (skace, mava, stoji, zkousi, diriguje, tanci, spi), `rec` a `dik` = věty před a po, `kdyz` = příznak vyřešení, `cesta` = kudy odejde, `dal` = co dělá u další překážky, `kdy` = od kdy tam je.
+- Host je `veci/host.gd`: `dela` (skace, mava, stoji, zkousi, diriguje, tanci, spi), `rec` a `dik` = věty před a po, `kdyz` = příznak vyřešení, `cesta` = kudy odejde, `dal` = co dělá u další překážky, `kdy` = od kdy tam je, `az` = od kdy mluví, `usek` = číslo překážky. V `cesta` může být bod, funkce (místo se zjistí až při běhu, třeba plovoucí bedna) nebo příznak společných dveří, u kterých host počká. `na()` přesune hosta dál, když ho scéna potřebuje jinde.
 - Tajná místa jsou odbočky, k postupu nejsou potřeba. 1-1: zahrádka za chalupou, ostrůvek, zajícova spíž (nora). 1-2: skrýš za dveřmi nakreslenými na skále, zahrádka za studánkou. 1-3: sklep pod chaloupkou (nora).
 - Zkoušky: `--uroven=u13 --sceny=1 --volej=_svicky --serie=5 --krok=2 --priznaky=bab,dl,jezi,boss,volna` (ohňostroj), `--bot=u12 --snimky=složka --krok=5` (celý průchod po snímcích).
 
@@ -237,7 +237,7 @@ Ježibaba má narozeniny a zve celý les. Děti jdou jednou cestou za Kaňkalem 
 - **Štítek** nahoře (`karta_ukolu.gd`, texty `ukoly.gd`): obrázky od věci k tomu, co se stane, co udělat a proč. Objeví se 15 m od úkolu, jinak ukazuje, kam se jde. Při rozhovoru, jízdě a souboji mlčí.
 - **Stopa** z teček po zemi (`spoj.gd`): od věci k bráně, mostu nebo plošině, kterou otevírá, a kromě nejtěžší obtížnosti i od přenášené věci tam, kam patří. Po vyřešení zezlátne. Počítá se sama z `kdyz` a `chce`, vypne ji `bez_stopy`.
 - **Obrázek nad bránou**: co ji otevře. Víc podmínek = víc obrázků, splněné odletí. Vlastní obrázek `obr`.
-- Nový krok patří do `Vodic.KROKY` i do `Ukoly.U`. Že má každý krok text i obrázky a štítek se vejde vedle sbíraných písmen, hlídá `--obrazovka=skola`.
+- Nový krok patří do `Vodic.KROKY` i do `Ukoly.U`. `?id` = promluvit s postavou, `@bedna` a `@hodiny` = zvláštní kroky. Štítek podle okamžiku (kreslení, konec úkolů, jiné pravidlo na vyšší obtížnosti) řeší `Ukoly.ted`. Že má každý krok text i obrázky a štítek se vejde vedle sbíraných písmen, hlídá `--obrazovka=skola`.
 
 ## Živý svět
 `zivot.gd` rozestaví ke každé cestě obyvatele podle světa (jedí, spí, nosí, před dětmi uskočí), na vodu kachňata. Porost u cesty se při doteku zhoupne, malé věci cinknou. Kdo tam nemá co dělat, vypne je `zije = false`. `--zivot=1` vypíše, kdo kde je.

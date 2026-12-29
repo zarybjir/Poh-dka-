@@ -24,7 +24,7 @@ func build() -> void:
 	dej(Pismeno, 11.5, 6.2, {"cislo": 0}); dej(Pismeno, 53, 3.2, {"cislo": 1}); tr = dej(Truhla, 78.6, -3.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 38, 4, {}); dej(Srdicko, 66.4, 4, {}); dej(Cil, 170, .4)
 	nic = dej(Slovo, 78.6, .5, {"slovo": "NIC", "cil": "NOC", "id": "noc1", "vec": [5, 0, 0], "pis": [1.4, 3.0, -1.4], "po": func(): noc(true); await rekni("noc_v"), "tajne": {"T": ["NIT", Taj.nit.bind(self, 75.4, 3.0)]}}); pc = dej(Nosit, 67, -3.6, {"model": "pismeno_O", "odstin": "ff7a4d"}); dej(Nosit, 69, 4, {"model": "pismeno_T", "odstin": "ff7a4d"}); dej(Stranka, 77.6, 3.6, {"kdyz": "taj"}); dej(Napoveda, 76.6, .5, {"veta": "u52_nic", "nez": "noc1", "vzdy": true})
 	for i in 5: dej(Dlazdice, 81.2 + i * 2.4, [.5, 1.3, .3, -.6, .5][i], {"kdyz": "noc", "y": 7.0})
-	dej(Kasna, 93.6, -1.4, {"dosah": 3.6}); hd.append(dej(Hodiny, 95.4, 2.8, {"kdyz": "noc1"})); dej(Napoveda, 94, 1, {"veta": "noc_1", "nez": "den1"})
+	dej(Kasna, 93.6, -1.4, {"dosah": 3.6}); hd.append(dej(Hodiny, 95.4, 2.8, {"kdyz": "noc1"})); dej(Napoveda, 94, 1, {"veta": "noc_1", "nez": "@hodiny"})
 	var DN := ["!noc", "!noc", "!noc", "!noc"] if Game.diff == 0 else ["!noc", "!noc", "noc", "noc"]
 	for i in 4: dej(Dlazdice, 98.4 + i * 2.6, [.5, 1.2, .2, .6][i], {"kdyz": DN[i], "y": 7.0, "model": "slunecnice" if DN[i] == "!noc" else "dlazdice_hvezda"})
 	if Game.diff > 0: hd.append(dej(Hodiny, 101.0, 3.4, {"kdyz": "noc1", "y": 7.0})); dej(Plosina, 101.0, 3.1, {"model": "plosina_kamen", "y": 7.0})

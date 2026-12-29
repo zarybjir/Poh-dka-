@@ -15,7 +15,7 @@ func build() -> void:
 	for s in [-1, 1]: Svetla.proud(self, Svetla.bod(75, -3.2, .3, 4.0 * s, 38), Svetla.bod(75, -3.2, .3, 8.0 * s, 8), 5.0)
 	for x in [1.6, 4.4, 24.6, 27.0, 67.2, 69.2]: kulisa("zebro_pul", x, .5, {"y": 0.0})
 	kulisa("lampa", 43, -3.4); kulisa("lampa", 71, -3.4); kulisa("krystal_velky", 10, -9, {"plocha": 2, "meritko": 1.3})
-	dej(Napoveda, 7, .5, {"veta": "u33_ohen", "nez": "o1&o2"}); dej(Napoveda, 26, .5, {"veta": "u33_tunel"}); dej(Napoveda, 47, .5, {"veta": "u33_boss", "vzdy": true, "r": 2.6, "nez": "boss"})
+	dej(Napoveda, 7, .5, {"veta": "u33_ohen", "nez": "o1&o2" if Game.diff == 0 else "o1&o2&o3"}); dej(Napoveda, 26, .5, {"veta": "u33_tunel"}); dej(Napoveda, 47, .5, {"veta": "u33_boss", "vzdy": true, "r": 2.6, "nez": "boss"})
 	kr = dej(Kalisek, 8.4, -4.6, {"barva": "r"}); ky = dej(Kalisek, 8.4, 4.6, {"barva": "y"}); 
 	var O := [[13, -4], [19, 3.6], [19.6, -4.4]]
 	for i in Hra.diff(2, 3, 3): o.append(dej(Nacrt, O[i][0], O[i][1], {"barva": "o", "id": "o%d" % (i + 1), "ikona_y": 1.5}))

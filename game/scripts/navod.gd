@@ -2,7 +2,7 @@ class_name Navod
 extends PanelContainer
 ## Jak se hraje: obrázkový přehled toho, co učí první svět. Vybranou kartu Jiskra přečte.
 const KARTY := [["skok", "Skok", "skok"], ["drep", "Plazení", "drep"], ["stetec", "Kaňky", "stetec"], ["barva", "Barvení", "stetec"], ["paleta", "Míchání barev", "paleta"], ["nos", "Nošení věcí", "pouzit"], ["rada", "Nápověda", "napoveda"]]
-const VETY := {"skok": "les_vys", "drep": "u11_drep", "stetec": "u11_kanka", "barva": "u12_kalisek", "paleta": "paleta_2", "nos": "navod_nos", "rada": "les_rada"}
+const VETY := {"skok": "les_vys", "drep": "navod_drep", "stetec": "u11_kanka", "barva": "navod_barva", "paleta": "paleta_2", "nos": "navod_nos", "rada": "les_rada"}
 var _tx: Label
 func _init(zpet: Callable) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; var v := Ui.vbox(12); add_child(v); var h := Ui.label("Jak se hraje", 60, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h)

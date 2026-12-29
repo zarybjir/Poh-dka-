@@ -311,7 +311,7 @@ func _mapuj(dt: float) -> void:
 		for o in [Vector2.ZERO, Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2)]: var k := _klic(p.x + o.x, p.z + o.y); if not _byli.has(k): _byli[k] = true; Game.save.mapa[id] = _byli.keys()
 		for q in tajna: if not q[0] in nalezena() and q[1].distance_to(Vector2(p.x, p.z)) < q[2] and h.is_on_floor(): _nasli(q[0], p)
 func _nasli(n: String, p: Vector3) -> void:
-	Game.save.tajna.get_or_add(id, []).append(n); Game.store(); Zvuk.play("vyreseno"); burst(p + Vector3.UP * 1.2, Color(1, .88, .4), 30, "hvezda"); got_drops(5, p + Vector3.UP); hud.tajne(nalezena().size(), tajna.size()); jiskra_say("tajne_1", true)
+	Game.save.tajna.get_or_add(id, []).append(n); Game.store(); Zvuk.play("vyreseno"); burst(p + Vector3.UP * 1.2, Color(1, .88, .4), 30, "hvezda"); got_drops(5, p + Vector3.UP); hud.tajne(nalezena().size(), tajna.size()); jiskra_pak("tajne_1")
 ## Dveře do skrýše: papír zakryje obraz a všichni hráči vyjdou jinde.
 var _nese := false
 func prenes(p: Vector3) -> void:

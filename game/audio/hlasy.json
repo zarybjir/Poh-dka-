@@ -133,11 +133,15 @@
  },
  "u12_voda": {
   "kdo": "jiskra",
-  "text": "Tahle voda je široká. Zatlač do ní bednu, bude z ní kámen."
+  "text": "Tahle voda je široká. Zatlač do ní bednu a přeskoč po ní na druhou stranu."
  },
  "u12_hadanka": {
   "kdo": "jiskra",
   "text": "Sova má hádanku. Zeptej se jí."
+ },
+ "u12_nitka": {
+  "kdo": "jiskra",
+  "text": "Nitka! Vede shora dolů a skoro nikdo ji nevidí."
  },
  "u13_dlazdice": {
   "kdo": "jiskra",
@@ -1983,6 +1987,14 @@
   "kdo": "jiskra",
   "text": "Věci jde zvednout a donést tam, kam patří. Vede k tomu stopa z teček."
  },
+ "navod_drep": {
+  "kdo": "jiskra",
+  "text": "Kde je nízko, tam se sehni a prolez."
+ },
+ "navod_barva": {
+  "kdo": "jiskra",
+  "text": "Naber si barvu a vybarvi to, co je zatím jen nakreslené."
+ },
  "les_vys": {
   "kdo": "jiskra",
   "text": "Skákat jde tlačítkem. Když ho podržíš, vyskočíš výš."
@@ -2069,7 +2081,7 @@
  },
  "host_12": {
   "kdo": "pernicek",
-  "text": "Z bedny je kámen! Hop, a jsme na druhé straně."
+  "text": "Bedna plave! Hop, a jsme na druhé straně."
  },
  "host_13": {
   "kdo": "pernicek",

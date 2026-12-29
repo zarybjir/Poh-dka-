@@ -19,7 +19,7 @@ func _init(l: Level) -> void:
 		x0 = x; y0 = y; z0 = z; v = []; call(kde[0]); _kk = {"x": x0, "y": y0, "z": z0, "v": v, "n": kde[0]}; c.position = Vector3(x0 + int(kde[1]) - 3.0, 0, z0 + .5); c.position.y = L.floor_at(c.position.x, c.position.z); dej(Kasna, 1.6, -2.2, 0, {"dosah": 3.4})
 	if ma:
 		var x := floori(s.x); var z := floori(s.z); while L.is_floor(x - .5, z + .5): x -= 1
-		var n: int = Z[L.id][1]; x0 = x - n; y0 = s.y; z0 = z; v = []; call(Z[L.id][0]); _zz = {"x": x0, "y": y0, "z": z0, "v": v, "n": Z[L.id][0]}; L.start(x0 + 1.8, z0 + .5); dej(Kasna, n - 1.6, -2.2, 0, {"dosah": 3.4})
+		var n: int = Z[L.id][1]; x0 = x - n; y0 = s.y; z0 = z; v = []; call(Z[L.id][0]); _zz = {"x": x0, "y": y0, "z": z0, "v": v, "n": Z[L.id][0]}; L.start(x0 + 1.8, z0 + .5); dej(Kasna, n - 1.6, -2.2, L.floor_at(x0 + n - 1.6, z0 - 2.2) - y0 if L.is_floor(x0 + n - 1.6, z0 - 2.2) else 0.0, {"dosah": 3.4})
 # --- stavění
 func zem(x: int, z: int, w: int, d: int, h := 0.0, t := 0) -> void: L.pole(x0 + x, z0 + z, w, d, y0 + h, t)
 func mez(x: int, w: int, dno := -4.5) -> void:

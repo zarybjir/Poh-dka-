@@ -9,20 +9,21 @@ const U := {
 	"u12": {"": ["dort", "Po cestě na oslavu k ježibabě", ""],
 		"n1": ["kalisek houba_pruzna", "Naber červenou a vybarvi houbu", "Červená houba pruží. Vyskočíš z ní nahoru."],
 		"n2": ["tvar_jablko houba_pruzna", "Vybarvi červenou i druhou houbu", "Vyskočíš z ní zase o kus výš."],
-		"mel": ["houba_zvuk nota brana", "Zahraj na houby písničku", "Sova ji předehraje. Pak se otevře brána."],
-		"@bedna": ["bedna tvar_kapka", "Zatlač bednu do vody", "Bude z ní kámen, po kterém se dá přejít."],
-		"had": ["klubko sova brana", "Rozmotej se sovou klubka", "Do nejhezčího zabalí svůj dárek."],
+		"mel": ["houba_zvuk nota brana", "Zahraj na houby písničku", "Poslechni si ji u not. Pak se otevře brána."],
+		"@bedna": ["bedna tvar_kapka", "Zatlač bednu do vody", "Přes plovoucí bednu se dá přeskočit."],
+		"?had": ["sova", "Promluv se sovou", "Má hádanku a nemůže ji přečíst."],
+		"had": ["sova klubko brana", "Jdi po nitce, kterou drží sova", "Na jejím konci je odpověď na hádanku."],
 		"n3": ["tvar_jablko houba_pruzna", "Vybarvi houbu červenou", "Cesta pokračuje nahoře."],
 		"kosa": ["pismeno_K rosa kosa", "Přines písmeno K ke slovu ROSA", "Bude z ní KOSA a ta poseká trní."]},
 	"u13": {"": ["dort", "Po cestě na oslavu k ježibabě", ""],
 		"bab": ["pernicek chaloupka_pernik", "Doveď Perníčka domů", "Nic nevidí a jde za zvukem. Skoč, ať tě slyší."],
 		"dl": ["dlazdice_hvezda brana", "Projdi po všech dlaždicích", "Bude z nich barevný koberec pro hosty."],
 		"jezi": ["jezibaba", "Zeptej se ježibaby, co se stalo", "Oslava ještě nezačala."],
-		"boss": ["velka_kanka stetec", "Zažeň Velkou kaňku", "Dupe tam, kde má stát dort."],
+		"boss": ["velka_kanka stetec", "Zažeň Velkou kaňku", "Stojí v cestě na oslavu."],
 		"volna": ["stetec jezibaba", "Přestřihni ježibabě nitky", "Drží ji u trouby a nepustí ji na oslavu."],
 		"svicky": ["stetec svicka dort", "Zapal svíčky na dortu", "Mávni na ně štětcem. Všichni hosté čekají."]},
 	"u21": {"": ["mlyn", "Po leknínech ke mlýnu", ""],
-		"zaba": ["tvar_kapka tvar_mesic zaba", "Vybarvi žábu zelenou", "Zelená vznikne z modré a žluté."],
+		"zaba": ["tvar_kapka tvar_hvezda zaba", "Vybarvi žábu zelenou", "Zelená vznikne z modré a žluté."],
 		"gz": ["tvar_kapka gejzir", "Vybarvi náčrt modrou", "Vytryskne z něj voda a vynese tě nahoru."],
 		"st": ["tvar_list kvetina", "Vybarvi květinu zelenou", "Vyroste z ní schodiště."],
 		"k1": ["ozubene_kolo_l mlyn", "Dokutálej velké kolo ke mlýnu", "Chybí mu tři kola, bez nich se netočí."],
@@ -33,7 +34,7 @@ const U := {
 		"mys": ["bedna mysak", "Odtáhni bednu od díry", "Je za ní zavřený myšák."],
 		"kal": ["kalamarnik stetec", "Namoč štětec do kalamáře", "Nakreslíš si cestu přes díru."],
 		"vlak": ["pismeno_A vlk vlak", "Přines písmeno A k vlkovi", "Ze slova VLK bude VLAK."],
-		"jizda": ["vlak", "Nastup do vlaku", "Větve přeskoč, pod trámy se skrč."],
+		"jizda": ["vlak", "Nastup do vlaku", "Nízké větve přeskoč, pod vysokými se skrč."],
 		"skat": ["mysak brana", "Zahraj si škatulata", "Až hudba ztichne, stoupni si na volné kolo."],
 		"gz": ["tvar_kapka gejzir", "Vybarvi náčrt modrou", "Voda tě vynese nahoru."]},
 	"u23": {"": ["brcal", "Na dvůr Vodníka Brčála", ""],
@@ -46,7 +47,7 @@ const U := {
 	"u31": {"": ["skvarek", "Jeskyní za drakem", ""],
 		"pm": ["permonik lucerna", "Promluv s permoníkem", "Zhasla mu lucerna."],
 		"so": ["lucerna podstavec brana", "Dones lucernu na podstavec", "Její světlo ukazuje schované kameny."],
-		"op": ["tvar_hvezda brana", "Zahraj si na opičky", "Opakuj, co dělá stín na skále."],
+		"op": ["obrys brana", "Zahraj si na opičky", "Opakuj, co dělá stín na skále."],
 		"nora": ["pismeno_N skala_1 skala_tunel", "Přines písmeno N ke skále", "Ze slova HORA bude NORA a tou se projde."]},
 	"u32": {"": ["skvarek", "Křišťálovým sálem za drakem", ""],
 		"k1": ["zrcadlo krystal_maly brana", "Otoč zrcadlo na krystal", "Rozsvícený krystal otevře bránu."],
@@ -54,13 +55,16 @@ const U := {
 		"k3": ["zrcadlo krystal_maly brana", "Obarvi zrcadla", "Krystal chce světlo stejné barvy."],
 		"ob": ["tvar_oblacek", "Vybarvi obláček fialovou", "Převeze tě přes propast."]},
 	"u33": {"": ["skvarek", "K dračímu hnízdu", ""],
-		"o1": ["tvar_plamen ohniste brana", "Zapal ohniště oranžovou", "Bránu otevřou obě ohniště."],
-		"o2": ["tvar_plamen ohniste brana", "Zapal i druhé ohniště", "Bránu otevřou obě ohniště."],
+		"o1": ["tvar_plamen ohniste brana", "Zapal ohniště oranžovou", "Bránu otevřou všechna ohniště."],
+		"o2": ["tvar_plamen ohniste brana", "Zapal i druhé ohniště", "Bránu otevřou všechna ohniště."],
+		"o3": ["tvar_plamen ohniste brana", "Zapal i třetí ohniště", "Bránu otevřou všechna ohniště."],
 		"pm": ["permonik", "Promluv s permoníkem", "Hlídá cestu k hnízdu."],
 		"had": ["permonik brana", "Vyhraj kámen, nůžky, papír", "Vítěze pustí permoník dál."],
-		"boss": ["krystal_maly skvarek", "Hoď krystal po drakovi", "Shoří mu nitky a uklidní se."]},
+		"boss": ["krystal_maly skvarek", "Hoď krystal po drakovi", "Shoří mu nitky a uklidní se."],
+		"rak": ["stetec pismeno_D skvarek", "Sraz ze slova DRAK písmeno D", "Zbude z něj RAK a ten už nikoho nestraší."]},
 	"u41": {"": ["snehulak", "Zasněženou plání k paláci", ""],
-		"ledsn": ["tvar_plamen bedna snehulak", "Přistrč k ledu oranžovou bednu", "Hřeje a led roztaje. Je v něm sněhulák."],
+		"?sn": ["snehulak", "Zeptej se sněhuláka, co se stalo", "Je zavřený v ledu."],
+		"ledsn": ["tvar_plamen bedna snehulak", "Obarvi bednu oranžovou", "Přistrč ji k ledu. Hřeje a led roztaje."],
 		"sn": ["snehulak klic", "Promluv se sněhulákem", "Má klíč od brány."],
 		"o1": ["tvar_plamen ohniste brana", "Zapal ohniště oranžovou", "Roztaví ledovou stěnu."],
 		"med": ["pismeno_M stena_led med_hrnec", "Přines písmeno M k ledu", "Ze slova LED bude MED."]},
@@ -70,19 +74,22 @@ const U := {
 		"jez": ["jablko jezek", "Vybarvi ježkovi tři jablka", "Červené, žluté a zelené."],
 		"st": ["tvar_list kvetina", "Vybarvi květinu zelenou", "Vyroste z ní schodiště."],
 		"g1": ["obrys deska brana", "Obkresli se a nech obrys na desce", "Bránu drží jen ten, kdo stojí na desce."],
+		"g3": ["bedna deska brana", "Zatlač bednu na desku", "Tuhle bránu otevřou dvě desky najednou."],
 		"g2": ["obrys deska brana", "Nech obrys stát i na druhé desce", "Bránu drží jen ten, kdo stojí na desce."],
 		"vel": ["pismeno_VEL rybicka velryba", "Přines kousek VEL k rybě", "Ze slova RYBA bude VELRYBA."],
 		"plavba": ["velryba", "Nastup velrybě na záda", "Převeze vás přes vodu."]},
 	"u43": {"": ["rampouch", "Ke králi Rampouchovi", ""],
 		"o1": ["stetec ohniste brana", "Vrať barvy, kam patří", "Oranžová ohniště roztaví led."],
 		"o2": ["stetec ohniste brana", "Vrať barvy, kam patří", "Oranžová ohniště roztaví led."],
+		"?pr": ["princezna", "Promluv s princeznou", "Ztratila korunku."],
 		"kou": ["koule_snih snehulak koruna", "Tref sněhuláka s teplou korunkou", "Stoupá z ní pára."],
 		"pr": ["koruna princezna brana", "Přines princezně její korunku", "Umí otevřít bránu."],
 		"boss": ["tvar_plamen rampouch", "Zahřej krále oranžovou", "Počkej, až narazí do zdi a zatočí se mu hlava."],
 		"kam2": ["stetec nitka", "Přestřihni nitky kamarádovi", ""]},
 	"u51": {"": ["hrad", "Knihovnou za Kaňkalem", ""],
-		"hon": ["pismeno_A pismeno_B brana", "Chyť písmenka a slož slovo", "Písmenka utíkají, otevírají bránu."],
+		"hon": ["pismeno_L pismeno_E pismeno_S brana", "Chyť písmenka a slož slovo", "Složené slovo otevře bránu."],
 		"v1": ["tvar_oblacek dvere_barevne", "Vybarvi dveře fialovou", "Vznikne z červené a modré."],
+		"?had": ["sova", "Promluv se sovou", "Zná hru, která otevře bránu."],
 		"cap": ["sova brana", "Dotkni se barvy, kterou volá sova", "Hra Čáp ztratil čepičku otevře bránu."],
 		"had": ["sova", "Promluv se sovou", ""],
 		"z1": ["dvere_barevne", "Vyber si dveře", "Vypravěč lže. Zkus opak toho, co říká."],
@@ -95,19 +102,31 @@ const U := {
 		"kuk": ["hodiny_velke brana", "Nastav hodiny podle kukačky", "Spočítej, kolikrát zakuká."],
 		"st": ["tvar_kapka kvetina", "Přidej květině modrou", "Žlutá a modrá dají zelenou, a ta roste."],
 		"ob": ["tvar_jablko tvar_oblacek", "Udělej z náčrtu fialový", "Vezmi z něj žlutou a přidej červenou."],
-		"noc1": ["pismeno_O tvar_mesic", "Dej do slova NIC písmeno O", "Bude z něj NOC a rozsvítí se hvězdy."]},
+		"noc1": ["pismeno_O tvar_mesic", "Dej do slova NIC písmeno O", "Bude z něj NOC a rozsvítí se hvězdy."],
+		"@hodiny": ["hodiny_velke tvar_mesic", "Zatáhni za ručičku hodin", "Přepnou den a noc a cesta se ukáže."]},
 	"u53": {"": ["kankal", "K inkoustovému trůnu", ""],
 		"kal1": ["kalamarnik stetec", "Namoč štětec do kalamáře", "Nakreslíš si cestu nad propastí."],
+		"kal2": ["kalamarnik stetec", "Znovu namoč štětec", "Další kalamář je na cestu přes druhou díru."],
 		"mel": ["zvonek nota brana", "Zahraj písničku po žábě", "Je to první ze tří pečetí na bráně."],
 		"dl": ["tvar_hvezda brana", "Doveď loutku na hvězdu", "Loutka dělá všechno po tobě. Druhá pečeť."],
 		"ko": ["koruna podstavec brana", "Dej korunu na podstavec", "Třetí pečeť na bráně."],
-		"p1": ["tvar_mesic most_drevo", "Vybarvi most žlutou", "Žlutá svítí a dá se po ní přejít."],
+		"p1": ["tvar_hvezda most_drevo", "Vybarvi most žlutou", "Žlutá svítí a dá se po ní přejít."],
 		"boss": ["stetec kankal", "Přestřihni Kaňkalovi nitky", "Vyber barvu, kterou má nad hlavou."],
 		"ruce": ["stetec nitka", "Přetrhni nitky obří ruky", "Když uvízne v zemi, mávni na ni."],
-		"ne0": ["stetec", "Vybarvi začátek slova", "Z KONEC bude NEKONEC."],
-		"ne1": ["stetec", "Vybarvi začátek slova", "Z KONEC bude NEKONEC."]}}
+		"ne0": ["pismeno_N podstavec", "Dej písmeno N na podstavec", "Z KONEC bude NEKONEC."],
+		"ne1": ["pismeno_E podstavec", "Dej písmeno E na podstavec", "Z KONEC bude NEKONEC."]}}
 ## [obrázky, co, proč] pro krok k, nebo prázdné pole.
 static func data(id: String, k: String) -> Array: return U.get(id, {}).get(k, [])
+## Totéž podle toho, jak to v úrovni právě vypadá: jiné pravidlo na vyšší obtížnosti, rozdělané kreslení, konec úkolů.
+static func ted(L: Level, k: String) -> Array:
+	var u := data(L.id, k); var kr: Array = L.kroky().filter(func(q): return q[0] != "?" and q[0] != "@")
+	if k == "": return ["knizka", "Dál po cestě k další stránce", ""] if u and kr and L.get_flag(kr[-1]) and L.id != "u52" else u
+	var v := L.vod._vec(k)
+	if v is Npc and v.ceka: return ["stetec " + str(v.p.model), "Dokresli, co chybí", "Promluv s tím, kdo má nad hlavou vykřičník."]
+	if v is Policko and v.one(): return [u[0], "Projdi všechny dlaždice jedním tahem", "Začni na té se šipkou a na žádnou nešlapej dvakrát."]
+	if v is Honicka: return [" ".join(Array(str(v.p.slovo).split("")).map(func(c): return "pismeno_" + c) + ["brana"]), u[1], u[2]]
+	if v is DvereLez and not L.things.any(func(q): return is_instance_valid(q) and q is DvereLez and q.get_meta("rada", false)): return [u[0], u[1], "Poslechni si, co říká Vypravěč."]
+	return u
 static func obr(n: String) -> Texture2D: var f := "res://ui/ikony/%s.png" % n; return load(f) if ResourceLoader.exists(f) else null
 ## Obrázek věci, která něco otevírá. Visí nad bránou, aby bylo vidět, co ji otevře.
 static func ikona(v: Vec) -> String:
@@ -121,5 +140,6 @@ static func ikona(v: Vec) -> String:
 	if v is Skatulata: return "mysak"
 	if v is KamenNuzky: return "permonik"
 	if v is Capicka: return "sova"
+	if v is Honicka: return "pismeno_" + str(v.p.slovo)[0]
 	if v is Slovo: return "pismeno_" + str(v.klic()).trim_prefix("pismeno_")
 	return ""

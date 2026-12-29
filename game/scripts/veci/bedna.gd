@@ -114,8 +114,13 @@ func _go(g: Vector3, dur: float) -> void:
 		tw2.tween_callback(func():
 			moving = false
 			if hole and not wet and top <= Level.VOID + 1: go_home()
-			elif wet and hole: floating = true; Zvuk.play("kanka_skok", .7); L.burst(global_position + Vector3.UP * .6, Color(.8, .95, 1), 16); flag()
+			elif wet and hole: floating = true; _odpluj(); Zvuk.play("kanka_skok", .7); L.burst(global_position + Vector3.UP * .6, Color(.8, .95, 1), 16); flag()
 			else: Zvuk.play("bedna_dopad"); L.dust(global_position, 6)))
+## plav = [x, z]: o kolik ji voda po dopadu odnese, aby z ní byl schod uprostřed vody.
+func _odpluj() -> void:
+	if not p.has("plav"): return
+	var g := global_position + Vector3(p.plav[0], 0, p.plav[1]); if L.things.any(func(o): return is_instance_valid(o) and o != self and o is Bedna and o.floating and Vector2(o.global_position.x - g.x, o.global_position.z - g.z).length() < 1.1): return
+	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(self, "global_position", g, 1.1).set_trans(Tween.TRANS_SINE)
 func go_home() -> void:
 	global_position = home + Vector3.UP * 4; floating = false; moving = true; var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS); tw.tween_property(self, "global_position", home, .6).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT); tw.tween_callback(func(): moving = false)
 func respawn() -> void: if p.get("vracet", false) and global_position.distance_to(home) > .1: go_home()

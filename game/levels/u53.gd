@@ -9,7 +9,7 @@ func build() -> void:
 	# předehra: Vypravěč vygumoval most, cestu si hráč kreslí a guma ji za ním maže
 	pole(-33, -3, 7, 7, 0); dira(-26, -7, 9, 14); pole(-17, -1, 3, 3, 0); dira(-14, -7, 10, 14); cesta([[-32, .5], [-26, .5]], 2)
 	start(-31, .5); kal = [dej(Kalamar, -27.2, -1.6, {"naznak": [[-26, .5], [-17, .5]], "metry": 11.0, "id": "kal1"}), dej(Kalamar, -15.4, -.4, {"naznak": [[-14, .5], [-4, .5]], "metry": 12.0, "id": "kal2", "mer": .34})]
-	dej(Napoveda, -28.4, .5, {"veta": "kalamar", "nez": "kal1", "r": 2.4}); hon_ = dej(Hon, -33, .5, {"druh": "guma", "trasa": [[-33, .5], [-16, .5], [-3, .5]], "start": [-24.6, .5, 1.6], "rychlost": 3.5, "id": "guma"})
+	dej(Napoveda, -28.4, .5, {"veta": "kalamar", "nez": "kal1", "r": 2.4}); dej(Napoveda, -15.6, .5, {"veta": "kalamar", "nez": "kal2", "r": 2.4, "tise": true}); hon_ = dej(Hon, -33, .5, {"druh": "guma", "trasa": [[-33, .5], [-16, .5], [-3, .5]], "start": [-24.6, .5, 1.6], "rychlost": 3.5, "id": "guma"})
 	for i in 5: kap([[-25 + i * 1.8, .5 + sin(i * 1.4) * 1.1, 0.0], [-13 + i * 1.9, .5 - sin(i * 1.4) * 1.1, 0.0]])
 	dej(Kasna, -1.4, -1.8, {"dosah": 3.2}); kulisa("svicen", -31, -2.4); kulisa("knihy_stoh", -29.4, -2.4) if Mats.has("knihy_stoh") else null
 	_stul(); kulisa("trun", 67.2, 4.4, {"rot": -90}); kulisa("svicen", 9, -5.2); kulisa("svicen", 16.4, -5.2); kulisa("svicen", 41, -3.4); kulisa("svicen", 45, -3.4); kulisa("svicen", 41, 3.4); kulisa("svicen", 45, 3.4)

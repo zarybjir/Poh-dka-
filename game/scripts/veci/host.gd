@@ -2,8 +2,8 @@ class_name Host
 extends Vec
 ## Host, který jde na oslavu a na něčem uvázl. Ukáže, co nejde a proč, a jakmile mu děti cestu uvolní, poděkuje a běží napřed.
 ## druh = postava, mer = velikost, dela = co přitom dělá (skace, mava, stoji, zkousi, diriguje, tanci, spi), rec = věta, kterou řekne, když přijde dítě, kdyz = příznak, po kterém jde dál,
-## kdy = příznak, od kterého tu host je, dal = {co se změní na dalším místě: dela, kdyz, cesta…},
-## dik = věta potom, cesta = [[x, z] nebo [x, z, y], …] kudy běží, nese = model v náručí, uhni = [x, z] kam ustoupí před bednou, cuka = [x, z] brána, která při každém dopadu cukne, zustane = na konci cesty nezmizí.
+## kdy = příznak, od kterého tu host je, az = příznak, od kterého mluví, dal = {co se změní na dalším místě: dela, kdyz, cesta…},
+## dik = věta potom, cesta = [[x, z] nebo [x, z, y], …] kudy běží, nese = model v náručí, uhni = [x, z] kam ustoupí před bednou, cuka = [x, z] brána, která při každém dopadu cukne, zustane = na konci cesty nezmizí, usek = číslo úseku (pro na()).
 var rig: Rig
 var hotovo := false           # cesta je volná, host už jde
 var pryc := false             # doběhl
@@ -15,12 +15,14 @@ var _vy := 0.0
 var _bylv := false
 var _dar: Node3D
 var _uh := 0.0
+var _beh := 0                 # který běh po cestě platí
+var _tw: Tween
 func setup() -> void:
 	rig = Rig.new(p.druh); add_child(rig); rig.scale = Vector3.ONE * float(p.get("mer", 1.0)); rig.rotation.y = deg_to_rad(p.get("rot", -45.0)); m = rig; if p.has("barva"): Mats.tint(rig, Color(p.barva))
 	if p.has("nese"): _dar = Mats.model(p.nese, true); rig.add_child(_dar); _dar.position = Vector3(0, float(p.get("nese_y", 1.02)), .04); _dar.scale = Vector3.ONE * float(p.get("nese_mer", .8)) / float(p.get("mer", 1.0)); rig.pose = "nese"
 	if p.get("dela", "") == "spi": rig.pose = "spi"
 	if p.has("cepice"): rig.hat(p.cepice)
-	_sk = randf(); if p.has("kdyz") and on(): _zmiz(false)
+	_sk = randf(); if p.has("kdyz") and on() and not L.ready_: _zmiz(false)      # kdo přijde až během hry, cestu opravdu ujde
 func _klid() -> void: rig.pose = "nese" if _dar else "stoj"; rig.speed = 0.0
 func tick(dt: float) -> void:
 	if pryc: return
@@ -30,7 +32,7 @@ func tick(dt: float) -> void:
 	if p.has("kdyz") and not hotovo and on(): _vyraz(); return
 	if d < 6.5 and p.get("dela", "") != "spi": rig.rotation.y = lerp_angle(rig.rotation.y, atan2(v.x, v.z), 1.0 - exp(-dt * 5.0))
 	_rt -= dt; _delej(dt, d)
-	if p.has("rec") and d < float(p.get("slysi", 5.0)) and absf(v.y) < 2.5 and _rt <= 0.0 and _rek < 3 and L.ticho() and not L.things.any(func(q): return q is Lekce and q.bezi): _rek += 1; _rt = 24.0; rekni(p.rec)
+	if p.has("rec") and L.cond(p.get("az", "")) and d < float(p.get("slysi", 5.0)) and absf(v.y) < 2.5 and _rt <= 0.0 and _rek < 3 and L.ticho() and not L.things.any(func(q): return q is Lekce and q.bezi): _rek += 1; _rt = 24.0; rekni(p.rec)
 ## Řekne větu, aniž by se hra zastavila. Obrázek mluvčího je u titulku.
 func rekni(k: String) -> void:
 	L.jiskra_say(k); rig.talk = 2.6; rig.play("mavnuti", .6); if id != "": L.set_flag(id, true)
@@ -54,28 +56,45 @@ func _cukni() -> void:
 	Zvuk.play("deska_dolu", 1.5, -14, global_position)
 	for b in L.things: if is_instance_valid(b) and b is Brana and not b.open and Vector2(b.global_position.x - p.cuka[0], b.global_position.z - p.cuka[1]).length() < 1.0: b.cukni()
 func _vyraz() -> void:
-	hotovo = true; rig.position.y = 0.0; _y = 0.0; _vy = 0.0
+	_beh += 1; var b := _beh; hotovo = true; rig.position.y = 0.0; _y = 0.0; _vy = 0.0
 	if L.rychle() and not Game.args.has("pak"): _zmiz(not p.get("zustane", false)); return
-	rig.pose = "jasa"; rig.play("mavnuti", .5); var od := L.time; while not L.ticho() and L.time - od < 14.0 and is_inside_tree(): await get_tree().process_frame
-	if not is_inside_tree(): return
-	if p.has("dik") and u_mne(pl(), 16.0, 6.0): rekni(p.dik); await get_tree().create_timer(.9, false).timeout
-	_klid()
-	for q: Array in p.get("cesta", []):
-		var a := global_position; var g := Vector3(q[0], q[2] if q.size() > 2 else L.base_y(q[0], q[1]), q[1]); var s := maxf(.3, Vector2(g.x - a.x, g.z - a.z).length() / float(p.get("rychlost", 3.6))); var skok := absf(g.y - a.y) > .45 or q.size() > 3
+	rig.pose = "jasa"; rig.play("mavnuti", .5); var od := L.time; while p.has("dik") and not L.ticho() and L.time - od < 6.0 and is_inside_tree(): await get_tree().process_frame
+	if not is_inside_tree() or b != _beh: return
+	if p.has("dik") and L.ticho() and u_mne(pl(), 16.0, 6.0): rekni(p.dik); await get_tree().create_timer(.9, false).timeout      # pozdě už se neděkuje
+	if b == _beh: _bez(0)
+## Běží po cestě od jejího bodu i. Bod může být i funkce, která místo najde až teď, nebo příznak společných dveří, na které host počká.
+func _bez(i: int) -> void:
+	_beh += 1; var b := _beh; _klid(); var c: Array = p.get("cesta", [])
+	for j in range(i, c.size()):
+		if c[j] is String:
+			while Game.hraci.size() > 1 and is_inside_tree() and not L.things.any(func(v): return is_instance_valid(v) and v is Brana and v.id == c[j] and v.open): _klid(); await get_tree().physics_frame
+			if not is_inside_tree() or b != _beh: return
+			continue
+		var q: Array = c[j].call() if c[j] is Callable else c[j]; if q.is_empty(): continue
+		var a := global_position; var g := _bod(q); var s := maxf(.3, Vector2(g.x - a.x, g.z - a.z).length() / float(p.get("rychlost", 3.6))); var skok := absf(g.y - a.y) > .45 or q.size() > 3
 		rig.rotation.y = atan2(g.x - a.x, g.z - a.z); rig.speed = 1.0; if not _dar: rig.pose = "beh"
 		var ob := (maxf(0.0, g.y - a.y) + 1.0) if skok else 0.0; var n := maxf(1.0, roundf(s / .34)); if skok: Zvuk.play("skok_houba" if q.size() > 3 else "skok_1", 1.3, -10, a)
-		var tw := create_tween(); tw.tween_method(func(k: float): global_position = a.lerp(g, k) + Vector3.UP * (sin(k * PI) * ob * .6 if skok else absf(sin(k * PI * n)) * .16), 0.0, 1.0, s if not skok else maxf(s, .6)); await tw.finished
-		if not is_inside_tree(): return
+		_tw = create_tween(); _tw.tween_method(func(k: float): global_position = a.lerp(g, k) + Vector3.UP * (sin(k * PI) * ob * .6 if skok else absf(sin(k * PI * n)) * .16), 0.0, 1.0, s if not skok else maxf(s, .6)); await _tw.finished
+		if not is_inside_tree() or b != _beh: return
 		if skok: rig.squash(-.25)
 	_klid(); if _dalsi(): return
 	if p.get("zustane", false): return
 	_zmiz(true)
+func _bod(q: Array) -> Vector3: return Vector3(q[0], q[2] if q.size() > 2 else L.base_y(q[0], q[1]), q[1])
+## Poslední místo cesty, na kterém se dá stát.
+func _konec() -> Vector3: var c: Array = p.cesta.filter(func(q): return q is Array); return _bod(c[-1])
+## Scéna potřebuje hosta na jiném místě: přejde rovnou do úseku n a běží od bodu i jeho cesty.
+func na(n: int, i: int, od: Vector3) -> void:
+	if pryc or int(p.get("usek", 0)) > n: return
+	if _tw and _tw.is_valid(): _tw.kill()
+	while int(p.get("usek", 0)) < n and _dalsi(): pass
+	global_position = od; hotovo = true; _y = 0.0; _vy = 0.0; rig.position.y = 0.0; _bez(i)
 ## Na konci cesty čeká další překážka.
 func _dalsi() -> bool:
 	if not p.has("dal"): return false
-	var d: Dictionary = p.dal; p.erase("dal"); for k in ["rec", "dik", "cesta", "cuka", "uhni"]: p.erase(k)
-	p.merge(d, true); hotovo = false; _rek = 0; _rt = 1.0; return true
+	var d: Dictionary = p.dal; for k in ["dal", "rec", "dik", "cesta", "cuka", "uhni"]: p.erase(k)
+	p.merge(d, true); id = p.get("id", ""); hotovo = false; _uh = 0.0; _rek = 0; _rt = 1.0; return true
 func _zmiz(fx: bool) -> void:
-	if p.has("dal") and p.has("cesta"): var c: Array = p.cesta[-1]; global_position = Vector3(c[0], L.base_y(c[0], c[1]), c[1]); _dalsi(); return
-	if p.get("zustane", false) and p.has("cesta"): var q: Array = p.cesta[-1]; global_position = Vector3(q[0], L.base_y(q[0], q[1]), q[1]); hotovo = true; return
+	if p.has("dal") and p.has("cesta"): global_position = _konec(); _dalsi(); return
+	if p.get("zustane", false) and p.has("cesta"): global_position = _konec(); hotovo = true; return
 	pryc = true; hotovo = true; visible = false; set_physics_process(false); if fx and not L.rychle(): L.burst(global_position + Vector3.UP * .5, Color(1, .9, .6), 10, "hvezda")

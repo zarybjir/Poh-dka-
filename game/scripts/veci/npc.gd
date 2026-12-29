@@ -120,7 +120,7 @@ func use(_q: Hrac) -> void:
 		else:
 			if not _said: await L.talk(p.reci, self)
 			_said = true; await dokresli(); return
-	else: await L.talk(p.po if done and p.has("po") else p.reci, self)
+	else: await L.talk(p.po if done and p.has("po") else p.reci, self); _said = true
 	if not done: L.set_flag("mluvil", true)
 	_busy = false
 func tick(dt: float) -> void:

@@ -6,6 +6,7 @@ const BLIZ := 15.0            # na kolik metrů se úkol objeví
 const DAL := 27.0             # a na kolik zase zmizí
 var L: Level
 var k := "-"                  # úkol, který je na štítku ("" = kam se jde)
+var _u := []                  # co na štítku právě stojí
 var _ob := Ui.hbox(8)
 var _co := Ui.label("", 36)
 var _proc := Ui.label("", 28, Color(.42, .30, .36))
@@ -19,6 +20,8 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_CENTER_TOP); grow_horizontal = Control.GROW_DIRECTION_BOTH; offset_top = 18; L.priznak.connect(_splneno)
 func _splneno(f: String) -> void:
 	if f != k or k == "" or not visible: return
+	if L.vod.jen_stoji(f): return      # kdo jen stojí na desce, nemá ještě hotovo
+	_u = []
 	_hot = 1.9; for c in _ob.get_children(): c.queue_free()
 	_ob.add_child(Ui.icon("tvar_hvezda", 66)); _co.text = "Hotovo"; _proc.visible = false; _znovu(); Ui.wiggle(_ob); var t := create_tween(); t.tween_property(self, "self_modulate", Color(1.0, .90, .45), .15); t.tween_interval(1.2); t.tween_property(self, "self_modulate", Color.WHITE, .4)
 ## Štítek mlčí, když se mluví, hraje se minihra s vlastním štítkem nebo se někam jede.
@@ -33,18 +36,18 @@ func _process(dt: float) -> void:
 	if not L.ready_ or L.player == null: return
 	var o := not _pryc() and _co.text != ""; modulate.a = move_toward(modulate.a, 1.0 if o else 0.0, dt * 4.0); visible = modulate.a > .01; _hot -= dt; _tk -= dt
 	if _hot > 0.0 or _tk > 0.0 or L.vod == null: return
-	_tk = .3; var f: String = L.vod._id; var ma := not Ukoly.data(L.id, f).is_empty() and f != ""; var d := _daleko(f) if ma else 1e9
+	_tk = .3; var f: String = L.vod._id; var ma := not Ukoly.ted(L, f).is_empty() and f != ""; var d := _daleko(f) if ma else 1e9
 	_ukaz(f if ma and (d < BLIZ or f == k and d < DAL) else "")
 func _ukaz(f: String) -> void:
-	if f == k: return
-	k = f; var u := Ukoly.data(L.id, f); for c in _ob.get_children(): c.free()
+	var u := Ukoly.ted(L, f); if f == k and u == _u: return
+	k = f; _u = u; for c in _ob.get_children(): c.free()
 	if u.is_empty(): _co.text = ""; return
 	var i := 0; for n: String in u[0].split(" "):
 		var t := Ukoly.obr(n); if t == null: continue
 		if i > 0: _ob.add_child(Sip.new())
 		var r := Ui.icon("kapka", 66 if f != "" else 50); r.texture = t; _ob.add_child(r); i += 1
 	_co.text = u[1]; _proc.text = u[2]; _proc.visible = u[2] != ""; _co.add_theme_font_size_override("font_size", 36 if f != "" else 30); _znovu()
-	if f != "": Ui.wiggle(_ob); Zvuk.play("stranka", 1.3, -9)
+	if f != "" and not _pryc(): Ui.wiggle(_ob); Zvuk.play("stranka", 1.3, -9)
 func _znovu() -> void: reset_size(); set_anchors_preset(Control.PRESET_CENTER_TOP); offset_left = -size.x * .5; offset_right = size.x * .5; offset_top = 18
 ## Šipka mezi obrázky.
 class Sip extends Control:

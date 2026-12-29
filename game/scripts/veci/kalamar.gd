@@ -2,6 +2,7 @@ class_name Kalamar
 extends Vec
 ## Kalamář: kdo si do něj namočí štětec, tomu se nad prázdnem kreslí pod nohama cesta z inkoustu. Ostatní po ní mohou jít také.
 ## ukaz = Jiskra nejdřív předvede, jak se cesta kreslí.
+## Inkoust vydrží jen kolem kalamáře a naznačené trasy, dál od nich na pevné zemi vyschne.
 ## metry = kolik cesty nakreslí, schne = za kolik sekund se kus cesty vypije, naznak [[x,z],...] = čárkovaný návrh trasy, y = výška cesty.
 const KROK := .5
 var _zb := {}          # hráč → zbývající metry
@@ -36,6 +37,7 @@ func _dopsal(q: Hrac, zvuk := true) -> void:
 	_zb.erase(q); if _kap.has(q): _kap[q].queue_free(); _kap.erase(q)
 	if is_instance_valid(q): q.set_color(q.color); if q.nakres == self: q.nakres = null
 	if zvuk: Zvuk.play("vysati", 1.3, -6); if Game.diff < 2: L.jiskra_say("kalamar_dosel", true)
+func _pryc(g: Vector3) -> bool: return Vector2(g.x - global_position.x, g.z - global_position.z).length() > (6.5 if p.has("naznak") else 12.0) and p.get("naznak", []).all(func(b): return Vector2(g.x - b[0], g.z - b[1]).length() > 6.5)
 func _pevne(q: Vector3) -> bool: return L.is_floor(q.x, q.z) and absf(L.floor_at(q.x, q.z) - _y) < .3
 func _cara(q: Vector3, r: float) -> bool:
 	for c in _cary: if c[1] >= 0.0 and Vector2(c[0].position.x - q.x, c[0].position.z - q.z).length() < r: return true
@@ -59,7 +61,8 @@ func tick(dt: float) -> void:
 		if not is_instance_valid(q): _zb.erase(q); continue
 		var k: float = _zb[q] / _max; _kap[q].position = Vector3(0, 1.62 + sin(t * 3.0) * .04, 0); _kap[q].scale = Vector3.ONE * (.35 + .75 * k); _kap[q].rotation.y = t * 1.5
 		if q.dead: _dopsal(q, false); continue
-		var g := q.global_position; if g.y < _y - .3 or g.y > _y + 1.1 or q.velocity.y > .5: continue
+		var g := q.global_position; if _pryc(g) and L.is_floor(g.x, g.z): _dopsal(q, false); Zvuk.play("vysati", 1.3, -10); continue
+		if g.y < _y - .3 or g.y > _y + 1.1 or q.velocity.y > .5: continue
 		var v := Vector3(q.velocity.x, 0, q.velocity.z); var s := v.limit_length(1.0)
 		for o: float in [0.0, .62]:
 			var c := g + s * o; if _zb.get(q, 0.0) > 0.0 and not _pevne(c) and not _cara(c, .5): _tahni(c, s); _zb[q] -= KROK

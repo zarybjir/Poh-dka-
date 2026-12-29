@@ -46,9 +46,14 @@ func _rozloz(hned: bool) -> void:
 		var x := (i - (n - 1) * .5) * w + (0.0 if not p.has("kus") else (-.55 if i == 0 else .55) if done else 0.0) + ((.38 if i >= idx else -.38) if mez else 0.0); if hned: _l[i].position.x = x
 		else: create_tween().tween_property(_l[i], "position:x", x, .35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 func _ukaz(o: bool) -> void: _n.visible = o; enabled = o
-func accepts(h: Vec) -> bool: return not done and not get_meta("taj", false) and not p.get("srazit", false) and h is Nosit and h.key.begins_with("pismeno_")
+## Tajné slovo jde složit i z proměněného slova, když se liší jediným písmenem (KOST, MOST → HOST).
+func _jeste(c: String) -> bool:
+	if not p.get("tajne", {}).has(c) or not _n.visible or str(p.tajne[c][0]).length() != str(p.cil).length(): return false
+	var a := Taj.holy(p.cil); var b := Taj.holy(p.tajne[c][0]); var r := 0; for i in a.length(): if a[i] != b[i]: r += 1
+	return r == 1 and Taj.holy(c) in b
+func accepts(h: Vec) -> bool: return (not done or h is Nosit and _jeste(h.key.right(1))) and not get_meta("taj", false) and not p.get("srazit", false) and h is Nosit and h.key.begins_with("pismeno_")
 func place(h: Vec) -> void:
-	if h.key == klic(): h.used = true; h.enabled = false; _premen(h)
+	if h.key == klic() and not done: h.used = true; h.enabled = false; _premen(h)
 	elif p.get("tajne", {}).has(h.key.right(1)) and not get_meta("taj", false): _tajne(h, h.key.right(1))
 	else:
 		Zvuk.play("spatna_barva"); h.global_position = global_position + _n.position; var d := pl().global_position - global_position; d.y = 0; h.dropped(d.normalized() * .1, false); L.wrong(self)
@@ -74,8 +79,8 @@ func _premen(h: Vec) -> void:
 	await L.cekej(.7); L.konec_sceny(); if p.get("zmizi", false): var tw := create_tween(); tw.tween_property(_n, "scale", Vector3.ONE * .02, .4); tw.tween_callback(func(): _n.visible = false)
 ## Tajné slovo: tajne = {"H": ["HOST", funkce]}. Slovo se na chvíli změní, něco se stane a zase se vrátí.
 func _tajne(h: Vec, c: String) -> void:
-	set_meta("taj", true); h.used = true; h.enabled = false; h.visible = false; var e: Array = p.tajne[c]; var w: String = e[0]; Taj.zapis(p.slovo, w); var a: String = p.slovo; var i := 0; var ha := Taj.holy(a); var hw := Taj.holy(w); while i < a.length() and ha[i] == hw[i]: i += 1
-	L.scena(global_position + Vector3.UP); var vl := w.length() > str(p.slovo).length(); var pr := []; var stare: Node3D = null if vl else _l[i];
+	set_meta("taj", true); h.used = true; h.enabled = false; h.visible = false; var e: Array = p.tajne[c]; var w: String = e[0]; Taj.zapis(p.slovo, w); var a: String = p.cil if done else p.slovo; var i := 0; var ha := Taj.holy(a); var hw := Taj.holy(w); while i < a.length() and ha[i] == hw[i]: i += 1
+	L.scena(global_position + Vector3.UP); var vl := w.length() > a.length(); var pr := []; var stare: Node3D = null if vl else _l[i];
 	for j in w.length():      # ostatní písmena se srovnají a kde se změní čárka, vymění se i ta
 		if j == i: continue
 		var o: Node3D = _l[j if not vl or j < i else j - 1]; var x := (j - (w.length() - 1) * .5) * krok(w.length()); create_tween().tween_property(o, "position:x", x, L.dl(.3)); if a[j if not vl or j < i else j - 1] != w[j]: o.visible = false; var n := _pis(w[j], Color(1, .97, .88)); n.position = Vector3(x, 0, 0); pr.append([o, n])
