@@ -53,8 +53,8 @@ func _obsazeno(p: Vector2) -> bool:
 	for t in L.things: if t is Hricka and t.p.has("zona") and Rect2(t.p.zona[0], t.p.zona[1], t.p.zona[2] - t.p.zona[0], t.p.zona[3] - t.p.zona[1]).grow(1.0).has_point(p): return true
 	return L.things.any(func(t): return (t is Kulisa or t is Npc or t is Slovo) and Vector2(t.position.x - q.x, t.position.z - q.z).length() < maxf(1.6, t.reach + .9))
 func _pridej(k: Array, p: Vector3, r: RandomNumberGenerator, faze := 0.0) -> void:
-	var u := Node3D.new(); add_child(u); u.global_position = p; var m := Mats.model(k[0], true); u.add_child(m); m.scale = Vector3.ONE * k[1]; u.visible = false; var n := {}
-	for q in ["kridlo_l", "kridlo_p", "hlava", "v_ocas", "v_ucho_l", "v_ucho_p"]: var w := m.find_child(q, true, false) as Node3D; if w: n[q] = [w, w.rotation]
+	var u := Node3D.new(); add_child(u); u.global_position = p; var m := Mats.slita(k[0], ["kridlo_l", "kridlo_p"] if k[2] == "let" else []); u.add_child(m); m.scale = Vector3.ONE * k[1]; u.visible = false; var n := {}
+	for q in ["kridlo_l", "kridlo_p"]: var w := m.find_child(q, true, false) as Node3D; if w: n[q] = [w, w.rotation]
 	if k[0] == "motyl": Mats.tint(m, Color(BARVY[r.randi() % BARVY.size()]))
 	_ob.append({"u": u, "m": m, "n": n, "s": float(k[1]), "typ": k[2], "dom": p, "t": r.randf() * 9.0 + faze, "smer": r.randf() * TAU, "y": 0.0, "vy": 0.0, "cil": p, "kl": 0.0, "f": faze, "hop": 0.0})
 func _uz(o: Dictionary, k: String, r: Vector3) -> void: if o.n.has(k): o.n[k][0].rotation = o.n[k][1] + r
@@ -82,7 +82,7 @@ func _zem(o: Dictionary, dt: float, h: Hrac, v: Vector3, d: float) -> void:
 	if o.y > 0.0 or o.vy > 0.0: o.vy -= 11.0 * dt; o.y = maxf(0.0, o.y + o.vy * dt); if o.y == 0.0: o.vy = 0.0; o.kl = 1.0
 	if d >= 6.0 and o.y > 0.0: u.position.x = move_toward(u.position.x, o.cil.x, dt * 1.6); u.position.z = move_toward(u.position.z, o.cil.z, dt * 1.6)
 	o.kl = move_toward(o.kl, 0.0, dt * 4.0); m.position.y = o.y; m.rotation.y = lerp_angle(m.rotation.y, o.smer, 1.0 - exp(-dt * 7.0)); var q: float = -.16 * o.kl + clampf(o.vy * .03, -.05, .1) + sin(o.t * 3.0) * .015
-	m.scale = Vector3(1.0 - q * .5, 1.0 + q, 1.0 - q * .5) * o.s; m.rotation.z = sin(o.t * 2.1) * .05; _uz(o, "hlava", Vector3(sin(o.t * 1.3) * .06, 0, sin(o.t * 1.9) * .10)); _uz(o, "v_ocas", Vector3(0, sin(o.t * 6.0) * .4, 0))
+	m.scale = Vector3(1.0 - q * .5, 1.0 + q, 1.0 - q * .5) * o.s; m.rotation.z = sin(o.t * 2.1) * .05
 ## Sedí, a když se dítě přiblíží, vzlétne, obletí ho a sedne si zpátky.
 func _let(o: Dictionary, dt: float, h: Hrac, v: Vector3, d: float) -> void:
 	var m: Node3D = o.m; var u: Node3D = o.u

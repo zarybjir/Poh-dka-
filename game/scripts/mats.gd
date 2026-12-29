@@ -79,6 +79,25 @@ static func mesh(nm: String) -> Mesh:
 		(st[k] as SurfaceTool).commit(out); out.surface_set_material(out.get_surface_count() - 1, k)
 	r.free(); _mm[nm] = out
 	return out
+## Malá postavička z co nejmíň sítí: vše v jedné, zvlášť zůstanou jen části, které se mají hýbat. Dílek po dílku by každá stála desítky volání.
+static func slita(nm: String, hybe: Array) -> Node3D:
+	var kl := "%s/%s" % [nm, svet]
+	if not _sl.has(kl):
+		var r := model(nm, true); var casti := {}; var kde := {}
+		for q: String in hybe:
+			var w := r.find_child(q, true, false) as Node3D; if w == null: continue
+			var t := Transform3D.IDENTITY; var x: Node = w.get_parent()
+			while x is Node3D: t = x.transform * t; x = x.get_parent()
+			kde[q] = t * w.transform; w.get_parent().remove_child(w); w.transform = Transform3D.IDENTITY; casti[q] = _slij(w); w.free()
+		casti[""] = _slij(r); kde[""] = Transform3D.IDENTITY; r.free(); _sl[kl] = [casti, kde]
+	var o := Node3D.new()
+	for q: String in _sl[kl][0]: var i := MeshInstance3D.new(); i.mesh = _sl[kl][0][q]; i.name = q if q != "" else "telo"; o.add_child(i); i.transform = _sl[kl][1][q]
+	return o
+static var _sl := {}
+static func _slij(n: Node3D) -> ArrayMesh:
+	var out := ArrayMesh.new(); var st := {}; _collect(n, Transform3D.IDENTITY, st)
+	for k in st: (st[k] as SurfaceTool).commit(out); out.surface_set_material(out.get_surface_count() - 1, k)
+	return out
 static func _collect(n: Node, t: Transform3D, st: Dictionary) -> void:
 	if n is Node3D: t = t * n.transform
 	if n is MeshInstance3D and n.mesh:
