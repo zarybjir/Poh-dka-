@@ -3,6 +3,7 @@
   python gemini.py namluv 1 2 [--model=…]   pošle dávky (ukládá surový zvuk do $ZVUK_TMP/gemini, stejná dávka se neposílá dvakrát)
   python gemini.py strihej [1 2]        rozstříhá a uloží game/audio/hlasy/<id>.ogg, vypíše věty, kterým rozpoznávač nerozumí
                                         --do=62: model přečetl dávku dvakrát, bere se jen začátek
+                                        --od=31: model přečetl nahlas i pokyny, začátek se zahodí
   python gemini.py evidence             po střihu obnoví záznamy pro kontrola.py
 Do služby jdou jen texty z hlasy.json. Klíč doplňuje prostředí (GEMINI_API_KEY). Útrata se počítá v ucet.json, nad STROP se nic neposílá."""
 import base64, difflib, hashlib, json, os, re, sys, unicodedata, urllib.error, urllib.request
@@ -44,7 +45,7 @@ VLNA = [[("vypravec", "zaver_2 zaver_3 s53_3 bn_2 zl_u43 taj_ryma taj_konev ve_0
  [("jiskra", "pritel pritel_r pritel_b pritel_y pritel_g pritel_o pritel_p poupe_1 poupe_2 kramek_1 studna_1 studna_2 studna_3".split())],      # kaňky jako kamarádi, krámek, studánka
  [("jiskra", "zatoulal pri_1 pri_2 u12_rozcesti u12_kus1 u12_kus2 u12_kus3 u12_dvere u12_tma stopa_1 tajne_1".split())],
  [("jiskra", ["umi_o"])],      # víc hráčů, rozcestí v 1-2
- [("jiskra", "les_start les_pastelka les_dost les_vse les_brana les_kankoviste les_mrkev les_ostrov les_vyska les_trni les_nora kan_poloz misto_kdo misto_nikdo tabor_2".split())], [("zajic", ["les_zajic"])]]      # les osmi pastelek
+ [("jiskra", "les_start les_pastelka les_dost les_vse les_brana les_kankoviste les_mrkev les_ostrov les_vyska les_trni les_nora kan_poloz misto_kdo misto_nikdo tabor_2".split())], [("zajic", ["les_zajic"])], [("pernicek", ["bab_2", "pomoc_pernicek"])]]      # les osmi pastelek
 DOTOCENE = {"lo_1", "lo_2", "ji_3"}      # přibyly později, vlastní dávka, aby se neposílalo znovu všechno
 def davky():
     v = {k: [i for i, h in H.items() if h["kdo"] == k and i not in HOTOVE] for k in P}; pozd = [i for i in v["vypravec"] if i in DOTOCENE]; v["vypravec"] = [i for i in v["vypravec"] if i not in DOTOCENE]; D = [[("vypravec", pozd)]]
@@ -126,7 +127,7 @@ def strihej(cisla, zapis=True):
     for n in cisla:
         d = D[n-1]; f = f"{TMP}/{otisk(d)}"
         if not os.path.exists(f + ".wav"): continue
-        x, _ = librosa.load(f + ".wav", sr=SR); w = slova(f); do = next((float(q[5:]) for q in sys.argv if q.startswith("--do=")), 0.); x = x[:int(do*SR)] if do else x; w = [q for q in w if not do or q[1] < do]; ids = [i for _, L in d for i in L]; e = np.sqrt(np.convolve(x*x, np.ones(882)/882, "same"))[::220] + 1e-6; dt = 220/SR
+        x, _ = librosa.load(f + ".wav", sr=SR); w = slova(f); do = next((float(q[5:]) for q in sys.argv if q.startswith("--do=")), 0.); x = x[:int(do*SR)] if do else x; w = [q for q in w if not do or q[1] < do]; od = next((float(q[5:]) for q in sys.argv if q.startswith("--od=")), 0.); x = x[int(od*SR):]; w = [[q[0], q[1]-od, q[2]-od, *q[3:]] for q in w if q[1] >= od]; ids = [i for _, L in d for i in L]; e = np.sqrt(np.convolve(x*x, np.ones(882)/882, "same"))[::220] + 1e-6; dt = 220/SR
         A = "".join(holy(H[i]["text"]) for i in ids); B = "".join(holy(q[0]) for q in w); kde = [k for k, q in enumerate(w) for _ in holy(q[0])]; mapa = {}
         for a, b, l in difflib.SequenceMatcher(None, A, B, autojunk=False).get_matching_blocks(): mapa.update({a + j: kde[b + j] for j in range(l)})
         # hranice mezi větami: nejdelší ticho mezi posledním slovem jedné a prvním slovem druhé
