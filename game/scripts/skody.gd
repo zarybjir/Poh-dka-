@@ -30,6 +30,7 @@ func setup(s: Sim, h: Node3D, model: Node3D, key: String) -> void:
 		m = m.duplicate()
 		m.shader = load("res://shaders/lit_skoda.gdshader")
 		sim.world.register(m)
+		sim.world.odlesky(m)
 		body.set_surface_override_material(i, m)
 		mats.append(m)
 	for n in ["AileronL", "AileronR"]:

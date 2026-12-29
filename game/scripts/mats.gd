@@ -56,6 +56,7 @@ static func make(b: BaseMaterial3D, w: World, opts := {}) -> ShaderMaterial:
 			m.set_shader_parameter("t_e", b.emission_texture if b.emission_texture else _white())
 	for k in opts: m.set_shader_parameter(k, opts[k])
 	if w: w.register(m)
+	if w and gl: w.odlesky(m)
 	return m
 
 static var _w: ImageTexture

@@ -25,7 +25,10 @@ func _ready() -> void:
 			"volny": # volny:oblast,počasí,výška slunce,azimut[,1 = noc]
 				var q := c[1].split(",")
 				app.start(Missions.free_flight(q[0], q[1], float(q[2]), float(q[3]), 0, q.size() > 4 and q[4] == "1"))
-				while app.sim == null or app.sim.state == "intro": await get_tree().process_frame
+				while app.sim == null or app.loading != null: await get_tree().process_frame
+				RenderingServer.render_loop_enabled = false # úvod letu se nekreslí, šetří čas
+				while app.sim.state == "intro": await get_tree().process_frame
+				RenderingServer.render_loop_enabled = true
 			"mrak": # mrak:odstup[,poměrná výška ve vrstvě, kurz, sklon]: letoun před nejbližší mrak
 				while app.sim == null or app.sim.state == "intro": await get_tree().process_frame
 				var q := c[1].split_floats(",")
@@ -75,6 +78,22 @@ func _ready() -> void:
 			"cam":
 				app.sim.cam_mode = int(c[1])
 				for i in 14: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"mat": # mat:parametr,číslo: přepne vlastnost ve všech materiálech a vyfotí stejný pohled
+				var q := c[1].split(",")
+				for m: ShaderMaterial in app.world.mats: m.set_shader_parameter(q[0], int(q[1]))
+				app.sim.set_process(false)
+				for i in 5: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"kam": # kam:x,y,z: kamera v souřadnicích letounu, dívá se na něj
+				app.sim.set_process(false)
+				var q := c[1].split_floats(",")
+				var g: Transform3D = app.sim.player.global_transform
+				var at := g * Vector3(q[0], q[1], q[2])
+				app.sim.cam.global_transform = Transform3D(Basis.looking_at(g.origin - at, Vector3.UP), at)
+				for i in 5: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
 			"near":

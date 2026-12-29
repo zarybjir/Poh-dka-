@@ -1,6 +1,9 @@
 // Tělo shaderu pro lit.gdshader a lit_cut.gdshader.
 #include "terrain_common.gdshaderinc"
 #include "lit_light.gdshaderinc"
+#ifdef SKODA
+#include "odlesk.gdshaderinc"
+#endif
 uniform sampler2D t_a : source_color, filter_linear_mipmap_anisotropic, hint_default_white;
 uniform sampler2D t_n : filter_linear_mipmap_anisotropic, hint_normal;
 uniform sampler2D t_mr : filter_linear_mipmap_anisotropic, hint_default_white;
@@ -108,6 +111,13 @@ void fragment() {
 	NORMAL_MAP = texture(t_n, UV).rgb;
 	NORMAL_MAP_DEPTH = nscale;
 	AO = mix(1.0, mr.r, ao_strength);
+#ifdef SKODA
+	{
+		vec4 od = odlesk(wpos, reflect(normalize(wpos - CAMERA_POSITION_WORLD), normalize(wnor)), ROUGHNESS);
+		RADIANCE = od;
+		IRRADIANCE = svit_zeme(wpos, normalize(wnor));
+	}
+#endif
 	vec4 ml = mountain_light(wpos, wnor);
 	AO *= mix(0.42, 1.0, ml.w);
 	EMISSION = emission * texture(t_e, UV).rgb + a.rgb * ml.rgb * (1.0 - METALLIC * 0.6);
