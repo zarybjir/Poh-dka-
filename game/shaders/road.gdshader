@@ -3,6 +3,7 @@ render_mode skip_vertex_transform, cull_disabled, diffuse_lambert, specular_schl
 // Silnice, chodníky, tratě a mosty. Provoz, který už nemá vlastní modely, se kreslí přímo do vozovky, v noci jako světla.
 #include "city_common.gdshaderinc"
 #include "lit_light.gdshaderinc"
+#include "rain.gdshaderinc"
 uniform sampler2D t_rec : filter_nearest, repeat_disable;
 uniform sampler2DArray t_det_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray t_det_n : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -13,6 +14,8 @@ varying flat uvec4 v_a;
 varying flat uvec4 v_b;
 varying flat uint v_kind;
 varying flat uint v_flag;
+varying flat vec2 road_axis;
+varying vec2 road_side;
 varying vec3 wpos;
 varying vec3 wnor;
 varying vec2 st;      // podél, napříč [m]
@@ -30,6 +33,8 @@ void vertex() {
 	vec2 o = MODEL_MATRIX[3].xz - TPAD;
 	float K = TSPAN / 65535.0, Y = 1000.0 / 65535.0;
 	vec2 a = vec2(A.xy) * K + o, b = vec2(A.zw) * K + o;
+	road_axis = normalize(b - a + vec2(1e-5, 0.0));
+	road_side = vec2(-road_axis.y, road_axis.x);
 	bool e = (c & 1) == 1, up = c > 1;
 	hw = float(B.z) / 100.0; len = float(C.z) / 10.0;
 	v_a = C; v_b = D;
@@ -60,6 +65,7 @@ void vertex() {
 		} else {
 			float an = float(e ? D.y : D.x) / 65535.0 * TAU;
 			lat = vec2(cos(an), sin(an));
+			road_side = lat;
 			q = e ? b : a; float sg = up ? 1.0 : -1.0;
 			q += lat * hw * sg; y = float(e ? B.y : B.x) * Y - 20.0;
 			st = vec2(float(e ? C.y : C.x) / 10.0, hw * sg);
@@ -160,7 +166,14 @@ void fragment() {
 			emi += pr.beam * noc * svit * a;
 		}
 		// louže a mokro
-		if (wet > 0.0) { float w = wet * smoothstep(0.25, 0.7, ns); a *= 1.0 - 0.45 * wet; rough = mix(rough, 0.12, w); }
+	}
+	float film = 0.0;
+	if (wet > 0.0 && !under && (v_kind == 0u || v_kind == 2u || v_kind == 3u)) {
+		film = wet * mix(0.42, 1.0, smoothstep(0.25, 0.70, ns));
+		a *= 1.0 - 0.42 * wet;
+		rough = mix(rough, mix(0.32, 0.09, film), wet);
+		vec2 ripple = rain_rings(wpos.xz, wtime, dist) * film;
+		n = normalize(n + vec3(ripple.x, 0.0, ripple.y));
 	}
 	// jednotlivé kužely lamp na zemi
 	if (noc > 0.0 && (v_kind == 0u || v_kind == 3u)) {
@@ -171,6 +184,21 @@ void fragment() {
 		float highway = (v_flag & 2u) != 0u ? 1.0 : 0.0;
 		vec3 tint = mix(vec3(0.94, 1.03, 1.17), vec3(1.35, 0.91, 0.59), highway);
 		Eg *= tint * mix(0.53 + 3.1 * pool, 1.12, smoothstep(6.0, 16.0, ps));
+		// Průsečík odraženého paprsku s rovinou svítidel osm metrů nad vozovkou.
+		if (film > 0.0 && dist < 550.0) {
+			vec3 ray = reflect(-V, n);
+			vec2 delta = ray.xz * (8.0 / max(ray.y, 0.12));
+			vec2 hit = st + vec2(dot(delta, road_axis), dot(delta, road_side));
+			float side = mod(floor(hit.x / sp), 2.0) > 0.5 ? 1.0 : -1.0;
+			vec2 miss = vec2((fract(hit.x / sp) - 0.5) * sp, hit.y - side * (rh - 1.0));
+			vec2 axis = normalize(hit - st + vec2(0.0001));
+			float along = dot(miss, axis);
+			float across = dot(miss, vec2(-axis.y, axis.x));
+			float width = 0.48 + 0.055 * length(delta) + min(px, 1.0);
+			float glint = exp(-(across * across + 0.075 * along * along) / (width * width));
+			float fade = (1.0 - smoothstep(220.0, 550.0, dist)) * smoothstep(0.02, 0.15, ray.y);
+			emi += Eg * glint * film * fade * (0.25 + 0.68 * (1.0 - ray.y));
+		}
 		// Z výšky se jednotlivé lampy spojí do pásu podél hlavních tahů.
 		if (!under && v_kind == 0u) {
 			float far_lamps = smoothstep(500.0, 2600.0, dist);

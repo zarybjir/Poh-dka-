@@ -90,7 +90,7 @@ func _mat(n: String, keep := true) -> ShaderMaterial:
 	m.set_shader_parameter("quality", world.quality)
 	m.set_shader_parameter("sh_max", 600.0)
 	m.set_shader_parameter("ny", 1.0 if world.region.id == "newyork" else 0.0)
-	m.set_shader_parameter("wet", world.weather.rain)
+	m.set_shader_parameter("wet", world.weather.rain * (1.0 - world.winter))
 	m.set_shader_parameter("t_det_a", World._det_a)
 	m.set_shader_parameter("t_det_n", World._det_n)
 	if _arr:

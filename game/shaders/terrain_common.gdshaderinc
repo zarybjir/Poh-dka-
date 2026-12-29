@@ -7,6 +7,7 @@ uniform sampler2D t_masks : filter_linear_mipmap, repeat_disable;
 uniform sampler2D t_weather : filter_linear_mipmap, repeat_enable;
 uniform vec2 h_range = vec2(0.0, 3000.0); // min, rozsah
 uniform vec3 sun_dir = vec3(0.0, 1.0, 0.0); // ke slunci
+uniform float rain_film = 0.0;
 uniform vec4 cloud_a = vec4(2600.0, 900.0, 0.4, 1.0); // základna, tloušťka, pokrytí, síla stínu
 uniform vec2 cloud_off = vec2(0.0);
 uniform sampler2D t_gi : filter_linear, repeat_disable; // otevřenost oblohy, odražené světlo, jeho směr
@@ -79,7 +80,9 @@ float cloud_shadow(vec3 wp) {
 	vec2 p = wp.xz + sun_dir.xz / max(sun_dir.y, 0.12) * (mid - wp.y);
 	float c = weather_cov(p);
 	float t = 1.0 - cloud_a.z;
-	return 1.0 - cloud_a.w * smoothstep(t - 0.02, t + 0.16, c);
+	// Při průletu mrakem se světlo vrací postupně.
+	float depth = smoothstep(0.0, max(0.25 * cloud_a.y, 1.0), mid - wp.y);
+	return 1.0 - depth * cloud_a.w * smoothstep(t - 0.02, t + 0.16, c);
 }
 float hash12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);

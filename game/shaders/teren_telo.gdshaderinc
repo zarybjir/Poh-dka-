@@ -355,6 +355,7 @@ float koruny(vec2 p) {
 	return m < 0.2 ? 0.0 : smoothstep(0.2, 0.6, m) * (5.0 + 21.0 * vnoise(p / 5.5));
 }
 
+#include "rain.gdshaderinc"
 #include "hladina.gdshaderinc"
 
 vec3 macro_albedo(vec2 p) {
@@ -482,6 +483,7 @@ void fragment() {
 			if (clun_on) { vec3 cl = clun(p, tma); wv += cl.xy; st.z = max(st.z, cl.z); }
 			if (plov_on > 0.0) { vec3 pl = plovaky(p); wv += pl.xy; tma = max(tma, pl.z); }
 		}
+		if (wet > 0.0) wv += wet * rain_rings(p, wtime, vdist);
 		vec3 wn = normalize(vec3(wv.x, 1.0, wv.y));
 		float rough = mix(0.05, 0.16, 1.0 - f1) * (0.7 + 0.5 * gust);
 		vec3 trans = exp(-depth * vec3(0.42, 0.13, 0.11));
@@ -910,9 +912,18 @@ void fragment() {
 		mnr *= 1.0 - 0.75 * snowk;
 		vec3 dn = normalize(n + (tx * nr.x + tz * nr.y) * 0.9 + tx * mnr.x + tz * mnr.y + (reld + skn * mid) * (1.0 - 0.7 * snowk) + vec3(0.0, ledge * 0.8, 0.0) * (1.0 - snowk));
 		dn = normalize(dn - vec3(rg.x, 0.0, rg.y) * n.y);
+		// Na kameni ulpí film, na rovinách se voda slévá. Les a sníh zůstanou matné.
+		float film = wet * (1.0 - snowk) * (1.0 - clamp(max(wf, wg), 0.0, 1.0));
+		rough = clamp(rough, 0.3, 1.0);
+		if (film > 0.0) {
+			float pool = smoothstep(0.965, 0.999, n.y) * smoothstep(0.50, 0.74, vnoise(p * 0.31));
+			rough = mix(rough, mix(0.31, 0.115, pool), film);
+			vec2 ripple = rain_rings(p, wtime, vdist);
+			dn = normalize(mix(dn, vec3(ripple.x, 1.0, ripple.y), pool * film * 0.89));
+		}
 		NORMAL = normalize((VIEW_MATRIX * vec4(dn, 0.0)).xyz);
-		ROUGHNESS = clamp(rough, 0.3, 1.0);
-		SPECULAR = mix(0.25, 0.07, max(wg, wf) * (1.0 - snowk));
+		ROUGHNESS = rough;
+		SPECULAR = mix(0.25, 0.07, max(wg, wf) * (1.0 - snowk)) + 0.15 * film;
 		vec4 ml = mountain_light(wp, dn);
 		// ve stínu kreslí povrch jen světlo oblohy: plošky odkloněné vzhůru zesvětlí, převisy ztmavnou
 		float tilt = mix(1.0, clamp(1.0 + 1.25 * dot(dn - n, vec3(0.25 * sun_dir.x, 0.95, 0.25 * sun_dir.z)), 0.45, 1.55), rk);

@@ -14,7 +14,7 @@ var _bolt: MeshInstance3D
 var _bmat: ShaderMaterial
 var _top := Vector3.ZERO
 var _t := 9.0
-var _near := 1.0
+var _light: OmniLight3D
 var _strokes: Array[float] = []
 var _n := 0
 var dust := false
@@ -68,6 +68,10 @@ func update_cam(c: Vector3, dt: float) -> void:
 	if dust:
 		visible = rush > 0.03 or fast > 0.02
 		mat.set_shader_parameter("k", maxf(rush, fast))
+	else:
+		# Nad vrcholem mraku už neprší. V bouři je déšť hustší.
+		var layer := (c.y - float(world.weather.base)) / maxf(float(world.weather.thick), 1.0)
+		mat.set_shader_parameter("k", float(world.weather.rain) * (1.0 - smoothstep(0.12, 0.72, layer)))
 	mat.set_shader_parameter("fast", fast)
 	mat.set_shader_parameter("cam_pos", c)
 	mat.set_shader_parameter("fall_off", _off)
@@ -88,10 +92,14 @@ func _storm(c: Vector3, dt: float) -> void:
 	if _bolt:
 		_bolt.visible = flash > 0.0
 		_bmat.set_shader_parameter("power", flash)
+	# Jeden společný zdroj u kanálu blesku. Směr odlesku určí normála povrchu.
+	if _light:
+		_light.visible = flash > 0.0
+		_light.light_energy = flash * (1.25 if world.moon else 6.0)
 	for e in world.eyes:
 		e.clouds.flash = flash
 		e.clouds.bolt = Vector4(_top.x, _top.y, _top.z, flash)
-		e.env.tonemap_exposure = world.base_exposure * e.adapt * (1.0 + flash * _near * 0.25)
+
 
 func warm(at: Vector3) -> void:
 	if mat == null or world.weather.get("over", 0.0) <= 0.8 or world.winter >= 0.5: return
@@ -109,7 +117,15 @@ func strike(c: Vector3, dist := 0.0) -> void:
 	g.y = world.region.surface(g.x, g.z)
 	_top = Vector3(g.x + randf_range(-250, 250), maxf(world.weather.base + 220.0, g.y + 500.0), g.z + randf_range(-250, 250))
 	_t = 0.0
-	_near = clampf(1.0 - d / 7000.0, 0.15, 1.0)
+	if _light == null:
+		_light = OmniLight3D.new()
+		_light.visible = false
+		_light.light_color = Color(0.76, 0.85, 1.0)
+		_light.omni_range = 4200.0
+		_light.omni_attenuation = 0.0
+		_light.shadow_enabled = false
+		add_child(_light)
+	_light.global_position = g.lerp(_top, 0.42)
 	_strokes = [0.0, randf_range(0.07, 0.13)]
 	if randf() < 0.6: _strokes.append(randf_range(0.20, 0.34))
 	_build(_top, g)

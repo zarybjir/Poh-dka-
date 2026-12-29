@@ -38,7 +38,10 @@ void fragment() {
 	a.rgb = mix(a.rgb, vec3(0.018, 0.016, 0.015), s * 0.9);
 	METALLIC = metallic * mr.b * (1.0 - s);
 	ROUGHNESS = clamp(mix(roughness * mr.g, 0.9, s), 0.06, 1.0);
-	ROUGHNESS = mix(ROUGHNESS, ROUGHNESS * 0.45, wetness);
+	// Horní plochy jsou lesklejší, nad místní vrstvou deště film mizí.
+	float drops = rain_film * (1.0 - smoothstep(0.12, 0.72, (wpos.y - cloud_a.x) / max(cloud_a.y, 1.0)));
+	float film = max(wetness, drops * (0.32 + 0.68 * max(wnor.y, 0.0)));
+	ROUGHNESS = max(0.045, ROUGHNESS * (1.0 - 0.55 * film));
 	if (snowy > 0.0) {
 		float k = smoothstep(0.35, 0.7, wnor.y + (vnoise(wpos.xz * 1.3) - 0.5) * 0.25) * snowy;
 		a.rgb = mix(a.rgb, vec3(0.80, 0.84, 0.88), k);

@@ -61,6 +61,8 @@ var night := 0.0      # 0 den, 1 noc: rozsvícená města
 var dusk := 0.0       # 1 hned po západu slunce, 0 hluboká noc
 var sun_e := 11.0     # osvětlení nad ovzduším; v noci měsíc
 var moon := false
+var town_tex: ImageTexture
+var town_map: Image # zmenšená mapa světel pro oba pohledy
 var city_glow := Vector3.ZERO # záře města odražená od ovzduší
 var common := {}
 var cam: Camera3D
@@ -88,6 +90,7 @@ const WEATHER := {
 	"inverze": {cover = 0.25, base = 3600.0, thick = 600.0, dens = 0.04, mie = 3e-5, fog = Vector3(0.0016, 100, 90), over = 0.0, rain = 0.0, wind = 1.0, turb = 0.05},
 	"opar": {cover = 0.35, base = 2700.0, thick = 900.0, dens = 0.05, mie = 8.5e-5, fog = Vector3(0.00012, 150, 260), over = 0.0, rain = 0.0, wind = 2.0, turb = 0.15},
 	"zataženo": {cover = 0.78, base = 2500.0, thick = 1000.0, dens = 0.05, mie = 5e-5, fog = Vector3(0.00008, 100, 300), over = 0.6, rain = 0.0, wind = 7.0, turb = 0.45, lift = 2.0, rough = 0.6},
+	"déšť": {cover = 0.74, base = 2050.0, thick = 1250.0, dens = 0.055, mie = 3.8e-5, fog = Vector3(0.00009, 100, 320), over = 0.56, rain = 0.74, wind = 6.0, turb = 0.32, lift = 1.0, rough = 0.95},
 	"bouře": {cover = 0.86, base = 2150.0, thick = 1700.0, dens = 0.07, mie = 3.6e-5, fog = Vector3(0.00007, 100, 300), over = 0.85, rain = 1.0, wind = 13.0, turb = 1.0, lift = 15.0, rough = 2.6},
 	"sněžení": {cover = 0.80, base = 2900.0, thick = 1100.0, dens = 0.05, mie = 6e-5, fog = Vector3(0.00026, 400, 900), over = 0.75, rain = 1.0, wind = 10.0, turb = 0.7, lift = 3.0, rough = 0.9},
 }
@@ -233,7 +236,7 @@ func _common() -> void:
 		sun_col *= Vector3(0.80, 0.93, 1.12)
 		amb = amb * Vector3(0.8, 0.95, 1.2) + city_glow + Vector3(0.0022, 0.0034, 0.0062)
 	common = {
-		t_noise = noise_tex(), podzim = autumn,
+		rain_film = float(weather.rain) * (1.0 - winter), t_noise = noise_tex(), podzim = autumn,
 		amb_col = amb * lerpf(1.0, 0.35, winter),
 		t_height = region.t_height, t_far_height = region.t_far_height, t_shadow = region.t_shadow, t_far_shadow = region.t_far_shadow,
 		t_masks = region.t_masks, t_gi = region.t_gi,
@@ -284,6 +287,7 @@ func register(m: ShaderMaterial) -> ShaderMaterial:
 ## Odlesk krajiny na letadle; na nízké kvalitě zůstává jen obloha
 func odlesky(m: ShaderMaterial) -> void:
 	var p := {ok_dal = region.t_far_albedo, ok_barva = region.t_albedo if region.t_albedo else region.t_far_albedo, ok_blizko = region.t_albedo != null,
+		ok_mesto = town_tex != null, ok_ulice = town_tex,
 		ok_kroku = 0 if Game.args.has("bez_odlesku") else [0, 10, 16, 20][quality], ok_slunce = sun_col, ok_obloha = amb, ok_zima = winter}
 	for k: String in p: m.set_shader_parameter(k, p[k])
 
@@ -338,6 +342,8 @@ func _sky(cfg: Dictionary) -> void:
 	env.tonemap_agx_contrast = lerpf(1.25, 1.33, tvrde)
 	env.tonemap_agx_white = lerpf(16.29, 15.0, tvrde)
 	glow_threshold = 1.15 if moon else 2.2
+	# Odrazy skutečné scény v loužích, jen při nejvyšší kvalitě za deště.
+	env.ssr_enabled = quality == 3 and weather.rain > 0.0 and winter < 0.5
 	env.glow_enabled = true
 	env.glow_normalized = false
 	env.glow_intensity = lerpf(0.35, 0.23, tvrde)
@@ -506,7 +512,7 @@ func _city_ground() -> void:
 	register(m)
 	var p := {t_zem = region.t_zem, t_far_albedo = region.t_far_albedo, t_normal = region.t_normal, t_far_normal = region.t_far_normal, t_water = region.t_water, t_far_water = region.t_far_water,
 		t_top = region.t_city, t_hmax = region.t_hmax, t_det_a = _det_a, t_det_n = _det_n, det_mean = _det_mean, t_wn_a = _load_tex("water_normal_a"), t_wn_b = _load_tex("water_normal_b"), t_foam = _load_tex("foam"),
-		t_glow = Region._tex(Region.base_dir + "/" + region.id + "/svetelna", false), wind = clampf(weather.wind / 6.0, 0.4, 1.9), wet = weather.rain, ny = 1.0 if region.id == "newyork" else 0.0, quality = quality, sun_col = sun_col, sky_amb = amb,
+		t_glow = Region._tex(Region.base_dir + "/" + region.id + "/svetelna", false), wind = clampf(weather.wind / 6.0, 0.4, 1.9), wet = weather.rain * (1.0 - winter), ny = 1.0 if region.id == "newyork" else 0.0, quality = quality, sun_col = sun_col, sky_amb = amb,
 		noc = night, svit = LIGHT, vecer = dusk}
 	for k: String in p: m.set_shader_parameter(k, p[k])
 	terrain = Terrain.new()
@@ -550,11 +556,13 @@ func _cloud_effect() -> CloudEffect:
 	clouds.blue_rid = t_blue.get_rid()
 	if moon and region.city and city.t_glow:
 		# rozostřená mapa světel: světlo se v mraku rozptýlí do okolí
-		var im := city.t_glow.get_image()
-		if im.is_compressed(): im.decompress()
-		im.convert(Image.FORMAT_RGBA8)
-		im.resize(96, 96, Image.INTERPOLATE_LANCZOS)
-		clouds.town_tex = ImageTexture.create_from_image(im)
+		if town_map == null:
+			town_map = city.t_glow.get_image()
+			if town_map.is_compressed(): town_map.decompress()
+			town_map.convert(Image.FORMAT_RGBA8)
+			town_map.resize(96, 96, Image.INTERPOLATE_LANCZOS)
+			town_tex = ImageTexture.create_from_image(town_map)
+		clouds.town_tex = town_tex
 		clouds.town = Vector4(1.0, 0.86, 0.70, 3.2)
 	return clouds
 
@@ -743,6 +751,15 @@ func update(c: Vector3, dt: float, c2 := Vector3.INF) -> void:
 			if mats[i].get_reference_count() <= 1: mats.remove_at(i)
 			i -= 1
 
+# Podíl přímého světla pod pohyblivou oblačností, stejně jako v terrain_common.
+func _cloud_light(p: Vector3) -> float:
+	var mid := float(weather.base) + float(weather.thick) * 0.35
+	if p.y >= mid: return 1.0
+	var at := p + sun_dir * ((mid - p.y) / maxf(sun_dir.y, 0.12))
+	var shade := smoothstep(0.98 - cover, 1.16 - cover, weather_cov(at.x, at.z))
+	var depth := smoothstep(0.0, maxf(0.25 * float(weather.thick), 1.0), mid - p.y)
+	return 1.0 - 0.82 * (1.0 - float(weather.over)) * depth * shade
+
 ## Oko se přizpůsobuje světlu krajiny před kamerou: do stínu pomaleji, na světlo rychleji.
 ## Jas se odhaduje z mapy stínů hor, nečte se z obrazu, takže neblikají výbuchy ani mraky.
 func _adapt(e: Eye, c: Vector3, dt: float) -> void:
@@ -752,15 +769,13 @@ func _adapt(e: Eye, c: Vector3, dt: float) -> void:
 		var cv := e.cam if e.cam else get_viewport().get_camera_3d()
 		var f := -cv.global_basis.z.normalized() if cv else Vector3.FORWARD
 		e.glare = region.sun_at(c, 60.0) * (1.0 - smoothstep(0.35, 0.8, in_cloud(c))) * (1.0 - float(weather.over)) * (0.3 if moon else 1.0)
-		if c.y < float(weather.base):
-			var t := (float(weather.base) + float(weather.thick) * 0.35 - c.y) / maxf(sun_dir.y, 0.12)
-			e.glare *= 1.0 - 0.9 * smoothstep(0.98 - cover, 1.16 - cover, weather_cov(c.x + sun_dir.x * t, c.z + sun_dir.z * t))
-		e.adapt_to = 1.0 if moon else _measure(c, f)
+		e.glare *= _cloud_light(c)
+		e.adapt_to = _night_meter(c, f, e.glare) if moon else _measure(c, f)
 		# V protisvětle mírně přiclonit, jen když slunce nezakrývá hora nebo mrak.
 		if not moon:
 			e.adapt_to *= 1.0 - 0.16 * e.glare * smoothstep(0.82, 0.99, f.dot(sun_dir))
-	var target := 1.0 if moon else e.adapt_to * oko
-	if moon or dt <= 0.0: e.adapt = target
+	var target := e.adapt_to if moon else e.adapt_to * oko
+	if dt <= 0.0: e.adapt = target
 	else:
 		# Plynulý přechod v expozičních stupních i při rychlém výletu ze stínu.
 		var tau := 1.35 if target > e.adapt else 0.55
@@ -769,9 +784,24 @@ func _adapt(e: Eye, c: Vector3, dt: float) -> void:
 	e.env.glow_hdr_threshold = glow_threshold / e.env.tonemap_exposure
 	e.clouds.expo = Vector4(e.adapt, base_exposure, 0.0, 0.0)
 
+# Světlo města vzorkujeme pod kamerou i před ní. Mimo město oko přivyká tmě.
+func _night_meter(c: Vector3, f: Vector3, glare: float) -> float:
+	var light := 0.0
+	if town_map:
+		for d: float in [0.0, 250.0, 600.0, 1200.0]:
+			var p := c + f * d
+			var uv := (Vector2(p.x, p.z) / 24576.0 + Vector2(0.5, 0.5)) * 96.0
+			if uv.x >= 0.0 and uv.y >= 0.0 and uv.x < 96.0 and uv.y < 96.0:
+				light += town_map.get_pixel(int(uv.x), int(uv.y)).get_luminance() * 0.25
+	light *= 1.0 - smoothstep(0.10, 0.70, f.y)
+	var lit := smoothstep(0.025, 0.26, light)
+	var shade := 1.0 - clampf(glare / 0.3, 0.0, 1.0)
+	return lerpf(1.12 + 0.18 * shade, 0.89, lit)
+
 func _measure(c: Vector3, f: Vector3) -> float:
 	var y := Vector3(0.3, 0.6, 0.1)
-	var ls := sun_col.dot(y) / PI * (1.0 - cover * 0.35)
+	var direct := sun_col.dot(y) / PI
+	var ls := direct * (1.0 - cover * 0.35)
 	var la := amb.dot(y)
 	var deck := 0.0 # nad oslněným mořem mraků, nebo pod ním v šeru
 	if mrak.flat: deck = lerpf(-1.0, 1.0, smoothstep(mrak.base, mrak.base + mrak.thick * 0.6, c.y))
@@ -788,7 +818,8 @@ func _measure(c: Vector3, f: Vector3) -> float:
 			# Terén mimo záběr nemá řídit jas oblohy. Střed obrazu má největší váhu.
 			var vaha := smoothstep(0.55, 0.96, f.dot((p - c).normalized()))
 			if vaha <= 0.0: continue
-			var e := ls * maxf(region.normal(p.x, p.z).dot(sun_dir), 0.0) * region.sun_at(p + Vector3(0, 8, 0), 12.0) + la * lerpf(0.35, 1.0, region.openness(p.x, p.z))
+			var sunlight := ls if mrak.flat else direct * _cloud_light(p)
+			var e := sunlight * maxf(region.normal(p.x, p.z).dot(sun_dir), 0.0) * region.sun_at(p + Vector3(0, 8, 0), 12.0) + la * lerpf(0.35, 1.0, region.openness(p.x, p.z))
 			# les odráží asi polovinu světla louky
 			e *= lerpf(1.0, 0.5, region.mask(p.x, p.z).r)
 			e *= lerpf(1.0, 1.9, maxf(region.mask(p.x, p.z).g, winter * 0.5) * tvrde) # ledovce a sníh

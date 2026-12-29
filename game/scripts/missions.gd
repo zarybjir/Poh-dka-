@@ -12,7 +12,7 @@ const REGIONS := {
 	"newyork": {name = "New York", winter = 0.0, music = "race", start = [-3900, 7600, 260, 38]},
 	"dubaj": {name = "Dubaj", winter = 0.0, music = "flight_fjord", start = [7600, -9000, 260, 222]},
 }
-const WX := {"jasno": "Jasno", "polojasno": "Polojasno", "kupy": "Vysoké kupy", "moře": "Moře mraků", "inverze": "Inverze", "opar": "Opar", "zataženo": "Zataženo", "bouře": "Bouře", "sněžení": "Sněžení"}
+const WX := {"jasno": "Jasno", "polojasno": "Polojasno", "kupy": "Vysoké kupy", "moře": "Moře mraků", "inverze": "Inverze", "opar": "Opar", "zataženo": "Zataženo", "bouře": "Bouře", "sněžení": "Sněžení", "déšť": "Déšť"}
 
 # --- trasy ---
 const LAKE_VALLEY := [[700, -10300, 170], [1100, -8500, 60], [2400, -6700, 45], [1900, -4600, 40], [2500, -2900, 60], [4200, -3000, 90], [6200, -3300, 110], [6750, -4800, 120], [6500, -6600, 130], [8000, -7500, 110], [10100, -8000, 110]]

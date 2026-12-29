@@ -142,7 +142,8 @@ float cloud_sh(vec3 p) {
 	if (p.y > mid) return 1.0;
 	float c = cov_at(p.xz + u.sun.xz / max(u.sun.y, 0.12) * (mid - p.y));
 	float t = 1.0 - u.sun.w;
-	return 1.0 - 0.85 * smoothstep(t - 0.02, t + 0.16, c);
+	float depth = smoothstep(0.0, max(0.25 * u.layer.y, 1.0), mid - p.y);
+	return 1.0 - 0.82 * (1.0 - u.misc.w) * depth * smoothstep(t - 0.02, t + 0.16, c);
 }
 
 void main() {

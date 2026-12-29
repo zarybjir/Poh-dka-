@@ -82,6 +82,7 @@ func _airfield(a: Dictionary) -> void:
 	m.set_shader_parameter("t_a", load("res://textures/asphalt_ah.webp"))
 	m.set_shader_parameter("dim", Vector2(L, W))
 	m.set_shader_parameter("snowy", 1.0 if w.winter > 0.5 else 0.0)
+	m.set_shader_parameter("edge_light", 1.0 if w.moon else 1.0 - smoothstep(0.04, 0.22, w.sun_dir.y))
 	m.set_shader_parameter("wetness", w.weather.rain * (1.0 - w.winter))
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -26,6 +26,7 @@ uniform float ny = 1.0;
 uniform int quality = 2;
 uniform vec3 sun_col = vec3(1.0);
 uniform vec3 water_deep : source_color = vec3(0.012, 0.045, 0.05);
+#include "rain.gdshaderinc"
 #include "hladina.gdshaderinc"
 varying vec3 wp;
 
@@ -108,6 +109,7 @@ void fragment() {
 			if (clun_on) { vec3 cl = clun(p, tma); wv += cl.xy; st.z = max(st.z, cl.z); }
 			if (plov_on > 0.0) { vec3 pl = plovaky(p); wv += pl.xy; tma = max(tma, pl.z); }
 		}
+		if (wet > 0.0) wv += wet * rain_rings(p, wtime, dist);
 		vec3 wn = normalize(vec3(wv.x, 1.0, wv.y));
 		float depth = clamp(sd * 0.22, 0.0, 14.0) * (ny > 0.5 ? 1.0 : 0.55) + 0.2;
 		vec3 sea = ny > 0.5 ? vec3(0.018, 0.034, 0.030) : vec3(0.006, 0.048, 0.066);
@@ -187,6 +189,12 @@ void fragment() {
 		alb = mix(alb, vec3(0.022, 0.030, 0.012) + alb * 0.25, smoothstep(0.15, 0.7, mk.r) * 0.8 * (1.0 - smoothstep(2500.0, 5000.0, dist)));
 		float wt = max(wet * 0.8, (1.0 - smoothstep(0.0, 4.0, -sd)) * smoothstep(2.0, 0.0, wp.y - wl));
 		alb *= 1.0 - 0.45 * wt; rough = mix(rough, 0.35, wt);
+		if (wet > 0.0) {
+			float pool = wet * (1.0 - green) * (1.0 - sand) * smoothstep(0.96, 1.0, n.y);
+			pool *= smoothstep(0.36, 0.72, vnoise(p / 3.8));
+			dn = mix(dn, rain_rings(p, wtime, dist), pool);
+			rough = mix(rough, 0.105, pool);
+		}
 		ALBEDO = alb; ROUGHNESS = rough; METALLIC = 0.0; SPECULAR = 0.3;
 		vec3 nw = normalize(n + vec3(dn.x, 0.0, dn.y));
 		NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
