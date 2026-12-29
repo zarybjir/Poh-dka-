@@ -69,6 +69,8 @@ var _breh_t := 0.0
 var _skok := false
 var u_brehu := false    # člun je na dosah místa, kde se dá vystoupit
 var _vystup := Vector3.ZERO
+var pristav := Vector3.INF # nejbližší známé místo k přistání
+var _rng_p := RandomNumberGenerator.new()
 var _okoli_t := 0.0
 var okoli: Array = []   # hejna pod člunem pro echolot
 var pod := {}           # hloubka, dno a jméno vody pod člunem
@@ -306,6 +308,25 @@ func vystup() -> void:
 func _kam_vystoupit() -> Vector3:
 	var c := clun.global_position
 	if clun.voda.shore(c.x, c.z) > 9.0 or clun.vel.length() > 1.6: return Vector3.INF
+	return _vystup_od(c)
+
+## Nejbližší místo, kde se dá přistát: v každém kroku jeden náhodný směr k břehu, známé místo platí, dokud se nenajde bližší
+func _hledej_pristav() -> void:
+	var c := clun.global_position
+	var u := _rng_p.randf() * TAU
+	var p := Vector2(c.x, c.z)
+	var kam := Vector2(sin(u), -cos(u))
+	var d := 0.0
+	var mez := minf(1500.0, p.distance_to(Vector2(pristav.x, pristav.z)) if pristav.is_finite() else 1500.0)
+	for i in 40:
+		var s := clun.voda.shore(p.x, p.y)
+		if s < 3.5: break
+		d += maxf(s - 2.5, 1.5)
+		if d >= mez: return
+		p = Vector2(c.x, c.z) + kam * d
+	if d < mez and clun.voda.shore(p.x, p.y) < 6.0 and _vystup_od(Vector3(p.x, c.y, p.y)).is_finite(): pristav = Vector3(p.x, c.y, p.y)
+
+func _vystup_od(c: Vector3) -> Vector3:
 	var best := Vector3.INF
 	var bs := 1e9
 	for i in 16:
@@ -316,7 +337,7 @@ func _kam_vystoupit() -> Vector3:
 			if chodec.hloubka(x, z) > 0.25: continue
 			var y := chodec.zem(x, z)
 			var g := Vector2(chodec.zem(x + 0.8, z) - y, chodec.zem(x, z + 0.8) - y).length() / 0.8
-			if y - clun.hlad > 1.7 or g > 1.1 or not chodec.kmen(x, z, 0.5).is_empty(): break
+			if y - clun.hlad > 2.2 or g > 1.25 or not chodec.kmen(x, z, 0.5).is_empty(): break
 			var s := d + 1.5 * absf(wrapf(u - clun.kurz, -PI, PI)) + g * 2.0
 			if s < bs:
 				bs = s
@@ -613,6 +634,7 @@ func step(dt: float) -> void:
 				_breh_t = 0.3
 				_vystup = _kam_vystoupit() if not vlaci else Vector3.INF
 				u_brehu = _vystup.is_finite()
+			if not u_brehu and not vlaci: _hledej_pristav()
 		"breh":
 			if _prechod <= 0.0:
 				chodec.krok(dt, Vector2(_in.get("x", 0.0), -float(_in.get("y", 0.0))), _skok)

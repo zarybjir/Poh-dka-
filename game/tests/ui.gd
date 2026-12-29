@@ -13,6 +13,7 @@ func _ready() -> void:
 	var n := 0
 	for s: String in String(a.get("do", "main")).split(";"):
 		var c := s.split(":")
+		print("povel %s  %.1f s" % [s, Time.get_ticks_msec() / 1000.0])
 		match c[0]:
 			"wait": for i in int(c[1]): await get_tree().process_frame
 			"press":
@@ -25,8 +26,8 @@ func _ready() -> void:
 			"volny": # volny:oblast,počasí,výška slunce,azimut[,1 = noc]
 				var q := c[1].split(",")
 				app.start(Missions.free_flight(q[0], q[1], float(q[2]), float(q[3]), 0, q.size() > 4 and q[4] == "1"))
+				RenderingServer.render_loop_enabled = false # načítání a úvod letu se nekreslí, šetří čas
 				while app.sim == null or app.loading != null: await get_tree().process_frame
-				RenderingServer.render_loop_enabled = false # úvod letu se nekreslí, šetří čas
 				while app.sim.state == "intro": await get_tree().process_frame
 				RenderingServer.render_loop_enabled = true
 			"mrak": # mrak:odstup[,poměrná výška ve vrstvě, kurz, sklon]: letoun před nejbližší mrak
@@ -114,7 +115,13 @@ func _ready() -> void:
 					r.tabor.krok(1.0 / 20.0)
 					r.render(1.0 / 20.0)
 					app.world.update(app.sim.cam.global_position, 0.0)
-					await get_tree().process_frame
+					if i % 20 == 19: await get_tree().process_frame
+				# stromy kolem se staví na pozadí
+				for i in 200:
+					OS.delay_msec(20)
+					app.world.update(app.sim.cam.global_position, 0.0)
+					if i > 10 and app.world.forest._jobs.is_empty(): break
+				await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
 			"ruka": # ruka:nuz|sekera|luk|pochoden[,natažení luku nebo postup máchnutí]
@@ -144,7 +151,7 @@ func _ready() -> void:
 				for i in 40:
 					r.tabor.krok(1.0 / 20.0)
 					r.render(1.0 / 20.0)
-					await get_tree().process_frame
+					if i % 20 == 19: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
 			"zver": # zver:druh,vzdálenost,strana ve stupních,stav[,natočení][;…]: zvíře před chodcem, bez snímku

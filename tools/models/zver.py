@@ -129,9 +129,9 @@ if DR in ("jelen", "lan"):
     kr = smooth(66, 80, u[:, 2])*smooth(104, 92, u[:, 2])*smooth(-20, -28, u[:, 1]-0)
     if DR == "jelen": st = np.stack([np.zeros(len(u)), -34+np.clip(u[:, 2]-70, 0, 40)*-.22, u[:, 2]], 1); P += (u-st)*[1, 1, 0]*(.16*kr)[:, None]*s; nastav(t, P)
     N = norm(t); z = u[:, 2]; y = u[:, 1]; h = hluk(P, 9)*.5+hluk(P, 23, 1)*.5
-    zad = np.array((.155, .078, .034)) if DR == "lan" else np.array((.135, .067, .031))
+    zad = np.array((.136, .080, .042)) if DR == "lan" else np.array((.116, .068, .038))
     c = np.repeat(zad[None], len(P), 0)*(1+.16*h)[:, None]
-    c = mix(c, (.052, .027, .015), smooth(.55, .95, N[:, 2])*smooth(66, 74, z)*.55)                      # tmavší hřbet
+    c = mix(c, (.047, .028, .018), smooth(.55, .95, N[:, 2])*smooth(66, 74, z)*.55)                      # tmavší hřbet
     c = mix(c, (.27, .19, .12), smooth(-.35, -.9, N[:, 2])*smooth(38, 48, z)*.8)                          # světlé břicho
     c = mix(c, (.085, .047, .028), smooth(44, 20, z)*.6); c = mix(c, (.040, .027, .020), smooth(9, 3, z)*.9)  # nohy a spěnky
     if DR == "jelen": c = mix(c, (.058, .032, .020), kr*.75)                                               # hříva

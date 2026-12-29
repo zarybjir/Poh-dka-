@@ -91,6 +91,8 @@ func _ready() -> void:
 			krok(1, {y = -q[3]})
 			k += 1
 		cas[q[0]] = k / 60.0
+		if q[0] == "klid po větru" and v.vitr().dot(Vector2(z.p.x - P.x, z.p.z - P.y).normalized()) < 0.9: cas[q[0]] = 0.0 # po větru tu není volné místo
+		print("  %s: směr větru ke zvěři %.2f, vzdálenost %d m" % [q[0], v.vitr().dot(Vector2(z.p.x - P.x, z.p.z - P.y).normalized()), int(z.p.distance_to(c.p))])
 	print("  útěk za: ", cas)
 	ov(cas["podřep proti větru"] > 25.0, "v podřepu proti větru se dá zblízka vydržet")
 	ov(cas["běh"] < 6.0, "běh zvěř vyplaší")

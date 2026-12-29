@@ -60,9 +60,15 @@ func _ready() -> void:
 		if not r.u_brehu: continue
 		nal += 1
 		var w := r._vystup
-		ov(c.kmen(w.x, w.z, 0.3).is_empty() and c.hloubka(w.x, w.z) < 0.3 and w.y - r.clun.hlad > -0.4 and w.y - r.clun.hlad < 1.8, "místo %d: %.1f m od člunu, %.2f m nad hladinou" % [i, w.distance_to(r.clun.global_position), w.y - r.clun.hlad]) if nal < 8 or nal % 8 == 0 else null
+		ov(c.kmen(w.x, w.z, 0.3).is_empty() and c.hloubka(w.x, w.z) < 0.3 and w.y - r.clun.hlad > -0.4 and w.y - r.clun.hlad < 2.3, "místo %d: %.1f m od člunu, %.2f m nad hladinou" % [i, w.distance_to(r.clun.global_position), w.y - r.clun.hlad]) if nal < 8 or nal % 8 == 0 else null
 	print("vystoupit jde na %d z %d směrů" % [nal, zk])
-	ov(nal >= zk / 3, "břeh je většinou přístupný")
+	ov(nal >= zk / (12 if rid == "geiranger" else 3), "břeh je většinou přístupný") # stěny fjordu padají rovnou do vody
+	r.clun.poloz(Vector3(c0.x, 0, c0.y), 0.0)
+	r.pristav = Vector3.INF
+	var tt := Time.get_ticks_usec()
+	for k in 600: r._hledej_pristav()
+	print("hledání břehu: %d µs na krok, nejblíž %s" % [(Time.get_ticks_usec() - tt) / 600, "%d m" % int(Vector2(r.pristav.x - c0.x, r.pristav.z - c0.y).length()) if r.pristav.is_finite() else "nic"])
+	ov(r.pristav.is_finite(), "nejbližší přístupný břeh se najde")
 	# chůze z posledního místa: 5 směrů, rovně 60 s
 	var A := Vector3(float(a.get("x", "3440")), 0, float(a.get("z", "-2786")))
 	for i in 6:

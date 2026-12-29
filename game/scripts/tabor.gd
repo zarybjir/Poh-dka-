@@ -79,6 +79,7 @@ func _sestav() -> void:
 		Stavby.kv(s, b * Vector3(0, 0.014, 0.29), Vector3(0.0008, 0.011, 0.045), b)
 	Stavby.kv(s, Vector3(0, 0, -0.375), Vector3(0.0035, 0.009, 0.020), Basis(Vector3.RIGHT, 0.0))
 	_sit_sipu = _spoj(s, e)
+	_sit_sipu.surface_set_material(_sit_sipu.get_surface_count() - 1, _hladky(Color(0.34, 0.25, 0.15), 0.75))
 	for k: String in DRUHY:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -312,7 +313,7 @@ func _ohen(s: Dictionary) -> Node3D:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/plamen.gdshader")
 		m.set_shader_parameter("cislo", float(i))
-		m.set_shader_parameter("jas", 1.5 / maxf(w.base_exposure, 0.05))
+		m.set_shader_parameter("jas", 0.62 / maxf(w.base_exposure, 0.05))
 		w.register(m)
 		q.material_override = m
 		var u := TAU * i / 5.0
@@ -362,9 +363,9 @@ func _krok_ohne(dt: float) -> void:
 	_svetlo.visible = hot or poch
 	if poch:
 		_svetlo.global_position = r.seat.cam.global_transform * Vector3(0.28, 0.12, -0.55)
-	elif hot: _svetlo.global_position = Vector3(bl.d.x, bl.d.y + 0.75, bl.d.z)
+	elif hot: _svetlo.global_position = Vector3(bl.d.x, bl.d.y + 0.95, bl.d.z)
 	var bl_ := 0.84 + 0.10 * sin(_t * 11.0) + 0.08 * sin(_t * 17.3 + 1.0) + 0.05 * sin(_t * 29.0)
-	_svetlo.light_energy = bl_ * (1.5 if poch else 2.4 * clampf(float(bl.d.hori) / 40.0, 0.25, 1.0) if hot else 0.0) / maxf(w.base_exposure, 0.3)
+	_svetlo.light_energy = bl_ * (1.5 if poch else 1.15 * clampf(float(bl.d.hori) / 40.0, 0.25, 1.0) if hot else 0.0) / maxf(w.base_exposure, 0.3)
 	Sfx.ohen(clampf(1.0 - bd / 18.0, 0.0, 1.0) if hot else (0.18 if poch else 0.0))
 
 func _obraz_ohne(s: Dictionary, _dt: float) -> void:
@@ -1106,7 +1107,7 @@ func _obraz_luku(cb: Transform3D) -> void:
 	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	for s: float in [-1.0, 1.0]:
 		var a := Vector3(0, 0.14, 0.655 * s)
-		var x := Vector3(0.0012, 0, 0)
+		var x := Vector3(0.0006, 0, 0)
 		for v: Vector3 in [a - x, a + x, p + x, a - x, p + x, p - x, a - x, p + x, a + x, a - x, p - x, p + x]:
 			im.surface_set_normal(Vector3.UP)
 			im.surface_add_vertex(v)

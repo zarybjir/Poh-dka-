@@ -14,7 +14,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True); mats = {}; nech = []
 def tex(a, k, n):
     f = glob.glob(f"{SRC}/{a}/textures/*{k}*_1k.jpg"); p = f"{T}/{a}_{k.strip('_')}.png"
     if not f: return None
-    if not os.path.exists(p): Image.open(sorted(f)[0]).convert("RGB").resize((n, n), Image.LANCZOS).save(p)
+    if not os.path.exists(p): Image.open(sorted(f)[0]).convert("RGB").resize((n, n), Image.LANCZOS).point(lambda v: v*(.5 if (a, k.strip("_")) == ("stone_fire_pit", "diff") else 1)).save(p)  # ohniště je začouzené
     return bpy.data.images.load(p)
 def mat(a, n):
     if a in mats: return mats[a]

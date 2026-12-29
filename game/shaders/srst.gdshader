@@ -32,14 +32,19 @@ void fragment() {
 	vec3 c = floor(q);
 	float h = ha(c);
 	float h2 = ha(c + 71.3);
+	// z dálky jsou chlupy menší než bod obrazu: místo nich zbude hladká srst průměrné barvy
+	float dal = smoothstep(0.3, 0.95, max(length(dFdx(kl)), length(dFdy(kl))) * hustota);
+	h = mix(h, 0.5, dal);
+	h2 = mix(h2, 0.5, dal);
 	if (vr > 0.0) {
 		if (dl < 0.0012) discard;
 		float v = 0.45 + 0.55 * h;
 		float k = vr / v;
 		vec3 o = fract(q) - 0.5 - (vec3(h2, fract(h2 * 7.3), fract(h2 * 13.7)) - 0.5) * 0.45;
-		if (k > 1.0 || length(o) > mix(0.74, 0.16, k * k)) discard;
+		if (k > 1.0 || length(o) > mix(mix(0.74, 0.16, k * k), 9.0, dal)) discard;
 	}
 	float kor = mix(0.42, 1.12, sqrt(vr));
+	kor = mix(kor, 0.86, dal);
 	if (dl < 0.0012) kor = 1.0;
 	vec3 a = COLOR.rgb * kor * mix(0.78, 1.24, h2);
 	// podsada je světlejší a tmavý konec chlupu tlumí jednobarevnost

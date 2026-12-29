@@ -51,8 +51,8 @@ func setup(sv: World, ch: Chodec) -> void:
 		var t: String = ["kura_smrk", "kura_borovice", "kura_list", "kura_list"][k]
 		m.set_shader_parameter("t_a", load(DIR + t + "_col.webp"))
 		m.set_shader_parameter("t_n", load(DIR + t + "_nrm.webp"))
-		m.set_shader_parameter("seda", [0.35, 0.1, 0.75, 0.6][k])
-		m.set_shader_parameter("barva", [Vector3(1.05, 0.98, 0.92), Vector3(1.0, 0.95, 0.9), Vector3(0.80, 0.82, 0.78), Vector3.ONE][k])
+		m.set_shader_parameter("seda", [0.62, 0.25, 0.75, 0.6][k])
+		m.set_shader_parameter("barva", [Vector3(0.82, 0.78, 0.72), Vector3(1.0, 0.95, 0.9), Vector3(0.80, 0.82, 0.78), Vector3.ONE][k])
 		m.set_shader_parameter("briza", k == 3)
 		m.set_shader_parameter("snowy", 1.0 if w.winter > 0.5 else 0.0)
 		m.set_shader_parameter("konec", KMENU)

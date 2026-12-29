@@ -337,6 +337,17 @@ func _jizda(S: Vector2, _C: Vector2) -> void:
 		var k := v * 3.6
 		_tx(Vector2(60, S.y - 186), "Za člunem %d m   ·   %s" % [int(r.L), "rychlost vyhovuje" if k > 3.5 and k < 14.0 else ("příliš pomalu" if k <= 3.5 else "příliš rychle")], 26, Style.INK)
 		_hloubka(Vector2(S.x - 220, S.y * 0.40), S.y * 0.30)
+	elif not r.u_brehu and r.pristav.is_finite():
+		var d := r.pristav - r.clun.global_position
+		_smer(S, d, "Přístupný břeh  %s" % r._m(Vector2(d.x, d.z).length()))
+
+## Šipka vpravo nahoře ukazuje, na kterou stranu cíl leží
+func _smer(S: Vector2, d: Vector3, t: String) -> void:
+	var u := wrapf(atan2(d.x, -d.z) - r.yaw, -PI, PI)
+	var o := Vector2(S.x - 130, 120)
+	var f := Vector2(sin(u), -cos(u))
+	draw_colored_polygon(PackedVector2Array([o + f * 26.0, o - f * 14.0 + f.orthogonal() * 15.0, o - f * 6.0, o - f * 14.0 - f.orthogonal() * 15.0]), Color(Style.INK, 0.92))
+	_tx(o + Vector2(0, 62), t, 28, Style.INK, 1)
 
 ## Pobyt na břehu: dech a cesta zpět ke člunu
 func _breh(S: Vector2, C: Vector2) -> void:
@@ -347,12 +358,7 @@ func _breh(S: Vector2, C: Vector2) -> void:
 	var d := r.clun.global_position - c.p
 	var m := r.od_clunu()
 	if m < 6.0: return
-	# šipka ukazuje, na kterou stranu je člun
-	var u := wrapf(atan2(d.x, -d.z) - r.yaw, -PI, PI)
-	var o := Vector2(S.x - 110, 120)
-	var f := Vector2(sin(u), -cos(u))
-	draw_colored_polygon(PackedVector2Array([o + f * 26.0, o - f * 14.0 + f.orthogonal() * 15.0, o - f * 6.0, o - f * 14.0 - f.orthogonal() * 15.0]), Color(Style.INK, 0.92))
-	_tx(o + Vector2(0, 62), "Člun  %s" % r._m(m), 28, Style.INK, 1)
+	_smer(S, d, "Člun  %s" % r._m(m))
 
 ## Lov: pozornost zvěře, směr větru a zranění
 func _lov(S: Vector2, C: Vector2) -> void:
