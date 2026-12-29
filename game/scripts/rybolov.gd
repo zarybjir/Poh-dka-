@@ -125,6 +125,7 @@ func sance(l: Dictionary) -> Dictionary:
 	if float(l.dno) < 0.4: return o
 	var vid: float = Vybava.vlasec().vid * [0.55, 1.0, 0.25][doba]
 	var opat := 1.0 - 0.45 * vid
+	var vab := Vybava.konec("vabeni")
 	var at := Vector2(l.x, l.z)
 	var R := 26.0
 	for s: Dictionary in hejna(l.x, l.z, R):
@@ -139,12 +140,13 @@ func sance(l: Dictionary) -> Dictionary:
 		var k := chut(id, l) * _misto(id, l.dno, pov) * float(Ryby.DB[id].vz)
 		if k > 0.004: o.l.append([k * 0.021, id, {}])
 	for e: Array in o.l:
-		e[0] *= opat * pocasi * float(l.get("trp", 1.0))
+		e[0] *= opat * pocasi * vab * float(l.get("trp", 1.0))
 		o.sum += e[0]
-	if o.sum > 0.16: # víc ryb u nástrahy nezkrátí čekání donekonečna
-		var f: float = 0.16 / o.sum
+	var mez := 0.16 * vab
+	if o.sum > mez: # víc ryb u nástrahy nezkrátí čekání donekonečna
+		var f: float = mez / o.sum
 		for e: Array in o.l: e[0] *= f
-		o.sum = 0.16
+		o.sum = mez
 	return o
 
 ## Ryba, která vezme nástrahu; prázdné, když zatím nic
@@ -192,6 +194,7 @@ class Boj extends RefCounted:
 	var T := 0.0             # napětí v kg
 	var brzda := 0.5         # nastavení brzdy 0..1
 	var stam := 1.0
+	var drzi := 1.0          # jak snadno se háček uvolní, lepší háčky méně
 	var hak := 1.0           # jak dobře háček drží
 	var poskoz := 0.0        # namáhání vlasce
 	var F0 := 1.0            # největší tah ryby v kg
@@ -223,6 +226,7 @@ class Boj extends RefCounted:
 		L = maxf(delka, 0.5)
 		L0 = L
 		hak = kvalita
+		drzi = Vybava.konec("hacek")
 		F0 = Ryby.tah(r.druh, r.kg)
 		vm = 1.1 + 0.95 * float(d.sila) * pow(float(r.kg), 0.17)
 		if r.legenda != "": F0 *= 1.08
@@ -332,7 +336,7 @@ class Boj extends RefCounted:
 			p += Vector3(v.x, 0, v.z) * dt
 			p.y = hlad
 			# při skoku se napnutým vlascem háček snadno vytrhne
-			if T > 0.35 * F0 and float(i.prut.y) > -0.25: hak -= dt * 0.32
+			if T > 0.35 * F0 and float(i.prut.y) > -0.25: hak -= drzi * dt * 0.32
 			if vys <= 0.0 and _vy < 0.0:
 				skok = 0.0
 				vys = 0.0
@@ -370,7 +374,7 @@ class Boj extends RefCounted:
 		# únava
 		var prace := clampf(T / F0, 0.0, 1.6)
 		var vydrz := 15.0 * float(d.vyt) * pow(float(r.kg), 0.36)
-		if prace > 0.12: stam -= dt / vydrz * (0.25 + 1.1 * prace) * (1.0 + 0.45 * clampf(tlak, 0.0, 1.0)) * (1.25 if faze in ["vypad", "tah"] else 1.0)
+		if prace > 0.12: stam -= dt / vydrz * (0.25 + 1.1 * prace) * (1.0 + 0.45 * float(Vybava.prut().paka) * clampf(tlak, 0.0, 1.0)) * (1.25 if faze in ["vypad", "tah"] else 1.0)
 		else: stam += dt * 0.022
 		if hloub > 50.0 and v.y > 0.1: stam -= v.y * dt / 110.0 # změna tlaku rybu z hloubky unaví
 		stam = clampf(stam, 0.0, 1.0)
@@ -387,7 +391,7 @@ class Boj extends RefCounted:
 
 	func _vlasec(dt: float, i: Dictionary, kg: float, zub: float) -> void:
 		var x := T / kg
-		if x > 0.92: poskoz += (x - 0.86) * dt * 2.4
+		if x > 0.92: poskoz += (x - 0.86) * dt * 2.4 * float(Vybava.navijak().chod)
 		else: poskoz = maxf(poskoz - dt * 0.03, 0.0)
 		if x > 1.55 or poskoz > 1.0 or T > float(Vybava.prut().zat) * 1.7:
 			udalosti.append("praskl")
@@ -398,9 +402,9 @@ class Boj extends RefCounted:
 		# povolený vlasec nechá háček vypadnout
 		if T < minf(0.05 * F0, 0.12) and skok <= 0.0 and not uvizla:
 			volno += dt
-			if volno > 1.1: hak -= dt * 0.09
+			if volno > 1.1: hak -= drzi * dt * 0.09
 		elif not uvizla: volno = 0.0
-		if T > F0 * 1.6: hak -= dt * 0.04 * minf(T / F0 - 1.6, 1.5)
+		if T > F0 * 1.6: hak -= drzi * dt * 0.04 * minf(T / F0 - 1.6, 1.5)
 		if hak <= 0.0: udalosti.append("vypadla")
 
 	## Ryba u člunu, kterou jde podebrat
@@ -412,7 +416,7 @@ class Boj extends RefCounted:
 		if stam < 0.22 + 0.06 * vel or ry.rng.randf() < 0.45 * vel * (1.0 - stam): return true
 		faze = "vypad"
 		ft = 1.6
-		hak -= 0.12
+		hak -= drzi * 0.12
 		stam = minf(stam + 0.08, 1.0)
 		udalosti.append("vypad")
 		return false

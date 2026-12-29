@@ -109,6 +109,7 @@ static func rybareni(m: Menu) -> void:
 		Game.store()
 		m.app.start(c), 42)
 	m._btn(v, "Výbava", func() -> void: m.app.go("ryb_vybava"), 38)
+	m._btn(v, "Dílna", func() -> void: m.app.go("ryb_dilna"), 38)
 	m._btn(v, "Atlas ryb    %d / %d" % [(Vybava.st().atlas as Dictionary).size(), Ryby.DB.size()], func() -> void: m.app.go("ryb_atlas"), 38)
 	m._btn(v, "Úkoly a výjimečné ryby    %d / %d" % [Vybava.UKOLY.filter(func(u: Dictionary) -> bool: return Vybava.hotovo(u)).size(), Vybava.UKOLY.size()], func() -> void: m.app.go("ryb_ukoly"), 38)
 	v.add_child(m._gap(14))
@@ -194,6 +195,7 @@ static func vybava(m: Menu, drz := "") -> void:
 		b.focus_entered.connect(func() -> void:
 			_cisti(info)
 			_text(info, x.n, 54, Style.INK, 600)
+			if x.has("t"): _text(info, x.t, 30, Style.INK, 400)
 			for i in (x.st as Array).size(): _text(info, ("●  " if i <= l else "○  ") + str(x.st[i]) + ("" if i <= l else "   ·   úroveň %d   ·   %s kreditů" % [x.ur[i - 1], Style.num(x.ceny[i - 1])]), 30, Style.INK if i <= l else Style.DIM))
 		b.pressed.connect(func() -> void:
 			if l >= mx or u < ur or Game.save.credits < cena:
@@ -224,7 +226,9 @@ static func _polozka(m: Menu, v: Container, t: String, vpravo: String, col: Colo
 	l.offset_left = -24
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.focus_entered.connect(func() -> void: l.add_theme_color_override("font_color", Color(0.05, 0.06, 0.07)))
-	b.focus_exited.connect(func() -> void: l.add_theme_color_override("font_color", col))
+	l.set_meta("col", col)
+	b.set_meta("vpravo", l)
+	b.focus_exited.connect(func() -> void: l.add_theme_color_override("font_color", l.get_meta("col")))
 	return b
 
 static func _do_hry(m: Menu) -> void:
@@ -236,16 +240,16 @@ static func _vec(info: VBoxContainer, k: String, id: String) -> void:
 	var s := Vybava.st()
 	match k:
 		"prut":
-			var x: Dictionary = Vybava.PRUTY[id]
+			var x: Dictionary = Vybava._s_dily("prut", id, Vybava.PRUTY)
 			_text(info, x.n, 54, Style.INK, 600)
 			_text(info, x.t, 30, Style.INK, 400)
-			_text(info, "Nosnost %d kg   ·   dohoz %d m   ·   nástrahy %d až %d g" % [x.zat, x.hod, x.gr[0], x.gr[1]], 28, Style.DIM)
+			_text(info, "Nosnost %s kg   ·   dohoz %d m   ·   nástrahy %d až %d g" % [_carka(x.zat), x.hod, x.gr[0], x.gr[1]], 28, Style.DIM)
 			_text(info, "Způsoby lovu: " + ", ".join((x.tech as Array).map(func(t: String) -> String: return Vybava.TECH[t][0].to_lower())), 28, Style.ACC)
 		"navijak":
-			var x: Dictionary = Vybava.NAVIJAKY[id]
+			var x: Dictionary = Vybava._s_dily("navijak", id, Vybava.NAVIJAKY)
 			_text(info, x.n, 54, Style.INK, 600)
 			_text(info, x.t, 30, Style.INK, 400)
-			_text(info, "Brzda do %d kg   ·   navíjení %s m/s   ·   %d m na cívce" % [x.brzda, _carka(x.v), x.m], 28, Style.DIM)
+			_text(info, "Brzda do %s kg   ·   navíjení %s m/s   ·   %d m na cívce" % [_carka(x.brzda), _carka(x.v, 2), x.m], 28, Style.DIM)
 		"vlasec":
 			var x: Dictionary = Vybava.VLASCE[id]
 			_text(info, x.n, 54, Style.INK, 600)
@@ -260,8 +264,101 @@ static func _vec(info: VBoxContainer, k: String, id: String) -> void:
 			_text(info, "Váha %d g   ·   %s" % [x.g, "plave" if x.kl <= 0.0 else "klesá %s m/s" % _carka(x.kl)] + ("   ·   vede se v hloubce %s m" % _carka(x.hl) if x.has("hl") else ""), 28, Style.DIM)
 			_text(info, "Způsoby lovu: " + ", ".join((x.tech as Array).map(func(t: String) -> String: return Vybava.TECH[t][0].to_lower())), 28, Style.ACC)
 			if Vybava.techniky(s.prut, id).is_empty(): _text(info, "S prutem „%s“ ji nejde použít." % Vybava.prut().n, 28, Style.RED)
+	if k in ["prut", "navijak"] and Vybava.ma(id): _text(info, "Vylepšení v dílně: %d z %d   ·   ulovených ryb: %d" % [Vybava.stupne(k, id), (Vybava.DILY[k] as Dictionary).size() * 3, Vybava.uziti(id)], 28, Style.GRN)
 	_text(info, "Sestava teď: %s, %s, %s" % [Vybava.prut().n, Vybava.navijak().n, Vybava.vlasec().n], 26, Color(Style.INK, 0.7), 400)
 	_text(info, "Největší bezpečný tah %s kg" % _carka(minf(Vybava.nosnost(), 99.0)), 26, Color(Style.INK, 0.7), 400)
+
+# ---------- dílna ----------
+const VLASTNOST := {zat = ["Nosnost", " kg", 1], hod = ["Dohoz", " m", 0], brzda = ["Brzda do", " kg", 1], v = ["Navíjení", " m/s", 2], m = ["Vlasec na cívce", " m", 0]}
+const PODIL := {cit = "Čas na zásek", paka = "Účinek klopení prutu", chod = "Namáhání vlasce", drzi = "Uvolňování háčku", vid = "Viditelnost vlasce", vab = "Četnost záběrů"}
+
+static func dilna(m: Menu, drz := "") -> void:
+	for c in m.get_children(): c.queue_free()
+	m.first = null
+	if m.app.sim: m._dim(0.55)
+	m._shade(1050)
+	m._title("Dílna")
+	m._credits_badge()
+	var v := _seznam(m, 190, 860, 880)
+	var info := _panel(m, 1010, 190, 820)
+	var s := Vybava.st()
+	var obn: Array[Callable] = [] # po výměně prutu se řádky přepíšou na místě
+	for sk: Array in [["prut", "Prut", Vybava.PRUTY], ["navijak", "Naviják", Vybava.NAVIJAKY]]:
+		var k: String = sk[0]
+		v.add_child(m._ind(Style.label(sk[1], 30, Style.ACC, 600)))
+		var l: Array = (sk[2] as Dictionary).keys().filter(func(id: String) -> bool: return Vybava.ma(id))
+		var b := m._opt(v, "Vybraný", func() -> String: return sk[2][s[k]].n, func(d: int) -> void:
+			if l.size() < 2: return
+			s[k] = l[posmod(l.find(s[k]) + d, l.size())]
+			Vybava.srovnej()
+			Game.store()
+			_do_hry(m)
+			for f in obn: f.call()
+			_vec(info, k, s[k]))
+		b.focus_entered.connect(func() -> void: _vec(info, k, s[k]))
+		if m.first == null: m.first = b
+		for d: String in Vybava.DILY[k]: obn.append(_dil(m, v, info, k, d, drz))
+	v.add_child(m._ind(Style.label("Koncová výbava, společná pro všechny pruty", 30, Style.ACC, 600)))
+	for d: String in Vybava.DILY.konec: _dil(m, v, info, "konec", d, drz)
+	m._hint(["accept", "Vylepšit", "back", "Zpět"])
+	m._rings()
+	if m.first: m.first.grab_focus.call_deferred()
+
+## Řádek jednoho dílu; vrací funkci, která ho přepíše podle právě vybraného prutu nebo navijáku
+static func _dil(m: Menu, v: Container, info: VBoxContainer, sk: String, d: String, drz: String) -> Callable:
+	var id := func() -> String: return "konec" if sk == "konec" else str(Vybava.st()[sk])
+	var b := _polozka(m, v, "", "", Style.INK)
+	var ref := func() -> void:
+		var q: Dictionary = Vybava.DILY[sk][d]
+		var n := Vybava.dalsi(sk, id.call(), d)
+		var pr := Vybava.brani(sk, id.call(), d)
+		var l: Label = b.get_meta("vpravo")
+		b.text = "%s: %s" % [q.n, str(q.st[Vybava.stupen(sk, id.call(), d)]).to_lower()]
+		l.text = "nejvyšší"
+		match pr:
+			"uroven": l.text = "úroveň %d" % n.ur
+			"ryby": l.text = "ryby %d / %d" % [Vybava.uziti(id.call()), n.ryb]
+			"", "kredity": l.text = Style.num(n.cena)
+		l.set_meta("col", Style.GRN if pr == "nejvyssi" else (Style.ACC if pr == "" else Style.DIM))
+		if not b.has_focus(): l.add_theme_color_override("font_color", l.get_meta("col"))
+	ref.call()
+	b.focus_entered.connect(func() -> void: _dil_info(info, sk, id.call(), d))
+	b.pressed.connect(func() -> void:
+		if not Vybava.vylepsit(sk, id.call(), d):
+			Sfx.play("ui_error")
+			return
+		Sfx.play("unlock")
+		_do_hry(m)
+		dilna(m, sk + d))
+	if drz == sk + d: m.first = b
+	return ref
+
+static func _hodnota(sk: String, id: String, q: Dictionary, l: int) -> String:
+	var k: float = q.k[l]
+	if VLASTNOST.has(q.v):
+		var z: Array = VLASTNOST[q.v]
+		return _carka(float((Vybava.PRUTY if sk == "prut" else Vybava.NAVIJAKY)[id][q.v]) * k, z[2]) + str(z[1])
+	return "%d %%" % roundi(k * 100.0)
+
+static func _dil_info(info: VBoxContainer, sk: String, id: String, d: String) -> void:
+	_cisti(info)
+	var q: Dictionary = Vybava.DILY[sk][d]
+	var l := Vybava.stupen(sk, id, d)
+	var n := Vybava.dalsi(sk, id, d)
+	_text(info, q.n, 54, Style.INK, 600)
+	_text(info, q.t, 30, Style.INK, 400)
+	_text(info, VLASTNOST[q.v][0] if VLASTNOST.has(q.v) else PODIL[q.v], 30, Style.ACC)
+	for i in 4: _text(info, "%s  %s   ·   %s" % ["●" if i <= l else "○", q.st[i], _hodnota(sk, id, q, i)], 30, Style.GRN if i == l else (Style.INK if i < l or i == l + 1 else Style.DIM))
+	if n.is_empty():
+		_text(info, "Nejvyšší stupeň", 28, Style.GRN)
+		return
+	var u := Vybava.uroven()
+	_text(info, "Další stupeň: %s kreditů" % Style.num(n.cena), 28, Style.INK if Game.save.credits >= int(n.cena) else Style.RED)
+	if u < int(n.ur): _text(info, "Potřebná úroveň rybáře: %d, teď %d" % [n.ur, u], 28, Style.RED)
+	if int(n.ryb) > 0:
+		var ma := Vybava.uziti(id)
+		_text(info, "Ryby ulovené s %s: %d z %d" % ["tímto prutem" if sk == "prut" else "tímto navijákem", mini(ma, n.ryb), n.ryb], 28, Style.GRN if ma >= int(n.ryb) else Style.RED)
+		_pruh(info, float(ma) / float(n.ryb))
 
 # ---------- atlas ----------
 static func atlas(m: Menu) -> void:

@@ -721,6 +721,7 @@ var _pi := 0
 # ---------- rybaření ----------
 func _rybareni() -> void: MenuRyby.rybareni(self)
 func _ryb_vybava() -> void: MenuRyby.vybava(self)
+func _ryb_dilna() -> void: MenuRyby.dilna(self)
 func _ryb_atlas() -> void: MenuRyby.atlas(self)
 func _ryb_ukoly() -> void: MenuRyby.ukoly(self)
 
@@ -1001,6 +1002,7 @@ func _pause() -> void:
 	if app.sim.cfg.has("battle") or Game.duo: _btn(v, "Ovladače hráčů", func() -> void: app.go("lobby"), 42)
 	if app.sim.rybar and app.sim.rybar.active:
 		_btn(v, "Rybářská výbava", func() -> void: app.go("ryb_vybava"), 42)
+		_btn(v, "Dílna", func() -> void: app.go("ryb_dilna"), 42)
 		_btn(v, "Atlas ryb", func() -> void: app.go("ryb_atlas"), 42)
 		_btn(v, "Úkoly a výjimečné ryby", func() -> void: app.go("ryb_ukoly"), 42)
 	else: _btn(v, "Záznam letu", func() -> void: app.open_replay("pause"), 42)

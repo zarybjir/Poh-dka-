@@ -180,6 +180,31 @@ func _ready() -> void:
 				print("rybář ", r.stav, " po ", t, " ", r.ryba)
 				await _shot(a, n)
 				n += 1
+			"film": # film:druh:kg:časy oddělené +:ven|clun: průběh úlovku v rukou, záporný čas = po puštění
+				var r: Rybar = app.sim.rybar
+				r.ryba = {druh = c[1], kg = float(c[2]), legenda = "", h = 6.0}
+				r.boj = Rybolov.Boj.new()
+				r.p = r.clun.global_position
+				r._rm = r._ryby.get(c[1])
+				if r._rm == null: r._rm = r._model_ryby(c[1])
+				r._chycena()
+				var t := 0.0
+				var od := 0.0
+				for cs: String in c[3].split("+"):
+					var cil := absf(float(cs))
+					if cs.begins_with("-") and od == 0.0:
+						od = t
+						r._pustit(c[4] == "ven")
+					while t - od < cil:
+						t += 1.0 / 60.0
+						r._t += 1.0 / 60.0
+						if od > 0.0:
+							r._od_t += 1.0 / 60.0
+						r.render(1.0 / 60.0)
+					for i in 2: await get_tree().process_frame
+					await _shot(a, n)
+					n += 1
+				r._odlozeno()
 			"chyt": # chyt:druh:kg: rovnou karta úlovku
 				var r: Rybar = app.sim.rybar
 				r.ryba = {druh = c[1], kg = float(c[2]), legenda = "", h = 6.0}

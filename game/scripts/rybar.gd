@@ -51,6 +51,14 @@ var _drz := {}
 var _prechod := 0.0
 var _trh := 0.0
 var _ruce_ryba: Node3D
+var _ruka_l: Node3D
+var _ruka_p: Node3D
+var _od := ""            # odložení ulovené ryby: "ven" do vody, "clun" do člunu
+var _od_t := 0.0
+var _od_z := Transform3D.IDENTITY
+var _od_voda := false
+var _skub := 0.0         # čas od posledního cuknutí ryby v rukou
+var _skub_za := 4.0
 var _celovka: SpotLight3D
 var _okoli_t := 0.0
 var okoli: Array = []   # hejna pod člunem pro echolot
@@ -98,7 +106,13 @@ func setup(s: Sim) -> void:
 	hud.setup(self)
 	hud.visible = false
 	_ruce_ryba = udice._model("ruce_ryba", self)
-	if _ruce_ryba: _ruce_ryba.visible = false
+	if _ruce_ryba:
+		_ruce_ryba.visible = false
+		# stejný povrch jako ruce na prutu, textury jsou v balíčku jen jednou
+		var vz: MeshInstance3D = udice._ruce.find_children("*", "MeshInstance3D", true, false)[0]
+		for mi: MeshInstance3D in _ruce_ryba.find_children("*", "MeshInstance3D", true, false): mi.set_surface_override_material(0, vz.get_surface_override_material(0))
+		_ruka_l = _ruce_ryba.find_child("Leva", true, false)
+		_ruka_p = _ruce_ryba.find_child("Prava", true, false)
 	for l: Dictionary in Dno.seznam(w.region.id):
 		for id in Ryby.druhy(w.region.id, l): if not _ryby.has(id): _ryby[id] = _model_ryby(id)
 	for l: Dictionary in Ryby.LEGENDY: if l.r == w.region.id and not _ryby.has(l.d): _ryby[l.d] = _model_ryby(l.d)
@@ -117,7 +131,23 @@ func _model_ryby(id: String) -> Node3D:
 		mi.material_override = m
 		mi.extra_cull_margin = 1.0
 	n.set_meta("mat", m)
+	n.set_meta("bricho", _bricho(x))
 	return n
+
+## Spodní obrys těla bez ploutví po dvacetinách délky od hlavy, aby ruce seděly na rybě a neprocházely jí
+static func _bricho(x: Node3D) -> PackedFloat32Array:
+	var o := PackedFloat32Array()
+	o.resize(21)
+	for mi: MeshInstance3D in x.find_children("*", "MeshInstance3D", true, false):
+		for k in mi.mesh.get_surface_count():
+			var q := mi.mesh.surface_get_arrays(k)
+			var P: PackedVector3Array = q[Mesh.ARRAY_VERTEX]
+			var C: PackedColorArray = q[Mesh.ARRAY_COLOR] if q[Mesh.ARRAY_COLOR] != null else PackedColorArray()
+			for i in P.size():
+				if i < C.size() and C[i].g > 0.3: continue
+				var j := clampi(roundi((P[i].z + 0.5) * 20.0), 0, 20)
+				o[j] = minf(o[j], P[i].y)
+	return o
 
 static func material_ryby(id: String, world: World) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
@@ -254,6 +284,7 @@ func _stav(s: String) -> void:
 	hud.zmena()
 
 func _uklid() -> void:
+	_od = ""
 	vlaci = false
 	boj = null
 	ryba = {}
@@ -469,7 +500,10 @@ func step(dt: float) -> void:
 		"boj": _boj(dt)
 		"jizda": if vlaci: _vlaci(dt)
 		"ulovek":
-			if _t > 0.6:
+			if _od != "":
+				_od_t += dt
+				if _od_t > (1.25 if _od == "ven" else 0.55): _odlozeno()
+			elif _t > 1.0:
 				if _in.get("a", false): _pustit(true)
 				elif _in.get("xb", false) and int(Ryby.DB[ulovek.druh].c) > 0: _pustit(false)
 
@@ -756,16 +790,26 @@ func _chycena() -> void:
 	elif ulovek.zapis.novy or ulovek.zapis.rekord: Sfx.play("unlock")
 	else: Sfx.play("ring_pass" if Sfx.idx.has("ring_pass") else "ui_accept", -4.0)
 	for u: Dictionary in ulovek.zapis.ukoly: sim.get_tree().create_timer(1.0, false).timeout.connect(func() -> void: Sfx.play("medal_silver", -4.0))
+	_od = ""
+	_skub = 9.0
+	_skub_za = 3.0
 	_stav("ulovek")
 
 func _pustit(ven: bool) -> void:
 	var o := Vybava.nalozit(ulovek.druh, ulovek.kg, ven)
 	if ven:
-		Sfx.play("splouch_ryba", -2.0)
-		kruh(clun.global_position + Vector3(sin(yaw), 0, -cos(yaw)) * 2.0, 1.2)
 		hud.zprava("Ryba plave zpět   +%d zkušeností" % o.xp, Style.GRN, 2.6)
 	else: hud.zprava("+%s kreditů" % Style.num(o.kr), Style.ACC, 2.6)
 	for u: Dictionary in o.ukoly: hud.zprava("Úkol splněn: %s   +%s kreditů" % [u.n, Style.num(u.kr)], Style.GRN, 4.0)
+	_od = "ven" if ven else "clun"
+	_od_t = 0.0
+	_od_voda = false
+	if _rm: _od_z = _rm.global_transform
+	hud.zmena()
+
+## Ryba je pryč z rukou, rybář bere prut
+func _odlozeno() -> void:
+	_od = ""
 	if _rm: _rm.visible = false
 	_rm = null
 	if _ruce_ryba: _ruce_ryba.visible = false
@@ -1003,7 +1047,8 @@ func _ryba_obraz(dt: float, oci: Vector3, sy: float) -> void:
 	if _rm == null: return
 	var m: ShaderMaterial = _rm.get_meta("mat") if _rm.has_meta("mat") else null
 	var cm := Ryby.delka(ryba.druh, ryba.kg) * 0.01
-	_q0 += dt * (4.0 + 9.0 * (boj.v.length() / maxf(boj.vm, 0.1) if boj else 0.2))
+	if boj: _q0 += dt * (4.0 + 9.0 * boj.v.length() / maxf(boj.vm, 0.1))
+	elif cm > 1.25: _q0 += dt * 3.0
 	if m:
 		m.set_shader_parameter("plav", _q0)
 		m.set_shader_parameter("rozkmit", 0.12 if boj == null else 0.16)
@@ -1030,33 +1075,115 @@ func _ryba_obraz(dt: float, oci: Vector3, sy: float) -> void:
 		if not nad and h < 0.35 and randf() < dt * 5.0: kruh(Vector3(boj.p.x, 0, boj.p.z), 0.5)
 		return
 	if stav == "ulovek":
-		_pod_ryba(false)
-		var yb := Basis(Vector3.UP, -sy)
-		var velka := cm > 1.25
-		var at := oci + yb * Vector3(0.0, -0.22 - 0.05 * cm, -(0.48 + 0.42 * cm))
-		var nat := sin(_t * 0.7) * 0.18
-		var bb := yb * Basis(Vector3.UP, PI * (-0.5 if _oko(ryba.druh) > 0.0 else 0.5) + nat) * Basis(Vector3.RIGHT, 0.10) * Basis(Vector3.FORWARD, 0.18 * sin(_t * 0.5))
-		if velka:
-			# velká ryba zůstává ve vodě u boku člunu, na opačné straně než zakotvený letoun
-			var st := -1.0
-			var kl := clun.global_transform.affine_inverse() * a.global_position
-			if kl.length() < 15.0 and kl.x < 0.0: st = 1.0
-			var cy := Basis(Vector3.UP, -clun.kurz)
-			var q := clun.global_position + cy * Vector3(st * (1.18 + 0.08 * cm), 0, -0.35)
-			at = Vector3(q.x, clun.hlad + 0.03 * cm + sin(_t * 1.3) * 0.02, q.z)
-			bb = cy * Basis(Vector3.UP, 0.05 * sin(_t * 0.4)) * (Basis(Vector3.BACK, _oko(ryba.druh) * PI * 0.5) if _oko(ryba.druh) != 0.0 else Basis(Vector3.FORWARD, st * 0.95))
-			var kk := 1.0 - exp(-dt * 3.0)
-			yaw = lerp_angle(yaw, clun.kurz + st * 1.12 + 0.26, kk) # kartička úlovku je vpravo, ryba vlevo
-			sklon = lerpf(sklon, -0.60, kk)
-		else: sklon = lerpf(sklon, 0.03, 1.0 - exp(-dt * 3.0)) # konce rukávů zůstanou pod okrajem obrazu
-		_rm.visible = true
-		_rm.global_transform = Transform3D(bb.scaled(Vector3.ONE * cm), at)
-		if m: m.set_shader_parameter("rozkmit", 0.05 * exp(-fmod(_t, 4.0) * 2.0) + 0.004)
-		if _ruce_ryba:
-			_ruce_ryba.visible = not velka and cm > 0.22
-			_ruce_ryba.global_transform = Transform3D(yb, at)
+		if cm > 1.25: _u_boku(dt, m, cm)
+		else: _v_rukou(dt, oci, sy, m, cm)
 		return
 	_rm.visible = false
+
+## Velká ryba zůstává ve vodě u boku člunu, na opačné straně než zakotvený letoun
+func _u_boku(dt: float, m: ShaderMaterial, cm: float) -> void:
+	if _ruce_ryba: _ruce_ryba.visible = false
+	if _od != "":
+		# puštěná ryba se odrazí ocasem a zmizí v hloubce
+		if not _od_voda:
+			_od_voda = true
+			Sfx.play("splouch_velky", -3.0)
+			_cakl(_od_z.origin, 0.8)
+			kruh(_od_z.origin, 1.6)
+		_rm.visible = _od == "ven" and _od_t < 1.15
+		_q0 += dt * 9.0
+		if m: m.set_shader_parameter("rozkmit", 0.14)
+		var vpr := -_od_z.basis.z.normalized()
+		_rm.global_transform = Transform3D(_od_z.basis, _od_z.origin + vpr * (0.4 * _od_t + 1.5 * _od_t * _od_t) - Vector3.UP * (0.15 + 0.9 * _od_t * _od_t))
+		_pod_ryba(true)
+		return
+	_pod_ryba(false)
+	var st := -1.0
+	var kl := clun.global_transform.affine_inverse() * a.global_position
+	if kl.length() < 15.0 and kl.x < 0.0: st = 1.0
+	var cy := Basis(Vector3.UP, -clun.kurz)
+	var q := clun.global_position + cy * Vector3(st * (1.18 + 0.08 * cm), 0, -0.35)
+	var ok := _oko(ryba.druh)
+	var bb := cy * Basis(Vector3.UP, 0.05 * sin(_t * 0.4)) * (Basis(Vector3.BACK, ok * PI * 0.5) if ok != 0.0 else Basis(Vector3.FORWARD, st * 0.95))
+	var kk := 1.0 - exp(-dt * 3.0)
+	yaw = lerp_angle(yaw, clun.kurz + st * 1.12 + 0.26, kk) # kartička úlovku je vpravo, ryba vlevo
+	sklon = lerpf(sklon, -0.60, kk)
+	_rm.visible = true
+	_rm.global_transform = Transform3D(bb.scaled(Vector3.ONE * cm), Vector3(q.x, clun.hlad + 0.03 * cm + sin(_t * 1.3) * 0.02, q.z))
+	if m: m.set_shader_parameter("rozkmit", 0.012 + 0.05 * _cuknuti(dt))
+
+## Síla cuknutí 0..1: rychle naskočí, pomalu odezní, další přijde za pár sekund
+func _cuknuti(dt: float) -> float:
+	_skub += dt
+	if _skub > _skub_za:
+		_skub = 0.0
+		_skub_za = randf_range(3.5, 7.5)
+		Game.rumble(0.12, 0.0, 0.12)
+	return (1.0 - exp(-_skub * 22.0)) * exp(-_skub * 3.4)
+
+## Ryba v rukou. Ruce i ryba mají společný pohyb a dlaně drží na obrysu těla, i když se ryba prohne.
+func _v_rukou(dt: float, oci: Vector3, sy: float, m: ShaderMaterial, cm: float) -> void:
+	_pod_ryba(false)
+	var yb := Basis(Vector3.UP, -sy)
+	var jedna := cm < 0.34 # malá ryba leží na jedné dlani
+	var cuk := _cuknuti(dt) if _od == "" else 0.7
+	_q0 += dt * (2.0 + 17.0 * cuk)
+	var rozkmit := 0.006 + 0.07 * cuk + 0.05 * exp(-_t * 1.6)
+	if m: m.set_shader_parameter("rozkmit", rozkmit)
+	# zvednutí z podběráku: zdola do výšky očí, na konci zpomalí
+	var k := 1.0 - pow(1.0 - clampf((_t - 0.12) / 0.95, 0.0, 1.0), 3.0)
+	var at := Vector3(0.05 if jedna else 0.0, -0.155 - 0.03 * cm, -(0.50 + 0.42 * cm))
+	at += Vector3(0.0, -0.62, 0.10) * (1.0 - k)
+	at.y += 0.005 * sin(_t * 1.5) + 0.010 * cuk * sin(_q0 * 1.3)
+	var hybat := smoothstep(0.8, 2.0, _t)
+	var nat := 0.11 * sin((_t - 0.8) * 0.6) * hybat
+	var nakl := 0.35 * (1.0 - k) + 0.03 * sin(_t * 0.9) * hybat + 0.05 * cuk * sin(_q0)
+	var pryc := 0.0
+	if _od != "":
+		pryc = smoothstep(0.0, 0.42 if _od == "ven" else 0.5, _od_t)
+		at += Vector3(0.0, -0.16, -0.10) * pryc if _od == "ven" else Vector3(0.12, -0.70, 0.10) * pryc
+	var g := Transform3D(yb * Basis(Vector3.UP, nat) * Basis(Vector3.BACK, nakl), oci + yb * at)
+	var hlava := -1.0 if _oko(ryba.druh) > 0.0 else 1.0 # 1 = hlavou doleva
+	var rb := g.basis * Basis(Vector3.UP, hlava * PI * 0.5) * Basis(Vector3.RIGHT, 0.05)
+	var F := Transform3D(rb.scaled(Vector3.ONE * cm), g.origin)
+	if _od == "": sklon = lerpf(sklon, 0.03, 1.0 - exp(-dt * 3.0))
+	else: sklon = lerpf(sklon, -0.30 if _od == "ven" else -0.05, 1.0 - exp(-dt * 4.0))
+	# ruce: pod tělem za hlavou a u ocasu
+	if _ruce_ryba and _ruka_l and _ruka_p:
+		_ruce_ryba.visible = _t > 0.1
+		_ruka_l.visible = not jedna
+		var dolu := Vector3.ZERO
+		if _od == "ven": dolu = Vector3.DOWN * 0.8 * smoothstep(0.45, 0.95, _od_t) # prázdné ruce zmizí z obrazu
+		if jedna: _dlan(_ruka_p, F, g.basis * Basis(Vector3.UP, 0.25), -0.04, rozkmit, cm, dolu)
+		else:
+			_dlan(_ruka_l, F, g.basis, -0.21 if hlava > 0.0 else 0.23, rozkmit, cm, dolu)
+			_dlan(_ruka_p, F, g.basis, 0.23 if hlava > 0.0 else -0.21, rozkmit, cm, dolu)
+	_rm.visible = _t > 0.1
+	if _od == "ven" and _od_t > 0.38:
+		# ryba sklouzne z rukou a obloukem do vody
+		var x := _od_t - 0.38
+		if not _od_voda and _od_z.origin.y + 0.5 * x - 4.9 * x * x < clun.hlad:
+			_od_voda = true
+			var c := _od_z.origin + yb * Vector3(0, 0, -1.9 * x)
+			c.y = clun.hlad
+			Sfx.play("splouch_ryba", -2.0)
+			_cakl(c, clampf(0.25 + 0.5 * cm, 0.25, 0.8))
+			kruh(c, 1.2)
+		if _od_voda: _rm.visible = false
+		var dop := smoothstep(0.0, 0.35, x)
+		var cil := yb * Basis(Vector3.RIGHT, -0.3)
+		F = Transform3D(Basis(_od_z.basis.get_rotation_quaternion().slerp(cil.get_rotation_quaternion(), dop)).scaled(Vector3.ONE * cm), _od_z.origin + yb * Vector3(0, 0, -1.9 * x) + Vector3.UP * (0.5 * x - 4.9 * x * x))
+	else: _od_z = F
+	_rm.global_transform = F
+
+## Dlaň pod břichem ryby v místě z (-0,5 hlava, 0,5 ocas); sleduje i prohnutí těla
+func _dlan(n: Node3D, F: Transform3D, b: Basis, z: float, rozkmit: float, cm: float, dolu: Vector3) -> void:
+	var o: PackedFloat32Array = _rm.get_meta("bricho", PackedFloat32Array())
+	var t := z + 0.5
+	var y := 0.0
+	if o.size() == 21: y = (o[clampi(floori(t * 20.0), 0, 20)] + o[clampi(ceili(t * 20.0), 0, 20)]) * 0.5
+	var bok := rozkmit * (0.08 + t * t) * sin(_q0 - t * 5.2)
+	n.global_transform = Transform3D(b, F * Vector3(bok, y, z) + b * Vector3(0, 0.014, 0) + dolu)
 
 ## Která strana platýse nese oči: 1 pravá, -1 levá, 0 běžná ryba
 static func _oko(d: String) -> float: return {"platys": 1.0, "halibut": 1.0, "platys_letni": -1.0}.get(d, 0.0)

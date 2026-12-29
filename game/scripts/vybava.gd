@@ -58,15 +58,38 @@ const CLUN := {
 	sonar = {n = "Echolot", st = ["Hloubka a ryby", "Navíc povaha dna", "Navíc druhy ryb"], ceny = [2200, 6500], ur = [3, 7]},
 	motor = {n = "Přívěsný motor", st = ["15 koní", "30 koní"], ceny = [3500], ur = [5]},
 	podberak = {n = "Podběrák", st = ["Malý", "Velký"], ceny = [1600], ur = [4]},
+	vezirek = {n = "Vezírek", st = ["Bez vezírku", "Síťový", "S okysličováním"], ceny = [900, 3800], ur = [2, 6], t = "Ryba zůstane čerstvá, za ponechanou je víc kreditů: o 15 % a o 35 %."},
 }
+## Vylepšení dílů. Pruty a navijáky je mají každý zvlášť, koncová výbava je společná. k = násobek vlastnosti ve stupních 0 až 3
+const DILY := {
+	prut = {
+		blank = {n = "Blank", v = "zat", k = [1.0, 1.12, 1.25, 1.40], st = ["Sklolaminát", "Kompozit", "Uhlíkové vlákno", "Vysokomodulový uhlík"], cena = 1.25, t = "Tělo prutu. Snese větší tah, než se zlomí."},
+		ocka = {n = "Očka", v = "hod", k = [1.0, 1.10, 1.20, 1.32], st = ["Ocelová", "S keramickou vložkou", "Karbid křemíku", "Titanová"], cena = 0.8, t = "Vlasec po nich klouže s menším třením, nához letí dál."},
+		spicka = {n = "Špička", v = "cit", k = [1.0, 1.12, 1.25, 1.40], st = ["Plná", "Citlivá", "Uhlíková", "Nanovlákno"], cena = 0.9, t = "Ukáže záběr dřív a na zásek zbývá víc času."},
+		rukojet = {n = "Rukojeť", v = "paka", k = [1.0, 1.12, 1.25, 1.40], st = ["Pěnová", "Korková", "Prodloužená", "S opěrkou"], cena = 0.7, t = "Lepší páka při souboji. Klopení prutu rybu víc unaví."},
+	},
+	navijak = {
+		brzda = {n = "Brzda", v = "brzda", k = [1.0, 1.15, 1.30, 1.50], st = ["Plstěná", "Teflonová", "Uhlíková", "Vícelamelová"], cena = 1.1, t = "Udrží větší tah, než začne povolovat vlasec."},
+		chod = {n = "Plynulost brzdy", v = "chod", k = [1.0, 0.84, 0.70, 0.55], st = ["Základní", "Jemný rozběh", "Utěsněná", "Bez trhnutí"], cena = 0.9, t = "Brzda povoluje bez trhnutí a vlasec se méně namáhá."},
+		prevod = {n = "Převod", v = "v", k = [1.0, 1.10, 1.20, 1.35], st = ["Základní", "Mosazný", "Rychlý", "Závodní"], cena = 1.0, t = "Navine víc vlasce na jedno otočení klikou."},
+		civka = {n = "Cívka", v = "m", k = [1.0, 1.20, 1.45, 1.75], st = ["Základní", "Hlubší", "Široká", "Velkoobjemová"], cena = 0.7, t = "Pojme víc vlasce pro ryby, které táhnou daleko."},
+	},
+	konec = {
+		hacek = {n = "Háčky", v = "drzi", k = [1.0, 0.80, 0.62, 0.45], st = ["Ocelové", "Chemicky ostřené", "Kované", "Kované s protihrotem"], ceny = [500, 1800, 5200], ur = [2, 6, 11], t = "Pevněji drží. Ryba se hůř vypne při skoku a na povoleném vlasci."},
+		navazec = {n = "Návazec", v = "vid", k = [1.0, 0.82, 0.70, 0.58], zub = [0.0, 0.25, 0.5, 0.8], st = ["Bez návazce", "Fluorokarbon", "Tvrzený fluorokarbon", "Titanové lanko"], ceny = [450, 1700, 4800], ur = [2, 5, 10], t = "Vlasec je u nástrahy méně vidět a odolá ostrým zubům."},
+		vabeni = {n = "Vábení", v = "vab", k = [1.0, 1.10, 1.20, 1.32], st = ["Bez vábení", "Krmná směs", "Aromatický olej", "Směs podle vody"], ceny = [400, 1500, 4500], ur = [1, 5, 9], t = "Ryby najdou nástrahu rychleji, čekání na záběr je kratší."},
+	},
+}
+const POTREBA_RYB := [0, 4, 12] # kolik ryb musí prut nebo naviják ulovit před dalším stupněm
 
 const POCATEK := {xp = 0, prut = "cestovni", navijak = "n2500", vlasec = "v020", nastraha = "zizala", technika = "plavana", hloubka = 2.0, brzda = 0.45, vlastni = ["cestovni", "n2500", "v020", "zizala", "kukurice", "trpytka"],
-	clun = {sonar = 0, motor = 0, podberak = 0}, atlas = {}, ukoly = {}, legendy = {}, denik = [], n = 0, kg = 0.0, pusteno = 0, vydelek = 0, rad = 0}
+	clun = {sonar = 0, motor = 0, podberak = 0, vezirek = 0}, dily = {}, uziti = {}, atlas = {}, ukoly = {}, legendy = {}, denik = [], n = 0, kg = 0.0, pusteno = 0, vydelek = 0, rad = 0}
 
 static func st() -> Dictionary:
 	if not Game.save.has("ryby") or not (Game.save.ryby is Dictionary): Game.save.ryby = {}
 	var s: Dictionary = Game.save.ryby
 	for k: String in POCATEK: if not s.has(k): s[k] = POCATEK[k].duplicate(true) if POCATEK[k] is Dictionary or POCATEK[k] is Array else POCATEK[k]
+	for k: String in POCATEK.clun: if not s.clun.has(k): s.clun[k] = 0 # starší uložená hra
 	if not PRUTY.has(s.prut): s.prut = "cestovni"
 	if not NAVIJAKY.has(s.navijak): s.navijak = "n2500"
 	if not VLASCE.has(s.vlasec): s.vlasec = "v020"
@@ -74,9 +97,71 @@ static func st() -> Dictionary:
 	return s
 
 static func ma(id: String) -> bool: return id in st().vlastni
-static func prut() -> Dictionary: return PRUTY[st().prut]
-static func navijak() -> Dictionary: return NAVIJAKY[st().navijak]
-static func vlasec() -> Dictionary: return VLASCE[st().vlasec]
+## Vlastnosti výbavy včetně vylepšení
+static func prut() -> Dictionary: return _s_dily("prut", st().prut, PRUTY)
+static func navijak() -> Dictionary: return _s_dily("navijak", st().navijak, NAVIJAKY)
+static func vlasec() -> Dictionary:
+	var id: String = st().vlasec
+	var l := stupen("konec", "konec", "navazec")
+	var key := "%s%d" % [id, l]
+	if not _kes.has(key):
+		var x: Dictionary = VLASCE[id].duplicate()
+		x.vid = float(x.vid) * float(DILY.konec.navazec.k[l])
+		x.zub = maxf(float(x.zub), float(DILY.konec.navazec.zub[l]))
+		_kes[key] = x
+	return _kes[key]
+static func konec(d: String) -> float: return DILY.konec[d].k[stupen("konec", "konec", d)]
+
+static var _kes := {}
+static func _s_dily(sk: String, id: String, db: Dictionary) -> Dictionary:
+	var key := id
+	for d: String in DILY[sk]: key += str(stupen(sk, id, d))
+	if not _kes.has(key):
+		var x: Dictionary = db[id].duplicate()
+		for d: String in DILY[sk]:
+			var q: Dictionary = DILY[sk][d]
+			x[q.v] = float(x.get(q.v, 1.0)) * float(q.k[stupen(sk, id, d)])
+		_kes[key] = x
+	return _kes[key]
+
+## Stupeň dílu 0 až 3; id je prut nebo naviják, u koncové výbavy "konec"
+static func stupen(_sk: String, id: String, d: String) -> int: return clampi(int((st().dily.get(id, {}) as Dictionary).get(d, 0)), 0, 3)
+static func stupne(sk: String, id: String) -> int:
+	var n := 0
+	for d: String in DILY[sk]: n += stupen(sk, id, d)
+	return n
+static func uziti(id: String) -> int: return int(st().uziti.get(id, 0))
+
+## Další stupeň dílu: {l, cena, ur, ryb}, prázdné u nejvyššího
+static func dalsi(sk: String, id: String, d: String) -> Dictionary:
+	var l := stupen(sk, id, d)
+	if l >= 3: return {}
+	var q: Dictionary = DILY[sk][d]
+	if sk == "konec": return {l = l + 1, cena = int(q.ceny[l]), ur = int(q.ur[l]), ryb = 0}
+	var x: Dictionary = (PRUTY if sk == "prut" else NAVIJAKY)[id]
+	var c := maxf(float(x.cena) * 0.30, 260.0) * float(q.cena) * float([1.0, 1.9, 3.4][l])
+	return {l = l + 1, cena = int(round(c / 10.0)) * 10, ur = int(x.ur) + int([0, 2, 5][l]), ryb = int(POTREBA_RYB[l])}
+
+## Co dalšímu stupni brání: "", "nejvyssi", "uroven", "ryby", "kredity"
+static func brani(sk: String, id: String, d: String) -> String:
+	var n := dalsi(sk, id, d)
+	if n.is_empty(): return "nejvyssi"
+	if uroven() < int(n.ur): return "uroven"
+	if sk != "konec" and uziti(id) < int(n.ryb): return "ryby"
+	return "" if Game.save.credits >= int(n.cena) else "kredity"
+
+static func vylepsit(sk: String, id: String, d: String) -> bool:
+	if brani(sk, id, d) != "" or (sk != "konec" and not ma(id)): return false
+	var n := dalsi(sk, id, d)
+	Game.save.credits -= int(n.cena)
+	var s := st()
+	if not s.dily.has(id): s.dily[id] = {}
+	s.dily[id][d] = int(n.l)
+	Game.store()
+	return true
+
+## Kredity za ponechanou rybu
+static func cena(id: String, kg: float) -> int: return int(round(Ryby.cena(id, kg) * float([1.0, 1.15, 1.35][clampi(int(st().clun.vezirek), 0, 2)])))
 static func nastraha() -> Dictionary: return NASTRAHY[st().nastraha]
 ## Druh nástrahy pro ryby: větší varianta patří ke stejnému druhu
 static func druh(id: String) -> String: return NASTRAHY[id].get("druh", id)
@@ -213,6 +298,7 @@ static func zapis(r: Dictionary) -> Dictionary:
 	s.atlas[id] = z
 	s.n = int(s.n) + 1
 	s.kg = float(s.kg) + float(r.kg)
+	for k: String in [s.prut, s.navijak]: s.uziti[k] = int(s.uziti.get(k, 0)) + 1
 	var x := Ryby.zkus(id, r.kg)
 	if o.novy: x += 30
 	if o.rekord: x += int(x * 0.25)
@@ -241,7 +327,7 @@ static func nalozit(id: String, kg: float, pustit: bool) -> Dictionary:
 			o.ukoly.append(u)
 			_splnit(u)
 	else:
-		o.kr = Ryby.cena(id, kg)
+		o.kr = cena(id, kg)
 		Game.save.credits += int(o.kr)
 		s.vydelek = int(s.vydelek) + int(o.kr)
 	Game.store()

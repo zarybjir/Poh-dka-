@@ -37,7 +37,7 @@ func _ready() -> void:
 	app = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	add_child(app)
 	while app.stack.is_empty() or app.fade.color.a > 0.01: await get_tree().process_frame
-	for sc: String in ["main", "campaign", "more", "cities", "landings", "race", "endless", "free", "battle", "tazeni", "rybareni", "ryb_vybava", "ryb_atlas", "ryb_ukoly", "hangar", "options"]:
+	for sc: String in ["main", "campaign", "more", "cities", "landings", "race", "endless", "free", "battle", "tazeni", "rybareni", "ryb_vybava", "ryb_dilna", "ryb_atlas", "ryb_ukoly", "hangar", "options"]:
 		if sc != "main": app.go(sc)
 		await fr(14)
 		var l := col()

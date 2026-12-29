@@ -110,14 +110,21 @@ func _nastraha(id: String) -> Node3D:
 			n.add_child(mi)
 	return n
 
+const VINUTI := [Color(0.75, 0.6, 0.3), Color(0.70, 0.22, 0.10), Color(0.16, 0.42, 0.72), Color(0.95, 0.76, 0.30)]
+const OCKA := [Color(0.62, 0.64, 0.66), Color(0.36, 0.38, 0.40), Color(0.16, 0.17, 0.19), Color(0.80, 0.66, 0.40)]
+
 ## Vymění prut, naviják a nástrahu podle vybavení
 func obnov() -> void:
 	var s := Vybava.st()
-	if s.prut != _prut_id:
-		_prut_id = s.prut
+	# vylepšené díly jsou na prutu vidět: tmavší uhlíkový blank, jiné vinutí a očka
+	var sb := Vybava.stupen("prut", s.prut, "blank")
+	var so := Vybava.stupen("prut", s.prut, "ocka")
+	var pid := "%s%d%d" % [s.prut, sb, so]
+	if pid != _prut_id:
+		_prut_id = pid
 		var p: Dictionary = Vybava.PRUTY[s.prut]
 		delka = float(p.d) - 0.45
-		_blank.mesh = _tvar(delka, 0.0050 + 0.0022 * clampf(float(p.zat) / 30.0, 0.0, 1.6), BARVY.get(s.prut, Color(0.04, 0.04, 0.05)))
+		_blank.mesh = _tvar(delka, 0.0050 + 0.0022 * clampf(float(p.zat) / 30.0, 0.0, 1.6), (BARVY.get(s.prut, Color(0.04, 0.04, 0.05)) as Color).lerp(Color(0.012, 0.013, 0.016), sb * 0.25), VINUTI[sb], OCKA[so])
 		_mat.set_shader_parameter("delka", delka)
 	var nm: String = Vybava.NAVIJAKY[s.navijak].model
 	if nm != _nav_id:
@@ -141,7 +148,7 @@ func obnov() -> void:
 	_vmat.set_shader_parameter("sirka", 0.0009 + 0.00002 * float(vl.kg))
 
 ## Zužující se blank s očky; počátek na konci rukojeti, špička na -Z
-func _tvar(L: float, r0: float, c: Color) -> ArrayMesh:
+func _tvar(L: float, r0: float, c: Color, vin: Color, cc: Color) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var N := 26
@@ -160,7 +167,7 @@ func _tvar(L: float, r0: float, c: Color) -> ArrayMesh:
 			for i: int in [a + k, b + k, a + q, a + q, b + k, b + q]: st.add_index(i)
 	for i in N + 1:
 		var t := float(i) / N
-		ring.call(t * L, lerpf(r0, 0.0009, pow(t, 0.85)), 0.0, c.linear_to_srgb() if i % 9 != 0 else Color(0.75, 0.6, 0.3))
+		ring.call(t * L, lerpf(r0, 0.0009, pow(t, 0.85)), 0.0, c.linear_to_srgb() if i % 9 != 0 else vin)
 		if i > 0: spoj.call(n, n + S)
 		if i > 0: n += S
 	n += S
@@ -169,7 +176,6 @@ func _tvar(L: float, r0: float, c: Color) -> ArrayMesh:
 		var t := 1.0 - pow(1.0 - (g + 1) / 8.0, 1.35) * 0.93
 		var R := lerpf(0.017, 0.0035, pow(t, 0.8))
 		var z := t * L
-		var cc := Color(0.62, 0.64, 0.66)
 		var M := 14
 		var y0 := -lerpf(r0, 0.0009, pow(t, 0.85)) - R * 1.25 if g < 7 else -R
 		for i in M:

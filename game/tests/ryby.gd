@@ -1,5 +1,5 @@
 extends Node
-## Rybolov bez obrazu: hloubky, hejna, čekání na záběr a zdolávání různě dobrým hráčem. --region=hallstatt
+## Rybolov bez obrazu: hloubky, hejna, čekání na záběr a zdolávání různě dobrým hráčem. --region=hallstatt --boj [--dil=0..3]
 func _ready() -> void:
 	var a := Game.args
 	var rid: String = a.get("region", "hallstatt")
@@ -43,6 +43,12 @@ func _ready() -> void:
 				o.sort_custom(func(p: Array, q: Array) -> bool: return p[0] > q[0])
 				print("   ", tn[1], " ", tn[0], ": průměrné čekání ", int(c / maxf(sum, 1e-4)), " s  ", o.slice(0, 5))
 	if a.has("boj"):
+		var du := int(a.get("dil", "0")) # stupeň všech vylepšení v dílně
+		for sk: String in Vybava.DILY:
+			for id: String in ["konec"] if sk == "konec" else (Vybava.PRUTY if sk == "prut" else Vybava.NAVIJAKY).keys():
+				var x := {}
+				for q: String in Vybava.DILY[sk]: x[q] = du
+				Vybava.st().dily[id] = x
 		var sest := {lehka = ["cestovni", "n2500", "v020"], stredni = ["spin_tezky", "n4000", "p014"], morska = ["jig", "n8000", "p025"], tezka = ["troling", "multi", "p045"]}
 		var v: Dictionary = d.vody[0]
 		for c: Array in [["plotice", 0.2, "lehka"], ["pstruh_duhovy", 1.0, "lehka"], ["stika", 3.0, "lehka"], ["stika", 9.0, "stredni"], ["kapr", 8.0, "stredni"], ["treska", 6.0, "morska"], ["halibut", 60.0, "tezka"], ["plachetnik", 48.0, "tezka"], ["halibut", 60.0, "lehka"], ["zlak", 12.0, "stredni"]]:

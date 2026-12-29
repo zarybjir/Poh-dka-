@@ -18,6 +18,9 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **Dílna.** Prut, naviják a koncová výbava se dají vylepšovat, každý díl má tři stupně. Blank zvýší nosnost, očka dohoz, špička čas na zásek, rukojeť pomůže rybu unavit. Naviják má lepší brzdu, její plynulost, převod a cívku. Háčky, návazec a vábení platí pro všechny pruty. Vyšší stupně se otevřou úrovní rybáře a rybami ulovenými s daným kusem.
+- **Vezírek.** Vybavení člunu, za ponechanou rybu je víc kreditů.
+- **Úlovek v rukou.** Ryba se zvedne z podběráku, ruce ji drží za tělo a hýbou se s ní. Puštěná ryba sklouzne do vody a odplave.
 - **Živější skály a světlo.** Za jasného dne je větší rozdíl mezi sluncem a stínem, údolí ve stínu zůstávají tmavší a osluněné stěny vyniknou. Skála má tmavou patinu, světlé odlomy a ostrou kresbu i z dálky, dříve byla jednolitě šedá. Sníh má viditelné tvary.
 - **Ledňáček.** Nový obojživelný letoun, v hangáru je k dispozici od začátku. Přistává a vzlétá na jezerech, fjordech i na moři, na dráze vysune kola. Ve volném letu s ním jde začít přímo na vodě.
 - **Rybaření.** Po zastavení na hladině jde přestoupit do člunu s motorem, odjet na vybrané místo a lovit. Do rybaření vede také položka v hlavní nabídce, ta začíná přímo v člunu.

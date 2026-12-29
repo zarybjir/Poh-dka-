@@ -171,7 +171,7 @@ func _draw() -> void:
 		"naprah": _naprah(S, C)
 		"voda", "zaber", "let": _voda(S, C)
 		"boj": _boj(S, C)
-		"ulovek": _ulovek(S, C)
+		"ulovek": if r._od == "" and r._t > 0.55: _ulovek(S, C)
 	if _zab > 0.0 and r.stav == "zaber":
 		var a := 0.75 + 0.25 * sin(_t * 26.0)
 		_tx(Vector2(C.x, S.y * 0.36), "ZÁBĚR", 72, Color(Style.ACC, a), 1, 600)
@@ -387,9 +387,9 @@ func _pomoc(S: Vector2, C: Vector2) -> void:
 			if s.technika != "plavana": l.append([kr, "Brzda"])
 			l.append([g.call("flare"), "Vytáhnout"])
 		"boj": l = [[g.call("fire"), "Navíjet"], [g.call("boost"), "Povolit"], ["levá páčka" if pad else "šipky", "Prut proti rybě"], [kr, "Brzda"]]
-		"ulovek":
+		"ulovek" when r._od == "" and r._t > 0.55:
 			l = [[g.call("missile"), "Pustit   +%d zkušeností" % int(Ryby.zkus(r.ulovek.druh, r.ulovek.kg) * 0.6)]]
-			if int(Ryby.DB[r.ulovek.druh].c) > 0: l.append([g.call("target"), "Ponechat   +%s kreditů" % Style.num(Ryby.cena(r.ulovek.druh, r.ulovek.kg))])
+			if int(Ryby.DB[r.ulovek.druh].c) > 0: l.append([g.call("target"), "Ponechat   +%s kreditů" % Style.num(Vybava.cena(r.ulovek.druh, r.ulovek.kg))])
 	var t := ""
 	for q: Array in l: t += ("" if t == "" else "        ") + "[%s]  %s" % q
 	var vel := 26 if t.length() < 150 else 24
