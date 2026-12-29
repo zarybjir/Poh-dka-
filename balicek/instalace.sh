@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Instalace hry Nad hřebeny na SteamOS (Lenovo Legion Go S, Steam Deck) a jiný Linux x86_64.
 #   curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/instalace.sh | bash
-# Pokud leží archiv nad-hrebeny-linux.tar.gz vedle skriptu, instaluje se z něj bez stahování.
+# Pokud leží archivy nad-hrebeny-linux.tar.gz a nad-hrebeny-krajiny.tar.gz vedle skriptu, instaluje se z nich bez stahování.
 # Nepotřebuje práva správce. Hru přidá i do knihovny Steamu. Další verze si hra stahuje sama.
 # Opětovné spuštění skriptu nainstaluje poslední verzi, uložený postup zůstává. Přerušené stahování naváže.
 set -euo pipefail
@@ -194,10 +194,11 @@ printf 'Instalace %s, %s, %s\n' "$(date '+%F %T')" "$(uname -mr)" "$( (. /etc/os
 # místní archiv se použije jen při spuštění ze souboru, ne přes curl | bash
 SKRIPT="${BASH_SOURCE[0]:-}"
 if [ -z "${ZDROJ:-}" ] && [ -n "$SKRIPT" ] && [ -f "$SKRIPT" ]; then
-	VEDLE="$(dirname "$SKRIPT")/nad-hrebeny-linux.tar.gz"
-	if [ -f "$VEDLE" ]; then ZDROJ="$VEDLE"; fi
+	VEDLE="$(dirname "$SKRIPT")"
+	if [ -f "$VEDLE/nad-hrebeny-linux.tar.gz" ] && [ -f "$VEDLE/nad-hrebeny-krajiny.tar.gz" ]; then ZDROJ="$VEDLE"; fi
 fi
-ZDROJ="${ZDROJ:-https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/nad-hrebeny-linux.tar.gz}"
+# složka nebo adresa, kde leží oba archivy
+ZDROJ="${ZDROJ:-https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny}"
 CIL="${CIL:-$HOME/Games/nad-hrebeny}"
 STAZENO="$CIL.stahovani"
 ZASTUPCE="$HOME/.local/share/applications/nad-hrebeny.desktop"
@@ -212,27 +213,23 @@ if [ -z "${ZNOVU:-}" ] && [ -n "$N" ] && [ -x "$CIL/nad-hrebeny.x86_64" ] && [ -
 else
 VOLNO="$(df -Pk "$(dirname "$CIL")" | awk 'NR==2 {print int($4/1024)}')"
 rekni "Volné místo: $VOLNO MB"
-[ "${VOLNO:-0}" -ge "${MISTO:-4300}" ] || chyba "Na disku je málo místa, při instalaci je potřeba 4,3 GB."
+[ "${VOLNO:-0}" -ge "${MISTO:-5000}" ] || chyba "Na disku je málo místa, při instalaci je potřeba 5 GB."
 
-if [ -f "$ZDROJ" ]; then
-	ARCHIV="$ZDROJ"
-else
-	KROK="stahování"
-	rekni "Krok 1 ze 4: stahování hry (1,7 GB)"
-	mkdir -p "$STAZENO"
-	POKUS=0; CHYB=0; ARCHIV=""
+# stáhne $1 do složky STAZENO a cestu uloží do ARCHIV; přerušené stahování naváže
+stahni() {
+	local URL="$ZDROJ/$1.tar.gz" POKUS=0 CHYB=0 H DELKA ZNACKA MAM NYNI
 	while :; do
 		# velikost a značka souboru na serveru: rozpracované stahování jiné verze se nepoužije
-		H="$(curl -fsSL -r 0-0 -D - -o /dev/null --connect-timeout 20 --max-time 60 "$ZDROJ" 2>/dev/null | tr -d '\r' || true)"
+		H="$(curl -fsSL -r 0-0 -D - -o /dev/null --connect-timeout 20 --max-time 60 "$URL" 2>/dev/null | tr -d '\r' || true)"
 		DELKA="$(printf '%s\n' "$H" | awk 'tolower($1)=="content-range:" {sub(".*/","",$3); v=$3} END {print v+0}')"
 		ZNACKA="$(printf '%s\n' "$H" | awk 'tolower($1)=="etag:" {v=$2} END {print v}' | tr -cd 'A-Za-z0-9')"
 		if [ "$DELKA" -gt 0 ]; then
-			ARCHIV="$STAZENO/$DELKA-$ZNACKA.tar.gz"
-			find "$STAZENO" -maxdepth 1 -name '*.tar.gz' ! -name "$(basename "$ARCHIV")" -delete
+			ARCHIV="$STAZENO/$1-$DELKA-$ZNACKA.tar.gz"
+			find "$STAZENO" -maxdepth 1 -name "$1-*.tar.gz" ! -name "$(basename "$ARCHIV")" -delete
 			MAM="$(stat -c %s "$ARCHIV" 2>/dev/null || echo 0)"
 			if [ "$MAM" -gt "$DELKA" ]; then rm -f "$ARCHIV"; MAM=0; fi
 			if [ "$MAM" -eq "$DELKA" ]; then break; fi
-			curl -fL -C - --connect-timeout 20 --speed-limit 1000 --speed-time 30 --progress-bar -o "$ARCHIV" "$ZDROJ" || true
+			curl -fL -C - --connect-timeout 20 --speed-limit 1000 --speed-time 30 --progress-bar -o "$ARCHIV" "$URL" || true
 			NYNI="$(stat -c %s "$ARCHIV" 2>/dev/null || echo 0)"
 			if [ "$NYNI" -eq "$DELKA" ]; then break; fi
 			if [ "$NYNI" -gt "$MAM" ]; then CHYB=0; fi
@@ -244,17 +241,44 @@ else
 		if [ "$CHYB" -ge "${POKUSU:-10}" ]; then chyba "Hru se nepodařilo stáhnout, pravděpodobně kvůli připojení k internetu."; fi
 		sleep "${PAUZA:-5}"
 	done
+}
+KROK="stahování"
+if [ -d "$ZDROJ" ]; then
+	HRA="$ZDROJ/nad-hrebeny-linux.tar.gz"; KRAJINY="$ZDROJ/nad-hrebeny-krajiny.tar.gz"
+	[ -f "$HRA" ] && [ -f "$KRAJINY" ] || chyba "Ve složce $ZDROJ chybí některý z archivů."
+else
+	mkdir -p "$STAZENO"
+	# rozpracované stahování z doby, kdy byl archiv jen jeden
+	find "$STAZENO" -maxdepth 1 -name '*.tar.gz' ! -name 'nad-hrebeny-*' -delete
+	rekni "Krok 1 ze 4: stahování hry (1. část ze 2, 1,8 GB)"
+	stahni nad-hrebeny-linux; HRA="$ARCHIV"
+	rekni "Krok 1 ze 4: stahování krajin (2. část ze 2, 0,5 GB)"
+	stahni nad-hrebeny-krajiny; KRAJINY="$ARCHIV"
 fi
 
 KROK="rozbalování"
 rekni "Krok 2 ze 4: rozbalování"
 TMP="$CIL.nova"; rm -rf "$TMP"; mkdir -p "$TMP"
-if ! tar -xzf "$ARCHIV" -C "$TMP" --strip-components=1; then
-	if [ "$ARCHIV" != "$ZDROJ" ]; then rm -f "$ARCHIV"; fi
-	chyba "Archiv je poškozený."
-fi
+for ARCHIV in "$HRA" "$KRAJINY"; do
+	if ! tar -xzf "$ARCHIV" -C "$TMP" --strip-components=1; then
+		if [ ! -d "$ZDROJ" ]; then rm -f "$ARCHIV"; fi
+		chyba "Archiv je poškozený."
+	fi
+done
 N="$(cat "$TMP/data/verze" 2>/dev/null || true)"
 [ -x "$TMP/nad-hrebeny.x86_64" ] && [ -n "$N" ] && [ -s "$TMP/data/$N/hra.pck" ] && [ -s "$TMP/data/$N/hra.x86_64" ] || chyba "Archiv není úplný."
+# oba archivy musí být ze stejné verze: všechny soubory z popisu mají správnou velikost
+if command -v python3 >/dev/null 2>&1; then
+	if ! python3 -I - "$TMP/data/$N" <<'PY'
+import json, os, sys
+d = sys.argv[1]
+sys.exit(any(not os.path.isfile(p := os.path.join(d, s["jmeno"])) or os.path.getsize(p) != s["velikost"] for s in json.load(open(os.path.join(d, "verze.json")))["soubory"]))
+PY
+	then
+		if [ ! -d "$ZDROJ" ]; then rm -f "$HRA" "$KRAJINY"; fi
+		chyba "Části hry k sobě nepatří, nejspíš právě vyšla nová verze. Stačí spustit instalaci znovu."
+	fi
+fi
 
 KROK="výměna souborů"
 # starší verze se vymění až po úplném stažení

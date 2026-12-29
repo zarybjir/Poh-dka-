@@ -28,6 +28,10 @@ v, a = sys.argv[1:]
 for s in json.load(open(f"{v}/verze.json"))["soubory"]: os.link(f"{v}/{s['jmeno']}", f"{a}/{s['zdroj']}")
 P
 cp "$V/verze.json" "$A/verze.json"
-tar -czf "$K/dist/nad-hrebeny-linux.tar.gz" -C "$K/dist" nad-hrebeny
-[ "$(stat -c %s "$K/dist/nad-hrebeny-linux.tar.gz")" -lt 2147483648 ] || { echo "Archiv je větší než 2 GB" >&2; exit 1; }
+# instalace je ve dvou archivech, jeden by přesáhl 2 GB: hra a krajiny. Instalátor stahuje oba.
+tar -czf "$K/dist/nad-hrebeny-linux.tar.gz" -C "$K/dist" --exclude='oblast_*.pck' nad-hrebeny
+( cd "$K/dist" && tar -czf nad-hrebeny-krajiny.tar.gz "nad-hrebeny/data/$ID"/oblast_*.pck )
+for f in linux krajiny; do
+	[ "$(stat -c %s "$K/dist/nad-hrebeny-$f.tar.gz")" -lt 2147483648 ] || { echo "Archiv $f je větší než 2 GB" >&2; exit 1; }
+done
 ls -la "$K/dist" "$A"
