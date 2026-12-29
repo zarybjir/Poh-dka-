@@ -117,7 +117,7 @@ func setup() -> void:
 	player.team = team
 	player.assist = prefs.get("assist", Game.opt.assist)
 	Planes.apply_paint(player, id, def.get("paint", -1))
-	player.gear = Gear.new()
+	player.gear = Plovaky.new() if st.get("plovaky", false) else Gear.new()
 	player.gear.setup(player, self)
 	gauges = Gauges.new()
 	player.model.add_child(gauges)
@@ -156,6 +156,9 @@ func begin() -> void:
 	gauges.update(0.0) # ciferníky se vykreslí už při načítání
 
 func control(dt: float) -> void:
+	if sim.rybar and sim.rybar.active:
+		sim.rybar.control(dt)
+		return
 	if bot:
 		bot.control(dt)
 		if float(player.stats.vmax) > 260.0: # autopilot neumí trať tak vysokou rychlostí
@@ -166,7 +169,7 @@ func control(dt: float) -> void:
 	else: _input_player(dt)
 
 func tick(h: float, p0: Vector3) -> void:
-	if player.dead: return
+	if player.dead or sim.rybar and sim.rybar.active: return
 	if rings and state == "play": rings.step(p0, player.global_position)
 	if state == "play":
 		tricks.step(h)
@@ -179,6 +182,9 @@ func tick(h: float, p0: Vector3) -> void:
 	_collide()
 
 func render(dt: float) -> void:
+	if sim.rybar and sim.rybar.active:
+		sim.rybar.render(dt)
+		return
 	_camera(dt)
 	_in_cloud(dt)
 	shake = maxf(shake - dt * 1.7, 0.0)
@@ -195,7 +201,9 @@ func _input_player(dt: float) -> void:
 	_look = _look.lerp(i.look, 1.0 - exp(-dt * 9.0))
 	if i.camera: cam_mode = (cam_mode + 1) % 3
 	fire_guns(i.fire and weapons, dt)
-	if i.missile: launch()
+	if i.missile:
+		if sim.rybar and sim.rybar.proc_ne() == "": sim.rybar.nastup()
+		else: launch()
 	if i.flare: flare()
 	if i.target: cycle_target()
 	if wing and not player.dead:
@@ -391,6 +399,7 @@ func _player_env(dt: float) -> void:
 	var landing: bool = player.gear.field != null or (player.gear.ext > 0.5 and player.gear.near and player.gear.dist < 2600.0 and not player.gear.k.get("fixed", false)) or (player.gear.near and player.gear.dist < 1500.0 and player.throttle < 0.6)
 	pull_up = not landing and p.y > world.region.obstacle(p.x, p.z) and ahead.y < world.region.obstacle(ahead.x, ahead.z) + 8.0 and player.vel.y < -sp * 0.10 or world.region.raycast(p, player.vel / sp, sp * 2.4 * la) > 0.0
 	_warn_t -= dt
+	if player.gear is Plovaky and player.speed < 62.0 and world.region.is_water(p.x, p.z) and world.region.raycast(p, player.vel / sp, sp * 1.6) < 0.0: pull_up = false # klesání k hladině je přistání
 	if pull_up and _warn_t < 0.0:
 		_warn_t = 0.8
 		Sfx.play("warning_pullup", -4.0)

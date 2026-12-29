@@ -75,6 +75,7 @@ var horizon: Horizon:
 	get: return eyes[0].horizon
 	set(v): eyes[0].horizon = v
 var base_exposure := 1.0
+var tvrde := 0.0 # tvrdost světla: 1 za jasného dne, 0 pod mraky a v noci
 
 const WEATHER := {
 	"jasno": {cover = 0.22, base = 3300.0, thick = 700.0, dens = 0.045, mie = 1.4e-5, fog = Vector3(0, 0, 100), over = 0.0, rain = 0.0, wind = 3.0, turb = 0.15, lift = 2.5, rough = 0.6},
@@ -212,6 +213,7 @@ func _common() -> void:
 	if weather_img.is_compressed(): weather_img.decompress()
 	t_blue = _load_tex("blue_noise_128")
 	mrak = Mrak.new(self)
+	tvrde = 0.0 if moon else (1.0 - smoothstep(0.25, 0.75, float(weather.over))) * lerpf(1.0, 0.45, winter)
 	var h := region.h_min + 700.0
 	var tr := Atmo.sun_trans(h, sun_dir.y, weather.mie)
 	# světlo prošlé hustou oblačností je studenější
@@ -232,7 +234,7 @@ func _common() -> void:
 		amb_col = amb * lerpf(1.0, 0.35, winter),
 		t_height = region.t_height, t_far_height = region.t_far_height, t_shadow = region.t_shadow, t_far_shadow = region.t_far_shadow,
 		t_masks = region.t_masks, t_gi = region.t_gi,
-		gi_amb = amb * lerpf(0.26, 0.60, winter),
+		gi_amb = amb * lerpf(lerpf(0.26, 0.15, tvrde), 0.60, winter),
 		gi_sun = Vector3(sun_col.x, sun_col.y * 0.93, sun_col.z * 0.82) / PI * lerpf(0.36, 0.78, winter) * (1.0 - cover * 0.35), t_weather = t_weather, h_range = Vector2(region.h_min, region.h_rng), sun_dir = sun_dir,
 		cloud_a = Vector4(weather.base, weather.thick, cover, 0.82 * (1.0 - weather.over)), cloud_off = cloud_off,
 	}
@@ -317,10 +319,10 @@ func _sky(cfg: Dictionary) -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	# stíny nejsou čistě modré: část světla se odráží od okolní krajiny
-	env.ambient_light_sky_contribution = 0.72
+	env.ambient_light_sky_contribution = lerpf(0.72, 0.60, tvrde)
 	var al := amb.dot(Vector3(0.3, 0.6, 0.1))
 	env.ambient_light_color = Color(al * 1.10, al, al * 0.86).linear_to_srgb()
-	env.ambient_light_energy = 1.42
+	env.ambient_light_energy = lerpf(1.42, 1.08, tvrde) # za jasna je stín výrazně tmavší než slunce
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	var ex: float = cfg.get("exposure", 1.0)
@@ -330,6 +332,8 @@ func _sky(cfg: Dictionary) -> void:
 	if moon: env.tonemap_exposure = NIGHT_EX * ex
 	base_exposure = env.tonemap_exposure
 	env.tonemap_white = 12.0
+	env.tonemap_agx_contrast = lerpf(1.25, 1.46, tvrde)
+	env.tonemap_agx_white = lerpf(16.29, 12.0, tvrde)
 	env.glow_enabled = true
 	env.glow_normalized = false
 	env.glow_intensity = 0.35
@@ -713,12 +717,16 @@ func _measure(c: Vector3, f: Vector3) -> float:
 			var e := ls * maxf(region.normal(p.x, p.z).dot(sun_dir), 0.0) * region.sun_at(p + Vector3(0, 8, 0), 12.0) + la * lerpf(0.35, 1.0, region.openness(p.x, p.z))
 			# les odráží asi polovinu světla louky
 			e *= lerpf(1.0, 0.5, region.mask(p.x, p.z).r)
+			e *= lerpf(1.0, 1.9, maxf(region.mask(p.x, p.z).g, winter * 0.5) * tvrde) # ledovce a sníh
 			if deck > 0.0 and p.y < mrak.base + mrak.thick * 0.5: e = lerpf(e, (ls + la) * 1.7, deck)
 			s += log(e)
 			n += 1.0
 	# podíl geometrického průměru k rovné osluněné krajině, na kterou je nastavená základní expozice
 	var ref := ls / (1.0 + 0.75 * minf(deck, 0.0)) * maxf(sun_dir.y, 0.15) + la
-	return clampf(pow(ref / exp(s / n), 0.50), 0.88 - 0.16 * maxf(deck, 0.0), 2.6)
+	# oko se přizpůsobí jen zčásti, údolí ve stínu zůstane tmavší než osluněný svah
+	var q := ref / exp(s / n)
+	# nad osluněným sněhem se clona zavře víc, jinak by splynul do bílé plochy
+	return clampf(pow(q, lerpf(0.50, 0.70 if q < 1.0 else 0.36, tvrde)), lerpf(0.88, 0.70, tvrde) - 0.10 * maxf(deck, 0.0), lerpf(2.6, 1.8, tvrde))
 
 func _exit_tree() -> void:
 	for e in eyes:

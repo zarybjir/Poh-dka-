@@ -10,7 +10,8 @@ A=[('zlin','c2d943fd9e60465cb576903ba2bbbe56','Zlín Z-50 „Kamzík“','Obratn
 ('viper','ab6694051fd04111a1b578b43909e604','MB-339 „Blesk“','Rychlý proudový letoun.'),
 ('rorys',None,'RX-1 „Rorýs“','Nadzvukový letoun s lasery a opravným robotem.'),
 ('vazka',None,'RX-2 „Vážka“','Extrémně obratný letoun, umí zastavit i ve vzduchu.'),
-('f35','dc727cb5c1404f26b3a29a7e2d50bb2b','F-35B „Poštolka“','Víceúčelová stíhačka se svislým startem, přistáním a visem.')]
+('f35','dc727cb5c1404f26b3a29a7e2d50bb2b','F-35B „Poštolka“','Víceúčelová stíhačka se svislým startem, přistáním a visem.'),
+('ledna','446509f090124f229e62bee447916708','DHC-2 „Ledňáček“','Obojživelný letoun, přistává na dráze i na vodě. Nese člun a rybářské vybavení.')]
 E=[('e1','5a14d8cc4ee14c9bbd5ba13a38f44f44','Bf 109 „Sršeň“','Lehká stíhačka.'),
 ('e2','gIvHCgk2KedKkOIFe0tQJf54ceI','P-38 „Vidlice“','Dvoutrupá stíhačka.'),
 ('e3','fira25l1WptpPWMZCYwKyQ9j2g6','Go 229 „Netopýr“','Proudové samokřídlo, letoun es.'),

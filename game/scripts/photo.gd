@@ -44,7 +44,8 @@ func _process(dt: float) -> void:
 	dist = clampf(dist * (1.0 + (Input.get_action_strength("boost") - Input.get_action_strength("fire")) * dt * 1.5), 6.0, 400.0)
 	fov = clampf(fov + Input.get_axis("throttle_up", "throttle_down") * dt * 30.0, 12.0, 95.0)
 	roll += Input.get_axis("yaw_right", "yaw_left") * dt * 0.8
-	var c := sim.player.global_position + pan
+	var v_clunu: bool = sim.rybar != null and sim.rybar.active
+	var c := (sim.rybar.clun.global_position + Vector3.UP if v_clunu else sim.player.global_position) + pan
 	var p := c + b * Vector3(0, 0, dist)
 	p.y = maxf(p.y, sim.world.region.obstacle(p.x, p.z) + 1.5)
 	sim.cam.global_transform = Transform3D(b, p)

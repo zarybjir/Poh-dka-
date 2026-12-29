@@ -26,6 +26,7 @@ var post: ColorRect
 var count := -1
 var post_mat: ShaderMaterial
 var hidden_ := false
+var clun := false # místo letových údajů jsou vidět údaje rybáře
 var _spd := 0.0
 var _glare := 0.0
 
@@ -119,7 +120,7 @@ func _process(dt: float) -> void:
 	var glass := 1.0 if sim.cam_mode == 1 else 0.0
 	post_mat.set_shader_parameter("rain", maxf(wet * 0.7 * (1.0 - sim.world.winter), cloud * 0.6 * float(sim.world.mrak.temp(sim.cam.global_position.y) > 0.0)) * glass)
 	post_mat.set_shader_parameter("frost", clampf(maxf(wet * sim.world.winter * 0.6, sim.player.ice * 1.3) * glass, 0.0, 1.0))
-	c.visible = not hidden_ and (sim.state in ["play", "end"] or count > 0)
+	c.visible = not hidden_ and not clun and (sim.state in ["play", "end"] or count > 0)
 	c.queue_redraw()
 
 ## Vysázené řádky zůstávají v paměti, přesazují se jen při změně textu. Plynulé zvětšení (sc) nemění velikost písma,
@@ -361,6 +362,7 @@ func _field(S: Vector2, C: Vector2, p: Aircraft, K: float) -> void:
 	var goal: bool = sim.mission.ph.get("t", "") == "land"
 	if goal and sim.mission._land_field(): f = sim.mission._land_field()
 	if g.field:
+		if g is Plovaky and sim.sim.rybar and sim.sim.rybar.proc_ne() == "": _tx(Vector2(C.x, S.y * 0.70 - 44), "[%s]  Přestup do člunu" % Game.glyph("missile"), 34, Style.INK, 1)
 		if g.on_cat: _tx(Vector2(C.x, S.y * 0.70), "Katapult připraven, start plným tahem", 32, Style.ACC, 1)
 		elif g.served: _tx(Vector2(C.x, S.y * 0.70), "Vzlet: plný tah, přitažení od %d %s" % [int(float(p.stats.vstall) * 1.1 * 3.6 * K), "km/h" if K == 1.0 else "kt"], 28, Style.HUD2, 1)
 		return

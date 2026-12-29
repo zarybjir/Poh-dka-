@@ -5,7 +5,7 @@ func _ready() -> void:
 	Game.using_pad = true
 	Game.save.credits = 21500
 	Game.save.medals = {kruhy = 3, prvni = 2, prejezd = 1}
-	Game.save.owned = ["p1", "p2", "p6", "p7", "p8"]
+	Game.save.owned = ["p1", "p2", "p6", "p7", "p8", "p9"]
 	var app: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	if a.has("mission"): RenderingServer.render_loop_enabled = false # načítání se nekreslí, šetří čas
 	add_child(app)
@@ -119,6 +119,82 @@ func _ready() -> void:
 				for i in 5: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
+			"voda": # voda:pořadí vodní plochy[,rychlost,x,z]: letoun na hladině, volitelně na skluzu
+				app.sim.set_process(false)
+				var q := c[1].split_floats(",")
+				var h: Aircraft = app.sim.player
+				var g := h.gear as Plovaky
+				var l: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rybareni/dno/vody.json"))[app.world.region.id][int(q[0])]
+				var at := Vector3(q[2], 0, q[3]) if q.size() > 3 else Vector3(l.spot[0], 0, l.spot[1])
+				g.polozit(at, Vector3(0.5, 0, -1))
+				if q.size() > 1 and q[1] > 0.0:
+					h.vel = h.fwd() * q[1]
+					g.plane = 1.0
+					g.kotva = false
+					h.throttle = 0.45
+				app.sim.seats[0].snap_cam()
+				for i in 40: app.sim.advance(1.0 / 60.0)
+				for i in 6:
+					app.sim.advance(1.0 / 60.0)
+					app.sim.render(1.0 / 60.0)
+					await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"clun": # clun[:prut:nastraha:technika[:vlasec:navijak]]: přestup do člunu vedle letounu a volba výbavy
+				app.sim.set_process(false)
+				var r: Rybar = app.sim.rybar
+				var h: Aircraft = app.sim.player
+				if c.size() > 3:
+					var y := Vybava.st()
+					y.prut = c[1]
+					y.nastraha = c[2]
+					y.technika = c[3]
+					if c.size() > 4: y.vlasec = c[4]
+					if c.size() > 5: y.navijak = c[5]
+				var b := RybarBot.new()
+				b.setup(app.sim.seats[0])
+				app.sim.seats[0].bot = b
+				if not r.active: r._do_clunu(h.global_transform * Vector3(-3.0, 0, -0.4), atan2(h.fwd().x, -h.fwd().z))
+				r.udice.obnov()
+				for i in 30:
+					app.sim.advance(1.0 / 60.0)
+					app.sim.render(1.0 / 60.0)
+			"rybar": # rybar:stav[:sekund navíc[:plán]]: zkušební rybář chytá, dokud nenastane stav, a pak ještě chvíli
+				var r: Rybar = app.sim.rybar
+				var b := app.sim.seats[0].bot as RybarBot
+				if c.size() > 3: b.plan = c[3]
+				var t := 0.0
+				var ex := float(c[2]) if c.size() > 2 else 0.0
+				while t < 900.0 and r.stav != c[1]:
+					app.sim.advance(1.0 / 60.0)
+					r.render(1.0 / 60.0)
+					t += 1.0 / 60.0
+				while ex > 0.0 and r.stav == c[1]:
+					app.sim.advance(1.0 / 60.0)
+					r.render(1.0 / 60.0)
+					ex -= 1.0 / 60.0
+				for i in 5:
+					app.sim.advance(1.0 / 120.0)
+					app.sim.render(1.0 / 120.0)
+					await get_tree().process_frame
+				print("rybář ", r.stav, " po ", t, " ", r.ryba)
+				await _shot(a, n)
+				n += 1
+			"chyt": # chyt:druh:kg: rovnou karta úlovku
+				var r: Rybar = app.sim.rybar
+				r.ryba = {druh = c[1], kg = float(c[2]), legenda = "", h = 6.0}
+				r.boj = Rybolov.Boj.new()
+				r.p = r.clun.global_position
+				r._rm = r._ryby.get(c[1])
+				if r._rm == null: r._rm = r._model_ryby(c[1])
+				r._chycena()
+				for i in 90:
+					app.sim.advance(1.0 / 60.0) if i > 80 else null
+					r.render(1.0 / 60.0)
+				for i in 3: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+				r._pustit(true)
 			"nebe": # nebe:sklon: pohled za kondenzační stopou
 				app.sim.set_process(false)
 				var pr: Provoz = app.sim.provoz

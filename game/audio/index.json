@@ -77,7 +77,35 @@
   "\"121003 Pigeon flock fly away, wing flaps, Toronto.wav\" – TRP, CC0, https://freesound.org/people/TRP/sounds/616623/ (upraveno)",
   "\"Birds_flapping 4.wav\" – deleted_user_2104797, CC0, https://freesound.org/people/deleted_user_2104797/sounds/164474/ (upraveno)",
   "\"sea gulls.wav\" – Snapper4298, CC0, https://freesound.org/people/Snapper4298/sounds/166703/ (upraveno)",
-  "\"jackdaws_fleeing_after_fireworks.wav\" – uair01, CC-BY 3.0, https://freesound.org/people/uair01/sounds/65290/ (upraveno)"
+  "\"jackdaws_fleeing_after_fireworks.wav\" – uair01, CC-BY 3.0, https://freesound.org/people/uair01/sounds/65290/ (upraveno)",
+  "\"Whoosh - Bamboo 113cm stick - OS ST 1\" – Sadiquecat, CC0, https://freesound.org/people/Sadiquecat/sounds/855754/ (upraveno)",
+  "\"Whoosh - Bamboo 113cm stick - OS ST 4\" – Sadiquecat, CC0, https://freesound.org/people/Sadiquecat/sounds/855757/ (upraveno)",
+  "\"Whoosh - Bamboo 113cm stick - OS ST 6\" – Sadiquecat, CC0, https://freesound.org/people/Sadiquecat/sounds/855761/ (upraveno)",
+  "\"fishing reel.wav\" – 170129, CC0, https://freesound.org/people/170129/sounds/408252/ (upraveno)",
+  "\"Angel Fly Fish Reel Medium Wind_2.wav\" – paulprit, CC0, https://freesound.org/people/paulprit/sounds/507071/ (upraveno)",
+  "\"Fly Fishing Reel Running_1.wav\" – paulprit, CC0, https://freesound.org/people/paulprit/sounds/507098/ (upraveno)",
+  "\"small plop.wav\" – kgatto, CC-BY 4.0, https://freesound.org/people/kgatto/sounds/240278/ (upraveno)",
+  "\"Tiny Splash\" – dslrguide, CC0, https://freesound.org/people/dslrguide/sounds/321490/ (upraveno)",
+  "\"Splooshes 1\" – dannyraye, CC0, https://freesound.org/people/dannyraye/sounds/693541/ (upraveno)",
+  "\"Splooshes 2\" – dannyraye, CC0, https://freesound.org/people/dannyraye/sounds/693542/ (upraveno)",
+  "\"Fish Splashing Release 1.wav\" – paulprit, CC0, https://freesound.org/people/paulprit/sounds/507094/ (upraveno)",
+  "\"Fish Splashing Release 2.wav\" – paulprit, CC0, https://freesound.org/people/paulprit/sounds/507093/ (upraveno)",
+  "\"Water Slapping (fast)\" – adviseme333, CC0, https://freesound.org/people/adviseme333/sounds/679390/ (upraveno)",
+  "\"water splashes big hand slaps spray and wave.flac\" – kyles, CC0, https://freesound.org/people/kyles/sounds/637974/ (upraveno)",
+  "\"jump into water splash sound.wav\" – NIkhill Kumar, CC0, https://freesound.org/people/NIkhill%20Kumar/sounds/320330/ (upraveno)",
+  "\"WATRSplsh_Water Splash, Big, Dive Into Water, Person or Animal_Nicholas Judy_TDC\" – designerschoice, CC-BY 4.0, https://freesound.org/people/designerschoice/sounds/811439/ (upraveno)",
+  "\"Rock Splash 5\" – deadrobotmusic, CC0, https://freesound.org/people/deadrobotmusic/sounds/609948/ (upraveno)",
+  "\"waves lap at small boat hull motorboat +distant birds.flac\" – kyles, CC0, https://freesound.org/people/kyles/sounds/637980/ (upraveno)",
+  "\"Soutuvene, liplatus venettä vasten / Rowing boat, fibreglass, drifting on a lake, small waves lapping against the boat, some distant birds, faint wind humming, end of may, early summer\" – YleArkisto, CC-BY 4.0, https://freesound.org/people/YleArkisto/sounds/350570/ (upraveno)",
+  "\"boat outboard motor throaty false starts pull cord and start and ride various medium speeds.flac\" – kyles, CC0, https://freesound.org/people/kyles/sounds/637201/ (upraveno)",
+  "\"Guitar string snaps.wav\" – juskiddink, CC-BY 4.0, https://freesound.org/people/juskiddink/sounds/58491/ (upraveno)",
+  "\"snapping-chain\" – CosmicEmbers, CC-BY 3.0, https://freesound.org/people/CosmicEmbers/sounds/161650/ (upraveno)",
+  "\"FieldRecording_FishingBell\" – Omiranda14, CC-BY 4.0, https://freesound.org/people/Omiranda14/sounds/789548/ (upraveno)",
+  "\"water splashes\" – ClumsyBoomers, CC0, https://freesound.org/people/ClumsyBoomers/sounds/867713/ (upraveno)",
+  "\"wet_plastic_hit.wav\" – j1987, CC0, https://freesound.org/people/j1987/sounds/532139/ (upraveno)",
+  "\"Wet Cloth Hits Slapping Fish Flopping Rhythmic 2\" – ChristopherJngs, CC0, https://freesound.org/people/ChristopherJngs/sounds/846430/ (upraveno)",
+  "\"fish slap ground or snow writhing wet.flac\" – kyles, CC0, https://freesound.org/people/kyles/sounds/637530/ (upraveno)",
+  "\"River boat with outboard engine (bow breaking through water)\" – nomadas, CC0, https://freesound.org/people/nomadas/sounds/690162/ (upraveno)"
  ],
  "alpine_valley": {
   "files": [
@@ -4087,6 +4115,562 @@
     "license_url": "https://creativecommons.org/licenses/by/3.0/",
     "source": "https://freesound.org/people/uair01/sounds/65290/",
     "modified": true
+   }
+  ]
+ },
+ "nahoz": {
+  "files": [
+   "sfx/nahoz_1.wav",
+   "sfx/nahoz_2.wav",
+   "sfx/nahoz_3.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   0.39,
+   0.6,
+   0.64
+  ],
+  "credits": [
+   {
+    "title": "Whoosh - Bamboo 113cm stick - OS ST 1",
+    "author": "Sadiquecat",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Sadiquecat/sounds/855754/",
+    "modified": true
+   },
+   {
+    "title": "Whoosh - Bamboo 113cm stick - OS ST 4",
+    "author": "Sadiquecat",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Sadiquecat/sounds/855757/",
+    "modified": true
+   },
+   {
+    "title": "Whoosh - Bamboo 113cm stick - OS ST 6",
+    "author": "Sadiquecat",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Sadiquecat/sounds/855761/",
+    "modified": true
+   }
+  ]
+ },
+ "odvijeni": {
+  "files": [
+   "sfx/odvijeni.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": -4,
+  "durations": [
+   6.18
+  ],
+  "credits": [
+   {
+    "title": "fishing reel.wav",
+    "author": "170129",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/170129/sounds/408252/",
+    "modified": true
+   },
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/rybareni.py",
+    "modified": false
+   }
+  ]
+ },
+ "navijeni": {
+  "files": [
+   "sfx/navijeni.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": -4,
+  "durations": [
+   8.17
+  ],
+  "credits": [
+   {
+    "title": "fishing reel.wav",
+    "author": "170129",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/170129/sounds/408252/",
+    "modified": true
+   },
+   {
+    "title": "Angel Fly Fish Reel Medium Wind_2.wav",
+    "author": "paulprit",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/paulprit/sounds/507071/",
+    "modified": true
+   }
+  ]
+ },
+ "brzda": {
+  "files": [
+   "sfx/brzda.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": -3,
+  "durations": [
+   5.21
+  ],
+  "credits": [
+   {
+    "title": "Fly Fishing Reel Running_1.wav",
+    "author": "paulprit",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/paulprit/sounds/507098/",
+    "modified": true
+   }
+  ]
+ },
+ "dopad": {
+  "files": [
+   "sfx/dopad_1.wav",
+   "sfx/dopad_2.wav",
+   "sfx/dopad_3.wav",
+   "sfx/dopad_4.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   0.36,
+   0.94,
+   0.38,
+   0.42
+  ],
+  "credits": [
+   {
+    "title": "small plop.wav",
+    "author": "kgatto",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/kgatto/sounds/240278/",
+    "modified": true
+   },
+   {
+    "title": "Tiny Splash",
+    "author": "dslrguide",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/dslrguide/sounds/321490/",
+    "modified": true
+   },
+   {
+    "title": "Splooshes 1",
+    "author": "dannyraye",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/dannyraye/sounds/693541/",
+    "modified": true
+   },
+   {
+    "title": "Splooshes 2",
+    "author": "dannyraye",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/dannyraye/sounds/693542/",
+    "modified": true
+   }
+  ]
+ },
+ "splouch_ryba": {
+  "files": [
+   "sfx/splouch_ryba_1.wav",
+   "sfx/splouch_ryba_2.wav",
+   "sfx/splouch_ryba_3.wav",
+   "sfx/splouch_ryba_4.wav",
+   "sfx/splouch_ryba_5.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -1,
+  "durations": [
+   1.65,
+   1.4,
+   1.27,
+   1.61,
+   1.45
+  ],
+  "credits": [
+   {
+    "title": "Fish Splashing Release 1.wav",
+    "author": "paulprit",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/paulprit/sounds/507094/",
+    "modified": true
+   },
+   {
+    "title": "Fish Splashing Release 2.wav",
+    "author": "paulprit",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/paulprit/sounds/507093/",
+    "modified": true
+   },
+   {
+    "title": "Water Slapping (fast)",
+    "author": "adviseme333",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/adviseme333/sounds/679390/",
+    "modified": true
+   },
+   {
+    "title": "water splashes big hand slaps spray and wave.flac",
+    "author": "kyles",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/kyles/sounds/637974/",
+    "modified": true
+   }
+  ]
+ },
+ "splouch_velky": {
+  "files": [
+   "sfx/splouch_velky_1.wav",
+   "sfx/splouch_velky_2.wav",
+   "sfx/splouch_velky_3.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.15,
+   3.16,
+   3.0
+  ],
+  "credits": [
+   {
+    "title": "Big Water Splash",
+    "author": "qubodup",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/qubodup/sounds/442773/",
+    "modified": true
+   },
+   {
+    "title": "jump into water splash sound.wav",
+    "author": "NIkhill Kumar",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/NIkhill%20Kumar/sounds/320330/",
+    "modified": true
+   },
+   {
+    "title": "WATRSplsh_Water Splash, Big, Dive Into Water, Person or Animal_Nicholas Judy_TDC",
+    "author": "designerschoice",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/designerschoice/sounds/811439/",
+    "modified": true
+   },
+   {
+    "title": "Rock Splash 5",
+    "author": "deadrobotmusic",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/deadrobotmusic/sounds/609948/",
+    "modified": true
+   }
+  ]
+ },
+ "voda_clun": {
+  "files": [
+   "sfx/voda_clun.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": -2,
+  "durations": [
+   27.7
+  ],
+  "credits": [
+   {
+    "title": "waves lap at small boat hull motorboat +distant birds.flac",
+    "author": "kyles",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/kyles/sounds/637980/",
+    "modified": true
+   },
+   {
+    "title": "Soutuvene, liplatus venettä vasten / Rowing boat, fibreglass, drifting on a lake, small waves lapping against the boat, some distant birds, faint wind humming, end of may, early summer",
+    "author": "YleArkisto",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/YleArkisto/sounds/350570/",
+    "modified": true
+   }
+  ]
+ },
+ "motor_clun": {
+  "files": [
+   "sfx/motor_clun.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": -3,
+  "durations": [
+   8.76
+  ],
+  "credits": [
+   {
+    "title": "boat outboard motor throaty false starts pull cord and start and ride various medium speeds.flac",
+    "author": "kyles",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/kyles/sounds/637201/",
+    "modified": true
+   }
+  ]
+ },
+ "motor_start": {
+  "files": [
+   "sfx/motor_start.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -2,
+  "durations": [
+   4.74
+  ],
+  "credits": [
+   {
+    "title": "boat outboard motor throaty false starts pull cord and start and ride various medium speeds.flac",
+    "author": "kyles",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/kyles/sounds/637201/",
+    "modified": true
+   }
+  ]
+ },
+ "vlasec_praskl": {
+  "files": [
+   "sfx/vlasec_praskl.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -2,
+  "durations": [
+   0.31
+  ],
+  "credits": [
+   {
+    "title": "Guitar string snaps.wav",
+    "author": "juskiddink",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/juskiddink/sounds/58491/",
+    "modified": true
+   },
+   {
+    "title": "snapping-chain",
+    "author": "CosmicEmbers",
+    "license": "CC-BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "source": "https://freesound.org/people/CosmicEmbers/sounds/161650/",
+    "modified": true
+   },
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/rybareni.py",
+    "modified": false
+   }
+  ]
+ },
+ "zaber": {
+  "files": [
+   "sfx/zaber_1.wav",
+   "sfx/zaber_2.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -4,
+  "durations": [
+   0.71,
+   0.98
+  ],
+  "credits": [
+   {
+    "title": "FieldRecording_FishingBell",
+    "author": "Omiranda14",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/Omiranda14/sounds/789548/",
+    "modified": true
+   }
+  ]
+ },
+ "podberak": {
+  "files": [
+   "sfx/podberak.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -3,
+  "durations": [
+   2.3
+  ],
+  "credits": [
+   {
+    "title": "water splashes",
+    "author": "ClumsyBoomers",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/ClumsyBoomers/sounds/867713/",
+    "modified": true
+   },
+   {
+    "title": "Tiny Splash",
+    "author": "dslrguide",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/dslrguide/sounds/321490/",
+    "modified": true
+   },
+   {
+    "title": "water splashes big hand slaps spray and wave.flac",
+    "author": "kyles",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/kyles/sounds/637974/",
+    "modified": true
+   }
+  ]
+ },
+ "ryba_na_palube": {
+  "files": [
+   "sfx/ryba_na_palube_1.wav",
+   "sfx/ryba_na_palube_2.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -2,
+  "durations": [
+   1.92,
+   2.16
+  ],
+  "credits": [
+   {
+    "title": "wet_plastic_hit.wav",
+    "author": "j1987",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/j1987/sounds/532139/",
+    "modified": true
+   },
+   {
+    "title": "Wet Cloth Hits Slapping Fish Flopping Rhythmic 2",
+    "author": "ChristopherJngs",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/ChristopherJngs/sounds/846430/",
+    "modified": true
+   },
+   {
+    "title": "fish slap ground or snow writhing wet.flac",
+    "author": "kyles",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/kyles/sounds/637530/",
+    "modified": true
+   }
+  ]
+ },
+ "skluz_vody": {
+  "files": [
+   "sfx/skluz_vody.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": -2,
+  "durations": [
+   11.3
+  ],
+  "credits": [
+   {
+    "title": "River boat with outboard engine (bow breaking through water)",
+    "author": "nomadas",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/nomadas/sounds/690162/",
+    "modified": true
+   },
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/rybareni.py",
+    "modified": false
+   }
+  ]
+ },
+ "dosednuti_voda": {
+  "files": [
+   "sfx/dosednuti_voda_1.wav",
+   "sfx/dosednuti_voda_2.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   3.62,
+   4.24
+  ],
+  "credits": [
+   {
+    "title": "WATRSplsh_Water Splash, Big, Dive Into Water, Person or Animal_Nicholas Judy_TDC",
+    "author": "designerschoice",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/designerschoice/sounds/811439/",
+    "modified": true
+   },
+   {
+    "title": "jump into water splash sound.wav",
+    "author": "NIkhill Kumar",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/NIkhill%20Kumar/sounds/320330/",
+    "modified": true
+   },
+   {
+    "title": "Rock Splash 5",
+    "author": "deadrobotmusic",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/deadrobotmusic/sounds/609948/",
+    "modified": true
+   },
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/rybareni.py",
+    "modified": false
    }
   ]
  }

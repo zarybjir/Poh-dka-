@@ -106,6 +106,24 @@ func setup(s: Sim, c: Dictionary) -> void:
 
 ## Start na zemi (start_field = pořadí dráhy) nebo na přiblížení (approach = vzdálenost v metrech)
 func _field_start(c: Dictionary) -> void:
+	if c.has("start_voda") and sim.seats[0].player.gear is Plovaky:
+		var l := Dno.seznam(sim.world.region.id)
+		var s: Array = l[clampi(int(c.start_voda), 0, l.size() - 1)].spot
+		var at := Vector3(s[0], 0, s[1])
+		var g := sim.seats[0].player.gear as Plovaky
+		# příď do nejdelší volné hladiny
+		var nej := Vector3.FORWARD
+		var nd := 0.0
+		for i in 24:
+			var d := Vector3(sin(i * TAU / 24.0), 0, -cos(i * TAU / 24.0))
+			var x := 0.0
+			while x < 3000.0 and g.voda.over(at + d * x): x += 30.0
+			if x > nd:
+				nd = x
+				nej = d
+		g.polozit(at, nej)
+		sim.checkpoint = {pos = at + Vector3(0, 300, 0), dir = nej}
+		return
 	var fs := sim.world.fields
 	if fs.is_empty(): return
 	if c.has("start_field"):
@@ -146,6 +164,7 @@ func begin() -> void:
 	if not rivals.is_empty() or cfg.get("time_attack", false): Sfx.play("countdown_go")
 	sim.state = "play"
 	_next()
+	if cfg.get("start_clun", false) and sim.rybar: sim.rybar.nastup()
 
 func skill() -> float:
 	return clampf(float(cfg.get("skill", 0.5)) + [-0.2, 0.0, 0.25][Game.opt.difficulty], 0.05, 1.0)

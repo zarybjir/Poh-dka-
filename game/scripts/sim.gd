@@ -26,6 +26,7 @@ var seats: Array[Seat] = []
 var ghost: Ghost
 var provoz: Provoz # ostatní letadla ve volném letu
 var split: SplitView # rozdělená obrazovka
+var rybar: Rybar # člun a rybaření, jen s obojživelným letounem
 
 # Mise, nabídky a zkoušky pracují s prvním hráčem.
 var player: Aircraft:
@@ -147,6 +148,10 @@ func setup(w: World, c: Dictionary) -> void:
 		provoz = Provoz.new()
 		add_child(provoz)
 		provoz.setup(self)
+	if Rybar.ma_smysl(self):
+		rybar = Rybar.new()
+		add_child(rybar)
+		rybar.setup(self)
 	world.update(player.global_position, 0.0, seats[1].player.global_position if seats.size() > 1 else Vector3.INF)
 
 func seat_of(n: Variant) -> Seat:
@@ -355,6 +360,7 @@ func _tick(h: float) -> void:
 	for e in enemies + allies:
 		if not is_seat(e) and not e.gone and not e in rivals: e.step(h)
 	if provoz: provoz.step(h)
+	if rybar and state == "play": rybar.step(h)
 	combat.step(h)
 	fx.step(h)
 	for q in seats: q.tick(h, p0[q.idx])

@@ -192,6 +192,7 @@ func _main() -> void:
 	_btn(v, "Tažení pro 1–2 hráče", func() -> void: app.go("mapa" if Game.save.get("tazeni", {}).has("own") else "tazeni"), 34)
 	_btn(v, "Bitva pro 1–2 hráče", func() -> void: app.go("battle"), 34)
 	_btn(v, "Volný let", func() -> void: app.go("free"), 34)
+	_btn(v, "Rybaření", func() -> void: app.go("rybareni"), 34)
 	_btn(v, "Hangár", func() -> void: app.go("hangar"), 34)
 	_btn(v, "Nastavení", func() -> void: app.go("options"), 34)
 	_btn(v, "Autoři a zdroje", func() -> void: app.go("credits"), 34)
@@ -420,11 +421,17 @@ func _free() -> void:
 	var wx: Array = Missions.WX.keys()
 	var tms := [["Ráno", 9.0, 95.0], ["Dopoledne", 32.0, 140.0], ["Poledne", 52.0, 185.0], ["Odpoledne", 30.0, 235.0], ["Západ slunce", 6.0, 278.0], ["Noc", 38.0, 205.0]]
 	var st := {r = 0, w = 1, t = 3, e = 0, win = 0, s = 0}
+	# s obojživelným letounem jde začít i na vodě
+	var mista := func() -> Array:
+		var l: Array = Missions.FIELDS[regs[st.r]].duplicate()
+		if Planes.stats(Game.save.plane, {}).get("plovaky", false) and not pair:
+			for w: Dictionary in Dno.seznam(regs[st.r]): l.append("Na vodě: " + str(w.name))
+		return l
 	_opt(v, "Oblast", func() -> String: return Missions.REGIONS[regs[st.r]].name, func(d: int) -> void:
 		st.r = posmod(st.r + d, regs.size())
 		st.s = 0
 		for f in starts: f.call())
-	var sb := _opt(v, "Začátek letu", func() -> String: return "Ve vzduchu" if st.s == 0 else Missions.FIELDS[regs[st.r]][st.s - 1], func(d: int) -> void: st.s = posmod(st.s + d, Missions.FIELDS[regs[st.r]].size() + 1))
+	var sb := _opt(v, "Začátek letu", func() -> String: return "Ve vzduchu" if st.s == 0 else mista.call()[st.s - 1], func(d: int) -> void: st.s = posmod(st.s + d, mista.call().size() + 1))
 	starts.append(func() -> void: sb.focus_exited.emit())
 	_opt(v, "Počasí", func() -> String: return Missions.WX[wx[st.w]], func(d: int) -> void: st.w = posmod(st.w + d, wx.size()))
 	_opt(v, "Denní doba", func() -> String: return tms[st.t][0], func(d: int) -> void: st.t = posmod(st.t + d, tms.size()))
@@ -439,7 +446,9 @@ func _free() -> void:
 		var m := Missions.free_flight(r, wx[st.w], tms[st.t][1], tms[st.t][2], st.e, st.t == 5)
 		if st.win > 0: m.winter = 1.0 if st.win == 3 else 0.0
 		if st.win == 2: m.autumn = 1.0
-		if st.s > 0: m.start_field = st.s - 1
+		var nf: int = Missions.FIELDS[r].size()
+		if st.s > nf and not pair: m.start_voda = st.s - nf - 1
+		elif st.s > 0: m.start_field = mini(st.s, nf) - 1
 		_fly(m), 42)
 	_hint(["accept", "Potvrdit", "back", "Zpět"])
 
@@ -709,6 +718,12 @@ func _sortie(d: Dictionary, i: int) -> void:
 
 # ---------- hangár ----------
 var _pi := 0
+# ---------- rybaření ----------
+func _rybareni() -> void: MenuRyby.rybareni(self)
+func _ryb_vybava() -> void: MenuRyby.vybava(self)
+func _ryb_atlas() -> void: MenuRyby.atlas(self)
+func _ryb_ukoly() -> void: MenuRyby.ukoly(self)
+
 func _hangar() -> void:
 	_shade(820)
 	_title("Hangár")
@@ -984,7 +999,11 @@ func _pause() -> void:
 	_btn(v, "Pokračovat", func() -> void: app.resume(), 42)
 	_btn(v, "Začít znovu", func() -> void: app.restart(), 42)
 	if app.sim.cfg.has("battle") or Game.duo: _btn(v, "Ovladače hráčů", func() -> void: app.go("lobby"), 42)
-	_btn(v, "Záznam letu", func() -> void: app.open_replay("pause"), 42)
+	if app.sim.rybar and app.sim.rybar.active:
+		_btn(v, "Rybářská výbava", func() -> void: app.go("ryb_vybava"), 42)
+		_btn(v, "Atlas ryb", func() -> void: app.go("ryb_atlas"), 42)
+		_btn(v, "Úkoly a výjimečné ryby", func() -> void: app.go("ryb_ukoly"), 42)
+	else: _btn(v, "Záznam letu", func() -> void: app.open_replay("pause"), 42)
 	_btn(v, "Nastavení", func() -> void: app.go("options"), 42)
 	_btn(v, "Ukončit let", func() -> void: app.quit_flight(), 42)
 	var sp := Control.new()

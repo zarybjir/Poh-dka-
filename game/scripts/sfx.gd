@@ -181,7 +181,7 @@ func _loop_vol(k: String, lin: float, pitch := 1.0, bus := "Efekty") -> void:
 
 func engine(a: Aircraft, _dt: float, sim: Seat) -> void:
 	_suf = "" if sim.idx == 0 else "#2"
-	var on := 0.0 if a.gone or a.dead else 1.0
+	var on := 0.0 if a.gone or a.dead or not a.running else 1.0
 	var sp: float = a.speed / float(a.stats.vmax)
 	var load_ := a.throttle * 0.75 + sp * 0.25 + (0.28 if a.boosting else 0.0)
 	var cab := 0.75 if sim.cam_mode == 1 else 1.0
@@ -360,6 +360,24 @@ func lock_tone(st: int, seat := 0) -> void:
 	_suf = "" if seat == 0 else "#2"
 	_loop_vol("lock_beep", 0.30 if st == 1 else 0.0)
 	_loop_vol("lock_tone", 0.30 if st == 2 else 0.0)
+
+## Člun a naviják: motor, voda kolem boků, brzda a navíjení
+func clun(c: Clun, r: Rybar, _dt: float) -> void:
+	_suf = ""
+	var v := clampf(c.vel.length() / 10.0, 0.0, 1.2)
+	var jede := 1.0 if r.stav == "jizda" else 0.0
+	_loop_vol("motor_clun", jede * (0.0 if c.kotva else 0.32 + 0.6 * c.otacky), 0.62 + 0.75 * c.otacky)
+	_loop_vol("voda_clun", 0.42 + 0.5 * v, 0.9 + 0.35 * v)
+	var nav := 0.0
+	var ven := 0.0
+	if r.stav in ["voda", "zaber", "boj"]:
+		nav = float(r._in.get("rt", 0.0))
+		if r.boj: ven = r.boj.protaceni
+	_loop_vol("navijeni", nav * 0.55, 0.75 + 0.45 * nav)
+	_loop_vol("brzda", clampf(ven * 0.8, 0.0, 1.0), clampf(0.7 + ven * 0.22, 0.7, 1.9))
+
+func clun_ticho() -> void:
+	for k in ["motor_clun", "voda_clun", "navijeni", "brzda"]: if loops.has(k): (loops[k] as AudioStreamPlayer).volume_db = -80.0
 
 func ambience(k: String) -> void:
 	_suf = ""

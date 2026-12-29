@@ -95,6 +95,14 @@ void fragment() {
 		wv += ((texture(t_wn_b, (p + vec2(wtime * 0.9, -wtime * 0.5)) / 6.3).rg * 2.0 - 1.0) * 0.6 + nB) * 0.075 * nearw;
 		vec3 st = stopa(p, stopa_a, stopa_k.x) + stopa(p, stopa_b, stopa_k.y);
 		wv += st.xy;
+		float tma = 0.0;
+		if (vd < 130.0) {
+			float bl = 1.0 - smoothstep(12.0, 130.0, vd), bl2 = 1.0 - smoothstep(4.0, 26.0, vd);
+			wv += ((texture(t_wn_a, (p.yx + vec2(wtime * 0.42, -wtime * 0.31)) / 2.3).rg * 2.0 - 1.0) * 0.080 * bl + (texture(t_wn_b, (p - vec2(wtime * 0.17, wtime * 0.23)) / 0.71).rg * 2.0 - 1.0) * 0.045 * bl2) * (0.45 + 0.55 * wind);
+			if (kruhu > 0) wv += krouzky(p);
+			if (clun_on) { vec3 cl = clun(p, tma); wv += cl.xy; st.z = max(st.z, cl.z); }
+			if (plov_on > 0.0) { vec3 pl = plovaky(p); wv += pl.xy; tma = max(tma, pl.z); }
+		}
 		vec3 wn = normalize(vec3(wv.x, 1.0, wv.y));
 		float depth = clamp(sd * 0.22, 0.0, 14.0) * (ny > 0.5 ? 1.0 : 0.55) + 0.2;
 		vec3 sea = ny > 0.5 ? vec3(0.018, 0.034, 0.030) : vec3(0.006, 0.048, 0.066);
@@ -147,6 +155,7 @@ void fragment() {
 		EMISSION += refl.rgb * refl.a * noc * (0.05 + 0.55 * gz * gz * gz) * (1.0 - fm);
 		EMISSION += noc * sky_amb * vec3(0.8, 0.95, 1.15) * (0.05 + 2.6 * max(wv.y * 0.7 + wv.x * 0.5, 0.0) + 0.5 * gz * gz) * 0.6;
 		AO = 1.0;
+		if (tma > 0.0) { ALBEDO *= 1.0 - tma; EMISSION *= 1.0 - tma; RADIANCE = mix(RADIANCE, vec4(vec3(0.03), 1.0), tma); }
 	} else {
 		float lum = dot(alb, vec3(0.3, 0.6, 0.1));
 		float green = smoothstep(0.06, 0.28, ((alb.g - alb.r) + (alb.g - alb.b) * 0.4) / max(lum, 0.01));

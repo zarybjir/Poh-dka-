@@ -175,6 +175,13 @@ func pause() -> void:
 	stack = ["pause"]
 	_show()
 
+## Obrazovka otevřená přímo za hry, návrat z ní pokračuje ve hře
+func open_page(s: String) -> void:
+	if sim == null or sim.state != "play": return
+	pause()
+	stack = [s]
+	_show()
+
 func resume() -> void:
 	if busy: return
 	Game.resumed = Engine.get_process_frames()
@@ -286,6 +293,7 @@ func start(m: Dictionary) -> void:
 	cfg.view = Game.detail()
 	cfg.plane = Game.save.plane if not Game.args.has("plane") else Game.args.plane
 	if cfg.get("stock", false) and not Game.args.has("plane"): cfg.plane = m.plane # denní výzva má letoun předepsaný
+	if cfg.has("letoun"): cfg.plane = cfg.letoun
 	cfg.upgrades = {} if cfg.get("stock", false) else Game.upgrades(cfg.plane)
 	world = World.new()
 	updater.flying = true
@@ -391,6 +399,7 @@ func _warmup() -> void:
 	for q in sim.seats: q.hud.warm = true
 	if world.birds: world.birds.warm(p)
 	if sim.provoz: sim.provoz.warm(p)
+	if sim.rybar: sim.rybar.warm(p)
 	if world.precip: world.precip.warm(p)
 	sim.combat.fire(p, Vector3(0, 0, 1), 0, 0.0, null, 0.2)
 	sim.fx.laser_hit(p, false, Vector3.ZERO)
@@ -400,6 +409,7 @@ func _warmup() -> void:
 	for q in sim.seats: q.hud.warm = false
 	if world.birds: world.birds.clear()
 	if sim.provoz: sim.provoz.ready_()
+	if sim.rybar: sim.rybar.ready_()
 	if world.precip and world.precip._bolt: world.precip._bolt.visible = false
 	for q in sim.seats: for m in q.muzzle: m.visible = false
 	for n in tmp: if is_instance_valid(n): n.queue_free()

@@ -1,0 +1,942 @@
+{
+ "dubaj": [
+  {
+   "name": "Dubajský záliv",
+   "kind": "more",
+   "i": 1,
+   "area": 20.78,
+   "depth": 17,
+   "sire": 775,
+   "level": 0.0,
+   "spot": [
+    2814.0,
+    -10146.0
+   ]
+  },
+  {
+   "name": "Perský záliv",
+   "kind": "more",
+   "i": 2,
+   "area": 186.13,
+   "depth": 23,
+   "sire": 2822,
+   "level": 0.0,
+   "spot": [
+    -7374.0,
+    -10062.0
+   ]
+  }
+ ],
+ "eiger": [
+  {
+   "name": "Brienzersee",
+   "kind": "jezero",
+   "i": 1,
+   "area": 3.3,
+   "depth": 156,
+   "sire": 161,
+   "level": 563.8,
+   "spot": [
+    -4050.0,
+    -11286.0
+   ]
+  },
+  {
+   "name": "Thunersee",
+   "kind": "jezero",
+   "i": 2,
+   "area": 2.48,
+   "depth": 164,
+   "sire": 478,
+   "level": 557.6,
+   "spot": [
+    -10962.0,
+    -8994.0
+   ]
+  },
+  {
+   "name": "Bachalpsee",
+   "kind": "jezero",
+   "i": 3,
+   "area": 0.08,
+   "depth": 16,
+   "sire": 101,
+   "level": 2266.1,
+   "spot": [
+    3846.0,
+    -9138.0
+   ]
+  },
+  {
+   "name": "Sägistalsee",
+   "kind": "jezero",
+   "i": 4,
+   "area": 0.07,
+   "depth": 10,
+   "sire": 119,
+   "level": 1936.8,
+   "spot": [
+    522.0,
+    -10194.0
+   ]
+  },
+  {
+   "name": "Gletschersee",
+   "kind": "jezero",
+   "i": 6,
+   "area": 0.04,
+   "depth": 11,
+   "sire": 79,
+   "level": 1353.0,
+   "spot": [
+    6858.0,
+    -426.0
+   ]
+  }
+ ],
+ "fitzroy": [
+  {
+   "name": "Laguna Torre",
+   "kind": "jezero",
+   "i": 1,
+   "area": 2.39,
+   "depth": 73,
+   "sire": 493,
+   "level": 634.0,
+   "spot": [
+    -1158.0,
+    3702.0
+   ]
+  },
+  {
+   "name": "Laguna Cóndor",
+   "kind": "jezero",
+   "i": 3,
+   "area": 1.14,
+   "depth": 37,
+   "sire": 434,
+   "level": 439.5,
+   "spot": [
+    4566.0,
+    -9930.0
+   ]
+  },
+  {
+   "name": "Lago Eléctrico",
+   "kind": "jezero",
+   "i": 4,
+   "area": 0.98,
+   "depth": 47,
+   "sire": 201,
+   "level": 548.0,
+   "spot": [
+    -3582.0,
+    -7830.0
+   ]
+  },
+  {
+   "name": "Laguna del Diablo",
+   "kind": "jezero",
+   "i": 5,
+   "area": 0.71,
+   "depth": 40,
+   "sire": 90,
+   "level": 769.5,
+   "spot": [
+    78.0,
+    -11298.0
+   ]
+  },
+  {
+   "name": "Laguna Capri",
+   "kind": "jezero",
+   "i": 6,
+   "area": 0.62,
+   "depth": 19,
+   "sire": 270,
+   "level": 749.5,
+   "spot": [
+    4770.0,
+    2226.0
+   ]
+  },
+  {
+   "name": "Laguna Sucia",
+   "kind": "jezero",
+   "i": 7,
+   "area": 0.6,
+   "depth": 38,
+   "sire": 256,
+   "level": 879.0,
+   "spot": [
+    186.0,
+    6.0
+   ]
+  },
+  {
+   "name": "Laguna Azul",
+   "kind": "jezero",
+   "i": 8,
+   "area": 0.53,
+   "depth": 36,
+   "sire": 270,
+   "level": 569.0,
+   "spot": [
+    1758.0,
+    -7746.0
+   ]
+  },
+  {
+   "name": "Laguna Piedras Blancas",
+   "kind": "jezero",
+   "i": 9,
+   "area": 0.47,
+   "depth": 35,
+   "sire": 237,
+   "level": 638.5,
+   "spot": [
+    2430.0,
+    -2454.0
+   ]
+  },
+  {
+   "name": "Laguna Madre",
+   "kind": "jezero",
+   "i": 10,
+   "area": 0.31,
+   "depth": 19,
+   "sire": 131,
+   "level": 730.0,
+   "spot": [
+    3558.0,
+    1302.0
+   ]
+  },
+  {
+   "name": "Laguna del Marconi",
+   "kind": "jezero",
+   "i": 11,
+   "area": 0.2,
+   "depth": 22,
+   "sire": 144,
+   "level": 611.0,
+   "spot": [
+    -5754.0,
+    -8022.0
+   ]
+  },
+  {
+   "name": "Laguna Túnel o Toro",
+   "kind": "jezero",
+   "i": 12,
+   "area": 0.2,
+   "depth": 20,
+   "sire": 155,
+   "level": 662.0,
+   "spot": [
+    -3222.0,
+    11238.0
+   ]
+  },
+  {
+   "name": "Laguna Hija",
+   "kind": "jezero",
+   "i": 13,
+   "area": 0.2,
+   "depth": 20,
+   "sire": 164,
+   "level": 744.0,
+   "spot": [
+    3822.0,
+    2370.0
+   ]
+  },
+  {
+   "name": "Lago de los Tres",
+   "kind": "jezero",
+   "i": 14,
+   "area": 0.17,
+   "depth": 23,
+   "sire": 150,
+   "level": 1161.5,
+   "spot": [
+    1074.0,
+    -786.0
+   ]
+  },
+  {
+   "name": "Laguna de Los Esquies",
+   "kind": "jezero",
+   "i": 15,
+   "area": 0.16,
+   "depth": 14,
+   "sire": 101,
+   "level": 1056.5,
+   "spot": [
+    -10986.0,
+    10830.0
+   ]
+  },
+  {
+   "name": "Lago 14",
+   "kind": "jezero",
+   "i": 17,
+   "area": 0.07,
+   "depth": 15,
+   "sire": 118,
+   "level": 835.6,
+   "spot": [
+    -4674.0,
+    -9126.0
+   ]
+  },
+  {
+   "name": "Laguna Verde",
+   "kind": "jezero",
+   "i": 19,
+   "area": 0.03,
+   "depth": 11,
+   "sire": 64,
+   "level": 561.5,
+   "spot": [
+    2346.0,
+    -8442.0
+   ]
+  }
+ ],
+ "geiranger": [
+  {
+   "name": "Sunnylvsfjorden",
+   "kind": "more",
+   "i": 1,
+   "area": 21.06,
+   "depth": 406,
+   "sire": 1063,
+   "level": 0.0,
+   "spot": [
+    -4254.0,
+    -2610.0
+   ]
+  },
+  {
+   "name": "Geirangerfjorden",
+   "kind": "more",
+   "i": 2,
+   "area": 12.94,
+   "depth": 266,
+   "sire": 683,
+   "level": 0.0,
+   "spot": [
+    6426.0,
+    1458.0
+   ]
+  },
+  {
+   "name": "Norddalsfjorden",
+   "kind": "more",
+   "i": 3,
+   "area": 17.21,
+   "depth": 359,
+   "sire": 979,
+   "level": 0.0,
+   "spot": [
+    -714.0,
+    -11214.0
+   ]
+  },
+  {
+   "name": "Eidsvatnet",
+   "kind": "jezero",
+   "i": 4,
+   "area": 0.97,
+   "depth": 77,
+   "sire": 495,
+   "level": 425.6,
+   "spot": [
+    5370.0,
+    -5862.0
+   ]
+  },
+  {
+   "name": "Flydalsvatnet",
+   "kind": "jezero",
+   "i": 5,
+   "area": 1.07,
+   "depth": 38,
+   "sire": 256,
+   "level": 1084.0,
+   "spot": [
+    8742.0,
+    9618.0
+   ]
+  },
+  {
+   "name": "Skagedalsvatnet",
+   "kind": "jezero",
+   "i": 7,
+   "area": 0.55,
+   "depth": 71,
+   "sire": 268,
+   "level": 1093.0,
+   "spot": [
+    6378.0,
+    5274.0
+   ]
+  },
+  {
+   "name": "Kupevatnet",
+   "kind": "jezero",
+   "i": 9,
+   "area": 0.54,
+   "depth": 42,
+   "sire": 93,
+   "level": 1032.0,
+   "spot": [
+    6546.0,
+    11298.0
+   ]
+  },
+  {
+   "name": "Brevatnet",
+   "kind": "jezero",
+   "i": 10,
+   "area": 0.33,
+   "depth": 91,
+   "sire": 309,
+   "level": 1171.0,
+   "spot": [
+    -9618.0,
+    -4398.0
+   ]
+  },
+  {
+   "name": "Holedalsvatnet",
+   "kind": "jezero",
+   "i": 11,
+   "area": 0.5,
+   "depth": 24,
+   "sire": 199,
+   "level": 724.5,
+   "spot": [
+    3846.0,
+    9810.0
+   ]
+  },
+  {
+   "name": "Storvatnet",
+   "kind": "jezero",
+   "i": 12,
+   "area": 0.44,
+   "depth": 23,
+   "sire": 184,
+   "level": 920.0,
+   "spot": [
+    10614.0,
+    -5514.0
+   ]
+  },
+  {
+   "name": "Skjerdingdalsvatna",
+   "kind": "jezero",
+   "i": 13,
+   "area": 0.41,
+   "depth": 35,
+   "sire": 187,
+   "level": 1100.0,
+   "spot": [
+    9126.0,
+    11298.0
+   ]
+  },
+  {
+   "name": "Holtvatnet",
+   "kind": "jezero",
+   "i": 15,
+   "area": 0.33,
+   "depth": 31,
+   "sire": 251,
+   "level": 959.0,
+   "spot": [
+    -714.0,
+    7326.0
+   ]
+  },
+  {
+   "name": "Haugedalsvatnet",
+   "kind": "jezero",
+   "i": 16,
+   "area": 0.31,
+   "depth": 35,
+   "sire": 257,
+   "level": 888.0,
+   "spot": [
+    -7674.0,
+    10494.0
+   ]
+  },
+  {
+   "name": "Litleøvstdalsvatnet",
+   "kind": "jezero",
+   "i": 17,
+   "area": 0.31,
+   "depth": 22,
+   "sire": 155,
+   "level": 1084.0,
+   "spot": [
+    9486.0,
+    -3618.0
+   ]
+  },
+  {
+   "name": "Ljosurdalsvatnet",
+   "kind": "jezero",
+   "i": 18,
+   "area": 0.16,
+   "depth": 20,
+   "sire": 157,
+   "level": 827.0,
+   "spot": [
+    1422.0,
+    6870.0
+   ]
+  },
+  {
+   "name": "Furnesvatnet",
+   "kind": "jezero",
+   "i": 20,
+   "area": 0.14,
+   "depth": 15,
+   "sire": 127,
+   "level": 815.0,
+   "spot": [
+    -1290.0,
+    -126.0
+   ]
+  },
+  {
+   "name": "Litlevatnet",
+   "kind": "jezero",
+   "i": 21,
+   "area": 0.12,
+   "depth": 10,
+   "sire": 122,
+   "level": 891.0,
+   "spot": [
+    9642.0,
+    -6402.0
+   ]
+  },
+  {
+   "name": "Storvatnet",
+   "kind": "jezero",
+   "i": 22,
+   "area": 0.11,
+   "depth": 20,
+   "sire": 150,
+   "level": 670.0,
+   "spot": [
+    -11214.0,
+    -5178.0
+   ]
+  },
+  {
+   "name": "Storvatnet",
+   "kind": "jezero",
+   "i": 23,
+   "area": 0.1,
+   "depth": 13,
+   "sire": 124,
+   "level": 870.0,
+   "spot": [
+    1614.0,
+    -1326.0
+   ]
+  },
+  {
+   "name": "Møllsvatnet",
+   "kind": "jezero",
+   "i": 24,
+   "area": 0.1,
+   "depth": 14,
+   "sire": 131,
+   "level": 858.0,
+   "spot": [
+    9114.0,
+    -1350.0
+   ]
+  },
+  {
+   "name": "Grandevatnet",
+   "kind": "jezero",
+   "i": 25,
+   "area": 0.09,
+   "depth": 10,
+   "sire": 78,
+   "level": 1016.0,
+   "spot": [
+    9966.0,
+    -1938.0
+   ]
+  },
+  {
+   "name": "Litlesætrevatnet",
+   "kind": "jezero",
+   "i": 26,
+   "area": 0.07,
+   "depth": 14,
+   "sire": 96,
+   "level": 1212.0,
+   "spot": [
+    -90.0,
+    10986.0
+   ]
+  },
+  {
+   "name": "Helsetvatnet",
+   "kind": "jezero",
+   "i": 27,
+   "area": 0.05,
+   "depth": 7,
+   "sire": 91,
+   "level": 147.8,
+   "spot": [
+    -5310.0,
+    8178.0
+   ]
+  },
+  {
+   "name": "Midtvatnet",
+   "kind": "jezero",
+   "i": 28,
+   "area": 0.03,
+   "depth": 7,
+   "sire": 66,
+   "level": 777.0,
+   "spot": [
+    -9510.0,
+    -7458.0
+   ]
+  }
+ ],
+ "glockner": [
+  {
+   "name": "Tauernmoossee",
+   "kind": "prehrada",
+   "i": 1,
+   "area": 1.85,
+   "depth": 50,
+   "sire": 495,
+   "level": 2020.6,
+   "spot": [
+    -5430.0,
+    -7662.0
+   ]
+  },
+  {
+   "name": "Wasserfallboden",
+   "kind": "prehrada",
+   "i": 2,
+   "area": 1.46,
+   "depth": 98,
+   "sire": 366,
+   "level": 1664.8,
+   "spot": [
+    -234.0,
+    -10590.0
+   ]
+  },
+  {
+   "name": "Mooserboden",
+   "kind": "prehrada",
+   "i": 3,
+   "area": 1.45,
+   "depth": 86,
+   "sire": 453,
+   "level": 2025.1,
+   "spot": [
+    66.0,
+    -7878.0
+   ]
+  },
+  {
+   "name": "Sandersee",
+   "kind": "jezero",
+   "i": 4,
+   "area": 0.65,
+   "depth": 20,
+   "sire": 191,
+   "level": 2069.2,
+   "spot": [
+    1662.0,
+    1614.0
+   ]
+  },
+  {
+   "name": "Weißsee",
+   "kind": "prehrada",
+   "i": 5,
+   "area": 0.47,
+   "depth": 44,
+   "sire": 291,
+   "level": 2250.2,
+   "spot": [
+    -7542.0,
+    -4782.0
+   ]
+  },
+  {
+   "name": "Margaritzenstausee",
+   "kind": "prehrada",
+   "i": 6,
+   "area": 0.18,
+   "depth": 18,
+   "sire": 107,
+   "level": 1989.5,
+   "spot": [
+    3318.0,
+    2394.0
+   ]
+  },
+  {
+   "name": "Grünsee",
+   "kind": "prehrada",
+   "i": 7,
+   "area": 0.13,
+   "depth": 19,
+   "sire": 144,
+   "level": 1712.2,
+   "spot": [
+    -7542.0,
+    -7650.0
+   ]
+  },
+  {
+   "name": "Naßfeldspeicher",
+   "kind": "prehrada",
+   "i": 8,
+   "area": 0.1,
+   "depth": 17,
+   "sire": 105,
+   "level": 2234.5,
+   "spot": [
+    3714.0,
+    630.0
+   ]
+  },
+  {
+   "name": "Dorfer See",
+   "kind": "jezero",
+   "i": 9,
+   "area": 0.09,
+   "depth": 17,
+   "sire": 102,
+   "level": 1935.4,
+   "spot": [
+    -7326.0,
+    -426.0
+   ]
+  },
+  {
+   "name": "Schwarzsee",
+   "kind": "prehrada",
+   "i": 10,
+   "area": 0.06,
+   "depth": 11,
+   "sire": 93,
+   "level": 2279.9,
+   "spot": [
+    -10542.0,
+    -1050.0
+   ]
+  },
+  {
+   "name": "Speichersee Enzingerboden",
+   "kind": "prehrada",
+   "i": 11,
+   "area": 0.06,
+   "depth": 14,
+   "sire": 81,
+   "level": 1462.3,
+   "spot": [
+    -7158.0,
+    -9450.0
+   ]
+  },
+  {
+   "name": "Vorderer Langtalsee",
+   "kind": "jezero",
+   "i": 14,
+   "area": 0.03,
+   "depth": 10,
+   "sire": 74,
+   "level": 2311.9,
+   "spot": [
+    5346.0,
+    9174.0
+   ]
+  }
+ ],
+ "hallstatt": [
+  {
+   "name": "Hallstätter See",
+   "kind": "jezero",
+   "i": 1,
+   "area": 8.47,
+   "depth": 121,
+   "sire": 642,
+   "level": 508.0,
+   "spot": [
+    2262.0,
+    -3978.0
+   ]
+  },
+  {
+   "name": "Vorderer Gosausee",
+   "kind": "jezero",
+   "i": 3,
+   "area": 0.61,
+   "depth": 67,
+   "sire": 211,
+   "level": 927.3,
+   "spot": [
+    -9714.0,
+    -54.0
+   ]
+  },
+  {
+   "name": "Hinterer Gosausee",
+   "kind": "jezero",
+   "i": 4,
+   "area": 0.29,
+   "depth": 30,
+   "sire": 215,
+   "level": 1149.6,
+   "spot": [
+    -6054.0,
+    3030.0
+   ]
+  },
+  {
+   "name": "Staubecken Gosauschmied",
+   "kind": "prehrada",
+   "i": 5,
+   "area": 0.06,
+   "depth": 10,
+   "sire": 101,
+   "level": 781.8,
+   "spot": [
+    -8742.0,
+    -2034.0
+   ]
+  },
+  {
+   "name": "Gosaulacke",
+   "kind": "jezero",
+   "i": 6,
+   "area": 0.06,
+   "depth": 11,
+   "sire": 71,
+   "level": 970.5,
+   "spot": [
+    -7650.0,
+    1494.0
+   ]
+  },
+  {
+   "name": "Grafenbergsee",
+   "kind": "jezero",
+   "i": 8,
+   "area": 0.03,
+   "depth": 10,
+   "sire": 64,
+   "level": 1638.0,
+   "spot": [
+    10290.0,
+    6990.0
+   ]
+  }
+ ],
+ "newyork": [
+  {
+   "name": "Řeka Hudson",
+   "kind": "more",
+   "i": 1,
+   "area": 39.4,
+   "depth": 18,
+   "sire": 767,
+   "level": 0.0,
+   "spot": [
+    3030.0,
+    -10854.0
+   ]
+  },
+  {
+   "name": "East River",
+   "kind": "more",
+   "i": 2,
+   "area": 29.82,
+   "depth": 19,
+   "sire": 891,
+   "level": 0.0,
+   "spot": [
+    9030.0,
+    -5670.0
+   ]
+  },
+  {
+   "name": "Newyorský záliv",
+   "kind": "more",
+   "i": 3,
+   "area": 50.37,
+   "depth": 21,
+   "sire": 2014,
+   "level": 0.0,
+   "spot": [
+    -1638.0,
+    4674.0
+   ]
+  },
+  {
+   "name": "Nádrž v Central Parku",
+   "kind": "nadrz",
+   "i": 4,
+   "area": 0.39,
+   "depth": 8,
+   "sire": 268,
+   "level": 36.9,
+   "spot": [
+    2058.0,
+    -4686.0
+   ]
+  }
+ ],
+ "yosemite": [
+  {
+   "name": "Tenaya Lake",
+   "kind": "jezero",
+   "i": 1,
+   "area": 0.74,
+   "depth": 31,
+   "sire": 275,
+   "level": 2484.2,
+   "spot": [
+    10578.0,
+    -9546.0
+   ]
+  },
+  {
+   "name": "May Lake",
+   "kind": "jezero",
+   "i": 2,
+   "area": 0.21,
+   "depth": 21,
+   "sire": 166,
+   "level": 2839.8,
+   "spot": [
+    8154.0,
+    -11298.0
+   ]
+  }
+ ],
+ "zion": []
+}

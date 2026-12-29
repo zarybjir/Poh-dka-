@@ -74,7 +74,7 @@ func _ready() -> void:
 	while s.state != "play": s.advance(H)
 	s.seats[0].dev = -9
 	var hi: float = w.region.h_min + w.region.h_rng + 900.0
-	for id: String in ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"]:
+	for id: String in ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9"]:
 		if a.has("plane") and a.plane != id: continue
 		var p := s.player
 		p.stats = Planes.stats(id, {})

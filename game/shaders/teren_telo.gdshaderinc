@@ -322,6 +322,7 @@ vec3 cliff(vec3 p, vec3 n, float vd) {
 }
 
 // Barva skály bez zelené: šedá podle jasu, u pískovce teplý odstín ze snímku
+uniform float ziva = 1.0; // pestrost a členitost skály, 0 = jednolitá
 vec3 rock_col(vec3 a) {
 	float l = dot(a, vec3(0.3, 0.6, 0.1));
 	vec3 g = l * rock_tint;
@@ -471,6 +472,15 @@ void fragment() {
 		wv += ((texture(t_wn_b, (p + vec2(wtime * 0.9, -wtime * 0.5)) / 6.3).rg * 2.0 - 1.0) * 0.6 + nB) * 0.075 * nearw;
 		vec3 st = stopa(p, stopa_a, stopa_k.x) + stopa(p, stopa_b, stopa_k.y);
 		wv += st.xy;
+		float tma = 0.0;
+		if (vd < 130.0) {
+			// z člunu je hladina na dosah: jemné vlnění, kruhy a brázda
+			float bl = 1.0 - smoothstep(12.0, 130.0, vd), bl2 = 1.0 - smoothstep(4.0, 26.0, vd);
+			wv += ((texture(t_wn_a, (p.yx + vec2(wtime * 0.42, -wtime * 0.31)) / 2.3).rg * 2.0 - 1.0) * 0.080 * bl + (texture(t_wn_b, (p - vec2(wtime * 0.17, wtime * 0.23)) / 0.71).rg * 2.0 - 1.0) * 0.045 * bl2) * (0.45 + 0.55 * wind);
+			if (kruhu > 0) wv += krouzky(p);
+			if (clun_on) { vec3 cl = clun(p, tma); wv += cl.xy; st.z = max(st.z, cl.z); }
+			if (plov_on > 0.0) { vec3 pl = plovaky(p); wv += pl.xy; tma = max(tma, pl.z); }
+		}
 		vec3 wn = normalize(vec3(wv.x, 1.0, wv.y));
 		float rough = mix(0.05, 0.16, 1.0 - f1) * (0.7 + 0.5 * gust);
 		vec3 trans = exp(-depth * vec3(0.42, 0.13, 0.11));
@@ -549,13 +559,13 @@ void fragment() {
 		METALLIC = 0.0;
 		NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 		AO = mix(1.0, ao, 0.4);
+		if (tma > 0.0) { ALBEDO *= 1.0 - tma; RADIANCE = mix(RADIANCE, vec4(vec3(0.03), 1.0), tma); }
 
 	} else {
 		// ---- Souš ----
-		vec4 rn = vec4(0.0); vec2 rg = vec2(0.0), dpx = vec2(0.0), dpy = vec2(0.0); float rq = 9.0;
+		vec4 rn = vec4(0.0); vec2 rg = vec2(0.0), dpx = dFdx(p), dpy = dFdy(p); float rq = 9.0;
 		if (rany_on) {
 			rn = rany_zem(p, rq, rg);
-			dpx = dFdx(p); dpy = dFdy(p);
 			mk.r *= smoothstep(1.0, 2.8, rq); // les kolem zásahu chybí i v dálce, kde nejsou jednotlivé stromy
 			mk.a *= 1.0 - rn.x;
 		}
@@ -568,6 +578,18 @@ void fragment() {
 		float green = ((alb.g - alb.r) + (alb.g - alb.b) * 0.25) / max(lum, 0.01);
 		float veg = smoothstep(0.08, 0.30, green) * smoothstep(0.62, 0.78, nc.y);
 		float steep = 1.0 - smoothstep(0.62, 0.80, nc.y);
+		vec3 ng = cross(dFdx(wp), dFdy(wp)); // skutečný sklon plochy
+		float ngy = abs(ng.y) / max(length(ng), 1e-6);
+#ifdef STENA
+		float roz = 0.0;
+#else
+		float roz = smoothstep(0.34, 0.16, ngy) * smoothstep(150.0, 400.0, vdist);
+#endif
+		if (roz > 0.01) {
+			// na svislé ploše se snímek protáhne do pruhů, barvu tam dá jeho okolí a kresbu hornina
+			alb = mix(alb, textureLod(t_albedo, p / NEAR_SIZE + 0.5, 4.0).rgb, roz * w);
+			lum = dot(alb, vec3(0.3, 0.6, 0.1)); veg *= 1.0 - roz; steep = max(steep, roz);
+		}
 		float forest = mk.r * smoothstep(0.68, 0.79, n.y); // stejná mez jako u stromů
 		float snow = snow_cover(wp, nc, mk.g);
 		float winterg = winter;
@@ -674,6 +696,46 @@ void fragment() {
 			ledge = cl.z * rgh * strata;
 			rl += (cl.x - 0.5) * 0.9 * rgh * strata;
 			ledge += max(reld.y, 0.0) * 0.7;
+			if (ziva > 0.0) {
+				// Stěna není jednobarevná: pod převisy a na vlhkých místech tmavá patina, na čerstvých odlomech světlá
+				// a teplejší skála, mezi nimi okrové a chladně šedé plochy. Hranice se drží reliéfu, ne šumu.
+				float hs = wp.y / mix(58.0, 210.0, svisle);
+				float v1 = vnoise(p / 128.0 + hs) * 0.62 + vnoise(p.yx / 37.0 - hs * 2.1) * 0.38 + (rl - 0.85) * 0.22;
+				float v2 = vnoise(p / 83.0 - hs * 1.3 + 17.0) * 0.6 + vnoise(p.yx / 24.0 + hs * 1.7 + 5.0) * 0.4;
+				float pat = 1.0 - smoothstep(0.30, 0.47, v1), cer = smoothstep(0.55, 0.72, v1);
+				vec3 vb = mix(vec3(1.0), vec3(0.62, 0.64, 0.67), pat * 0.80) * mix(vec3(1.0), vec3(1.26, 1.22, 1.13), cer);
+				vb *= mix(vec3(1.0), mix(vec3(1.05, 0.995, 0.93), vec3(1.09, 0.99, 0.87), rock_own), smoothstep(0.55, 0.74, v2) * (1.0 - pat));
+				vb *= mix(vec3(1.0), vec3(0.95, 1.0, 1.04), smoothstep(0.46, 0.30, v2));
+				alb *= mix(vec3(1.0), vb, rk * ziva * mix(0.55, 1.0, rgh) * (1.0 - 0.45 * mereno));
+				// ostrá kresba ve střední dálce a na mírnějších plochách, kde by zůstal jen rozmazaný snímek
+				float ks = rk * ziva * (1.0 - smoothstep(5000.0, 9000.0, vdist)) * smoothstep(60.0, 260.0, vdist) * (1.0 - 0.6 * mereno);
+				if (quality > 0 && ks > 0.02) {
+					vec3 an = abs(n);
+					// u hrany prostorové stěny normála z mapy nesedí se skutečným sklonem, textura shora by se tam protáhla
+					float shora = min(smoothstep(0.62, 0.80, n.y), smoothstep(0.40, 0.62, ngy)), bok = smoothstep(0.42, 0.58, an.x / max(an.x + an.z, 1e-3));
+					vec2 uh = p / 88.0, us = mix(vec2(wp.x, -wp.y), vec2(wp.z, -wp.y), step(0.5, bok)) / 137.0;
+					vec2 gx = dpx / 88.0, gy = dpy / 88.0;
+					vec4 qa = vec4(sk_mean[1], 0.5), qn = vec4(0.5);
+					vec3 dk = vec3(0.0);
+					if (shora > 0.02) {
+						vec4 h1 = textureGrad(t_sk_a, vec3(uh, 1.0), gx, gy);
+						vec2 h2 = textureGrad(t_sk_n, vec3(uh, 1.0), gx, gy).rg * 2.0 - 1.0;
+						qa = h1; dk += vec3(h2.x, 0.0, h2.y) * shora;
+					}
+					if (shora < 0.98) {
+						vec4 h1 = texture(t_sk_a, vec3(us, 0.0));
+						vec2 h2 = texture(t_sk_n, vec3(us, 0.0)).rg * 2.0 - 1.0;
+						qa.rgb = mix(h1.rgb * sk_mean[1] / sk_mean[0], qa.rgb, shora);
+						dk += (bok > 0.5 ? vec3(0.0, h2.y, h2.x) : vec3(h2.x, h2.y, 0.0)) * (1.0 - shora);
+					}
+					float lk = dot(qa.rgb, vec3(0.3, 0.6, 0.1)) / dot(sk_mean[1], vec3(0.3, 0.6, 0.1));
+					alb *= mix(1.0, clamp(pow(lk, 1.3), 0.42, 1.7), ks * 0.75);
+					reld += dk * ks * 0.9;
+				}
+				// drobná kresba: spáry tmavší, hrany světlejší
+				alb *= mix(1.0, pow(clamp(rl * 1.17, 0.45, 1.6), 0.45), rk * ziva);
+				reld *= 1.0 + 0.30 * ziva;
+			}
 		}
 #ifdef STENA
 		{
@@ -816,7 +878,7 @@ void fragment() {
 			vec3 sc, sn, sw; float sh;
 			layer(mk.g > 0.5 && winter < 0.5 && vnoise(p / 60.0) > 0.62 ? L_ICE : L_SNOW, wp, n, fade, sc, sn, sh, sw);
 			float sm = smoothstep(0.35, 0.65, snow + (sh - 0.5) * 0.25);
-			vec3 snowc = vec3(0.80, 0.835, 0.88) * mix(vec3(1.0), sc, 0.35);
+			vec3 snowc = vec3(0.735, 0.80, 0.90) * mix(vec3(1.0), sc, 0.35);
 			// zimní les zůstává prosvítat tmavý
 			sm *= 1.0 - forest * 0.35 * winter;
 			// glaciální satelitní barva

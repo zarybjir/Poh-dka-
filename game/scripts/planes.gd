@@ -12,6 +12,7 @@ const PLAYER := [
 	{id = "p6", m = "rorys", tilt = 6.0, price = 0, vmax = 535.0, vstall = 46.0, accel = 62.0, gmax = 20.0, pitch = 1.65, roll = 4.4, yaw = 0.5, hp = 190.0, rof = 18.0, dmg = 11.5, bullet_v = 2600.0, boost_t = 12.0, boost_k = 1.15, missiles = 6, flares = 8, laser = true, jet = true, ring = true, gsuit = 3.0, cam = 0.76, cam_h = 0.36},
 	{id = "p7", m = "vazka", tilt = 6.0, price = 0, vmax = 290.0, vstall = 24.0, accel = 46.0, gmax = 30.0, pitch = 2.8, roll = 5.6, yaw = 1.5, resp = 9.0, hp = 160.0, rof = 20.0, dmg = 8.0, bullet_v = 2600.0, boost_t = 8.0, boost_k = 1.0, missiles = 6, flares = 10, laser = true, jet = true, vector = true, gimbal = 9.0, gsuit = 4.5, cam = 0.62, cam_h = 0.29},
 	{id = "p8", m = "f35", tilt = 7.0, price = 0, vmax = 330.0, vstall = 40.0, accel = 23.0, gmax = 17.0, pitch = 2.1, roll = 4.9, yaw = 0.7, resp = 7.0, hp = 190.0, rof = 38.0, dmg = 6.5, bullet_v = 1050.0, boost_t = 10.0, boost_k = 0.85, missiles = 10, bombs = 6, flares = 12, cannon = true, jet = true, stovl = true, gsuit = 2.0, cam = 0.66, cam_h = 0.29},
+	{id = "p9", m = "ledna", tilt = 5.0, price = 0, vmax = 92.0, vstall = 22.0, accel = 8.2, gmax = 6.0, pitch = 1.25, roll = 2.4, yaw = 0.6, hp = 130.0, rof = 14.0, dmg = 3.0, bullet_v = 800.0, boost_t = 6.0, missiles = 0, flares = 4, plovaky = true, cam = 0.92, cam_h = 0.24},
 ]
 const UPG := {
 	engine = ["Motor", "Rychlost a zrychlení", [1000, 2500, 5000]],

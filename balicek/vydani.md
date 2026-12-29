@@ -9,7 +9,8 @@ Letecká hra nad skutečnými horami a městy pro Lenovo Legion Go S se systéme
 - Vzlety a přistání na letištích i na letadlové lodi, záznam letu a denní výzva.
 - Osmnáct časovek s duchem nejlepší jízdy, vlny protivníků, výcvik a volný let s objevováním míst.
 - Akrobacie s rozpoznáním prvků a násobičem bodů.
-- Osm letadel, vylepšení a zbarvení.
+- Devět letadel, vylepšení a zbarvení.
+- Rybaření z člunu: 43 druhů ryb, šest způsobů lovu, výbava, atlas, úkoly a výjimečné ryby.
 - Lety v mracích se skutečnou ztrátou viditelnosti, turbulencí a námrazou.
 - Počasí, denní doba, turbulence, stoupavé proudy, přetížení a fotorežim.
 
@@ -17,6 +18,12 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **Živější skály a světlo.** Za jasného dne je větší rozdíl mezi sluncem a stínem, údolí ve stínu zůstávají tmavší a osluněné stěny vyniknou. Skála má tmavou patinu, světlé odlomy a ostrou kresbu i z dálky, dříve byla jednolitě šedá. Sníh má viditelné tvary.
+- **Ledňáček.** Nový obojživelný letoun, v hangáru je k dispozici od začátku. Přistává a vzlétá na jezerech, fjordech i na moři, na dráze vysune kola. Ve volném letu s ním jde začít přímo na vodě.
+- **Rybaření.** Po zastavení na hladině jde přestoupit do člunu s motorem, odjet na vybrané místo a lovit. Do rybaření vede také položka v hlavní nabídce, ta začíná přímo v člunu.
+- **Šest způsobů lovu.** Plavaná, položená, přívlač, muškaření, vertikální lov pod člunem a vláčení za jedoucím člunem. O záběru rozhoduje místo, hloubka, dno, denní doba, počasí, nástraha a způsob vedení. Kroužky na hladině prozradí sbírající ryby, echolot ukazuje hloubku a hejna.
+- **Souboj s rybou.** Vlasec má skutečné napětí a brzda ho povoluje. Ryby skáčou, táhnou do hloubky a zajíždějí do úkrytů, prut jde klopit proti nim. Velká ryba potáhne i člun.
+- **43 druhů ryb.** V každé oblasti žijí její skutečné druhy, od okounů a sivenů přes tresky a halibuty po plachetníky. K tomu deset výjimečných ryb, 21 úkolů, úrovně a obchod s výbavou.
 - **Skutečné skalní stěny.** Největší stěny ve všech horských oblastech jsou nově prostorové podle leteckého měření: rampy, komíny, pilíře i převisy severní stěny Eigeru, El Capitan s hranou Nose, Half Dome, kaňon Zion, stěny Geirangerfjordu a Dachstein. Eiger, El Capitan a Half Dome jsou z laserového měření, sedí u nich i jednotlivé trhliny, tmavé stékance a žíly.
 - **Yosemite.** Nová oblast v Kalifornii: kilometrová stěna El Capitan, Half Dome, Clouds Rest, kaňon Tenaya a přes dvacet vodopádů vedených podle skutečných toků. Přistát se dá na louce přímo pod El Capitanem.
 - **Fitz Roy a Cerro Torre.** Nová oblast v argentinské Patagonii: žulové věže vymodelované podle fotografií nad ledovci, horská jezera, bukové lesy a městečko El Chaltén.
