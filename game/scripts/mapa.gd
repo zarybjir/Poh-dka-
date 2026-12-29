@@ -9,7 +9,7 @@ func _init(l: Level, zpet: Callable) -> void:
 	var k := Kresba.new(); k.L = l; k.custom_minimum_size = Vector2(SIR, VYS); v.add_child(k)
 	var tx := "Bílá místa zatím nikdo neprozkoumal."
 	if not l.tajna.is_empty(): tx = "Tajná místa: %d z %d" % [l.nalezena().size(), l.tajna.size()]
-	if l.otevreny: tx = "Pastelky: %d z 8.  %s" % [Barvicka.kolik(), tx]
+	if l.otevreny: tx = "Svíčky: %d z 8.  %s" % [Barvicka.kolik(), tx]
 	var q := Ui.label(tx, 38, Color(.4, .28, .36)); q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(q); var b := Ui.button("Zpět", zpet); v.add_child(b)
 class Kresba extends Control:
 	var L: Level

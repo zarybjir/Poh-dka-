@@ -85,14 +85,15 @@ static func _collect(n: Node, t: Transform3D, st: Dictionary) -> void:
 		for i in n.mesh.get_surface_count():
 			var m: Material = n.get_active_material(i)
 			if not st.has(m): st[m] = SurfaceTool.new(); st[m].begin(Mesh.PRIMITIVE_TRIANGLES)
-			st[m].append_from(_zjednodus(n.mesh, i) if Game.mobil else n.mesh, 0 if Game.mobil else i, t)
+			var z: bool = Game.mobil or n.mesh.surface_get_array_index_len(i) > 600      # na počítači jen těžší sítě, a mírněji
+			st[m].append_from(_zjednodus(n.mesh, i, .22 if Game.mobil else .28) if z else n.mesh, 0 if z else i, t)
 	for c in n.get_children(): _collect(c, t, st)
 
-## Síť plochy i ve zjednodušené podobě, kterou připravil import (LOD). Na mobilu ji mají všechny rozseté rostliny.
-static func _zjednodus(me: Mesh, i: int) -> ArrayMesh:
+## Síť plochy i ve zjednodušené podobě, kterou připravil import (LOD). Na mobilu ji mají všechny rozseté rostliny, na počítači jen ty těžké.
+static func _zjednodus(me: Mesh, i: int, mez := .22) -> ArrayMesh:
 	var a := me.surface_get_arrays(i); var d := RenderingServer.mesh_get_surface(me.get_rid(), i); var n: int = a[Mesh.ARRAY_INDEX].size(); var kr := PackedInt32Array(); var sirka := 4 if a[Mesh.ARRAY_VERTEX].size() > 65536 else 2
 	for l in d.get("lods", []):
-		var b: PackedByteArray = l.index_data; var p := b.size() / sirka; if p < 450 or p < n * .22: break
+		var b: PackedByteArray = l.index_data; var p := b.size() / sirka; if p < (450 if Game.mobil else 240) or p < n * mez: break
 		kr.resize(p); for k in p: kr[k] = b.decode_u16(k * 2) if sirka == 2 else b.decode_u32(k * 4)
 	if not kr.is_empty(): a[Mesh.ARRAY_INDEX] = kr
 	var o := ArrayMesh.new(); o.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return o

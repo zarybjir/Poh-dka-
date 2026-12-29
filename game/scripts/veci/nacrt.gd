@@ -21,7 +21,7 @@ func setup() -> void:
 		"y": gh.add_child(_obrys_mostu()); reach = .3
 		"g": gh.add_child(_schody()); reach = .5
 		"o": var s := Mats.model("ohniste"); gh.add_child(s); reach = .4
-		"p": var s := Mats.model("oblacek"); gh.add_child(s); reach = 1.0; s.position.y = .12
+		"p": var s := Mats.model(p.get("vuz", "oblacek")); gh.add_child(s); reach = 1.0; s.position.y = .12
 	# Náčrt ukáže barvu, kterou chce; jen Hrdina ji hádá podle tvaru věci
 	var vi: bool = Game.diff < 2 or p.get("ukaz", p.has("start")); L.sketchify(gh, Hra.c(c) if vi else Color(1, .97, .88))
 	if vi:
@@ -129,7 +129,7 @@ func live(fx: bool, c := "") -> void:
 			if fx: Zvuk.play("ohen", 1.0, -4)
 		"p":
 			_pl = Plosina.new(); _pl.L = L; _pl.p = p.duplicate(); _pl.p.erase("kdyz"); if not _pl.p.has("body"): _pl.p.body = [[global_position.x, global_position.y + (.9 if c != p.barva else 2.6), global_position.z]]
-			_pl.p.model = "oblacek"; _pl.p.cekani = p.get("cekani", 1.4); add_child(_pl); _pl.top_level = true; _pl.global_position = global_position + Vector3.UP * .12; _pl.setup(); Mats.tint(_pl.m, Color.WHITE.lerp(Hra.c("p"), .55))
+			_pl.p.model = p.get("vuz", "oblacek"); _pl.p.cekani = p.get("cekani", 1.4); add_child(_pl); _pl.top_level = true; _pl.global_position = global_position + Vector3.UP * .12; _pl.setup(); Mats.tint(_pl.m, Color.WHITE.lerp(Hra.c("p"), .55))
 			if fx: Zvuk.play("oblacek"); if c == p.barva and p.has("body"): L.jiskra_pak("oblacek_2")
 	flag(c == p.barva or p.barva == ""); if p.has("cas") and Game.diff == 2: _tl = p.cas
 func tick(dt: float) -> void:

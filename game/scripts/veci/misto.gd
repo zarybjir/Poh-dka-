@@ -31,7 +31,7 @@ func tick(_dt: float) -> void:
 func use(_q: Hrac) -> void:
 	if not volny(): nope(); L.jiskra_say("misto_nikdo"); return
 	if not jde_s_nami():
-		if Game.diff > 0 and not p.get("sam", false): nope(); L.jiskra_say("misto_kdo"); return
+		if Game.diff > 0 and not p.get("sam", false): nope(); L.jiskra_say("osl_kdo"); return
 		var h := pl().global_position; Pruvodce.prijmi(L, p.kdo, Vector3(h.x, L.floor_at(h.x, h.z), h.z)); L.burst(h + Vector3.UP, Color(1, .95, .8), 16, "hvezda")      # v Pohádce a u první lekce (sam) přiběhne postava sama
 	_busy = true; await L.pruvodce.pracuj(self); _busy = false; if not done: _hotovo(false)
 func _hotovo(hned: bool) -> void:

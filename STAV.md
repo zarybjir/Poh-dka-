@@ -1,8 +1,7 @@
 # Stav prací
-Stav: hra je vydaná (naposledy 2026-12-29, verze 202612291255): první svět jako jedna otevřená mapa `u10`, kaňka jako nářadí, dovednosti postav, výuka přímo v lese.
+Stav: vydaná je verze 202612291255 (první svět jako les s výukou). Ve větvi je nevydaná přestavba prvního světa na **Zrušenou oslavu**, čeká na vyzkoušení a souhlas uživatele.
 
-Poslední změna: **výuka přímo v lese** (oblasti se otevírají slovem, vybarvenou houbou, klíčem od zajíce, schody a dovedností kamaráda, viz PARTITURA) a obrázkový přehled **Jak se hraje** v přestávce a v knize. Opravená scéna, kdy se další dítě přidá do rozehrané hry (kvůli překlepu v `pribeh.gd` se nikdy nespustila). Čeká na namluvení: 26 vět, poslední tři dávky v `gemini.py` (`les_*`, `misto_posli`); bezplatný limit byl 2026-12-29 vyčerpaný, do té doby se ukazují jen jako titulky.
-
+Poslední změna: **Zrušená oslava** (viz PARTITURA a SPEC). Místa mají vlastní zem, stěny a velkou věc, která se po vysvobození rozhýbe, vrchol je noc na dortu. Přemalování a nošení kaněk zrušeno v celé hře. Ve více hráčích bublina neodnese toho, kdo právě řeší hádanku, ale přinese ostatní k němu. Čeká na namluvení: dávky 80 až 85 v `gemini.py` (`les_*` z výuky, `osl_*`, `svet_1`, `kap_1`, `s11_1`), do té doby jen titulky.
 
 ## Proměna vzhledu (rozhodnutí)
 Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, příze, pletenina, šála podle barvy hráče. Kaňky = mokrý lesklý inkoust.
@@ -22,7 +21,7 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Stupeň Nejmenší: bot, který jen drží směr a neskáče, projde všech 15 úrovní. Nošení na zádech: 1-1, 1-2, 1-3, 2-1, 2-3, 3-3, 4-1, 4-3 ve dvou, 4-3 i ve třech, s různými stupni.
 - Vodítko (`scripts/vodic.gd`): `--bot=u12 --vod` vypíše pořadí kroků, které by Jiskra ukázala, `--vodic=1` ho ukáže hned (pro snímky). Pořadí kroků u nové věci k postupu patří do `KROKY`.
 - Zlatá slova, překlepy, průvodci, velryba: `--volej=zk_zlata`, `--volej=zk_taj --taj=X`, `--pruvodce`, u42 `--volej=zk_vel`, `--obrazovka=slova [--vse]`. Výhled a písmena slov schovaná za terénem hlídá `--bot=uXY --zakryt`, místa pádů vypisuje automat (`res://pad`). Na Pohádce automat projde všech 15 úrovní bez pádu.
-- Tajná místa: `--bot=u12 --tajna` (všech sedm na třech obtížnostech), `--bot=u21 --tajna`, `--bot=u22 --tajna`. Mapa: `--uroven=u12 --volej=zk_mapa`. Krámek a album: `--obrazovka=kramek`, `--obrazovka=album`. Kaňky a poupě: `--volej=zk_barvy`, `--volej=zk_poupata`. Víc hráčů: `--volej=zk_zatoulal`, `--volej=zk_pridan`.
+- Tajná místa: `--bot=u12 --tajna` (všech sedm na třech obtížnostech), `--bot=u21 --tajna`, `--bot=u22 --tajna`. Mapa: `--uroven=u12 --volej=zk_mapa`. Krámek a album: `--obrazovka=kramek`, `--obrazovka=album`. Poupě: `--volej=zk_poupata`. Víc hráčů: `--volej=zk_zatoulal`, `--volej=zk_pridan`.
 - Windows (`balicek/zkouska-windows.ps1`, při každém pushi na Windows Serveru): automat v 1-1 a 1-2, snímek titulku a 1-2, zavření okna křížkem s uložením. Hra končí přes `Game.konec()`, protože úklid Godotu 4.7.1 na Windows padal. Při pádu zkouška vypíše místo z ladicího programu.
 - Víc běhů téhož: `--seed=N`.
 - Dokreslování: `--obrazovka=kresleni` projde čekání postavy, výběr, tah ovladačem i prstem, zavření a uložení vlastní kresby (u11, u12, u13, u31, u41, u43 a volná stránka). Automat v úrovních kreslení přeskakuje.
@@ -36,13 +35,14 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 
 - Android: dotyk vkládanými prsty (`--mobil --obrazovka=dotyk`, 18 kontrol), stejná zkouška v emulátoru Androidu 14 při každém pushi (`balicek/zkouska-android.sh`), a to přes OpenGL. Přes Vulkan hra v emulátoru naběhne, obraz ale emulátor nezobrazí ani u prázdného projektu. Mobilní podoba na počítači: `--rendering-method mobile -- --mobil`.
 
-- Les `u10`: automat na třech obtížnostech, ve dvou i ve třech; jednotlivé kouty `--bot=u10 --cast=zajic|most|ostrov|trni|nora|haj|bab|vysina|sever|zahrada|postavy`, návrat do rozehraného lesa `--cast=navrat --pastelky=5` (nebo 8). Po změně kaňky znovu všech 15 starších úrovní a `--tajna` v 1-2, 2-1, 2-2.
+- Zrušená oslava `u10`: automat na třech obtížnostech, ve dvou i ve třech; jednotlivá místa `--bot=u10 --cast=zajic|most|ostrov|trni|nora|haj|bab|vysina|sever|dort|zahrada|postavy`, návrat do rozehraného světa `--cast=navrat --pastelky=5` (nebo 8). Po zrušení obarvených kaněk prošel automat i starší úrovně 1-1 až 5-3.
 
 ## Neověřeno
-- Stará úroveň 1-2 (`u12`, ve hře ji nahradil les): automat ve dvou na Pohádce uvázne u 56 -21, na ostatních obtížnostech projde.
-- Výuka v lese: jestli dětem stačí předvedení a jestli věty nejsou moc časté.
-- Les ve třech na Dobrodružství a na nejtěžší obtížnosti: automat někdy uvázne, když ho bublina odnese ke kamarádovi před podlézání nebo na druhý konec paseky; cestu neumí začít znovu. Jiné průběhy (`--seed`) projdou.
-- Les `u10` s dětmi: jestli je baví a jestli se v něm vyznají. Na skutečném zařízení plynulost.
+- Zrušená oslava na skutečném zařízení: v městečku se kreslí asi o pětinu víc než ve vydané verzi, na pasece míň (`--mereni=1`, soupis nejtěžších věcí `--soupis=1`).
+- Stará úroveň 1-2 (`u12`, ve hře ji nahradil `u10`): automat ve dvou na Pohádce uvázne u 56 -21, na ostatních obtížnostech projde.
+- Výuka: jestli dětem stačí předvedení a jestli věty nejsou moc časté.
+- Oslava ve třech na Dobrodružství a na nejtěžší obtížnosti: automat někdy uvázne, když ho bublina odnese ke kamarádovi před podlézání nebo na druhý konec paseky; cestu neumí začít znovu. Jiné průběhy (`--seed`) projdou.
+- Zrušená oslava s dětmi: jestli je baví a jestli se v něm vyznají. Na skutečném zařízení plynulost.
 - Windows na skutečném počítači: plynulost, ovladač, zvuk, Vulkan (server má jen DirectX 12 bez grafické karty).
 - Hry ze dvorka (šestnáct, `scripts/hry/`) s dětmi: tempo, srozumitelnost a zábavnost posoudí jen děti. Automat prochází 15 úrovní na třech obtížnostech, ve dvou, ve třech a v mobilní podobě.
 - Telefon: uživatel hru spustil, první verze byla pomalá při spouštění a v nastavení. Po úpravě znovu nezkoušeno: plynulost, zahřívání, velikost tlačítek, zvuk. V přestávce je vidět počet snímků a rozlišení obrazu.

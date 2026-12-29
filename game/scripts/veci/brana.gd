@@ -21,7 +21,6 @@ func tick(_dt: float) -> void:
 	if p.get("klic", false):
 		if not open and near(1.9 + reach * .3) and pl().keys > 0: pl().keys -= 1; L.hud.refresh(); Zvuk.play("odemknuti"); if _lock: _lock.queue_free(); set_open(true)
 	elif p.get("druh", "") == "led" and not open and L.things.any(func(q): return q is Bedna and q.bar == "o" and q.global_position.distance_to(global_position) < 1.7 + reach * .6): set_open(true)
-	elif p.get("druh", "") in ["led", "trny"] and not open and L.things.any(func(q): return q is Kamarad and q.c == "o" and not q.nese and q.global_position.distance_to(global_position) < 2.4 + reach * .6): Zvuk.play("ohen"); L.burst(global_position + Vector3.UP, Color(1, .55, .2), 30); set_open(true); p.erase("kdyz")
 	elif p.has("kdyz"):
 		var o = on() or (open and p.get("natrvalo", true))
 		if o != open and (o or not near(1.3, 2.5)): set_open(o)

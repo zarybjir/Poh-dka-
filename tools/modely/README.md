@@ -24,3 +24,4 @@ Pokyn uživatele: **méně detailů, žádná strnulost.** Vzor: `mekke.py` (kub
 - Vše, co může vlát (vlasy, uši, ocas, cíp, sukně, plášť, vousy, čepice), je vlastní uzel `v_<jméno>` s počátkem v místě uchycení. Hra ho rozhýbe sama.
 - Uzly: `telo` (počátek pánev), `hlava` (krk), `oko_*`, `rad_*`, `usta`, `klobouk`, `cupryna`, `dlan_*` (zápěstí), `bota_*` (kotník).
 - `svety.py`: brány, kašny, lampy, bedny a porost z hmoty daného světa. Název `<věc>__<svět>` nahradí ve světě obecnou věc bez změny kódu. Porost má řidší síť (tabulka `POROST`), protože se opakuje stokrát.
+- `oslava.py`: 1. svět, Zrušená oslava: velké věci jednotlivých míst, dárky, vláček, dort na obzoru, porost míst.

@@ -8,6 +8,7 @@ static func run(m: Main) -> void:
 	if Game.args.has("mapa"): _mapa(l, Game.args.mapa.split(":")); m.get_tree().quit(); return
 	Game.test = not Game.args.has("sceny")
 	if Game.args.has("barva"): l.malba.splash(l.start_p, 500, 9999.0, 400.0)
+	if Game.args.has("vse"): RenderingServer.global_shader_parameter_set("g_malba_vse", 1.0)      # --vse=1: celý svět vybarvený
 	if Game.args.has("karta"): Game.args.sceny = ""; l.hud.karta(Game.args.karta); l.hud.speak("st_" + Game.args.karta, 9.0, false)
 	if Game.args.has("paleta"): for q: String in Game.args.paleta: l.player.zas[q] = 3 if q != "g" else 1; l.player.set_color(q)
 	if Game.args.has("kolo"): m.get_tree().create_timer(1.0).timeout.connect(func(): l.player.set_physics_process(false); l.player.pal = .5)
@@ -20,6 +21,13 @@ static func run(m: Main) -> void:
 	for k: String in Game.args.get("priznaky", "").split(",", false):
 		if k == "noc": l.noc(true)
 		else: l.set_flag(k, true)
+	if Game.args.has("soupis"):      # --soupis: které rozseté věci a sítě mají v úrovni nejvíc trojúhelníků
+		var so := {}; for g: GeometryInstance3D in l.find_children("*", "GeometryInstance3D", true, false):
+			var me: Mesh = g.mesh if g is MeshInstance3D else g.multimesh.mesh if g is MultiMeshInstance3D and g.multimesh else null
+			if me == null: continue
+			var tr := 0; for i in me.get_surface_count(): var ix: int = me.surface_get_array_index_len(i) if me is ArrayMesh else 0; tr += (ix if ix > 0 else me.surface_get_array_len(i) if me is ArrayMesh else 0) / 3
+			var ks: int = g.multimesh.instance_count if g is MultiMeshInstance3D else 1; var kl := ("R " if g is MultiMeshInstance3D else "S ") + (str(Mats._mm.find_key(me)) if Mats._mm.find_key(me) else me.resource_path.get_file() if me.resource_path != "" else str(g.get_parent().name)); var o: Array = so.get_or_add(kl, [0, 0, tr]); o[0] += tr * ks; o[1] += ks
+		var kk := so.keys(); kk.sort_custom(func(a, b): return so[a][0] > so[b][0]); for k in kk.slice(0, 26): print("SOUPIS %s: %d tis. (%d ks po %d)" % [k, so[k][0] / 1000, so[k][1], so[k][2]])
 	var n := 0
 	for s: String in Game.args.get("mista", "%s:%s" % [Game.args.get("x", str(l.start_p.x)), Game.args.get("z", str(l.start_p.z))]).split(","):
 		var q := s.split(":"); var x := float(q[0]); var z := float(q[1]); l.player.global_position = Vector3(x, float(q[2]) if q.size() > 2 else maxf(l.floor_at(x, z), -3.0), z); l.player.inv = 99; l.player.frozen = true; l.player.set_physics_process(false); l.player.rig.visible = true; l.cam.jump_to(l.player.global_position); l.cam.target = l.player.global_position
@@ -42,7 +50,7 @@ static func run(m: Main) -> void:
 		var kdo: Object = l.get("boss_") if Game.args.has("boss") else l
 		var fc: PackedStringArray = Game.args.volej.split("."); if fc.size() > 1: kdo = l.get(fc[0])
 		if not Game.args.has("chuze"): kdo.callv(fc[-1], [null] if fc.size() > 1 else [])
-		for i in int(Game.args.get("serie", "8")): RenderingServer.render_loop_enabled = false; await m.get_tree().create_timer(float(Game.args.get("krok", "1.5"))).timeout; RenderingServer.render_loop_enabled = true; await m.get_tree().process_frame; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_v%02d.png" % i))
+		for i in int(Game.args.get("serie", "8")): RenderingServer.render_loop_enabled = Game.args.has("plynule"); await m.get_tree().create_timer(float(Game.args.get("krok", "1.5"))).timeout; RenderingServer.render_loop_enabled = true; await m.get_tree().process_frame; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_v%02d.png" % i))
 	if Game.args.has("mereni"): print("res://mereni %s objekty=%d volani=%d trojuhelniky=%d" % [l.id, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	m.get_tree().quit()
 ## --mapa=od:do (rozsah x): výška podlahy po metrech a věci, které tam stojí. . = díra, # = kulisa nebo stěna.
@@ -130,7 +138,7 @@ static func _skola(m: Main) -> void:
 	for i in 900: if l.talking: l._preskoc = true; await t.process_frame
 	over.call("po úvodu běží první lekce a je vidět její tlačítko", l.things.any(func(q): return q is Lekce and q.bezi and q.id == "l_chuze") and is_instance_valid(l.hud._lk))
 	l.hud.pause(); var tl := l.hud._pause.find_children("*", "Button", true, false).map(func(b): return b.text); over.call("přestávka: %s" % [tl], "Jak se hraje" in tl and "Mapa" in tl and "Zpět do knihy" in tl)
-	l.hud._swap(Navod.new(l.hud._pause_menu)); await t.create_timer(.2).timeout; over.call("přehled má osm karet s obrázky", l.hud._pause.find_children("*", "TextureRect", true, false).filter(func(x): return x.texture != null and x.texture.resource_path.contains("nav_")).size() == 8); l.hud.resume()
+	l.hud._swap(Navod.new(l.hud._pause_menu)); await t.create_timer(.2).timeout; over.call("přehled má sedm karet s obrázky", l.hud._pause.find_children("*", "TextureRect", true, false).filter(func(x): return x.texture != null and x.texture.resource_path.contains("nav_")).size() == 7); l.hud.resume()
 	l.set_flag("kosa", true); l.set_flag("houba", true); l.set_flag("l_chuze", true); m.play("u10"); await t.create_timer(1.0).timeout; l = await stoji.call(); over.call("podruhé jsou otevřené brány pryč a další stojí", not je.call(l, "plot") and l.hb.done and not je.call(l, "l_chuze") and je.call(l, "zamek") and je.call(l, "l_skok"))
 	Game.save.les = []; Game.save.pastelky = ["modra"]; m.play("u10"); await t.create_timer(1.0).timeout; l = await stoji.call(); over.call("les rozehraný před výukou je celý otevřený", not je.call(l, "plot") and not je.call(l, "plot2") and not je.call(l, "zamek") and l.st.done)
 	Game.save.les = ["znovu"]; Game.save.pastelky = []; Game.save.hotovo["u13"] = {}; m.play("u10"); await t.create_timer(1.0).timeout; l = await stoji.call(); over.call("les od začátku má brány i lekce zase zavřené", je.call(l, "plot") and je.call(l, "l_chuze")); Game.save.hotovo.erase("u13"); Game.save.les = []; t.quit()
@@ -324,7 +332,6 @@ static func _preklady(m: Main, l: Level) -> void:
 	for t in l.things: if is_instance_valid(t) and t is Node3D: t.visible = true
 	var p := l.start_p; l.cam.jump_to(p); for i in 2: await RenderingServer.frame_post_draw
 	stav.call("zpět na začátek")
-	for q in Game.SHAPE: Kamarad.novy(l, "kanka", q, p + Vector3(randf() * 4.0 - 2.0, 0, randf() * 4.0 - 2.0), l.player); for i in 2: await RenderingServer.frame_post_draw; stav.call("kamarád " + q)
 	for q in ["kapka", "hvezda", "prach", "snih", "list", "para"]: l.burst(p + Vector3.UP, Color.WHITE, 8, q); for i in 2: await RenderingServer.frame_post_draw; stav.call("efekt " + q)
 	for q in ["zajic", "sova", "zaba", "mysak", "permonik", "snehulak", "jezek", "princezna"]: Pruvodce.prijmi(l, q, p); for i in 2: await RenderingServer.frame_post_draw; stav.call("průvodce " + q)
 	for q in ["sova", "jiskra"]: l.bubble_icon(l.player, "!", 1.5); l.toast_color("g", "b", "y"); for i in 2: await RenderingServer.frame_post_draw; stav.call("hlášky")

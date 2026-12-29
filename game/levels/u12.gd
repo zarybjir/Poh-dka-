@@ -52,7 +52,7 @@ func _nahoru() -> void:
 	trn = dej(Brana, 60.3, -17.5, {"druh": "trny", "kdyz": "kosa"}); dej(Napoveda, 64.4, -21.5, {"veta": "u12_rosa", "nez": "kosa"}); kap([[58, -17.5], [56, -17.5], [54.6, -17.5]]); nepritel("kanka", 65, -19.4, {})
 	# skryté kameny: ukáže je jen žlutá kaňka
 	dira(68, -26, 8, 9); for i in 3: dej(Skryta, 69.2 + i * 2.5, -21.5, {"y": 7.5})
-	pole(76, -23, 3, 3, 7.5); dej(Truhla, 77.6, -21.5, {}); tajne("tma", 77.2, -21.5); dej(Napoveda, 66.6, -21.4, {"veta": "u12_tma", "r": 1.7, "kdyz": "kosa"})
+	pole(76, -23, 3, 3, 7.5); dej(Truhla, 77.6, -21.5, {}); tajne("tma", 77.2, -21.5); dej(Napoveda, 66.6, -21.4, {"veta": "osl_tma", "r": 1.7, "kdyz": "kosa"})
 ## Zahrada: cesta k ní se objeví, až děti naplní studánku. Každá barva poupěte vede jinam.
 func _zahrada() -> void:
 	dira(45, 8, 4, 3); dira(43, 17, 8, 4); dira(39, 15, 4, 6); pole(43, 11, 8, 6, 5.0); dej(Most, 47, 8, {"y": 5.0, "osa": "z", "delka": 3.0, "kdyz": "studna"}); tajne("zahrada", 47, 12.5, 2.4)
@@ -125,7 +125,7 @@ func solve(b: Bot) -> void:
 ## Zkouška tajných míst (--tajna): dveře na skále, studánka a všech šest barev poupěte.
 func _tajna(b: Bot) -> void:
 	player.zas = {"r": 9, "b": 9, "y": 9}; await b.go(52, -9); await b.go(43.5, -10); await b.go(43.5, -18); await b.go(46.6, -23.6); player.set_color("r"); await b.brush(47.4, -25.9); await b.flag("dvere"); await b.use(47.4, -25.9); await b.wait(1.2); await b.go(54, -37.0); await b.go(56.2, -37.6); await b.use(56.6, -38.6); await b.go(54, -38.2); await b.use(54, -39.9); await b.wait(1.2); await b.go(43.5, -18); await b.go(43.5, -10); await b.go(49, -5); await b.go(49.4, 3)
-	await b.go(52, -7.5); await b.go(52, -15.8); await b.bounce(52, -17.6, 52, -20.6); await b.go(53.3, -21.5); await b.until(func(): return lst.global_position.x < 55.4); await b.jump(55.2, -21.5); await b.until(func(): return lst.global_position.x > 59.6); await b.jump(62, -21.5); await b.go(66.4, -21.5); var ka := Kamarad.novy(self, "kanka", "y", player.global_position + Vector3(-.9, 0, 0), player); await b.wait(1.0); await b.use(ka.global_position.x + .01, ka.global_position.z); if player.held != ka: b.bad("nezvedl žlutou kaňku")
+	await b.go(52, -7.5); await b.go(52, -15.8); await b.bounce(52, -17.6, 52, -20.6); await b.go(53.3, -21.5); await b.until(func(): return lst.global_position.x < 55.4); await b.jump(55.2, -21.5); await b.until(func(): return lst.global_position.x > 59.6); await b.jump(62, -21.5); await b.go(66.4, -21.5); player.zas["y"] = 9; player.set_color("y"); await b.wait(.6)
 	await b.go(67.4, -21.5); await b.wait(.8)
 	for x in [69.2, 71.7, 74.2, 76.8]: await b.jump(x, -21.5, .4)
 	await b.wait(.4)

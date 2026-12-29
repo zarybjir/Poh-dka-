@@ -116,11 +116,9 @@ func _vyzva(h: Hrac, v: Array) -> void:
 		v[0].visible = true; v[2].text = vz[1]; Ui.znacka(v[1], h.vst.popisek(vz[0])); v[0].reset_size(); v[0].position = _to_ui(L.cam.unproject_position(h.global_position + Vector3.UP * 1.9)) - Vector2(80, 70)
 		if vz[0] == "pouzit" and not _vez_rek: _vez_rek = true; L.jiskra_say("vez_1")
 		return
-	if t == null and h.held is Kamarad and not h.frozen and _pause == null:
-		v[0].visible = true; v[2].text = "postavit"; Ui.znacka(v[1], h.vst.popisek("pouzit")); v[0].reset_size(); v[0].position = _to_ui(L.cam.unproject_position(h.global_position + Vector3.UP * 2.1)) - Vector2(80, 70); return
 	v[0].visible = t != null and _pause == null
 	if t:
-		v[0].reset_size(); v[2].text = "dát" if h.held else ("chytit" if t is Bedna else ("vzít" if t is Nosit or t is Kamarad else ("mluvit" if t is Npc else "")))
+		v[0].reset_size(); v[2].text = "dát" if h.held else ("chytit" if t is Bedna else ("vzít" if t is Nosit else ("mluvit" if t is Npc else "")))
 		Ui.znacka(v[1], h.vst.popisek("pouzit")); v[0].position = _to_ui(L.cam.unproject_position(t.global_position + Vector3.UP * (1.0 if t is Nosit else 1.75))) - Vector2(36, 70) + Vector2(h.por * 34, sin(L.time * 5.0) * 4.0)
 static var _vez_rek := false
 func _obnov_spol() -> void:
@@ -220,7 +218,7 @@ func mix(n: String, a: String, b: String) -> void:
 	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Ui.box("rec", 50, 22)); var h := Ui.hbox(14); p.add_child(h)
 	for q in [a, "+", b, "=", n]: h.add_child(Ui.icon(Game.SHAPE[q], 96) if Game.SHAPE.has(q) else Ui.label(q, 64))
 	p.set_anchors_preset(Control.PRESET_CENTER_TOP); p.grow_horizontal = Control.GROW_DIRECTION_BOTH; p.offset_top = 104 if _boss and _boss.visible else 40; _top.add_child(p); var t := create_tween(); t.tween_interval(3.2); t.tween_property(p, "modulate:a", 0.0, .4); t.tween_callback(p.queue_free)
-## Nalezená pastelka letí nahoru na své místo v řadě.
+## Nalezená svíčka letí nahoru na své místo v řadě.
 func pastelka(k: String, from: Vector2) -> void:
 	if Game.test: return
 	var i := Ui.pastelka(Barvicka.barva(k), true, 160); i.position = _to_ui(from) - Vector2(40, 80); _top.add_child(i); var t := create_tween(); t.tween_property(i, "scale", Vector2.ONE * 1.5, .3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_interval(.25); t.tween_property(i, "position", Vector2(root.size.x - 420, 20), .6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN); t.parallel().tween_property(i, "scale", Vector2.ONE * .5, .6); t.tween_callback(i.queue_free)
@@ -282,7 +280,7 @@ func honicka(m: int, rekord: int, novy: bool) -> void:
 func results() -> void:
 	if L.id == "u61": Main.I.album(); return
 	_top.visible = false; var r := Control.new(); Ui.full(r); root.add_child(r); Ui.fade(r, .30); var p := PanelContainer.new(); Ui.center(r, p); var v := Ui.vbox(20); p.add_child(v)
-	var h := Ui.label("Stránka je znovu barevná" if L.id != "u10" else "Les je znovu barevný", 70, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h); var ls := Ui.hbox(20); v.add_child(ls); var got: Array = Game.save.pismena.get(L.id, [])
+	var h := Ui.label("Stránka je znovu barevná" if L.id != "u10" else "Oslava může začít", 70, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h); var ls := Ui.hbox(20); v.add_child(ls); var got: Array = Game.save.pismena.get(L.id, [])
 	if L.id == "u10": for k: String in Barvicka.BARVY: ls.add_child(Ui.pastelka(Barvicka.barva(k), Barvicka.mam(k), 190))
 	for i in 3 if L.id != "u10" else 0:
 		var t := Ui.icon(Zlata.model(L.id, i), 200)
@@ -292,4 +290,4 @@ func results() -> void:
 	var b := Ui.hbox(24); v.add_child(b); var i := Game.ORDER.find(L.id)
 	var nx := Ui.button("Závěr příběhu", func(): Main.I.ending()) if L.id == "u53" else Ui.button("Další stránka", func(): Main.I.play(Game.ORDER[i + 1])) if i >= 0 and i + 1 < Game.ORDER.size() and (i % 3) < 2 else Ui.button("Závěr kapitoly", func(): Main.I.kapitola(L.world)) if (i % 3 == 2 or L.id == "u10") and L.world < 4 else Ui.button("Zpět do knihy", func(): Main.I.book(L.world))
 	b.add_child(nx); if i % 3 < 2 or L.id == "u10": b.add_child(Ui.button("Kniha", func(): Main.I.book(L.world)))
-	b.add_child(Ui.button("Krámek", func(): Main.I.kramek())); b.add_child(Ui.button("Znovu" if L.id != "u10" or Barvicka.kolik() >= 8 else "Zpět do lesa", func(): Main.I.play(L.id))); await get_tree().create_timer(.8).timeout; if is_instance_valid(nx): nx.grab_focus()
+	b.add_child(Ui.button("Krámek", func(): Main.I.kramek())); b.add_child(Ui.button("Znovu" if L.id != "u10" or Barvicka.kolik() >= 8 else "Zpět na oslavu", func(): Main.I.play(L.id))); await get_tree().create_timer(.8).timeout; if is_instance_valid(nx): nx.grab_focus()

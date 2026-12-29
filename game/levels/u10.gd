@@ -1,72 +1,80 @@
 extends Level
-## 1. svět: Les osmi pastelek. Jedna mapa, uprostřed paseka s tábořištěm. Osm pastelek, každá jinde a za jiný úkol.
-## Les se otevírá postupně a každou bránu otevře to, co se dítě právě naučilo: kosa ze slova poseká trní, vybarvená houba vynese na sráz k louce, klíč od zajíce odemkne háj, zelené schody vedou na výšinu, pod kmenem se proleze, plot k jezírku podhrabe zajíc, trní spálí oranžová kaňka.
+## 1. svět: Zrušená oslava. Ježibaba má narozeniny a Vypravěč oslavu škrtl: za každé místo napsal KONEC a tím ho zastavil. Děti místo vysvobodí, vybarví a ono se rozjede (scripts/oslava/atrakce.gd).
+## Jedna mapa, uprostřed prostřený stůl. Osm svíček na dort (v kódu pastelky, kvůli uloženým hrám), každá jinde a za jiný úkol, pořadí je na dětech.
+## Svět se otevírá postupně a každou bránu otevře to, co se dítě právě naučilo: kosa ze slova poseká trní, vybarvená houba vynese na sráz k louce, klíč od zajíce odemkne háj, zelené schody vedou na výšinu, pod kmenem se proleze, plot k jezírku podhrabe zajíc, dárek rozbalí oranžová.
 ## Otevřená brána i hotová lekce se pamatují (save.les), příště už tu nejsou.
-## K ježibabě stačí pět (lehká čtyři). Sebraná pastelka zůstává: příště už na mapě není a její kus lesa je barevný. Až je les celý hotový, další návštěva začíná znovu.
-## Skoro každý úkol má víc řešení: kaňka jako nářadí, slovo, nebo postava, která jde s dětmi.
-##   A louka západ (zajíc, oranžová)   B jezírko jih (ostrov, fialová)    C houbový háj východ (melodie, žlutá)   D perníčkova louka (slepá bába, hnědá)
-##   E výšina (sova, modrá; skála, růžová)   F KOST → MOST (červená)   T trní (zelená)   G sever: stojan, ježibaba, Velká kaňka
+## K ježibabě stačí pět svíček (lehká čtyři). Sebraná svíčka zůstává a její místo je barevné. Až je hotové všechno, další návštěva začíná znovu.
+##   A louka s kolotočem západ (zajíc, oranžová)   B limonádové jezírko jih (ostrov, fialová)    C háj z trubek a gramofonů východ (melodie, žlutá)   D perníkové městečko s vláčkem (slepá bába, hnědá)
+##   E výšina s balónky a vzducholodí (sova, modrá; skála, růžová)   F pec, KOST → MOST (červená)   T hora dárků (zelená)   G sever: stojan, ježibaba a dort o třech patrech: setmění, Velká kaňka, svíčky, ohňostroj
 const BRANY := ["kosa", "houba", "zamek", "schody", "br_zkratka", "hrab3", "trni"]
 const UKOLY := {"oranzova": [-23, -2, ["zajic"]], "fialova": [1, 18, ["hrab3"]], "zluta": [23, -2, ["mel"]], "hneda": [22, 16, ["bab"]], "modra": [22, -20, ["schody", "had"]], "ruzova": [29, -22, ["schody"]], "cervena": [-22, -22, ["most"]], "zelena": [-15, 14, ["trni"]]}
-## Kus lesa, který pastelka natrvalo vybarví: [x, z, poloměr].
+## Kus světa, který svíčka natrvalo vybarví: [x, z, poloměr].
 const KRAJ := {"oranzova": [-23, -1, 13.0], "fialova": [1, 19, 13.0], "zluta": [24, -1, 13.0], "hneda": [23, 18, 13.0], "modra": [21, -19, 11.0], "ruzova": [30, -23, 10.0], "cervena": [-17, -22, 15.0], "zelena": [-16, 17, 13.0]}
-var mrkev: Vec; var zajic: Vec; var kr: Vec; var gr: Vec; var mel: Vec; var kb: Klubka; var s2: Vec; var sb: SlepaBaba; var kost: Vec; var pm: Vec; var ros: Vec; var pk: Vec; var trn: Vec; var jb: Vec; var jz: Vec; var boss_: Boss; var _po := false; var po: Vec; var stu: Vec; var st: Vec; var pl_: Vec; var hb: Vec
+## Každé místo má vlastní zem (shaders/oslava.gdshaderinc): střed x, z, poloměr, druh.
+const ZONY := [Vector4(0, 0, 10, 1), Vector4(-26, 0, 10.5, 2), Vector4(23, -2, 9, 3), Vector4(2, 18, 10, 4), Vector4(22, 17, 9, 5), Vector4(25, -20, 9, 6), Vector4(-17, 21, 8, 7), Vector4(-17, -21, 11, 8), Vector4(-16, 10.5, 4.5, 9), Vector4(20, -46, 27, 10)]
+## Čím je které místo porostlé: [daleko, blízko, na zemi]. Pořadí podle druhu země.
+const POROST := {1: [[["lzice_strom", 3], ["vidlicka_strom", 2], ["hrnek_dum", 1]], [["lzice_strom", 1], ["lizatko", 1]], [["pusinky", 3], ["konfety", 2]]], 2: [[["lizatko", 4], ["lizatko_2", 3], ["vlajky", 2]], [["lizatko", 2], ["balonek", 2]], [["trs_kytky", 3], ["konfety", 4]]],
+	3: [[["trubka_strom", 5], ["houba_velka", 1]], [["trubka_strom", 2]], [["knofliky", 3], ["trs_jetel", 2]]], 4: [[["brcko", 4], ["lizatko_2", 1]], [["brcko", 2], ["pusinky", 2]], [["pusinky", 4], ["konfety", 1]]], 5: [[["stromek_pernik", 5], ["hulky", 2]], [["stromek_pernik", 1], ["hulky", 2]], [["cukr", 1], ["pusinky", 2], ["konfety", 2], ["pusinky", 2]]],
+	6: [[["balonky", 2], ["vata", 3]], [["balonek", 4]], [["trs_kytky", 2], ["konfety", 3]]], 7: [[["darecky", 4], ["hulky", 1]], [["darecek", 4]], [["konfety", 5], ["darecek", 1]]], 8: [[["varecka", 4], ["mouka", 2]], [["mouka", 2], ["varecka", 1]], [["cukr", 1], ["pusinky", 2], ["konfety", 2]]], 9: [[["psanicko", 2], ["lizatko", 2]], [["psanicko", 2]], [["konfety", 5], ["trs_kytky", 2]]], 10: [[["tresen_velka", 2], ["krem", 3], ["jahoda", 1]], [["krem", 3], ["jahoda", 2]], [["pusinky", 1], ["konfety", 4]]]}
+var bed: Vec; var kob: Vec; var gj1: Vec; var gj2: Vec; var gj3: Vec; var sch: Vec; var dar: Vec; var mrkev: Vec; var zajic: Vec; var kr: Vec; var gr: Vec; var mel: Vec; var kb: Klubka; var s2: Vec; var sb: SlepaBaba; var kost: Vec; var pm: Vec; var ros: Vec; var pk: Vec; var jb: Vec; var jz: Vec; var boss_: Boss; var _po := false; var _tma := false; var _ohen := false; var ptaci: Hejno; var obzor_: Node3D; var po: Vec; var stu: Vec; var st: Vec; var pl_: Vec; var hb: Vec
 var uvod := false              # první návštěva: na pasece Jiskra ukáže, o co jde
 var znovu := false             # les už byl jednou celý hotový
 func ma(k: String) -> bool: return Barvicka.mam(k)
 ## Uložené brány a lekce. Kdo les hrál ještě před výukou, má otevřeno všude.
 func _nacti() -> void:
-	var o: Array = Game.save.les; if Game.args.has("cast") or o.is_empty() and (Barvicka.kolik() > 0 or Game.save.hotovo.has("u13")): o = BRANY.duplicate(); for k in ["chuze", "pismeno", "dones", "skok", "kanka", "barva", "houba", "houba2", "obarvi", "vezmi", "postav", "vyskoc", "vys", "rada", "paleta", "paleta2", "schody", "drep", "posli"]: o.append("l_" + k)
+	var o: Array = Game.save.les; if Game.args.has("cast") or o.is_empty() and (Barvicka.kolik() > 0 or Game.save.hotovo.has("u13")): o = BRANY.duplicate(); for k in ["chuze", "pismeno", "dones", "skok", "kanka", "barva", "houba", "houba2", "tlac", "vylez", "vys", "rada", "paleta", "paleta2", "schody", "drep", "posli"]: o.append("l_" + k)
 	Game.save.les = o; for k in o: set_flag(k, true)
 	if get_flag("kosa"): set_flag("posekano", true)
 	priznak.connect(func(k: String): if get_flag(k) and (k in BRANY or k.begins_with("l_")) and not k in Game.save.les: Game.save.les.append(k); if not Game.test: Game.store())
 func build() -> void:
-	title = "Les osmi pastelek"; volno = true; otevreny = true
+	title = "Zrušená oslava"; volno = true; otevreny = true
 	if Game.args.has("pastelky"): Game.save.pastelky = Barvicka.BARVY.keys().slice(0, int(Game.args.pastelky)); Game.save.hotovo["u13"] = {}; Game.save.stripky = ["u11", "u12", "u13"]
 	if Game.save.hotovo.has("u13") and Barvicka.kolik() >= 8: Game.save.pastelky = []; znovu = true
-	_nacti(); kruh(0, 0, 11, 0); pole(-22, 9, 9, 5, 0); pole(-13, 9, 2, 3, 0); voda(-11, 9, 2, 3); pole(-9, 7, 4, 5, 0)
-	_paseka(); _louka(); _jezirko(); _haj(); _pernicek(); _vysina(); _most(); _trni(); _sever(); _zahrada(); _vyuka()
-	start(-19.6, 10.4); _les()
+	styl.zony = ZONY; styl.zony_porost = POROST; styl.hustota = .38; _nacti(); kruh(0, 0, 11, 0); pole(-22, 9, 9, 5, 0); pole(-13, 9, 2, 3, 0); voda(-11, 9, 2, 3); pole(-9, 7, 4, 5, 0)
+	_paseka(); _louka(); _jezirko(); _haj(); _pernicek(); _vysina(); _most(); _trni(); _sever(); _zahrada(); _vyuka(); _oslava()
+	start(-19.6, 10.4)
 	uvod = Barvicka.kolik() == 0 and not Game.save.hotovo.has("u13")
 	dej(Utikac, -9, -1.5, {"mista": [[-9, -1.5], [16.6, 3.8], [9.6, -16.4], [-18.6, -13.6], [23.6, 9.4], [-7.6, 8.4]]})
 	dej(Pismeno, -7, 10.6, {"cislo": 0, "k": "u11"}); rada_kapek(-17.4, 10.5, -7.6, 10.5, 7)
 func _pa(k: String, x: float, z: float, kdyz := "") -> Vec: return dej(Barvicka, x, z, {"k": k, "id": "pa_" + k, "kdyz": kdyz})
-## Paseka: oheň, u kterého čekají vysvobozené postavy, tři základní barvy, kalamář s kaňkami a kašna.
+## Místa hostů u prostřeného stolu: x, z, na kterou stranu se dívají (1 = od kamery ke stolu, -1 = zpoza stolu na nás).
+const HOSTE := [[2.6, -3.8, 1], [4.0, -2.5, 1], [5.3, -7.2, -1], [3.9, -8.5, -1], [1.3, -5.2, 1], [6.6, -5.9, -1], [5.3, -1.2, 1], [7.8, -4.6, -1]]
+## Paseka: prostřený stůl, u kterého se scházejí vysvobození hosté, tři základní barvy a kašna.
 func _paseka() -> void:
 	cesta([[-21, 10.5], [-6, 10.5], [0, 2], [0, -9]], 2); cesta([[0, 2], [6, -.5], [14, -.5]], 2); cesta([[0, 2], [-6, -.5], [-14, -.5]], 2); cesta([[0, 2], [.5, 9], [.5, 14]], 2); cesta([[0, 2], [6, 9.5], [11, 9.5]], 2)
-	dej(Kulisa, 1.5, 2.5, {"model": "ohniste", "kol": [.8, .6, .8]}); var i := 0
-	for k in ["zajic", "sova", "zaba", "mysak", "permonik", "snehulak", "jezek", "princezna"]: var a := -2.6 + i * .72; dej(Tabornik, 1.5 + cos(a) * 2.5, 2.5 + sin(a) * 2.5, {"kdo": k, "ohen": [1.5, 2.5]}); i += 1
+	var i := 0
+	for k in ["zajic", "sova", "zaba", "mysak", "permonik", "snehulak", "jezek", "princezna"]: var o: Array = HOSTE[i]; dej(Tabornik, o[0], o[1], {"kdo": k, "ohen": [o[0] + o[2], o[1] - o[2]]}); i += 1
 	dej(Kalisek, -7.4, -5.2, {"barva": "r"}); dej(Kalisek, -5.9, -6.9, {"barva": "y"}); dej(Kalisek, -4.1, -8.2, {"barva": "b"}); dej(Kasna, -3.4, 5.6)
-	dej(Kankoviste, 6.4, -6.2); dej(Napoveda, 5.6, -5.0, {"veta": "les_kankoviste", "r": 2.4}); nepritel("kanka", -3.6, .8, {"id": "k1"} if not get_flag("l_kanka") else {})
-	kulisa("cedule", 8.6, 2.6, {"rot": -45}); kulisa("lampa", -2.6, -6.6); kulisa("lampa", 5.6, 6.2)
-	kap([[8, -2], [8, 0], [8, 2], [-8, 2], [-8, -2], [3, 8], [-1, 8], [3, -8], [5.5, 0]])
-## A. Zajíc a mrkev na skále. Skála je dva metry vysoká: vynese na ni kaňka, červená, zelená i modrá.
+	nepritel("kanka", -3.6, .8, {"id": "k1"} if not get_flag("l_kanka") else {})
+	kulisa("cedule", 8.6, 2.6, {"rot": -45}); kulisa("lampa", -2.6, -9.4); kulisa("lampa", 5.6, 6.2)
+	kap([[8, -2], [8, 0], [8, 2], [-8, 2], [-8, -2], [3, 8], [-1, 8], [.6, -8], [5.5, 1]])
+## A. Zajíc a mrkev na skále. Skála je dva metry vysoká: k ní se přitlačí bedna a z ní se vyskočí nahoru.
 func _louka() -> void:
-	kruh(-23, 0, 8.5, 0); pole(-15, -2, 1, 3, .75); pole(-14, -2, 1, 3, 1.5); pole(-13, -2, 2, 3, 2.25); pole(-28, -12, 7, 5, 2); cesta([[-14, -.5], [-21, 0], [-20, 5]], 2); hb = dej(Nacrt, -9.6, -.5, {"barva": "r", "id": "houba", "v": 12.2, "ukaz": true}); kr = dej(Kalisek, -28.6, -1.6, {"barva": "r"}); dej(Kankoviste, -29.2, 2.4); nepritel("kanka", -26, 0)
+	kruh(-30.2, -.6, 5.4, 0); kruh(-23, 0, 8.5, 0); pole(-15, -2, 1, 3, .75); pole(-14, -2, 1, 3, 1.5); pole(-13, -2, 2, 3, 2.25); pole(-28, -12, 7, 5, 2); cesta([[-14, -.5], [-21, 0], [-20, 5]], 2); hb = dej(Nacrt, -9.6, -.5, {"barva": "r", "id": "houba", "v": 12.2, "ukaz": true}); bed = dej(Bedna, -23.5, -3.5); nepritel("kanka", -19.4, 4.2)
 	if not ma("oranzova"):
 		mrkev = dej(Nosit, -26.4, -10, {"model": "mrkev"}); zajic = dej(Npc, -20.4, -2.8, {"model": "zajic", "vyska": .9, "chce": "mrkev", "reci": ["zajic_1", "zajic_2"], "prines": _mrkev, "nitky": 3, "dokresli": "u11", "dil": ["dar_kapsa"], "pozdeji": ["dar_mrkev"], "po_kresbe": _do_kapsy, "po": ["les_zajic"], "da": "klic" if not get_flag("zamek") else "", "jde": "jde_zajic", "id": "zajic", "stripek": "u11"})
-		dej(Napoveda, -25, -5.2, {"veta": "les_mrkev", "nez": "zajic", "r": 3.0}); dej(Predloha, -19.0, 2.6, {"k": "u11"}); dej(Napoveda, -21, 0, {"veta": "u11_zajic", "nez": "zajic", "r": 3.2})
+		dej(Napoveda, -25, -5.2, {"veta": "osl_mrkev", "nez": "zajic", "kdyz": "l_vylez", "r": 3.0}); dej(Predloha, -19.0, 2.6, {"k": "u11"}); dej(Napoveda, -21, 0, {"veta": "u11_zajic", "nez": "zajic", "r": 3.2})
 	else: set_flag("zajic", true)
-	_pa("oranzova", -23.4, -2.4, "zajic"); kap([[-27, -8.4], [-25.4, -8.4], [-23.8, -8.4], [-22.4, -9.4]]); dej(Truhla, -22.2, -10.6, {"od": 0}); dej(Kasna, -18.6, 4.6)
+	_pa("oranzova", -20.8, 1.6, "zajic"); kap([[-27, -8.4], [-25.4, -8.4], [-23.8, -8.4], [-22.4, -9.4]]); dej(Truhla, -22.2, -10.6, {"od": 0}); dej(Kasna, -17.6, 3.6)
 	dej(Misto, -27.6, 5.2, {"kdo": "zajic", "id": "hrab2", "kdyz": "schody", "po": _nory}); dej(Nora, -27.6, 5.2, {"kdyz": "hrab2", "kam": [26.8, -15.8]})
 func _nory() -> void: jiskra_say("les_nora", true)
-## B. Ostrov v jezírku. Dostane na něj fialová kaňka, žába, nebo kámen, který ukáže jen světlo žluté kaňky.
+## B. Ostrov v jezírku z limonády. Doveze na něj vybarvená kobliha nebo žába.
 func _jezirko() -> void:
-	pole(-1, 11, 3, 1, 0); pole(-4, 12, 11, 3, 0); voda(-9, 15, 20, 12); kruh(1, 22, 3, 0); pole(7, 16, 2, 2, 0); dej(Pismeno, 8, 17, {"cislo": 1, "k": "u11"}); dej(Skryta, 4.4, 16.5, {"y": 0.0})
-	_pa("fialova", 1, 22.6); dej(Most, 1, 15, {"y": 0.0, "osa": "z", "delka": 4.0, "kdyz": "pa_fialova"}); dej(Kalisek, -2.9, 12.6, {"barva": "p"}); dej(Kankoviste, 5.8, 13.0); nepritel("kanka", 4, 13.6)
-	dej(Misto, -.8, 14.0, {"kdo": "zaba", "id": "preves", "hotovo": "pa_fialova", "po": func(): prenes(Vector3(1, 0, 20.6))}); dej(Napoveda, 1.6, 13.0, {"veta": "les_ostrov", "nez": "pa_fialova", "r": 2.6}); kap([[-.6, 21], [2.6, 21], [-.6, 23.4], [2.6, 23.4]])
-	kulisa("lekin", -5.5, 18.5, {"y": -.55}); kulisa("lekin", 5.8, 21.5, {"y": -.55}); kulisa("lavicka", -3.2, 13.6)
+	pole(-1, 11, 3, 1, 0); pole(-4, 12, 11, 3, 0); voda(-9, 15, 20, 12); kruh(1, 22, 3, 0); pole(7, 16, 2, 2, 0); dej(Pismeno, 8, 17, {"cislo": 1, "k": "u11"}); kob = dej(Nacrt, 1, 14.3, {"barva": "p", "id": "kobliha", "ukaz": true, "vuz": "kobliha", "y": 0.0, "body": [[1, .02, 18.0]], "rychlost": 1.5, "cekani": 2.4})
+	_pa("fialova", 1, 22.6); dej(Most, 1, 15, {"y": 0.0, "osa": "z", "delka": 4.0, "kdyz": "pa_fialova"}); dej(Kalisek, -2.9, 12.6, {"barva": "p"}); nepritel("kanka", 4, 13.6)
+	dej(Misto, -.8, 14.0, {"kdo": "zaba", "id": "preves", "hotovo": "pa_fialova|kobliha", "po": func(): prenes(Vector3(1, 0, 20.6))}); dej(Napoveda, 1.6, 13.0, {"veta": "osl_ostrov", "nez": "kobliha|pa_fialova", "r": 2.6}); kap([[-.6, 21], [2.6, 21], [-.6, 23.4], [2.6, 23.4]])
+	kulisa("lavicka", -3.2, 13.6)
 ## C. Houbový háj: hudební houby, náčrt houby na římsu, dveře nakreslené na skále a kameny, které ukáže jen světlo.
 func _haj() -> void:
 	pole(10, -2, 5, 3, 0); pole(15, -8, 15, 14, 1); pole(26, -10, 4, 2, 3.9); pole(27, 3, 3, 3, 3.4); pole(22, 3, 3, 1, .5); pole(22, 4, 3, 5, 0); cesta([[14, -.5], [24, -1], [23.5, 8], [21, 11]], 2)
 	mel = dej(Melodie, 23.6, -6.2, {"skupina": "s", "id": "mel", "model": "notovy_stojan", "tony": [[0, 2, 4], [0, 2, 4, 2], [4, 2, 0, 3, 1, 4]]}); if ma("zluta"): set_flag("mel", true)
-	for i in 5: if i % 2 == 0 or Game.diff == 2: dej(Zvonek, 20.6 + i * 1.4, -2.8 + (1.4 if i % 2 else 0.0), {"ton": i, "skupina": "s"})
+	for i in 5: if i % 2 == 0 or Game.diff == 2: dej(Zvonek, 20.6 + i * 1.4, -2.8 + (.6 if i % 2 else 0.0), {"ton": i, "skupina": "s"})
 	dej(Napoveda, 22, -.4, {"veta": "u12_melodie", "nez": "mel", "r": 2.6}); _pa("zluta", 25.8, -4.4, "mel")
 	dej(Kalisek, 16.4, -6.6, {"barva": "r"}); dej(Kalisek, 18.7, -5.9, {"barva": "b"}); dej(Kalisek, 18.4, -2.3, {"barva": "y"}); st = dej(Nacrt, 21.4, -4.4, {"barva": "g", "id": "schody", "h": 2.0, "smer": [0, -1], "ukaz": true}); dej(Tunel, 23.5, 7.0, {"delka": 2.0, "sirka": 3.0, "osa": "z"}); gr = dej(Nacrt, 25.2, 4.4, {"barva": "r", "id": "n1", "v": 12.2}); dej(Pismeno, 28.6, 4.6, {"cislo": 0, "k": "u12", "y": 3.4}); dej(Napoveda, 24.4, 2.2, {"veta": "u12_houba", "nez": "n1", "r": 2.0})
 	dej(KresbaDvere, 28, -7.9, {"id": "dvere", "kam": [48, -7.6]}); dej(Napoveda, 27.6, -5.6, {"veta": "u12_dvere", "nez": "dvere", "r": 1.8})
 	pole(44, -10, 8, 5, 0); pole(44, -12, 8, 2, 3); dej(KresbaDvere, 48, -9.9, {"par": "dvere", "barva": "r", "kam": [28, -6.4]}); dej(Stopa, 45.6, -9.9, {"y": 1.45, "ikony": ["zaba", "poupe", "barva:g"], "id": "stopa1"}); dej(Truhla, 50.6, -8.6, {"obsah": "pismeno", "cislo": 1, "k": "u12"}); tajne("skrys", 48, -7.6, 3.0); kap([[46.4, -6.4], [48, -6], [49.6, -6.4]])
-	dej(Kalisek, 28.9, -.8, {"barva": "y"}); dej(Kankoviste, 16.6, 4.2); dira(30, -6, 8, 6); for i in 3: dej(Skryta, 31.3 + i * 2.5, -2.6, {"y": 1.0})
-	pole(38, -5, 4, 4, 1); dej(Truhla, 40.4, -3, {}); tajne("tma", 40, -3); dej(Napoveda, 28.4, -2.6, {"veta": "u12_tma", "r": 1.6}); dej(Stranka, 39.4, -1.8, {"k": "u12"})
+	dej(Kalisek, 28.9, -.8, {"barva": "y"}); dira(30, -6, 8, 6); for i in 3: dej(Skryta, 31.3 + i * 2.5, -2.6, {"y": 1.0})
+	pole(38, -5, 4, 4, 1); dej(Truhla, 40.4, -3, {}); tajne("tma", 40, -3); dej(Napoveda, 28.4, -2.6, {"veta": "osl_tma", "r": 1.6}); dej(Stranka, 39.4, -1.8, {"k": "u12"})
 	nepritel("kanka", 18, 3); kulisa("houba_velka", 20, -11, {"plocha": 1.5, "meritko": 1.3}); rada_kapek(16, 0, 22, -1, 5); dej(Srdicko, 16.4, -2.8, {"od": 0})
 ## D. Perníček a slepá bába.
 func _pernicek() -> void:
@@ -76,15 +84,15 @@ func _pernicek() -> void:
 		var c := [[13.4, 3.4, [15.2, 3.6]], [18.4, 3.2, [19.8, 1.6]], [21.9, -3.3, [22.2, -.8]]] if Game.diff == 0 else [[13.2, 3.4, [15.0, 3.6]], [17.6, 3.4, [17.6, 1.4]], [17.6, -3.4, [19.2, -3.6]], [21.9, -3.3, [22.2, -.8]]]
 		sb = dej(SlepaBaba, 23, 17, {"id": "bab", "zona": [16, 12, 30.4, 22], "start": [18.8, 13.8], "domu": [28.0, 13.6], "kaluze": [[21.4, 12, 22.8, 18.2]] if Game.diff == 0 else [[21.0, 12, 22.4, 18.4], [24.9, 15.4, 26.3, 22]], "cesta": c.map(func(q): return [q[0] + 6, q[1] + 17, [q[2][0] + 6, q[2][1] + 17]])})
 	else: set_flag("bab", true)
-	_pa("hneda", 26.6, 15.4, "bab"); kulisa("chaloupka_pernik", 28, 9.6, {"plocha": 2.0, "h": .05, "rot": 0, "meritko": .72}); kulisa("stan_trh", 13.6, 5.4, {"plocha": 2.0, "h": .3}); dej(Kasna, 14.0, 11.0); rada_kapek(11, 8.6, 19, 10.4, 5); dej(Srdicko, 28.6, 20.6)
+	_pa("hneda", 26.6, 15.4, "bab"); dej(Kasna, 14.0, 11.0); rada_kapek(11, 8.6, 19, 10.4, 5); dej(Srdicko, 28.6, 20.6)
 ## E. Výšina: sova s klubky, vysoká skála a zkratka z cesty na sever, na kterou je potřeba modrá kaňka.
 func _vysina() -> void:
-	pole(20, -12, 5, 4, 3.0); pole(20, -15, 5, 3, 2.0); pole(17, -26, 12, 11, 2.5); pole(29, -26, 5, 6, 5.5); cesta([[22.5, -8], [22.5, -16]], 2); dej(Kalisek, 28.3, -19.4, {"barva": "b"}); dej(Kankoviste, 28.2, -24.8)
+	pole(20, -12, 5, 4, 3.0); pole(20, -15, 5, 3, 2.0); pole(17, -26, 12, 11, 2.5); pole(29, -26, 5, 6, 5.5); cesta([[22.5, -8], [22.5, -16]], 2); dej(Kalisek, 28.3, -19.4, {"barva": "b"}); gj1 = dej(Nacrt, 28.1, -23.4, {"barva": "b", "id": "gj1", "h": 3.0, "ukaz": true})
 	if not ma("modra"):
 		s2 = dej(Npc, 24, -23.4 if Game.diff == 0 else -22.4, {"model": "sova", "vyska": .9, "reci": ["sova_u12"], "zada": "had_nitka", "hra": "klub", "dokresli": "u12", "dil": ["dar_bryle"], "vidi": ["sova_vidi"], "po": ["sova_ano"], "jde": "jde_sova", "id": "had", "stripek": "u12"}); dej(Predloha, 21.2, -20.0, {"k": "u12"}); _klubka(); dej(Napoveda, 22, -18, {"veta": "u12_hadanka", "nez": "had", "r": 2.6})
 	else: set_flag("had", true)
-	dej(Nora, 27.8, -16.6, {"kdyz": "hrab2", "kam": [-28.2, 6.0]}); _pa("modra", 25.4, -17.4, "had"); var rz := _pa("ruzova", 31.4, -23.0); dej(Misto, 27.8, -22.2, {"kdo": "sova", "id": "prines", "cil": rz, "hotovo": "pa_ruzova"}); dej(Napoveda, 27.4, -20.6, {"veta": "les_vyska", "nez": "pa_ruzova", "kdyz": "had", "r": 2.2})
-	tajne("skala", 31.4, -23, 2.4); kap([[30.4, -21.4, 5.5], [32.6, -21.4, 5.5], [32.6, -24.6, 5.5], [30.4, -24.6, 5.5]]); kulisa("strom_sova", 14.4, -26, {"plocha": 3.0, "h": 1.5})
+	dej(Nora, 27.8, -16.6, {"kdyz": "hrab2", "kam": [-28.2, 6.0]}); _pa("modra", 25.4, -17.4, "had"); var rz := _pa("ruzova", 31.4, -23.0); dej(Misto, 27.8, -22.2, {"kdo": "sova", "id": "prines", "cil": rz, "hotovo": "pa_ruzova|gj1"}); dej(Napoveda, 27.4, -20.6, {"veta": "osl_vyska", "nez": "gj1|pa_ruzova", "kdyz": "had", "r": 2.2})
+	tajne("skala", 31.4, -23, 2.4); kap([[30.4, -21.4, 5.5], [32.6, -21.4, 5.5], [32.6, -24.6, 5.5], [30.4, -24.6, 5.5]])
 ## F. KOST → MOST. Na druhou stranu propasti se dá i z cesty na sever, přes dvoumetrový schod.
 func _most() -> void:
 	pole(-20, -15, 4, 9, 0); pole(-24, -15, 4, 3, 0); pole(-28, -28, 8, 13, .5); dira(-20, -28, 6, 8); pole(-14, -28, 8, 11, .5); pole(-8, -20, 2, 3, 1.25); pole(-6, -20, 4, 3, 2.0); cesta([[-19, -5], [-18, -13], [-22, -14], [-23, -24], [-20, -24]], 2); cesta([[-14, -24], [-10, -22], [-9, -18]], 2)
@@ -92,28 +100,40 @@ func _most() -> void:
 	kost = dej(Slovo, -21.6, -24.6, {"slovo": "KOST", "cil": "MOST", "id": "most", "model_z": "kost_velka", "model_do": "mostek_kamenny", "vec": [4.6, 0, .6], "vec_z": [4.6, -2.0, 1.2], "mer": Vector3(1.36, .6, 1.2), "mer_z": 1.0, "pis": [2.6, 1.9, -2.0], "kol_do": Slovo.oblouk(Vector3(1.36, .6, 1.2), Vector3(4.6, 0, .6)), "po": func(): await rekni("u11_kost2"), "tajne": {"H": ["HOST", Taj.host.bind(self, -24.0, -21.6)], "T": ["TOST", Taj.tost.bind(self, -23.8, -21.6)]}})
 	dej(Napoveda, -23, -22.6, {"veta": "u11_kost", "nez": "most|pa_cervena", "r": 3.0}); _pa("cervena", -10, -25); nepritel("kanka", -11, -21); nepritel("pichlous", -25, -18.4, {"od": 2, "trasa": [[-27, -18.4], [-22, -18.4]]}); dej(Kasna, -21.4, -16.0)
 	dej(Misto, -26.4, -16.6, {"kdo": "mysak", "id": "skvira", "po": func(): _dar(-26.4, -16.6, {"obsah": "pismeno", "cislo": 2, "k": "u12"})}); dej(Misto, -12.6, -18.4, {"kdo": "permonik", "id": "rozbij", "po": func(): _dar(-12.6, -18.4, {"obsah": "pismeno", "cislo": 1, "k": "u13"})})
-	rada_kapek(-18, -7, -18, -13, 4); rada_kapek(-12, -26.4, -8, -26.4, 3); kap([[-4, -18.5, 2.0], [-7, -18.5, 1.25]]); kulisa("chalupa", -13, -11, {"plocha": 4, "h": .3, "rot": 0})
+	rada_kapek(-18, -7, -18, -13, 4); rada_kapek(-12, -26.4, -8, -26.4, 3); kap([[-4, -18.5, 2.0], [-7, -18.5, 1.25]])
 ## Věc, kterou postava našla. Příště už je tu rovnou.
 func _dar(x: float, z: float, q: Dictionary) -> void: var v := pridej(Truhla, x, z, q); v.pop(1.4); burst(v.global_position + Vector3.UP * .5, Color(1, .9, .5), 24, "hvezda")
-## T. Louka v trní: branku spálí oranžová kaňka, prosekne kosa z rosy, nebo se zajícem podleze norou.
+## T. Hora dárků: přes cestu stojí obří dárek, oranžová barva ho rozbalí. Se zajícem se dá podlézt norou.
 func _trni() -> void:
 	pole(-16, 14, 3, 2, 0); pole(-22, 16, 11, 10, 0); cesta([[-14.5, 11], [-14.5, 20], [-17, 22]], 2)
 	if not ma("zelena"):
-		trn = dej(Brana, -14.5, 14.8, {"druh": "trny", "id": "trni", "osa": "z"}) if not get_flag("trni") else null; dej(Napoveda, -15, 12.0, {"veta": "les_trni2", "kdyz": "l_vyskoc", "nez": "trni|pa_zelena", "r": 2.4})
+		dar = dej(Darek, -14.5, 15.2, {"id": "trni", "barva": "o"}) if not get_flag("trni") else null; dej(Napoveda, -15, 12.0, {"veta": "osl_darek", "kdyz": "zajic", "nez": "trni|pa_zelena", "r": 2.4})
 	ros = dej(Slovo, -20.2, 11.6, {"slovo": "ROSA", "cil": "KOSA", "id": "kosa", "model_z": "rosa", "model_do": "kosa", "vec": [0, 0, 0], "pis": [0, 2.3, 0], "kol_z": [[1.2, .8, .9, 0, .4, 0]], "po": _kosa, "znovu": true, "tajne": {"B": ["BOSA", Taj.bosa.bind(self)], "V": ["VOSA", Taj.vosa.bind(self)]}}); pk = dej(Nosit, -14.6, 12.2, {"model": "pismeno_K", "odstin": "ff7a4d"}); dej(Nosit, -6.4, 7.8, {"model": "pismeno_B", "odstin": "ff7a4d"}); dej(Nosit, -13.0, 24.6, {"model": "pismeno_V", "odstin": "ff7a4d"})
 	dej(Kalisek, -17.2, 13.3, {"barva": "o"}); _pa("zelena", -18, 21); dej(Truhla, -20.6, 17.6, {"obsah": "pismeno", "cislo": 2, "k": "u11"}); nepritel("kanka", -15, 20); nepritel("letavka", -19, 24, {"od": 1}); kap([[-14.4, 18], [-16, 23.6], [-13, 21], [-20.4, 21]])
 	dej(Misto, -21.2, 9.8, {"kdo": "zajic", "id": "hrab1", "kdyz": "hrab3", "po": _nory}); dej(Nora, -21.2, 9.8, {"kdyz": "hrab1", "kam": [-20.8, 24.6]}); dej(Nora, -20.0, 23.6, {"kdyz": "hrab1", "kam": [-20.0, 10.4]})
-## G. Sever: stojan na pastelky, brána, dvorek ježibaby a Velká kaňka.
+## G. Sever: stojan na svíčky, brána, dvorek ježibaby a narozeninový dort o třech patrech. Nahoře čeká Velká kaňka.
+const D1 := Vector3(27, 2.5, -49); const D2 := Vector3(29.5, 5.0, -51.5); const D3 := Vector3(32, 7.5, -54); const R1 := 18.0; const R2 := 13.5; const R3 := 9.2
 func _sever() -> void:
-	pole(-2, -14, 4, 5, 0); pole(-2, -20, 8, 6, 0); pole(6, -19, 11, 4, 0); pole(-1, -33, 3, 13, 0); pole(-5, -46, 11, 13, 0); pole(6, -41, 1, 3, 0); kruh(16, -39.5, 9.0, 0); pole(25, -41, 9, 4, 0)
-	cesta([[0, -9], [.5, -19], [.5, -33], [0, -39.5], [8, -39.5]], 2); cesta([[1, -17], [16, -17]], 2); cesta([[24, -39.5], [33, -39.5]], 2)
-	dej(Stojan, 3.9, -17.6, {"id": "dost"}); dej(Brana, .5, -20.5, {"kdyz": "dost", "osa": "z"}); dej(Napoveda, 1.6, -16.4, {"veta": "les_brana", "nez": "dost", "r": 2.6}); dej(Kasna, -1.0, -15.4)
-	dej(Kalisek, 12.4, -18.2, {"barva": "b"}); dej(Kankoviste, 8.8, -18.0); dej(Pismeno, 15.6, -18.2, {"cislo": 0, "k": "u13"}); rada_kapek(7, -17, 15, -17, 5); nepritel("kanka", 1, -26); nepritel("letavka", 0, -30, {"od": 1}); rada_kapek(.5, -22, .5, -32, 6)
-	kulisa("chaloupka_kniha", 1.6, -50.4, {"plocha": 7.0, "h": .25}, Rozkladacka); vyhled(.6, -42.0, 6.0, {"sklon": 23.0, "odstup": 31.0, "zdvih": 2.0, "volno": 0.0}); kulisa("lampa", -3, -44.5); kulisa("lampa", 4.6, -44.5); kulisa("lavicka", -3.8, -42, {"rot": 90})
-	jb = dej(Npc, -.4, -44, {"model": "jezibaba", "vyska": 1.3, "reci": ["jezibaba_1", "jezibaba_2"], "samo": true, "id": "jezi", "rot": 0}); dej(Napoveda, 4.6, -39.5, {"veta": "u13_brana", "nez": "jezi"}); dej(Brana, 6.5, -39.5, {"kdyz": "jezi"}); dej(Kasna, 3.8, -42.8, {"dosah": 3.9}); dej(Predloha, -.2, -37.2, {"k": "u13"}); dej(Srdicko, 4.6, -34.2)
-	dej(Truhla, -3.4, -35, {"obsah": "pismeno", "cislo": 2, "k": "u13"}); rada_kapek(1, -42.5, 5, -42.5, 3); dej(Napoveda, 9.2, -39.5, {"veta": "u13_boss", "r": 2.5, "nez": "boss", "vzdy": true})
-	boss_ = BossKanka.new(); boss_.L = self; boss_.p = {"r": 8.4}; boss_.position = Vector3(18, 0, -39.5); enemies.append(boss_); dej(Srdicko, 16, -47.2); dej(Srdicko, 16, -31.8)
-	dej(Brana, 24.8, -39.5, {"kdyz": "boss"}); dej(Cil, 31, -39.5, {"kdyz": "volna"}); rada_kapek(26, -39.5, 29, -39.5, 3)
+	pole(-2, -14, 4, 5, 0); pole(-2, -20, 8, 6, 0); pole(6, -19, 11, 4, 0); pole(-1, -33, 3, 13, 0); pole(-5, -46, 11, 13, 0)
+	cesta([[0, -9], [.5, -19], [.5, -33], [0, -41.5], [6, -41.5]], 2); cesta([[1, -17], [16, -17]], 2)
+	dej(Stojan, 3.9, -17.6, {"id": "dost"}); dej(Brana, .5, -20.5, {"kdyz": "dost", "osa": "z"}); dej(Napoveda, 1.6, -16.4, {"veta": "osl_brana", "nez": "dost", "r": 2.6}); dej(Kasna, -1.0, -15.4)
+	gj2 = dej(Nacrt, -1.3, -18.5, {"barva": "b", "id": "gj2", "h": 2.0, "ukaz": true}); dej(Kalisek, 5.0, -15.0, {"barva": "b"}); gj3 = dej(Nacrt, 15.9, -17.0, {"barva": "b", "id": "gj3", "h": 2.5, "ukaz": true}); dej(Kalisek, 12.4, -18.2, {"barva": "b"}); dej(Pismeno, 14.0, -15.8, {"cislo": 0, "k": "u13"}); rada_kapek(7, -17, 13, -17, 5); nepritel("kanka", 1, -26); nepritel("letavka", 0, -30, {"od": 1}); rada_kapek(.5, -22, .5, -32, 6)
+	kulisa("chaloupka_kniha", -.6, -50.4, {"plocha": 7.0, "h": .25}, Rozkladacka); kulisa("lampa", -3, -44.5); kulisa("lampa", 4.6, -44.5); kulisa("lavicka", -3.8, -42, {"rot": 90})
+	jb = dej(Npc, -.4, -44, {"model": "jezibaba", "vyska": 1.3, "reci": ["jezibaba_1", "osl_jezi"], "samo": true, "id": "jezi", "rot": 0}); dej(Napoveda, 4.6, -41.5, {"veta": "u13_brana", "nez": "jezi"}); dej(Kasna, 3.8, -38.8, {"dosah": 3.9}); dej(Predloha, -.2, -37.2, {"k": "u13"}); dej(Srdicko, 4.6, -34.2)
+	dej(Truhla, -3.4, -35, {"obsah": "pismeno", "cislo": 2, "k": "u13"}); rada_kapek(1, -41.5, 5, -41.5, 3); _dort()
+## Dort: spodní patro s válečky a otáčivým talířem, prostřední se zelenými schody, nahoře osm svíček.
+func _dort() -> void:
+	kruh(D1.x, D1.z, R1, D1.y); kruh(D2.x, D2.z, R2, D2.y); kruh(D3.x, D3.z, R3, D3.y); pole(6, -43, 1, 3, 0); pole(7, -43, 2, 3, .65); pole(9, -43, 2, 3, 1.3); pole(11, -43, 2, 3, 1.9); dej(Brana, 6.5, -41.5, {"kdyz": "jezi"})
+	# spodní patro: válečky, čokoládový příkop s talířem a schody z oplatky
+	dej(Valecek, 13.6, -42.6, {"body": [[17.4, -37.4]], "od": 0}); dira(19 if Game.diff == 0 else 18, -43, 5 if Game.diff == 0 else 7, 13); dej(Atrakce, 21.5, -36.6, {"druh": "gramodeska", "kdyz": "jezi", "tich": true}); dej(Valecek, 26.4, -33.6, {"body": [[30.6, -35.2]], "od": 1, "faze": .5}); pole(33, -40, 2, 3, 3.75)
+	dej(Kasna, 14.6, -45.0, {"dosah": 3.0}); rada_kapek(13, -41, 17.4, -37.6, 4); kap([[25.4, -36, 2.5], [28, -36, 2.5], [31, -36, 2.5]]); dej(Srdicko, 26.0, -38.2)
+	# prostřední patro: stoly hostů a schody nahoru
+	dej(Kalisek, 26.6, -43.4, {"barva": "y"}); dej(Kalisek, 24.4, -45.2, {"barva": "b"}); sch = dej(Nacrt, 18.3, -53.5, {"barva": "g", "id": "sch", "h": 2.5, "smer": [1, 0], "ukaz": true}); dej(Kasna, 20.8, -48.4, {"dosah": 3.0}); dej(Napoveda, 21.0, -51.0, {"veta": "osl_schody", "nez": "sch", "r": 2.4}); nepritel("kanka", 28, -41.4); nepritel("kanka", 20, -46.4, {"od": 2}); kap([[31, -41, 5.0], [28, -42.4, 5.0], [22.4, -47, 5.0], [19.4, -50.6, 5.0]])
+	# vršek
+	dej(Napoveda, 24.8, -53.6, {"veta": "u13_boss", "r": 2.2, "nez": "boss", "vzdy": true}); boss_ = BossKanka.new(); boss_.L = self; boss_.p = {"r": 7.9}; boss_.position = Vector3(D3.x + 1.0, D3.y, D3.z); enemies.append(boss_); dej(Srdicko, 26.6, -58.4); dej(Srdicko, 32.0, -46.8)
+	var i := 0
+	for k: String in Barvicka.BARVY: var a := deg_to_rad(-168.0 + i * 35.0); dej(SvickaNaDort, D3.x + cos(a) * 8.3, D3.z + sin(a) * 8.3, {"k": k, "kdyz": "volna"}); i += 1
+	dej(Cil, 32, -51.0, {"kdyz": "ohnostroj"})
 ## Zahrada za Perníčkovou loukou: cesta k ní se objeví, až děti naplní studánku. Každá barva poupěte vede jinam.
 func _zahrada() -> void:
 	stu = dej(Studanka, -6.6, 3.0, {"id": "studna"}); dej(Napoveda, -5.4, 2.0, {"veta": "studna_1", "nez": "studna", "r": 1.8})
@@ -127,7 +147,6 @@ func lek(k: String, kde: Array, kdyz: String, p: Dictionary) -> void: if not get
 func brana(k: String, x: float, z: float, p := {}) -> void: if not get_flag(k): p.id = k; dej(Brana, x, z, p)
 func vse(f: Callable) -> bool: return hraci.any(func(h): return not h.dead and f.call(h))
 func ma_b(c: String) -> bool: return vse(func(h): return h.ma(c))
-func kanky() -> Array: return things.filter(func(q): return q is Kamarad)
 func naskale() -> bool: return get_flag("zajic") or vse(func(h): return h.global_position.z < -7.0 and h.global_position.z > -12.2 and h.global_position.x < -20.8 and h.global_position.y > 1.5)
 func _vyuka() -> void:
 	if not get_flag("kosa"): pl_ = dej(Brana, -12.4, 10.5, {"druh": "trny", "kdyz": "posekano", "id": "plot"})
@@ -135,7 +154,6 @@ func _vyuka() -> void:
 	if not get_flag("hrab3"): dej(Brana, .5, 11.5, {"kdyz": "hrab3", "id": "plot2", "osa": "z"}); dej(Misto, -.9, 9.7, {"kdo": "zajic", "id": "hrab3", "sam": true})
 	if not get_flag("zamek"): dej(Napoveda, 11.0, -.5, {"veta": "les_zamek", "kdyz": "!zajic", "nez": "zamek", "r": 1.8})
 	if not get_flag("l_posli"): set_flag("_r_misto_posli", true)
-	if not get_flag("l_vezmi"): set_flag("_r_kan_poloz", true)
 	if not get_flag("l_paleta2"): for k in ["paleta_2", "paleta_spolu"]: set_flag("_r_" + k, true)
 	# palouk: chůze, písmeno, kosa
 	lek("chuze", [-19, 11, 5], "", {"akce": ["chuze"], "tx": "jít", "je": func(): return vse(func(h): return h.global_position.distance_to(start_p) > 3.0), "kroky": [["jdi", -18.6, 12.2], ["jdi", -15.8, 12.2]]})
@@ -147,12 +165,10 @@ func _vyuka() -> void:
 	lek("barva", [-2, -1, 10], "l_kanka", {"akce": ["stetec"], "tx": "namočit štětec", "je": func(): return get_flag("houba") or ma_b("r"), "kroky": [["jdi", -4.8, -3.2], ["jdi", -6.5, -4.6], ["mavni"], ["cekej", .4]]})
 	lek("houba", [-6, -1, 9], "l_barva", {"akce": ["stetec"], "tx": "vybarvit houbu", "je": func(): return get_flag("houba"), "kroky": [["jdi", -6.4, -1.2], ["jdi", -8.4, -.8], ["mavni"], ["cekej", .4]]})
 	lek("houba2", [-6, -1, 9], "l_houba", {"akce": ["skok"], "tx": "skočit na houbu", "je": func(): return get_flag("zajic") or vse(func(h): return h.global_position.x < -10.8 and h.global_position.z < 3.0 and h.global_position.y > .6), "kroky": [["jdi", -7.2, -.5], ["jdi", -8.2, -.5], ["skok", -9.6, -.5, 1.3], ["skok", -12.4, -.5, 2.0]]})
-	# louka: kaňka jako nářadí
+	# louka: bedna ke skále
 	if not ma("oranzova"):
-		lek("obarvi", [-24, -1, 10], "mluvil", {"akce": ["stetec"], "tx": "obarvit kaňku", "je": func(): return naskale() or not kanky().is_empty(), "kroky": [["jdi", -25.6, -1.4], ["jdi", -27.5, -1.5], ["mavni"], ["jdi", -26.0, 1.0], ["mavni"], ["cekej", .3]]})
-		lek("vezmi", [-24, -1, 10], "l_obarvi", {"akce": ["pouzit"], "tx": "vzít do náruče", "je": func(): return naskale() or vse(func(h): return h.held is Kamarad), "kroky": [["jdi", -26.4, .4], ["jdi", -25.4, -1.2], ["vezmi"], ["cekej", .5]]})
-		lek("postav", [-24, -1, 10], "l_vezmi", {"akce": ["pouzit"], "tx": "postavit u skály", "je": func(): return naskale() or kanky().any(func(k): return not k.nese and k.global_position.z < -4.4), "kroky": [["jdi", -25.4, -1.2], ["vezmi"], ["jdi", -24.8, -4.8], ["poloz"], ["cekej", .5]]})
-		lek("vyskoc", [-24, -3, 10], "l_postav", {"akce": ["skok"], "tx": "skočit na kaňku", "je": naskale, "kroky": [["jdi", -24.6, -3.6], ["skok", -24.8, -5.6, 1.3], ["skok", -25.0, -9.0, 2.2]]})
+		lek("tlac", [-24, -2, 9], "mluvil", {"veta": "osl_tlac", "akce": ["chuze"], "tx": "tlačit bednu", "je": func(): return naskale() or bed.global_position.z < -6.0, "kroky": [["jdi", -22.4, -1.6], ["jdi", -23.5, -2.4], ["jdi", -23.5, -5.4], ["cekej", .4]]})
+		lek("vylez", [-24, -3, 9], "l_tlac", {"veta": "osl_vylez", "akce": ["skok"], "tx": "skočit na bednu", "je": naskale, "kroky": [["jdi", -23.5, -4.4], ["skok", -23.5, -6.5, 1.3], ["skok", -23.5, -9.0, 2.2]]})
 	# háj: vyšší skok, nápověda, míchání zelené, schody
 	lek("vys", [13.4, -.5, 2.8], "zamek", {"akce": ["skok"], "tx": "držet a skočit výš", "je": func(): return vse(func(h): return h.global_position.x > 15.1 and h.is_on_floor()), "kroky": [["jdi", 13.2, -1.2], ["jdi", 14.0, -1.2], ["skok", 16.0, -1.2, 1.3], ["jdi", 17.0, -1.2]]})
 	lek("rada", [18, -.5, 4], "l_vys", {"akce": ["napoveda"], "tx": "nápověda", "je": func(): return get_flag("ptal") or get_flag("schody")})
@@ -170,15 +186,26 @@ func _klubka() -> void:
 	var n := [a, [[65.9, 1.0], [65.7, 3.0], [64.0, 3.9], [62.2, 3.7], [62.5, 5.9], [61.2, 6.5], [59.9, 7.0]], [[62.3, .8], [60.8, 1.6], [61.6, 4.2], [63.6, 6.4], [65.0, 6.2], [66.1, 7.6]]]
 	if Game.diff == 2: n.append([[59.3, 3.6], [61.4, 4.2], [63.0, 2.6], [65.0, 3.2], [65.2, 1.4]])
 	kb = dej(Klubka, 23, -20.5, {"id": "klub", "kdyz": "had_hra", "zona": [18, -25, 27, -16], "nitky": n.map(func(u_): return u_.map(func(q): return [q[0] - 40, q[1] - 25]))}); _keep_r.append([Vector2(22.6, -20.6), 4.6])
-## Obří muchomůrky: vyhlídka z vysoké skály a pak mezi jednotlivými kouty lesa. U kamery stojí jen nízko.
-func _les() -> void:
-	kulisa("muchomurka_obri", -17.5, -32.5, {"plocha": 2.4, "h": .5, "rot": 30, "dosah": 12.0}, Muchomurka); kulisa("muchomurka_vysoka", 37.5, -25.0, {"plocha": 2.0, "h": 2.5, "vys": 9.0, "okruh": 3.6, "rot": 20}, Muchomurka)
-	kulisa("muchomurka_obri", 35.6, -14, {"plocha": 2.6, "h": 1.0, "rot": -45}, Muchomurka); kulisa("muchomurka_vysoka", -32.6, -14, {"plocha": 2.0, "h": .5, "vys": 9.0, "okruh": 3.6, "rot": 60}, Muchomurka); kulisa("muchomurka_obri", 14, -52.5, {"plocha": 2.6, "h": .5, "rot": 10}, Muchomurka)
-	kulisa("domek_houba", -9.6, 16.6, {"plocha": 2.4, "h": .3, "rot": -10}); kulisa("domek_houba", 33.4, 4.2, {"plocha": 2.6, "h": .6}); kulisa("studna", -31.8, 9.8, {"plocha": 2.0})
-	dej(Houbicky, 0, 0, {"mista": [[17.0, -7.4], [18.2, -7.5], [19.4, -7.4]], "ton": 0}); dej(Houbicky, 0, 0, {"mista": [[-9.4, -4.2], [-10.0, -3.0], [-8.6, -6.0]], "ton": 0})
-	vyhled(31.5, -23.0, 2.6, {"sklon": -6.0, "odstup": 27.0, "zdvih": 3.0, "volno": 4.0, "luna": Vector4(.20, .13, .035, 1.0)})
-	for o in [["muchomurka_obri", -12.5, 26.0, -5.0, 1.1, -20], ["muchomurka_vysoka", -7.5, 34.0, -4.0, 1.35, 90], ["muchomurka_obri", 6.0, 38.0, -4.0, 1.5, 60], ["muchomurka_vysoka", -19.0, 40.0, -5.0, 1.8, 10]]:
-		var n := obr(o[0], 31.5, -23, o[1], o[2], o[3], o[4], o[5]); var lu: Node3D = n.find_child("lupeny", true, false); Mats.flash(n, Color(.42, .60, .74, clampf(o[2] / 60.0 - .10, 0, .5))); Mats.flash(lu, Color(1, .74, .42, clampf(o[2] / 60.0 - .2, 0, .4))); Mats.glow(lu, .35)
+## Obří věci, podle kterých se pozná, kde děti jsou. Každá se rozjede, když se najde svíčka jejího místa.
+func _oslava() -> void:
+	var A := func(druh: String, x: float, z: float, kdyz: String, p := {}) -> void: p.model = druh; p.druh = druh; p.kdyz = kdyz; kulisa(druh, x, z, p, Atrakce)
+	A.call("hostina", 4.6, -5.6, "zajic", {"kol": [7.8, .84, 1.9], "cedule": [0, 3.4, .4]}); A.call("konvice_dum", 8.4, -10.6, "zajic", {"plocha": 2.6, "h": .1, "rot": -45}); kulisa("hrnek_dum", -9.4, -9.4, {"plocha": 2.0, "h": .1, "rot": -45})
+	A.call("pozvanka", -14.6, 6.6, "kosa", {"plocha": 2.4, "h": .05, "cedule": [0, 3.0, .8]})
+	A.call("kolotoc", -30.6, -1.0, "pa_oranzova", {"cedule": [0, 2.7, 3.2]}); kulisa("vlajky", -17.4, -5.6, {"plocha": 1.0, "h": 0, "rot": -45})
+	A.call("gramodeska", 22.8, .8, "pa_zluta", {"mer": .85, "cedule": [0, 1.9, 0]}); A.call("gramofon", 27.6, -11.8, "pa_zluta", {"plocha": 2.0, "h": 1.0, "mer": 1.15})
+	A.call("fontana_limo", 7.2, 21.0, "pa_fialova", {"y": -.55, "kol": [4.2, .5, 4.2], "cedule": [0, 3.2, 1.6]}); dej(Lodicky, 0, 0, {"y": -.35, "model": "kobliha", "kdyz": "pa_fialova", "mista": [[-4.6, 18.6, 1.7], [-4.8, 23.4, 1.6], [6.6, 25.0, 1.2]], "meritko": .8})
+	A.call("domek_pernik_2", 27.8, 9.4, "pa_hneda", {"plocha": 2.2, "h": .05}); A.call("domek_pernik_1", 32.4, 13.6, "pa_hneda", {"plocha": 2.2, "h": .05}); A.call("domek_pernik_3", 32.6, 18.8, "pa_hneda", {"plocha": 2.2, "h": .05}); A.call("domek_pernik_1", 13.4, 14.6, "pa_hneda", {"plocha": 2.0, "h": .05}); A.call("domek_pernik_3", 13.4, 19.6, "pa_hneda", {"plocha": 2.0, "h": .05})
+	dej(Vlacek, 17.2, 16.0, {"kdyz": "pa_hneda", "stoji": 6.4, "body": [[17.2, 20.8], [17.2, 13.2], [28.8, 13.2], [28.8, 20.8]]})
+	A.call("balonky", 31.4, -16.6, "pa_modra", {"plocha": 1.8, "h": 2.5}); dej(Vzducholod, 15.6, -22.6, {"y": 2.55, "id": "let", "kdyz": "pa_modra", "rot": 90.0, "vystup": [18.4, -22.6], "body": [[27, 9, -30], [40, 13, -34], [44, 14, -14], [36, 13, 4], [26, 12, 14], [6, 12, 18], [-14, 12, 18], [-26, 13, 4], [-24, 13, -16], [-8, 14, -28], [8, 16, -36], [22, 15, -40], [27, 9, -32]]})
+	A.call("hora_darku", -11.6, 18.4, "pa_zelena", {"plocha": 2.6, "h": .05, "cedule": [0, 3.6, 1.8]}); A.call("pec", -21.6, -31.0, "pa_cervena", {"plocha": 3.2, "h": .5, "cedule": [0, 3.6, 2.2]})
+	for q in [[-20, .5, 5.0], [20, 0, 4.6], [1.0, 13.0, 3.4], [22, 15.5, 5.0], [21.5, -18.6, 4.2], [-17, 20, 3.6], [-22.5, -20, 4.0]]: cam.vyhledy.append([Vector3(q[0], 0, q[1]), q[2], 31.0, 36.0, 1.2])      # první příchod: celé místo najednou
+	kulisa("studna", -31.8, 9.8, {"plocha": 2.0}); vyhled(31.5, -23.0, 2.6, {"sklon": -6.0, "odstup": 27.0, "zdvih": 3.0, "volno": 4.0, "luna": Vector4(.20, .13, .035, 1.0)}); _obzor()
+## Z vysoké skály je v dálce vidět dort. Hoří na něm svíčky, které už děti našly.
+func _obzor() -> void:
+	var n := obr("dort_obzor", 31.5, -23, 4.0, 40.0, -6.0, 1.5, 0); obzor_ = n; var i := 0
+	for k: String in Barvicka.BARVY:
+		var o := Barvicka.mam(k); for w in ["vosk_%d" % i, "plamen_%d" % i]: var q := n.find_child(w, true, false) as Node3D; if q: q.visible = o; if o and w.begins_with("vosk"): Mats.tint(q, Barvicka.barva(k))
+		i += 1
 # ---------------------------------------------------------------- průběh
 ## Kdo už je volný. Při nové hře v dokončeném lese čeká zajíc i sova zase na vysvobození.
 func volni() -> Array: return Pruvodce.volni().filter(func(k): return get_flag("zajic") and (not zajic or zajic.has_meta("odesel")) if k == "zajic" else get_flag("had") if k == "sova" else true)
@@ -196,20 +223,24 @@ func pastelka(q: Vec) -> void:
 	var k: String = q.p.k; var o: Array = KRAJ[k]; var c := Barvicka.barva(k); var g := q.global_position; malba.splash(Vector3(o[0], g.y, o[1]), o[2], 9.0); burst(g + Vector3.UP, c, 40, "hvezda"); fountain(g + Vector3.UP); Zvuk.play("vyreseno"); Zvuk.play("rozliti"); Game.rumble(.3, .6, .4); hud.refresh(); hud.pastelka(k, cam.unproject_position(g + Vector3.UP)); got_drops(5, g + Vector3.UP)
 	var n := Barvicka.kolik(); await cekej(1.0); if not is_inside_tree(): return
 	if k == "oranzova" and not get_flag("zamek") and not Game.test: malba.splash(Vector3(12, 0, -.5), 4.0); _ukaz(Vector3(11.6, .5, -.5))
-	jiskra_pak("les_vse" if n == 8 else "les_klic" if k == "oranzova" and not get_flag("zamek") else "les_dost" if n == [4, 5, 5][Game.diff] else "les_pastelka")
+	jiskra_pak("osl_vse" if n == 8 else "les_klic" if k == "oranzova" and not get_flag("zamek") else "osl_dost" if n == [4, 5, 5][Game.diff] else "osl_svicka")
 func began() -> void:
 	if get_flag("kosa"): pk.queue_free()      # trní je posekané, u slova ROSA zbývají jen tajná písmena
+	if get_flag("kosa"): _ptaci()
+	add_child(BalonkyLet.new(self, Rect2(-30, -30, 64, 60)))
 	if get_flag("schody"): st.live(false)
 	if get_flag("houba"): hb.live(false)
 	if get_flag("zajic") and not get_flag("zamek"): klice = 1; hud.refresh()      # klíč z minula zůstal v kapse
-	if uvod and not get_flag("kosa"): Pribeh.zacatek(self)
+	if uvod and not get_flag("kosa"):      # velké slovo by v úvodu zakrylo děti
+		if ros: _slovo_po_uvodu()
+		Pribeh.zacatek(self)
 	if get_flag("l_skok") or not uvod: set_flag("predstaveno", true)
 	for k in KRAJ: if ma(k): malba.splash(Vector3(KRAJ[k][0], 0, KRAJ[k][1]), KRAJ[k][2], 60.0)
 ## Co se v lese hledá a kam to patří: kamera ukáže pastelku na louce a stojan u brány.
 func _predstav() -> void:
-	scena(player.global_position + Vector3(1, 0, -1)); zoom = 20.0; await rekni("les_start2")
+	scena(player.global_position + Vector3(1, 0, -1)); zoom = 20.0; await rekni("osl_start")
 	for q in [Vector3(-23.4, 0, -2.4), Vector3(3.9, 0, -17.6)]: malba.splash(q, 5.5, 7.0)
-	cam.focus = Vector3(-23.4, 0, -2.4); zoom = 15.0; await cekej(2.6); cam.focus = Vector3(2.6, 0, -18.4); await rekni("les_cil"); await cekej(.6); konec_sceny(); set_flag("predstaveno", true)
+	cam.focus = Vector3(-23.4, 0, -2.4); zoom = 15.0; await cekej(2.6); cam.focus = Vector3(2.6, 0, -18.4); await rekni("osl_cil"); await cekej(.6); konec_sceny(); set_flag("predstaveno", true)
 func ask_hint() -> void:
 	set_flag("ptal", true); for q in things: if q is Lekce and q.bezi and q.id != "l_rada" and not talking: q.rekni(); vod.ukaz(true); return
 	super()
@@ -220,8 +251,11 @@ func _process(dt: float) -> void:
 	super(dt)
 	if uvod and ready_ and not talking and get_flag("l_skok") and u(Vector3(-5, 0, 8), 5.0): uvod = false; _predstav()
 	if ready_ and not get_flag("br_zkratka") and not get_flag("zkratka") and u(Vector3(12.8, 0, 9.5), 1.8): set_flag("zkratka", true); jiskra_say("les_zkratka")
-	if not _po and get_flag("boss") and u(Vector3(26.6, 0, -39.5), 1.6) and not talking: _po = true; _scena()
-	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(16, 0, -39.5), 7.2): boss_.begin()
+	if not ready_: return
+	if not _tma and get_flag("jezi") and not talking and u(Vector3(14.0, 2.0, -42.5), 4.0): _tma = true; _setmeni()
+	if not _po and get_flag("boss") and not talking and u(D3, 9.5): _po = true; _scena()
+	if not _ohen and (get_flag("svicky") or get_flag("volna") and Barvicka.kolik() == 0) and not talking: _ohen = true; _finale()
+	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(D3 + Vector3(1, 0, 0), 6.9): boss_.begin()
 ## Role se jen opakuje: zajíc mrkev dostane a nitky mu ji zase vyrazí z ruky. Pomůže až to, co mu Vypravěč vygumoval: kapsa.
 func _mrkev(z: Npc, h: Vec) -> void:
 	set_flag("mrk", true); scena(z.global_position + Vector3.UP * .5); zoom = 21.0; await rekni("zajic_3", z); await rekni("zajic_v"); Zvuk.play("nitka", .6); z.rig.play("hod", .5); cam.shake = .2
@@ -234,23 +268,29 @@ func _kosa() -> void:
 	var k: Node3D = ros._b; var a := k.position; var g: Vector3 = to_local(Vector3(-13.4, 0, 9.4)) - ros.position; g.y = 1.0; cam.focus = Vector3(-14.4, .5, 10.8); var t := create_tween(); t.tween_property(k, "position", g, dl(.9)).set_trans(Tween.TRANS_SINE)
 	for i in 3: t.tween_callback(Zvuk.play.bind("stetec", .8)); t.tween_callback(func(): burst(Vector3(-12.6, 1.0, 9.6 + i * .9), Color(.4, .7, .3), 18)); t.tween_property(k, "rotation:y", TAU * (i + 1), dl(.4)).set_trans(Tween.TRANS_CUBIC); t.parallel().tween_property(k, "position", g + Vector3(0, 0, .8 * (i + 1)), dl(.4))
 	await t.finished; set_flag("posekano", true); await cekej(.7)
-	var q := create_tween(); q.tween_property(k, "position", a, dl(.6)); q.parallel().tween_property(k, "rotation:y", 0.0, dl(.6)); await q.finished
-## Ježibaba přijde varovat, ale vypravěč ji pošle zpátky k troubě.
+	_ptaci(); jiskra_pak("osl_pozvanka"); var q := create_tween(); q.tween_property(k, "position", a, dl(.6)); q.parallel().tween_property(k, "rotation:y", 0.0, dl(.6)); await q.finished
+## Hejno papírových ptáků roznáší pozvánky nad celým světem.
+func _ptaci() -> void:
+	if ptaci: return
+	ptaci = Hejno.new(self, 9 if Game.mobil else 16, .55, 5.0, .9, [Vector3(-14, 5, 7), Vector3(2, 6, -4), Vector3(20, 7, -4), Vector3(26, 7, 12), Vector3(8, 6, 16), Vector3(-12, 7, 20), Vector3(-24, 6, 4), Vector3(-20, 7, -16), Vector3(-8, 6, -8)]); add_child(ptaci)
+## Na prvním patře dortu se setmí a kamera ukáže, kdo sedí nahoře.
+func _setmeni() -> void:
+	noc(true); obri.erase(obzor_); obzor_.visible = false; Svetla.trpyt(self, D3 + Kamera.up_dir() * 34.0 + Vector3.UP * 9.0, Vector3(34, 13, 2), Color(1, .94, .74) * 1.6, 110, .8); scena(D3 + Vector3(-2, 0, 2)); zoom = 52.0; cam.naklon = -12.0; malba.splash(D3, 30.0, 26.0); await rekni("osl_noc"); await cekej(.8); konec_sceny()
+## Ježibaba přijde na dort, ale vypravěč ji pošle zpátky k troubě.
 func _scena() -> void:
-	scena(Vector3(28.6, .5, -39.6)); zoom = 23.0; if is_instance_valid(jb): jb.visible = false
-	var r := objev("jezibaba", 29.6, -40.6, VOID, "jezibaba"); await cekej(.4); await rekni("s13_1"); r.play("mavnuti", .6); await rekni("s13_2"); Zvuk.play("nitka", .6); var n := Nitky.na(self, r, 3, 15.0, 1.2); r.set_meta("nitky", true); r.pose = "nitky"; cam.shake = .25; await cekej(.5); await rekni("s13_3")
-	await dojdi(r, 28.6, -40.8, 1.0); n.queue_free(); r.queue_free(); herci.erase("jezibaba"); jz = pridej(Npc, 28.6, -40.8, {"model": "jezibaba", "vyska": 1.3, "nitky": 3, "dokresli": "u13", "cepice": "cep_kuchar", "rovnou": true, "po": ["jezibaba_3"], "id": "volna", "stripek": "u13"}); await rekni("s13_4"); konec_sceny(); rada("visi_jiskra", "volna")
+	var g := D3 + Vector3(.6, 0, -.4); scena(g + Vector3(0, .5, .6)); zoom = 23.0; if is_instance_valid(jb): jb.visible = false
+	var r := objev("jezibaba", g.x + 1.0, g.z + .2, VOID, "jezibaba"); await cekej(.4); await rekni("s13_1"); r.play("mavnuti", .6); await rekni("s13_2"); Zvuk.play("nitka", .6); var n := Nitky.na(self, r, 3, 15.0, 1.2); r.set_meta("nitky", true); r.pose = "nitky"; cam.shake = .25; await cekej(.5); await rekni("s13_3")
+	await dojdi(r, g.x, g.z, 1.0); n.queue_free(); r.queue_free(); herci.erase("jezibaba"); jz = pridej(Npc, g.x, g.z, {"model": "jezibaba", "vyska": 1.3, "nitky": 3, "dokresli": "u13", "cepice": "cep_kuchar", "rovnou": true, "po": ["jezibaba_3", "osl_svicky"], "id": "volna", "stripek": "u13"}); await rekni("s13_4"); konec_sceny(); rada("visi_jiskra", "volna")
+## Svíčky hoří: hosté se seběhnou, nad dortem je ohňostroj a celý svět má barvy.
+func _finale() -> void:
+	set_flag("_r_osl_svicky", true); scena(D3 + Vector3(-1.5, 1.4, 1.5)); zoom = 47.0; cam.naklon = -20.0; malba.splash(D3, 60.0, 16.0); Zvuk.play("vyreseno"); Zvuk.music("vitezstvi"); var o := Ohnostroj.new(); o.L = self; o.stred = D3 + Vector3.UP * .5; add_child(o); var i := 0
+	for k: String in ["zajic", "sova"] + Pruvodce.volni().filter(func(q): return not q in ["zajic", "sova"]).slice(0, 3): var a := deg_to_rad(20.0 + i * 32.0); var h := objev(k, D3.x + cos(a) * 5.4, D3.z + sin(a) * 5.4); h.pose = "jasa"; h.rotation.y = -.785; i += 1; await cekej(.25)
+	if is_instance_valid(jz) and jz.get("rig"): jz.rig.pose = "jasa"
+	await rekni("osl_konec", jz); await cekej(5.0); set_flag("ohnostroj", true); konec_sceny()
+func _slovo_po_uvodu() -> void:
+	ros.visible = false; await get_tree().process_frame; while _sc > 0: await get_tree().process_frame
+	ros.visible = true; ros.scale = Vector3.ONE * .01; create_tween().tween_property(ros, "scale", Vector3.ONE, .5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); Zvuk.play("vyreseno", 1.2, -8)
 # ---------------------------------------------------------------- zkouška automatem
-## Obarvená kaňka z ruky na místo x,z. Automat ji nevyrábí u kalamáře, jen ji zvedne, donese a postaví.
-func _kanka(b: Bot, c: String, x: float, z: float, ox := 0.0, oz := 0.95, n := 0) -> Kamarad:
-	if b.fail != "": return null
-	await b.until(func(): return player.is_on_floor() and not player.dead); var k := Kamarad.novy(self, "kanka", c, player.global_position + (Vector3(.95, 0, 0) if is_floor(player.global_position.x + 1.3, player.global_position.z) else Vector3(-.95, 0, 0)), player); await b.wait(1.0); await b.use(k.global_position.x + .01, k.global_position.z); if not k.nese: await b.wait(.4); await b.use(k.global_position.x + .3, k.global_position.z)
-	if player.held != k and n < 3: await b.wait(2.0); return await _kanka(b, c, x, z, ox, oz, n + 1)      # odnesla ho bublina ke kamarádovi
-	if player.held != k: b.bad("nezvedl kaňku " + c); return k
-	await b.go(x + ox, z + oz, .12); await b.face(x, z); await b.tap("pouzit"); await b.wait(1.0); if k.nese: await b.face(x, z); await b.tap("pouzit"); await b.wait(1.0)      # stisk se ztratil v zásahu
-	if k.nese: b.bad("nepostavil kaňku " + c)
-	if k._ceka: await b.go(x + ox * 1.9, z + oz * 1.9); await b.until(func(): return k._n != null, 3.0, "kaňka začne")
-	return k
 func solve(b: Bot) -> void:
 	var cast: String = Game.args.get("cast", "")
 	if cast != "": await _cast(b, cast); return
@@ -279,7 +319,8 @@ func _s_schody(b: Bot) -> void:
 	await b.go(26, -1.4); await b.go(20, -1.6); await b.go(19.4, -4.0); await b.namichej("g"); await b.go(21.4, -2.6); await b.brush(21.4, -4.4); await b.flag("schody"); await b.wait(1.4)
 func _s_zajic(b: Bot) -> void:
 	await b.go(-19, -1); await b.go(-22, -.6); await b.go(-24, -3.4)
-	var k := await _kanka(b, "r", -25, -5.6); await b.bounce(k.global_position.x, k.global_position.z, -25.4, -9.0); await b.at(mrkev, 1, 0); await b.go(-22, -8.4); await b.go(-22, -5.6); await b.go(-21.6, -2.6); await b.use(-20.4, -2.8); await b.flag("zajic", 40.0); await b.until(func(): return not talking, 40.0); await b.wait(.6); await b.go(-23.4, -2.4); await b.flag("pa_oranzova")
+	await b.go(-22.0, -1.8); await b.go(-23.5, -2.2); for i in 4: if bed.global_position.z > -6.0: await b.push(bed, 0, -1, 1)
+	await b.wait(.4); await b.jump(-23.5, -6.5, .4); await b.wait(.3); await b.jump(-23.5, -8.6); await b.go(-25.0, -9.4); await b.at(mrkev, 1, 0); await b.go(-22, -8.4); await b.go(-22, -5.6); await b.go(-21.6, -2.6); await b.use(-20.4, -2.8); await b.flag("zajic", 40.0); await b.until(func(): return not talking, 40.0); await b.wait(.6); await b.go(-20.8, 1.6); await b.flag("pa_oranzova")
 ## Nora z louky na výšinu (--cast=nora).
 func _s_nora(b: Bot) -> void:
 	zk_tabor(); Pruvodce.prijmi(self, "zajic", player.global_position); await _k(b, -24, 3)
@@ -287,38 +328,37 @@ func _s_nora(b: Bot) -> void:
 func _s_most(b: Bot) -> void:
 	await b.go(-19, -4); await b.go(-18, -13.2); await b.go(-22, -13.4); await b.jump(-23.2, -16.4); await b.go(-23.2, -20)
 	await b.carry(pm, [[-23.4, -23.4]], kost, -.9, .8); await b.flag("most"); await b.until(func(): return not talking); await b.wait(.4); await b.go(-21, -24); await b.go(-13, -24); await b.go(-10, -25); await b.flag("pa_cervena"); await b.go(-9, -18.5); await b.jump(-7, -18.5); await b.jump(-4.6, -18.5); await b.go(-1, -18.5)
-	var k := await _kanka(b, "b", -1.2, -18.2, .95, 0); await b.lift(k._n, -4, -18.2); await b.go(-1, -18.8); await b.go(1.4, -17); await b.go(1, -12); await b.go(0, -8)
+	await b.go(2.6, -17.0); await b.go(4.0, -15.4); await b.namichej("b"); await b.go(.0, -18.4); await b.brush(-1.3, -18.5); await b.flag("gj2"); await b.wait(.6); await b.lift(gj2, -4, -18.4); await b.go(-1, -18.8); await b.go(1.4, -17); await b.go(1, -12); await b.go(0, -8)
 func _s_ostrov(b: Bot) -> void:
 	if not get_flag("hrab3"):
 		await b.go(1.6, 7); await b.go(.2, 8.6); await b.wait(1.5)
 		for i in 4: if not get_flag("hrab3"): await b.use(-.9, 9.7); await b.wait(1.6)
 		await b.flag("hrab3", 12.0); await b.wait(1.4)
-	await b.go(.5, 9); await b.go(.5, 12.4); await b.go(3.4, 12.8, 1.3); await b.go(1, 12.8, .5); var k := await _kanka(b, "p", 1, 14.2, 0, -.95); 
-	for q in enemies: if is_instance_valid(q) and q.global_position.distance_to(player.global_position) < 9.0 and not q is Boss: q.queue_free()      # odhánění kaňky by mu tu jeho přebarvilo
-	if k: var e: Vector3 = k._n._pl._pts[-1]; await b.hop_on(k._n._pl, k._n.global_position.x, k._n.global_position.z, e.x, e.z, 1, 20.6)
+	await b.go(.5, 9); await b.go(.5, 12.4); await b.go(3.4, 12.8, 1.3); await b.go(-1.6, 12.9, .5); await b.namoc("p"); await b.go(1, 13.0, .5); await b.brush(1, 14.3); await b.flag("kobliha"); await b.wait(.6)
+	await b.hop_on(kob._pl, 1, 14.3, 1, 18.0, 1, 20.6)
 	await b.go(1, 22.6); await b.flag("pa_fialova"); await b.wait(2.0); await b.go(1, 18); await b.go(1, 13); await b.go(6.4, 14.4); await b.jump(7.8, 17.0, .5); await b.wait(.3); await b.jump(6.4, 14.2, .5); await b.go(.5, 13); await b.go(.5, 9); await b.go(0, 7)
 func _s_trni(b: Bot) -> void:
 	await b.go(-5.6, 8.4); await b.go(-8.4, 10.5); await b.jump(-11.9, 10.5); await b.go(-14.5, 11.6)
-	var k := await _kanka(b, "o", -14.5, 13.0, 0, -.95); await b.until(func(): return get_flag("trni"), 6.0, "trní spálené"); if k: k.odlet()
+	await b.go(-15.8, 12.4); await b.namoc("o"); await b.go(-14.5, 12.8); await b.brush(-14.5, 15.2); await b.flag("trni", 6.0)
 	await b.wait(1.4); await b.go(-14.5, 13); await b.go(-14.5, 18); await b.go(-18, 21); await b.flag("pa_zelena"); await b.go(-19.6, 18.4); await b.use(-20.6, 17.6); await b.wait(.8); await b.go(-14.5, 18); await b.go(-14.5, 12); await b.go(-12.8, 10.5); await b.go(-11.6, 10.5); await b.jump(-8.2, 10.5); await b.go(-5, 7.6); await b.go(0, 5)
 func _s_haj(b: Bot) -> void:
 	await b.go(8, -.5); await _do_haje(b); await b.go(21.6, -4.8); await b.go(23.6, -5.0); await b.melody(mel); await b.flag("mel"); await b.go(25.8, -4.4); await b.flag("pa_zluta")
 	player.zas = {"r": 9}; player.set_color("r"); await b.go(24.6, 1.4); await b.go(25.2, 2.9); await b.brush(25.2, 4.4); await b.wait(.5); await b.bounce(25.2, 4.4, 28.2, 4.4); await b.go(28.6, 4.6); await b.wait(.4); await b.go(26.4, 5.2); await b.go(26.4, 2.4)
 	await b.go(27.6, -3); player.zas = {"r": 9}; player.set_color("r"); await b.go(28, -6.2); await b.brush(28, -7.9); await b.flag("dvere"); await b.use(28, -7.9); await b.wait(1.4); await b.go(49.6, -7.8); await b.use(50.6, -8.6); await b.go(48, -8.4); await b.use(48, -9.9); await b.wait(1.4)
-	await b.go(28.2, -2.6); var k := Kamarad.novy(self, "kanka", "y", player.global_position, player); await b.wait(1.0); await b.use(k.global_position.x + .3, k.global_position.z)
+	await b.go(28.2, -2.6); player.zas = {"y": 9}; player.set_color("y"); await b.wait(.6)
 	for x in [31.3, 33.8, 36.3, 39.0]: await b.jump(x, -2.6, .4); await b.wait(.4)
 	await b.wait(.4)
 	for x in [36.3, 33.8, 31.3, 28.6]: await b.jump(x, -2.6, .4); await b.wait(.4)
-	await b.throw_down()
+	player.set_color("")
 func _s_bab(b: Bot) -> void:
 	if Game.args.has("cast"): await _k(b, 23.4, 1.6)
-	await b.go(23.4, 1.4); await b.go(23.4, 5.2); await b.crouch(true); await b.go(23.4, 9.0, .25, 20); await b.crouch(false); await b.go(20.4, 10.6); await b.go(17.4, 13.0); await b.go(16.9, 17.6); await sb.resit(b); await b.until(func(): return not talking, 20.0); await b.wait(.5); await b.go(26.6, 15.4); await b.flag("pa_hneda"); await b.go(22, 12.6); await b.go(22, 10); await b.go(13, 9.5); await b.flag("br_zkratka"); await b.wait(1.2); await b.go(6, 8.6); await b.go(1, 6)
+	await b.go(23.4, 1.4); await b.go(23.4, 5.2); await b.crouch(true); await b.go(23.4, 9.0, .25, 20); await b.crouch(false); await b.go(20.4, 10.6); await b.go(18.6, 13.0); await b.go(18.5, 17.6); await sb.resit(b); await b.until(func(): return not talking, 20.0); await b.wait(.5); await b.go(26.6, 15.4); await b.flag("pa_hneda"); await b.go(22, 12.6); await b.go(22, 10); await b.go(13, 9.5); await b.flag("br_zkratka"); await b.wait(1.2); await b.go(6, 8.6); await b.go(1, 6)
 func _s_vysina(b: Bot) -> void:
 	if Game.args.has("cast"): await _k(b, 21.4, -1.6)
 	await b.climb(st, 21.4, -10); await b.go(22.4, -11.4); await b.go(22.4, -14); await b.jump(22.4, -16.6); await b.go(22.8, s2.position.z); await b.use(s2.position.x, s2.position.z); await kb.resit(b); await b.flag("had", 30.0); await b.until(func(): return not talking, 30.0); await b.wait(1.0); await b.go(25.4, -17.4); await b.flag("pa_modra")
 	await b.go(26.6, -21.6); await b.wait(1.5); for i in 4: if not _vec("prines")._busy and not ma("ruzova"): await b.go(26.8, -21.8); await b.use(27.8, -22.2)
 	await b.flag("pa_ruzova", 12.0)
-	await b.go(27.6, -21.6); var k := await _kanka(b, "b", 27.8, -23.4, 0, .95); await b.lift(k._n, 30.6, -23.2); await b.go(31.4, -23); await b.wait(.4); await b.go(28.2, -21.6); await b.go(19, -17); await b.go(15.6, -17)
+	await b.go(27.6, -21.6); await b.namichej("b"); await b.go(27.2, -22.6); await b.brush(28.1, -23.4); await b.flag("gj1"); await b.wait(.6); await b.lift(gj1, 30.6, -23.2); await b.go(31.4, -23); await b.wait(.4); await b.go(28.2, -21.6); await b.go(19, -17); await b.go(15.6, -17)
 ## Studánka, zahrada a všechny barvy poupěte (--cast=zahrada).
 func _s_zahrada(b: Bot) -> void:
 	Game.save.kapky = 200; await _k(b, -5.4, 4.0); await b.use(-6.6, 3.0); await b.flag("studna"); await _k(b, 23, 20.6); await b.wait(1.5); await b.go(23.6, 21); await b.go(23.2, 26.0)
@@ -341,7 +381,15 @@ func _s_navrat(b: Bot) -> void: await b.wait(1.0); print("NAVRAT pastelky ", Gam
 func _s_sever(b: Bot) -> void:
 	if Game.args.has("cast"): for q in Barvicka.BARVY.keys().slice(0, 6): if not ma(q): Game.save.pastelky.append(q)
 	if Game.args.has("cast"): await _k(b, 4, -15.6)
-	await b.go(5, -16); await b.go(2.4, -16); await b.flag("dost", 8.0); await b.wait(1.5); await b.go(.5, -18.5); await b.go(.5, -24); await b.go(.5, -34); await b.go(-2.4, -36); await b.use(-3.4, -35); await b.wait(.6); await b.go(-.2, -39.5); await b.go(-.2, -42); await b.flag("jezi"); await b.go(4.6, -39.5); await b.go(10, -39.5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(23, -39.5); await b.go(26.6, -39.5); await b.wait(.3); await b.until(func(): return jz != null and not talking, 60.0); await b.osvobod(jz); await b.go(30, -39.5, .8)
+	await b.go(5, -16); await b.go(2.4, -16); await b.flag("dost", 8.0); await b.wait(1.5); await b.go(.5, -18.5); await b.go(.5, -24); await b.go(.5, -34); await b.go(-2.4, -36); await b.use(-3.4, -35); await b.wait(.6); await b.go(-.2, -39.5); await b.go(-.2, -42); await b.flag("jezi"); await b.until(func(): return not talking, 30.0); await _s_dort(b)
+## Výstup na dort, souboj, svíčky.
+func _s_dort(b: Bot) -> void:
+	if Game.args.get("cast", "") == "dort": set_flag("jezi", true); Game.save.pastelky = Barvicka.BARVY.keys().slice(0, 5); for q in things: if q is SvickaNaDort: q.setup()
+	if Game.args.get("cast", "") == "dort": await _k(b, 4, -41.5)
+	await b.go(4.6, -41.5); await b.go(6.4, -41.5); await b.jump(8, -41.5); await b.jump(10, -41.5); await b.jump(12, -41.5); await b.jump(14, -41.8); await b.until(func(): return get_flag("noc") and not talking, 30.0, "setmění"); await b.go(17.0, -37.0); await b.jump(20.6, -36.8); await b.go(23.0, -36.2, .5); await b.jump(26.0, -36.0); await b.go(28, -35.0); await b.go(32.4, -36.0); await b.go(34.0, -36.2); await b.jump(34.0, -38.6); await b.jump(33.6, -41.0)
+	await b.go(28, -42); await b.go(26.4, -44.6); await b.namichej("g"); await b.go(22.8, -48.4); await b.go(20.4, -50.6); await b.go(17.6, -51.8); await b.brush(18.3, -53.5); await b.flag("sch"); await b.wait(1.4); await b.climb(sch, 24.0, -53.5); await b.go(28, -54); await b.boss(boss_); await b.flag("boss"); await b.until(func(): return jz != null and not talking, 60.0); await b.osvobod(jz); await b.until(func(): return not talking, 40.0)
+	for q in things.filter(func(x): return x is SvickaNaDort and x.ma()): var o: Vector3 = q.global_position.lerp(D3, .16); await b.go(o.x, o.z, .4); if not q.hori: await b.brush(q.global_position.x, q.global_position.z)
+	await b.flag("ohnostroj", 40.0); await b.until(func(): return not talking, 20.0); await b.go(32, -51.0, .8)
 ## Zkoušky vzhledu (--volej=).
 ## Zkouška vzhledu: --volej=zk_lekce --lekce=drep začne rovnou touto lekcí.
 func zk_lekce() -> void:
@@ -351,11 +399,25 @@ func zk_lekce() -> void:
 func zk_kosa() -> void: talking = false; malba.splash(player.global_position, 16.0, 60.0); player.pick(pk); await cekej(.4); var h := player.held; player.drop(false); ros.place(h)
 func _poradi(k: String) -> Array: var o := things.filter(func(q): return q is Lekce).map(func(q): return q.id); return o.slice(0, o.find(k) + 1)
 func zk_tabor() -> void: talking = false; Game.save.stripky = ["u11", "u12", "u21", "u22", "u31", "u41", "u42", "u43"]; set_flag("zajic", true); set_flag("had", true); if zajic: zajic.set_meta("odesel", true)
-func zk_nese() -> void: talking = false; var k := Kamarad.novy(self, "kanka", "r", player.global_position + Vector3(1, 0, 0), player); player.pick(k)
 func zk_pastelka() -> void: talking = false; for q in things: if q is Barvicka and q.global_position.distance_to(player.global_position) < 6.0: q.vezmi()
-func zk_sest() -> void:
-	talking = false; for i in 6: Kamarad.novy(self, "kanka", "rbygop"[i], player.global_position + Vector3([-2.6, 0, 2.6][i % 3], 0, -2.6 if i < 3 else 2.6), player)
 func zk_hrab() -> void: zk_tabor(); Pruvodce.prijmi(self, "zajic", player.global_position + Vector3(-1, 0, 0)); await cekej(.3); _vec("hrab2").use(player)
+func zk_finale() -> void: talking = false; Game.save.pastelky = Barvicka.BARVY.keys(); _po = true; _tma = true; await _setmeni(); boss_.dead = true; boss_.visible = false; player.global_position = D3; player.frozen = false; for q in things: if q is SvickaNaDort: q.visible = true; q.zapal()
+func zk_let() -> void: talking = false; malba.splash(Vector3.ZERO, 200.0, 9999.0, 190.0); for q in things: if q is Vzducholod: q.use(player)
+## Obrázky do přehledu Jak se hraje: --volej=zk_nav --vse=1 --snimek=složka/nav.png uloží nav_<karta>.png.
+func zk_nav() -> void:
+	talking = false; uvod = true; hud.root.visible = false; for q in things: if q is Lekce: q.hotovo = true
+	var pl := player; pl.frozen = false; jiskra.visible = false; hb.live(false); hud.root.visible = true; for c in hud.root.get_children(): if c is CanvasItem and not c is Paleta: c.visible = false
+	for q in [["skok", -8.3, .2, 1.2], ["drep", 23.3, 8.7, .4], ["stetec", 1.2, 4.4, .4], ["barva", -6.6, -4.4, -1.6], ["paleta", -4.6, -6.4, 0.0], ["kamarad", 6.4, 2.6, -.6], ["rada", 10.0, .6, .6]]:
+		pl.global_position = floor_pos(Vector3(q[1], 0, q[2])) + Vector3.UP * .05; pl.set_physics_process(true); pl.velocity = Vector3.ZERO; pl.pal = -1.0; pl.call("_set_crouch", false); pl.rig.pose = ""; pl.dir = Vector3(-.7, 0, .7).rotated(Vector3.UP, q[3]).normalized(); cam.jump_to(pl.global_position); zoom = 12.5; cam.odst = 12.5; cam.dist = 12.5; jiskra.visible = q[0] == "rada"
+		if q[0] == "drep": pl.call("_set_crouch", true)
+		if q[0] == "stetec": nepritel("kanka", q[1] + 1.3, q[2] + .5); add_child(enemies[-1]); enemies[-1].setup()
+		if q[0] == "kamarad": Pruvodce.prijmi(self, "zajic", pl.global_position + Vector3(-1.4, 0, .2))
+		await cekej(1.0); pl.set_physics_process(false); if q[0] == "paleta": pl.zas = {"b": 3, "y": 3}; pl.pal = .5; await cekej(.3)
+		if q[0] == "drep": pl.call("_set_crouch", true); pl.rig.pose = "drep"; await cekej(.2)
+		for i in 3: await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(str(Game.args.snimek).get_base_dir() + "/nav_%s.png" % q[0]); pl.set_physics_process(true)
+	get_tree().quit()
+func zk_ohen() -> void: talking = false; noc(true); cam.focus = D3; zoom = 47.0; cam.naklon = -20.0; var o := Ohnostroj.new(); o.L = self; o.stred = D3; o.trva = 60.0; add_child(o)
 func zk_les() -> void: zk_tabor(); Game.save.pastelky = ["cervena", "zluta", "modra", "ruzova"]
 func zk_les_mapa() -> void: zk_les(); zk_mapa()
 func zk_konec() -> void: zk_les(); Game.save.pismena = {"u11": [0, 1, 2], "u12": [0]}; finished = true; hud.results()

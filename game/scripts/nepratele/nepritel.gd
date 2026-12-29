@@ -145,12 +145,10 @@ func brushed(h: Hrac) -> void:
 	if _louze: _vynor()
 	if shielded(h): Zvuk.play("stit"); h.velocity -= h.dir * 4.0; rig.squash(.2); return
 	_kn = (global_position - h.global_position).normalized() * Vector3(1, 0, 1) * 6.0
-	if h.color != "" and L.ma_paletu() and not L._spech(): _barvic = h      # při souboji s bossem by pomocníci překáželi
 	damage(h.color)
 func stomped(h: Hrac) -> void:
 	if druh == "kalamarnik" and stun <= 0: stun = Hra.diff(3.0, 2.2, 1.6); rig.squash(-.5); Zvuk.play("stit", 1.2); return
-	rig.squash(-.6); _barvic = null; damage()      # dupnutí kaňku jen rozplácne
-var _barvic: Hrac          # kdo ji právě obarvuje: stane se z ní pomocník
+	rig.squash(-.6); damage()
 func damage(c := "") -> void:
 	hp -= 1; stun = maxf(stun, .7); Mats.flash(rig, Color(1, 1, 1, .9)); create_tween().tween_method(func(k: float): if is_instance_valid(rig): Mats.flash(rig, Color(1, 1, 1, k)), .9, 0.0, .25); Game.rumble(.2, .2, .1)
 	if hp <= 0: die(c)
@@ -164,7 +162,5 @@ func die(c := "") -> void:
 			if not _ok(global_position + o): o = Vector3.ZERO
 			e.position = Vector3(global_position.x, L.floor_at(global_position.x, global_position.z), global_position.z) + o; L.enemies.append(e); L.add_child(e); e.setup(); e._kn = Vector3(s * 3, 0, 0); e.stun = .8
 	if bar != "": L.upust_barvu(bar, global_position)
-	if _barvic and druh != "tlustokanka":
-		L.got_drops(4, global_position + Vector3.UP * .5); Zvuk.play("spravne", 1.3, -4); Kamarad.novy(L, druh, c, Vector3(global_position.x, L.floor_at(global_position.x, global_position.z) if L.is_floor(global_position.x, global_position.z) else home.y, global_position.z), _barvic); L.jiskra_say("pritel", true); L.jiskra_pak("pritel_" + c); gone = true; queue_free(); return
 	L.got_drops(2, global_position + Vector3.UP * .5); var tw := create_tween(); tw.tween_property(rig, "scale", Vector3(1.4, .1, 1.4), .12); tw.tween_callback(func():
 		rig.queue_free(); var m := Motyl.new(); L.add_child(m); m.global_position = global_position + Vector3.UP * .4; m.go(col); gone = true; queue_free())

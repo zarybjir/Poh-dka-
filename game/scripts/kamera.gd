@@ -8,6 +8,8 @@ var pitch := 38.0
 var look := Vector2.ZERO
 var shake := 0.0
 var focus: Variant = null     # dočasný cíl (ukázka brány)
+var naklon := 0.0             # o kolik stupňů se kamera ve scéně skloní k obzoru (záporné = níž)
+var _nak := 0.0
 var zdvih := 0.0              # o kolik výš míří pohled na vyhlídce
 var vyhledy: Array = []       # [střed, poloměr, sklon, odstup, zdvih]
 var _p := Vector3.ZERO
@@ -54,10 +56,10 @@ func _vyhled(dt: float, hned := false) -> void:
 var _od := 1.0
 var _rych := 5.0              # po ukázce se kamera vrací pozvolna
 func _process(dt: float) -> void:
-	_vyhled(dt); _t += dt; _rych = 2.6 if focus != null else minf(5.0, _rych + dt * 2.0); dist = lerpf(dist, odst, 1.0 - exp(-dt * 1.5)); var g: Vector3 = focus if focus != null else target + right() * look.x * 4.0 + up_dir() * look.y * 4.0
+	_vyhled(dt); _t += dt; _nak = lerpf(_nak, naklon, 1.0 - exp(-dt * 1.6)); _rych = 2.6 if focus != null else minf(5.0, _rych + dt * 2.0); dist = lerpf(dist, odst, 1.0 - exp(-dt * 1.5)); var g: Vector3 = focus if focus != null else target + right() * look.x * 4.0 + up_dir() * look.y * 4.0
 	_p = _p.lerp(g, 1.0 - exp(-dt * _rych)); shake = maxf(0, shake - dt * 1.6); _place()
 func _place() -> void:
-	var a := deg_to_rad(pitch); var o := DIR * cos(a) + Vector3.UP * sin(a); var sh := shake * shake * .5
+	var a := deg_to_rad(pitch + _nak); var o := DIR * cos(a) + Vector3.UP * sin(a); var sh := shake * shake * .5
 	global_position = _p + Vector3(0, .8 + zdvih, 0) + o * dist * _od + Vector3(sin(_t * 41.0), sin(_t * 53.0), 0) * sh; look_at(global_position - o)
 static func right() -> Vector3: return Vector3(.707, 0, .707)
 static func up_dir() -> Vector3: return Vector3(.707, 0, -.707)

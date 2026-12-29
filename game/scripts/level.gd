@@ -222,7 +222,7 @@ var _ryba := Vector3(-8, -2, 0)     # velryba pod ledem: x, z, úhel
 func _process(dt: float) -> void:
 	time += dt
 	if not player: return
-	for o in obri: o.visible = cam.pitch < 34.0
+	for o in obri: o.visible = cam.pitch + cam._nak < 34.0
 	if Game.mobil: _slunce.directional_shadow_max_distance = 60.0 if cam.pitch < 34.0 else minf(60.0, cam.dist * 1.8)
 	if world == 3 and ter.mat:
 		var c := cam.target + Vector3(sin(time * .11) * 5.0, 0, cos(time * .16) * 2.2 - .6); var v := Vector2(c.x - _ryba.x, c.z - _ryba.y); var u := lerp_angle(_ryba.z, v.angle(), 1.0 - exp(-dt * .5)); var r := clampf(v.length() * .5, .8, 6.0); _ryba = Vector3(_ryba.x + cos(u) * r * dt, _ryba.y + sin(u) * r * dt, u); ter.mat.set_shader_parameter("ryba", Vector4(_ryba.x, _ryba.y, u, 12.0))
@@ -263,6 +263,7 @@ func _sleduj(dt: float) -> void:
 		else: zat[l] = 0.0; jiskra_pak("zatoulal")
 ## Kdo je vzadu. V otevřené úrovni žádné „vzadu“ není: zatoulaný je ten, kdo je od ostatních nejdál a nejmíň se hýbe, a ze dvou ten, kdo stojí nebo je menší.
 func _pozadu(zivi: Array) -> Hrac:
+	var hr := zivi.filter(func(h): return not _hraje(h)); if not hr.is_empty() and hr.size() < zivi.size(): hr.sort_custom(func(a, b): return a.aktiv < b.aktiv); return hr[0]
 	var l: Hrac = zivi[0]
 	if not otevreny or _spech():
 		for h in zivi: if postup(h.global_position) - postup(l.global_position) < (3.0 if h.aktiv < l.aktiv else -3.0): l = h
@@ -273,6 +274,8 @@ func _pozadu(zivi: Array) -> Hrac:
 			if e > d: d = e; l = h
 	else: var m: Hrac = zivi[1]; if l.aktiv > m.aktiv if absf(l.aktiv - m.aktiv) > 1.5 else l.um >= m.um: l = m
 	return l
+## Kdo právě řeší hádanku, toho bublina neodnese, ostatní přinese k němu.
+func _hraje(h: Hrac) -> bool: return things.any(func(q): return is_instance_valid(q) and q is Hricka and not q.hotovo and q.on() and q.global_position.distance_to(h.global_position) < 9.0 and h in q.hraji())
 ## Kdo se zatoulal: hráč → jak dlouho je mimo obraz. Záběr zůstane u ostatních, na kraji je k němu šipka a teprve po chvíli ho bublina přinese zpátky.
 var zat := {}
 const NAVRAT := 9.0
@@ -284,7 +287,7 @@ func _zatoulani(dt: float, zivi: Array) -> void:
 		var q: Vector3 = h.global_position - cam.target
 		if absf(q.dot(Kamera.right())) < 8.2 and absf(q.dot(Kamera.up_dir())) < 6.4: zat.erase(h); continue
 		if _sc == 0 and not talking: zat[h] += dt
-		if zat[h] > NAVRAT or _spech(): zat.erase(h); var k := parak(h); if k: h.za(k, false)
+		if zat[h] > NAVRAT or _spech(): zat.erase(h); var u := hraci.filter(func(q): return q != h and not q.dead and _hraje(q)); var k: Hrac = u[0] if u else parak(h); if k: h.za(k, false)
 ## Vzdálenost od začátku po podlaze: kdo ji má menší, ten je vzadu.
 var _dal := {}
 func _zmer() -> void:
@@ -353,6 +356,8 @@ func cil(p: Vector3) -> Hrac:
 func pesi() -> Array[Hrac]:
 	var a: Array[Hrac] = []; for h in hraci: if h.nosic == null: a.append(h)
 	return a
+## Je místo blízko středu obrazu? Co je dál, nemusí se hýbat.
+func vidi(p: Vector3, r: float) -> bool: return Vector2(p.x - cam.target.x, p.z - cam.target.z).length() < r
 func u(p: Vector3, r: float) -> bool: return hraci.any(func(h): return not h.dead and h.global_position.distance_to(p) < r)
 func mraz(v: bool) -> void: for h in hraci: h.frozen = v
 func _physics_process(_dt: float) -> void:
@@ -408,6 +413,9 @@ func noc(n: bool) -> void:
 	if get_flag("noc") == n: return
 	set_flag("noc", n); Zvuk.play("den_noc"); var e := _env.environment; var v: Dictionary = Styly.SV[styl.svet]; var pm: ProceduralSkyMaterial = e.sky.sky_material; var t := create_tween().set_parallel(); var d := dl(.9)
 	t.tween_property(_slunce, "light_energy", .75 if n else float(v.e), d); t.tween_property(_slunce, "light_color", Color(.55, .66, 1.0) if n else Color(1.0, .86, .7), d); t.tween_property(e, "ambient_light_energy", .5 if n else float(v.okoli), d); t.tween_property(pm, "sky_top_color", Color(.16, .20, .56) if n else v.nebe, d); t.tween_property(pm, "sky_horizon_color", Color(.24, .22, .50) if n else v.obzor, d); cam.shake = .3
+	if otevreny:      # obzor je vidět, ztmavne i pozadí a mlha pod krajinou
+		var z: Color = styl.mlha; var kam := Color(.13, .13, .36) if n else z; var od := e.background_color
+		t.tween_method(func(k: float): var c := od.lerp(kam, k); e.background_color = c; var l := c.srgb_to_linear(); RenderingServer.global_shader_parameter_set("g_mlha", Vector4(l.r, l.g, l.b, styl.mlha_y)), 0.0, 1.0, d)
 ## Tužková tečka na zemi (stopa při obkreslování).
 func tecka(q: Vector3) -> void:
 	var s := MeshInstance3D.new(); var c := SphereMesh.new(); c.radius = .07; c.height = .05; s.mesh = c; s.material_override = Fx.glow_mat(Color("7a6cf0"), .9, false); add_child(s); s.global_position = q + Vector3.UP * .04; var t := s.create_tween(); t.tween_interval(5.0); t.tween_property(s, "scale", Vector3.ZERO, .4); t.tween_callback(s.queue_free)
@@ -525,7 +533,7 @@ func scena(f: Variant = null) -> void:
 func konec_sceny() -> void:
 	_sc = maxi(0, _sc - 1); hud.close_speech(); Zvuk.hush()
 	if _sc == 0: talking = false; mraz(false); for h in hraci: h._buf = 0
-	if _sc == 0: cam.focus = null; zoom = 0.0; _preskoc = false; hud.pruhy(false)
+	if _sc == 0: cam.focus = null; cam.naklon = 0.0; zoom = 0.0; _preskoc = false; hud.pruhy(false)
 func rychle() -> bool: return _preskoc or (Game.test and not Game.args.has("sceny"))
 func dl(s: float) -> float: return .02 if rychle() else s
 func cekej(s: float) -> void:
@@ -560,15 +568,10 @@ func zk_zlata() -> void:
 	talking = false; if Game.args.has("x"): player.global_position = floor_pos(Vector3(float(Game.args.x), 0, float(Game.args.get("z", "0")))) + Vector3.UP * .05; cam.jump_to(player.global_position)
 	await get_tree().create_timer(.4, false).timeout; talking = false; zlata.ceka = true; zlata.dohraj()
 func zk_nic() -> void: talking = false
-## Zkouška vzhledu: všech šest obarvených kaněk a šest obarvených poupat kolem hráče.
 func zk_pauza() -> void: hud.pause()
 func zk_mapa() -> void:
 	for c: Vector2i in ter.cells: if c.x < 50 or c.y > 0 and c.x < 60: _byli[_klic(c.x, c.y)] = true
 	Game.save.tajna[id] = ["rimsa", "zahrada"]; hud.get_tree().paused = true; hud._pause = Control.new(); Ui.full(hud._pause); hud.root.add_child(hud._pause); hud._swap(Mapa.new(self, hud.resume))
-func zk_barvy() -> void:
-	talking = false; var i := 0
-	for c in Game.SHAPE:
-		var o := player.global_position + Vector3(-2.6 + (i % 3) * 2.6, 0, -2.4 if i < 3 else 2.4); Kamarad.novy(self, ["kanka", "kanka", "letavka", "plivnik", "kanka", "pichlous"][i], c, o, player); i += 1
 func zk_studna() -> void:
 	talking = false; Game.save.kapky = 60; Game.save.zapnuto = ["motyl", "kotatko", "dracek"]; Mazlik.zacatek(self); var q := Studanka.new(); q.L = self; q.p = {}; things.append(q); add_child(q); q.global_position = player.global_position + Vector3(1.4, 0, -1.4); q.setup(); q.use(player)
 func zk_zatoulal() -> void: talking = false; hraci[1].global_position = floor_pos(player.global_position + Vector3(-19, 0, 0)) + Vector3.UP * .1
@@ -603,7 +606,7 @@ func volni() -> Array: return Pruvodce.volni()
 func pastelka(_q: Vec) -> void: pass
 
 # ---------------------------------------------------------------- porost a voda
-const NIZKE := ["trs_travy", "trs_kytky", "trs_jetel", "kaminky", "papirky", "pusinky", "cukr", "hobliny", "knofliky"]
+const NIZKE := ["trs_travy", "trs_kytky", "trs_jetel", "kaminky", "papirky", "pusinky", "cukr", "hobliny", "knofliky", "konfety"]
 func _scatter() -> void:
 	var r := RandomNumberGenerator.new(); r.seed = hash(id); var pos := {}; var big: Array[Vector2] = []; var dil := 12.0 if Game.mobil else 20.0
 	var put := func(list: Array, x: float, y: float, z: float, s: float):
@@ -614,15 +617,15 @@ func _scatter() -> void:
 		var h: float = ter.out[c]; var near_floor := 99.0; var lower := false
 		for i in range(-2, 3): for j in range(-2, 3): var q = ter.cells.get(c + Vector2i(i, j)); if q != null: near_floor = minf(near_floor, Vector2(i, j).length()); if h < q[0] - .2: lower = true
 		var tall_ok := not _blocks(c, h) and not ter.ve_vyhledu(c, true) and not ter.vyhledy.any(func(v): var q: Vector2 = Vector2(c) - v[0]; return q.length() < 20.0 and q.y > q.x - 2.0); var p := Vector2(c.x + r.randf_range(.2, .8), c.y + r.randf_range(.2, .8))
-		if tall_ok and near_floor > 1.2 and r.randf() < .42 and big.all(func(q): return q.distance_to(p) > 2.3) and not _reserved(p, 2.6): big.append(p); put.call(styl.daleko, p.x, h - .05, p.y, 1.0)
-		elif r.randf() < .30 and not _reserved(p, 1.2): put.call(styl.blizko, p.x, h - .02, p.y, 1.0)
-		if r.randf() < styl.get("hustota_venku", .5) * (.45 if Game.mobil else 1.0): put.call(styl.trava, c.x + r.randf(), h, c.y + r.randf(), 1.0)
+		var por := _porost(p); if tall_ok and near_floor > 1.2 and r.randf() < .42 and big.all(func(q): return q.distance_to(p) > 2.3) and not _reserved(p, 2.6): big.append(p); put.call(por[0], p.x, h - .05, p.y, 1.0)
+		elif r.randf() < .30 and not _reserved(p, 1.2): put.call(por[1], p.x, h - .02, p.y, 1.0)
+		if r.randf() < styl.get("hustota_venku", .5) * (.45 if Game.mobil else 1.0): put.call(por[2], c.x + r.randf(), h, c.y + r.randf(), 1.0)
 	# v aréně bosse rostou jen nízké věci, aby nezakryly varovné kruhy
 	var bo: Boss = get("boss_"); var bs := Vector2(1e6, 0); var nizke: Array = styl.trava.filter(func(q): return q[0] in NIZKE and q[0] != "hobliny")      # hobliny mají barvu ohnivých pruhů
 	if bo: bs = Vector2(bo.p.stred[0], bo.p.stred[1]) if bo.p.has("stred") else Vector2(bo.position.x, bo.position.z)
 	keys = ter.cells.keys(); keys.sort()
 	for c: Vector2i in keys:
-		var e: Array = ter.cells[c]; var li: Array = nizke if bo and Vector2(c).distance_to(bs) < float(bo.p.r) + 1.0 else styl.trava
+		var e: Array = ter.cells[c]; var li: Array = nizke if bo and Vector2(c).distance_to(bs) < float(bo.p.r) + 1.0 and not styl.has("zony_porost") else _porost(Vector2(c))[2]
 		if e[1] != 0 or r.randf() > styl.get("hustota", .55): continue
 		var flat := true; for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: if ter.cells.get(c + d, [e[0], 1 if world != 3 else 0])[0] != e[0]: flat = false
 		for n in (r.randi() % 3 + 1 if flat else 1):
@@ -633,6 +636,11 @@ func _scatter() -> void:
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; if k[0] in NIZKE: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.layers = Odraz.BEZ
 		elif Game.mobil and not styl.daleko.any(func(q): return q[0] == k[0]): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		ter.add_child(mi)
+## Porost místa: [daleko, blízko, na zemi]. Kde má každé místo vlastní zem (styl.zony), má i vlastní porost.
+func _porost(p: Vector2) -> Array:
+	if not styl.has("zony_porost"): return [styl.daleko, styl.blizko, styl.trava]
+	var b := 1e9; var k := 1; for z: Vector4 in styl.zony: var d := p.distance_to(Vector2(z.x, z.y)) - z.z; if d < b: b = d; k = int(z.w)
+	return styl.zony_porost[k]
 func _reserved(p: Vector2, r: float) -> bool:
 	for k in _keep: if k.distance_to(p) < r: return true
 	for k in _keep_r: if k[0].distance_to(p) < k[1] + r - 1.2: return true

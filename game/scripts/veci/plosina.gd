@@ -8,7 +8,7 @@ var _b: AnimatableBody3D
 var _s := Vector3(2, .3, 2)
 var _dip := 0.0
 var _fw := 1
-const SZ := {"oblacek": 2.1, "prkno": 2.0, "plosina_kamen": 2.0, "lekin": 1.7, "vor": 2.4, "list_plosina": 1.6, "vozik": 1.4, "kniha_plosina": 2.0}
+const SZ := {"oblacek": 2.1, "kobliha": 2.0, "prkno": 2.0, "plosina_kamen": 2.0, "lekin": 1.7, "vor": 2.4, "list_plosina": 1.6, "vozik": 1.4, "kniha_plosina": 2.0}
 const PALUBA := {"vozik": .97}      # výška paluby nad patou modelu: hráč stojí na ní, ne uvnitř
 const KOLEJ := -1.08                 # výška kolejí pod vozíkem, aby na nich kola seděla
 func setup() -> void:

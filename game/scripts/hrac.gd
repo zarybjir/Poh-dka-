@@ -437,7 +437,7 @@ func _nearest(f: Callable, r: float) -> Vec:
 		if not is_instance_valid(t) or not t.enabled: continue
 		var d: Vector3 = t.global_position - global_position
 		if absf(d.y) > 1.6: continue
-		d.y = 0; var l := d.length() - t.reach - maxf(0, d.normalized().dot(dir)) * .3 + (.7 if t is Kamarad else 0.0)      # co se dá udělat jinak, má před zvednutím kaňky přednost
+		d.y = 0; var l := d.length() - t.reach - maxf(0, d.normalized().dot(dir)) * .3
 		if l < bd and f.call(t): bd = l; best = t
 	return best
 ## Základní barva, kterou hráč nese: vybraná, nebo jiná, co má v paletě.
@@ -480,12 +480,12 @@ func _swing_upd(dt: float) -> void:
 	for t in L.things:
 		if not is_instance_valid(t) or t in _swing_hit or not t.enabled or not t.paintable() or not _in_arc(t.global_position, 1.35 + t.reach + (.35 if um < 0 else 0.0)): continue
 		if _single(t): 
-			var q: float = t.global_position.distance_to(global_position) + (1.6 if t is Kamarad else 0.0)      # kamarád nepřekáží houbám a náčrtům
+			var q: float = t.global_position.distance_to(global_position)
 			if q < bd: bd = q; best = t
 		else: _swing_hit.append(t); t.painted(self)
 	if best and not _swing_hit.any(func(q): return is_instance_valid(q) and _single(q)): _swing_hit.append(best); best.painted(self)
 ## Z těchto věcí zasáhne jeden mách jen tu nejbližší.
-func _single(q: Object) -> bool: return q is Zvonek or q is Policko or q is Kalisek or q is Nacrt or q is Bedna or q is Npc and not q.done or q is Kamarad or q is KresbaDvere or q is Brana or q is KVybarveni
+func _single(q: Object) -> bool: return q is Zvonek or q is Policko or q is Kalisek or q is Nacrt or q is Bedna or q is Npc and not q.done or q is KresbaDvere or q is Brana or q is KVybarveni
 func _in_arc(p: Vector3, r: float) -> bool:
 	var d := p - global_position
 	if absf(d.y) > 1.7: return false
@@ -549,7 +549,7 @@ func _let(dt: float) -> void:
 	if _za_t > doba and (_za.is_on_floor() or _za_t > doba + 4.0): var s := _za.global_position; var s2 := _za.safe; _za = null; _z_bubliny(_za_plne); global_position = s + Vector3.UP * .35; safe = s if L.safe_at(s) else s2; reset_physics_interpolation()
 func _do_bubliny(kam := safe) -> void:
 	if nosic: nosic = null; process_physics_priority = 0
-	dead = true; skl = 0.0; dlouhy = false; odraz = 0; _kam = null; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.enabled = true; h.global_position = kam; if h is Kamarad: h._postav()
+	dead = true; skl = 0.0; dlouhy = false; odraz = 0; _kam = null; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.enabled = true; h.global_position = kam
 	_bub.visible = true; rig.pose = "bublina"; rig.visible = true; _col.disabled = true; Zvuk.play("navrat")
 func _z_bubliny(plne: bool) -> void:
 	_bub.visible = false; dead = false; _col.disabled = false; inv = 1.5; velocity = Vector3.ZERO; _vy = 0; Zvuk.play("prasknuti"); if plne: hearts = max_hearts
