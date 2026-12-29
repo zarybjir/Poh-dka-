@@ -39,7 +39,7 @@ var _thin := {} # dlaždice -> [úloha, výsledek]; kreslení bez prázdných m�
 
 func setup(w: World) -> void:
 	world = w
-	if DisplayServer.get_name() == "headless" or not FileAccess.file_exists("res://textures/trees.json"): return
+	if not FileAccess.file_exists("res://textures/trees.json"): return
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textures/trees.json"))
 	if not info.has("impostor"): return
 	var q := w.quality
@@ -76,6 +76,7 @@ func setup(w: World) -> void:
 		var s: Array = mix_.get(names[i], [0.0, 0, 9000])
 		if w.winter > 0.5 and names[i] in ["beech_a", "birch_a"]: s = [0.0, 0, 1]
 		spec.append(Vector4(s[0], base_h[i], w.region.up(s[1]), w.region.up(s[2])))
+	if DisplayServer.get_name() == "headless": return # kde stojí stromy, ví hra i bez kreslení
 	var snowy := w.winter > 0.5
 	var leaf: Array[Vector4] = w.leaf_colors(names)
 	for k in 2:

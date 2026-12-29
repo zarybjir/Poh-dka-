@@ -44,6 +44,8 @@ var autumn := 0.0 # zbarvené listí a modříny
 var wind := Vector3(4, 0, 2)
 var wtime := 0.0
 var cover := 0.4
+var oko := 1.0 # o kolik víc si oko chodce přivyklo šeru pod stromy
+var snezna := 2700.0 # výška, od které leží sníh
 var cloud_off := Vector2.ZERO
 var t_weather: Texture2D
 var weather_img: Image
@@ -443,7 +445,8 @@ func _terrain(cfg: Dictionary) -> void:
 		m.set_shader_parameter("podzim_dole", fl[0])
 		m.set_shader_parameter("podzim_nahore", fl[1])
 		m.set_shader_parameter("podzim_y", region.up(fl[2]))
-	m.set_shader_parameter("snow_line", region.up(cfg.get("snow_line", {"yosemite": 3700.0, "fitzroy": 1900.0}.get(region.id, 2700.0))))
+	snezna = region.up(cfg.get("snow_line", {"yosemite": 3700.0, "fitzroy": 1900.0}.get(region.id, 2700.0)))
+	m.set_shader_parameter("snow_line", snezna)
 	m.set_shader_parameter("vscale", region.vscale)
 	m.set_shader_parameter("wet", weather.rain * (1.0 - winter))
 	if region.t_far_water:
@@ -694,8 +697,8 @@ func _adapt(e: Eye, c: Vector3, dt: float) -> void:
 			var t := (float(weather.base) + float(weather.thick) * 0.35 - c.y) / maxf(sun_dir.y, 0.12)
 			e.glare *= 1.0 - 0.9 * smoothstep(0.98 - cover, 1.16 - cover, weather_cov(c.x + sun_dir.x * t, c.z + sun_dir.z * t))
 	if moon: e.adapt = 1.0
-	elif dt <= 0.0: e.adapt = e.adapt_to
-	else: e.adapt = lerpf(e.adapt, e.adapt_to, 1.0 - exp(-dt / (1.6 if e.adapt_to > e.adapt else 0.7)))
+	elif dt <= 0.0: e.adapt = e.adapt_to * oko
+	else: e.adapt = lerpf(e.adapt, e.adapt_to * oko, 1.0 - exp(-dt / (1.6 if e.adapt_to > e.adapt else 0.7)))
 	e.env.tonemap_exposure = base_exposure * e.adapt
 	e.env.glow_hdr_threshold = 2.2 / e.env.tonemap_exposure
 	e.clouds.expo = Vector4(e.adapt, base_exposure, 0.0, 0.0)

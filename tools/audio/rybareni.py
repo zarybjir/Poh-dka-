@@ -12,7 +12,7 @@ def lay(*q):
     n = max(int(t*SR) + len(x) for x, _, t in q); y = np.zeros(n)
     for x, g, t in q: k = int(t*SR); y[k:k+len(x)] += peak(x, 0)*g
     return y
-def jednou(x, l, a=.002, b=.08, db=-46): return fade(loud(fade(trim(x, db), a, b), l, -1.5), a, b)
+def jednou(x, l, a=.002, b=.08, db=-46): x = trim(x, db); b = min(b, len(x)/SR*.7); return fade(loud(fade(x, a, b), l, -1.5), a, b)
 def sum_kruh(T, lo, hi, sklon=0.):
     """šum zadaného pásma, který na sebe na konci navazuje"""
     n = int(T*SR); f = np.fft.rfftfreq(n, 1/SR); q = np.maximum(f, 1); A = 1/np.sqrt(1 + (lo/q)**6)/np.sqrt(1 + (q/hi)**6)*(q/1000)**sklon
@@ -64,8 +64,8 @@ def dosednuti_voda():
 SADA = dict(nahoz=(nahoz, [855754, 855757, 855761], 0, -3), odvijeni=(odvijeni, [408252, 0], 1, -4), navijeni=(navijeni, [408252, 507071], 1, -4), brzda=(brzda, [507098], 1, -3), dopad=(dopad, [240278, 321490, 693541, 693542], 0, -3),
  splouch_ryba=(splouch_ryba, [507094, 507093, 679390, 637974], 0, -1), splouch_velky=(splouch_velky, [442773, 320330, 811439, 609948], 0, 0), voda_clun=(voda_clun, [637980, 350570], 1, -2), motor_clun=(motor_clun, [637201], 1, -3), motor_start=(motor_start, [637201], 0, -2),
  vlasec_praskl=(vlasec_praskl, [58491, 161650, 0], 0, -2), zaber=(zaber, [789548], 0, -4), podberak=(podberak, [867713, 321490, 637974], 0, -3), ryba_na_palube=(ryba_na_palube, [532139, 846430, 637530], 0, -2), skluz_vody=(skluz_vody, [690162, 0], 1, -2), dosednuti_voda=(dosednuti_voda, [811439, 320330, 609948, 0], 0, 0))
-if __name__ == "__main__":
-    vyber = sys.argv[1:] or list(SADA); N = {}
+def zapis(vyber):
+    vyber = vyber or list(SADA); N = {}
     for k in vyber:
         fn, zd, lp, db = SADA[k]; f, d = [], []
         for n, x in enumerate(xs := fn()): r = f"sfx/{k}{'' if len(xs) == 1 else '_%d' % (n+1)}.wav"; save(x, r); f.append(r); d.append(round(len(x)/SR, 2))
@@ -82,3 +82,4 @@ if __name__ == "__main__":
     if nove:
         L = C.split("\n"); i = max(n for n, l in enumerate(L) if "freesound.org/people/" in l); L[i+1:i+1] = ["- " + t for t in nove]; open(cp, "w").write("\n".join(L))
     print({k: N[k]["durations"] for k in N}, len(nove), "nových autorských záznamů")
+if __name__ == "__main__": zapis(sys.argv[1:])

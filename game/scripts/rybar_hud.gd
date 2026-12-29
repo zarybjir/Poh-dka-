@@ -20,6 +20,7 @@ var _zab := 0.0
 var _tma: ColorRect
 var _tma_c := 0.0
 var _t := 0.0
+var rana := 0.0          # zásah od zvířete: rudý okraj obrazu
 var _lines := {}
 var _karta: Array = []     # řádky karty úlovku
 var _T := 0.0
@@ -70,6 +71,7 @@ func zmena() -> void:
 	if r.stav != "zaber": _zab = 0.0
 func zab() -> void: _zab = 9.0
 func obnov(dt: float) -> void:
+	rana = maxf(rana - dt * 0.9, 0.0)
 	var T := 0.0
 	if r.boj: T = r.boj.T
 	_T = lerpf(_T, T, 1.0 - exp(-dt * 12.0))
@@ -80,6 +82,10 @@ func zprava(m: String, col := Style.INK, hold := 2.6) -> void:
 			return
 	_msgs.append({m = m, t = hold, c = col})
 	if _msgs.size() > 3: _msgs.pop_front()
+## Jediná zpráva místo všech předchozích
+func jen(m: String, col: Color, hold: float) -> void:
+	_msgs.clear()
+	zprava(m, col, hold)
 func napoveda(m: String, hold: float) -> void:
 	_nap = m
 	_nap_t = maxf(hold, 0.05)
@@ -164,9 +170,10 @@ func _draw() -> void:
 	var S := size
 	var C := S * 0.5
 	_vlevo(S)
-	if r.stav != "ulovek": _echolot(S)
+	if r.stav not in ["ulovek", "breh"]: _echolot(S)
 	match r.stav:
 		"jizda": _jizda(S, C)
+		"breh": _breh(S, C)
 		"prut": _sestava(S)
 		"naprah": _naprah(S, C)
 		"voda", "zaber", "let": _voda(S, C)
@@ -331,6 +338,73 @@ func _jizda(S: Vector2, _C: Vector2) -> void:
 		_tx(Vector2(60, S.y - 186), "Za člunem %d m   ·   %s" % [int(r.L), "rychlost vyhovuje" if k > 3.5 and k < 14.0 else ("příliš pomalu" if k <= 3.5 else "příliš rychle")], 26, Style.INK)
 		_hloubka(Vector2(S.x - 220, S.y * 0.40), S.y * 0.30)
 
+## Pobyt na břehu: dech a cesta zpět ke člunu
+func _breh(S: Vector2, C: Vector2) -> void:
+	var c := r.chodec
+	_potreby(S, C)
+	_lov(S, C)
+	if c.unava > 0.03: _bar(Vector2(C.x - 130, S.y - 92), Vector2(260, 7), 1.0 - c.unava, Style.ACC if c.unava > 0.8 else Style.INK)
+	var d := r.clun.global_position - c.p
+	var m := r.od_clunu()
+	if m < 6.0: return
+	# šipka ukazuje, na kterou stranu je člun
+	var u := wrapf(atan2(d.x, -d.z) - r.yaw, -PI, PI)
+	var o := Vector2(S.x - 110, 120)
+	var f := Vector2(sin(u), -cos(u))
+	draw_colored_polygon(PackedVector2Array([o + f * 26.0, o - f * 14.0 + f.orthogonal() * 15.0, o - f * 6.0, o - f * 14.0 - f.orthogonal() * 15.0]), Color(Style.INK, 0.92))
+	_tx(o + Vector2(0, 62), "Člun  %s" % r._m(m), 28, Style.INK, 1)
+
+## Lov: pozornost zvěře, směr větru a zranění
+func _lov(S: Vector2, C: Vector2) -> void:
+	if rana > 0.0:
+		for i in 6: draw_rect(Rect2(Vector2.ZERO, S).grow(-i * 22.0), Color(0.62, 0.05, 0.03, 0.34 * rana * (1.0 - i / 6.0)), false, 24.0)
+	var q := r.zver.pozornost()
+	if q >= 0.0:
+		_tx(Vector2(C.x, 62), "Zvěř je v klidu" if q < 0.35 else ("Zvěř zpozorněla" if q < 1.0 else "Zvěř prchá"), 26, Color(Style.INK, 0.85), 1)
+		_bar(Vector2(C.x - 90, 74), Vector2(180, 6), q, Style.INK if q < 0.35 else Style.ACC)
+	if r.tabor.ruka != "luk" and q < 0.0: return
+	var v := r.zver.vitr()
+	var u := wrapf(atan2(v.x, -v.y) - r.yaw, -PI, PI)
+	var o := Vector2(S.x - 110, 262)
+	var f := Vector2(sin(u), -cos(u))
+	draw_line(o - f * 22.0, o + f * 14.0, Color(Style.INK, 0.85), 4.0, true)
+	draw_colored_polygon(PackedVector2Array([o + f * 26.0, o + f * 8.0 + f.orthogonal() * 10.0, o + f * 8.0 - f.orthogonal() * 10.0]), Color(Style.INK, 0.85))
+	_tx(o + Vector2(0, 56), "Vítr", 26, Color(Style.INK, 0.85), 1)
+
+const BARVY := {zdravi = Color(0.86, 0.34, 0.28), sytost = Color(0.90, 0.66, 0.26), voda = Color(0.36, 0.68, 0.94), teplo = Color(0.95, 0.48, 0.18), sila = Color(0.62, 0.80, 0.46)}
+func _potreby(S: Vector2, C: Vector2) -> void:
+	var s := Pobyt.st()
+	var t := r.tabor
+	var y := S.y - 96.0 - 5 * 34.0
+	for k: String in Pobyt.POTREBY:
+		var f := float(s[k]) / 100.0
+		var a := 0.95 if f > 0.25 else 0.55 + 0.45 * sin(_t * 5.0)
+		_tx(Vector2(60, y + 8), Pobyt.POTREBY[k], 24, Color(Style.INK, 0.92))
+		_bar(Vector2(170, y - 3), Vector2(190, 8), f, Color(BARVY[k], a))
+		y += 34.0
+	var stav: Array[String] = ["%d °C" % int(round(t.teplota()))]
+	if t.mokro > 0.15: stav.append("promočený oděv" if t.mokro > 0.6 else "vlhký oděv")
+	if t.u_ohne > 0.3: stav.append("u ohně")
+	elif t.kryt > 0.5: stav.append("pod střechou")
+	_tx(Vector2(60, S.y - 96.0 - 5 * 34.0 - 30.0), "   ·   ".join(stav), 24, Color(Style.INK, 0.85))
+	# nářadí v ruce
+	if t.ruka != "":
+		var q := Pobyt.nazev(t.ruka)
+		if t.ruka == "luk": q += "   ·   šípy %d" % Pobyt.mam("sip")
+		elif t.ruka == "pochoden": q += "   ·   %d s" % int(t._pochoden)
+		_tx(Vector2(S.x - 60, S.y - 90), q, 30, Style.INK, 2)
+	# zaměřovač a věc před rukama
+	if t.ruka == "luk" and t.tetiva > 0.0:
+		var g := lerpf(26.0, 9.0, t.tetiva)
+		for u in 4: draw_line(C + Vector2.from_angle(u * PI * 0.5) * g, C + Vector2.from_angle(u * PI * 0.5) * (g + 9.0), Color(Style.INK, 0.9), 2.0)
+	else: draw_circle(C, 2.6, Color(Style.INK, 0.55))
+	if t.stavim != "":
+		_tx(Vector2(C.x, S.y * 0.62), "%s: vybrat místo" % Pobyt.nazev(t.stavim), 34, Style.INK, 1, 600)
+		_tx(Vector2(C.x, S.y * 0.62 + 40), "%s  Postavit        %s  Zrušit" % [Game.glyph("missile"), Game.glyph("flare")] if t._duch_ok else "Je potřeba rovné místo bez stromů a vody", 28, Style.INK if t._duch_ok else Style.ACC, 1)
+	elif not t.cil.is_empty():
+		var kl: String = "" if t.cil.get("akce", "x") == "" else Game.glyph("target") + "   "
+		_tx(Vector2(C.x, S.y * 0.60), kl + t.cil.text, 32, Style.INK if t.cil.get("ok", true) else Style.DIM, 1)
+
 func _priprav() -> void:
 	var u := r.ulovek
 	var z: Dictionary = u.zapis
@@ -372,8 +446,14 @@ func _pomoc(S: Vector2, C: Vector2) -> void:
 		"jizda":
 			l = [[g.call("fire"), "Plyn"], [g.call("boost"), "Zpět"]]
 			if r.vlaci: l += [[g.call("missile"), "Stáhnout nástrahu"], [rb, "Nástraha"], [kr, "Délka vlasce"]]
+			elif r.u_brehu: l += [[g.call("missile"), "Vystoupit na břeh"], [g.call("flare"), "Vzít prut"], [g.call("target"), "Výbava"]]
 			else: l += [[g.call("missile"), "Vzít prut"], [rb, "Vláčení"], [g.call("target"), "Výbava"]]
 			if r.u_letadla(): l.append([g.call("smoke"), "Do letounu"])
+		"breh":
+			if r.tabor.stavim != "": l = []
+			else: l = [["stisk levé páčky" if pad else "X", "Běh"], [g.call("missile"), "Skok"], [g.call("flare"), "Vstát" if r.chodec.drep else "Podřep"], [g.call("smoke"), "Batoh a výroba"], [lb + " " + rb, "Nářadí"], ["kříž nahoru" if pad else "R", "Jíst"]]
+			if r.tabor.ruka in ["sekera", "nuz"]: l.append([g.call("fire"), "Seknout" if r.tabor.ruka == "sekera" else "Bodnout"])
+			elif r.tabor.ruka == "luk": l.append([g.call("fire"), "Držet: napnout, pustit: výstřel"])
 		"prut":
 			l = [[g.call("fire"), "Spustit nástrahu" if s.technika == "vertikal" else "Nápřah, pustit = hod"], [rb, "Nástraha"], [g.call("target"), "Výbava"], [kr, "Hloubka" if s.technika == "plavana" else "Brzda"], [g.call("flare"), "Ke kormidlu"]]
 			if r.u_letadla(): l.append([g.call("smoke"), "Do letounu"])
@@ -389,7 +469,7 @@ func _pomoc(S: Vector2, C: Vector2) -> void:
 		"boj": l = [[g.call("fire"), "Navíjet"], [g.call("boost"), "Povolit"], ["levá páčka" if pad else "šipky", "Prut proti rybě"], [kr, "Brzda"]]
 		"ulovek" when r._od == "" and r._t > 0.55:
 			l = [[g.call("missile"), "Pustit   +%d zkušeností" % int(Ryby.zkus(r.ulovek.druh, r.ulovek.kg) * 0.6)]]
-			if int(Ryby.DB[r.ulovek.druh].c) > 0: l.append([g.call("target"), "Ponechat   +%s kreditů" % Style.num(Vybava.cena(r.ulovek.druh, r.ulovek.kg))])
+			if int(Ryby.DB[r.ulovek.druh].c) > 0: l += [[g.call("target"), "Prodat   +%s kreditů" % Style.num(Vybava.cena(r.ulovek.druh, r.ulovek.kg))], [g.call("smoke"), "Do batohu   %d× syrová ryba" % Pobyt.porce(r.ulovek.kg)]]
 	var t := ""
 	for q: Array in l: t += ("" if t == "" else "        ") + "[%s]  %s" % q
 	var vel := 26 if t.length() < 150 else 24

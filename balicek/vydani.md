@@ -11,6 +11,7 @@ Letecká hra nad skutečnými horami a městy pro Lenovo Legion Go S se systéme
 - Akrobacie s rozpoznáním prvků a násobičem bodů.
 - Devět letadel, vylepšení a zbarvení.
 - Rybaření z člunu: 43 druhů ryb, šest způsobů lovu, výbava, atlas, úkoly a výjimečné ryby.
+- Pobyt na břehu: sběr, výroba nářadí, oheň, vaření, stavba srubu, lov a nebezpečná zvěř.
 - Lety v mracích se skutečnou ztrátou viditelnosti, turbulencí a námrazou.
 - Počasí, denní doba, turbulence, stoupavé proudy, přetížení a fotorežim.
 
@@ -18,6 +19,12 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **Na břeh.** Člunem jde dojet k souši a vystoupit. Po břehu a lesem se dá chodit, běhat, plížit se i brodit. Zblízka roste tráva, kapradí a kopřivy a stromy mají skutečnou kůru.
+- **Potřeby a zásoby.** Tělo potřebuje jídlo, vodu, teplo a odpočinek. V lese leží klacky, kameny, houby a lesní plody, pije se z jezera nebo řeky. Ponechaná ryba jde uložit do batohu.
+- **Výroba a stavby.** Nůž, sekera, luk se šípy, pochodeň a kožený oděv. Na ohništi se pečou ryby, maso i houby. Sekerou se kácejí stromy na klády, z nich se po částech staví srub s dveřmi a lůžkem.
+- **Lov.** Jeleni a laně se pasou, slyší kroky, vidí pohyb a cítí hráče po větru. Šipka ukazuje směr větru, ukazatel pozornost zvěře. Šíp letí obloukem. Úlovek se naporcuje nožem na maso a kůže.
+- **Vlci a medvěd.** Smečka se ohlásí vytím a drží se dál od ohně a pochodně. Medvěd nejdřív varuje, pomalý ústup ho uklidní, běh vyprovokuje.
+- **Instalace ve dvou částech.** Hra a krajiny se stahují zvlášť, na používání se nic nemění.
 - **Dílna.** Prut, naviják a koncová výbava se dají vylepšovat, každý díl má tři stupně. Blank zvýší nosnost, očka dohoz, špička čas na zásek, rukojeť pomůže rybu unavit. Naviják má lepší brzdu, její plynulost, převod a cívku. Háčky, návazec a vábení platí pro všechny pruty. Vyšší stupně se otevřou úrovní rybáře a rybami ulovenými s daným kusem.
 - **Vezírek.** Vybavení člunu, za ponechanou rybu je víc kreditů.
 - **Úlovek v rukou.** Ryba se zvedne z podběráku, ruce ji drží za tělo a hýbou se s ní. Puštěná ryba sklouzne do vody a odplave.

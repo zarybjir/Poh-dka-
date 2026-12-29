@@ -15,7 +15,7 @@ var clun: Clun
 var udice: Udice
 var hud: RybarHud
 var active := false
-var stav := ""          # jizda, prut, naprah, let, voda, zaber, boj, ulovek
+var stav := ""          # jizda, prut, naprah, let, voda, zaber, boj, ulovek, breh
 var vlaci := false      # nástraha za jedoucím člunem
 var yaw := 0.0          # kam se rybář dívá
 var sklon := -0.10
@@ -60,6 +60,15 @@ var _od_voda := false
 var _skub := 0.0         # čas od posledního cuknutí ryby v rukou
 var _skub_za := 4.0
 var _celovka: SpotLight3D
+var chodec: Chodec      # chůze po břehu
+var trava: Trava
+var tabor: Tabor
+var zver: Zver
+var klepnuti := 0.0      # otřes kamery po seknutí nebo pádu stromu
+var _breh_t := 0.0
+var _skok := false
+var u_brehu := false    # člun je na dosah místa, kde se dá vystoupit
+var _vystup := Vector3.ZERO
 var _okoli_t := 0.0
 var okoli: Array = []   # hejna pod člunem pro echolot
 var pod := {}           # hloubka, dno a jméno vody pod člunem
@@ -94,11 +103,22 @@ func setup(s: Sim) -> void:
 	_celovka.shadow_enabled = false
 	_celovka.visible = false
 	add_child(_celovka)
+	chodec = Chodec.new()
+	chodec.setup(w, dno)
+	trava = Trava.new()
+	add_child(trava)
+	trava.setup(w, chodec)
+	tabor = Tabor.new()
+	add_child(tabor)
+	zver = Zver.new()
+	add_child(zver)
 	udice = Udice.new()
 	add_child(udice)
 	udice.setup(w)
 	udice.obnov()
 	udice.visible = false
+	tabor.setup(self)
+	zver.setup(self)
 	_pod = ShaderMaterial.new()
 	_pod.shader = load("res://shaders/pod_vodou.gdshader")
 	hud = RybarHud.new()
@@ -177,6 +197,10 @@ func warm(at: Vector3) -> void:
 	if _ruce_ryba:
 		_ruce_ryba.visible = true
 		_ruce_ryba.global_position = at
+	trava.zapni(true)
+	trava.krok(at, true)
+	tabor.warm(at)
+	zver.warm(at)
 	hud.visible = true
 	hud.warm = true
 
@@ -188,6 +212,9 @@ func ready_() -> void:
 	if _ruce_ryba: _ruce_ryba.visible = false
 	hud.warm = false
 	hud.visible = false
+	trava.zapni(false)
+	tabor.ready_()
+	zver.ready_()
 
 # ---------- přestup ----------
 ## Důvod, proč teď do člunu nejde; prázdný text znamená, že jde
@@ -275,6 +302,80 @@ func vystup() -> void:
 	hud.tma(false)
 	_prechod = 0.0
 
+## Místo na souši před přídí nebo vedle člunu, kam se dá vystoupit; Vector3.INF, když žádné není
+func _kam_vystoupit() -> Vector3:
+	var c := clun.global_position
+	if clun.voda.shore(c.x, c.z) > 9.0 or clun.vel.length() > 1.6: return Vector3.INF
+	var best := Vector3.INF
+	var bs := 1e9
+	for i in 16:
+		var u := clun.kurz + TAU * i / 16.0
+		for d: float in [2.6, 3.4, 4.4, 5.6, 7.0, 8.6]:
+			var x := c.x + sin(u) * d
+			var z := c.z - cos(u) * d
+			if chodec.hloubka(x, z) > 0.25: continue
+			var y := chodec.zem(x, z)
+			var g := Vector2(chodec.zem(x + 0.8, z) - y, chodec.zem(x, z + 0.8) - y).length() / 0.8
+			if y - clun.hlad > 1.7 or g > 1.1 or not chodec.kmen(x, z, 0.5).is_empty(): break
+			var s := d + 1.5 * absf(wrapf(u - clun.kurz, -PI, PI)) + g * 2.0
+			if s < bs:
+				bs = s
+				best = Vector3(x, y, z)
+			break
+	return best
+
+func na_breh() -> void:
+	if _prechod > 0.0 or not u_brehu: return
+	_prechod = 1.0
+	hud.tma(true)
+	await get_tree().create_timer(0.4, false).timeout
+	if not is_inside_tree(): return
+	var c := clun.global_position
+	clun.kotvit(true)
+	chodec.postav(_vystup, atan2(_vystup.x - c.x, -(_vystup.z - c.z)))
+	yaw = chodec.yaw
+	sklon = chodec.sklon
+	_stav("breh")
+	trava.zapni(true)
+	trava.krok(chodec.p, true)
+	tabor.zapni(true)
+	Sfx.clun_ticho()
+	hud.zprava("Břeh, %s" % dno.jmeno(c.x, c.z), Style.INK, 3.0)
+	hud.tma(false)
+	_prechod = 0.0
+
+## Vzdálenost chodce od člunu
+func od_clunu() -> float: return Vector2(clun.global_position.x - chodec.p.x, clun.global_position.z - chodec.p.z).length()
+
+func do_clunu(hned := false) -> void:
+	if _prechod > 0.0: return
+	if od_clunu() > 10.0 and not hned:
+		hud.zprava("Člun kotví %s odsud" % _m(od_clunu()), Style.INK, 3.0)
+		Sfx.play("ui_error")
+		return
+	_prechod = 1.0
+	hud.tma(true)
+	await get_tree().create_timer(0.4, false).timeout
+	if not is_inside_tree(): return
+	yaw = clun.kurz
+	sklon = -0.07
+	trava.zapni(false)
+	tabor.zapni(false)
+	Pobyt.st().voda = maxf(float(Pobyt.st().voda), 90.0) # v člunu je kanystr s pitnou vodou
+	_stav("jizda")
+	hud.tma(false)
+	Game.store()
+	_prechod = 0.0
+
+func _chuze(i: Dictionary) -> void:
+	if i.l3: chodec.bezi = not chodec.bezi
+	var stavi := tabor.stavim != ""
+	tabor.ovladej(get_process_delta_time(), i)
+	if stavi: return
+	if i.b: chodec.drep = not chodec.drep
+	if i.a: _skok = true
+	if i.yb: sim.get_parent().open_page("pobyt")
+
 func _m(d: float) -> String: return "%d m" % int(d) if d < 1000.0 else ("%.1f km" % (d / 1000.0)).replace(".", ",")
 
 func _stav(s: String) -> void:
@@ -284,6 +385,9 @@ func _stav(s: String) -> void:
 	hud.zmena()
 
 func _uklid() -> void:
+	if trava.on: trava.zapni(false)
+	if tabor.visible: tabor.zapni(false)
+	zver.konec()
 	_od = ""
 	vlaci = false
 	boj = null
@@ -302,7 +406,7 @@ func _cti(dt: float) -> void:
 	var i := {rt = Input.get_action_strength("fire"), lt = Input.get_action_strength("boost"),
 		x = Game._curve(Input.get_axis("roll_left", "roll_right"), 0.3), y = Game._curve(Input.get_axis("pitch_down", "pitch_up"), 0.3),
 		look = Vector2(Game._sens(Input.get_axis("look_left", "look_right"), "look"), Game._sens(Input.get_axis("look_up", "look_down"), "look"))}
-	for q: Array in [["a", "missile"], ["b", "flare"], ["xb", "target"], ["yb", "smoke"], ["lb", "yaw_left"], ["rb", "yaw_right"], ["up", "throttle_up"], ["dn", "throttle_down"], ["rt_", "fire"], ["cam", "camera"]]:
+	for q: Array in [["a", "missile"], ["b", "flare"], ["xb", "target"], ["yb", "smoke"], ["lb", "yaw_left"], ["rb", "yaw_right"], ["up", "throttle_up"], ["dn", "throttle_down"], ["rt_", "fire"], ["cam", "camera"], ["l3", "brake"]]:
 		var on := Input.is_action_pressed(q[1])
 		i[q[0]] = on and not _drz.get(q[0], false) and not fresh
 		i[q[0] + "d"] = on
@@ -327,10 +431,12 @@ func control(dt: float) -> void:
 		sim.get_parent().open_page("ryb_vybava")
 		return
 	if i.yb and stav in ["jizda", "prut"]: vystup()
+	if not active: return
 	yaw = wrapf(yaw + i.look.x * dt * 2.3, -PI, PI)
 	sklon = clampf(sklon - i.look.y * dt * 1.5, -1.1, 0.7)
 	match stav:
 		"jizda": _jizda(dt, i)
+		"breh": _chuze(i)
 		"prut": _prut(i)
 		"naprah": _naprah(dt, i)
 
@@ -338,7 +444,8 @@ func _jizda(_dt: float, i: Dictionary) -> void:
 	clun.plyn = i.rt - i.lt
 	clun.rid = i.x
 	if clun.plyn != 0.0 and clun.kotva: clun.kotvit(false)
-	if i.a or i.b:
+	if i.a and u_brehu and not vlaci: na_breh()
+	elif i.a or i.b:
 		if vlaci: _stahni()
 		elif clun.vel.length() > 2.2: hud.zprava("Nejdřív zastavit", Style.INK, 1.6)
 		else: _vezmi_prut()
@@ -486,7 +593,7 @@ func step(dt: float) -> void:
 	clun.step(dt)
 	if clun.narazil and _okoli_t < 0.2: Sfx.play("ui_error", -10.0, 0.6)
 	_trh = maxf(_trh - dt * 2.6, 0.0)
-	_okoli(dt)
+	if stav != "breh": _okoli(dt)
 	_krouzky(dt)
 	# prut sleduje páčku
 	var cil := Vector2.ZERO
@@ -498,7 +605,22 @@ func step(dt: float) -> void:
 		"voda": _vede(dt)
 		"zaber": _bere(dt)
 		"boj": _boj(dt)
-		"jizda": if vlaci: _vlaci(dt)
+		"jizda":
+			if vlaci: _vlaci(dt)
+			if not zver.L.is_empty(): zver.krok(dt)
+			_breh_t -= dt
+			if _breh_t <= 0.0:
+				_breh_t = 0.3
+				_vystup = _kam_vystoupit() if not vlaci else Vector3.INF
+				u_brehu = _vystup.is_finite()
+		"breh":
+			if _prechod <= 0.0:
+				chodec.krok(dt, Vector2(_in.get("x", 0.0), -float(_in.get("y", 0.0))), _skok)
+				if chodec.krok_ted: Sfx.krok(chodec.povrch, chodec.bezi, chodec.drep)
+				if chodec.dopad_ted > 2.0: Sfx.krok(chodec.povrch, true, false)
+				tabor.krok(dt)
+				zver.krok(dt)
+			_skok = false
 		"ulovek":
 			if _od != "":
 				_od_t += dt
@@ -506,6 +628,7 @@ func step(dt: float) -> void:
 			elif _t > 1.0:
 				if _in.get("a", false): _pustit(true)
 				elif _in.get("xb", false) and int(Ryby.DB[ulovek.druh].c) > 0: _pustit(false)
+				elif _in.get("yb", false) and int(Ryby.DB[ulovek.druh].c) > 0: _do_zasob()
 
 func _leti(dt: float) -> void:
 	v.y -= 9.81 * dt
@@ -807,6 +930,18 @@ func _pustit(ven: bool) -> void:
 	if _rm: _od_z = _rm.global_transform
 	hud.zmena()
 
+## Místo prodeje si rybář rybu nechá k jídlu na břehu
+func _do_zasob() -> void:
+	var n := Pobyt.pridej("ryba", Pobyt.porce(ulovek.kg))
+	if n == 0:
+		hud.zprava("Syrová ryba: batoh je plný", Style.INK, 2.0)
+		Sfx.play("ui_error")
+		return
+	var kr := int(Game.save.credits)
+	_pustit(false)
+	Game.save.credits = kr
+	hud.jen("Do batohu: syrová ryba  +%d" % n, Style.ACC, 3.0)
+
 ## Ryba je pryč z rukou, rybář bere prut
 func _odlozeno() -> void:
 	_od = ""
@@ -878,6 +1013,10 @@ func render(dt: float) -> void:
 	var smer_y := yaw
 	var sk := sklon
 	var jede := stav == "jizda"
+	if stav == "breh":
+		_obraz_brehu(dt)
+		return
+	if not zver.L.is_empty(): zver.obraz(dt)
 	if jede:
 		oci = cb * Vector3(0.0, 1.12, 0.95)
 	else: oci = cb * Vector3(0.0, VYSKA, 0.35)
@@ -923,6 +1062,26 @@ func render(dt: float) -> void:
 	_ryba_obraz(dt, oci, smer_y)
 	hud.obnov(dt)
 	Sfx.clun(clun, self, dt)
+
+func _obraz_brehu(dt: float) -> void:
+	chodec.yaw = yaw
+	chodec.sklon = sklon
+	var t := chodec.pohled()
+	_fov = lerpf(_fov, 70.0 if chodec.bezi else 64.0, 1.0 - exp(-dt * 4.0))
+	var cam := seat.cam
+	cam.near = 0.05
+	cam.fov = _fov
+	klepnuti = maxf(klepnuti - dt * 5.0, 0.0)
+	t.basis = t.basis * Basis(Vector3.RIGHT, -0.012 * klepnuti * absf(sin(klepnuti * 9.0)))
+	cam.global_transform = t
+	trava.krok(chodec.p)
+	tabor.obraz(t, dt)
+	zver.obraz(dt)
+	_celovka.visible = w.moon or w.sun_dir.y < 0.05
+	_celovka.global_transform = Transform3D(t.basis * Basis(Vector3.RIGHT, -0.12), t.origin + Vector3(0, 0.14, 0))
+	udice.visible = false
+	hud.obnov(dt)
+	Sfx.breh(chodec, dt)
 
 func _prut_v_ruce(dt: float, oci: Vector3, sy: float, cb: Transform3D) -> void:
 	var yb := Basis(Vector3.UP, -sy)

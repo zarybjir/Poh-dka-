@@ -21,6 +21,8 @@ varying flat vec4 lis;
 uniform vec3 cam_pos;
 uniform vec3 cam_pos2;
 uniform float thr = 200.0;
+uniform float pesky = 0.0; // 1 = hráč jde lesem: spodní větve vzrostlých stromů poblíž chybí
+varying flat float holy; // výška kmene bez větví
 uniform float wtime = 0.0;
 uniform float wind = 1.0;
 uniform float bright = 1.0;
@@ -42,7 +44,8 @@ void vertex() {
 	crown = vec3(0.0, 1.0, 0.0);
 	zlom = rany_on ? rany_strom(o.xz, INSTANCE_CUSTOM.x) : vec2(99.0, 0.0);
 	vm = 0.0; osa = 0.0; osx = 0.0;
-	if (cdist > seam * 1.08 || zlom.x <= 0.0) {
+	holy = pesky * smoothstep(0.45, 0.7, length(MODEL_MATRIX[1].xyz)) * (2.7 + 1.9 * INSTANCE_CUSTOM.x) * (1.0 - smoothstep(26.0, 38.0, cdist));
+	if (cdist > seam * 1.08 || zlom.x <= 0.0 || pokacu > 0 && porazen(o.xz)) {
 		// dál stojí plochá podoba stromu, zbytek výpočtu se přeskočí
 		VERTEX = vec3(0.0);
 		wpos = o; occ = 0.0; hgt = 0.0; ml = vec4(0.0);
@@ -79,6 +82,7 @@ void fragment() {
 	gx *= cap; gy *= cap;
 	vec4 a = textureGrad(t_a, UV, gx, gy);
 	if (a.a * (1.0 + max(log2(max(g.x, g.y) + 1e-5), 0.0) * 0.25) < 0.5) discard;
+	if (vm < holy + (vnoise(wpos.xz * 3.0) - 0.5) * 0.9 && osa > 0.42) discard;
 	if (zlom.x < 90.0 || zlom.y > 0.02) {
 		// jehličí a listí shořelo, kmen zůstal
 		if (vm > zlom.x + (vnoise(wpos.xz * 9.0) - 0.5) * 1.4) discard;

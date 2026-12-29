@@ -376,8 +376,24 @@ func clun(c: Clun, r: Rybar, _dt: float) -> void:
 	_loop_vol("navijeni", nav * 0.55, 0.75 + 0.45 * nav)
 	_loop_vol("brzda", clampf(ven * 0.8, 0.0, 1.0), clampf(0.7 + ven * 0.22, 0.7, 1.9))
 
+## Krok po břehu podle povrchu
+func krok(povrch: String, beh: bool, tise: bool) -> void:
+	play("krok_" + povrch, 0.0 if beh else (-13.0 if tise else -6.0), randf_range(0.92, 1.08) * (1.05 if beh else 1.0))
+
+## Pobyt na břehu: jen šplouchání, když je voda blízko
+func breh(c: Chodec, _dt: float) -> void:
+	_suf = ""
+	var sh := c.reg.mask(c.p.x, c.p.z).b
+	_loop_vol("voda_clun", 0.30 * smoothstep(0.18, 0.5, sh), 0.85)
+
+## Praskání ohně podle vzdálenosti
+func ohen(k: float) -> void:
+	if k <= 0.0 and not loops.has("ohen"): return
+	_suf = ""
+	_loop_vol("ohen", k * k * 0.9, 1.0)
+
 func clun_ticho() -> void:
-	for k in ["motor_clun", "voda_clun", "navijeni", "brzda"]: if loops.has(k): (loops[k] as AudioStreamPlayer).volume_db = -80.0
+	for k in ["motor_clun", "voda_clun", "navijeni", "brzda", "ohen"]: if loops.has(k): (loops[k] as AudioStreamPlayer).volume_db = -80.0
 
 func ambience(k: String) -> void:
 	_suf = ""

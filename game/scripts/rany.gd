@@ -161,6 +161,18 @@ func flush() -> void:
 		t_seznam.update(s)
 	for q in world.mats: use(q)
 
+## Jak daleko je nejbližší zásah, v jeho poloměrech; 9 = žádný v dosahu
+func odstup(px: float, pz: float) -> float:
+	var cx := int(px / CELL + G * 0.5)
+	var cz := int(pz / CELL + G * 0.5)
+	var q := 9.0
+	if cx < 0 or cz < 0 or cx >= G or cz >= G: return q
+	for n in PER:
+		var i := grid[(cz * G + cx) * PER + n] - 1
+		if i < 0: break
+		q = minf(q, Vector2(px - x[i], pz - z[i]).length() / r[i])
+	return q
+
 static func _okraj(a: float, s: float) -> float: return 1.0 + 0.11 * sin(a * 3.0 + s) + 0.06 * sin(a * 7.0 + s * 2.3)
 
 ## O kolik metrů se v místě změnila výška země

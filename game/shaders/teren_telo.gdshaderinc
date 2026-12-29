@@ -39,6 +39,7 @@ uniform float sea_level = -1000.0;
 uniform sampler2D t_far_water : filter_nearest, repeat_disable;
 uniform float far_water = 0.0;
 uniform float view_k = 1.0;
+uniform float pesky = 0.0; // hráč chodí po zemi: zblízka je v lese vidět hrabanka a mech, ne jen stín korun
 uniform sampler2D t_hmax : filter_nearest_mipmap, repeat_disable; // nejvyšší místo dlaždice 192 m, výš v mipmapách větších
 uniform float dbg = 0.0;
 uniform vec3 water_deep : source_color = vec3(0.012, 0.045, 0.05);
@@ -771,7 +772,15 @@ void fragment() {
 		}
 		vec3 a = alb * c;
 		// zem pod lesem je tmavá
-		a = mix(a, vec3(0.022, 0.026, 0.013) + a * 0.22, smoothstep(0.08, 0.6, forest) * (1.0 - smoothstep(3500.0, 6500.0, vdist) * 0.5));
+		vec3 pod_les = vec3(0.022, 0.026, 0.013) + a * 0.22;
+		if (pesky > 0.0 && vdist < 130.0) {
+			float me = smoothstep(0.46, 0.64, vnoise(p / 3.3) * 0.6 + vnoise(p / 0.83) * 0.4);
+			vec3 hr = mix(mix(vec3(0.084, 0.066, 0.045), vec3(0.062, 0.050, 0.036), vnoise(p / 7.0)), vec3(0.056, 0.066, 0.031), me * 0.75);
+			// z podrobné textury jen kresba, její vlastní barvy by zem přebarvily do červena a zelena
+			vec3 cc = mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 0.35);
+			pod_les = mix(pod_les, hr * mix(vec3(1.0), cc, 0.8), 1.0 - smoothstep(40.0, 130.0, vdist));
+		}
+		a = mix(a, pod_les, smoothstep(0.08, 0.6, forest) * (1.0 - smoothstep(3500.0, 6500.0, vdist) * 0.5));
 		// koruny stromů tam, kde už nejsou jednotlivé stromy
 		float fc = forest * smoothstep(900.0, 3200.0, vdist) * (1.0 - smoothstep(9000.0, 15000.0, vdist));
 		if (fc > 0.02) {

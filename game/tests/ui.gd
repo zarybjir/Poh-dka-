@@ -96,6 +96,81 @@ func _ready() -> void:
 				for i in 5: await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
+			"breh": # breh:x,z,kurz[,sklon,pořadí stavu]: chodec stojí na břehu a rozhlíží se
+				app.sim.set_process(false)
+				var q := c[1].split_floats(",")
+				var r: Rybar = app.sim.rybar
+				if not r.active: r._do_clunu(app.sim.player.global_position, 0.0)
+				r.chodec.postav(Vector3(q[0], 0, q[1]), deg_to_rad(q[2]))
+				r.yaw = r.chodec.yaw
+				r.sklon = deg_to_rad(q[3]) if q.size() > 3 else -0.05
+				r._stav("breh")
+				if not r.trava.on: r.trava.zapni(true)
+				r.trava.krok(r.chodec.p, true)
+				RenderingServer.render_loop_enabled = false
+				if r.tabor.visible == false: r.tabor.zapni(true)
+				r.hud._msgs.clear()
+				for i in 40:
+					r.tabor.krok(1.0 / 20.0)
+					r.render(1.0 / 20.0)
+					app.world.update(app.sim.cam.global_position, 0.0)
+					await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"ruka": # ruka:nuz|sekera|luk|pochoden[,natažení luku nebo postup máchnutí]
+				var q := c[1].split(",")
+				var r: Rybar = app.sim.rybar
+				for k: String in ["nuz", "sekera", "luk"]: if not Pobyt.nastroj(k): Pobyt.st().nastroje.append(k)
+				Pobyt.pridej("sip", 9)
+				Pobyt.pridej("pochoden", 1)
+				r.tabor._vyber(q[0])
+				if q.size() > 1:
+					if q[0] == "luk": r.tabor.tetiva = float(q[1])
+					else: r.tabor._mach = float(q[1])
+				for i in 3:
+					r.render(0.05)
+					await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"stavba": # stavba:ohen|pristresek|srub,vzdálenost,natočení[,část srubu]: postaví se před chodcem
+				var q := c[1].split(",")
+				var r: Rybar = app.sim.rybar
+				var f := Vector2(sin(r.yaw), -cos(r.yaw)) * float(q[1])
+				var d := {t = q[0], x = r.chodec.p.x + f.x, z = r.chodec.p.z + f.y, yaw = deg_to_rad(float(q[2])), hori = 150.0, pec = [{id = "ryba", t = 1.0}, {id = "maso", t = 20.0}], cast = int(q[3]) if q.size() > 3 else 6}
+				d.y = r.chodec.teren(d.x, d.z)
+				Pobyt.stavby(r.tabor.reg).append(d)
+				r.tabor._pridej_stavbu(d)
+				RenderingServer.render_loop_enabled = false
+				for i in 40:
+					r.tabor.krok(1.0 / 20.0)
+					r.render(1.0 / 20.0)
+					await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"zver": # zver:druh,vzdálenost,strana ve stupních,stav[,natočení][;…]: zvíře před chodcem, bez snímku
+				var q := c[1].split(",")
+				var r: Rybar = app.sim.rybar
+				var u := r.yaw + deg_to_rad(float(q[2]))
+				var z := r.zver.pridej(q[0], Vector2(r.chodec.p.x + sin(u) * float(q[1]), r.chodec.p.z - cos(u) * float(q[1])), q[3])
+				z.yaw = PI - r.yaw + deg_to_rad(float(q[4]) if q.size() > 4 else 70.0)
+				z.krk = 1.0 if q[3] == "pase" else 0.0
+				z.vzpor = 1.0 if q[3] == "varuje" else 0.0
+				z.v = r.zver.DB[q[0]].v[2] if q[3] in ["utek", "utok"] else 0.0
+				for i in 20: r.zver.obraz(0.03)
+			"foto": # snímek bez další změny
+				await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"oci": # oci:x,z,kurz[,sklon,výška očí,fov]: pohled stojícího člověka
+				app.sim.set_process(false)
+				var q := c[1].split_floats(",")
+				var at := Vector3(q[0], app.world.region.surface(q[0], q[1]) + (q[4] if q.size() > 4 else 1.7), q[1])
+				app.sim.cam.near = 0.05
+				app.sim.cam.fov = q[5] if q.size() > 5 else 62.0
+				app.sim.cam.global_transform = Transform3D(Basis(Vector3.UP, -deg_to_rad(q[2])) * Basis(Vector3.RIGHT, deg_to_rad(q[3]) if q.size() > 3 else 0.0), at)
+				for i in 8: await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
 			"stroj": # stroj:druh,x,y,z[,stav]: jiné letadlo ve volném letu a kamera v jeho souřadnicích
 				app.sim.set_process(false)
 				var q := c[1].split(",")

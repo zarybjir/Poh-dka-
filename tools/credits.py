@@ -30,6 +30,28 @@ for c in j('audio/index.json').get('_credits', []): it(c)
 sec('Rybaření')
 it('"First Person arms" – bumstrum (DJMaesen), CC-BY 4.0, https://sketchfab.com/3d-models/e3c42c05b22944e5839deb8e003f0987 (rybareni/ruce, rybareni/ruce_ryba; vlastní póza, rukávy zkrácené, textury přebarvené a doplněné)')
 for e in j('models/ryby/index.json') or []: it(f'Ryba {e["name"]} ({e["id"]}): podle "{e["title"]}" – {e["author"]}, {e["license"]}, {e["url"]} ({e["changes"].rstrip(".")})')
+sec('Pobyt na břehu')
+for i, n, a in [
+    ('fern_02', 'Fern 02', 'Rob Tuytel, Rico Cilliers'),
+    ('shrub_sorrel_01', 'Shrub Sorrel 01', 'Rico Cilliers'),
+    ('weed_plant_02', 'Weed Plant 02', 'Rob Tuytel, Rico Cilliers'),
+    ('nettle_plant', 'Nettle Plant', 'Rob Tuytel, Rico Cilliers'),
+    ('dry_branches_medium_01', 'Dry Branches Medium 01', 'Rico Cilliers'),
+    ('rock_moss_set_01', 'Rock Moss Set 01', 'Kless Gyzen'),
+    ('stone_fire_pit', 'Stone Fire Pit', 'Sebastian Platen'),
+    ('wooden_axe_03', 'Wooden Axe 03', 'Ulan Cabanilla'),
+    ('fish_knife', 'Fish Knife', 'Mateusz Sadek'),
+    ('brass_pan_01', 'Brass Pan 01', 'Rico Cilliers'),
+    ('tree_stump_01', 'Tree Stump 01', 'Rob Tuytel'),
+    ('dead_tree_trunk', 'Dead Tree Trunk', 'Rob Tuytel'),
+    ('pine_bark', 'Pine Bark', 'Dimitrios Savva'),
+    ('bark_brown_02', 'Bark Brown 02', 'Rob Tuytel'),
+    ('bark_platanus', 'Bark Platanus', 'Dimitrios Savva'),
+    ('weathered_brown_planks', 'Weathered Brown Planks', 'Dimitrios Savva, Rico Cilliers'),
+]: it(f'"{n}" – {a}, CC0, https://polyhaven.com/a/{i} (pobyt; zjednodušená síť nebo zmenšená textura)')
+it('"Wolf" – HiagoTadeu, CC-BY 4.0, https://sketchfab.com/3d-models/9e7aceacef0f4486b605abdf1f62e4ac (zver/vlk; nová kostra, barvy a srst)')
+it('"Deer" – Huargenn, CC-BY 4.0, https://sketchfab.com/3d-models/5d6c6d1918b64f75b76f321e8bc7a0ee (zver/jelen, zver/lan; zjednodušená síť, vlastní paroží, kostra, barvy a srst)')
+it('Medvěd (zver/medved): vlastní model, tools/models/zver.py')
 sec('Program')
 it('Godot Engine 4.7, © Juan Linietsky, Ariel Manzur a přispěvatelé, licence MIT, https://godotengine.org/license')
 it('Písmo Barlow Condensed, © The Barlow Project Authors, licence SIL OFL 1.1, https://github.com/jpt/barlow')

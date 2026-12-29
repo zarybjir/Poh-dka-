@@ -297,6 +297,28 @@ func _zem_h(x: float, z: float) -> float:
 		return f
 	return lerpf(_bil(raw, N, x / NEAR + 0.5, z / NEAR + 0.5), f, smoothstep(11600.0, 12200.0, m))
 
+## Táž vyhlazená plocha, jakou kreslí terén (height_smooth v terrain_common.gdshaderinc). Jen uvnitř podrobné oblasti.
+func zem_hladka(x: float, z: float) -> float:
+	if maxf(absf(x), absf(z)) > 11500.0: return ground(x, z)
+	var u := (x / NEAR + 0.5) * N - 0.5
+	var v := (z / NEAR + 0.5) * N - 0.5
+	var i := int(floorf(u))
+	var j := int(floorf(v))
+	var fx := u - i
+	var fy := v - j
+	var wx := _spl(fx)
+	var wy := _spl(fy)
+	var o := 0.0
+	for b in 4:
+		var k := (clampi(j + b - 1, 0, N - 1) * N + i - 1) * 2
+		o += wy[b] * (wx.x * raw.decode_u16(k) + wx.y * raw.decode_u16(k + 2) + wx.z * raw.decode_u16(k + 4) + wx.w * raw.decode_u16(k + 6))
+	return h_min + o / 65535.0 * h_rng + (rany.height(x, z) if rany != null and rany.any else 0.0)
+
+static func _spl(f: float) -> Vector4:
+	var f2 := f * f
+	var f3 := f2 * f
+	return Vector4(1.0 - 3.0 * f + 3.0 * f2 - f3, 4.0 - 6.0 * f2 + 3.0 * f3, 1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3, f3) / 6.0
+
 func water_level(x: float, z: float) -> float:
 	return _bil(wl_raw, 1024, x / NEAR + 0.5, z / NEAR + 0.5)
 

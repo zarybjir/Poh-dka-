@@ -724,6 +724,7 @@ func _ryb_vybava() -> void: MenuRyby.vybava(self)
 func _ryb_dilna() -> void: MenuRyby.dilna(self)
 func _ryb_atlas() -> void: MenuRyby.atlas(self)
 func _ryb_ukoly() -> void: MenuRyby.ukoly(self)
+func _pobyt() -> void: MenuPobyt.batoh(self)
 
 func _hangar() -> void:
 	_shade(820)

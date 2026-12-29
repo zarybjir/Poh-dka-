@@ -124,3 +124,11 @@ bool rany_torzo(vec2 v, vec2 zl, float px) {
 	float w = 0.10 + px * 0.6 + 0.9 * (1.0 - smoothstep(0.12, 0.55, zl.y));
 	return dl > 0.22 && ax < 0.7 + 2.3 * dl && abs(y - c - 0.5) < w * (1.0 - 0.6 * ax / 3.2);
 }
+
+// Poražené stromy: místa kmenů, které už nestojí
+uniform vec4 pokac[32];
+uniform int pokacu = 0;
+bool porazen(vec2 p) {
+	for (int i = 0; i < pokacu; i++) if (abs(pokac[i].x - p.x) + abs(pokac[i].y - p.y) < 0.6) return true;
+	return false;
+}
