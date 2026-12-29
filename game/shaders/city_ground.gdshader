@@ -62,8 +62,13 @@ vec3 seen(vec3 x, float t) {
 	if (noc > 0.0) {
 		vec2 w = vec2((x.x + x.z) / 3.4, (x.y - gr) / 3.7);
 		float f = smoothstep(0.4, 1.6, t * 0.0016), on = mix(step(0.62, hash12(floor(w) + b * 3.7)), 0.38, f);
-		l += on * mix(vec3(1.0, 0.72, 0.42), vec3(0.9, 0.93, 1.0), step(0.75, q)) * 0.55 * noc * svit * mix(step(0.25, fract(w.x)) * step(0.3, fract(w.y)) * 1.9, 1.0, f);
-		l += c * street_light(x.xz) * 0.35 * exp(-max(x.y - gr, 0.0) / 12.0) * noc;
+		// Různě zbarvené pásy světla podle výšky a polohy odráženého domu.
+		vec3 windows = mix(vec3(1.0, 0.59, 0.24), vec3(0.53, 0.79, 1.0), smoothstep(0.34, 0.83, q));
+		float tower = smoothstep(45.0, 170.0, H);
+		float crown = smoothstep(0.80, 1.0, (x.y - gr) / H) * tower;
+		l += windows * (0.22 * crown + 0.035 * tower) * noc * svit;
+		l += on * windows * 0.56 * noc * svit * mix(step(0.25, fract(w.x)) * step(0.3, fract(w.y)) * 1.9, 1.0, f);
+		l += (c + vec3(0.15, 0.09, 0.04)) * street_light(x.xz) * 0.66 * exp(-max(x.y - gr, 0.0) / 12.0) * noc;
 	}
 	return l;
 }
@@ -152,7 +157,8 @@ void fragment() {
 		EMISSION = ALBEDO * Eg * 0.4 / PI;
 		// vlnky nastavují oku i strmější plošky, takže světla města září na vodě víc než na hladkém zrcadle
 		float gz = 1.0 - clamp(dot(-view_w, wn), 0.0, 1.0);
-		EMISSION += refl.rgb * refl.a * noc * (0.05 + 0.55 * gz * gz * gz) * (1.0 - fm);
+		float ripple = clamp(0.5 + 6.0 * dot(wv.xy, view_w.xz), 0.0, 1.0);
+		EMISSION += refl.rgb * refl.a * noc * (0.065 + 0.48 * gz * gz * gz) * mix(0.52, 1.82, ripple) * (1.0 - fm);
 		EMISSION += noc * sky_amb * vec3(0.8, 0.95, 1.15) * (0.05 + 2.6 * max(wv.y * 0.7 + wv.x * 0.5, 0.0) + 0.5 * gz * gz) * 0.6;
 		AO = 1.0;
 		if (tma > 0.0) { ALBEDO *= 1.0 - tma; EMISSION *= 1.0 - tma; RADIANCE = mix(RADIANCE, vec4(vec3(0.03), 1.0), tma); }

@@ -11,7 +11,11 @@ uniform float overcast = 0.0;
 uniform float stars = 0.0;
 uniform vec3 glow = vec3(0.0);  // záře města nad obzorem
 uniform float moon = 0.0;
-vec3 lit_air(vec3 d) { return glow * (0.25 + 2.6 * exp(-max(d.y, 0.0) * 7.0)) + vec3(0.0016, 0.0026, 0.0052) * moon; }
+vec3 lit_air(vec3 d) {
+	float y = max(d.y, 0.0);
+	vec3 horizon = glow * vec3(1.85, 1.04, 0.59) * 2.4 * exp(-y * 9.0);
+	return horizon + glow * 0.10 + vec3(0.0020, 0.0040, 0.0095) * moon;
+}
 
 vec3 base(vec3 d, int n) {
 	vec3 h = d;
@@ -41,11 +45,18 @@ void sky() {
 		float mu = dot(EYEDIR, sun_d);
 		vec3 st = sun_trans(alt, sun_d.y, mie) * sun_e;
 		float disc = smoothstep(0.99996, 0.999985, mu);
-		c += st * (disc * 260.0 + pow(max(mu, 0.0), 3500.0) * 3.0) * step(-0.01, EYEDIR.y) * (1.0 - overcast);
+		if (moon > 0.5) {
+			// Úhlová vzdálenost je přesnější než skalární součin uprostřed disku.
+			float a = length(EYEDIR - sun_d);
+			float limb = 1.0 - smoothstep(0.007, 0.009, a);
+			float aureole = 0.45 * exp(-a * 53.0) + 0.065 * exp(-a * 10.0);
+			c += st * vec3(0.84, 0.94, 1.12) * (limb * 48.0 + aureole) * (1.0 - overcast);
+		} else c += st * (disc * 260.0 + pow(max(mu, 0.0), 3500.0) * 3.0) * step(-0.01, EYEDIR.y) * (1.0 - overcast);
 		if (stars > 0.0 && EYEDIR.y > 0.0) {
 			vec3 q = EYEDIR * 260.0; vec3 f = floor(q);
 			float s = h31(f);
-			c += stars * step(0.9965, s) * smoothstep(0.5, 0.1, length(fract(q) - 0.5)) * 0.35 * fract(s * 7919.0);
+			float fade = mix(1.0, smoothstep(0.04, 0.38, EYEDIR.y) * (1.0 - overcast), moon);
+			c += fade * stars * step(0.9965, s) * (1.0 - smoothstep(0.1, 0.5, length(fract(q) - 0.5))) * 0.35 * fract(s * 7919.0);
 		}
 		// pod souvislou oblačností není modrá obloha, takže ani kolem hřebenů nesvítí
 		if (overcast > 0.0) {

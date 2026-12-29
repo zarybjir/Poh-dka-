@@ -168,7 +168,14 @@ void fragment() {
 		float rh = v_kind == 0u ? hw : hw - (ny > 0.5 ? 4.2 : 2.8);
 		vec2 d = vec2((fract(st.x / sp) - 0.5) * sp, st.y - sg * (rh - 1.0));
 		float pool = 1.0 / pow(1.0 + dot(d, d) / 60.0, 2.0);
-		Eg *= mix(0.45 + 2.4 * pool, 1.0, smoothstep(6.0, 16.0, ps));
+		float highway = (v_flag & 2u) != 0u ? 1.0 : 0.0;
+		vec3 tint = mix(vec3(0.94, 1.03, 1.17), vec3(1.35, 0.91, 0.59), highway);
+		Eg *= tint * mix(0.53 + 3.1 * pool, 1.12, smoothstep(6.0, 16.0, ps));
+		// Z výšky se jednotlivé lampy spojí do pásu podél hlavních tahů.
+		if (!under && v_kind == 0u) {
+			float far_lamps = smoothstep(500.0, 2600.0, dist);
+			emi += Eg * far_lamps * (0.012 + 0.034 * highway);
+		}
 	}
 	emi += a * Eg / PI;
 	ALBEDO = a; ROUGHNESS = rough; METALLIC = 0.0; SPECULAR = 0.4;

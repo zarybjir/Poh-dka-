@@ -195,6 +195,14 @@ void main() {
 			vec3 att = exp(-ex);
 			float v = sun_vis(p) * cloud_sh(p);
 			vec3 li = (sr * pr + sm * pm + sf * pf) * E * sun_trans(h, u.sun.y, bm) * v + (sr + sm + sf) * amb * 0.9 / 1.0;
+			// Rozptyl nad osvětlenými čtvrtěmi. Nad řekou zůstane vzduch tmavší.
+			if (u.town.w > 0.0 && h < 900.0) {
+				vec2 uvTown = p.xz / 24576.0 + 0.5;
+				float edge = max(abs(uvTown.x - 0.5), abs(uvTown.y - 0.5));
+				vec3 lamps = textureLod(town_tex, uvTown, 0.0).rgb;
+				float falloff = exp(-h / 235.0) * (1.0 - smoothstep(0.45, 0.5, edge));
+				li += (sm + sf) * u.town.rgb * lamps * lamps * falloff * u.town.w * 0.55;
+			}
 			vec3 integ = li * dt * (vec3(1.0) - att) / max(ex, vec3(1e-6));
 			hz_L += hz_T * integ;
 			hz_T *= att;

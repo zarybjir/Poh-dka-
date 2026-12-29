@@ -156,11 +156,14 @@ Vysledek fasada(vec3 wp, vec3 n, vec3 V, float dist, float u, vec2 wall, Dum d) 
 	float r1 = float(hh1 & 1023u) / 1023.0, r2 = float((hh1 >> 10u) & 1023u) / 1023.0, r3 = float((hh1 >> 20u) & 1023u) / 1023.0;
 	float fr = h13(ivec3(id.y, d.seed, 77)); // celá podlaží kanceláří svítí nebo jsou zhasnutá
 	bool office = d.H > 45.0 && (L < 7 || L == 12 || L > 18 && L < 21);
-	float want = d.lit * mix(0.55, 1.3, vecer);
+	// Teplota kancelářského osvětlení patří domu, obsazenost jednotlivým patrům.
+	float building = h13(ivec3(d.seed, 39, 11));
+	float want = clamp(d.lit * mix(0.55, 1.3, vecer) * mix(0.78, 1.24, building), 0.0, 1.0);
 	float p = office ? mix(want, fr < want * 0.8 ? 0.93 : 0.10, 0.72) : want;
 	if (ground) p = d.grd == 24 || d.grd == 28 ? 0.92 : 0.7;
 	float on = r1 < p ? 1.0 : 0.0;
-	vec3 lc = office ? mix(vec3(1.0, 0.72, 0.42), vec3(0.86, 0.94, 1.0), clamp(fr * 0.62 + r2 * 0.25 - 0.05, 0.0, 1.0)) : lamp_col(r2);
+	vec3 office_col = mix(vec3(1.0, 0.76, 0.48), vec3(0.62, 0.85, 1.0), smoothstep(0.12, 0.76, building));
+	vec3 lc = office ? mix(office_col, lamp_col(r2), 0.17) : lamp_col(r2);
 	float pw = 0.16 + 1.35 * r3 * r3 * r3 + 0.3 * r3;
 	vec3 win = vec3(0.0);
 	float in_ = on * pw;
@@ -174,8 +177,15 @@ Vysledek fasada(vec3 wp, vec3 n, vec3 V, float dist, float u, vec2 wall, Dum d) 
 	vec3 mean = vec3(0.30, 0.27, 0.23);
 	win = mix(win, mean, blur);
 	float cover = mix(0.45, 1.0, A.a); // žaluzie a závěsy světlo tlumí
-	vec3 lcm = office ? mix(vec3(1.0, 0.74, 0.46), vec3(0.88, 0.95, 1.0), clamp(fr * 0.62, 0.0, 1.0)) : vec3(0.96, 0.77, 0.52);
-	r.emi += glass * cover * win * mix(lc * in_, lcm * mix(p, float(uhash(uint(id.x) * 31u ^ uint(id.y >> 1)) & 255u) / 255.0 < p ? 1.15 : 0.25, 0.75 * (1.0 - smoothstep(1.3, 4.0, max(fw.x, fw.y)))) * 0.75, blur) * noc * svit * (office ? 0.72 : 1.35);
+	vec3 lcm = office ? office_col : vec3(0.98, 0.72, 0.44);
+	// V dálce vyhladit blikání jednotlivých pater, zachovat rozdíly mezi věžemi.
+	float far_view = smoothstep(1.3, 4.0, max(fw.x, fw.y));
+	float occupancy = mix(p, (office && !ground) ? 0.072 + 0.758 * want : p, far_view);
+	float block = h13(ivec3(id.x >> 1, id.y >> 1, d.seed));
+	float lit_group = mix(block < p ? 1.0 : 0.0, occupancy, 0.45 + 0.55 * far_view);
+	// Mipmap už obsahuje podíl skla. Druhý práh by vzdálená malá okna zhasl.
+	float lit_glass = mix(glass * cover, A.a * 0.88, blur);
+	r.emi += lit_glass * win * mix(lc * in_, lcm * lit_group * 0.71, blur) * noc * svit * (ground ? 1.95 : (office ? 1.28 : 1.52));
 	// ve dne je do místností vidět jen slabě
 	r.emi += glass * win * (sky_amb * 0.10 + 0.01) * (1.0 - noc) * mix(0.7 + r1 * 0.6, 1.0, blur) * r.ao;
 	// sklo zrcadlí oblohu a okolní domy
@@ -209,7 +219,8 @@ Vysledek fasada(vec3 wp, vec3 n, vec3 V, float dist, float u, vec2 wall, Dum d) 
 		if (q < 0.42 && !office || q < 0.24) {
 			float top = smoothstep(d.H * 0.80, d.H, h);
 			vec3 fc = q < 0.10 ? vec3(1.0, 0.80, 0.55) : (q < 0.17 ? vec3(0.55, 0.75, 1.0) : (q < 0.20 ? vec3(1.0, 0.42, 0.62) : vec3(1.0, 0.92, 0.80)));
-			Eg += fc * (0.25 + 1.4 * exp(-(h - d.H * 0.80) / (d.H * 0.09))) * step(d.H * 0.80, h) * noc * svit * 2.4;
+			Eg += fc * top * (0.85 + 2.6 * (1.0 - top)) * noc * svit * 2.4;
+			r.emi += fc * top * top * (0.025 + 0.065 * glass) * noc * svit;
 		}
 	}
 	// světelné linky na hranách a pod korunou

@@ -28,7 +28,7 @@ void vertex() {
 	I *= max(e * e * 40.0, 0.0) * noc * svit * (1.0 - keep * step(0.5, fract(r * 7.7)));
 	I = min(I, 16.0 * svit);
 	q = vec2((c & 1) == 1 ? 1.0 : -1.0, c > 1 ? 1.0 : -1.0);
-	float halo = d < 1500.0 ? 3.0 : 1.8;
+	float halo = mix(3.0, 1.8, smoothstep(850.0, 2200.0, d));
 	v += vec3(q * R * halo, 0.0);
 	v *= 1.0 - min(1.2 / d, 0.3);
 	q *= halo;
@@ -38,7 +38,10 @@ void vertex() {
 #include "mrak.gdshaderinc"
 void fragment() {
 	float r = dot(q, q);
-	ALBEDO = col * (exp(-r * 2.2) + 0.018 * max(1.0 - r / 9.0, 0.0));
+	// Jasné jádro, barevná koróna a hladký doběh až k okraji čtyřúhelníku.
+	float core = 1.55 * exp(-r * 4.5);
+	float corona = 0.135 * exp(-r * 0.85) + 0.012 * exp(-r * 0.36);
+	ALBEDO = col * (core + corona * (1.0 - smoothstep(1.7, 3.24, r)));
 	ALPHA = 1.0;
 	float m = mrak(SCREEN_UV, length(VERTEX));
 	ALPHA *= m * m; // i tenký mrak ostrý bod rozptýlí
