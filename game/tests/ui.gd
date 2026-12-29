@@ -124,6 +124,111 @@ func _ready() -> void:
 				await get_tree().process_frame
 				await _shot(a, n)
 				n += 1
+			"vchod": # vchod:pořadí jeskyně,odstup[,strana ve stupních]: před vchodem v krajině
+				app.sim.set_process(false)
+				var q := c[1].split_floats(",")
+				var r: Rybar = app.sim.rybar
+				if not r.active: r._do_clunu(app.sim.player.global_position, 0.0)
+				var j: Dictionary = Jeskyne.mista(app.world.region.id).jeskyne[int(q[0])]
+				var u := float(j.kam) + (deg_to_rad(q[2]) if q.size() > 2 else 0.0)
+				r.chodec.postav(Vector3(float(j.x) - sin(u) * q[1], 0, float(j.z) + cos(u) * q[1]), u)
+				r.yaw = u
+				r.sklon = 0.0
+				r._stav("breh")
+				if not r.trava.on: r.trava.zapni(true)
+				r.trava.krok(r.chodec.p, true)
+				RenderingServer.render_loop_enabled = false
+				if r.tabor.visible == false: r.tabor.zapni(true)
+				for i in 120:
+					r.tabor.krok(0.05)
+					r.jesk.krok(0.05)
+					r.render(0.05)
+					app.world.update(app.sim.cam.global_position, 0.0)
+					if i % 20 == 19: await get_tree().process_frame
+				for i in 200:
+					OS.delay_msec(20)
+					app.world.update(app.sim.cam.global_position, 0.0)
+					if i > 10 and app.world.forest._jobs.is_empty(): break
+				r.hud._msgs.clear()
+				await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"jeskyne": # jeskyne:druh,číslo: vstup dovnitř bez snímku
+				app.sim.set_process(false)
+				var q := c[1].split(",")
+				var r: Rybar = app.sim.rybar
+				if not r.active: r._do_clunu(app.sim.player.global_position, 0.0)
+				r._stav("breh")
+				if r.tabor.visible == false: r.tabor.zapni(true)
+				var j: Dictionary = Jeskyne.mista(app.world.region.id).jeskyne[0]
+				j.druh = q[0]
+				j.n = int(q[1])
+				RenderingServer.render_loop_enabled = false
+				r.jesk.vstup(j)
+				while not r.jesk.uvnitr or r.jesk.nac:
+					r.jesk.krok(0.02)
+					await get_tree().process_frame
+				for z in r.zver.L: if z.n: z.n.queue_free()
+				r.zver.L.clear()
+			"uvnitr": # uvnitr:x,z,kurz[,sklon] nebo uvnitr:klíč místa (truhla|klic|tajna|sef),odstup,kurz[,sklon]
+				var q := c[1].split(",")
+				var r: Rybar = app.sim.rybar
+				var v := Vector2.ZERO
+				var o := 0
+				var u := 0.0
+				if r.jesk.hl.body.has(q[0]):
+					var b: Vector3 = r.jesk._p(r.jesk.hl.body[q[0]])
+					u = deg_to_rad(float(q[2]))
+					v = Vector2(b.x - sin(u) * float(q[1]), b.z + cos(u) * float(q[1]))
+				else:
+					u = deg_to_rad(float(q[2]))
+					v = Vector2(Jeskyne.KDE.x + float(q[0]), Jeskyne.KDE.z + float(q[1]))
+				r.chodec.postav(Vector3(v.x, 0, v.y), u)
+				r.yaw = u
+				r.sklon = deg_to_rad(float(q[3])) if q.size() > 3 else -0.05
+				RenderingServer.render_loop_enabled = false
+				for i in 20:
+					r.jesk.krok(0.05)
+					r.tabor.krok(0.05)
+					r.render(0.05)
+					app.world.update(app.sim.cam.global_position, 0.05)
+				r.hud._msgs.clear()
+				await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
+			"nastroje": # všechno nářadí a zásoby
+				Pobyt.st().nastroje = Pobyt.NASTROJE.keys()
+				for k: String in Pobyt.VECI: Pobyt.pridej(k, 3)
+			"tajem": # tajem:typ,odstup: před prvním tajemstvím daného typu
+				var q := c[1].split(",")
+				var r: Rybar = app.sim.rybar
+				for x: Dictionary in r.taj.L:
+					if x.t != q[0]: continue
+					var u := 0.0
+					for z in 12:
+						u = z * TAU / 12.0
+						var w: World = app.world
+						if r.chodec.teren(x.x - sin(u) * float(q[1]), x.z + cos(u) * float(q[1])) < r.chodec.teren(x.x, x.z) + 0.3 and r.chodec.hloubka(x.x - sin(u) * float(q[1]), x.z + cos(u) * float(q[1])) < 0.2: break
+					r.chodec.postav(Vector3(x.x - sin(u) * float(q[1]), 0, x.z + cos(u) * float(q[1])), u)
+					r.yaw = u
+					r.sklon = -0.18
+					break
+				r.trava.krok(r.chodec.p, true)
+				RenderingServer.render_loop_enabled = false
+				for i in 60:
+					r.taj.krok(0.1)
+					r.tabor.krok(0.05)
+					r.render(0.05)
+					app.world.update(app.sim.cam.global_position, 0.0)
+					if i % 20 == 19: await get_tree().process_frame
+				for i in 200:
+					OS.delay_msec(20)
+					app.world.update(app.sim.cam.global_position, 0.0)
+					if i > 10 and app.world.forest._jobs.is_empty(): break
+				r.hud._msgs.clear()
+				await get_tree().process_frame
+				await _shot(a, n)
+				n += 1
 			"ruka": # ruka:nuz|sekera|luk|pochoden[,natažení luku nebo postup máchnutí]
 				var q := c[1].split(",")
 				var r: Rybar = app.sim.rybar

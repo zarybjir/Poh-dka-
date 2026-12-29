@@ -383,8 +383,25 @@ func krok(povrch: String, beh: bool, tise: bool) -> void:
 ## Pobyt na břehu: jen šplouchání, když je voda blízko
 func breh(c: Chodec, _dt: float) -> void:
 	_suf = ""
+	if c.jesk: return
 	var sh := c.reg.mask(c.p.x, c.p.z).b
 	_loop_vol("voda_clun", 0.30 * smoothstep(0.18, 0.5, sh), 0.85)
+
+## Jeskyně: vítr v chodbách a voda; zvuky krajiny ztichnou
+var _jesk := false
+func jeskyne(k: float) -> void:
+	if k <= 0.0 and not _jesk: return
+	_suf = ""
+	if k > 0.0:
+		_jesk = true
+		_loop_vol("jeskyne", 0.8 * k)
+		for a in ["alpine_valley", "winter_wind", "fjord", "voda_clun", "ohen"]:
+			if loops.has(a) and (a != "ohen"): (loops[a] as AudioStreamPlayer).volume_db = -80.0
+	else:
+		_jesk = false
+		if loops.has("jeskyne"): (loops.jeskyne as AudioStreamPlayer).volume_db = -80.0
+		for a in ["alpine_valley", "winter_wind", "fjord"]:
+			if loops.has(a) and (loops[a] as AudioStreamPlayer).playing: (loops[a] as AudioStreamPlayer).volume_db = vol(a) - 6.0 if a == _okoli else -80.0
 
 ## Praskání ohně podle vzdálenosti
 func ohen(k: float) -> void:
@@ -395,8 +412,10 @@ func ohen(k: float) -> void:
 func clun_ticho() -> void:
 	for k in ["motor_clun", "voda_clun", "navijeni", "brzda", "ohen"]: if loops.has(k): (loops[k] as AudioStreamPlayer).volume_db = -80.0
 
+var _okoli := ""
 func ambience(k: String) -> void:
 	_suf = ""
+	_okoli = k
 	for a in ["alpine_valley", "winter_wind", "fjord", "mesto", "hangar_room"]:
 		if a != k and loops.has(a): (loops[a] as AudioStreamPlayer).volume_db = -80.0
 	if k != "":

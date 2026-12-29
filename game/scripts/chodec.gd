@@ -35,6 +35,7 @@ var krok_ted := false  # v tomto kroku výpočtu došlápla noha
 var dopad_ted := 0.0
 var _stromy := {}      # buňka lesa -> strom nebo {}
 var stavby: Array = [] # {at, cs, y, zdi, zem, rad} od Tábora
+var jesk: Jeskyne      # jeskyně, ve které hráč právě je
 var pokaceno: Array = [] # [x, z, …] stromů, které hráč porazil
 
 func setup(sv: World, d: Dno) -> void:
@@ -44,6 +45,7 @@ func setup(sv: World, d: Dno) -> void:
 
 ## Výška pod nohama včetně podlahy srubu
 func zem(x: float, z: float) -> float:
+	if jesk: return jesk.zem(x, z)
 	for s: Dictionary in stavby:
 		if s.zem.is_empty(): continue
 		var q := _do_stavby(s, x, z)
@@ -57,6 +59,7 @@ static func _do_stavby(s: Dictionary, x: float, z: float) -> Vector2:
 
 ## Zeď nebo ohniště v místě těla: o kolik se z ní vysunout, nulový vektor = volno
 func _zed(x: float, z: float) -> Vector2:
+	if jesk: return Vector2.ZERO
 	for s: Dictionary in stavby:
 		if Vector2(x, z).distance_to(s.at) > float(s.rad) + 1.0: continue
 		var q := _do_stavby(s, x, z)
@@ -72,10 +75,11 @@ func _zed(x: float, z: float) -> Vector2:
 			return Vector2(o.x * s.cs.x + o.y * s.cs.y, -o.x * s.cs.y + o.y * s.cs.x)
 	return Vector2.ZERO
 
-func ve_zdi(x: float, z: float) -> bool: return _zed(x, z) != Vector2.ZERO
+func ve_zdi(x: float, z: float) -> bool: return jesk.volno(x, z) < 0.2 if jesk else _zed(x, z) != Vector2.ZERO
 
 ## Výška terénu, stejná jako kreslený terén; ve vodě dno
 func teren(x: float, z: float) -> float:
+	if jesk: return jesk.zem(x, z)
 	var h := reg.zem_hladka(x, z)
 	if reg.is_water(x, z):
 		var hl := reg.water_level(x, z)
@@ -84,7 +88,10 @@ func teren(x: float, z: float) -> float:
 	var b := reg.mask(x, z).b
 	return maxf(h, reg.water_level(x, z) - 0.05) if b > 0.44 else h
 
+func je_voda(x: float, z: float) -> bool: return jesk.hloubka(x, z) > 0.02 if jesk else reg.is_water(x, z)
+func hladina(x: float, z: float) -> float: return jesk.hladina(x, z) if jesk else reg.water_level(x, z)
 func hloubka(x: float, z: float) -> float:
+	if jesk: return jesk.hloubka(x, z)
 	return dno.hloubka(x, z) if reg.is_water(x, z) else 0.0
 
 func postav(at: Vector3, kam: float) -> void:
@@ -100,6 +107,7 @@ func postav(at: Vector3, kam: float) -> void:
 
 ## Kmen v místě: [střed, poloměr], nebo prázdné pole
 func kmen(x: float, z: float, r: float) -> Array:
+	if jesk: return []
 	var f := w.forest
 	if f == null or f.spec.is_empty(): return []
 	var h := Region.NEAR * 0.5
@@ -127,6 +135,7 @@ func strom(i: int, j: int) -> Dictionary:
 
 ## Posun po zemi z místa a do b; překážky odkloní krok podél sebe
 func _posun(a: Vector2, b: Vector2) -> Vector2:
+	if jesk: return jesk.posun(a, b, TELO)
 	var lim := Region.NEAR * 0.5 - 300.0
 	b = b.clamp(Vector2(-lim, -lim), Vector2(lim, lim))
 	for n in 2:
@@ -176,7 +185,7 @@ func krok(dt: float, smer: Vector2, skok: bool) -> void:
 		var st := g.dot(chce.normalized()) if chce.length_squared() > 0.001 else 0.0
 		if st > 0.0: chce *= clampf(1.0 - 0.62 * st, 0.12, 1.0)
 		else: chce *= clampf(1.0 + 0.25 * st, 0.55, 1.0)
-		if strmo > 1.15: # přes 49 stupňů noha neudrží
+		if strmo > 1.15 and jesk == null: # přes 49 stupňů noha neudrží
 			var dolu := -g / strmo
 			var k := smoothstep(1.15, 1.7, strmo)
 			chce -= g / strmo * maxf(chce.dot(g / strmo), 0.0) * k
@@ -204,6 +213,7 @@ func krok(dt: float, smer: Vector2, skok: bool) -> void:
 	if not na_zemi:
 		vel.y -= TIHA * dt
 		p.y += vel.y * dt
+		if jesk and vel.y > 0.0 and p.y + oci + 0.15 > jesk.strop(b.x, b.y): vel.y = 0.0
 		if p.y <= y:
 			dopad_ted = -vel.y
 			_dopad = clampf(-vel.y * 0.035, 0.0, 0.5)
@@ -221,11 +231,14 @@ func krok(dt: float, smer: Vector2, skok: bool) -> void:
 		krok_ted = int(q) != int(_faze)
 	_houp = lerpf(_houp, clampf(s / CHUZE, 0.0, 1.9) if na_zemi else 0.0, 1.0 - exp(-dt * 7.0))
 	_dopad = lerpf(_dopad, 0.0, 1.0 - exp(-dt * 7.0))
-	oci = lerpf(oci, DREP if drep else OCI, 1.0 - exp(-dt * 9.0))
+	var vys := DREP if drep else OCI
+	if jesk: vys = clampf(jesk.strop(p.x, p.z) - 0.22, DREP, vys) # pod nízkým stropem se hlava skloní sama
+	oci = lerpf(oci, vys, 1.0 - exp(-dt * 9.0))
 	if krok_ted or dopad_ted > 0.0: povrch = _povrch()
 
 func _povrch() -> String:
 	if voda > 0.04: return "voda"
+	if jesk: return "kameni"
 	var m := reg.mask(p.x, p.z)
 	if w.winter > 0.5 or p.y > w.snezna: return "snih"
 	if m.r > 0.45: return "les"

@@ -5,7 +5,7 @@ var r: Rybar
 var t: Tabor
 var c: Chodec
 func ov(ok: bool, co: String) -> void:
-	print("  ", "ok   " if ok else "CHYBA ", co)
+	print("  ", "ok   " if ok else "CHYBA ", co, "   (hra stojí)" if get_tree().paused else "")
 	if not ok: chyb += 1
 
 func krok(n: int, vst := {}) -> void:

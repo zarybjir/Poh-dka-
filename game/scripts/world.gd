@@ -637,10 +637,54 @@ func _zakryj(i: int, hned := false) -> void:
 		1: if steny: steny.apply_hidden(horizon)
 		_: forest.apply_hidden(i - 2)
 
+## V podzemí krajina nic nekreslí ani nepočítá, zůstane jen tma a vlastní světla jeskyně
+var _skryto: Array[Node3D] = []
+var pod_zemi := false
+func podzemi(on: bool) -> void:
+	if on == pod_zemi: return
+	pod_zemi = on
+	if on:
+		for n in get_children():
+			if n is Node3D and (n as Node3D).visible:
+				(n as Node3D).visible = false
+				_skryto.append(n)
+	else:
+		for n in _skryto: if is_instance_valid(n): n.visible = true
+		_skryto.clear()
+	if env == null: return
+	env.background_mode = Environment.BG_COLOR if on else Environment.BG_SKY
+	env.background_color = Color.BLACK
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR if on else Environment.AMBIENT_SOURCE_SKY
+	if on:
+		_amb0 = [env.ambient_light_color, env.ambient_light_energy]
+		env.ambient_light_color = Color(0.55, 0.62, 0.75)
+		env.ambient_light_energy = 0.0035 / maxf(base_exposure, 0.3)
+	elif not _amb0.is_empty():
+		env.ambient_light_color = _amb0[0]
+		env.ambient_light_energy = _amb0[1]
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if on else Environment.REFLECTION_SOURCE_SKY
+	if DisplayServer.get_name() == "headless": return
+	we.compositor = null if on else _comp(clouds)
+	if on:
+		env.tonemap_exposure = maxf(base_exposure, 0.3)
+		env.glow_hdr_threshold = 2.2 / env.tonemap_exposure
+	else: eyes[0].adapt = eyes[0].adapt_to * oko * (1.0 if moon else 2.1) # venku chvíli oslňuje světlo
+
+var _amb0 := []
+var _ma_cas := {} # shader -> má parametr času
+func _cas_materialu() -> void:
+	var t := fmod(wtime, 3600.0)
+	for m in mats:
+		if m.shader == null: continue
+		if not _ma_cas.has(m.shader): _ma_cas[m.shader] = m.shader.get_shader_uniform_list().any(func(q: Dictionary) -> bool: return q.name == "wtime")
+		if _ma_cas[m.shader]: m.set_shader_parameter("wtime", t)
+
 func update(c: Vector3, dt: float, c2 := Vector3.INF) -> void:
 	wtime += dt
 	cloud_off += Vector2(-wind.x, -wind.z) * dt * 1.5
 	if DisplayServer.get_name() == "headless": return
+	_cas_materialu()
+	if pod_zemi: return
 	region.rany.flush()
 	var fresh := false
 	for i in (2 if c2.is_finite() and eyes.size() > 1 else 1):

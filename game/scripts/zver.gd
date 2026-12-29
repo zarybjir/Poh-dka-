@@ -10,7 +10,16 @@ const DB := {
 	lan = {n = "Laň", hp = 80.0, v = [1.1, 3.8, 13.0], l = 0.98, h = 0.87, r = 0.26, hl = [0.98, 1.47], maso = 6, kuze = 2, zdvih = 0.14},
 	vlk = {n = "Vlk", hp = 62.0, v = [1.4, 4.0, 11.0], l = 0.72, h = 0.62, r = 0.20, hl = [0.72, 0.72], maso = 2, kuze = 1, zdvih = 0.10},
 	medved = {n = "Medvěd", hp = 260.0, v = [1.1, 3.0, 9.5], l = 1.10, h = 0.78, r = 0.40, hl = [1.10, 0.84], maso = 12, kuze = 3, zdvih = 0.12},
+	jelen_b = {n = "Bílý jelen", hp = 130.0, v = [1.1, 3.8, 14.0], l = 1.21, h = 1.07, r = 0.31, hl = [1.21, 1.80], maso = 8, kuze = 3, zdvih = 0.16, m = "jelen", s = 1.05, plast = Vector4(0.80, 0.78, 0.73, 0.88)},
+	# obyvatelé jeskyní: vid = z kolika metrů cesty hráče zpozorují, rana = síla útoku, dos = dosah
+	pavouk = {n = "Jeskynní pavouk", hp = 38.0, v = [0.8, 2.4, 4.4], l = 0.44, h = 0.30, r = 0.26, hl = [0.22, 0.30], maso = 0, kuze = 0, zdvih = 0.1, m = "pavouk", s = 1.0, vid = 9.0, rana = 9.0, dos = 1.35},
+	kralovna = {n = "Pavoučí královna", hp = 430.0, v = [0.9, 3.0, 4.6], l = 1.0, h = 0.66, r = 0.55, hl = [0.5, 0.66], maso = 0, kuze = 0, zdvih = 0.1, m = "pavouk", s = 2.2, vid = 11.0, rana = 20.0, dos = 2.2, sef = true},
+	vlk_b = {n = "Ledový vlk", hp = 70.0, v = [1.3, 3.6, 7.4], l = 0.74, h = 0.64, r = 0.21, hl = [0.74, 0.74], maso = 2, kuze = 1, zdvih = 0.10, m = "vlk", s = 1.03, vid = 13.0, rana = 12.0, dos = 1.7, plast = Vector4(0.74, 0.78, 0.82, 0.85)},
+	vlk_a = {n = "Vůdce ledové smečky", hp = 380.0, v = [1.4, 4.0, 7.6], l = 1.02, h = 0.88, r = 0.32, hl = [1.02, 1.0], maso = 4, kuze = 3, zdvih = 0.13, m = "vlk", s = 1.42, vid = 14.0, rana = 22.0, dos = 2.1, plast = Vector4(0.86, 0.89, 0.92, 0.94), sef = true},
+	medved_j = {n = "Jeskynní medvěd", hp = 560.0, v = [1.1, 3.0, 6.4], l = 1.45, h = 1.05, r = 0.56, hl = [1.45, 1.12], maso = 14, kuze = 5, zdvih = 0.15, m = "medved", s = 1.34, vid = 11.0, rana = 30.0, dos = 2.6, plast = Vector4(0.20, 0.155, 0.12, 0.55), sef = true},
 }
+## Co kromě masa a kůže zůstane z úlovku
+const KORIST := {jelen = {paroh = 1, kost = 2}, lan = {kost = 2}, vlk = {drap = 2, kost = 1}, medved = {drap = 4, kost = 3}, jelen_b = {paroh = 3, kost = 2}, pavouk = {pavucina = 2}, kralovna = {pavucina = 9, drap = 4}, vlk_b = {drap = 2, kost = 1}, vlk_a = {drap = 6, kost = 3}, medved_j = {drap = 8, kost = 6}}
 ## Kdo kde žije; města zvěř nemají
 const KRAJE := {zion = ["jelen", "medved"], yosemite = ["jelen", "medved"], fitzroy = ["jelen"], newyork = [], dubaj = []}
 const VSE := ["jelen", "vlk", "medved"]
@@ -28,6 +37,7 @@ var _t := 0.0
 var _vz := {}            # druh -> {pr, telo, vrstvy = [blízko, dál], kosti}
 var _rng := RandomNumberGenerator.new()
 var _w: Array[Node3D] = []
+var _mat := {}           # zbarvení srsti podle druhu
 
 func setup(x: Rybar) -> void:
 	r = x
@@ -35,14 +45,22 @@ func setup(x: Rybar) -> void:
 	c = x.chodec
 	zije = KRAJE.get(w.region.id, VSE)
 	_rng.randomize()
-	if DisplayServer.get_name() == "headless" or zije.is_empty(): return
+	var jk := {krapnik = "pavouk", stola = "medved", led = "vlk"}
+	var L_: Array = zije.duplicate()
+	for j: Dictionary in Jeskyne.mista(w.region.id).jeskyne: if not jk[j.druh] in L_: L_.append(jk[j.druh])
+	if DisplayServer.get_name() == "headless" or L_.is_empty(): return
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/srst.gdshader")
 	w.register(m)
 	for d: String in DB:
-		if d != "lan" and not d in zije: continue
-		if d == "lan" and not "jelen" in zije: continue
+		var q: Dictionary = DB[d]
+		if q.has("plast"):
+			_mat[d] = m.duplicate()
+			_mat[d].set_shader_parameter("plast", q.plast)
+			w.register(_mat[d])
+		if q.has("m") or (d != "lan" and not d in L_) or (d == "lan" and not "jelen" in zije): continue
 		_vz[d] = _model(d, m)
+	if "pavouk" in L_: _vz.pavouk = {}
 
 # ---------- modely ----------
 func _model(d: String, m: ShaderMaterial) -> Dictionary:
@@ -62,7 +80,7 @@ func _model(d: String, m: ShaderMaterial) -> Dictionary:
 	pr.free()
 	return v
 
-func _exit_tree() -> void: for d: String in _vz: if is_instance_valid(_vz[d].sk): (_vz[d].sk as Node).free()
+func _exit_tree() -> void: for d: String in _vz: if _vz[d].has("sk") and is_instance_valid(_vz[d].sk): (_vz[d].sk as Node).free()
 
 func _vrstvy(a: Array, L_: Array, m: Material) -> ArrayMesh:
 	var P: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
@@ -148,8 +166,10 @@ func _kosti(sk: Skeleton3D) -> Dictionary:
 	return k
 
 func _uzel(d: String) -> Node3D:
+	var vz: String = DB[d].get("m", d)
+	if vz == "pavouk": return Pavouk.uzel(w, d == "kralovna")
 	var n := Node3D.new()
-	var q: Dictionary = _vz[d]
+	var q: Dictionary = _vz[vz]
 	var sk := (q.sk as Skeleton3D).duplicate() as Skeleton3D
 	sk.name = "Sk"
 	n.add_child(sk)
@@ -160,6 +180,7 @@ func _uzel(d: String) -> Node3D:
 		m.skin = q.skin
 		m.skeleton = NodePath("..")
 		m.extra_cull_margin = 1.0
+		if _mat.has(d): m.material_override = _mat[d]
 		if k != "telo": m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		sk.add_child(m)
 	return n
@@ -188,7 +209,10 @@ func pridej(d: String, at: Vector2, stav := "pase") -> Dictionary:
 	var z := {d = d, q = q, p = Vector3(at.x, c.teren(at.x, at.y), at.y), yaw = _rng.randf() * TAU, v = 0.0, chci = Vector2.ZERO, vc = 0.0, stav = stav, t = _rng.randf_range(1.0, 5.0), hp = q.hp, pozor = 0.0,
 		faze = _rng.randf(), rozt = _rng.randf_range(0.0, 0.12), smer = Vector2.ZERO, krk = 0.0, oto = 0.0, vzpor = 0.0, pad = 0.0, sipy = 0, utok = 0.0, strana = 1.0 if _rng.randf() > 0.5 else -1.0, sk = Vector2.ZERO, n = null, off = {}, rychle = 0.0, dy = {}, kles = 0.0, varoval = 0, d0 = 0.0, videl = false, s = _rng.randf_range(0.93, 1.05)}
 	z.sk = at
-	if _vz.has(d):
+	z.domov = at
+	z.s *= float(q.get("s", 1.0))
+	z.m = q.get("m", d)
+	if _vz.has(z.m):
 		z.n = _uzel(d)
 		add_child(z.n)
 	L.append(z)
@@ -207,6 +231,7 @@ func _misto(a: float, b: float) -> Vector2:
 	return Vector2.INF
 
 func _volno(a: Vector2, b: Vector2, rr: float) -> bool:
+	if c.jesk: return c.jesk.volno(b.x, b.y) >= rr and c.jesk.hloubka(b.x, b.y) < 0.5
 	if w.region.is_water(b.x, b.y) or w.region.is_water(b.x + 1.5, b.y) or w.region.is_water(b.x - 1.5, b.y): return false
 	var h := c.teren(b.x, b.y)
 	if a == b:
@@ -219,7 +244,7 @@ func _volno(a: Vector2, b: Vector2, rr: float) -> bool:
 
 func _prichod(dt: float) -> void:
 	var na_brehu := r.stav == "breh"
-	if not na_brehu: return
+	if not na_brehu or c.jesk: return
 	if "jelen" in zije and zivi("jelen").size() + zivi("lan").size() == 0:
 		cas.jelen -= dt
 		if cas.jelen <= 0.0:
@@ -272,6 +297,7 @@ func hluk() -> float:
 	var k := 0.0
 	if v > 0.3: k = 1.0 if c.bezi else (0.12 if c.drep else 0.40)
 	if r.tabor._mach > 0.0 and r.tabor.ruka == "sekera": k = maxf(k, 1.0)
+	if Pobyt.nastroj("boty"): k *= 0.5
 	return k * (1.25 if c.povrch in ["kameni", "les"] else 1.0)
 
 ## Jak rychle zvíře zpozorní, za sekundu
@@ -309,7 +335,14 @@ func krok(dt: float) -> void:
 			z.v = move_toward(z.v, 0.0, dt * 12.0)
 			if z.v > 0.1: _posun(z, dt)
 			continue
-		if z.d in ["jelen", "lan"]: _jelen(z, l, dt)
+		if float(z.get("hori", 0.0)) > 0.0: # ohnivý šíp
+			z.hori -= dt
+			z.hp -= 9.0 * dt
+			if z.hp <= 0.0:
+				_smrt(z)
+				continue
+		if z.q.has("vid"): _obyvatel(z, l, dt)
+		elif z.m in ["jelen", "lan"]: _jelen(z, l, dt)
 		elif z.d == "vlk": _vlk(z, l, dt)
 		else: _medved(z, l, dt)
 		if z.has("dobeh"): # zásah do plic: ještě kus doběhne
@@ -327,6 +360,113 @@ func _hrac() -> Vector2: return Vector2(c.p.x, c.p.z)
 
 func _toul(z: Dictionary, dosah: float) -> void:
 	z.sk = Vector2(z.p.x, z.p.z) + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(dosah * 0.3, dosah)
+
+## Obyvatel jeskyně: čeká v síni, po zpozorování jde po cestě k hráči. Šéf se před výpadem prozradí a po něm si vydechne.
+func _obyvatel(z: Dictionary, l: float, dt: float) -> void:
+	var j := c.jesk
+	if j == null: return
+	z.utok = maxf(z.utok - dt, 0.0)
+	z.vyp = float(z.get("vyp", 3.0)) - (dt if z.stav in ["utok", "ustup"] else 0.0)
+	var pav: bool = z.m == "pavouk"
+	var sef: bool = z.q.get("sef", false)
+	var ce := j.cesta(z.p)
+	var k := _smer_k(z, _hrac())
+	z.vzpor = move_toward(z.vzpor, 1.0 if z.stav == "chysta" and z.m == "medved" and z.t > 0.25 else 0.0, dt / 0.45)
+	if pav: z.vypad = move_toward(float(z.get("vypad", 0.0)), 1.0 if z.stav == "chysta" else 0.0, dt * 4.0)
+	z.krk = lerpf(z.krk, {ceka = 0.8, chysta = 0.4}.get(z.stav, 0.12), 1.0 - exp(-dt * 4.0))
+	match str(z.stav):
+		"ceka":
+			z.vc = 0.0
+			if ce < float(z.q.vid) * (0.55 if c.drep else 1.0) or (ce < 26.0 * hluk()) or z.hp < z.q.hp:
+				z.stav = "utok"
+				z.t = 3.5
+				_ozvi(z)
+				if sef: r.hud.jen(z.q.n, Style.ACC, 4.0)
+				for q in L: if q.stav == "ceka" and not q.q.get("sef", false) and q.p.distance_to(z.p) < 9.0: q.stav = "utok"
+		"utok":
+			z.chci = j.smer(z.p)
+			z.vc = z.q.v[2] * (0.75 if l < 4.0 else 1.0) * (0.75 if r.tabor.ruka == "pochoden" and not sef else 1.0)
+			if ce > 40.0 and ce < 1e5: z.stav = "navrat"
+			elif l < float(z.q.dos) and not (sef and z.vyp <= 0.0 and l > 1.0):
+				z.vc = 0.0
+				if z.utok <= 0.0:
+					z.utok = 1.5 if not sef else 1.8
+					kousnuti(float(z.q.rana), z)
+					z.stav = "ustup"
+					z.t = _rng.randf_range(0.7, 1.5) * (2.0 if r.tabor.ruka == "pochoden" and not sef else 1.0)
+			elif sef and z.vyp <= 0.0 and l < 9.0 and j.videt(Vector2(z.p.x, z.p.z), _hrac(), 0.4):
+				z.stav = "chysta"
+				z.vyp = _rng.randf_range(4.0, 7.0)
+				z.t = 1.05
+				z.vc = 0.0
+				_ozvi(z)
+		"chysta": # stojí, hrozí a pak vyrazí rovně
+			z.vc = 0.0
+			z.chci = k
+			if z.t <= 0.0:
+				z.stav = "vypad"
+				z.t = 1.25
+				z.rovne = k
+				z.zas = false
+		"vypad":
+			z.chci = z.rovne
+			z.vc = z.q.v[2] * 1.75
+			z.v = maxf(z.v, z.vc * 0.7)
+			if l < float(z.q.dos) and not z.zas:
+				z.zas = true
+				kousnuti(float(z.q.rana) * 1.35, z)
+			if z.t <= 0.0 or not _volno(_hrac(), Vector2(z.p.x, z.p.z) + (z.rovne as Vector2) * 1.0, 0.3):
+				z.stav = "oddech"
+				z.t = 1.9 if not z.zas else 0.9
+		"oddech":
+			z.vc = 0.0
+			z.krk = lerpf(z.krk, 0.9, 1.0 - exp(-dt * 6.0))
+			if z.t <= 0.0:
+				z.stav = "utok"
+				z.t = _rng.randf_range(3.0, 6.0)
+		"ustup":
+			z.chci = (-k + k.orthogonal() * z.strana * 0.8).normalized()
+			z.vc = z.q.v[1]
+			if z.t <= 0.0 or l > 7.0:
+				z.stav = "utok"
+				z.t = _rng.randf_range(2.0, 4.5)
+		"navrat":
+			z.chci = _smer_k(z, z.domov)
+			z.vc = z.q.v[1]
+			if ce < float(z.q.vid): z.stav = "utok"
+			elif Vector2(z.p.x, z.p.z).distance_to(z.domov) < 1.5 or z.t < -20.0:
+				z.stav = "ceka"
+				z.hp = z.q.hp
+	if z.d == "kralovna": # po ztrátě třetiny sil přivolá mladé
+		var faze := int(3.0 - ceilf(z.hp / z.q.hp * 3.0))
+		if faze > int(z.get("mladi", 0)):
+			z.mladi = faze
+			for i in 2:
+				for t in 12:
+					var u := Vector2(z.p.x, z.p.z) + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(1.5, 4.0)
+					if j.volno(u.x, u.y) > 0.35:
+						pridej("pavouk", u, "utok")
+						break
+			r.hud.zprava("Královna volá mladé", Style.ACC, 3.0)
+			_ozvi(z)
+	# smečka se nemačká na jednom místě
+	if z.stav in ["utok", "ustup"]:
+		for q in L:
+			if is_same(q, z) or q.stav == "mrtvy": continue
+			var o := Vector2(z.p.x - q.p.x, z.p.z - q.p.z)
+			var m: float = float(z.q.r) + float(q.q.r) + 0.5
+			if o.length() < m and o.length() > 0.01: z.chci = ((z.chci as Vector2) + o.normalized() * (1.0 - o.length() / m) * 1.5).normalized()
+
+func _ozvi(z: Dictionary) -> void:
+	match str(z.m):
+		"pavouk": Sfx.play3d("pavouk", z.p, 3.0 if z.d == "kralovna" else -3.0)
+		"vlk": Sfx.play3d("vlk_vrceni" if z.stav != "chysta" else "vlk_utok", z.p, 1.0)
+		_: Sfx.play3d("medved_rev" if z.stav == "chysta" else "medved_vrceni", z.p, 2.0)
+
+## Šéf, se kterým hráč právě bojuje
+func sef() -> Dictionary:
+	for z in L: if z.q.get("sef", false) and not z.stav in ["ceka", "navrat", "mrtvy"]: return z
+	return {}
 
 func _jelen(z: Dictionary, l: float, dt: float) -> void:
 	z.pozor = clampf(z.pozor + (_smysly(z) - 0.10) * dt, 0.0, 1.3)
@@ -373,13 +513,13 @@ func _jelen(z: Dictionary, l: float, dt: float) -> void:
 func poplach(z: Dictionary) -> void:
 	Sfx.play3d("jelen_varovani", z.p, -2.0)
 	for q in L:
-		if q.d in ["jelen", "lan"] and q.stav != "mrtvy" and q.stav != "utek" and q.p.distance_to(z.p) < 45.0:
+		if q.m in ["jelen", "lan"] and q.stav != "mrtvy" and q.stav != "utek" and q.p.distance_to(z.p) < 45.0:
 			q.stav = "utek"
 			q.pozor = 1.0
 			q.t = _rng.randf_range(7.0, 11.0)
 
 func _chranen() -> bool: return r.stav != "breh" or r.tabor.kryt >= 1.0
-func _boji_se() -> bool: return r.tabor.u_ohne > 0.12 or r.tabor.ruka == "pochoden"
+func _boji_se() -> bool: return r.tabor.u_ohne > 0.12 or r.tabor.ruka == "pochoden" or r.tabor.u_lampy
 
 func _vlk(z: Dictionary, l: float, dt: float) -> void:
 	z.utok = maxf(z.utok - dt, 0.0)
@@ -506,14 +646,17 @@ func _na_nej(z: Dictionary) -> void:
 	Sfx.play3d("medved_rev", z.p, 2.0)
 
 func kousnuti(k: float, z: Dictionary) -> void:
-	if Pobyt.nastroj("odev"): k *= 0.75
+	zran_hrace(k)
+	Sfx.play3d({medved = "medved_rev", pavouk = "pavouk"}.get(z.m, "vlk_utok"), z.p)
+	var o := _hrac() - Vector2(z.p.x, z.p.z)
+	c.vel += Vector3(o.x, 0, o.y).normalized() * (3.6 if z.m == "medved" else (2.6 if z.q.get("sef", false) else 1.2))
+
+func zran_hrace(k: float) -> void:
+	k *= [1.0, 0.75, 0.5][mini(Pobyt.stupen("odev"), 2)]
 	Pobyt.st().zdravi = maxf(float(Pobyt.st().zdravi) - k, 0.0)
 	r.klepnuti = 1.0
 	r.hud.rana = 1.0
 	Sfx.play("zasah_zver", 0.0, 0.8)
-	Sfx.play3d("medved_rev" if z.d == "medved" else "vlk_utok", z.p)
-	var o := _hrac() - Vector2(z.p.x, z.p.z)
-	c.vel += Vector3(o.x, 0, o.y).normalized() * (3.6 if z.d == "medved" else 1.6)
 
 # ---------- pohyb ----------
 func _jdi(z: Dictionary, dt: float) -> void:
@@ -525,19 +668,19 @@ func _jdi(z: Dictionary, dt: float) -> void:
 		z.smer = Vector2.ZERO
 		for u: float in [0.0, 0.35, -0.35, 0.75, -0.75, 1.25, -1.25, 1.9, -1.9, 2.7]:
 			var s: Vector2 = (z.chci as Vector2).rotated(u * z.strana)
-			if _volno(a, a + s * d, 0.35):
+			if _volno(a, a + s * (d if c.jesk == null else minf(d, 0.9)), 0.35 if c.jesk == null else minf(float(z.q.r), 0.5) * 0.9):
 				z.smer = s
 				break
 	var chce: float = z.vc if z.smer != Vector2.ZERO else 0.0
 	z.v = move_toward(z.v, chce, dt * (9.0 if chce > z.v and z.vc > 6.0 else 5.0))
 	var kam: Vector2 = z.smer
-	if z.vc < 0.05 and z.stav in ["hlida", "varuje"]: kam = _smer_k(z, _hrac())
-	if kam != Vector2.ZERO and (z.vc > 0.05 or z.stav == "varuje"):
+	if z.vc < 0.05 and z.stav in ["hlida", "varuje", "chysta", "oddech"] or (z.stav == "utok" and z.vc < 0.05 and z.q.has("vid")): kam = _smer_k(z, _hrac())
+	if kam != Vector2.ZERO and (z.vc > 0.05 or z.stav in ["varuje", "chysta", "utok"]):
 		var cy := atan2(kam.x, kam.y)
 		z.yaw = rotate_toward(z.yaw, cy, dt * lerpf(2.4, 5.0, clampf(z.v / 8.0, 0.0, 1.0)))
 	# zvednutá hlava se otáčí za hráčem
 	var ho := 0.0
-	if z.stav in ["hlida", "varuje", "krouzi", "utok"]:
+	if z.stav in ["hlida", "varuje", "krouzi", "utok", "chysta"]:
 		var s := _smer_k(z, _hrac())
 		ho = clampf(wrapf(atan2(s.x, s.y) - z.yaw, -PI, PI), -1.35, 1.35)
 	z.oto = lerpf(z.oto, ho, 1.0 - exp(-dt * 5.0))
@@ -546,6 +689,10 @@ func _jdi(z: Dictionary, dt: float) -> void:
 func _posun(z: Dictionary, dt: float) -> void:
 	var a := Vector2(z.p.x, z.p.z)
 	var b: Vector2 = a + Vector2(sin(z.yaw), cos(z.yaw)) * float(z.v) * dt
+	if c.jesk:
+		b = c.jesk.posun(a, b, minf(float(z.q.r), 0.5) * 0.85)
+		z.p = Vector3(b.x, c.zem(b.x, b.y), b.y)
+		return
 	if w.region.is_water(b.x, b.y) and not w.region.is_water(a.x, a.y): return
 	var k := c.kmen(b.x, b.y, 0.22)
 	if not k.is_empty():
@@ -562,19 +709,19 @@ func _osa(z: Dictionary) -> Array:
 	return [z.p + f * q.l * 0.42 + Vector3(0, q.h, 0), z.p - f * q.l * 0.42 + Vector3(0, q.h, 0), z.p + f * q.hl[0] + Vector3(0, hh, 0)]
 
 ## Šíp na úsečce a–b: vrátí místo zásahu, nebo nekonečno
-func sip(a: Vector3, b: Vector3, v: Vector3) -> Vector3:
+func sip(a: Vector3, b: Vector3, v: Vector3, mun := "sip") -> Vector3:
 	for z in L:
 		if z.stav == "mrtvy" or z.p.distance_to(a) > a.distance_to(b) + 5.0: continue
 		var o := _osa(z)
 		var p := Geometry3D.get_closest_points_between_segments(a, b, o[0], o[1])
 		var hl := Geometry3D.get_closest_point_to_segment(o[2], a, b)
-		var k := clampf(v.length() / 50.0, 0.3, 1.1)
+		var k := clampf(v.length() / 50.0, 0.3, 1.35) * float(Pobyt.VECI[mun].get("munice", 1.0))
 		if hl.distance_to(o[2]) < 0.17:
-			z.sipy += 1
+			_trefa(z, mun)
 			zran(z, 95.0 * k, hl)
 			return hl
 		if p[0].distance_to(p[1]) < float(z.q.r) + 0.04:
-			z.sipy += 1
+			_trefa(z, mun)
 			# přední třetina trupu = plíce a srdce
 			var kde: float = p[1].distance_to(o[0]) / maxf(o[0].distance_to(o[1]), 0.1)
 			zran(z, (105.0 if kde < 0.38 else 46.0) * k, p[0])
@@ -582,18 +729,25 @@ func sip(a: Vector3, b: Vector3, v: Vector3) -> Vector3:
 	return Vector3.INF
 
 ## Rána sekerou nebo nožem do metru a půl před hráčem
-func sek(sila: float) -> bool:
+func sek(sila: float, dosah := 1.9, siroko := 0.7) -> bool:
 	var f := Vector2(sin(r.yaw), -cos(r.yaw))
 	for z in L:
 		if z.stav == "mrtvy": continue
 		var o := _osa(z)
-		var h := r.seat.cam.global_position + Vector3(0, -0.5, 0)
+		var h := c.p + Vector3(0, 1.1, 0)
 		var q := Geometry3D.get_closest_point_to_segment(h, o[0], o[2])
 		var d := Vector2(q.x - h.x, q.z - h.z)
-		if d.length() < 1.9 + float(z.q.r) and (d.length() < 0.5 or absf(f.angle_to(d)) < 0.7):
+		if d.length() < dosah + float(z.q.r) and (d.length() < 0.5 or absf(f.angle_to(d)) < siroko):
 			zran(z, sila, q)
 			return true
 	return false
+
+func _trefa(z: Dictionary, mun: String) -> void:
+	if not z.has("v_tele"): z.v_tele = {}
+	if mun == "sip_o":
+		z.hori = 4.0
+		Sfx.play3d("zapaleni", z.p, -4.0)
+	else: z.v_tele[mun] = int(z.v_tele.get(mun, 0)) + 1
 
 func zran(z: Dictionary, k: float, at: Vector3) -> void:
 	if z.has("dobeh"): return
@@ -605,18 +759,21 @@ func zran(z: Dictionary, k: float, at: Vector3) -> void:
 		q.global_position = at
 		q.emitting = true
 	if z.hp <= 0.0:
-		var bez: bool = k >= z.q.hp * 0.9 and z.d in ["jelen", "lan"] and z.v < 3.0
-		if z.d in ["jelen", "lan"]: poplach(z)
-		if bez or z.d == "vlk": _smrt(z)
+		var bez: bool = k >= z.q.hp * 0.9 and z.m in ["jelen", "lan"] and z.v < 3.0
+		if z.m in ["jelen", "lan"]: poplach(z)
+		if bez or z.d == "vlk" or z.q.has("vid"): _smrt(z)
 		else: z.dobeh = _rng.randf_range(1.2, 3.0)
 		if z.d == "medved" and z.stav != "utok": _na_nej(z)
 		return
-	match str(z.d):
+	if z.q.has("vid"):
+		if z.stav in ["ceka", "navrat"]: z.stav = "utok"
+		return
+	match str(z.m):
 		"jelen", "lan": poplach(z)
 		"vlk":
 			z.stav = "ustup"
 			z.t = 2.0
-			if z.hp < z.q.hp * 0.5: z.stav = "pryc"
+			if z.hp < z.q.hp * 0.5 or float(z.get("hori", 0.0)) > 0.0: z.stav = "pryc"
 		"medved":
 			if z.hp < z.q.hp * 0.35:
 				z.stav = "odchod"
@@ -629,7 +786,9 @@ func _smrt(z: Dictionary) -> void:
 	z.t = 0.0
 	z.vzpor = 0.0
 	z.strana = -z.strana
-	Sfx.play3d("pad_tela", z.p)
+	if z.m == "pavouk": Sfx.play3d("pavouk_smrt", z.p, 3.0 if z.d == "kralovna" else 0.0)
+	Sfx.play3d("pad_tela", z.p, -8.0 if z.d == "pavouk" else 0.0)
+	if c.jesk: c.jesk.zabit(z)
 	var u: Dictionary = Pobyt.st().ulovky
 	u[z.d] = int(u.get(z.d, 0)) + 1
 	if z.d == "vlk" and _rng.randf() < 0.65: _smecka_pryc()
@@ -641,20 +800,26 @@ func ulovek() -> Dictionary:
 
 ## Naporcuje úlovek a vrátí text pro hráče
 func porcuj(z: Dictionary) -> String:
-	var m := Pobyt.pridej("maso", int(z.q.maso))
+	var m := Pobyt.pridej("maso", int(z.q.maso) + (2 if Pobyt.stupen("nuz") > 1 and int(z.q.maso) > 0 else 0))
 	var k := Pobyt.pridej("kuze", int(z.q.kuze))
-	var s := Pobyt.pridej("sip", int(z.sipy))
+	var t := PackedStringArray()
+	if m > 0: t.append("maso +%d" % m)
+	if k > 0: t.append("kůže +%d" % k)
+	var ko: Dictionary = (KORIST.get(z.d, {}) as Dictionary).duplicate()
+	ko.merge(z.get("v_tele", {}))
+	for id: String in ko:
+		var n := Pobyt.pridej(id, int(ko[id]))
+		if n > 0: t.append("%s +%d" % [Pobyt.nazev(id).to_lower(), n])
 	if z.n: z.n.queue_free()
 	L.erase(z)
-	var t := "Maso +%d   ·   kůže +%d" % [m, k]
-	if s > 0: t += "   ·   šípy +%d" % s
-	if m < int(z.q.maso): t += "   ·   batoh je plný"
-	return t
+	var x := "   ·   ".join(t)
+	if m < int(z.q.maso): x += "   ·   batoh je plný"
+	return "Úlovek:   " + x
 
 ## Pozornost nejbližší klidné zvěře pro ukazatel, -1 = nikdo poblíž
 func pozornost() -> float:
 	var b := -1.0
-	for z in L: if z.d in ["jelen", "lan", "medved"] and z.stav in ["pase", "jde", "hlida"] and z.p.distance_to(c.p) < 80.0: b = maxf(b, clampf(z.pozor, 0.0, 1.0))
+	for z in L: if z.m in ["jelen", "lan", "medved"] and z.stav in ["pase", "jde", "hlida"] and z.p.distance_to(c.p) < 80.0: b = maxf(b, clampf(z.pozor, 0.0, 1.0))
 	return b
 
 # ---------- obraz ----------
@@ -663,6 +828,9 @@ func obraz(dt: float) -> void:
 	for z in L:
 		if z.n == null: continue
 		var l := cam.distance_to(z.p)
+		if z.m == "pavouk":
+			Pavouk.poza(z, c, dt, _t)
+			continue
 		var sk := (z.n as Node3D).get_node("Sk") as Skeleton3D
 		(sk.get_node("blizko") as Node3D).visible = l < 13.0
 		(sk.get_node("dal") as Node3D).visible = l >= 13.0 and l < 48.0
@@ -671,13 +839,13 @@ func obraz(dt: float) -> void:
 static func _uh(v: Vector2) -> float: return v.angle()
 
 func _poza(z: Dictionary, sk: Skeleton3D, l: float, dt: float) -> void:
-	var k: Dictionary = _vz[z.d].kosti
+	var k: Dictionary = _vz[z.m].kosti
 	var q: Dictionary = z.q
 	var v: float = z.v
 	var no: float = k.nohy.ZaL.A.x # délka zadní nohy
 	# délka kroku roste s rychlostí, takže tlapa po zemi neklouže
 	var krok_ := no * (1.05 + 0.27 * minf(v, 4.0) + (0.17 * (v - 4.0) if v > 4.0 else 0.0))
-	z.faze = fposmod(z.faze + v / krok_ * dt, 1000.0)
+	z.faze = fposmod(z.faze + v / (krok_ * float(z.s)) * dt, 1000.0)
 	var kl := smoothstep(1.8, 3.0, v)            # klus
 	var tr := smoothstep(5.2, 7.5, v)            # trysk
 	var du := lerpf(lerpf(0.64, 0.46, kl), 0.30, tr)
@@ -691,7 +859,7 @@ func _poza(z: Dictionary, sk: Skeleton3D, l: float, dt: float) -> void:
 	z.kles = lerpf(z.kles, clampf(atan2(hp - hz, 2.0 * e), -0.7, 0.7), 1.0 - exp(-dt * 6.0))
 	var y0 := (hp + hz) * 0.5
 	var pit: float = -z.kles * 0.8 + tr * 0.07 * sin(TAU * z.faze + 0.6)
-	if z.d in ["jelen", "lan"]: pit += 0.15 * clampf(z.krk, 0.0, 1.0) # při pastvě se skloní i trup
+	if z.m in ["jelen", "lan"]: pit += 0.15 * clampf(z.krk, 0.0, 1.0) # při pastvě se skloní i trup
 	var bob := (0.018 * (1.0 - tr) * sin(2.0 * TAU * z.faze) + 0.055 * tr * sin(TAU * z.faze + 2.2)) * jde * no - 0.02 * no - 0.03 * no * kl
 	var B := Basis(Vector3.UP, z.yaw)
 	var vz: float = smoothstep(0.0, 1.0, z.vzpor)
@@ -771,7 +939,7 @@ func _poza(z: Dictionary, sk: Skeleton3D, l: float, dt: float) -> void:
 	# krk a hlava: 1 = u země, 0 = klid, záporné = vztyčená
 	var kr: float = z.krk
 	if z.pad > 0.0: kr = lerpf(kr, 0.35, z.pad)
-	var roz: Array = {jelen = [1.42, 0.95, -0.35], lan = [1.42, 0.95, -0.35], vlk = [0.50, 0.40, 0.15], medved = [0.32, 0.28, 0.20]}[z.d]
+	var roz: Array = {jelen = [1.42, 0.95, -0.35], lan = [1.42, 0.95, -0.35], vlk = [0.50, 0.40, 0.15], medved = [0.32, 0.28, 0.20]}[z.m]
 	var ky := 0.03 * sin(2.0 * TAU * z.faze) * jde
 	var zv := 0.0
 	if z.krk > 0.7 and z.v < 0.2: zv = 0.05 * sin(_t * 5.0 + z.faze) # škubání trávy
@@ -780,11 +948,11 @@ func _poza(z: Dictionary, sk: Skeleton3D, l: float, dt: float) -> void:
 	_kost(sk, k, "Krk2", kr * roz[1] - ky + 0.35 * vz, ot * 0.32)
 	_kost(sk, k, "Hlava", kr * roz[2] + zv + 0.55 * vz + (0.12 * sin(_t * 9.0) if z.stav == "utok" and l < 6.0 else 0.0), ot * 0.38)
 	var us := 0.10 * sin(_t * 1.7 + z.faze * 3.0) + (0.25 if fposmod(_t * 0.23 + z.s * 9.0, 1.0) > 0.94 else 0.0)
-	_kost(sk, k, "UchoL", -0.5 if z.stav == "utok" else 0.0, us)
+	_kost(sk, k, "UchoL", -0.5 if z.stav in ["utok", "chysta", "vypad"] else 0.0, us)
 	_kost(sk, k, "UchoP", -0.5 if z.stav == "utok" else 0.0, -us * 0.7)
 	var oc := 0.12 * sin(_t * 2.1 + z.s * 20.0)
-	if z.d in ["jelen", "lan"]: _kost(sk, k, "Ocas1", 1.6 if z.stav == "utek" else 0.0, oc * 2.0)
-	elif z.d == "vlk":
+	if z.m in ["jelen", "lan"]: _kost(sk, k, "Ocas1", 1.6 if z.stav == "utek" else 0.0, oc * 2.0)
+	elif z.m == "vlk":
 		var zd: float = clampf(v / 9.0, 0.0, 1.0) * 0.75 + (0.25 if z.stav == "utok" else 0.0)
 		_kost(sk, k, "Ocas1", zd, oc)
 		_kost(sk, k, "Ocas2", zd * 0.3, oc)

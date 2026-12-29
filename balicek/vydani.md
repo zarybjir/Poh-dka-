@@ -11,7 +11,7 @@ Letecká hra nad skutečnými horami a městy pro Lenovo Legion Go S se systéme
 - Akrobacie s rozpoznáním prvků a násobičem bodů.
 - Devět letadel, vylepšení a zbarvení.
 - Rybaření z člunu: 43 druhů ryb, šest způsobů lovu, výbava, atlas, úkoly a výjimečné ryby.
-- Pobyt na břehu: sběr, výroba nářadí, oheň, vaření, stavba srubu, lov a nebezpečná zvěř.
+- Pobyt na břehu: sběr, výroba nářadí, oheň, vaření, stavba srubu, lov a nebezpečná zvěř, jeskyně, tajemství a události.
 - Lety v mracích se skutečnou ztrátou viditelnosti, turbulencí a námrazou.
 - Počasí, denní doba, turbulence, stoupavé proudy, přetížení a fotorežim.
 
@@ -19,6 +19,13 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **Jeskyně ve skále.** Krápníkové jeskyně, staré štoly a ledové jeskyně, vchod se na břehu ohlásí šipkou. Uvnitř jsou pavouci, vlci nebo medvěd, rudné žíly, klíč k mříži, vládce doupěte a truhla. Kdo si všimne duté stěny, najde skrytou komoru. Svítí čelovka nebo lucerna.
+- **Širší výroba.** Čtyřicet šest postupů v sedmi oborech: nářadí z kamene, železa a meteoritu, krumpáč, lopata, oštěp, lucerna, léky, polévky a čaje. Rudu taví tavicí pec, lepší kusy vznikají na pracovním stole. Některé postupy se musí najít.
+- **Nové stavby.** Pracovní stůl, tavicí pec, udírna, oko na zvěř, sběrač dešťové vody, truhla na zásoby, palisáda, lampa a krb do srubu. Stavbu jde sekerou zase rozebrat.
+- **Tajemství.** Vzkazy v lahvích vedou k zakopaným truhlám, runové kameny skrývají postupy, v krajině stojí mužici, opuštěné tábory a vraky letadel. Všechno se zapisuje do zápisníku i se čtrnácti starožitnostmi.
+- **Události.** Zásilka na padáku, meteorit, otřes se závalem, tah jelenů, bílý jelen, bludička a další.
+- **Oprava: vyčerpání po zásahu.** Po ztrátě veškerého zdraví se rybář probere v člunu, dřív se nic nestalo.
+- **Oprava: plameny a rostliny.** Oheň v ohništi a porost na břehu se znovu hýbou.
 - **Na břeh.** Člunem jde dojet k souši a vystoupit. Po břehu a lesem se dá chodit, běhat, plížit se i brodit. Zblízka roste tráva, kapradí a kopřivy a stromy mají skutečnou kůru. Kde je břeh příliš strmý, ukáže šipka nejbližší místo k přistání.
 - **Potřeby a zásoby.** Tělo potřebuje jídlo, vodu, teplo a odpočinek. V lese leží klacky, kameny, houby a lesní plody, pije se z jezera nebo řeky. Ponechaná ryba jde uložit do batohu.
 - **Výroba a stavby.** Nůž, sekera, luk se šípy, pochodeň a kožený oděv. Na ohništi se pečou ryby, maso i houby. Sekerou se kácejí stromy na klády, z nich se po částech staví srub s dveřmi a lůžkem.

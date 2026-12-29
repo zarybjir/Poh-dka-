@@ -8,6 +8,7 @@ render_mode cull_back;
 uniform vec3 amb_col = vec3(0.0);
 uniform float hustota = 210.0;
 uniform float wtime = 0.0;
+uniform vec4 plast = vec4(1.0, 1.0, 1.0, 0.0); // barva jiné srsti a jak moc přebije původní
 instance uniform float mokro = 0.0;
 varying vec3 wpos;
 varying vec4 ml;
@@ -49,6 +50,7 @@ void fragment() {
 	vec3 a = COLOR.rgb * kor * mix(0.78, 1.24, h2);
 	// podsada je světlejší a tmavý konec chlupu tlumí jednobarevnost
 	a = mix(a, a * vec3(1.18, 1.08, 0.94), vr * h);
+	if (dl > 0.0012) a = mix(a, plast.rgb * (0.35 + 1.3 * dot(a, vec3(0.3, 0.6, 0.1)) + 0.25 * h), plast.a);
 	ALBEDO = a * mix(1.0, 0.6, mokro);
 	ROUGHNESS = COLOR.a < 0.002 ? 0.12 : (dl < 0.0012 ? 0.55 : mix(0.72, 0.42, mokro));
 	SPECULAR = COLOR.a < 0.002 ? 0.6 : 0.25;

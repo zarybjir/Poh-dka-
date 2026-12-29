@@ -64,6 +64,9 @@ var chodec: Chodec      # chůze po břehu
 var trava: Trava
 var tabor: Tabor
 var zver: Zver
+var jesk: Jeskyne
+var taj: Tajemstvi
+var uda: Udalosti
 var klepnuti := 0.0      # otřes kamery po seknutí nebo pádu stromu
 var _breh_t := 0.0
 var _skok := false
@@ -114,6 +117,12 @@ func setup(s: Sim) -> void:
 	add_child(tabor)
 	zver = Zver.new()
 	add_child(zver)
+	jesk = Jeskyne.new()
+	add_child(jesk)
+	taj = Tajemstvi.new()
+	add_child(taj)
+	uda = Udalosti.new()
+	add_child(uda)
 	udice = Udice.new()
 	add_child(udice)
 	udice.setup(w)
@@ -121,6 +130,9 @@ func setup(s: Sim) -> void:
 	udice.visible = false
 	tabor.setup(self)
 	zver.setup(self)
+	jesk.setup(self)
+	taj.setup(self)
+	uda.setup(self)
 	_pod = ShaderMaterial.new()
 	_pod.shader = load("res://shaders/pod_vodou.gdshader")
 	hud = RybarHud.new()
@@ -203,6 +215,9 @@ func warm(at: Vector3) -> void:
 	trava.krok(at, true)
 	tabor.warm(at)
 	zver.warm(at)
+	jesk.warm(at)
+	taj.warm(at)
+	uda.warm(at)
 	hud.visible = true
 	hud.warm = true
 
@@ -217,6 +232,9 @@ func ready_() -> void:
 	trava.zapni(false)
 	tabor.ready_()
 	zver.ready_()
+	jesk.ready_()
+	taj.ready_()
+	uda.ready_()
 
 # ---------- přestup ----------
 ## Důvod, proč teď do člunu nejde; prázdný text znamená, že jde
@@ -382,6 +400,8 @@ func do_clunu(hned := false) -> void:
 	sklon = -0.07
 	trava.zapni(false)
 	tabor.zapni(false)
+	taj.konec()
+	uda.konec()
 	Pobyt.st().voda = maxf(float(Pobyt.st().voda), 90.0) # v člunu je kanystr s pitnou vodou
 	_stav("jizda")
 	hud.tma(false)
@@ -406,6 +426,9 @@ func _stav(s: String) -> void:
 	hud.zmena()
 
 func _uklid() -> void:
+	jesk.konec()
+	taj.konec()
+	uda.konec()
 	if trava.on: trava.zapni(false)
 	if tabor.visible: tabor.zapni(false)
 	zver.konec()
@@ -642,6 +665,9 @@ func step(dt: float) -> void:
 				if chodec.dopad_ted > 2.0: Sfx.krok(chodec.povrch, true, false)
 				tabor.krok(dt)
 				zver.krok(dt)
+				jesk.krok(dt)
+				if not jesk.uvnitr: taj.krok(dt)
+				uda.krok(dt)
 			_skok = false
 		"ulovek":
 			if _od != "":
@@ -1079,6 +1105,7 @@ func render(dt: float) -> void:
 	cam.fov = _fov
 	cam.global_transform = Transform3D(b, oci)
 	_celovka.visible = w.moon or w.sun_dir.y < 0.05
+	_celovka.shadow_enabled = false
 	_celovka.global_transform = Transform3D(b * Basis(Vector3.RIGHT, -0.12), oci + Vector3(0, 0.14, 0))
 	_prut_v_ruce(dt, oci, smer_y, cb)
 	_ryba_obraz(dt, oci, smer_y)
@@ -1099,7 +1126,10 @@ func _obraz_brehu(dt: float) -> void:
 	trava.krok(chodec.p)
 	tabor.obraz(t, dt)
 	zver.obraz(dt)
-	_celovka.visible = w.moon or w.sun_dir.y < 0.05
+	jesk.obraz()
+	_celovka.visible = w.moon or w.sun_dir.y < 0.05 or jesk.uvnitr
+	_celovka.shadow_enabled = jesk.uvnitr
+	_celovka.spot_range = 26.0 if jesk.uvnitr else 16.0
 	_celovka.global_transform = Transform3D(t.basis * Basis(Vector3.RIGHT, -0.12), t.origin + Vector3(0, 0.14, 0))
 	udice.visible = false
 	hud.obnov(dt)

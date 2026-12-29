@@ -157,7 +157,32 @@
   "\"BEARGrowl_04.wav\" – tbsounddesigns, CC-BY 4.0, https://freesound.org/people/tbsounddesigns/sounds/416858/ (upraveno)",
   "\"201009.deer.roar.01.wav\" – dobroide, CC-BY 4.0, https://freesound.org/people/dobroide/sounds/104580/ (upraveno)",
   "\"201009.deer.roar.02.wav\" – dobroide, CC-BY 4.0, https://freesound.org/people/dobroide/sounds/104581/ (upraveno)",
-  "\"Deer barking.m4a\" – Spamanator, CC0, https://freesound.org/people/Spamanator/sounds/569926/ (upraveno)"
+  "\"Deer barking.m4a\" – Spamanator, CC0, https://freesound.org/people/Spamanator/sounds/569926/ (upraveno)",
+  "\"Pickaxe1\" – NoisyRedFox, CC0, https://freesound.org/people/NoisyRedFox/sounds/760565/ (upraveno)",
+  "\"Pickaxe2\" – NoisyRedFox, CC0, https://freesound.org/people/NoisyRedFox/sounds/760566/ (upraveno)",
+  "\"Pickaxe3\" – NoisyRedFox, CC0, https://freesound.org/people/NoisyRedFox/sounds/760567/ (upraveno)",
+  "\"Rolling Rocks 10\" – Uminari, CC-BY 4.0, https://freesound.org/people/Uminari/sounds/389726/ (upraveno)",
+  "\"IcePick_StonePenetrate02.wav\" – marb7e, CC-BY 4.0, https://freesound.org/people/marb7e/sounds/674388/ (upraveno)",
+  "\"Water Drip Loop [mono]\" – DWOBoyle, CC-BY 4.0, https://freesound.org/people/DWOBoyle/sounds/136692/ (upraveno)",
+  "\"Cave Water Droplet 2.wav\" – Selulance, CC0, https://freesound.org/people/Selulance/sounds/395259/ (upraveno)",
+  "\"Cave Water Droplet 1.WAV\" – Selulance, CC0, https://freesound.org/people/Selulance/sounds/395258/ (upraveno)",
+  "\"Cave Drops.wav\" – opticaillusions, CC0, https://freesound.org/people/opticaillusions/sounds/532739/ (upraveno)",
+  "\"rock_impact_and_debris_fall_01062026\" – Artninja, CC-BY 4.0, https://freesound.org/people/Artninja/sounds/841241/ (upraveno)",
+  "\"Rolling Rocks 08\" – Uminari, CC-BY 4.0, https://freesound.org/people/Uminari/sounds/389722/ (upraveno)",
+  "\"cemeterygate13.aif\" – celadon_noise, CC0, https://freesound.org/people/celadon_noise/sounds/399452/ (upraveno)",
+  "\"Wooden Creak\" – Mafon2, CC0, https://freesound.org/people/Mafon2/sounds/377552/ (upraveno)",
+  "\"door creak 2.wav\" – soundofsong, CC0, https://freesound.org/people/soundofsong/sounds/647648/ (upraveno)",
+  "\"door creak 1.wav\" – soundofsong, CC0, https://freesound.org/people/soundofsong/sounds/647646/ (upraveno)",
+  "\"Insect Animal Growl Chitter\" – SecureSubset, CC0, https://freesound.org/people/SecureSubset/sounds/800277/ (upraveno)",
+  "\"S_Death_Slith_10.wav\" – Andromadax24, CC-BY 4.0, https://freesound.org/people/Andromadax24/sounds/177433/ (upraveno)",
+  "\"G12-02-Bats Chirping.wav\" – craigsmith, CC0, https://freesound.org/people/craigsmith/sounds/437934/ (upraveno)",
+  "\"Digging in wet course sand (2)\" – f3bbbo, CC0, https://freesound.org/people/f3bbbo/sounds/651293/ (upraveno)",
+  "\"Shovel.wav\" – abstraktgeneriert, CC0, https://freesound.org/people/abstraktgeneriert/sounds/213005/ (upraveno)",
+  "\"dig.wav\" – zepurple, CC0, https://freesound.org/people/zepurple/sounds/540264/ (upraveno)",
+  "\"singing bowl strike sound\" – inoshirodesign, CC0, https://freesound.org/people/inoshirodesign/sounds/271370/ (upraveno)",
+  "\"Fireball\" – NearTheAtmoshphere, CC0, https://freesound.org/people/NearTheAtmoshphere/sounds/683179/ (upraveno)",
+  "\"anime_inspired_bassy_whoosh_kick_sound_09112025\" – Artninja, CC-BY 4.0, https://freesound.org/people/Artninja/sounds/826377/ (upraveno)",
+  "\"Bi-plane flyby.wav\" – itinerantmonk108, CC0, https://freesound.org/people/itinerantmonk108/sounds/648720/ (upraveno)"
  ],
  "alpine_valley": {
   "files": [
@@ -5672,6 +5697,423 @@
     "license": "CC0",
     "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
     "source": "https://freesound.org/people/Spamanator/sounds/569926/",
+    "modified": true
+   }
+  ]
+ },
+ "krumpac": {
+  "files": [
+   "sfx/krumpac_1.wav",
+   "sfx/krumpac_2.wav",
+   "sfx/krumpac_3.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -2,
+  "durations": [
+   0.41,
+   0.35,
+   0.18
+  ],
+  "credits": [
+   {
+    "title": "Pickaxe1",
+    "author": "NoisyRedFox",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/NoisyRedFox/sounds/760565/",
+    "modified": true
+   },
+   {
+    "title": "Pickaxe2",
+    "author": "NoisyRedFox",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/NoisyRedFox/sounds/760566/",
+    "modified": true
+   },
+   {
+    "title": "Pickaxe3",
+    "author": "NoisyRedFox",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/NoisyRedFox/sounds/760567/",
+    "modified": true
+   },
+   {
+    "title": "Rolling Rocks 10",
+    "author": "Uminari",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/Uminari/sounds/389726/",
+    "modified": true
+   },
+   {
+    "title": "IcePick_StonePenetrate02.wav",
+    "author": "marb7e",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/marb7e/sounds/674388/",
+    "modified": true
+   }
+  ]
+ },
+ "jeskyne": {
+  "files": [
+   "sfx/jeskyne.wav"
+  ],
+  "type": "sfx_loop",
+  "loop": true,
+  "volume_db": -4,
+  "durations": [
+   42.0
+  ],
+  "credits": [
+   {
+    "title": "Water Drip Loop [mono]",
+    "author": "DWOBoyle",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/DWOBoyle/sounds/136692/",
+    "modified": true
+   },
+   {
+    "title": "Vlastní syntéza",
+    "author": "projekt",
+    "license": "vlastní",
+    "license_url": "",
+    "source": "tools/audio/rybareni.py",
+    "modified": false
+   }
+  ]
+ },
+ "kapka": {
+  "files": [
+   "sfx/kapka_1.wav",
+   "sfx/kapka_2.wav",
+   "sfx/kapka_3.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -4,
+  "durations": [
+   2.36,
+   2.64,
+   3.0
+  ],
+  "credits": [
+   {
+    "title": "Cave Water Droplet 2.wav",
+    "author": "Selulance",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Selulance/sounds/395259/",
+    "modified": true
+   },
+   {
+    "title": "Cave Water Droplet 1.WAV",
+    "author": "Selulance",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Selulance/sounds/395258/",
+    "modified": true
+   },
+   {
+    "title": "Cave Drops.wav",
+    "author": "opticaillusions",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/opticaillusions/sounds/532739/",
+    "modified": true
+   }
+  ]
+ },
+ "zaval": {
+  "files": [
+   "sfx/zaval_1.wav",
+   "sfx/zaval_2.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   4.03,
+   4.47
+  ],
+  "credits": [
+   {
+    "title": "rock_impact_and_debris_fall_01062026",
+    "author": "Artninja",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/Artninja/sounds/841241/",
+    "modified": true
+   },
+   {
+    "title": "Rolling Rocks 08",
+    "author": "Uminari",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/Uminari/sounds/389722/",
+    "modified": true
+   },
+   {
+    "title": "Rolling Rocks 10",
+    "author": "Uminari",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/Uminari/sounds/389726/",
+    "modified": true
+   }
+  ]
+ },
+ "mriz": {
+  "files": [
+   "sfx/mriz.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -2,
+  "durations": [
+   4.45
+  ],
+  "credits": [
+   {
+    "title": "cemeterygate13.aif",
+    "author": "celadon_noise",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/celadon_noise/sounds/399452/",
+    "modified": true
+   },
+   {
+    "title": "Pickaxe3",
+    "author": "NoisyRedFox",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/NoisyRedFox/sounds/760567/",
+    "modified": true
+   }
+  ]
+ },
+ "truhla": {
+  "files": [
+   "sfx/truhla.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -2,
+  "durations": [
+   2.49
+  ],
+  "credits": [
+   {
+    "title": "Wooden Creak",
+    "author": "Mafon2",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/Mafon2/sounds/377552/",
+    "modified": true
+   },
+   {
+    "title": "door creak 2.wav",
+    "author": "soundofsong",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/soundofsong/sounds/647648/",
+    "modified": true
+   },
+   {
+    "title": "door creak 1.wav",
+    "author": "soundofsong",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/soundofsong/sounds/647646/",
+    "modified": true
+   }
+  ]
+ },
+ "pavouk": {
+  "files": [
+   "sfx/pavouk_1.wav",
+   "sfx/pavouk_2.wav",
+   "sfx/pavouk_3.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.05,
+   1.74,
+   2.38
+  ],
+  "credits": [
+   {
+    "title": "Insect Animal Growl Chitter",
+    "author": "SecureSubset",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SecureSubset/sounds/800277/",
+    "modified": true
+   }
+  ]
+ },
+ "pavouk_smrt": {
+  "files": [
+   "sfx/pavouk_smrt.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   2.28
+  ],
+  "credits": [
+   {
+    "title": "S_Death_Slith_10.wav",
+    "author": "Andromadax24",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/Andromadax24/sounds/177433/",
+    "modified": true
+   },
+   {
+    "title": "Insect Animal Growl Chitter",
+    "author": "SecureSubset",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/SecureSubset/sounds/800277/",
+    "modified": true
+   }
+  ]
+ },
+ "netopyri": {
+  "files": [
+   "sfx/netopyri.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   4.5
+  ],
+  "credits": [
+   {
+    "title": "G12-02-Bats Chirping.wav",
+    "author": "craigsmith",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/craigsmith/sounds/437934/",
+    "modified": true
+   }
+  ]
+ },
+ "kopani": {
+  "files": [
+   "sfx/kopani_1.wav",
+   "sfx/kopani_2.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -4,
+  "durations": [
+   1.56,
+   0.98
+  ],
+  "credits": [
+   {
+    "title": "Digging in wet course sand (2)",
+    "author": "f3bbbo",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/f3bbbo/sounds/651293/",
+    "modified": true
+   },
+   {
+    "title": "Shovel.wav",
+    "author": "abstraktgeneriert",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/abstraktgeneriert/sounds/213005/",
+    "modified": true
+   },
+   {
+    "title": "dig.wav",
+    "author": "zepurple",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/zepurple/sounds/540264/",
+    "modified": true
+   }
+  ]
+ },
+ "runa": {
+  "files": [
+   "sfx/runa.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -2,
+  "durations": [
+   8.27
+  ],
+  "credits": [
+   {
+    "title": "singing bowl strike sound",
+    "author": "inoshirodesign",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/inoshirodesign/sounds/271370/",
+    "modified": true
+   }
+  ]
+ },
+ "meteorit": {
+  "files": [
+   "sfx/meteorit.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": 0,
+  "durations": [
+   4.35
+  ],
+  "credits": [
+   {
+    "title": "Fireball",
+    "author": "NearTheAtmoshphere",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/NearTheAtmoshphere/sounds/683179/",
+    "modified": true
+   },
+   {
+    "title": "anime_inspired_bassy_whoosh_kick_sound_09112025",
+    "author": "Artninja",
+    "license": "CC-BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://freesound.org/people/Artninja/sounds/826377/",
+    "modified": true
+   }
+  ]
+ },
+ "letadlo_prelet": {
+  "files": [
+   "sfx/letadlo_prelet.wav"
+  ],
+  "type": "sfx",
+  "loop": false,
+  "volume_db": -2,
+  "durations": [
+   14.2
+  ],
+  "credits": [
+   {
+    "title": "Bi-plane flyby.wav",
+    "author": "itinerantmonk108",
+    "license": "CC0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://freesound.org/people/itinerantmonk108/sounds/648720/",
     "modified": true
    }
   ]
