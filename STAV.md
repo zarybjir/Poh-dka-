@@ -1,7 +1,7 @@
 # Stav prací
-Stav: hra je vydaná (naposledy 2026-12-29, verze 202612290912): první svět jako jedna otevřená mapa `u10`, kaňka jako nářadí, dovednosti postav. Od 2026-12-29 jsou namluvené všechny věty (516), hlasy doplněné do vydání.
+Stav: hra je vydaná (naposledy 2026-12-29, verze 202612291255): první svět jako jedna otevřená mapa `u10`, kaňka jako nářadí, dovednosti postav, výuka přímo v lese.
 
-Připraveno, nevydáno: **výuka přímo v lese** (oblasti se otevírají slovem, vybarvenou houbou, klíčem od zajíce, schody a dovedností kamaráda, viz PARTITURA) a obrázkový přehled **Jak se hraje** v přestávce a v knize. Opravená scéna, kdy se další dítě přidá do rozehrané hry (kvůli překlepu v `pribeh.gd` se nikdy nespustila). Čeká na namluvení: 26 vět, poslední tři dávky v `gemini.py` (`les_*`, `misto_posli`); bezplatný limit byl 2026-12-29 vyčerpaný, do té doby se ukazují jen jako titulky.
+Poslední změna: **výuka přímo v lese** (oblasti se otevírají slovem, vybarvenou houbou, klíčem od zajíce, schody a dovedností kamaráda, viz PARTITURA) a obrázkový přehled **Jak se hraje** v přestávce a v knize. Opravená scéna, kdy se další dítě přidá do rozehrané hry (kvůli překlepu v `pribeh.gd` se nikdy nespustila). Čeká na namluvení: 26 vět, poslední tři dávky v `gemini.py` (`les_*`, `misto_posli`); bezplatný limit byl 2026-12-29 vyčerpaný, do té doby se ukazují jen jako titulky.
 
 
 ## Proměna vzhledu (rozhodnutí)
