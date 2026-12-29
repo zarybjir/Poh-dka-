@@ -15,6 +15,8 @@ func shore(x: float, z: float) -> float:
 	return (reg.mask(x, z).b - 0.5) * 96.0
 
 func height(p: Vector3) -> float: return reg.water_level(p.x, p.z)
+## Hladina i s vlnami
+func vyska(x: float, z: float) -> float: return reg.water_level(x, z) + reg.vlna(x, z)
 func over(p: Vector3, _margin := 0.0) -> bool: return shore(p.x, p.z) > 1.0
 func blocks(_p: Vector3) -> bool: return false
 func local(p: Vector3) -> Vector3: return Vector3(length * 0.5, p.y - height(p), 0.0)

@@ -635,6 +635,13 @@ func step(dt: float) -> void:
 	_t += dt
 	lov.t = w.wtime
 	clun.step(dt)
+	if clun.dopad > 1.6 and _t - _dopad_t > 0.5:
+		# příď dopadla do vlny
+		_dopad_t = _t
+		var pr := clun.global_position + clun.vpred() * 1.7
+		_cakl(pr, clampf(clun.dopad * 0.35, 0.5, 1.6))
+		Sfx.play("dopad", -10.0 + minf(clun.dopad * 2.0, 8.0), randf_range(0.6, 0.75))
+		Game.rumble(0.3, 0.35, 0.12)
 	if clun.narazil and _okoli_t < 0.2: Sfx.play("ui_error", -10.0, 0.6)
 	_trh = maxf(_trh - dt * 2.6, 0.0)
 	if stav != "breh": _okoli(dt)
@@ -1016,10 +1023,11 @@ func _kruhy() -> void:
 func _cakl(at: Vector3, k: float) -> void:
 	if DisplayServer.get_name() == "headless": return
 	var q := sim.fx.puffs(sim.fx.m_water, int(8 + 14 * k), 0.55 + 0.25 * k, 0.06 + 0.05 * k, 0.35 + 0.5 * k, 1.6 + 1.9 * k, {dir = Vector3.UP, spread = 32.0, grav = Vector3(0, -9.0, 0), alpha = 0.55, damp = 0.6, er = 0.08 + 0.12 * k, box = 12.0})
-	q.global_position = Vector3(at.x, w.region.water_level(at.x, at.z) + 0.04, at.z)
+	q.global_position = Vector3(at.x, clun.voda.vyska(at.x, at.z) + 0.04, at.z)
 	q.emitting = true
 
 ## Ryby sbírající u hladiny: kroužky, občas výskok
+var _dopad_t := -9.0
 func _krouzky(dt: float) -> void:
 	_kr_t -= dt
 	if _kr_t > 0.0: return
@@ -1204,7 +1212,7 @@ func _prut_v_ruce(dt: float, oci: Vector3, sy: float, cb: Transform3D) -> void:
 			if plav: sp.global_position = p + Vector3(0, 0.12, 0)
 			udice.vlasec(p, 0.02 * tip.distance_to(p), -9999.0, true)
 		"voda", "zaber":
-			var hl := p.y
+			var hl := p.y + w.region.vlna(p.x, p.z)
 			var pon := 0.0
 			var nakl := 0.10
 			if stav == "zaber": pon = float(_zab.sila) * (0.30 if _zab.plny else 0.07) + (float(_zab.cas) * 0.35 if _zab.plny else 0.0)
@@ -1223,13 +1231,13 @@ func _prut_v_ruce(dt: float, oci: Vector3, sy: float, cb: Transform3D) -> void:
 		"boj":
 			na.visible = false
 			sp.visible = false
-			var q := Vector3(boj.p.x, boj.hlad + boj.vys - (0.03 if boj.skok <= 0.0 else -0.05), boj.p.z)
+			var q := Vector3(boj.p.x, boj.hlad + w.region.vlna(boj.p.x, boj.p.z) + boj.vys - (0.03 if boj.skok <= 0.0 else -0.05), boj.p.z)
 			if boj.skok <= 0.0 and h > 0.4:
 				# vlasec mizí pod hladinu tam, kde ji protne
 				var u := (tip.y - boj.hlad) / maxf(tip.y - boj.p.y, 0.05)
 				q = tip.lerp(boj.p, clampf(u, 0.05, 1.0))
-				q.y = boj.hlad - 0.02
-			udice.vlasec(q, 0.0 if boj.T > 0.15 else tip.distance_to(q) * 0.05, boj.hlad, true)
+				q.y = boj.hlad + w.region.vlna(q.x, q.z) - 0.02
+			udice.vlasec(q, 0.0 if boj.T > 0.15 else tip.distance_to(q) * 0.05, q.y - 0.02, true)
 
 ## Nástraha visí za očkem ve své ose -Y: bez pohybu dolů, při vedení za vlascem
 func _za_ockem(k: Vector3, vede: float) -> Basis:
@@ -1274,6 +1282,7 @@ func _ryba_obraz(dt: float, oci: Vector3, sy: float) -> void:
 			var up := clampf(boj._vy / 4.0, -0.9, 0.9)
 			dir = (Vector3(dir.x, 0, dir.z).normalized() + Vector3.UP * up * 1.6).normalized()
 			pos = Vector3(boj.p.x, boj.hlad + boj.vys, boj.p.z)
+		pos.y += w.region.vlna(pos.x, pos.z)
 		var nad := boj.skok > 0.0
 		_rm.visible = nad or h < 3.2
 		var up_v := Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT
@@ -1323,7 +1332,7 @@ func _u_boku(dt: float, m: ShaderMaterial, cm: float) -> void:
 	yaw = lerp_angle(yaw, clun.kurz + st * 1.12 + 0.26, kk) # kartička úlovku je vpravo, ryba vlevo
 	sklon = lerpf(sklon, -0.60, kk)
 	_rm.visible = true
-	_rm.global_transform = Transform3D(bb.scaled(Vector3.ONE * cm), Vector3(q.x, clun.hlad + 0.03 * cm + sin(_t * 1.3) * 0.02, q.z))
+	_rm.global_transform = Transform3D(bb.scaled(Vector3.ONE * cm), Vector3(q.x, clun.hlad + clun.vln + 0.03 * cm + sin(_t * 1.3) * 0.02, q.z))
 	if m: m.set_shader_parameter("rozkmit", 0.012 + 0.05 * _cuknuti(dt))
 
 ## Síla cuknutí 0..1: rychle naskočí, pomalu odezní, další přijde za pár sekund
@@ -1376,10 +1385,10 @@ func _v_rukou(dt: float, oci: Vector3, sy: float, m: ShaderMaterial, cm: float) 
 	if _od == "ven" and _od_t > 0.38:
 		# ryba sklouzne z rukou a obloukem do vody
 		var x := _od_t - 0.38
-		if not _od_voda and _od_z.origin.y + 0.5 * x - 4.9 * x * x < clun.hlad:
+		if not _od_voda and _od_z.origin.y + 0.5 * x - 4.9 * x * x < clun.hlad + clun.vln:
 			_od_voda = true
 			var c := _od_z.origin + yb * Vector3(0, 0, -1.9 * x)
-			c.y = clun.hlad
+			c.y = clun.hlad + clun.vln
 			Sfx.play("splouch_ryba", -2.0)
 			_cakl(c, clampf(0.25 + 0.5 * cm, 0.25, 0.8))
 			kruh(c, 1.2)
@@ -1415,7 +1424,7 @@ func _pod_ryba(on: bool) -> void:
 			q.set_shader_parameter("svetlo", w.sun_col * 0.25 * maxf(w.sun_dir.y, 0.1) + w.amb * 0.9)
 			_rm.set_meta("pod", q)
 		var u: ShaderMaterial = _rm.get_meta("pod")
-		u.set_shader_parameter("hlad", boj.hlad if boj else clun.hlad)
+		u.set_shader_parameter("hlad", boj.hlad + w.region.vlna(boj.p.x, boj.p.z) if boj else clun.hlad + clun.vln)
 		u.set_shader_parameter("plav", _q0)
 		u.set_shader_parameter("rozkmit", 0.16)
 		mi.material_override = u

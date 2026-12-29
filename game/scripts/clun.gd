@@ -18,7 +18,11 @@ var skluz := 0.0
 var otacky := 0.0
 var tah := Vector3.ZERO # síla velké ryby na vlasci, m/s²
 var narazil := false
-var hlad := 0.0
+var hlad := 0.0 # klidová hladina
+var vln := 0.0  # zdvih vlny pod člunem
+var dopad := 0.0 # síla dopadu po odskoku z vlny, v tomto kroku
+var _vy := 0.0
+var _yv := 0.0
 var model: Node3D
 var displej: MeshInstance3D
 var _motor: Node3D
@@ -60,6 +64,8 @@ func poloz(p: Vector3, k: float) -> void:
 	skluz = 0.0
 	at = p
 	hlad = voda.height(p)
+	_yv = -1e3
+	_vy = 0.0
 	global_position = Vector3(p.x, hlad + ZDVIH, p.z)
 	step(0.0)
 
@@ -87,7 +93,7 @@ func step(dt: float) -> void:
 	side *= exp(-dt * 1.7)
 	vel = f * v + r * side
 	# vítr a proud snášejí, kotva a velká ryba táhnou
-	var vitr := Vector3(w.wind.x, 0, w.wind.z) * 0.035
+	var vitr := Vector3(w.wind.x, 0, w.wind.z) * 0.035 * maxf(1.0, float(w.weather.wind) / 6.0)
 	if not kotva: vel += (vitr - vel) * minf(dt * 0.05, 1.0) if absf(plyn) < 0.05 else Vector3.ZERO
 	vel += tah * dt
 	var p := global_position
@@ -113,11 +119,24 @@ func step(dt: float) -> void:
 		np = p
 		vel = Vector3.ZERO
 	hlad = voda.height(np)
-	var vl := Plovaky.vlnky(w, np, _t)
+	# člun leží na skutečné vlně a z jejího hřebene v rychlosti odskočí
+	var vl := w.region.vlny.plave(np, Vector2(vpred().x, vpred().z), 3.2, 1.5)
+	vln = maxf(vl.x, w.region.vlna(np.x, np.z))
+	dopad = 0.0
+	if _yv < -100.0 or dt <= 0.0: _yv = vln
+	else:
+		_vy -= 11.0 * dt
+		var ny := _yv + _vy * dt
+		if ny <= vln:
+			var hv := clampf((vln - _yv) / dt, -3.0, 2.4)
+			dopad = maxf(hv - _vy, 0.0) if _yv > vln + 0.02 or _vy < -1.5 else 0.0
+			_vy = hv
+			ny = vln
+		_yv = ny
 	var chop := skluz * 0.045 * sin(_t * 7.3 + np.x * 0.7)
-	np.y = hlad + ZDVIH + vl.y * 0.045 + absf(chop) + 0.05 * skluz
-	_pitch = lerpf(_pitch, 0.018 * sin(_t * 1.2) + vl.y * 0.03 + 0.15 * exp(-pow((v - 3.8) / 1.5, 2.0)) + 0.055 * skluz + chop * 0.4, 1.0 - exp(-dt * 3.0))
-	_roll = lerpf(_roll, vl.x * 0.035 - _om * 0.16 * clampf(v / 5.0, 0.0, 1.0), 1.0 - exp(-dt * 3.0))
+	np.y = hlad + ZDVIH + _yv + 0.006 * sin(_t * 1.7) + absf(chop) + 0.05 * skluz
+	_pitch = lerpf(_pitch, 0.010 * sin(_t * 1.2) + clampf(vl.y, -0.42, 0.42) * (1.0 - 0.35 * skluz) + 0.15 * exp(-pow((v - 3.8) / 1.5, 2.0)) + 0.055 * skluz + chop * 0.4, 1.0 - exp(-dt * 6.0))
+	_roll = lerpf(_roll, 0.010 * sin(_t * 0.9) + clampf(vl.z, -0.40, 0.40) - _om * 0.16 * clampf(v / 5.0, 0.0, 1.0), 1.0 - exp(-dt * 6.0))
 	global_transform = Transform3D(Basis(Vector3.UP, -kurz) * Basis(Vector3.RIGHT, _pitch) * Basis(Vector3.FORWARD, _roll), np)
 	tah = Vector3.ZERO
 
@@ -137,7 +156,7 @@ func visual(dt: float) -> void:
 		if not p.emitting: continue
 		p.amount_ratio = clampf(k, 0.1, 1.0)
 		var q := global_transform * Vector3([-0.85, 0.85, 0.0][i], 0, [-0.4, -0.4, 1.9][i])
-		p.global_transform = Transform3D(Basis(Vector3.UP, -kurz), Vector3(q.x, hlad + 0.05, q.z))
+		p.global_transform = Transform3D(Basis(Vector3.UP, -kurz), Vector3(q.x, hlad + _yv + 0.05, q.z))
 
 func skryt() -> void:
 	visible = false

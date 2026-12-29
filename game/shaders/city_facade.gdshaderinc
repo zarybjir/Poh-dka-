@@ -219,8 +219,8 @@ Vysledek fasada(vec3 wp, vec3 n, vec3 V, float dist, float u, vec2 wall, Dum d) 
 		if (q < 0.42 && !office || q < 0.24) {
 			float top = smoothstep(d.H * 0.80, d.H, h);
 			vec3 fc = q < 0.10 ? vec3(1.0, 0.80, 0.55) : (q < 0.17 ? vec3(0.55, 0.75, 1.0) : (q < 0.20 ? vec3(1.0, 0.42, 0.62) : vec3(1.0, 0.92, 0.80)));
-			Eg += fc * top * (0.85 + 2.6 * (1.0 - top)) * noc * svit * 2.4;
-			r.emi += fc * top * top * (0.025 + 0.065 * glass) * noc * svit;
+			Eg += fc * top * (0.6 + 1.7 * (1.0 - top)) * noc * svit * 1.05;
+			r.emi += fc * top * top * (0.015 + 0.035 * glass) * noc * svit;
 		}
 	}
 	// světelné linky na hranách a pod korunou

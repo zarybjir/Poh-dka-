@@ -69,6 +69,11 @@ vec2 krouzky(vec2 p) {
 uniform vec4 clun_a = vec4(0.0, 0.0, 0.0, -1.0);
 uniform vec4 clun_v = vec4(0.0);
 uniform bool clun_on = false;
+// Uvnitř člunu hladina ustoupí, aby vlna nezalila podlahu
+float clun_dno(vec2 p) {
+	vec2 d = p - clun_a.xy;
+	return smoothstep(0.35, -0.25, max(abs(dot(d, vec2(-clun_a.w, clun_a.z))) - 0.80, abs(dot(d, clun_a.zw)) - 1.75));
+}
 vec3 clun(vec2 p, out float tma) { // sklon vlnek a pěna, tma = stín u boku
 	vec2 d = p - clun_a.xy, dir = clun_a.zw, side = vec2(-dir.y, dir.x);
 	float u = -dot(d, dir), v = dot(d, side), av = abs(v), sp = clun_v.x;

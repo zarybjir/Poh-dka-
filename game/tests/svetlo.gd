@@ -1,0 +1,55 @@
+extends Node3D
+## Snímky světla a vln: --region= --weather= --slunce= --noc --mista=x,z,výška,yaw,pitch;... --out= --tag=
+## Místo „ulice“ najde nejdelší volnou ulici, „voda“ první vodu ze seznamu.
+func _ready() -> void:
+	var a: Dictionary = Game.args
+	RenderingServer.render_loop_enabled = false
+	var w := World.new()
+	add_child(w)
+	var id: String = a.get("region", "newyork")
+	var c := {region = id, weather = a.get("weather", "zataženo"), sun_elev = float(a.get("slunce", "28")), sun_az = float(a.get("az", "150")), winter = 0.0, quality = int(a.get("q", "2")), view = 1, night = a.has("noc")}
+	await w.build(c)
+	w.wtime = float(a.get("t", "0"))
+	var r := w.region
+	print("expozice ", w.base_exposure)
+	var cam := Camera3D.new()
+	cam.far = 70000.0
+	cam.fov = 62.0
+	add_child(cam)
+	cam.make_current()
+	var n := 0
+	for s: String in String(a.mista).split(";"):
+		var q := s.split_floats(",")
+		if s.begins_with("ulice"):
+			var y := deg_to_rad(29.0)
+			var f := Vector2(sin(y), -cos(y))
+			var bl := 0.0
+			var bp := Vector2.ZERO
+			for i in 160:
+				var o := Vector2(1200, -3200) + Vector2(cos(y), sin(y)) * (i * 6.0 - 480.0)
+				var l := 0.0
+				while l < 1500.0 and r.roof(o.x + f.x * l, o.y + f.y * l) - r.ground(o.x + f.x * l, o.y + f.y * l) < 6.0: l += 6.0
+				if l > bl:
+					bl = l
+					bp = o
+			q = PackedFloat64Array([bp.x, bp.y, s.split_floats(",")[1], 29.0, s.split_floats(",")[2]])
+			print("ulice ", bp, " volno ", bl)
+		elif s.begins_with("voda"):
+			var v: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rybareni/dno/vody.json"))[id][int(q[1])]
+			q = PackedFloat64Array([v.spot[0], v.spot[1], q[2], q[3], q[4]])
+		var p := Vector3(q[0], r.obstacle(q[0], q[1]) + q[2], q[1])
+		cam.position = p
+		cam.rotation = Vector3(deg_to_rad(q[4]), deg_to_rad(-q[3]), 0)
+		RenderingServer.render_loop_enabled = false
+		for i in 60:
+			w.update(p, 0.03)
+			await get_tree().process_frame
+		RenderingServer.render_loop_enabled = true
+		for i in 2:
+			w.update(p, 0.016)
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/%s%s_%d.png" % [a.get("out", "/tmp"), a.get("tag", ""), id, n])
+		print("snímek ", n, " ", Time.get_ticks_msec())
+		n += 1
+	get_tree().quit()

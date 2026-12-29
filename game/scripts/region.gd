@@ -322,6 +322,10 @@ static func _spl(f: float) -> Vector4:
 func water_level(x: float, z: float) -> float:
 	return _bil(wl_raw, 1024, x / NEAR + 0.5, z / NEAR + 0.5)
 
+## Zdvih vln proti klidové hladině
+var vlny: Vlny
+func vlna(x: float, z: float) -> float: return vlny.h(x, z) if vlny else 0.0
+
 func mask(x: float, z: float) -> Color:
 	var u := int((x / NEAR + 0.5) * mask_n)
 	var v := int((z / NEAR + 0.5) * mask_n)

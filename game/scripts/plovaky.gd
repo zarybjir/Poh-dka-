@@ -15,6 +15,7 @@ var stani := 0.0     # jak dlouho stojí na vodě
 var _y := 0.0        # výška nad klidovou polohou
 var _vy := 0.0
 var _bank := 0.0
+var _vl := 0.0       # zdvih vlny pod plováky
 var _said_b := false
 var _kola: Array = []   # [uzel, základ, příďové]
 var _klapky: Array = []
@@ -61,8 +62,9 @@ func polozit(at: Vector3, dir: Vector3) -> void:
 	a.throttle = 0.0
 	served = true
 	kotva = true
+	_vl = a.sim.world.region.vlna(at.x, at.z)
 	var b := Basis.looking_at(Vector3(dir.x, 0, dir.z).normalized(), Vector3.UP) * Basis(Vector3.RIGHT, pitch)
-	a.global_transform = Transform3D(b, Vector3(at.x, voda.height(at) + STUPEN - PONOR, at.z))
+	a.global_transform = Transform3D(b, Vector3(at.x, voda.height(at) + _vl + STUPEN - PONOR, at.z))
 
 func reset() -> void:
 	super()
@@ -90,7 +92,7 @@ func touch(dt: float) -> void:
 	var p := a.global_position
 	if not voda.over(p): return
 	var b := a.global_transform.basis
-	var h := p.y - voda.height(p)
+	var h := p.y - voda.vyska(p.x, p.z)
 	if h > 14.0: return
 	if a.vel.y < 0.0 and b.y.y > 0.7: # přízemní polštář nad hladinou
 		a.vel.y += -a.vel.y * smoothstep(12.0, STUPEN, h) * (1.4 if a.assist > 0 else 0.6) * dt
@@ -99,6 +101,9 @@ func touch(dt: float) -> void:
 	if h + low > 0.0: return
 	var sink := -a.vel.y
 	if _air < 0.5 and sink < 0.3: return # právě se odlepil
+	# náraz do přicházející vlny tvrdost dosednutí zčásti zvýší
+	var pr := p + a.vel * 0.1
+	sink += clampf((a.sim.world.region.vlny.h(pr.x, pr.z, 0.1) - a.sim.world.region.vlna(p.x, p.z)) * 10.0, 0.0, 8.0) * 0.3
 	var ap := asin(clampf(-b.z.y, -1.0, 1.0))
 	var bank := absf(atan2(-b.x.y, b.y.y))
 	if b.y.y < 0.4 or bank > 0.42 or sink > 8.0 or ap < -0.20 or ap > 0.5:
@@ -113,7 +118,7 @@ func touch(dt: float) -> void:
 		seat.add_shake(0.8)
 	if sink > 1.7 and v > float(a.stats.vstall) * 1.05:
 		# odskok od hladiny
-		a.global_position.y = voda.height(p) - low + 0.05
+		a.global_position.y = voda.vyska(p.x, p.z) - low + 0.05
 		a.vel.y = sink * 0.34
 		a.vel.x *= 0.95
 		a.vel.z *= 0.95
@@ -129,6 +134,7 @@ func touch(dt: float) -> void:
 	stani = 0.0
 	pitch = ap
 	plane = clampf(v / HRB - 0.6, 0.0, 1.0)
+	_vl = a.sim.world.region.vlna(p.x, p.z)
 	_y = h - _klid()
 	_vy = -sink * 0.6
 	a.vel.y = 0.0
@@ -153,7 +159,7 @@ func cakl(p: Vector3, k: float) -> void:
 	for s: float in [-1.5, 1.5]:
 		var q := a.sim.fx.puffs(a.sim.fx.m_water, int(14 + 14 * k), 1.1, 0.4, 2.2 + k, 3.5 + 2.6 * k, {dir = Vector3.UP, spread = 48.0, grav = Vector3(0, -8.5, 0), alpha = 0.55, damp = 1.0, box = 40.0})
 		var w := a.global_transform * Vector3(s, 0, 0.4)
-		q.global_position = Vector3(w.x, voda.height(w) + 0.1, w.z)
+		q.global_position = Vector3(w.x, voda.vyska(w.x, w.z) + 0.1, w.z)
 		q.emitting = true
 
 func roll(dt: float) -> void:
@@ -194,14 +200,14 @@ func roll(dt: float) -> void:
 	if drzi or kotva: rate = 0.0
 	f = f.rotated(Vector3.UP, -rate * dt)
 	# vlny podle větru
-	var w := vlna(p, a._t)
-	var amp: float = w.y
+	var w := a.sim.world.region.vlny.plave(p, Vector2(f.x, f.z), 5.6, 3.0)
 	var goal := deg_to_rad(1.0) + deg_to_rad(7.5) * exp(-pow((av - HRB) / 4.5, 2.0)) * clampf(thr * 1.6, 0.25, 1.0) + deg_to_rad(2.6) * plane + clampf(a.in_pitch, -0.3, 1.0) * deg_to_rad(8.0) * smoothstep(5.0, vs * 0.8, av)
-	goal += amp * 0.055 * (1.0 - plane * 0.5)
-	pitch = lerpf(pitch, goal, 1.0 - exp(-dt * 2.6))
+	goal += clampf(w.y, -0.35, 0.35) * (1.0 - plane * 0.55)
+	pitch = lerpf(pitch, goal, 1.0 - exp(-dt * 3.4))
+	_vl = lerpf(_vl, w.x * (1.0 - plane * 0.35), 1.0 - exp(-dt * 7.0))
 	_vy += (-_y * 26.0 - _vy * 5.5) * dt
 	_y += _vy * dt
-	var bk := -rate * av * 0.030 * plane - rate * 0.05 + w.x * 0.030
+	var bk := -rate * av * 0.030 * plane - rate * 0.05 + clampf(w.z, -0.3, 0.3) * (1.0 - plane * 0.5) + 0.008 * sin(a._t * 1.35)
 	_bank = lerpf(_bank, bk, 1.0 - exp(-dt * 2.4))
 	a.vel = f * v + f.cross(Vector3.UP) * side
 	if kotva and av < 0.4: a.vel = a.vel * exp(-dt * 2.0)
@@ -236,7 +242,7 @@ func roll(dt: float) -> void:
 	a.stalled = false
 	a.updraft = 0.0
 	a.omega = Vector3.ZERO
-	p.y = voda.height(p) + _klid() + _y + amp * 0.10 * (1.0 - plane * 0.6)
+	p.y = voda.height(p) + _klid() + _y + _vl
 	a.global_transform = Transform3D((Basis.looking_at(f, Vector3.UP) * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.FORWARD, _bank)).orthonormalized(), p)
 	flap = move_toward(flap, 1.0 if a.throttle > 0.3 else 0.0, dt / 1.4)
 	var vr := v / vs
@@ -249,12 +255,6 @@ func roll(dt: float) -> void:
 		cakl(p, 0.4)
 		return
 	_stoji(av, dt)
-
-## Výška a sklon vlnek pod letadlem nebo člunem: x = příčný náklon, y = zdvih
-func vlna(p: Vector3, t: float) -> Vector2: return vlnky(a.sim.world, p, t)
-static func vlnky(w: World, p: Vector3, t: float) -> Vector2:
-	var s := clampf(Vector2(w.wind.x, w.wind.z).length() / 6.0, 0.25, 1.6)
-	return Vector2(sin(t * 1.35 + p.x * 0.21) + 0.5 * sin(t * 2.3 + p.z * 0.33), sin(t * 1.05 + p.z * 0.18) + 0.6 * sin(t * 1.9 + p.x * 0.27)) * 0.6 * s
 
 func _sklon(p: Vector3) -> Vector2:
 	return Vector2(voda.shore(p.x + 8.0, p.z) - voda.shore(p.x - 8.0, p.z), voda.shore(p.x, p.z + 8.0) - voda.shore(p.x, p.z - 8.0)).normalized()
@@ -294,5 +294,5 @@ func visual() -> void:
 		if not on: continue
 		var s := -1.5 if i % 2 == 0 else 1.5
 		var at := a.global_transform * Vector3(s + signf(s) * 0.3, 0, lerpf(-2.2, -0.2, plane) if i < 2 else 3.2)
-		p.global_transform = Transform3D(Basis.looking_at(Vector3(a.fwd().x, 0, a.fwd().z).normalized(), Vector3.UP), Vector3(at.x, voda.height(at) + 0.08, at.z))
+		p.global_transform = Transform3D(Basis.looking_at(Vector3(a.fwd().x, 0, a.fwd().z).normalized(), Vector3.UP), Vector3(at.x, voda.vyska(at.x, at.z) + 0.08, at.z))
 		p.amount_ratio = clampf(amt * (1.0 if i < 2 else 0.8), 0.05, 1.0)

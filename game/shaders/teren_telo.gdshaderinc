@@ -35,6 +35,7 @@ uniform float snow_line = 2700.0;
 uniform float wet = 0.0;
 uniform float wind = 1.0;
 uniform float wtime = 0.0;
+uniform float mesic = 0.0; // noc: měsíční lesk na vodě
 uniform float sea_level = -1000.0;
 uniform sampler2D t_far_water : filter_nearest, repeat_disable;
 uniform float far_water = 0.0;
@@ -72,6 +73,9 @@ const int L_SNOW = 4;
 const int L_ICE = 5;
 const int L_ROAD = 6;
 
+#include "rain.gdshaderinc"
+#include "hladina.gdshaderinc"
+#include "vlny.gdshaderinc"
 float water_h(vec2 p) { return h_range.x + textureLod(t_water, p / NEAR_SIZE + 0.5, 0.0).r * h_range.y; }
 
 // Hladina ve vzdálené oblasti, -9999 = souš
@@ -160,6 +164,8 @@ void vertex() {
 		c *= 2.0;
 	}
 	float h = surf_h(p);
+	h += vl_zdvih(p, min(distance(cam_pos, vec3(p.x, h, p.y)), distance(cam_pos2, vec3(p.x, h, p.y))), lod_k);
+	if (clun_on) h -= clun_dno(p) * min(vl_vyska * 0.5, 0.4);
 	wp = vec3(p.x, h, p.y);
 	wtv = wp;
 	float dk = min(distance(cam_pos, wp), distance(cam_pos2, wp));
@@ -357,8 +363,6 @@ float koruny(vec2 p) {
 	return m < 0.2 ? 0.0 : smoothstep(0.2, 0.6, m) * (5.0 + 21.0 * vnoise(p / 5.5));
 }
 
-#include "rain.gdshaderinc"
-#include "hladina.gdshaderinc"
 
 vec3 macro_albedo(vec2 p) {
 	float w = near_w(p);
@@ -430,8 +434,8 @@ void fragment() {
 #endif
 #ifndef STENA
 	if (w > 0.5 && mk.b > 0.02) { wl = water_h(p); sd = (textureLod(t_masks, uvn, 0.0).b - 0.5) * 96.0; water = sd > 0.0; }
-	else if (w <= 0.5 && far_wl(p) > -9000.0 && wp.y <= far_wl(p) + 0.6) { wl = far_wl(p); water = true; sd = 48.0; }
-	else if (sea_level > -900.0 && wp.y <= sea_level + 0.6 && w <= 0.5) { wl = sea_level; water = true; sd = 48.0; }
+	else if (w <= 0.5 && far_wl(p) > -9000.0 && wp.y <= far_wl(p) + 2.0) { wl = far_wl(p); water = true; sd = 48.0; }
+	else if (sea_level > -900.0 && wp.y <= sea_level + 2.0 && w <= 0.5) { wl = sea_level; water = true; sd = 48.0; }
 #endif
 
 	vec3 view_w = normalize(wtv - CAMERA_POSITION_WORLD);
@@ -485,14 +489,20 @@ void fragment() {
 			if (clun_on) { vec3 cl = clun(p, tma); wv += cl.xy; st.z = max(st.z, cl.z); }
 			if (plov_on > 0.0) { vec3 pl = plovaky(p); wv += pl.xy; tma = max(tma, pl.z); }
 		}
+		vec2 pv = wv * mix(1.0, 0.12, vl_bourka); // posun pěny; prudký sklon a kruhy od deště by její kresbu roztrhaly
 		if (wet > 0.0) wv += wet * rain_rings(p, wtime, vdist);
-		vec3 wn = normalize(vec3(wv.x, 1.0, wv.y));
+		// skutečné vlny: sklon, zdvih a pěna na hřebenech
+		float vm = w > 0.5 ? vl_misto(p, sd) : 0.85, bod = vdist * 0.0013 / clamp(-view_w.y, 0.08, 1.0);
+		vec4 vg = vl_vyska > 0.0 ? vl_plocha(p, vm, bod) : vec4(0.0);
+		float vh = vg.z / max(vl_vyska, 0.05);
+		vec3 wn = normalize(vec3(wv.x + vg.x, 1.0, wv.y + vg.y));
 		float rough = mix(0.05, 0.16, 1.0 - f1) * (0.7 + 0.5 * gust);
 		vec3 trans = exp(-depth * vec3(0.42, 0.13, 0.11));
 		vec3 bedc = alb * vec3(0.9, 0.95, 0.85);
-		vec3 col = mix(water_deep, bedc * 0.55, trans);
+		vec3 hlub = mix(water_deep, vec3(0.022, 0.042, 0.044), vl_bourka * 0.7) + vec3(0.004, 0.044, 0.036) * smoothstep(0.05, 0.6, vh) * vl_bourka;
+		vec3 col = mix(hlub, bedc * 0.55, trans);
 		// odraz hor paprskem nad výškovou mapou
-		vec3 r = reflect(view_w, normalize(vec3(wv.x * 0.45, 1.0, wv.y * 0.45)));
+		vec3 r = reflect(view_w, normalize(vec3(wv.x * 0.45 + vg.x * 0.85, 1.0, wv.y * 0.45 + vg.y * 0.85)));
 		r.y = max(r.y, 0.015);
 		vec4 refl = vec4(0.0);
 		if (quality > 0) {
@@ -549,17 +559,25 @@ void fragment() {
 				if (lo.x > 0.0 && (th < 0.0 || lo.x < th)) refl = vec4(vec3(0.24, 0.26, 0.27) * (sky_amb * 0.8 + sun_col * max(dot(lo.yzw, sun_dir), 0.0) * sun_vis(vec3(p.x, wl, p.y)) / PI), 1.0);
 			}
 		}
+		if (vl_bourka > 0.0) refl.rgb = mix(refl.rgb, vec3(0.92, 1.0, 1.06) * dot(refl.rgb, vec3(0.3, 0.6, 0.1)), 0.6 * vl_bourka); // rozbitá hladina barvy břehu nezrcadlí
 		RADIANCE = refl;
 		// pěna u břehu a na hřebenech
-		float foam = texture(t_foam, p / 13.0 + wv).r;
+		float foam = texture(t_foam, p / 13.0 + pv).r;
 		float shore = (1.0 - smoothstep(0.0, 2.6 + foam * 3.0, sd)) * 0.7;
 		float caps = smoothstep(1.35, 1.9, wind * gust) * smoothstep(0.55, 0.8, foam) * 0.5 * f1;
 		// řídké chomáče pěny unášené větrem v pruzích
-		float fl = texture(t_foam, vec2(p.x + p.y * 0.35, p.y * 0.42) / 23.0 + wv * 0.6).r * smoothstep(0.42, 0.75, vnoise(p / vec2(46.0, 17.0)));
+		float fl = texture(t_foam, vec2(p.x + p.y * 0.35, p.y * 0.42) / 23.0 + pv * 0.6).r * smoothstep(0.42, 0.75, vnoise(p / vec2(46.0, 17.0)));
 		caps += smoothstep(0.50, 0.85, fl) * mix(0.07, 0.26, smoothstep(0.9, 1.6, wind)) * (1.0 - smoothstep(180.0, 900.0, vd));
 		float fm = clamp(shore * smoothstep(0.35, 0.7, foam) + caps + st.z, 0.0, 1.0) * (1.0 - winter * 0.5);
+		fm = max(fm, vl_pena(p, vh, vm, bod));
 		ALBEDO = mix(col, vec3(0.75), fm);
-		ROUGHNESS = mix(rough, 0.7, fm);
+		ROUGHNESS = mix(rough + min(vg.w * 0.5, 0.25), 0.7, fm);
+		if (mesic > 0.0) {
+			// i za noci je na hladině znát světlejší obloha a kresba vln
+			float gz = 1.0 - clamp(dot(-view_w, wn), 0.0, 1.0);
+			vec2 vs = wv + vg.xy;
+			EMISSION = 0.22 * mesic * sky_amb * vec3(0.8, 0.95, 1.15) * (0.10 + 2.2 * max(vs.y * 0.7 + vs.x * 0.5, 0.0) + 0.55 * gz * gz) * (1.0 - tma);
+		}
 		SPECULAR = 0.35;
 		METALLIC = 0.0;
 		NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);

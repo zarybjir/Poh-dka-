@@ -243,8 +243,9 @@ func step(dt: float) -> void:
 		b.a += float(b.get("turn", 0.0)) * dt * minf(4.0 / sqrt(float(b.look)), 0.5)
 		b.p += f * float(b.v) * dt
 		var n: Node3D = b.n
-		n.position = Vector3(b.p.x, float(b.y) + sin(b.ph * 0.9) * 0.12, b.p.y)
-		n.rotation = Vector3(sin(b.ph * 0.7) * 0.008, -b.a, sin(b.ph * 0.8) * 0.02)
+		var vl := w.region.vlny.lod(Vector3(b.p.x, float(b.y), b.p.y), f, clampf(float(b.look) * 0.4, 8.0, 90.0))
+		n.position = Vector3(b.p.x, float(b.y) + vl.x + sin(b.ph * 0.9) * 0.05, b.p.y)
+		n.rotation = Vector3(vl.y + sin(b.ph * 0.7) * 0.008, -b.a, -vl.z + sin(b.ph * 0.8) * 0.02)
 
 func set_view(k: float) -> void:
 	_k = 0.75 + 0.25 * k

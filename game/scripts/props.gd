@@ -434,8 +434,9 @@ func step(dt: float) -> void:
 		b.a += float(b.get("turn", 0.0)) * dt
 		b.p += Vector2.from_angle(b.a) * float(b.v) * dt
 		var n: Node3D = b.n
-		n.position = Vector3(b.p.x, b.y + sin(t * 0.8 + b.ph) * 0.05, b.p.y)
-		n.rotation = Vector3(sin(t * 0.9 + b.ph) * (0.09 if b.sail else 0.012), -b.a, sin(t * 0.7 + b.ph) * 0.012)
+		var vl := reg.vlny.lod(Vector3(b.p.x, b.y, b.p.y), Vector2.from_angle(b.a), 40.0 if b.look > 200.0 else 8.0)
+		n.position = Vector3(b.p.x, b.y + vl.x + sin(t * 0.8 + b.ph) * 0.05, b.p.y)
+		n.rotation = Vector3(vl.z + sin(t * 0.9 + b.ph) * (0.09 if b.sail else 0.012), -b.a, vl.y + sin(t * 0.7 + b.ph) * 0.012)
 	for c in cabins:
 		var T := 420.0
 		var u := absf(fmod(t / T + (0.0 if c.s > 0 else 1.0), 2.0) - 1.0)

@@ -28,6 +28,7 @@ uniform vec3 sun_col = vec3(1.0);
 uniform vec3 water_deep : source_color = vec3(0.012, 0.045, 0.05);
 #include "rain.gdshaderinc"
 #include "hladina.gdshaderinc"
+#include "vlny.gdshaderinc"
 varying vec3 wp;
 
 float water_h(vec2 p) { return h_range.x + textureLod(t_water, p / NEAR_SIZE + 0.5, 0.0).r * h_range.y; }
@@ -47,6 +48,7 @@ void vertex() {
 	vec2 odd = fract(g * 0.5) * 2.0;
 	p = base + (g - odd * k) * cell;
 	float h = surf_h(p);
+	h += vl_zdvih(p, min(distance(cam_pos, vec3(p.x, h, p.y)), distance(cam_pos2, vec3(p.x, h, p.y))), lod_k);
 	wp = vec3(p.x, h, p.y);
 	VERTEX = vec3(g.x - odd.x * k, h, g.y - odd.y * k);
 	NORMAL = vec3(0.0, 1.0, 0.0);
@@ -84,7 +86,7 @@ void fragment() {
 	vec3 n = normalize(vec3(nn.x, sqrt(max(0.02, 1.0 - dot(nn, nn))), nn.y));
 	float wl = 0.0, sd = -48.0; bool water = false;
 	if (w > 0.5) { if (mk.b > 0.02) { wl = water_h(p); sd = (textureLod(t_masks, uvn, 0.0).b - 0.5) * 96.0; water = sd > 0.0; } }
-	else { float f = far_wl(p); if (f > -9000.0 && wp.y <= f + 0.6) { wl = f; water = true; sd = 48.0; } }
+	else { float f = far_wl(p); if (f > -9000.0 && wp.y <= f + 2.0) { wl = f; water = true; sd = 48.0; } }
 	vec3 view_w = normalize(wp - CAMERA_POSITION_WORLD);
 	float dist = distance(wp, CAMERA_POSITION_WORLD), vd = dist / view_k;
 	vec3 Eg = street_light(p) * noc * w;
@@ -109,11 +111,17 @@ void fragment() {
 			if (clun_on) { vec3 cl = clun(p, tma); wv += cl.xy; st.z = max(st.z, cl.z); }
 			if (plov_on > 0.0) { vec3 pl = plovaky(p); wv += pl.xy; tma = max(tma, pl.z); }
 		}
+		vec2 pv = wv * mix(1.0, 0.12, vl_bourka); // posun pěny; prudký sklon a kruhy od deště by její kresbu roztrhaly
 		if (wet > 0.0) wv += wet * rain_rings(p, wtime, dist);
-		vec3 wn = normalize(vec3(wv.x, 1.0, wv.y));
+		// skutečné vlny: sklon, zdvih a pěna na hřebenech
+		float vm = w > 0.5 ? vl_misto(p, sd) : 0.85, bod = dist * 0.0013 / clamp(-view_w.y, 0.08, 1.0);
+		vec4 vg = vl_vyska > 0.0 ? vl_plocha(p, vm, bod) : vec4(0.0);
+		float vh = vg.z / max(vl_vyska, 0.05);
+		vec3 wn = normalize(vec3(wv.x + vg.x, 1.0, wv.y + vg.y));
 		float depth = clamp(sd * 0.22, 0.0, 14.0) * (ny > 0.5 ? 1.0 : 0.55) + 0.2;
 		vec3 sea = ny > 0.5 ? vec3(0.018, 0.034, 0.030) : vec3(0.006, 0.048, 0.066);
 		vec3 bed = ny > 0.5 ? vec3(0.07, 0.065, 0.045) : vec3(0.20, 0.235, 0.185);
+		sea = mix(sea, vec3(0.022, 0.040, 0.040), vl_bourka * 0.7) + vec3(0.004, 0.040, 0.034) * smoothstep(0.05, 0.6, vh) * vl_bourka;
 		vec3 col = mix(sea, bed, exp(-depth * vec3(0.55, 0.22, 0.20) * (ny > 0.5 ? 2.2 : 1.0)));
 		if (w < 1.0 && ny < 0.5) col = mix(vec3(0.006, 0.040, 0.062), col, w);
 		// odraz města: víc paprsků se liší sklonem vlnek, takže se světla protáhnou ke kameře
@@ -123,7 +131,7 @@ void fragment() {
 			vec2 fc = FRAGCOORD.xy + 5.588238 * mod(floor(TIME * 60.0), 64.0);
 			float dith = fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715)))), dt2 = fract(52.9829189 * fract(dot(fc.yx + 17.3, vec2(0.06711056, 0.00583715))));
 			float spread = 0.035 + 0.05 * gust * wind * mix(0.5, 1.0, calm);
-			vec3 r = reflect(view_w, normalize(vec3(wv.x * 0.5 + (dith - 0.5) * spread * 0.4, 1.0, wv.y * 0.5 + (dt2 - 0.5) * spread)));
+			vec3 r = reflect(view_w, normalize(vec3(vg.x * 0.85 + wv.x * 0.5 + (dith - 0.5) * spread * 0.4, 1.0, vg.y * 0.85 + wv.y * 0.5 + (dt2 - 0.5) * spread)));
 			r.y = max(r.y, 0.01);
 			float t = 4.0 + 10.0 * dith; int steps = quality > 1 ? 46 : 24; float pt = 0.0; int lv = 2;
 			vec2 rs = step(0.0, r.xz), ri = 1.0 / (abs(r.xz) + 1e-5);
@@ -147,12 +155,13 @@ void fragment() {
 				if (lo.x > 0.0) refl = vec4(vec3(0.24, 0.26, 0.27) * (sky_amb * 0.8 + sun_col * max(dot(lo.yzw, sun_dir), 0.0) / PI) * mix(1.0, 0.5, noc), 1.0);
 			}
 		}
-		float foam = texture(t_foam, p / 13.0 + wv).r;
+		float foam = texture(t_foam, p / 13.0 + pv).r;
 		float shore = (1.0 - smoothstep(0.0, 1.6 + foam * 2.0, sd)) * 0.55;
-		float fl = texture(t_foam, vec2(p.x + p.y * 0.35, p.y * 0.42) / 23.0 + wv * 0.6).r * smoothstep(0.42, 0.75, vnoise(p / vec2(46.0, 17.0)));
+		float fl = texture(t_foam, vec2(p.x + p.y * 0.35, p.y * 0.42) / 23.0 + pv * 0.6).r * smoothstep(0.42, 0.75, vnoise(p / vec2(46.0, 17.0)));
 		float fm = clamp(shore * smoothstep(0.35, 0.7, foam) + smoothstep(0.50, 0.85, fl) * mix(0.05, 0.22, smoothstep(0.9, 1.6, wind)) * (1.0 - smoothstep(180.0, 900.0, vd)) + st.z, 0.0, 1.0);
+		fm = max(fm, vl_pena(p, vh, vm, bod));
 		ALBEDO = mix(col, vec3(0.7), fm);
-		ROUGHNESS = mix(mix(0.05, 0.15, 1.0 - f1) * (0.7 + 0.5 * gust), 0.7, fm);
+		ROUGHNESS = mix(mix(0.05, 0.15, 1.0 - f1) * (0.7 + 0.5 * gust) + min(vg.w * 0.5, 0.25), 0.7, fm);
 		SPECULAR = 0.35; METALLIC = 0.0;
 		NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 		RADIANCE = refl;
@@ -160,7 +169,7 @@ void fragment() {
 		// vlnky nastavují oku i strmější plošky, takže světla města září na vodě víc než na hladkém zrcadle
 		float gz = 1.0 - clamp(dot(-view_w, wn), 0.0, 1.0);
 		float ripple = clamp(0.5 + 6.0 * dot(wv.xy, view_w.xz), 0.0, 1.0);
-		EMISSION += refl.rgb * refl.a * noc * (0.065 + 0.48 * gz * gz * gz) * mix(0.52, 1.82, ripple) * (1.0 - fm);
+		EMISSION += refl.rgb * refl.a * noc * (0.065 + 0.48 * gz * gz * gz) * mix(0.52, 1.82, ripple) * mix(1.0, 0.45, vl_bourka) * (1.0 - fm);
 		EMISSION += noc * sky_amb * vec3(0.8, 0.95, 1.15) * (0.05 + 2.6 * max(wv.y * 0.7 + wv.x * 0.5, 0.0) + 0.5 * gz * gz) * 0.6;
 		AO = 1.0;
 		if (tma > 0.0) { ALBEDO *= 1.0 - tma; EMISSION *= 1.0 - tma; RADIANCE = mix(RADIANCE, vec4(vec3(0.03), 1.0), tma); }

@@ -667,6 +667,7 @@ func _camera(dt: float) -> void:
 		cam.global_transform.basis = b * look * Basis(Vector3.RIGHT, -0.055 if player.extra == null else -0.10)
 	var gy := world.region.obstacle(cam.global_position.x, cam.global_position.z) + 1.5
 	for f in world.fields: if f.deck and cam_mode != 1 and f.over(cam.global_position): gy = maxf(gy, f.pos.y + 1.5)
+	gy += maxf(world.region.vlna(cam.global_position.x, cam.global_position.z) - 0.6, 0.0)
 	if cam.global_position.y < gy: cam.global_position.y = gy
 
 ## Kamera hned za letadlem, bez dojíždění

@@ -131,6 +131,7 @@ func _usad(cam: Vector3) -> bool:
 	for i in 10:
 		var p := cam + fw * _rng.randf_range(650.0, 1150.0) + fw.cross(Vector3.UP) * _rng.randf_range(-110.0, 110.0)
 		var voda := w.region.is_water(p.x, p.z)
+		if voda and w.region.vlny.bourka > 0.3: continue # za bouře na vodě nesedí
 		if maxf(absf(p.x), absf(p.z)) > 11500.0 or not _volno(p, voda): continue
 		p.y = w.region.surface(p.x, p.z)
 		if cam.y - p.y > 380.0: continue
@@ -263,7 +264,15 @@ func _flock(f: Dictionary, cam: Vector3, dt: float) -> void:
 func _sedi(f: Dictionary, cam: Vector3) -> void:
 	var c: Vector3 = f.c
 	var za := cam + _vel * 1.6
-	if minf(cam.distance_to(c), za.distance_to(c)) > 190.0: return
+	if minf(cam.distance_to(c), za.distance_to(c)) > 190.0:
+		if f.voda and w.region.vlny.vyska > 0.1 and cam.distance_to(c) < 500.0:
+			var mm: MultiMesh = (f.node as MultiMeshInstance3D).multimesh
+			for i in f.birds.size():
+				var b: Dictionary = f.birds[i]
+				if not b.has("y0"): b.y0 = (b.sed as Vector3).y
+				b.sed.y = float(b.y0) + w.region.vlna(b.sed.x, b.sed.z)
+				_poloz(mm, i, b)
+		return
 	f.stav = "vzlet"
 	f.od = 0.0
 	var od := Vector3(c.x - cam.x, 0, c.z - cam.z).normalized()

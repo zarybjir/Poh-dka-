@@ -7,7 +7,7 @@ func _ready() -> void:
 	add_child(app)
 	await get_tree().process_frame
 	var rid: String = a.get("region", "hallstatt")
-	app.start(Missions.free_flight(rid, "polojasno", float(a.get("slunce", "10")), 200.0, 0))
+	app.start(Missions.free_flight(rid, a.get("weather", "polojasno"), float(a.get("slunce", "10")), 200.0, 0))
 	while app.sim == null or app.loading != null or app.sim.state == "intro": await get_tree().process_frame
 	var s: Sim = app.sim
 	s.set_process(false)

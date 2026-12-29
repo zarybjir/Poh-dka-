@@ -19,6 +19,9 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **Vlny.** Na jezerech, fjordech i u měst je vlnění podle větru. Za bouře je voda rozbouřená, vlny měří na otevřené vodě přes tři metry, lámou se a pění. Člun, letoun na plovácích i lodě se na nich houpou, v rychlosti člun z hřebene odskočí. U břehu a v závětří je klidněji.
+- **Noc a kontrast.** Noc je výrazně tmavší a okna, lampy a reklamy z ní vystupují. Světla měst se odrážejí na vodě a na mokré vozovce. Ve dne jsou hlubší stíny a sytější barvy. Jas se plynule přizpůsobuje směru pohledu.
+- **Déšť.** Nové počasí s kapkami na hladině, loužemi a mokrým povrchem. Blesk osvětlí krajinu ve svém okolí.
 - **Jeskyně ve skále.** Krápníkové jeskyně, staré štoly a ledové jeskyně, vchod se na břehu ohlásí šipkou. Uvnitř jsou pavouci, vlci nebo medvěd, rudné žíly, klíč k mříži, vládce doupěte a truhla. Kdo si všimne duté stěny, najde skrytou komoru. Svítí čelovka nebo lucerna.
 - **Širší výroba.** Čtyřicet šest postupů v sedmi oborech: nářadí z kamene, železa a meteoritu, krumpáč, lopata, oštěp, lucerna, léky, polévky a čaje. Rudu taví tavicí pec, lepší kusy vznikají na pracovním stole. Některé postupy se musí najít.
 - **Nové stavby.** Pracovní stůl, tavicí pec, udírna, oko na zvěř, sběrač dešťové vody, truhla na zásoby, palisáda, lampa a krb do srubu. Stavbu jde sekerou zase rozebrat.

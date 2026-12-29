@@ -3,7 +3,7 @@ extends Node3D
 ## Krajina, obloha, světlo a počasí jedné oblasti.
 
 ## Síla umělého světla ve městech, v jednotkách slunečního světla hry
-const LIGHT := 1.0
+const LIGHT := 1.6 # svítidla a okna proti okolní tmě
 
 static var tex_dir := "res://textures"
 
@@ -143,11 +143,14 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	region.precompute(sun_dir)
 	if not region.city:
 		night = 0.0
-	elif moon: city_glow = Vector3(0.013, 0.014, 0.020) * (1.0 + 1.2 * weather.over + 0.6 * cover) * (1.0 if region.id == "newyork" else 0.8)
+	elif moon: city_glow = Vector3(0.0074, 0.0073, 0.0098) * (1.0 + 0.9 * weather.over + 0.5 * cover) * (1.0 if region.id == "newyork" else 0.8)
 	await step.call(0.55, "Příprava povrchu")
 	_common()
 	_sky(cfg)
 	_terrain(cfg)
+	region.vlny = Vlny.new()
+	region.vlny.setup(self)
+	region.vlny.na_material(terrain.mat)
 	await step.call(0.7, "Rozmístění lesů a staveb")
 	forest = Forest.new()
 	add_child(forest)
@@ -234,13 +237,13 @@ func _common() -> void:
 	if moon:
 		# měsíc je chladnější, zbytek světla nad městem je teplý
 		sun_col *= Vector3(0.80, 0.93, 1.12)
-		amb = amb * Vector3(0.8, 0.95, 1.2) + city_glow + Vector3(0.0022, 0.0034, 0.0062)
+		amb = amb * Vector3(0.8, 0.95, 1.2) + city_glow + Vector3(0.0013, 0.0021, 0.0042)
 	common = {
 		rain_film = float(weather.rain) * (1.0 - winter), t_noise = noise_tex(), podzim = autumn,
-		amb_col = amb * lerpf(1.0, 0.35, winter),
+		amb_col = amb * lerpf(1.0, 0.35, winter) * lerpf(1.0, 0.8, tvrde),
 		t_height = region.t_height, t_far_height = region.t_far_height, t_shadow = region.t_shadow, t_far_shadow = region.t_far_shadow,
 		t_masks = region.t_masks, t_gi = region.t_gi,
-		gi_amb = amb * lerpf(lerpf(0.26, 0.20, tvrde), 0.60, winter),
+		gi_amb = amb * lerpf(lerpf(0.22, 0.11, tvrde), 0.60, winter),
 		gi_sun = Vector3(sun_col.x, sun_col.y * 0.93, sun_col.z * 0.82) / PI * lerpf(0.36, 0.78, winter) * (1.0 - cover * 0.35), t_weather = t_weather, h_range = Vector2(region.h_min, region.h_rng), sun_dir = sun_dir,
 		cloud_a = Vector4(weather.base, weather.thick, cover, 0.82 * (1.0 - weather.over)), cloud_off = cloud_off,
 	}
@@ -329,7 +332,7 @@ func _sky(cfg: Dictionary) -> void:
 	env.ambient_light_sky_contribution = lerpf(0.72, 0.60, tvrde)
 	var al := amb.dot(Vector3(0.3, 0.6, 0.1))
 	env.ambient_light_color = Color(al * 1.10, al, al * 0.86).linear_to_srgb()
-	env.ambient_light_energy = lerpf(1.42, 1.18, tvrde) # za jasna je stín výrazně tmavší než slunce
+	env.ambient_light_energy = lerpf(1.24, 0.80, tvrde) # za jasna je stín výrazně tmavší než slunce
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	var ex: float = cfg.get("exposure", 1.0)
@@ -339,34 +342,35 @@ func _sky(cfg: Dictionary) -> void:
 	if moon: env.tonemap_exposure = NIGHT_EX * ex
 	base_exposure = env.tonemap_exposure
 	env.tonemap_white = 12.0
-	env.tonemap_agx_contrast = lerpf(1.25, 1.33, tvrde)
-	env.tonemap_agx_white = lerpf(16.29, 15.0, tvrde)
+	env.tonemap_agx_contrast = lerpf(1.45, 1.62, tvrde)
+	env.tonemap_agx_white = lerpf(13.0, 11.0, tvrde)
 	glow_threshold = 1.15 if moon else 2.2
 	# Odrazy skutečné scény v loužích, jen při nejvyšší kvalitě za deště.
 	env.ssr_enabled = quality == 3 and weather.rain > 0.0 and winter < 0.5
 	env.glow_enabled = true
 	env.glow_normalized = false
-	env.glow_intensity = lerpf(0.35, 0.23, tvrde)
+	env.glow_intensity = lerpf(0.38, 0.32, tvrde)
 	env.glow_strength = 1.0
 	env.glow_bloom = 0.02
 	env.glow_hdr_threshold = glow_threshold / env.tonemap_exposure
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.07 + 0.10 * smoothstep(0.6, 0.85, float(weather.over))
-	env.adjustment_saturation = lerpf(1.19, 1.09, tvrde)
+	env.adjustment_contrast = 1.07 + 0.11 * tvrde + 0.10 * smoothstep(0.6, 0.85, float(weather.over))
+	env.adjustment_saturation = lerpf(1.24, 1.32, tvrde)
 	# Při nízkém slunci už atmosféra barví světlo do oranžova.
 	var teplo := (1.0 - float(weather.over)) * (0.75 - 0.4 * winter)
 	if not moon: teplo *= lerpf(0.28, 0.85, smoothstep(0.04, 0.50, sun_dir.y))
-	var krivka := 1.0 - 0.5 * float(weather.over) - 0.32 * tvrde
+	var krivka := 1.0 - 0.5 * float(weather.over) 
 	if moon:
-		# Zachovat kresbu v tmavých plochách a barvu zdrojů i při vysokém jasu.
-		env.adjustment_contrast = 1.02
-		env.adjustment_saturation = 1.10
-		env.tonemap_agx_contrast = 1.18
+		# Tma je skutečně tmavá a svítidla z ní vystupují, barva zdrojů zůstává i při vysokém jasu.
+		env.adjustment_contrast = 1.06
+		env.adjustment_saturation = 1.22
+		env.tonemap_agx_contrast = 1.44
+		env.tonemap_agx_white = 14.0
 		env.glow_bloom = 0.0
-		env.glow_intensity = 0.42
+		env.glow_intensity = 0.62
 		teplo = 0.0
-		krivka = 0.28
+		krivka = 0.6
 	env.adjustment_color_correction = _grade(krivka, teplo)
 	we = WorldEnvironment.new()
 	we.environment = env
@@ -477,6 +481,7 @@ func _terrain(cfg: Dictionary) -> void:
 	m.set_shader_parameter("sea_level", region.meta.get("sea_level", -1000.0))
 	m.set_shader_parameter("sun_col", sun_col)
 	m.set_shader_parameter("sky_amb", amb)
+	m.set_shader_parameter("mesic", 1.0 if moon else 0.0)
 	m.set_shader_parameter("quality", quality)
 	# Podle fotografií: yosemitská žula je světlá, hladká a svisle pruhovaná od vody, žula Fitz Roye nahnědlá a rozpukaná, vápenec Dachsteinu je neutrálně šedý a leží v lavicích, Glockner a Eiger jsou studeně šedé,
 	# norská rula a zionský pískovec pukají svisle a mají svislé stékance. [lavice, stékance, barva, vlastní barva, svisle, kresba, rez]
@@ -612,7 +617,8 @@ const VIEW_K := [1.0, 1.5, 2.2, 3.2]
 const STENY_K := [0.6, 0.8, 1.0, 1.15]
 const LOD := [1.7, 2.1, 2.3, 2.4]
 ## Kolikrát se dlaždice terénu u kamery půlí navíc, aby skalní stěny zblízka skutečně vystupovaly
-func _jemne() -> int: return 0 if Game.args.has("bez_tvaru") else [0, 1, 2, 2][quality]
+const JEMNE := [0, 1, 2, 2]
+func _jemne() -> int: return 0 if Game.args.has("bez_tvaru") else JEMNE[quality]
 
 ## Vzdálenost podrobností 0 až 3. Dá se měnit i za letu.
 func set_view(v: int) -> void:

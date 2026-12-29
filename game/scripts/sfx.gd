@@ -367,7 +367,8 @@ func clun(c: Clun, r: Rybar, _dt: float) -> void:
 	var v := clampf(c.vel.length() / 10.0, 0.0, 1.2)
 	var jede := 1.0 if r.stav == "jizda" else 0.0
 	_loop_vol("motor_clun", jede * (0.0 if c.kotva else 0.32 + 0.6 * c.otacky), 0.62 + 0.75 * c.otacky)
-	_loop_vol("voda_clun", 0.42 + 0.5 * v, 0.9 + 0.35 * v)
+	var bo := c.w.region.vlny.bourka # rozbouřená voda je hlubší a hlasitější
+	_loop_vol("voda_clun", 0.42 + 0.5 * v + 0.45 * bo, 0.9 + 0.35 * v - 0.18 * bo)
 	var nav := 0.0
 	var ven := 0.0
 	if r.stav in ["voda", "zaber", "boj"]:
@@ -385,7 +386,8 @@ func breh(c: Chodec, _dt: float) -> void:
 	_suf = ""
 	if c.jesk: return
 	var sh := c.reg.mask(c.p.x, c.p.z).b
-	_loop_vol("voda_clun", 0.30 * smoothstep(0.18, 0.5, sh), 0.85)
+	var bo := c.reg.vlny.bourka
+	_loop_vol("voda_clun", (0.30 + 0.45 * bo) * smoothstep(0.18, 0.5, sh), 0.85 - 0.15 * bo)
 
 ## Jeskyně: vítr v chodbách a voda; zvuky krajiny ztichnou
 var _jesk := false
