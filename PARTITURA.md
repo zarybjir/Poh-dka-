@@ -10,9 +10,9 @@ Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hr
 
 | Úroveň | Vlastní nápad | Napínavá pasáž | Příběh | Světlo |
 |---|---|---|---|---|
-| 1-1 Na kraji lesa | KOST → MOST | přestřižené nitky, ruka z nebe | děti jsou loutky, Kaňkal stříhá | ráno |
-| 1-2 Muchomůrková stezka | rozcestí se třemi cestami, z nichž každá dokreslí kus mostu; vypravěčova věta se přepíše a most zmizí; ROSA → KOSA | **Ruka hledá**: stín obří ruky přejíždí stezku, schovat se jde jen pod klobouk muchomůrky | Kaňkal vypadá jako zloděj | odpoledne |
-| 1-3 Perníková chaloupka | tvary, vybarvené dlaždice | Velká kaňka na nitkách | ježibaba chce varovat a zkamení na nitkách | podvečer |
+| 1-1 Na kraji lesa | KOST → MOST | přestřižené nitky, ruka z nebe | děti jsou loutky, Kaňkal stříhá; pozvánka na ježibabiny narozeniny | ráno |
+| 1-2 Muchomůrková stezka | písnička na oslavu; vypravěčova věta se přepíše a most zmizí; ROSA → KOSA | **Ruka hledá**: stín obří ruky přejíždí stezku, schovat se jde jen pod klobouk muchomůrky | Kaňkal vypadá jako zloděj | odpoledne |
+| 1-3 Perníková chaloupka | slepá bába, vybarvené dlaždice, svíčky na dortu | Velká kaňka na nitkách | ježibaba chce varovat a zkamení na nitkách, děti jí vrátí oslavu, kterou Vypravěč nenapsal | podvečer, pak noc |
 | 2-1 Leknínová tůň | mlýnské kolo jako výtah | déšť žab, lekníny se pod dopady potápějí | vypravěč píše nesmysly, protože spěchá | ráno |
 | 2-2 Mlýnský náhon | cesta nakreslená přes vodu; VLK → VLAK, kterému děti nakreslí kola | **Jízda vlakem**, za ním guma maže koleje, větve a klády | poprvé je vidět, že stránku někdo maže | odpoledne |
 | 2-3 Vodníkův dvůr | odražené bubliny stříhají nitky | vodník usne uprostřed věty | záchrana prvního kamaráda | podvečer |
@@ -214,45 +214,38 @@ Paseka uprostřed, tři cesty v libovolném pořadí: hudební houby (vlevo naho
 Stopy mezi úrovněmi (`stopa.gd`): obrázek ve skrýši ukazuje zelené poupě u žabky (2-1), kresba u ohýnku žluté poupě u myšáka (2-2).
 Tajná místa se zapisují funkcí `tajne(název, x, z, r)`, ukládají se a na mapě mají hvězdu.
 
-## Zrušená oslava (u10, celý první svět)
-Ježibaba má narozeniny, Vypravěč oslavu škrtl. Za každé místo napsal KONEC a tím ho zastavil: na velké věci visí cedule na nitkách. Po splnění úkolu nitky prasknou, cedule spadne a věc se rozjede napořád. Uprostřed je prostřený stůl, od něj vedou cesty na všechny strany. Pořadí určují děti, Jiskra napoví nejbližší věc.
+## První svět: cesta na oslavu (1-1 až 1-3)
+Ježibaba má narozeniny a zve celý les. Děti jdou jednou cestou za Kaňkalem a potkávají hosty, kteří jdou stejným směrem. U každé překážky některý uvízl, předvede, co nejde, řekne proč, a po vyřešení běží napřed. Na konci 1-3 jsou všichni na oslavě.
 
-| Svíčka | Místo (zem) | Co stojí a co se rozhýbe | Úkol |
+| Kde | Host | Co ukáže | Co se s tím udělá |
 |---|---|---|---|
-| oranžová | louka na západě (pouťové pruhy) | kolotoč, dá se na něm jet | přitlačit bednu ke skále pro mrkev, zajíc |
-| fialová | jezírko na jihu (citrony) | fontána s limonádou | kobliha na vodě vybarvená fialovou, nebo žába |
-| žlutá | háj na východě (klávesy a drážky) | gramofon, točící se deska | melodie |
-| hnědá | městečko na jihovýchodě (perník) | vláček dokola, dá se na něm jet | slepá bába s Perníčkem |
-| modrá | výšina (nebe s mráčky) | balónky | hádanka sovy |
-| růžová | skála u sovy | vzducholoď obletí celý svět | modrý vodní sloupec, nebo ji sova přinese |
-| červená | severozápad (cihly) | pec s komínem | KOST → MOST |
-| zelená | jihozápad (balicí papír) | hora dárků | dárek přes cestu rozbalí oranžová |
+| 1-1 brána | malý perníček | skáče na desku, brána jen cukne, je moc lehký | bedna na desku |
+| 1-1 skála | zajíc | mrkev mu padá, je to jeho dárek | přinést mrkev, přikreslit kapsu, klíč od brány |
+| 1-1 rokle | perníčci s dárkem | není tu most, jen kost | KOST → MOST |
+| 1-2 zeď | perníčci s dárkem | dárek je těžký, nahoru to nejde | vybarvit houbu červenou |
+| 1-2 houby | malý perníček | houby zkoušejí písničku | melodie, potom hraje velký gramofon |
+| 1-2 voda | perníčci s dárkem | ve vodě by se rozmočili | bedna do vody |
+| 1-3 dlaždice | malý perníček | koberec pro hosty je zašedlý | vybarvit dlaždice |
+| 1-3 brána | perníčci s dárkem | za branou něco dupe | ježibaba, Velká kaňka |
 
-- Palouk na začátku: roztržená pozvánka, po složení slova vyletí papíroví ptáci a krouží nad světem. Paseka: konvice a stůl, u kterého přibývají vysvobození hosté.
-- Svíčky patří do stojanu na severu, brána k ježibabě se otevře po 4 (Pohádka) nebo 5. Zbylé jdou dohledat i potom. Po všech osmi začíná další návštěva znovu. V kódu a v uložené hře se svíčky dál jmenují `pastelky`.
-- Dort (sever): tři patra, na prvním se setmí, výstup po skocích a zelených schodech, nahoře Velká kaňka. Po vysvobození ježibaby děti zapálí svíčky mávnutím (`svicka_na_dort.gd`), hosté se seběhnou, ohňostroj (`ohnostroj.gd`).
-- Země a stěny míst: `shaders/oslava.gdshaderinc`, seznam `ZONY` v `u10.gd` (střed, poloměr, druh). Porost míst: `POROST`. Věci: `scripts/oslava/atrakce.gd`, modely `tools/modely/oslava.py`. Věc se rozjede příznakem `pa_<barva>`.
-- Slabiky všech tří slov prvního světa jsou tady. Místa pro myšáka, permoníka a žábu otevřou až postavy z dalších světů: důvod se vrátit.
-- Zkoušky: `--volej=zk_finale`, `--volej=zk_let` (vzducholoď), `--volej=zk_ohen` (ohňostroj), `--vse=1` (vše vybarvené), `--plynule=1` (kreslí i mezi snímky, jinak nejsou vidět částice).
+- Závěr 1-3: ježibaba jde s dětmi na palouk, dort má šest svíček. Zapálí se mávnutím nebo dotykem, setmí se, začne ohňostroj a otevře se cíl. Na oslavě jezdí kolotoč a vláček.
+- Host je `veci/host.gd`: `dela` (skace, mava, stoji, zkousi, diriguje, tanci, spi), `rec` a `dik` = věty před a po, `kdyz` = příznak vyřešení, `cesta` = kudy odejde, `dal` = co dělá u další překážky, `kdy` = od kdy tam je.
+- Tajná místa jsou odbočky, k postupu nejsou potřeba. 1-1: zahrádka za chalupou, ostrůvek, zajícova spíž (nora). 1-2: skrýš za dveřmi nakreslenými na skále, zahrádka za studánkou. 1-3: sklep pod chaloupkou (nora).
+- Zkoušky: `--uroven=u13 --sceny=1 --volej=_svicky --serie=5 --krok=2 --priznaky=bab,dl,jezi,boss,volna` (ohňostroj), `--bot=u12 --snimky=složka --krok=5` (celý průchod po snímcích).
 
-## Výuka v prvním světě: otevírání oblastí
-Samostatná stránka s výukou není. Svět se otevírá po oblastech, každá jiným způsobem, a k otevření je vždy potřeba věc, která se právě učí nebo kterou dítě získalo pomocí někomu.
+## Úkoly: vždy je vidět, co a proč
+- **Štítek** nahoře (`karta_ukolu.gd`, texty `ukoly.gd`): obrázky od věci k tomu, co se stane, co udělat a proč. Objeví se 15 m od úkolu, jinak ukazuje, kam se jde. Při rozhovoru, jízdě a souboji mlčí.
+- **Stopa** z teček po zemi (`spoj.gd`): od věci k bráně, mostu nebo plošině, kterou otevírá, a kromě nejtěžší obtížnosti i od přenášené věci tam, kam patří. Po vyřešení zezlátne. Počítá se sama z `kdyz` a `chce`, vypne ji `bez_stopy`.
+- **Obrázek nad bránou**: co ji otevře. Víc podmínek = víc obrázků, splněné odletí. Vlastní obrázek `obr`.
+- Nový krok patří do `Vodic.KROKY` i do `Ukoly.U`. Že má každý krok text i obrázky a štítek se vejde vedle sbíraných písmen, hlídá `--obrazovka=skola`.
 
-| Kam | Co brání | Co otevře | Co se tím učí |
-|---|---|---|---|
-| palouk → paseka | trní | slovo ROSA + K = KOSA, kosa trní poseká | chůze, zvednout a donést, skok přes potůček |
-| paseka → louka | vysoký sráz | nakreslená houba, vybarvená červenou | kaňka, namočit štětec, vybarvit, skok na houbu |
-| skála na louce | výška | bedna přitlačená ke skále | tlačení, výskok z bedny |
-| paseka → háj | zamčená branka | klíč, který dá osvobozený zajíc | pomoc postavě má odměnu |
-| háj → výšina | sráz | nakreslené schody, zelená z modré a žluté | podržený skok, nápověda, paleta, ve více hráčích plácnutí |
-| háj → Perníčkova louka | nízký kmen | podlezení | dřep |
-| Perníčkova louka → paseka | závora zevnitř | dojít k ní z druhé strany | zkratka |
-| paseka → jezírko | plot | zajíc plot podhrabe | poslat kamaráda tlačítkem |
-| palouk → hora dárků | dárek přes cestu | oranžová barva ho rozbalí | přenést barvu k věci |
+## Živý svět
+`zivot.gd` rozestaví ke každé cestě obyvatele podle světa (jedí, spí, nosí, před dětmi uskočí), na vodu kachňata. Porost u cesty se při doteku zhoupne, malé věci cinknou. Kdo tam nemá co dělat, vypne je `zije = false`. `--zivot=1` vypíše, kdo kde je.
 
-- Most ke svíčce za slovem KOST a cesta ke stojanu jsou otevřené od paseky.
-- `Game.save.les`: otevřené oblasti a hotové lekce. Příště brány nestojí, houba a schody jsou vybarvené. Kdo hrál před výukou, má otevřeno všude. Kniha má Oslava od začátku.
+## Výuka v 1-1
+Pohyb učí 1-1 cestou, žádná samostatná stránka s výukou není: chůze, skok přes potůček, podlezení kmene, kaňka, potom bedna, nošení a slovo.
 - `veci/lekce.gd`: běží vždy jen jedna lekce, a to ta, v jejímž kruhu někdo stojí. Skončí skutečně provedenou věcí, ne časem. Věta se opakuje po 15 s, nejvýš čtyřikrát; nápověda ji zopakuje kdykoli. Během lekce mlčí ostatní rady (`napoveda.gd`).
 - `predvadec.gd`: bílá nakreslená postavička předvádí pohyb dokola a nad hlavou má právě mačkané tlačítko.
-- `navod.gd`: sedm karet Jak se hraje (přestávka, kniha), vybranou kartu přečte Jiskra. Obrázky `ui/obrazky/nav_*.jpg` jsou snímky ze hry (`--volej=zk_nav --vse=1 --plynule=1`, výřez středu).
-- Zkoušky: `--bot=u10`, `--obrazovka=skola` (nová hra, uložené brány, les od začátku), snímky `--volej=zk_lekce --lekce=drep`, `--volej=zk_kosa`.
+- `navod.gd`: sedm karet Jak se hraje (přestávka, kniha), vybranou kartu přečte Jiskra. Obrázky `ui/obrazky/nav_*.jpg` jsou snímky ze hry.
+- Zkoušky: `--bot=u11`, `--obrazovka=skola`.
+

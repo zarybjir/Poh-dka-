@@ -46,8 +46,8 @@ VLNA = [[("vypravec", "zaver_2 zaver_3 s53_3 bn_2 zl_u43 taj_ryma taj_konev ve_0
  [("jiskra", "zatoulal pri_1 pri_2 u12_rozcesti u12_kus1 u12_kus2 u12_kus3 u12_dvere stopa_1 tajne_1".split())],
  [("jiskra", ["umi_o"])],      # víc hráčů, rozcestí v 1-2
  [("jiskra", "les_nora misto_nikdo".split())], [("zajic", ["les_zajic"])], [("pernicek", ["bab_2", "pomoc_pernicek"])],      # les osmi pastelek
- [("jiskra", "les_chuze les_pismeno les_dones les_skok les_kanka les_barva les_houba les_houba2".split())], [("jiskra", "les_klic misto_posli les_vys les_rada les_paleta".split())], [("jiskra", "les_paleta2 les_spolu les_schody les_drep les_zkratka les_zamek".split())],      # výuka
- [("jiskra", "osl_start osl_cil osl_svicka osl_dost osl_vse osl_brana osl_pozvanka osl_tlac osl_vylez osl_mrkev".split())], [("jiskra", "osl_ostrov osl_vyska osl_darek osl_tma osl_schody osl_noc osl_svicky osl_let osl_host osl_kdo".split())], [("jezibaba", ["osl_jezi", "osl_konec"]), ("vypravec", ["svet_1", "kap_1", "s11_1"])]]      # zrušená oslava
+ [("pernicek", "host_1 host_2 host_3 host_4 host_5 host_6 host_7 host_8 host_9 host_10 host_11 host_12 host_13".split())],
+ [("jiskra", "oslava_1 oslava_2 party_2 les_vys les_rada navod_nos".split()), ("jezibaba", "jezibaba_4 party_1 party_3".split())], [("zajic", ["zajic_6"]), ("vypravec", ["party_4"])]]      # cesta na oslavu
 DOTOCENE = {"lo_1", "lo_2", "ji_3"}      # přibyly později, vlastní dávka, aby se neposílalo znovu všechno
 def davky():
     v = {k: [i for i, h in H.items() if h["kdo"] == k and i not in HOTOVE] for k in P}; pozd = [i for i in v["vypravec"] if i in DOTOCENE]; v["vypravec"] = [i for i in v["vypravec"] if i not in DOTOCENE]; D = [[("vypravec", pozd)]]

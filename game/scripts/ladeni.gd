@@ -45,11 +45,11 @@ static func run(m: Main) -> void:
 	# --chuze=x:z,x:z [--pouzij=x:z] --serie=počet --krok=s : hráč projde body a snímá se to
 	if Game.args.has("chuze"):
 		RenderingServer.render_loop_enabled = false; l.player.frozen = false; l.player.set_physics_process(true); var b := Bot.new(); b.L = l; l.add_child(b); _projdi(b); Game.args.volej = "began" if Game.args.has("serie") else ""
-	# --volej=funkce --serie=počet --krok=s : spustí funkci úrovně a snímá její průběh
+	# --volej=funkce --serie=počet --krok=s : spustí funkci úrovně a snímá její průběh; --volej=set_flag --pak=příznak : co se stane po splnění úkolu
 	if Game.args.has("volej"):
 		var kdo: Object = l.get("boss_") if Game.args.has("boss") else l
 		var fc: PackedStringArray = Game.args.volej.split("."); if fc.size() > 1: kdo = l.get(fc[0])
-		if not Game.args.has("chuze"): kdo.callv(fc[-1], [null] if fc.size() > 1 else [])
+		if not Game.args.has("chuze"): kdo.callv(fc[-1], [Game.args.pak, true] if Game.args.has("pak") else [null] if fc.size() > 1 else [])
 		for i in int(Game.args.get("serie", "8")): RenderingServer.render_loop_enabled = Game.args.has("plynule"); await m.get_tree().create_timer(float(Game.args.get("krok", "1.5"))).timeout; RenderingServer.render_loop_enabled = true; await m.get_tree().process_frame; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png(Game.args.snimek.replace(".png", "_v%02d.png" % i))
 	if Game.args.has("mereni"): print("res://mereni %s objekty=%d volani=%d trojuhelniky=%d" % [l.id, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	m.get_tree().quit()
@@ -67,10 +67,12 @@ static func _projdi(b: Bot) -> void:
 	await b.wait(.2); if Game.args.has("pouzij"): var u: PackedStringArray = Game.args.pouzij.split(":"); await b.use(float(u[0]), float(u[1]))
 	for s: String in Game.args.chuze.split(","): var q := s.split(":"); await b.go(float(q[0]), float(q[1]))
 static func _bot(m: Main, l: Level) -> void:
-	var b := Bot.new(); b.L = l; l.add_child(b); if Game.args.has("snimky"): RenderingServer.render_loop_enabled = false
+	var b := Bot.new(); b.L = l; l.add_child(b)
 	var za: Zakryt = null; if Game.args.has("zakryt"): za = Zakryt.new(l); m.add_child(za)
 	await m.get_tree().create_timer(.3).timeout
-	if Game.args.has("snimky"): _shots(m, l)
+	if Game.args.has("snimky"):      # nejdřív se připraví shadery, na ty je potřeba kreslit
+		while not l.ready_: await m.get_tree().process_frame
+		_shots(m, l)
 	if Game.args.has("udalosti"): l.priznak.connect(func(k): print("res://ud %.1f %.0f %s" % [l.time, l.player.global_position.x, k]))
 	if Game.args.has("jen_boss"):      # zkouška samotného souboje
 		var bo: Boss = l.get("boss_"); for h in l.hraci: h.global_position = l.floor_pos(bo.c + Vector3(-3.0, 0, h.por)) + Vector3.UP * .1; h.safe = h.global_position
@@ -125,7 +127,7 @@ static func _dotyk(m: Main) -> void:
 	Game._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await cekej.call(.5); over.call("a znovu ji zavře", not t.paused)
 	var k := Kniha.new(); k.start_ = "uvod"; m.swap(k); await cekej.call(1.0); var tk := k._tok; await klep.call(s * .5); await cekej.call(.3); over.call("klepnutí obrátí stránku příběhu", k._tok > tk)
 	t.quit()
-## Zkouška nové hry: --obrazovka=skola. Les začíná první lekcí, otevřené brány se pamatují, přestávka má přehled Jak se hraje.
+## Zkouška nové hry: --obrazovka=skola. První stránka učí na místě, štítek úkolu ukazuje, co dělat, přestávka má přehled Jak se hraje.
 static func _skola(m: Main) -> void:
 	var t := m.get_tree(); var over := func(co: String, ok: bool): print("res://skola ", "OK     " if ok else "CHYBA  ", co)
 	var stoji := func() -> Level:
@@ -133,15 +135,19 @@ static func _skola(m: Main) -> void:
 		while Time.get_ticks_msec() - od < 50000:
 			await t.process_frame; for c in m.get_children(): if c is Level and c.ready_ and not m._bezi: return c
 		return null
-	var je := func(l: Level, id: String) -> bool: return l.things.any(func(q): return is_instance_valid(q) and q.id == id)
-	Game.save.les = []; Game.save.pastelky = []; Game.save.hotovo.erase("u13"); m.play("u10"); var l: Level = await stoji.call(); over.call("nový les má všechny brány zavřené", je.call(l, "plot") and not l.hb.done and je.call(l, "zamek") and not l.st.done and je.call(l, "plot2") and je.call(l, "br_zkratka"))
+	Game.save.hotovo.erase("u11"); m.play("u11"); var l: Level = await stoji.call()
 	for i in 900: if l.talking: l._preskoc = true; await t.process_frame
 	over.call("po úvodu běží první lekce a je vidět její tlačítko", l.things.any(func(q): return q is Lekce and q.bezi and q.id == "l_chuze") and is_instance_valid(l.hud._lk))
 	l.hud.pause(); var tl := l.hud._pause.find_children("*", "Button", true, false).map(func(b): return b.text); over.call("přestávka: %s" % [tl], "Jak se hraje" in tl and "Mapa" in tl and "Zpět do knihy" in tl)
 	l.hud._swap(Navod.new(l.hud._pause_menu)); await t.create_timer(.2).timeout; over.call("přehled má sedm karet s obrázky", l.hud._pause.find_children("*", "TextureRect", true, false).filter(func(x): return x.texture != null and x.texture.resource_path.contains("nav_")).size() == 7); l.hud.resume()
-	l.set_flag("kosa", true); l.set_flag("houba", true); l.set_flag("l_chuze", true); m.play("u10"); await t.create_timer(1.0).timeout; l = await stoji.call(); over.call("podruhé jsou otevřené brány pryč a další stojí", not je.call(l, "plot") and l.hb.done and not je.call(l, "l_chuze") and je.call(l, "zamek") and je.call(l, "l_skok"))
-	Game.save.les = []; Game.save.pastelky = ["modra"]; m.play("u10"); await t.create_timer(1.0).timeout; l = await stoji.call(); over.call("les rozehraný před výukou je celý otevřený", not je.call(l, "plot") and not je.call(l, "plot2") and not je.call(l, "zamek") and l.st.done)
-	Game.save.les = ["znovu"]; Game.save.pastelky = []; Game.save.hotovo["u13"] = {}; m.play("u10"); await t.create_timer(1.0).timeout; l = await stoji.call(); over.call("les od začátku má brány i lekce zase zavřené", je.call(l, "plot") and je.call(l, "l_chuze")); Game.save.hotovo.erase("u13"); Game.save.les = []; t.quit()
+	for u: String in Vodic.KROKY:
+		if u.begins_with("u6"): continue
+		for k: String in [""] + Vodic.KROKY[u]:
+			var d := Ukoly.data(u, k); var chybi: Array = [] if d.is_empty() else Array(d[0].split(" ")).filter(func(n): return Ukoly.obr(n) == null)
+			if d.is_empty() or not chybi.is_empty() or str(d[1]).length() > 44 or str(d[2]).length() > 62: over.call("úkol %s/%s: %s %s" % [u, k, d, chybi], false)
+			var la := Ui.label(str(d[1]) if d else "", 36); var lb := Ui.label(str(d[2]) if d else "", 28); m.add_child(la); m.add_child(lb); var n := str(d[0]).split(" ").size() if d else 0; var w := maxf(la.get_minimum_size().x, lb.get_minimum_size().x) + 80.0 + n * 74.0 + (n - 1) * 34.0; la.free(); lb.free()
+			if w > 1010.0: over.call("štítek %s/%s je moc široký: %d" % [u, k, w], false)      # vpravo nahoře jsou písmena
+	over.call("úkoly všech stránek mají text i obrázky", true); t.quit()
 ## Zkouška ovladačů s vloženými stisky: --obrazovka=ovladace
 static func _ovladace(m: Main) -> void:
 	Vstup.zkusebni = ["joy0", "joy1"]; var t := m.get_tree()

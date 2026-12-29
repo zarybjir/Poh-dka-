@@ -3,6 +3,8 @@ extends Vec
 ## Ozdoba, může mít kolizi (kol = [šířka, výška, hloubka]) a točivou část (toci = uzel, osa_toc, kdyz).
 func setup() -> void:
 	m = model(p.model, p.get("vzdy", false)); m.scale = Vector3.ONE * float(p.get("meritko", 1.0)); Mats.pruhledna(m); m.rotation.y = deg_to_rad(p.get("rot", 0.0)); if p.has("odstin"): Mats.tint(m, Color(p.odstin))
+	if p.has("znak"): var z := Spoj.Znak.new(); z.texture = Ukoly.obr(p.znak); add_child(z); z.pixel_size = .8 / 256.0; z.y = float(p.get("znak_y", 2.0)); z.position = Vector3(0, z.y, 0)      # cedule s obrázkem, kam vede cesta
+	if p.get("koure", false) and L.world == 0: Dym.na(self, Vector3(p.get("kour", [0, 3, 0])[0], p.get("kour", [0, 3, 0])[1], p.get("kour", [0, 3, 0])[2]), .24, 2.4)
 	if p.has("kol"): var k: Array = p.kol; solid(Vector3(k[0], k[1], k[2]), Vector3(0, k[1] * .5, 0), 1)
 	if not p.has("toci"): set_physics_process(false)
 	if reach <= 0.0: reach = maxf(.3, (maxf(p.kol[0], p.kol[2]) if p.has("kol") else minf(2.6, float(p.get("plocha", .8)))) * .5)

@@ -1,7 +1,7 @@
 # Stav prací
-Stav: hra je vydaná (naposledy 2026-12-29, verze 202612291753): první svět je **Zrušená oslava**. Uživatel ji zkouší, další světy až po jeho souhlasu.
+Stav: vydaná verze (202612291753) má první svět jako otevřenou mapu Zrušená oslava. Uživatel ji odmítl, ve větvi je hotová náhrada a čeká na souhlas s vydáním.
 
-Poslední změna: **Zrušená oslava** (viz PARTITURA a SPEC). Místa mají vlastní zem, stěny a velkou věc, která se po vysvobození rozhýbe, vrchol je noc na dortu. Přemalování a nošení kaněk zrušeno v celé hře. Ve více hráčích bublina neodnese toho, kdo právě řeší hádanku, ale přinese ostatní k němu. Čeká na namluvení: dávky 80 až 85 v `gemini.py` (`les_*` z výuky, `osl_*`, `svet_1`, `kap_1`, `s11_1`), do té doby jen titulky.
+Poslední změna: první svět je znovu po stránkách 1-1 až 1-3 jako **cesta na oslavu** (viz PARTITURA a SPEC). V celé hře přibyl štítek úkolu, stopy po zemi, obrázky nad bránami a obyvatelé; průsvitné je jen to, co stojí před postavou. Čeká na namluvení: dávky 80 až 82 v `gemini.py`, do té doby jen titulky.
 
 ## Proměna vzhledu (rozhodnutí)
 Vlněné děti v papírovém světě, kde je inkoust živel. Děti = plst, příze, pletenina, šála podle barvy hráče. Kaňky = mokrý lesklý inkoust.
@@ -35,14 +35,11 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 
 - Android: dotyk vkládanými prsty (`--mobil --obrazovka=dotyk`, 18 kontrol), stejná zkouška v emulátoru Androidu 14 při každém pushi (`balicek/zkouska-android.sh`), a to přes OpenGL. Přes Vulkan hra v emulátoru naběhne, obraz ale emulátor nezobrazí ani u prázdného projektu. Mobilní podoba na počítači: `--rendering-method mobile -- --mobil`.
 
-- Zrušená oslava `u10`: automat na třech obtížnostech, ve dvou i ve třech; jednotlivá místa `--bot=u10 --cast=zajic|most|ostrov|trni|nora|haj|bab|vysina|sever|dort|zahrada|postavy`, návrat do rozehraného světa `--cast=navrat --pastelky=5` (nebo 8). Po zrušení obarvených kaněk prošel automat i starší úrovně 1-1 až 5-3.
+- První svět jako cesta na oslavu: automat na třech obtížnostech, ve dvou i ve třech. Ostatní úrovně po přidání štítku, stop a obyvatel: automat na všech třech obtížnostech, žádná chyba skriptu. Texty a obrázky úkolů: `--obrazovka=skola`. Vyhlídky všech úrovní na snímcích: postava je vždy vidět.
 
 ## Neověřeno
-- Zrušená oslava na skutečném zařízení: v městečku se kreslí asi o pětinu víc než ve vydané verzi, na pasece míň (`--mereni=1`, soupis nejtěžších věcí `--soupis=1`).
-- Stará úroveň 1-2 (`u12`, ve hře ji nahradil `u10`): automat ve dvou na Pohádce uvázne u 56 -21, na ostatních obtížnostech projde.
 - Výuka: jestli dětem stačí předvedení a jestli věty nejsou moc časté.
-- Oslava ve třech na Dobrodružství a na nejtěžší obtížnosti: automat někdy uvázne, když ho bublina odnese ke kamarádovi před podlézání nebo na druhý konec paseky; cestu neumí začít znovu. Jiné průběhy (`--seed`) projdou.
-- Zrušená oslava s dětmi: jestli je baví a jestli se v něm vyznají. Na skutečném zařízení plynulost.
+- První svět s dětmi: jestli je baví a jestli jim štítek a stopy stačí. Na skutečném zařízení plynulost.
 - Windows na skutečném počítači: plynulost, ovladač, zvuk, Vulkan (server má jen DirectX 12 bez grafické karty).
 - Hry ze dvorka (šestnáct, `scripts/hry/`) s dětmi: tempo, srozumitelnost a zábavnost posoudí jen děti. Automat prochází 15 úrovní na třech obtížnostech, ve dvou, ve třech a v mobilní podobě.
 - Telefon: uživatel hru spustil, první verze byla pomalá při spouštění a v nastavení. Po úpravě znovu nezkoušeno: plynulost, zahřívání, velikost tlačítek, zvuk. V přestávce je vidět počet snímků a rozlišení obrazu.

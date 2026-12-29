@@ -93,3 +93,20 @@ static func sceny(m: Main) -> void:
 	for id in Game.args.get("jen", "uvod_1,uvod_2,uvod_3,uvod_4,zaver_1,zaver_2,zaver_3").split(","):
 		f.scena(id); await m.get_tree().create_timer(.7).timeout; await RenderingServer.frame_post_draw; m.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [Game.args.snimek, id])
 	m.get_tree().quit()
+## Obrázky do přehledu Jak se hraje: --uroven=u11 (a u12) --vse=1 --volej=zk_nav --snimek=složka/nav.png uloží nav_<karta>.png. mista = [karta, x, z, natočení postavy].
+static func navod(L: Level, mista: Array) -> void:
+	L.talking = false; for q in L.things: if q is Lekce: q.hotovo = true
+	var pl: Hrac = L.player; pl.frozen = false; L.hud.root.visible = true; for c in L.hud.root.get_children(): if c is CanvasItem and not c is Paleta: c.visible = false
+	for q in mista:
+		pl.global_position = L.floor_pos(Vector3(q[1], 0, q[2])) + Vector3.UP * .05; pl.set_physics_process(true); pl.velocity = Vector3.ZERO; pl.pal = -1.0; pl.call("_set_crouch", false); pl.rig.pose = ""; pl.dir = Vector3(-.7, 0, .7).rotated(Vector3.UP, q[3]).normalized(); L.cam.stale = true; L.cam.vyhledy = []; L.cam.jump_to(pl.global_position); L.zoom = 12.5; L.cam.odst = 12.5; L.cam.dist = 12.5; L.jiskra.visible = q[0] == "rada"
+		if q[0] == "stetec": L.nepritel("kanka", q[1] + 1.3, q[2] + .5); L.add_child(L.enemies[-1]); L.enemies[-1].setup()
+		if q[0] == "nos": for v in L.things: if v is Nosit and v.p.get("model", "") == "pismeno_M": pl.pick(v); break
+		await L.cekej(1.0); pl.set_physics_process(false); L.cam.jump_to(pl.global_position); await L.cekej(.6); L.cam.jump_to(pl.global_position)
+		if q[0] == "rada": L.jiskra.set_process(false); L.jiskra.set_physics_process(false); L.jiskra.global_position = pl.global_position + Vector3(.9, 1.0, 0)
+		if q[0] == "skok": pl.global_position.y += 1.0; pl.rig.pose = "skok"; await L.cekej(.2)
+		if q[0] == "drep": pl.call("_set_crouch", true); pl.rig.pose = "drep"; await L.cekej(.2)
+		if q[0] == "paleta": pl.zas = {"r": 3, "b": 3, "y": 3}; pl.pal = .5; await L.cekej(.3)
+		if pl.held: pl.rig.pose = "nese"; pl.held.global_position = pl.global_position + Vector3.UP * 1.12; pl.held.rotation.y = pl.rig.rotation.y; await L.cekej(1.0)
+		for i in 3: await RenderingServer.frame_post_draw
+		L.get_viewport().get_texture().get_image().save_png(str(Game.args.snimek).get_base_dir() + "/nav_%s.png" % q[0]); if pl.held: pl.held.visible = false; pl.held = null
+	L.get_tree().quit()

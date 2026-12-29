@@ -29,7 +29,7 @@
  },
  "svet_1": {
   "kdo": "vypravec",
-  "text": "Kolotoč stojí a hudba nehraje. Na dortu velkém jako hora nikdo nezapálil svíčky."
+  "text": "Les, kde rostou muchomůrky vyšší než stromy a z komína voní perník. Kaňkal utíká právě tudy."
  },
  "svet_2": {
   "kdo": "vypravec",
@@ -441,7 +441,7 @@
  },
  "s11_1": {
   "kdo": "vypravec",
-  "text": "A tak tři děti vyšly do světa. Pěkně v řadě, jako pokaždé."
+  "text": "A tak tři děti vyšly na kraj lesa. Pěkně v řadě, jako pokaždé."
  },
  "s11_2": {
   "kdo": "kankal",
@@ -1149,7 +1149,7 @@
  },
  "kap_1": {
   "kdo": "vypravec",
-  "text": "Svíčky hořely a oslava mohla začít. Konec první kapitoly."
+  "text": "A les se zase zazelenal. Konec první kapitoly."
  },
  "kap_2": {
   "kdo": "vypravec",
@@ -1979,168 +1979,100 @@
   "kdo": "zajic",
   "text": "Kapsa! Mrkev drží a nikam nepadá. A podívejte, co v ní ještě bylo!"
  },
- "les_chuze": {
+ "navod_nos": {
   "kdo": "jiskra",
-  "text": "Pojď za mnou! Kudy projdeš, tam se vrátí barvy."
- },
- "les_pismeno": {
-  "kdo": "jiskra",
-  "text": "Trní nás nepustí dál. Vidíš písmeno K? Zvedni ho!"
- },
- "les_dones": {
-  "kdo": "jiskra",
-  "text": "Dones ho ke slovu rosa. Z rosy bude kosa a ta trní poseká!"
- },
- "les_skok": {
-  "kdo": "jiskra",
-  "text": "Potůček! Podívej, jak se skáče, a zkus to taky."
- },
- "les_kanka": {
-  "kdo": "jiskra",
-  "text": "Kaňka! Mávni na ni štětcem, nebo na ni skoč."
- },
- "les_barva": {
-  "kdo": "jiskra",
-  "text": "V tom kalíšku je červená barva. Namoč do ní štětec!"
- },
- "misto_posli": {
-  "kdo": "jiskra",
-  "text": "Tohle náš kamarád umí! Pošli ho tam tlačítkem."
+  "text": "Věci jde zvednout a donést tam, kam patří. Vede k tomu stopa z teček."
  },
  "les_vys": {
   "kdo": "jiskra",
-  "text": "Tenhle schod je vyšší. Když tlačítko podržíš, vyskočíš výš."
+  "text": "Skákat jde tlačítkem. Když ho podržíš, vyskočíš výš."
  },
  "les_rada": {
   "kdo": "jiskra",
   "text": "Když nebudeš vědět, co dál, zmáčkni nápovědu. Přiletím a poradím."
  },
- "les_paleta": {
+ "oslava_1": {
   "kdo": "jiskra",
-  "text": "Na výšinu vedou nakreslené schody. Chtějí zelenou! Vznikne z modré a žluté, tak si naber obě."
+  "text": "Podívej, pozvánka! Ježibaba má dneska narozeniny a zve celý les."
  },
- "les_paleta2": {
+ "oslava_2": {
   "kdo": "jiskra",
-  "text": "Otevři paletu a vyber si v ní zelenou."
+  "text": "Kaňkal utíkal stejnou cestou. Půjdeme za ním a cestou se zastavíme na oslavě."
  },
- "les_spolu": {
-  "kdo": "jiskra",
-  "text": "Zelenou namícháte spolu. Jeden nabere modrou, druhý žlutou a plácnete si."
+ "host_1": {
+  "kdo": "pernicek",
+  "text": "Skáču na desku, ale brána jenom cukne. Jsem moc lehký!"
  },
- "les_schody": {
-  "kdo": "jiskra",
-  "text": "Teď vybarvi schody. Zelená roste!"
+ "host_2": {
+  "kdo": "pernicek",
+  "text": "Je otevřená! Děkuju! Běžím na oslavu napřed."
  },
- "les_drep": {
-  "kdo": "jiskra",
-  "text": "Tady je nízko. Dřepni si a prolez pod kmenem."
+ "host_3": {
+  "kdo": "pernicek",
+  "text": "Neseme dárek, ale není tu most. Jenom ta obrovská kost."
  },
- "les_zkratka": {
-  "kdo": "jiskra",
-  "text": "Závora jde otevřít jen z téhle strany. Máme zkratku na paseku!"
+ "host_4": {
+  "kdo": "pernicek",
+  "text": "Máme most! Honem, ať dárek doneseme včas."
  },
- "les_houba": {
-  "kdo": "jiskra",
-  "text": "Na louku je to moc vysoko. Ale tady je nakreslená houba! Vybarvi ji červenou."
+ "zajic_6": {
+  "kdo": "zajic",
+  "text": "Tuhle mrkev dám ježibabě k narozeninám. Půjdeme tam spolu!"
  },
- "les_houba2": {
-  "kdo": "jiskra",
-  "text": "Je z ní houba! Skoč na ni a vynese tě nahoru."
+ "host_5": {
+  "kdo": "pernicek",
+  "text": "Ta zeď je moc vysoká a dárek je těžký. Kdyby tu tak rostla houba, ze které se dá vyskočit!"
  },
- "les_klic": {
-  "kdo": "jiskra",
-  "text": "Zajíc měl v kapse klíč! Otevře zamčenou branku na druhé straně paseky."
+ "host_6": {
+  "kdo": "pernicek",
+  "text": "Hop! To je lepší než schody!"
  },
- "les_zamek": {
-  "kdo": "jiskra",
-  "text": "Tahle branka je zamčená. Klíč má někdo, komu nejdřív pomůžeme."
+ "host_7": {
+  "kdo": "pernicek",
+  "text": "Houby si zkoušejí písničku na oslavu. Zahraj ji po nich, ať ji umíme všichni."
  },
- "osl_start": {
-  "kdo": "jiskra",
-  "text": "To je stůl na oslavu! Ježibaba má narozeniny, ale Vypravěč oslavu zrušil. Proto tu všechno stojí."
+ "host_8": {
+  "kdo": "pernicek",
+  "text": "To je ona! Tu zazpíváme ježibabě."
  },
- "osl_cil": {
-  "kdo": "jiskra",
-  "text": "Z dortu se ztratilo osm svíček. Dáme je do stojanu. Až jich tam bude dost, otevře se brána k ježibabě."
+ "host_9": {
+  "kdo": "pernicek",
+  "text": "Tohle je koberec pro hosty. Vypravěč ho celý zašedil."
  },
- "osl_svicka": {
-  "kdo": "jiskra",
-  "text": "Svíčka! A celé tohle místo se zase rozjelo."
+ "host_10": {
+  "kdo": "pernicek",
+  "text": "Ten je krásný! Teď můžou hosté přijít."
  },
- "osl_dost": {
-  "kdo": "jiskra",
-  "text": "Svíček už je dost! Patří do stojanu u cesty na sever."
- },
- "osl_vse": {
-  "kdo": "jiskra",
-  "text": "Všech osm svíček! Teď se dort rozsvítí celý."
- },
- "osl_brana": {
-  "kdo": "jiskra",
-  "text": "Do stojanu patří svíčky. Až jich bude dost, brána se otevře."
- },
- "osl_pozvanka": {
-  "kdo": "jiskra",
-  "text": "Pozvánka je zase celá! A papíroví ptáci letí všechny pozvat."
- },
- "osl_tlac": {
-  "kdo": "jiskra",
-  "text": "Mrkev je vysoko na skále. Opři se do bedny a zatlač ji až ke skále."
- },
- "osl_vylez": {
-  "kdo": "jiskra",
-  "text": "Teď vyskoč na bednu a z ní nahoru na skálu."
- },
- "osl_mrkev": {
-  "kdo": "jiskra",
-  "text": "Skála je vysoká. Když bude bedna až u ní, vyskočíme z ní nahoru."
- },
- "osl_ostrov": {
-  "kdo": "jiskra",
-  "text": "Na ostrov je to daleko. Ta nakreslená kobliha umí plavat. Chce fialovou barvu."
- },
- "osl_vyska": {
-  "kdo": "jiskra",
-  "text": "Na skálu vynese modrý vodní sloupec. Nebo tam pro nás zaletí sova!"
- },
- "osl_darek": {
-  "kdo": "jiskra",
-  "text": "Cestu zavírá obří dárek. Rozbalí ho oranžová barva. Je v kalíšku vedle."
- },
- "osl_tma": {
-  "kdo": "jiskra",
-  "text": "Tamhle je truhla, ale kameny k ní nejsou vidět. Ukážou se, když bude na štětci žlutá."
- },
- "osl_schody": {
-  "kdo": "jiskra",
-  "text": "Tady jsou nakreslené schody nahoru. Chtějí zelenou, ta vznikne z modré a žluté."
- },
- "osl_noc": {
-  "kdo": "jiskra",
-  "text": "Setmělo se! Nahoře na dortu sedí Velká kaňka. Půjdeme patro po patře až k ní."
- },
- "osl_svicky": {
-  "kdo": "jiskra",
-  "text": "Dort je volný! Teď zapal svíčky. Stačí na ně mávnout štětcem."
- },
- "osl_let": {
-  "kdo": "jiskra",
-  "text": "Letíme! Odsud je vidět celá oslava."
- },
- "osl_host": {
-  "kdo": "jiskra",
-  "text": "Vybrat si můžeme, kdo půjde s námi. Ostatní počkají u stolu."
- },
- "osl_kdo": {
-  "kdo": "jiskra",
-  "text": "Tady pomůže kamarád z obrázku. Čeká na pasece u stolu."
- },
- "osl_jezi": {
+ "jezibaba_4": {
   "kdo": "jezibaba",
-  "text": "Dneska mám narozeniny! Jenže na dortu mi sedí veliká kaňka. Dupe a dupe, až z něj padá poleva."
+  "text": "Dneska mám narozeniny a pozvala jsem celý les."
  },
- "osl_konec": {
+ "party_1": {
+  "kdo": "jezibaba",
+  "text": "Pojďte se mnou! Dort už stojí a hosté čekají."
+ },
+ "party_2": {
+  "kdo": "jiskra",
+  "text": "Na dortu nehoří svíčky. Vyskoč na něj a mávni na každou štětcem!"
+ },
+ "party_3": {
   "kdo": "jezibaba",
   "text": "Moje svíčky hoří! Děkuju vám. Tohle je ta nejkrásnější oslava!"
+ },
+ "party_4": {
+  "kdo": "vypravec",
+  "text": "Oslava? Tu jsem přece do příběhu nepsal!"
+ },
+ "host_11": {
+  "kdo": "pernicek",
+  "text": "Voda! Perníčci se ve vodě rozmočí a dárek taky."
+ },
+ "host_12": {
+  "kdo": "pernicek",
+  "text": "Z bedny je kámen! Hop, a jsme na druhé straně."
+ },
+ "host_13": {
+  "kdo": "pernicek",
+  "text": "Na oslavu se ještě nesmí. Něco tam strašně dupe!"
  }
 }

@@ -76,24 +76,3 @@ func _pomoz(h: Hrac, p: Vector3) -> void:
 func _let(co: String, kam: Callable, pak: Callable) -> void:
 	rig.play("hod", .4); var q := Mats.model(co, true); L.add_child(q); var a := global_position + Vector3.UP * 1.0; q.global_position = a; Zvuk.play("hod", 1.2, -4); var g: Vector3 = kam.call(); rig.rotation.y = atan2(g.x - a.x, g.z - a.z)
 	var t := q.create_tween(); t.tween_method(func(k: float): q.global_position = a.lerp(kam.call(), k) + Vector3.UP * sin(k * PI) * 1.2; q.rotation = Vector3(k * 6.0, 0, 0), 0.0, 1.0, .5); t.tween_callback(func(): pak.call(); q.queue_free())
-
-## Postava doběhne k místu q, udělá, co umí, a vrátí se. Čeká se jen krátce, děti se mezitím můžou hýbat.
-func pracuj(q: Misto) -> void:
-	_ted = 99.0; if _pryc: _pryc = false; visible = true; rig.scale = Vector3.ONE * mer; global_position = L.player.global_position
-	var a := global_position; var b := q.global_position; var o := a - b; o.y = 0; if druh != "sova": b += o.normalized() * minf(1.1, o.length())
-	await _bez(b, .35 if druh in ["zajic", "zaba", "kun"] else 0.0); rig.rotation.y = atan2(q.global_position.x - global_position.x, q.global_position.z - global_position.z)
-	match druh:
-		"zajic": for i in 5: rig.play("hod", .22); rig.squash(-.25); Zvuk.play("kroky_trava" if i % 2 else "drep", .8 + i * .08); L.burst(q.global_position + Vector3.UP * .3, Color("a87848"), 8, "prach"); await L.cekej(.24)
-		"sova":
-			rig.pose = "skok"; rig.wings(16, .8); var v: Vec = q.p.cil; await _let_k(v.global_position + Vector3.UP * .4, 1.0); Zvuk.play("zvednuti"); var vm := v; var h: Hrac = L.player; var zpet := h.global_position + h.dir * .9; zpet = L.clamp_floor(h.global_position, zpet)
-			var c := global_position; var tw := create_tween(); tw.tween_method(func(k: float): global_position = c.lerp(zpet + Vector3.UP * .9, k) + Vector3.UP * sin(k * PI) * 1.5; if is_instance_valid(vm): vm.global_position = global_position - Vector3.UP * .8, 0.0, 1.0, L.dl(1.2)); await tw.finished
-			if is_instance_valid(vm): vm.global_position = zpet
-			if vm is Nosit: vm.home = zpet
-		"mysak": var t := rig.create_tween(); t.tween_property(rig, "scale", Vector3.ONE * .05, L.dl(.35)); await L.cekej(.9); for i in 3: Zvuk.play("drep", 1.5 + i * .2); q.pop(1.06); await L.cekej(.3)
-		"permonik": for i in 3: rig.play("hod", .35); await L.cekej(.2); Zvuk.play("bedna_dopad", .8 + i * .15); L.cam.shake = .25; L.burst(q.global_position + Vector3.UP * .8, Color("b9b0cc"), 14, "prach"); await L.cekej(.22)
-	rig.scale = Vector3.ONE * mer; var g := L.player.global_position; if druh == "sova": rig.wings(3, .1)
-	_ted = 0.0; rig.pose = "stoj"; global_position = L.floor_pos(global_position); _b = [global_position, L.floor_pos(g)] as Array[Vector3]; _s = 0.0
-func _bez(b: Vector3, sk: float) -> void:
-	var a := global_position; b = Vector3(b.x, L.floor_at(b.x, b.z) if L.is_floor(b.x, b.z) else a.y, b.z); var d := a.distance_to(b); if d < .2: return
-	rig.rotation.y = atan2(b.x - a.x, b.z - a.z); rig.pose = "beh"; rig.speed = 1.0; var t := create_tween(); t.tween_method(func(k: float): global_position = a.lerp(b, k) + Vector3.UP * absf(sin(k * PI * maxf(1.0, roundf(d)))) * sk, 0.0, 1.0, L.dl(clampf(d / 6.0, .2, 1.6))); await t.finished; rig.speed = 0.0; rig.pose = "stoj"
-func _let_k(b: Vector3, dur: float) -> void: var a := global_position; rig.rotation.y = atan2(b.x - a.x, b.z - a.z); var t := create_tween(); t.tween_method(func(k: float): global_position = a.lerp(b, k) + Vector3.UP * sin(k * PI) * 1.2, 0.0, 1.0, L.dl(dur)); await t.finished

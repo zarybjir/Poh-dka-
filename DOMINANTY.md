@@ -18,10 +18,9 @@ Vlněné děti v papírovém světě, kde je inkoust živel. Krajina jsou natrž
 
 | Úroveň | Věta, kterou si hráč odnese | Kde |
 |---|---|---|
-| 1. svět (`u10`) | „Zapálili jsme svíčky na dortu velkém jako hora a letěli vzducholodí.“ | dort na severu je vidět z výšiny, každé místo má vlastní velkou věc, viz PARTITURA |
 | 1-1 | „Za kopcem stálo pero velké jako věž a z něj kapal inkoust.“ | vyhlídka na schodech |
 | 1-2 | „Šli jsme pod houbou velkou jako dům a zespodu svítila jako lampa.“ | obří muchomůrky nad stezkou, svítící lupeny, zlatý prach, vyhlídka na houbový les |
-| 1-3 | „Chaloupka se rozložila z knížky.“ | vystřihovací perníková chaloupka vyskočí ze stránky, cukrová glazura se leskne |
+| 1-3 | „Zapálili jsme svíčky na dortu a začal ohňostroj.“ | oslava za chaloupkou: dort, na který se dá vyskočit, kolotoč, vláček, noční nebe. Cestou se z knížky rozloží perníková chaloupka |
 | 2-1 | „Ve vodě byl hrad, ale nahoře nebyl.“ | hrad existuje jen v odrazu hladiny (vrstva `Odraz.VRSTVA`) |
 | 2-2 | „Mlýnské kolo bylo z knih a vysoké jako kopec.“ | obří kolo z knih se točí na obzoru, z lopatek padají stránky |
 | 2-3 | „Vodník měl hrnečky velké jako domy a v nich svítily dušičky.“ | porcelánové hrníčky s pokličkami, pod kterými bliká světlo |

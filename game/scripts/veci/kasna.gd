@@ -22,5 +22,5 @@ func activate() -> void:
 	v = true; L.checkpoint = _misto()
 	# věc, kterou sem někdo donesl, se odteď vrací sem, ne na začátek
 	for q in L.things: if q is Nosit and not q.used and (L.hraci.any(func(h): return h.held == q) or q.enabled and q.global_position.distance_to(q.home) > .3 and q.global_position.distance_to(global_position) < 9.0): q.home = L.checkpoint
-	L.malba.splash(global_position, p.get("malba", 5.0 if L.otevreny else 18.0)); pop(1.3); Zvuk.play("kontrolni_bod"); Zvuk.play("rozliti"); L.fountain(global_position + Vector3.UP); flag(); for h in L.hraci: h.hearts = h.max_hearts
+	L.malba.splash(global_position, p.get("malba", 18.0)); pop(1.3); Zvuk.play("kontrolni_bod"); Zvuk.play("rozliti"); L.fountain(global_position + Vector3.UP); flag(); for h in L.hraci: h.hearts = h.max_hearts
 	L.hud.refresh(); Game.rumble(.3, .3, .3)

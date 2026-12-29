@@ -24,6 +24,13 @@ func tick(_dt: float) -> void:
 	elif p.has("kdyz"):
 		var o = on() or (open and p.get("natrvalo", true))
 		if o != open and (o or not near(1.3, 2.5)): set_open(o)
+## Brána sebou cukne, ale neotevře se: něco lehkého skáče po desce.
+func cukni() -> void:
+	if open or _tw and _tw.is_running(): return
+	var kl := part("kridlo_l"); var kp := part("kridlo_p"); var q := part("mriz"); if q == null: q = m
+	var w := create_tween().set_parallel(); _tw = w
+	if kl and kp: w.tween_property(kl, "rotation:y", -.28, .1); w.tween_property(kp, "rotation:y", .28, .1); w.tween_property(kl, "rotation:y", 0.0, .3).set_delay(.1).set_trans(Tween.TRANS_BACK); w.tween_property(kp, "rotation:y", 0.0, .3).set_delay(.1).set_trans(Tween.TRANS_BACK)
+	else: w.tween_property(q, "position:y", .32, .1); w.tween_property(q, "position:y", 0.0, .22).set_delay(.1).set_trans(Tween.TRANS_BOUNCE)
 func set_open(o: bool) -> void:
 	open = o; flag(o); for q in get_children(): if q is Ikona: q.visible = not o
 	if _tw: _tw.kill()

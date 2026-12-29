@@ -163,8 +163,7 @@ func build() -> void:
 	hs.erase(VOID); var levels := hs.keys(); levels.sort()
 	_vysky = levels; _dno = styl.get("dno", -5.0); Game.cas("    obrys"); _priprav(); Game.cas("    sousedé"); vsechna(_dil, _dily.size()); Game.cas("    síť, %d dílů" % _dily.size())
 	_mapa(); Game.cas("    mapa")
-	var mt := ShaderMaterial.new(); mt.shader = load("res://shaders/teren%s%s.gdshader" % ["_mobil" if Game.mobil else "", "_oslava" if styl.has("zony") else ""]); mat = mt
-	if styl.has("zony"): mt.set_shader_parameter("zon", styl.zony.size()); mt.set_shader_parameter("zony", PackedVector4Array(styl.zony))
+	var mt := ShaderMaterial.new(); mt.shader = load("res://shaders/teren%s.gdshader" % ("_mobil" if Game.mobil else "")); mat = mt
 	for k in ["zaklad", "cesta", "dlazba", "bok"]: mt.set_shader_parameter("t_" + k, Mats.tex(styl.get(k, {"zaklad": "trava", "cesta": "cesta", "dlazba": "kamen", "bok": "skala"}[k])))
 	for k in ["odstin_zaklad", "odstin_bok", "odstin_venku", "odstin_cesta", "lem_cesty", "roztrepeni", "lesk", "led"]:
 		if styl.has(k): mt.set_shader_parameter(k, styl[k])

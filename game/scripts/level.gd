@@ -45,6 +45,9 @@ var zlata: Zlata
 var pruvodce: Pruvodce
 var _keep_r := []
 var _keep := []       # místa bez trávy
+var _spoje := []      # stopy od věcí k branám, které otevírají
+var porost := []      # rostliny u cesty, které se při doteku rozhoupou: [multimesh, číslo, tvar, druh]
+var zije := true      # podél cesty žijí malí obyvatelé (Zivot)
 var ready_ := false
 var music := ""
 var _env: WorldEnvironment
@@ -177,7 +180,7 @@ func cond(e: String) -> bool:
 func prepare() -> void:     # běží ve vlákně
 	styl = Styly.S[Game.WORLDS[world]].duplicate(true); styl.svet = Game.WORLDS[world]; Mats.svet = styl.svet; styl.doba = clampi(int(id[2]) - 1, 0, 2); Game.cas("  styl"); build(); Game.cas("  věci"); useky = Useky.new(self); ter.styl = styl; Game.cas("  úseky"); ter.build(); Game.cas("  terén")
 	for c in ter.cells: min_y = minf(min_y, ter.cells[c][0])
-	_scatter(); Game.cas("  porost"); _water(); Game.cas("  voda"); _zmer()
+	_spoje = Spoj.cesty(self); _scatter(); Game.cas("  porost"); _water(); Game.cas("  voda"); _zmer()
 func _ready() -> void:
 	Hra.L = self
 	_env = WorldEnvironment.new(); _env.environment = Styly.environment(styl); add_child(_env); _slunce = Styly.sun(styl); add_child(_slunce); add_child(ter); add_child(malba); malba.setup(Rect2(ter.bounds))
@@ -193,6 +196,7 @@ func _ready() -> void:
 		if (t is Kulisa or t.p.has("plocha")) and not t.p.has("y"): t.position.y = ter.any_height(t.position.x, t.position.z)
 		add_child(t); t.setup()
 	for t in things: if t is Melodie or t is Studanka: t.link()
+	Spoj.zaloz(self, _spoje); Spoj.obrazky(self)
 	for e in enemies: add_child(e); e.setup()
 	_make_drops(); add_child(cam); add_child(Odraz.new(self))
 	for v: Dictionary in _vyhledy: v.y = v.get("y", base_y(v.x, v.z)); add_child(Obzor.new(self, v)); cam.vyhledy.append([Vector3(v.get("kam_x", v.x), v.y, v.z), v.r, v.get("sklon", 7.0), v.get("odstup", 34.0), v.get("zdvih", 3.6)])
@@ -207,7 +211,7 @@ func _ready() -> void:
 	malba.splash(start_p, 12.0, 14.0, 1.0)
 	if styl.get("tma", false): var l := OmniLight3D.new(); l.light_color = Color(1, .85, .6); l.light_energy = 1.3; l.omni_range = 6.5; l.position = Vector3(0, 1.6, 0); player.add_child(l)
 	if styl.get("tma", false): for h in hraci.slice(1): var l2 := OmniLight3D.new(); l2.light_color = Color(1, .85, .6); l2.light_energy = .8; l2.omni_range = 5.0; l2.position = Vector3(0, 1.6, 0); h.add_child(l2)
-	Zvuk.music(music if music != "" else Game.WORLDS[world]); Zvuk.ambient(Game.WORLDS[world]); hud.refresh(); ready_ = true; Pribeh.kamaradi(self); Pruvodce.zacatek(self); Mazlik.zacatek(self); await Pribeh.pridan(self)
+	Zvuk.music(music if music != "" else Game.WORLDS[world]); Zvuk.ambient(Game.WORLDS[world]); hud.refresh(); ready_ = true; Zivot.zacatek(self); Pribeh.kamaradi(self); Pruvodce.zacatek(self); Mazlik.zacatek(self); await Pribeh.pridan(self)
 	began()
 func began() -> void: pass
 # --- listy knihy: otevřená je vždy jedna strana, skok ji otočí
@@ -254,25 +258,17 @@ func _sleduj(dt: float) -> void:
 	var mn := Vector2(1e9, 1e9); var mx := -mn; var y := 0.0
 	for h in zivi: var q := Vector2(h.global_position.dot(Kamera.right()), h.global_position.dot(Kamera.up_dir())); mn = mn.min(q); mx = mx.max(q); y += h.global_position.y / zivi.size()
 	var c := (mn + mx) * .5; cam.target = cam.target.lerp(Kamera.right() * c.x + Kamera.up_dir() * c.y + Vector3.UP * y, 1.0 if time < .1 else minf(1, dt * 5.0))
-	var s := maxf((mx.x - mn.x) / 9.5, (mx.y - mn.y) / 7.3); if not Game.args.has("odstup") and zoom <= 0.0: cam.odst = maxf(cam.odst, 24.5 * clampf(s, 1.0, 1.8 if otevreny else 1.55))
-	if s > (1.9 if otevreny else 1.64) and _sc == 0 and zivi.size() > 1: _mimo += dt
+	var s := maxf((mx.x - mn.x) / 9.5, (mx.y - mn.y) / 7.3); if not Game.args.has("odstup") and zoom <= 0.0: cam.odst = maxf(cam.odst, 24.5 * clampf(s, 1.0, 1.55))
+	if s > 1.64 and _sc == 0 and zivi.size() > 1: _mimo += dt
 	else: _mimo = 0.0
 	if _mimo > (.8 if _spech() else .35):
 		_mimo = 0.0; var l := _pozadu(zivi)
 		if _spech(): l.za(parak(l), false)
 		else: zat[l] = 0.0; jiskra_pak("zatoulal")
-## Kdo je vzadu. V otevřené úrovni žádné „vzadu“ není: zatoulaný je ten, kdo je od ostatních nejdál a nejmíň se hýbe, a ze dvou ten, kdo stojí nebo je menší.
+## Kdo je vzadu. Kdo řeší hádanku, za tím přijdou ostatní.
 func _pozadu(zivi: Array) -> Hrac:
 	var hr := zivi.filter(func(h): return not _hraje(h)); if not hr.is_empty() and hr.size() < zivi.size(): hr.sort_custom(func(a, b): return a.aktiv < b.aktiv); return hr[0]
-	var l: Hrac = zivi[0]
-	if not otevreny or _spech():
-		for h in zivi: if postup(h.global_position) - postup(l.global_position) < (3.0 if h.aktiv < l.aktiv else -3.0): l = h
-	elif zivi.size() > 2:
-		var d := -1e9
-		for h in zivi:
-			var e: float = -6.0 * h.aktiv; for q in zivi: e += h.global_position.distance_to(q.global_position)
-			if e > d: d = e; l = h
-	else: var m: Hrac = zivi[1]; if l.aktiv > m.aktiv if absf(l.aktiv - m.aktiv) > 1.5 else l.um >= m.um: l = m
+	var l: Hrac = zivi[0]; for h in zivi: if postup(h.global_position) - postup(l.global_position) < (3.0 if h.aktiv < l.aktiv else -3.0): l = h
 	return l
 ## Kdo právě řeší hádanku, toho bublina neodnese, ostatní přinese k němu.
 func _hraje(h: Hrac) -> bool: return things.any(func(q): return is_instance_valid(q) and q is Hricka and not q.hotovo and q.on() and q.global_position.distance_to(h.global_position) < 9.0 and h in q.hraji())
@@ -327,7 +323,6 @@ func prenes(p: Vector3) -> void:
 ## Které kroky ukazuje Jiskra a v jakém pořadí. Úroveň s rozcestím si je řadí sama podle toho, kde hráči jsou.
 func kroky() -> Array: return Vodic.KROKY.get(id, [])
 var volno := false         # úseky se dají projít v libovolném pořadí
-var otevreny := false      # mapa bez začátku a konce, každý hráč může jít jinam
 ## Nejbližší jiný hráč, který není v bublině.
 func parak(h: Hrac) -> Hrac:
 	var b: Hrac = null
@@ -413,9 +408,6 @@ func noc(n: bool) -> void:
 	if get_flag("noc") == n: return
 	set_flag("noc", n); Zvuk.play("den_noc"); var e := _env.environment; var v: Dictionary = Styly.SV[styl.svet]; var pm: ProceduralSkyMaterial = e.sky.sky_material; var t := create_tween().set_parallel(); var d := dl(.9)
 	t.tween_property(_slunce, "light_energy", .75 if n else float(v.e), d); t.tween_property(_slunce, "light_color", Color(.55, .66, 1.0) if n else Color(1.0, .86, .7), d); t.tween_property(e, "ambient_light_energy", .5 if n else float(v.okoli), d); t.tween_property(pm, "sky_top_color", Color(.16, .20, .56) if n else v.nebe, d); t.tween_property(pm, "sky_horizon_color", Color(.24, .22, .50) if n else v.obzor, d); cam.shake = .3
-	if otevreny:      # obzor je vidět, ztmavne i pozadí a mlha pod krajinou
-		var z: Color = styl.mlha; var kam := Color(.13, .13, .36) if n else z; var od := e.background_color
-		t.tween_method(func(k: float): var c := od.lerp(kam, k); e.background_color = c; var l := c.srgb_to_linear(); RenderingServer.global_shader_parameter_set("g_mlha", Vector4(l.r, l.g, l.b, styl.mlha_y)), 0.0, 1.0, d)
 ## Tužková tečka na zemi (stopa při obkreslování).
 func tecka(q: Vector3) -> void:
 	var s := MeshInstance3D.new(); var c := SphereMesh.new(); c.radius = .07; c.height = .05; s.mesh = c; s.material_override = Fx.glow_mat(Color("7a6cf0"), .9, false); add_child(s); s.global_position = q + Vector3.UP * .04; var t := s.create_tween(); t.tween_interval(5.0); t.tween_property(s, "scale", Vector3.ZERO, .4); t.tween_callback(s.queue_free)
@@ -452,7 +444,7 @@ func bubble_icon(v: Node3D, tx: String, y: float) -> void:
 func fly_to_hud(p: Vector3, what: String, cislo := 0) -> void: hud.fly(cam.unproject_position(p), what, cislo)
 ## Hádanka vyřešená: rozlije barvu; když je cíl daleko, kamera ho ukáže.
 func solved(v: Vec, r: float, far: bool) -> void:
-	malba.splash(v.global_position, r * (.4 if otevreny else 1.0)); Zvuk.play("rozliti", 1.0, -3)
+	malba.splash(v.global_position, r); Zvuk.play("rozliti", 1.0, -3)
 	if far and (not Game.test or Game.args.has("ukazky")) and not player.dead and not talking and not vidno(v.global_position): _ukaz(v.global_position)
 ## Kamera krátce ukáže místo mimo obraz. Filmové pruhy dají najevo, že se dívá schválně; rozhovor nebo další ukázka ji převezme.
 var _uk := 0
@@ -601,9 +593,6 @@ func finish() -> void:
 	if Game.test: return
 	await ended(); await get_tree().create_timer(1.6, false).timeout; hud.results()
 func ended() -> void: pass
-## Kdo už je volný a může jít s dětmi, a co se stane po nalezení pastelky (otevřený les).
-func volni() -> Array: return Pruvodce.volni()
-func pastelka(_q: Vec) -> void: pass
 
 # ---------------------------------------------------------------- porost a voda
 const NIZKE := ["trs_travy", "trs_kytky", "trs_jetel", "kaminky", "papirky", "pusinky", "cukr", "hobliny", "knofliky", "konfety"]
@@ -617,30 +606,29 @@ func _scatter() -> void:
 		var h: float = ter.out[c]; var near_floor := 99.0; var lower := false
 		for i in range(-2, 3): for j in range(-2, 3): var q = ter.cells.get(c + Vector2i(i, j)); if q != null: near_floor = minf(near_floor, Vector2(i, j).length()); if h < q[0] - .2: lower = true
 		var tall_ok := not _blocks(c, h) and not ter.ve_vyhledu(c, true) and not ter.vyhledy.any(func(v): var q: Vector2 = Vector2(c) - v[0]; return q.length() < 20.0 and q.y > q.x - 2.0); var p := Vector2(c.x + r.randf_range(.2, .8), c.y + r.randf_range(.2, .8))
-		var por := _porost(p); if tall_ok and near_floor > 1.2 and r.randf() < .42 and big.all(func(q): return q.distance_to(p) > 2.3) and not _reserved(p, 2.6): big.append(p); put.call(por[0], p.x, h - .05, p.y, 1.0)
-		elif r.randf() < .30 and not _reserved(p, 1.2): put.call(por[1], p.x, h - .02, p.y, 1.0)
-		if r.randf() < styl.get("hustota_venku", .5) * (.45 if Game.mobil else 1.0): put.call(por[2], c.x + r.randf(), h, c.y + r.randf(), 1.0)
+		if tall_ok and near_floor > 1.2 and r.randf() < .42 and big.all(func(q): return q.distance_to(p) > 2.3) and not _reserved(p, 2.6): big.append(p); put.call(styl.daleko, p.x, h - .05, p.y, 1.0)
+		elif r.randf() < .30 and not _reserved(p, 1.2): put.call(styl.blizko, p.x, h - .02, p.y, 1.0)
+		if r.randf() < styl.get("hustota_venku", .5) * (.45 if Game.mobil else 1.0): put.call(styl.trava, c.x + r.randf(), h, c.y + r.randf(), 1.0)
 	# v aréně bosse rostou jen nízké věci, aby nezakryly varovné kruhy
 	var bo: Boss = get("boss_"); var bs := Vector2(1e6, 0); var nizke: Array = styl.trava.filter(func(q): return q[0] in NIZKE and q[0] != "hobliny")      # hobliny mají barvu ohnivých pruhů
 	if bo: bs = Vector2(bo.p.stred[0], bo.p.stred[1]) if bo.p.has("stred") else Vector2(bo.position.x, bo.position.z)
 	keys = ter.cells.keys(); keys.sort()
 	for c: Vector2i in keys:
-		var e: Array = ter.cells[c]; var li: Array = nizke if bo and Vector2(c).distance_to(bs) < float(bo.p.r) + 1.0 and not styl.has("zony_porost") else _porost(Vector2(c))[2]
+		var e: Array = ter.cells[c]; var li: Array = nizke if bo and Vector2(c).distance_to(bs) < float(bo.p.r) + 1.0 else styl.trava
 		if e[1] != 0 or r.randf() > styl.get("hustota", .55): continue
 		var flat := true; for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: if ter.cells.get(c + d, [e[0], 1 if world != 3 else 0])[0] != e[0]: flat = false
 		for n in (r.randi() % 3 + 1 if flat else 1):
 			var p := Vector2(c.x + r.randf_range(.15, .85), c.y + r.randf_range(.15, .85)); if not _reserved(p, .75) and not li.is_empty(): put.call(li, p.x, e[0], p.y, 1.0)
 	for k in pos:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = Mats.mesh(k[0]); mm.instance_count = pos[k].size()
-		for i in pos[k].size(): mm.set_instance_transform(i, pos[k][i])
+		for i in pos[k].size():
+			mm.set_instance_transform(i, pos[k][i]); if not k[0] in NIZKE and _u_cesty(pos[k][i].origin): porost.append([mm, i, pos[k][i], k[0]])
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; if k[0] in NIZKE: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.layers = Odraz.BEZ
 		elif Game.mobil and not styl.daleko.any(func(q): return q[0] == k[0]): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		ter.add_child(mi)
-## Porost místa: [daleko, blízko, na zemi]. Kde má každé místo vlastní zem (styl.zony), má i vlastní porost.
-func _porost(p: Vector2) -> Array:
-	if not styl.has("zony_porost"): return [styl.daleko, styl.blizko, styl.trava]
-	var b := 1e9; var k := 1; for z: Vector4 in styl.zony: var d := p.distance_to(Vector2(z.x, z.y)) - z.z; if d < b: b = d; k = int(z.w)
-	return styl.zony_porost[k]
+func _u_cesty(q: Vector3) -> bool:
+	for i in range(-1, 2): for j in range(-1, 2): var c = ter.cells.get(Vector2i(floori(q.x) + i, floori(q.z) + j)); if c != null and absf(c[0] - q.y) < 1.4: return true
+	return false
 func _reserved(p: Vector2, r: float) -> bool:
 	for k in _keep: if k.distance_to(p) < r: return true
 	for k in _keep_r: if k[0].distance_to(p) < k[1] + r - 1.2: return true

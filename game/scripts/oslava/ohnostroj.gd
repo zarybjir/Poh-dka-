@@ -15,7 +15,7 @@ func _process(dt: float) -> void:
 	for q in _j.duplicate(): _tik(q, dt); if q[2] > ZIV: q[0].queue_free(); _j.erase(q)
 	if trva < -3.0 and _r.is_empty(): queue_free()
 func _raketa() -> void:
-	var c := Color(Barvicka.BARVY.values().pick_random()).lightened(.15); var m := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = .10; s.height = .26; s.radial_segments = 8; s.rings = 4; m.mesh = s; m.material_override = Fx.plna(c.lightened(.4), 3.0); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
+	var c := Hra.c("roygbp"[randi() % 6]).lightened(.15); var m := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = .10; s.height = .26; s.radial_segments = 8; s.rings = 4; m.mesh = s; m.material_override = Fx.plna(c.lightened(.4), 3.0); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
 	var o := stred + Kamera.right() * randf_range(-9.0, 9.0) + Kamera.up_dir() * randf_range(6.0, 16.0); m.global_position = o; _r.append([m, o, 0.0, randf_range(.7, 1.0), randf_range(2.6, 6.0), c]); Zvuk.play("pist", randf_range(1.3, 1.8), -20)
 ## Koule jisker, které se zpomalí a pomalu padají. Jiskry počítá skript, vykreslí se jedním voláním na výbuch.
 func _vybuch(p: Vector3, c: Color) -> void:

@@ -1,6 +1,6 @@
 class_name Atrakce
 extends Vec
-## Obří věc jednoho místa Zrušené oslavy. Dokud na ní visí cedule KONEC, stojí. Když platí kdyz (děti našly svíčku toho místa), cedule spadne a věc se rozjede napořád.
+## Obří věc v prvním světě. Dokud neplatí kdyz, stojí (s p.cedule na ní visí prkno KONEC), potom se rozjede napořád.
 ## druh = model a pohyb, cedule = [vpravo, nahoru, blíž ke kameře], kol = [šířka, výška, hloubka], rot ve stupních. Na kolotoči a desce se dá jet.
 var jede := false
 var beh := 0.0              # 0 stojí, 1 jede naplno

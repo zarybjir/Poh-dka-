@@ -3,7 +3,7 @@ extends Node
 ## Vodítko: hra ví, který krok je právě na řadě, a když hráč chvíli tápe, Jiskra k němu doletí a ukáže čím na to (barva, tlačítko).
 ## Pořadí kroků je v KROKY (příznaky věcí tak, jak se úroveň prochází), co s věcí udělat, pozná _krok() podle jejího druhu.
 const KROKY := {
-	"u11": ["d1", "zajic", "most"], "u12": ["n1", "n2", "mel", "@bedna", "had", "n3", "kosa"], "u13": ["bab", "dl", "jezi", "boss", "volna"],
+	"u11": ["d1", "zajic", "most"], "u12": ["n1", "n2", "mel", "@bedna", "had", "n3", "kosa"], "u13": ["bab", "dl", "jezi", "boss", "volna", "svicky"],
 	"u21": ["zaba", "gz", "st", "k1", "k2", "k3"], "u22": ["d1", "mys", "kal", "vlak", "jizda", "skat", "gz"], "u23": ["mel", "zab", "zb", "had", "boss", "kam1"],
 	"u31": ["pm", "so", "op", "nora"], "u32": ["k1", "k2", "k3", "ob"], "u33": ["o1", "o2", "pm", "had", "boss"],
 	"u41": ["ledsn", "sn", "o1", "med"], "u42": ["d1", "brus", "jez", "st", "g1", "g2", "vel", "plavba"], "u43": ["o1", "o2", "kou", "pr", "boss", "kam2"],
@@ -108,8 +108,13 @@ func krok() -> Dictionary:
 		if L.get_flag(k): continue
 		if _byl.has(k): var w := _vec(k); if not w is Deska or x > L.postup(w.global_position) + 4.0: continue
 		if k == "@bedna":
-			var b := _bedna(Vector3(55.5, 5, 5.5)); if b == null: continue
-			_id = k; return {"v": b, "u": "tlac", "tx": "tlačit do vody", "kam": Vector3(55.5, 0, 5.5)}
+			var b := _bedna(Vector3(52.5, 5, 5.5)); if b == null: continue
+			_id = k; return {"v": b, "u": "tlac", "tx": "tlačit do vody", "kam": Vector3(51.5, 5, 5.5)}
+		if k == "svicky":
+			if not L.get_flag("volna"): continue
+			var r: SvickaNaDort = null; for q in _veci(): if q is SvickaNaDort and not q.hori and (r == null or q.global_position.distance_to(h.global_position) < r.global_position.distance_to(h.global_position)): r = q
+			if r: _id = k; return {"v": r, "u": "stetec", "tx": "zapálit"}
+			continue
 		if k == "boss": _id = k; for e in L.enemies: if is_instance_valid(e) and e is Boss: return {"v": e}
 		var v := _vec(k); if v == null or not v.visible and not v is Npc: continue
 		if not L.volno and L.postup(v.global_position) < x - 18.0: continue      # tudy už prošel jinak

@@ -51,7 +51,7 @@ func go(x: float, z: float, tol := .22, tmax := 14.0) -> void:
 		if stuck > (260.0 if p().ice else 24.0):
 			stuck = 0.0; var bok := Vector3(-d.z, 0, d.x).normalized()
 			if not L.is_floor(pos().x + bok.x, pos().z + bok.z): bok = -bok
-			if L.otevreny and L.is_floor(x, z) and (L.floor_at(x, z) > pos().y + .3):      # stupínek přeskočí
+			if L.is_floor(x, z) and (L.floor_at(x, z) > pos().y + .3):      # stupínek přeskočí
 				_move(d.normalized()); Input.action_press("skok"); for i in 22: await tick()
 			Input.action_release("skok"); _move(bok); for i in 22: await tick()      # stojí o překážku: ukročí stranou
 		if t > tmax: stop(); bad("nedošel na %.1f %.1f, rychlost %s, vstup %s, led %s" % [x, z, p().velocity, p().frozen, p().ice]); return

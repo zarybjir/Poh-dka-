@@ -3,8 +3,8 @@ class_name Styly
 const S := {
 	"les": {"hmota": 1, "vrstvy": [Color(.62, .80, .30), Color(.24, .66, .42), Color(.08, .46, .50), Color(.08, .27, .52), Color(.10, .12, .36)], "zaklad": "trava", "odstin_zaklad": Color(1.0, .95, .93), "bok": "skala", "cesta": "pernik", "slunce": Color(1.0, .95, .82), "slunce_e": 1.25, "ambient": Color(.66, .70, .92), "ambient_e": .75, "stin": Color(.62, .56, .80),
 		"mlha": Color(.44, .62, .72), "mlha_y": -4.5, "voda": [Color(.42, .84, .80), Color(.12, .45, .62)],
-		"daleko": [["vata", 4], ["vata_2", 3], ["lizatko", 3], ["lizatko_2", 3], ["hulky", 2]],
-		"blizko": [["dortik", 3], ["zele", 3], ["trs_kytky", 3], ["hulky", 1]], "trava": [["trs_travy", 5], ["trs_kytky", 1], ["pusinky", 2], ["zele", 1]], "hustota": .26},
+		"daleko": [["vata", 3], ["vata_2", 3], ["lizatko", 2], ["lizatko_2", 2], ["hulky", 2], ["vidlicka_strom", 1], ["lzice_strom", 1], ["stromek_pernik", 2], ["brcko", 1]],
+		"blizko": [["dortik", 3], ["zele", 2], ["trs_kytky", 3], ["hulky", 1], ["jahoda", 1], ["krem", 1]], "trava": [["trs_travy", 5], ["trs_kytky", 1], ["pusinky", 2], ["zele", 1]], "hustota": .26},
 	"mlyn": {"hmota": 2, "vrstvy": [Color(.98, .66, .42), Color(.86, .38, .42), Color(.54, .22, .48), Color(.28, .16, .44), Color(.12, .10, .30)], "odstin_zaklad": Color(.80, .98, 1.02), "odstin_venku": Color(.70, .84, 1.0), "zaklad": "bahno", "bok": "skala", "cesta": "cesta", "odstin_bok": Color(.86, .92, .84), "slunce": Color(1.0, .80, .58), "slunce_e": 1.2, "ambient": Color(.58, .74, .86), "ambient_e": .8, "stin": Color(.50, .62, .78),
 		"mlha": Color(.40, .32, .58), "mlha_y": -5.0, "okoli_nahoru": .55, "voda": [Color(.46, .80, .62), Color(.10, .40, .46)],
 		"daleko": [["salky", 4], ["cajnik", 2], ["lzicky", 4], ["vrba", 2]], "blizko": [["lzicky", 3], ["kvet_porcelan", 3], ["cukr", 2]], "trava": [["trs_travy", 3], ["kvet_porcelan", 4], ["cukr", 2]], "hustota": .26},

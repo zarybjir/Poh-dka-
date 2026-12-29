@@ -318,6 +318,16 @@ def dort_obzor():
         z += h
     for i in range(8): a = TAU*i/8+.2; p = P(1.75, a, z+.1); m.uzel("plamen_%d" % i, p+Vector((0, 0, 1.85))); m.nodes["vosk_%d" % i] = (p, None, None); m.p(tube([p, p+Vector((0, 0, 1.6))], .20, 10), G, "#ffffff", u="vosk_%d" % i, sh=.05); m.p(tube([p+Vector((0, 0, 1.6)), p+Vector((0, 0, 1.8))], .03, 4), H, "#2a1a2c", sh=0); plamen_(m, p+Vector((0, 0, 1.85)), .55, "plamen_%d" % i)
     m.hotovo(ao=.45, dosah=.9)
+def dort_oslava():
+    """Dort uprostřed oslavy, na který se dá vyskočit: dvě patra po jednom metru (poloměr 4,5 a 2,2). Obepíná terén, svíčky přidává hra."""
+    m = Model(); q = rnd(21)
+    for k, (R, z, c) in enumerate(((4.5, 0, ("#d8547c", "#ff9ab8")), (2.2, 1.0, ("#e8944a", "#ffd0a0")))):
+        h = 1.0; m.p(lathe([(R, z), (R*1.005, z+h*.5), (R*.995, z+h*.92), (R*.97, z+h+.02), (0, z+h+.02)], 60), G, *c, sh=.12); n = int(R*4.6); m.p(kapky_dolu(R*.99, z+h, n, k+5, (.12, .18), (.14, .46), 1.0), G, "#ffeef2", "#ffffff", sh=0)
+        m.p(lathe([(R*.90, z+h), (R*1.0, z+h-.01), (R*1.015, z+h+.03), (R*.985, z+h+.055), (0, z+h+.05)], 60), G, "#ffe6ee", "#ffffff", sh=0)
+        for i in range(int(R*4.4)): a = TAU*i/int(R*4.4); m.p(ball((.17, .17, .15), P(R*1.02, a, z+.10), 2), G, "#fff0f4", "#ffffff", sh=.1)
+        for i in range(int(R*2.2)): a = TAU*(i+.5)/int(R*2.2); p = P(R*.925, a, z+h+.05); m.p(lathe([(.19, 0), (.17, .08), (.09, .18), (0, .27)], 9, p), G, "#ffc4d4", "#ffeef4", sh=.1); (m.p(ball(.10, p+Vector((0, 0, .29)), 1), G, "#a50f24", "#ff3a4a", sh=.1) if i % 2 == 0 else None)
+        for i in range(int(R*R*3.4)): a = q.uniform(0, TAU); r = R*.82*math.sqrt(q.random()); (m.p(move(tube([(-.07, 0, 0), (.07, 0, 0)], .022, 5), P(r, a, z+h+.06), (0, 0, q.uniform(0, pi))), H, BAR[i % 6][1], sh=0, ao=0) if k or r > 2.4 else None)
+    m.hotovo(ao=.4, dosah=.7)
 def tresen_velka(): m = Model(); m.p(ball(.62, (0, 0, .62), 3), G, "#a50f24", "#ff3a4a", sh=.1); m.p(tube(curve([(0, 0, 1.2), (.06, 0, 1.7), (.34, 0, 2.2)], 5), .05, 6), H, "#5d7a2c"); m.p(ball((.10, .05, .16), (-.28, -.42, .92), 1), H, "#ffd0d8", sh=0, ao=0); m.hotovo(ao=.35)
 def krem(): m = Model(); slehacka(m, (0, 0, .05), .72, .95, 3.4); m.hotovo(ao=.35)
 def jahoda():

@@ -35,7 +35,7 @@ func _ready() -> void:
 	var cr := ColorRect.new(); Ui.full(cr); var cm := ShaderMaterial.new(); cm.shader = preload("res://shaders/papir.gdshader"); cm.set_shader_parameter("papir", Mats.tex("papir")); cr.material = cm; cr.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(cr)
 	Ui.full(root); root.theme = Ui.theme(); root.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(root)
 	_top = Control.new(); Ui.full(_top); _top.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(_top)
-	var si := Sipky.new(); si.L = L; _top.add_child(si); pa = Paleta.new(); pa.L = L; root.add_child(pa)
+	var ku := KartaUkolu.new(); ku.L = L; _top.add_child(ku); var si := Sipky.new(); si.L = L; _top.add_child(si); pa = Paleta.new(); pa.L = L; root.add_child(pa)
 	_hearts.position = Vector2(34, 26); _hearts.alignment = BoxContainer.ALIGNMENT_BEGIN; _top.add_child(_hearts)
 	_brush = Ui.icon("stetec", 130); _brush.position = Vector2(30, 112); _top.add_child(_brush); _bshape = Ui.icon("tvar_jablko", 74); _bshape.position = Vector2(120, 168); _top.add_child(_bshape); _keys.position = Vector2(34, 366); _top.add_child(_keys)
 	var r := Ui.hbox(14); r.set_anchors_preset(Control.PRESET_TOP_RIGHT); r.grow_horizontal = Control.GROW_DIRECTION_BEGIN; r.position = Vector2(-34, 24); r.offset_right = -34; _top.add_child(r); r.add_child(_lets); r.add_child(Ui.icon("kapka", 70)); _drops = Ui.outlined(Ui.label("0", 52)); r.add_child(_drops)
@@ -60,8 +60,7 @@ func refresh() -> void:
 	if L.player.hearts == 1 and _hearts.get_child_count() > 0: Ui.wiggle(_hearts.get_child(0))
 	var c := L.player.color; _bshape.visible = c != ""; if c != "": _bshape.texture = Ui.icon(Game.SHAPE[c]).texture; Ui.wiggle(_bshape)
 	for q in _lets.get_children(): q.free()
-	if L.id == "u10": for k: String in Barvicka.BARVY: _lets.add_child(Ui.pastelka(Barvicka.barva(k), Barvicka.mam(k)))
-	for i in 3 if L.id != "u10" else 0:
+	for i in 3:
 		var t := Ui.icon(Zlata.model(L.id, i), 78)
 		if not (float(i) in Game.save.pismena.get(L.id, []) or i in Game.save.pismena.get(L.id, [])): t.modulate = Color(.25, .2, .3, .4)
 		_lets.add_child(t); t.visible = Game.ORDER.has(L.id)
@@ -218,10 +217,6 @@ func mix(n: String, a: String, b: String) -> void:
 	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Ui.box("rec", 50, 22)); var h := Ui.hbox(14); p.add_child(h)
 	for q in [a, "+", b, "=", n]: h.add_child(Ui.icon(Game.SHAPE[q], 96) if Game.SHAPE.has(q) else Ui.label(q, 64))
 	p.set_anchors_preset(Control.PRESET_CENTER_TOP); p.grow_horizontal = Control.GROW_DIRECTION_BOTH; p.offset_top = 104 if _boss and _boss.visible else 40; _top.add_child(p); var t := create_tween(); t.tween_interval(3.2); t.tween_property(p, "modulate:a", 0.0, .4); t.tween_callback(p.queue_free)
-## Nalezená svíčka letí nahoru na své místo v řadě.
-func pastelka(k: String, from: Vector2) -> void:
-	if Game.test: return
-	var i := Ui.pastelka(Barvicka.barva(k), true, 160); i.position = _to_ui(from) - Vector2(40, 80); _top.add_child(i); var t := create_tween(); t.tween_property(i, "scale", Vector2.ONE * 1.5, .3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_interval(.25); t.tween_property(i, "position", Vector2(root.size.x - 420, 20), .6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN); t.parallel().tween_property(i, "scale", Vector2.ONE * .5, .6); t.tween_callback(i.queue_free)
 func fly(from: Vector2, what: String, cislo := 0) -> void:
 	if Game.test: return
 	var i := Ui.icon(what if what != "pismeno" else Zlata.model(L.id, cislo), 120); i.position = _to_ui(from) - Vector2(60, 60); _top.add_child(i); var to := Vector2(40, 366) if what == "klic" else Vector2(root.size.x - 420, 20); var t := create_tween(); t.tween_property(i, "scale", Vector2.ONE * 1.5, .25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_property(i, "position", to, .55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN); t.parallel().tween_property(i, "scale", Vector2.ONE * .6, .55); t.tween_callback(i.queue_free)
@@ -280,14 +275,13 @@ func honicka(m: int, rekord: int, novy: bool) -> void:
 func results() -> void:
 	if L.id == "u61": Main.I.album(); return
 	_top.visible = false; var r := Control.new(); Ui.full(r); root.add_child(r); Ui.fade(r, .30); var p := PanelContainer.new(); Ui.center(r, p); var v := Ui.vbox(20); p.add_child(v)
-	var h := Ui.label("Stránka je znovu barevná" if L.id != "u10" else "Oslava může začít", 70, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h); var ls := Ui.hbox(20); v.add_child(ls); var got: Array = Game.save.pismena.get(L.id, [])
-	if L.id == "u10": for k: String in Barvicka.BARVY: ls.add_child(Ui.pastelka(Barvicka.barva(k), Barvicka.mam(k), 190))
-	for i in 3 if L.id != "u10" else 0:
+	var h := Ui.label("Stránka je znovu barevná", 70, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h); var ls := Ui.hbox(20); v.add_child(ls); var got: Array = Game.save.pismena.get(L.id, [])
+	for i in 3:
 		var t := Ui.icon(Zlata.model(L.id, i), 200)
 		if not (float(i) in got or i in got): t.modulate = Color(.25, .2, .3, .3)
 		ls.add_child(t); t.scale = Vector2.ZERO; t.pivot_offset = Vector2(100, 100); var tw := create_tween(); tw.tween_interval(.3 + i * .3); tw.tween_property(t, "scale", Vector2.ONE, .4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); if i in got or float(i) in got: tw.tween_callback(Zvuk.play.bind("kapka", 1.0 + i * .25))
 	var dr := Ui.hbox(12); dr.add_child(Ui.icon("kapka", 84)); dr.add_child(Ui.label("%d" % L.drops_n, 56)); v.add_child(dr)
 	var b := Ui.hbox(24); v.add_child(b); var i := Game.ORDER.find(L.id)
-	var nx := Ui.button("Závěr příběhu", func(): Main.I.ending()) if L.id == "u53" else Ui.button("Další stránka", func(): Main.I.play(Game.ORDER[i + 1])) if i >= 0 and i + 1 < Game.ORDER.size() and (i % 3) < 2 else Ui.button("Závěr kapitoly", func(): Main.I.kapitola(L.world)) if (i % 3 == 2 or L.id == "u10") and L.world < 4 else Ui.button("Zpět do knihy", func(): Main.I.book(L.world))
-	b.add_child(nx); if i % 3 < 2 or L.id == "u10": b.add_child(Ui.button("Kniha", func(): Main.I.book(L.world)))
-	b.add_child(Ui.button("Krámek", func(): Main.I.kramek())); b.add_child(Ui.button("Znovu" if L.id != "u10" or Barvicka.kolik() >= 8 else "Zpět na oslavu", func(): Main.I.play(L.id))); await get_tree().create_timer(.8).timeout; if is_instance_valid(nx): nx.grab_focus()
+	var nx := Ui.button("Závěr příběhu", func(): Main.I.ending()) if L.id == "u53" else Ui.button("Další stránka", func(): Main.I.play(Game.ORDER[i + 1])) if i >= 0 and i + 1 < Game.ORDER.size() and (i % 3) < 2 else Ui.button("Závěr kapitoly", func(): Main.I.kapitola(L.world)) if i % 3 == 2 and L.world < 4 else Ui.button("Zpět do knihy", func(): Main.I.book(L.world))
+	b.add_child(nx); if i % 3 < 2: b.add_child(Ui.button("Kniha", func(): Main.I.book(L.world)))
+	b.add_child(Ui.button("Krámek", func(): Main.I.kramek())); b.add_child(Ui.button("Znovu", func(): Main.I.play(L.id))); await get_tree().create_timer(.8).timeout; if is_instance_valid(nx): nx.grab_focus()
