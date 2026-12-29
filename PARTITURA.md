@@ -232,19 +232,24 @@ Pastelky patří do stojanu na severu, brána k ježibabě a Velké kaňce se ot
 Kaňky se rodí z převržených kalamářů (`kankoviste.gd`), takže nářadí nikdy nedojde. Slabiky všech tří slov prvního světa jsou v lese.
 Místa pro myšáka, permoníka a žábu otevřou až postavy z dalších světů: důvod se vrátit.
 
-## První kroky (u01, stránka před lesem)
-Cesta stoupá jedním směrem, na konci je vidět les. Úvod příběhu (nitky, ruka) se hraje tady. Pořadí lekcí:
+## Výuka v lese: otevírání oblastí
+Samostatná stránka s výukou není. Les se otevírá po oblastech, každá jiným způsobem, a k otevření je vždy potřeba věc, která se právě učí nebo kterou dítě získalo pomocí někomu.
 
-1. chůze, skok přes potůček, podržený skok na vyšší schod, plazení pod kmenem
-2. kaňka zavírá bránu: mávnout štětcem nebo na ni skočit
-3. červená z kalíšku, vybarvit náčrt, houba vynese nahoru
-4. modrá a žlutá, paleta, zelené schody; ve více hráčích se místo palety učí plácnutí
-5. kaňku obarvit, vzít, postavit ke skále a skočit na ni
-6. tlačítko nápovědy
+| Kam | Co brání | Co otevře | Co se tím učí |
+|---|---|---|---|
+| palouk → paseka | trní | slovo ROSA + K = KOSA, kosa trní poseká | chůze, zvednout a donést, skok přes potůček |
+| paseka → louka | vysoký sráz | nakreslená houba, vybarvená červenou | kaňka, namočit štětec, vybarvit, skok na houbu |
+| skála na louce | výška | kaňka obarvená, donesená a postavená jako houba | kaňka jako nářadí |
+| paseka → háj | zamčená branka | klíč, který dá osvobozený zajíc | pomoc postavě má odměnu |
+| háj → výšina | sráz | nakreslené schody, zelená z modré a žluté | podržený skok, nápověda, paleta, ve více hráčích plácnutí |
+| háj → Perníčkova louka | nízký kmen | podlezení | dřep |
+| Perníčkova louka → paseka | závora zevnitř | dojít k ní z druhé strany | zkratka |
+| paseka → jezírko | plot | zajíc plot podhrabe | poslat kamaráda tlačítkem |
+| palouk → zelená pastelka | trní | oranžová kaňka trní spálí | barvy kaněk |
 
-- `veci/lekce.gd`: lekce začne, když je předchozí hotová a někdo je v jejím úseku. Skončí skutečně provedenou věcí, ne časem. Věta se opakuje po 15 s, nejvýš čtyřikrát; nápověda ji zopakuje kdykoli. Kdo věc udělá dřív, než na ni přijde řada, má lekci splněnou.
+- Most k pastelce za slovem KOST a cesta ke stojanu jsou otevřené od paseky.
+- `Game.save.les`: otevřené oblasti a hotové lekce. Příště brány nestojí, houba a schody jsou vybarvené. Kdo les hrál před výukou, má otevřeno všude. Kniha má Les od začátku.
+- `veci/lekce.gd`: běží vždy jen jedna lekce, a to ta, v jejímž kruhu někdo stojí. Skončí skutečně provedenou věcí, ne časem. Věta se opakuje po 15 s, nejvýš čtyřikrát; nápověda ji zopakuje kdykoli. Během lekce mlčí ostatní rady (`napoveda.gd`).
 - `predvadec.gd`: bílá nakreslená postavička předvádí pohyb dokola a nad hlavou má právě mačkané tlačítko.
-- Ve více hráčích lekce počká na opozdilce nejvýš 10 s.
-- `navod.gd`: osm karet Jak se hraje, vybranou kartu přečte Jiskra. Obrázky `ui/obrazky/nav_*.jpg` jsou snímky ze hry (`--volej=zk_nav`).
-- Na první návštěvě paseky Jiskra ukáže kamerou, kde je první pastelka a kam se pastelky dávají.
-- Zkoušky: `--bot=u01`, `--obrazovka=skola` (celá cesta nová hra, První kroky, les).
+- `navod.gd`: osm karet Jak se hraje (přestávka, kniha), vybranou kartu přečte Jiskra. Obrázky `ui/obrazky/nav_*.jpg` jsou snímky ze hry (`--volej=zk_nav`).
+- Zkoušky: `--bot=u10`, `--obrazovka=skola` (nová hra, uložené brány, les od začátku), snímky `--volej=zk_lekce --lekce=drep`, `--volej=zk_kosa`.

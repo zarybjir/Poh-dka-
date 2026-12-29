@@ -13,7 +13,7 @@ const WORLD_NAMES := ["Perníkový les", "Vodníkův mlýn", "Dračí jeskyně",
 const HATS := ["", "cep_papirova", "cep_kvetiny", "cep_muchomurka", "cep_kuchar", "cep_zajic", "cep_namornik", "cep_carodej", "cep_rytir", "cep_ledova", "cep_drak", "cep_koruna", "cep_duha"]
 const HAT_COST := [0, 2, 5, 8, 11, 15, 19, 23, 27, 31, 35, 40, 45]
 var set_ := {"obtiznost": 0, "hudba": .7, "zvuky": .9, "hlas": 1.0, "kvalita": 1, "pomoc_smer": true, "titulky": true, "vibrace": true, "cela_obrazovka": true, "aktualizace": true, "rozlozeni": {}, "ovladac": "", "sc": []}
-var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "stranky": [], "bonusy": [], "zapnuto": [], "honicka": 0, "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "skola": false, "zaver": false, "stripky": [], "preklepy": [], "volni": [], "vek": {}, "studny": [], "kramek": false, "unos": [], "tajna": {}, "mapa": {}, "pastelky": []}
+var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "stranky": [], "bonusy": [], "zapnuto": [], "honicka": 0, "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "les": [], "zaver": false, "stripky": [], "preklepy": [], "volni": [], "vek": {}, "studny": [], "kramek": false, "unos": [], "tajna": {}, "mapa": {}, "pastelky": []}
 ## Stupeň si volí každé dítě zvlášť: -1 = nejmenší … 2 = hrdina. Hádanky a nepřátelé se řídí nejvyšším z nich.
 const STUPNE := ["Nejmenší", "Pohádka", "Dobrodružství", "Hrdina"]
 const STUPNE_OD := ["od 3 let", "od 6 let", "od 8 let", "od 10 let"]

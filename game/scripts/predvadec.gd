@@ -1,13 +1,13 @@
 class_name Predvadec
 extends Node3D
 ## Nakreslená postavička, která pořád dokola ukazuje, jak se něco dělá. Nad hlavou má tlačítko, které se zrovna mačká.
-## kroky: ["jdi", x, z] | ["skok", x, z, výška oblouku] | ["drep", x, z] | ["mavni"] | ["vezmi"] | ["poloz"] | ["ukaz", akce, sekundy] | ["cekej", sekundy]
+## kroky: ["jdi", x, z] | ["skok", x, z, výška oblouku] | ["drep", x, z] | ["mavni"] | ["vezmi", model] | ["poloz"] | ["ukaz", akce, sekundy] | ["cekej", sekundy]
 var L: Level
 var kroky := []
 var od := Vector3.ZERO
 var rig: Rig
 var _kl: Label3D
-var _ka: Rig                  # kaňka, kterou předvádí nesenou
+var _ka: Node3D                  # kaňka, kterou předvádí nesenou
 var _bezi := false
 var _konec := false
 func _init(l: Level, k: Array) -> void: L = l; kroky = k
@@ -45,7 +45,9 @@ func _kolo() -> void:
 			"mavni": _tl("stetec"); rig.play("mavnuti", .45); Zvuk.play("stetec", 1.2, -16); await _t(.7); _tl("")
 			"vezmi":
 				_tl("pouzit"); rig.play("zvedni", .4); await _t(.3); if _ven(): return
-				_ka = Rig.new("kanka"); add_child(_ka); Mats.flash(_ka, Color(Hra.c("r"), .74)); _ka.scale = Vector3.ONE * .95; _ka.position.y = 1.12; rig.pose = "nese"; await _t(.5); _tl("")
+				if q.size() > 1: _ka = Mats.model(q[1], true); add_child(_ka); Mats.tint(_ka, Color("ff7a4d"))
+				else: _ka = Rig.new("kanka"); add_child(_ka); Mats.flash(_ka, Color(Hra.c("r"), .74)); _ka.scale = Vector3.ONE * .95
+				_ka.position.y = 1.12; rig.pose = "nese"; await _t(.5); _tl("")
 			"poloz":
 				_tl("pouzit"); await _t(.25); if _ven() or _ka == null: return
 				var f := Vector3(sin(rig.rotation.y), 0, cos(rig.rotation.y)); var k := _ka; k.create_tween().tween_property(k, "position", f * 1.0, .28); rig.pose = "stoj"; await _t(.6); _tl("")

@@ -1,13 +1,14 @@
 class_name Lekce
 extends Vec
-## Jedna lekce Prvních kroků. Začne, když je na řadě a někdo dojde mezi zac a kon (osa x). Trvá, dokud si dítě věc samo nezkusí.
+## Jedna lekce výuky v lese. Začne, když platí kdyz a někdo je v kruhu kde = [x, z, poloměr]. Trvá, dokud si dítě věc samo nezkusí. Najednou běží jen jedna.
 ## veta = co Jiskra řekne (spolu = věta pro víc hráčů), akce = tlačítka ve štítku dole, tx = slovo ve štítku, kroky = co předvádí nakreslená postavička, je = podmínka splnění, po = předchozí lekce.
 var hotovo := false
 var bezi := false
 var _pv: Predvadec
 var _rek := 0                 # kolikrát už zaznělo, co se má zkusit
 var _rt := 0.0
-func na_rade() -> bool: return not hotovo and on("kdyz") and L.hraci.any(func(h): return not h.dead and h.global_position.x > p.zac and h.global_position.x < p.kon)
+func na_rade() -> bool: return not hotovo and on("kdyz") and L.hraci.any(func(h): return not h.dead and Vector2(h.global_position.x - p.kde[0], h.global_position.z - p.kde[1]).length() < p.kde[2]) and not L.things.any(func(q): return q is Lekce and q != self and q.bezi)
+func setup() -> void: hotovo = L.get_flag(id)
 func tick(dt: float) -> void:
 	if hotovo or not L.ready_ or L.talking or L.finished: return
 	if (bezi or on("kdyz")) and p.je.call(): _splneno(); return

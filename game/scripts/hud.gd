@@ -255,8 +255,7 @@ func _pause_menu() -> void:
 	for c in _pause.get_children(): c.queue_free()
 	Ui.fade(_pause); var p := PanelContainer.new(); Ui.center(_pause, p); var v := Ui.vbox(9); p.add_child(v); var h := Ui.label("Přestávka", 68, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h); var n := Ui.label(L.title, 40, Color(.72, .25, .16)); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(n)
 	var f := Ui.button("Pokračovat", resume); v.add_child(f); v.add_child(Ui.button("Vrátit bedny a jít ke kašně", func(): resume(); L.to_checkpoint(); L.do_kasny()))
-	if L.id == "u01": v.add_child(Ui.button("Přeskočit První kroky", func(): resume(); Game.save.skola = true; Game.store(); Main.I.play("u10")))
-	else: v.add_child(Ui.button("Mapa", func(): _swap(Mapa.new(L, _pause_menu))))
+	v.add_child(Ui.button("Mapa", func(): _swap(Mapa.new(L, _pause_menu))))
 	v.add_child(Ui.button("Hráči", _hraci)); v.add_child(Ui.button("Jak se hraje", func(): _swap(Navod.new(_pause_menu)))); v.add_child(Ui.button("Ovládání", _controls)); v.add_child(Ui.button("Nastavení", func(): _swap(Ui.settings(_pause_menu)))); v.add_child(Ui.button("Zpět do knihy", func(): resume(); Main.I.book(L.world))); f.grab_focus()
 	if Game.mobil and Game.tempo != "": var tm := Ui.label(Game.tempo, 28, Color(.4, .28, .36)); tm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(tm)
 func _swap(c: Control) -> void:

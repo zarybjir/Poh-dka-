@@ -46,7 +46,7 @@ VLNA = [[("vypravec", "zaver_2 zaver_3 s53_3 bn_2 zl_u43 taj_ryma taj_konev ve_0
  [("jiskra", "zatoulal pri_1 pri_2 u12_rozcesti u12_kus1 u12_kus2 u12_kus3 u12_dvere u12_tma stopa_1 tajne_1".split())],
  [("jiskra", ["umi_o"])],      # víc hráčů, rozcestí v 1-2
  [("jiskra", "les_start les_pastelka les_dost les_vse les_brana les_kankoviste les_mrkev les_ostrov les_vyska les_trni les_nora kan_poloz misto_kdo misto_nikdo tabor_2".split())], [("zajic", ["les_zajic"])], [("pernicek", ["bab_2", "pomoc_pernicek"])],      # les osmi pastelek
- [("jiskra", "u01_chuze u01_skok u01_vys u01_drep u01_kanka u01_barva u01_houba u01_houba2 u01_paleta u01_paleta2".split())], [("jiskra", "u01_spolu u01_schody u01_obarvi u01_vezmi u01_postav u01_vyskoc u01_rada u01_konec les_cil misto_posli".split())]]      # les osmi pastelek
+ [("jiskra", "les_chuze les_pismeno les_dones les_skok les_start2 les_cil les_kanka les_barva les_houba les_houba2".split())], [("jiskra", "les_obarvi les_vezmi les_postav les_vyskoc les_klic misto_posli les_vys les_rada les_paleta".split())], [("jiskra", "les_paleta2 les_spolu les_schody les_drep les_zkratka les_zamek les_trni2".split())]]      # les osmi pastelek
 DOTOCENE = {"lo_1", "lo_2", "ji_3"}      # přibyly později, vlastní dávka, aby se neposílalo znovu všechno
 def davky():
     v = {k: [i for i, h in H.items() if h["kdo"] == k and i not in HOTOVE] for k in P}; pozd = [i for i in v["vypravec"] if i in DOTOCENE]; v["vypravec"] = [i for i in v["vypravec"] if i not in DOTOCENE]; D = [[("vypravec", pozd)]]

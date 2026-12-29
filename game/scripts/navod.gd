@@ -1,8 +1,8 @@
 class_name Navod
 extends PanelContainer
-## Jak se hraje: obrázkový přehled toho, co učí První kroky. Vybranou kartu Jiskra přečte.
+## Jak se hraje: obrázkový přehled toho, co učí les. Vybranou kartu Jiskra přečte.
 const KARTY := [["skok", "Skok", "skok"], ["drep", "Plazení", "drep"], ["stetec", "Kaňky", "stetec"], ["barva", "Barvení", "stetec"], ["paleta", "Míchání barev", "paleta"], ["nese", "Kaňka pomáhá", "pouzit"], ["kamarad", "Kamarád pomáhá", "pouzit"], ["rada", "Nápověda", "napoveda"]]
-const VETY := {"skok": "u01_vys", "drep": "u01_drep", "stetec": "u01_kanka", "barva": "u01_houba", "paleta": "u01_paleta2", "nese": "u01_postav", "kamarad": "misto_posli", "rada": "u01_rada"}
+const VETY := {"skok": "les_vys", "drep": "les_drep", "stetec": "les_kanka", "barva": "les_barva", "paleta": "les_paleta2", "nese": "les_postav", "kamarad": "misto_posli", "rada": "les_rada"}
 var _tx: Label
 func _init(zpet: Callable) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; var v := Ui.vbox(12); add_child(v); var h := Ui.label("Jak se hraje", 60, Ui.INK, Ui.title()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h)

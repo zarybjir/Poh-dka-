@@ -117,23 +117,23 @@ static func _dotyk(m: Main) -> void:
 	Game._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST); await cekej.call(.5); over.call("a znovu ji zavře", not t.paused)
 	var k := Kniha.new(); k.start_ = "uvod"; m.swap(k); await cekej.call(1.0); var tk := k._tok; await klep.call(s * .5); await cekej.call(.3); over.call("klepnutí obrátí stránku příběhu", k._tok > tk)
 	t.quit()
-## Zkouška cesty nové hry: --obrazovka=skola. Do lesa se jde přes První kroky, podruhé rovnou, přestávka má tlačítka a přehled jde otevřít i zavřít.
+## Zkouška nové hry: --obrazovka=skola. Les začíná první lekcí, otevřené brány se pamatují, přestávka má přehled Jak se hraje.
 static func _skola(m: Main) -> void:
 	var t := m.get_tree(); var over := func(co: String, ok: bool): print("res://skola ", "OK     " if ok else "CHYBA  ", co)
-	var stoji := func(id: String) -> Level:
+	var stoji := func() -> Level:
 		var od := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - od < 50000:
-			await t.process_frame; for c in m.get_children(): if c is Level and c.id == id and c.ready_ and not m._bezi: return c
+			await t.process_frame; for c in m.get_children(): if c is Level and c.ready_ and not m._bezi: return c
 		return null
-	Game.save.skola = false; Game.save.pastelky = []; Game.save.hotovo.erase("u13"); m.play("u10"); var l: Level = await stoji.call("u01"); over.call("první cesta do lesa vede přes První kroky", l != null)
-	if l == null: t.quit(1); return
-	l._preskoc = true; for i in 600: if l.talking: l._preskoc = true; await t.process_frame
-	over.call("po úvodu běží první lekce a je vidět její tlačítko", l.things.any(func(q): return q is Lekce and q.bezi) and is_instance_valid(l.hud._lk))
-	l.hud.pause(); var tl := l.hud._pause.find_children("*", "Button", true, false).map(func(b): return b.text); over.call("přestávka: %s" % [tl], "Přeskočit První kroky" in tl and "Jak se hraje" in tl and not "Mapa" in tl and "Zpět do knihy" in tl)
-	l.hud._swap(Navod.new(l.hud._pause_menu)); await t.create_timer(.2).timeout; over.call("přehled má osm karet s obrázky", l.hud._pause.find_children("*", "TextureRect", true, false).filter(func(x): return x.texture != null and x.texture.resource_path.contains("nav_")).size() == 8)
-	l.hud.resume(); l.finish(); l = await stoji.call("u10"); over.call("po Prvních krocích následuje les", l != null and Game.save.skola)
-	if l == null: t.quit(1); return
-	m.play("u10"); await t.create_timer(1.0).timeout; l = await stoji.call("u10"); over.call("podruhé se jde rovnou do lesa", l != null); t.quit()
+	var je := func(l: Level, id: String) -> bool: return l.things.any(func(q): return is_instance_valid(q) and q.id == id)
+	Game.save.les = []; Game.save.pastelky = []; Game.save.hotovo.erase("u13"); m.play("u10"); var l: Level = await stoji.call(); over.call("nový les má všechny brány zavřené", je.call(l, "plot") and not l.hb.done and je.call(l, "zamek") and not l.st.done and je.call(l, "plot2") and je.call(l, "br_zkratka"))
+	for i in 900: if l.talking: l._preskoc = true; await t.process_frame
+	over.call("po úvodu běží první lekce a je vidět její tlačítko", l.things.any(func(q): return q is Lekce and q.bezi and q.id == "l_chuze") and is_instance_valid(l.hud._lk))
+	l.hud.pause(); var tl := l.hud._pause.find_children("*", "Button", true, false).map(func(b): return b.text); over.call("přestávka: %s" % [tl], "Jak se hraje" in tl and "Mapa" in tl and "Zpět do knihy" in tl)
+	l.hud._swap(Navod.new(l.hud._pause_menu)); await t.create_timer(.2).timeout; over.call("přehled má osm karet s obrázky", l.hud._pause.find_children("*", "TextureRect", true, false).filter(func(x): return x.texture != null and x.texture.resource_path.contains("nav_")).size() == 8); l.hud.resume()
+	l.set_flag("kosa", true); l.set_flag("houba", true); l.set_flag("l_chuze", true); m.play("u10"); await t.create_timer(1.0).timeout; l = await stoji.call(); over.call("podruhé jsou otevřené brány pryč a další stojí", not je.call(l, "plot") and l.hb.done and not je.call(l, "l_chuze") and je.call(l, "zamek") and je.call(l, "l_skok"))
+	Game.save.les = []; Game.save.pastelky = ["modra"]; m.play("u10"); await t.create_timer(1.0).timeout; l = await stoji.call(); over.call("les rozehraný před výukou je celý otevřený", not je.call(l, "plot") and not je.call(l, "plot2") and not je.call(l, "zamek") and l.st.done)
+	Game.save.les = ["znovu"]; Game.save.pastelky = []; Game.save.hotovo["u13"] = {}; m.play("u10"); await t.create_timer(1.0).timeout; l = await stoji.call(); over.call("les od začátku má brány i lekce zase zavřené", je.call(l, "plot") and je.call(l, "l_chuze")); Game.save.hotovo.erase("u13"); Game.save.les = []; t.quit()
 ## Zkouška ovladačů s vloženými stisky: --obrazovka=ovladace
 static func _ovladace(m: Main) -> void:
 	Vstup.zkusebni = ["joy0", "joy1"]; var t := m.get_tree()

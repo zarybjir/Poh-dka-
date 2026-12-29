@@ -9,7 +9,7 @@ var _bk := Control.new()
 var _busy := false
 var _mode := ""
 var _tok := 0
-static var NAMES := {"u01": "První kroky", "u10": "Les osmi pastelek", "u61": "Tři tečky", "u62": "Velká honička", "u11": "Na kraji lesa", "u12": "Muchomůrková stezka", "u13": "Perníková chaloupka", "u21": "Leknínová tůň", "u22": "Mlýnský náhon", "u23": "Vodníkův dvůr", "u31": "Dračí brána", "u32": "Krystalový sál", "u33": "Škvárkovo hnízdo", "u41": "Zasněžená pláň", "u42": "Klouzavý labyrint", "u43": "Palác krále Rampoucha", "u51": "Zakletá knihovna", "u52": "Věž s hodinami", "u53": "Inkoustový trůn"}
+static var NAMES := {"u10": "Les osmi pastelek", "u61": "Tři tečky", "u62": "Velká honička", "u11": "Na kraji lesa", "u12": "Muchomůrková stezka", "u13": "Perníková chaloupka", "u21": "Leknínová tůň", "u22": "Mlýnský náhon", "u23": "Vodníkův dvůr", "u31": "Dračí brána", "u32": "Krystalový sál", "u33": "Škvárkovo hnízdo", "u41": "Zasněžená pláň", "u42": "Klouzavý labyrint", "u43": "Palác krále Rampoucha", "u51": "Zakletá knihovna", "u52": "Věž s hodinami", "u53": "Inkoustový trůn"}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; add_child(_ui); Ui.full(_root); _root.theme = Ui.theme(); _ui.add_child(_root)
 	var bg := TextureRect.new(); bg.texture = Mats.tex("drevo"); bg.stretch_mode = TextureRect.STRETCH_TILE; Ui.full(bg); bg.modulate = Color(.52, .34, .27); _root.add_child(bg); var g := TextureRect.new(); var gr := GradientTexture2D.new(); var gg := Gradient.new(); gg.set_color(0, Color(1, .85, .6, .30)); gg.set_color(1, Color(.08, .03, .10, .75)); gr.gradient = gg; gr.fill = GradientTexture2D.FILL_RADIAL; gr.fill_from = Vector2(.5, .42); gr.fill_to = Vector2(1.08, .95); g.texture = gr; Ui.full(g); _root.add_child(g)
@@ -57,8 +57,13 @@ func _les(y: float) -> Button:
 		var got: Array = Game.save.pismena.get(id, []); for k in 3: var t := Ui.icon(Zlata.model(id, k), 72); t.position = Vector2(20 + i * 246 + k * 76, 606); t.modulate = Color.WHITE if (k in got or float(k) in got) else Color(.25, .2, .3, .28); b.add_child(t)
 		i += 1
 	b.focus_entered.connect(func(): Zvuk.play("menu_pohyb", 1, -6); Ui.wiggle(b)); b.mouse_entered.connect(b.grab_focus); b.pressed.connect(func(): if not _busy: Zvuk.play("menu_ok"); Main.I.play("u10"))
-	var pk := Ui.button("První kroky", func(): if not _busy: Main.I.play("u01"), 38); pk.position = Vector2(915, y + 728); pk.size = Vector2(374, 90); _bk.add_child(pk)
-	var jh := Ui.button("Jak se hraje", navod, 38); jh.position = Vector2(1306, y + 728); jh.size = Vector2(374, 90); _bk.add_child(jh); return b
+	var ma: bool = Barvicka.kolik() > 0 or not Game.save.les.is_empty()      # les už je rozehraný
+	if ma: var pk := Ui.button("Les od začátku", _les_znovu, 38); pk.position = Vector2(915, y + 728); pk.size = Vector2(374, 90); _bk.add_child(pk)
+	var jh := Ui.button("Jak se hraje", navod, 38); jh.position = Vector2(1306 if ma else 1110, y + 728); jh.size = Vector2(374, 90); _bk.add_child(jh); return b
+## Pastelky se vrátí do lesa a brány se zavřou. Slabiky, stránky, kapky a vysvobozené postavy zůstanou.
+func _les_znovu() -> void:
+	_clear(); _mode = "album"; var c := CenterContainer.new(); c.size = _bk.size; _bk.add_child(c); var p := PanelContainer.new(); c.add_child(p); var v := Ui.vbox(20); p.add_child(v); v.add_child(Ui.label("Pastelky se vrátí do lesa a výuka začne znovu.", 46))
+	v.add_child(Ui.button("Nechat les, jak je", page)); v.add_child(Ui.button("Začít les od začátku", func(): Game.save.pastelky = []; Game.save.les = ["znovu"]; Game.store(); Main.I.play("u10"))); Ui.focus_first(p)
 func navod() -> void:
 	_clear(); _mode = "album"; var c := CenterContainer.new(); c.size = _bk.size; _bk.add_child(c); var n := Navod.new(page); c.add_child(n); Ui.focus_first(n)
 func turn(d: int) -> void:
