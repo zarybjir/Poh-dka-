@@ -7,14 +7,13 @@ uniform float hlad = 0.0;
 uniform vec3 svetlo = vec3(0.5);
 uniform float plav = 0.0;
 uniform float rozkmit = 0.0;
-uniform bool placata = false;
 uniform float dohled = 2.6; // hloubka, ve které obrys slábne na třetinu
 varying float hl;
 varying float pohl;
 varying vec2 xz;
 void vertex() {
 	vec3 v = VERTEX;
-	if (rozkmit > 0.0) { float t = v.z + 0.5, o = rozkmit * (0.08 + t * t) * sin(plav - t * 5.2); if (placata) v.y += o; else v.x += o; }
+	if (rozkmit > 0.0) { float t = v.z + 0.5, o = rozkmit * (0.08 + t * t) * sin(plav - t * 5.2); v.x += o; }
 	vec3 w = (MODEL_MATRIX * vec4(v, 1.0)).xyz, c = INV_VIEW_MATRIX[3].xyz;
 	hl = max(hlad - w.y, 0.0);
 	w.y = hlad - hl * 0.75; // lom zdvihne dno

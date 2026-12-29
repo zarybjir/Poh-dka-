@@ -259,7 +259,7 @@ class Boj extends RefCounted:
 			T = lerpf(T, D, minf(12.0 * dt, 1.0))
 		if i.nav > 0.0 and not i.volno:
 			var ucin := clampf(1.0 - T / maxf(D * 1.05, 0.05), 0.0, 1.0)
-			L = maxf(L - float(Vybava.navijak().v) * float(i.nav) * (0.35 + 0.65 * ucin) * (1.0 + L / 110.0) * dt * (1.0 if T < D * 0.98 else 0.12), 1.4)
+			L = maxf(L - float(Vybava.navijak().v) * float(i.nav) * (0.35 + 0.65 * ucin) * (1.0 + L / 60.0) * dt * (1.0 if T < D * 0.98 else 0.12), 1.4)
 		nejdal = maxf(nejdal, L)
 		if L > float(Vybava.navijak().m):
 			udalosti.append("dosel")
@@ -359,6 +359,7 @@ class Boj extends RefCounted:
 		var a := (c * F - od * T) * 9.81 / m
 		var c2 := F0 * 9.81 / m / (vm * vm)
 		v += a * dt
+		if od.y < -0.6: c2 *= lerpf(0.16, 1.0, stam) # unavená ryba tažená vzhůru klade menší odpor
 		v -= v * minf(v.length() * c2 * dt, 0.9)
 		p += v * dt
 		p.y = clampf(p.y, hlad - maxf(hloub - 0.25, 0.3), hlad - 0.12)
@@ -371,6 +372,7 @@ class Boj extends RefCounted:
 		var vydrz := 15.0 * float(d.vyt) * pow(float(r.kg), 0.36)
 		if prace > 0.12: stam -= dt / vydrz * (0.25 + 1.1 * prace) * (1.0 + 0.45 * clampf(tlak, 0.0, 1.0)) * (1.25 if faze in ["vypad", "tah"] else 1.0)
 		else: stam += dt * 0.022
+		if hloub > 50.0 and v.y > 0.1: stam -= v.y * dt / 110.0 # změna tlaku rybu z hloubky unaví
 		stam = clampf(stam, 0.0, 1.0)
 		if tlak > 0.4 and T > 0.25 * F0 and rl.randf() < dt * 0.5: strana = -strana
 		# úkryt u dna

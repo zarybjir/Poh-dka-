@@ -51,6 +51,7 @@ var _drz := {}
 var _prechod := 0.0
 var _trh := 0.0
 var _ruce_ryba: Node3D
+var _celovka: SpotLight3D
 var _okoli_t := 0.0
 var okoli: Array = []   # hejna pod člunem pro echolot
 var pod := {}           # hloubka, dno a jméno vody pod člunem
@@ -75,6 +76,16 @@ func setup(s: Sim) -> void:
 	clun = Clun.new()
 	add_child(clun)
 	clun.setup(s, dno)
+	_celovka = SpotLight3D.new() # v noci si rybář svítí na ruce, člun a rybu
+	_celovka.light_color = Color(1.0, 0.90, 0.74)
+	_celovka.light_energy = 2.6 / maxf(w.base_exposure, 0.3)
+	_celovka.spot_range = 16.0
+	_celovka.spot_attenuation = 1.1
+	_celovka.spot_angle = 48.0
+	_celovka.spot_angle_attenuation = 0.8
+	_celovka.shadow_enabled = false
+	_celovka.visible = false
+	add_child(_celovka)
 	udice = Udice.new()
 	add_child(udice)
 	udice.setup(w)
@@ -115,7 +126,6 @@ static func material_ryby(id: String, world: World) -> ShaderMaterial:
 	if ResourceLoader.exists(t): m.set_shader_parameter("t_a", load(t))
 	if ResourceLoader.exists(t.replace(".webp", "_n.webp")): m.set_shader_parameter("t_n", load(t.replace(".webp", "_n.webp")))
 	m.set_shader_parameter("roughness", 0.30)
-	m.set_shader_parameter("placata", id in ["platys", "platys_letni", "halibut"])
 	if world: world.register(m)
 	return m
 
@@ -217,6 +227,7 @@ func vystup() -> void:
 	if not is_inside_tree(): return
 	_uklid()
 	active = false
+	_celovka.visible = false
 	stav = ""
 	udice.visible = false
 	clun.skryt()
@@ -862,6 +873,8 @@ func render(dt: float) -> void:
 	cam.near = 0.05
 	cam.fov = _fov
 	cam.global_transform = Transform3D(b, oci)
+	_celovka.visible = w.moon or w.sun_dir.y < 0.05
+	_celovka.global_transform = Transform3D(b * Basis(Vector3.RIGHT, -0.12), oci + Vector3(0, 0.14, 0))
 	_prut_v_ruce(dt, oci, smer_y, cb)
 	_ryba_obraz(dt, oci, smer_y)
 	hud.obnov(dt)
@@ -1006,6 +1019,8 @@ func _ryba_obraz(dt: float, oci: Vector3, sy: float) -> void:
 		_rm.visible = nad or h < 3.2
 		var up_v := Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT
 		var bb := Basis.looking_at(dir, up_v)
+		var ok := _oko(ryba.druh)
+		if ok != 0.0 and not nad: bb = bb * Basis(Vector3.BACK, ok * PI * 0.5) # platýs plave naležato okem vzhůru
 		if nad: bb = bb * Basis(Vector3.FORWARD, sin(boj.skok * 9.0) * 0.9)
 		elif boj.stam < 0.2 and h < 0.7: bb = bb * Basis(Vector3.FORWARD, 1.1) # unavená ryba se u hladiny převrací na bok
 		_rm.global_transform = Transform3D(bb.scaled(Vector3.ONE * cm), pos)
@@ -1020,13 +1035,19 @@ func _ryba_obraz(dt: float, oci: Vector3, sy: float) -> void:
 		var velka := cm > 1.25
 		var at := oci + yb * Vector3(0.0, -0.22 - 0.05 * cm, -(0.48 + 0.42 * cm))
 		var nat := sin(_t * 0.7) * 0.18
-		var bb := yb * Basis(Vector3.UP, PI * 0.5 + nat) * Basis(Vector3.RIGHT, 0.10) * Basis(Vector3.FORWARD, 0.18 * sin(_t * 0.5))
+		var bb := yb * Basis(Vector3.UP, PI * (-0.5 if _oko(ryba.druh) > 0.0 else 0.5) + nat) * Basis(Vector3.RIGHT, 0.10) * Basis(Vector3.FORWARD, 0.18 * sin(_t * 0.5))
 		if velka:
-			# velká ryba zůstává ve vodě u boku člunu
-			var q := clun.global_position + yb * Vector3(0.1, 0, -1.35 - cm * 0.16)
-			at = Vector3(q.x, clun.hlad + 0.02 * cm + sin(_t * 1.3) * 0.02, q.z)
-			bb = yb * Basis(Vector3.UP, PI * 0.5 + 0.06 * sin(_t * 0.4)) * Basis(Vector3.FORWARD, -0.75)
-			sklon = lerpf(sklon, -0.72 + 0.10 * minf(cm, 3.0), 1.0 - exp(-dt * 3.0))
+			# velká ryba zůstává ve vodě u boku člunu, na opačné straně než zakotvený letoun
+			var st := -1.0
+			var kl := clun.global_transform.affine_inverse() * a.global_position
+			if kl.length() < 15.0 and kl.x < 0.0: st = 1.0
+			var cy := Basis(Vector3.UP, -clun.kurz)
+			var q := clun.global_position + cy * Vector3(st * (1.18 + 0.08 * cm), 0, -0.35)
+			at = Vector3(q.x, clun.hlad + 0.03 * cm + sin(_t * 1.3) * 0.02, q.z)
+			bb = cy * Basis(Vector3.UP, 0.05 * sin(_t * 0.4)) * (Basis(Vector3.BACK, _oko(ryba.druh) * PI * 0.5) if _oko(ryba.druh) != 0.0 else Basis(Vector3.FORWARD, st * 0.95))
+			var kk := 1.0 - exp(-dt * 3.0)
+			yaw = lerp_angle(yaw, clun.kurz + st * 1.12 + 0.26, kk) # kartička úlovku je vpravo, ryba vlevo
+			sklon = lerpf(sklon, -0.60, kk)
 		else: sklon = lerpf(sklon, 0.03, 1.0 - exp(-dt * 3.0)) # konce rukávů zůstanou pod okrajem obrazu
 		_rm.visible = true
 		_rm.global_transform = Transform3D(bb.scaled(Vector3.ONE * cm), at)
@@ -1036,6 +1057,9 @@ func _ryba_obraz(dt: float, oci: Vector3, sy: float) -> void:
 			_ruce_ryba.global_transform = Transform3D(yb, at)
 		return
 	_rm.visible = false
+
+## Která strana platýse nese oči: 1 pravá, -1 levá, 0 běžná ryba
+static func _oko(d: String) -> float: return {"platys": 1.0, "halibut": 1.0, "platys_letni": -1.0}.get(d, 0.0)
 
 var _q0 := 0.0
 func _pod_ryba(on: bool) -> void:
@@ -1047,7 +1071,6 @@ func _pod_ryba(on: bool) -> void:
 		if not _rm.has_meta("pod"):
 			var q := _pod.duplicate() as ShaderMaterial
 			q.set_shader_parameter("t_a", m.get_shader_parameter("t_a"))
-			q.set_shader_parameter("placata", m.get_shader_parameter("placata"))
 			q.set_shader_parameter("svetlo", w.sun_col * 0.25 * maxf(w.sun_dir.y, 0.1) + w.amb * 0.9)
 			_rm.set_meta("pod", q)
 		var u: ShaderMaterial = _rm.get_meta("pod")

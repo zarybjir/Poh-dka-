@@ -296,7 +296,7 @@ static func _druh(info: VBoxContainer, id: String, mam: bool) -> void:
 		t.custom_minimum_size = Vector2(928, 380)
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		if not mam: t.modulate = Color(0.0, 0.0, 0.0, 0.85)
+		t.material = null if mam else _silueta()
 		info.add_child(t)
 	_text(info, d.n if mam else "Neulovený druh", 54, Style.INK, 600)
 	var kde: Array[String] = []
@@ -350,3 +350,13 @@ static func ukoly(m: Menu) -> void:
 			_text(info, q.t, 32, Style.INK, 400)
 			if mam: _text(info, "Uloveno: %s" % Ryby.kg_text(Vybava.st().legendy[q.id].kg), 30, Style.GRN))
 	m._hint(["back", "Zpět"])
+
+static var _sil: ShaderMaterial
+## Neulovený druh: jen obrys, světlejší než pozadí panelu
+static func _silueta() -> ShaderMaterial:
+	if _sil == null:
+		var sh := Shader.new()
+		sh.code = "shader_type canvas_item;\nvoid fragment() { COLOR = vec4(0.20, 0.235, 0.27, texture(TEXTURE, UV).a); }"
+		_sil = ShaderMaterial.new()
+		_sil.shader = sh
+	return _sil

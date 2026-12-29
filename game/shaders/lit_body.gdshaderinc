@@ -48,13 +48,11 @@ void ohni(inout vec3 v, inout vec3 n) {
 uniform float plav = 0.0;    // fáze
 uniform float rozkmit = 0.0; // výchylka ocasu vůči délce
 uniform float prohnuti = 0.0; // stálé prohnutí do strany
-uniform bool placata = false; // platýsi se vlní shora dolů
 void ohni(inout vec3 v, inout vec3 n) {
 	float t = v.z + 0.5, a = rozkmit * (0.08 + t * t);
 	float o = a * sin(plav - t * 5.2) + prohnuti * (t - 0.4) * (t - 0.4);
 	float k = a * -5.2 * cos(plav - t * 5.2) + rozkmit * 2.0 * t * sin(plav - t * 5.2) + 2.0 * prohnuti * (t - 0.4);
-	if (placata) { v.y += o; n = normalize(n - vec3(0.0, 0.0, k * n.y)); }
-	else { v.x += o; n = normalize(n - vec3(0.0, 0.0, k * n.x)); }
+	v.x += o; n = normalize(n - vec3(0.0, 0.0, k * n.x));
 }
 #endif
 void vertex() {
