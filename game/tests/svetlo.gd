@@ -1,5 +1,6 @@
 extends Node3D
 ## Snímky světla a vln: --region= --weather= --slunce= --noc --mista=x,z,výška,yaw,pitch;... --out= --tag=
+## --sled=N uloží N snímků po 1/30 s, --mer změří čas vykreslení
 ## Místo „ulice“ najde nejdelší volnou ulici, „voda“ první vodu ze seznamu.
 func _ready() -> void:
 	var a: Dictionary = Game.args
@@ -14,7 +15,7 @@ func _ready() -> void:
 	print("expozice ", w.base_exposure)
 	var cam := Camera3D.new()
 	cam.far = 70000.0
-	cam.fov = 62.0
+	cam.fov = float(a.get("fov", "62"))
 	add_child(cam)
 	cam.make_current()
 	var n := 0
@@ -51,5 +52,20 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s%s_%d.png" % [a.get("out", "/tmp"), a.get("tag", ""), id, n])
 		print("snímek ", n, " ", Time.get_ticks_msec())
+		if a.has("sled"):
+			# po sobě jdoucí snímky: kolik bodů mezi nimi bliká
+			for i in int(a.sled):
+				w.update(p, 1.0 / 30.0)
+				w.wtime += 1.0 / 30.0
+				await RenderingServer.frame_post_draw
+				await RenderingServer.frame_post_draw
+				var im := get_viewport().get_texture().get_image()
+				im.save_png("%s/%ssled%d_%02d.png" % [a.get("out", "/tmp"), a.get("tag", ""), n, i])
+		if a.has("mer"):
+			var t0 := 0
+			for i in 9:
+				if i == 1: t0 = Time.get_ticks_usec()
+				await RenderingServer.frame_post_draw
+			print("snímek ", n, " trvá ", (Time.get_ticks_usec() - t0) / 8000.0, " ms")
 		n += 1
 	get_tree().quit()

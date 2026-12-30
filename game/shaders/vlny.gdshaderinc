@@ -35,7 +35,9 @@ vec4 vl_plocha(vec2 p, float m, float bod) {
 	float vse = 0.0;
 	for (int i = 0; i < 10; i++) {
 		vec4 q = vl_k[i];
-		float kk = length(q.xy), f = smoothstep(1.2 * bod, 4.0 * bod, TAU / kk), th = dot(q.xy, p) - q.z * wtime;
+		float kk = length(q.xy), f = smoothstep(1.2 * bod, 4.0 * bod, TAU / kk);
+		if (f <= 0.0) { o.w += q.w * kk; continue; } // menší než bod obrazu
+		float th = dot(q.xy, p) - q.z * wtime;
 		float e = exp(VL_S * (sin(th) - 1.0)) * q.w;
 		o.xy += q.xy * (e * VL_S * cos(th) * f);
 		o.z += (e - VL_POSUN * q.w) * f;

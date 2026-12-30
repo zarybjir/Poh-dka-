@@ -46,7 +46,9 @@ vec4 mirror(vec3 p, vec3 r, float dist) {
 			float a = 0.45 + 0.55 * hash12(floor(s.xz / 40.0));
 			vec3 c = vec3(0.20, 0.19, 0.18) * a * (sky_amb * 0.8 + gi_sun * 1.6);
 			if (noc > 0.0) {
-				c += (vec3(1.0, 0.74, 0.45) * 0.10 * a + street_light(s.xz) * 0.10 * exp(-max(s.y - 4.0, 0.0) / 20.0)) * noc * svit; // rozsvícená okna v průměru
+				// paprsek mířící dolů dopadá na střechy, ty nesvítí; zblízka se zrcadlí jednotlivá okna, z dálky jejich průměr
+				float okno = mix(step(0.74, h13(ivec3(floor(s / vec3(3.4, 3.7, 3.4))))) * 3.8, 1.0, smoothstep(120.0, 500.0, dist));
+				c += (vec3(1.0, 0.70, 0.38) * 0.055 * a * okno * clamp(1.0 + r.y * 2.6, 0.0, 1.0) + street_light(s.xz) * 0.10 * exp(-max(s.y - 4.0, 0.0) / 20.0)) * noc * svit; // rozsvícená okna v průměru
 			}
 			return vec4(c, 1.0 - 0.75 * smoothstep(150.0, 700.0, t)); // vzdálené domy splývají s oblohou, takže hrana odrazu není ostrá
 		}
@@ -155,14 +157,14 @@ Vysledek fasada(vec3 wp, vec3 n, vec3 V, float dist, float u, vec2 wall, Dum d) 
 	uint hh1 = h3(id);
 	float r1 = float(hh1 & 1023u) / 1023.0, r2 = float((hh1 >> 10u) & 1023u) / 1023.0, r3 = float((hh1 >> 20u) & 1023u) / 1023.0;
 	float fr = h13(ivec3(id.y, d.seed, 77)); // celá podlaží kanceláří svítí nebo jsou zhasnutá
-	bool office = d.H > 45.0 && (L < 7 || L == 12 || L > 18 && L < 21);
+	bool sklo = L < 7 || L == 12 || L > 18 && L < 21, office = d.H > 45.0 && sklo;
 	// Teplota kancelářského osvětlení patří domu, obsazenost jednotlivým patrům.
 	float building = h13(ivec3(d.seed, 39, 11));
 	float want = clamp(d.lit * mix(0.55, 1.3, vecer) * mix(0.78, 1.24, building), 0.0, 1.0);
 	float p = office ? mix(want, fr < want * 0.8 ? 0.93 : 0.10, 0.72) : want;
 	if (ground) p = d.grd == 24 || d.grd == 28 ? 0.92 : 0.7;
 	float on = r1 < p ? 1.0 : 0.0;
-	vec3 office_col = mix(vec3(1.0, 0.76, 0.48), vec3(0.62, 0.85, 1.0), smoothstep(0.12, 0.76, building));
+	vec3 office_col = mix(vec3(1.0, 0.70, 0.38), vec3(0.52, 0.80, 1.0), smoothstep(0.20, 0.85, building));
 	vec3 lc = office ? mix(office_col, lamp_col(r2), 0.17) : lamp_col(r2);
 	float pw = 0.16 + 1.35 * r3 * r3 * r3 + 0.3 * r3;
 	vec3 win = vec3(0.0);
@@ -179,13 +181,14 @@ Vysledek fasada(vec3 wp, vec3 n, vec3 V, float dist, float u, vec2 wall, Dum d) 
 	float cover = mix(0.45, 1.0, A.a); // žaluzie a závěsy světlo tlumí
 	vec3 lcm = office ? office_col : vec3(0.98, 0.72, 0.44);
 	// V dálce vyhladit blikání jednotlivých pater, zachovat rozdíly mezi věžemi.
-	float far_view = smoothstep(1.3, 4.0, max(fw.x, fw.y));
+	// Při šikmém pohledu splynou jen místnosti vedle sebe, patra se rozliší dál: tmavá a svítící se střídají.
+	float far_view = smoothstep(1.3, 4.0, max(fw.y, fw.x * 0.12)), far_x = smoothstep(1.3, 4.0, fw.x);
 	float occupancy = mix(p, (office && !ground) ? 0.072 + 0.758 * want : p, far_view);
 	float block = h13(ivec3(id.x >> 1, id.y >> 1, d.seed));
-	float lit_group = mix(block < p ? 1.0 : 0.0, occupancy, 0.45 + 0.55 * far_view);
+	float lit_group = mix(block < p ? 1.0 : 0.0, occupancy, 0.45 + 0.55 * max(far_view, far_x));
 	// Mipmap už obsahuje podíl skla. Druhý práh by vzdálená malá okna zhasl.
 	float lit_glass = mix(glass * cover, A.a * 0.88, blur);
-	r.emi += lit_glass * win * mix(lc * in_, lcm * lit_group * 0.71, blur) * noc * svit * (ground ? 1.8 : (office ? 0.80 : 1.45));
+	r.emi += lit_glass * win * mix(lc * in_, lcm * lit_group * (sklo ? 0.55 : 0.71), blur) * noc * svit * (ground ? 1.8 : (sklo ? 0.60 : 1.45 * mix(1.0, 0.38, blur * smoothstep(0.45, 0.85, A.a))));
 	// ve dne je do místností vidět jen slabě
 	r.emi += glass * win * (sky_amb * 0.10 + 0.01) * (1.0 - noc) * mix(0.7 + r1 * 0.6, 1.0, blur) * r.ao;
 	// sklo zrcadlí oblohu a okolní domy
@@ -219,7 +222,7 @@ Vysledek fasada(vec3 wp, vec3 n, vec3 V, float dist, float u, vec2 wall, Dum d) 
 		if (q < 0.42 && !office || q < 0.24) {
 			float top = smoothstep(d.H * 0.80, d.H, h);
 			vec3 fc = q < 0.10 ? vec3(1.0, 0.80, 0.55) : (q < 0.17 ? vec3(0.55, 0.75, 1.0) : (q < 0.20 ? vec3(1.0, 0.42, 0.62) : vec3(1.0, 0.92, 0.80)));
-			Eg += fc * top * (0.6 + 1.7 * (1.0 - top)) * noc * svit * 0.42;
+			Eg += fc * top * (0.6 + 1.7 * (1.0 - top)) * noc * svit * (office ? 0.14 : 0.42);
 			r.emi += fc * top * top * (0.005 + 0.012 * glass) * noc * svit;
 		}
 	}

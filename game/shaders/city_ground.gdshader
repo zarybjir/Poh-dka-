@@ -104,11 +104,14 @@ vec3 sloupce(vec2 p, float wl, vec3 v, vec2 sl, float sig, out float kryti) {
 	vec3 o = vec3(0.0);
 	float c0 = podil(sp - th * 0.5, sig), cm = c0, em = 0.0, krok = 9.0;
 	t += 4.0;
-	for (int i = 0; i < 13; i++) {
+	int kroku = quality > 1 ? 13 : 9;
+	for (int i = 0; i < kroku; i++) {
 		vec2 x = p + d * t;
 		if (max(abs(x.x), abs(x.y)) > NEAR_SIZE * 0.5) break;
 		float H = textureLod(t_top, x / NEAR_SIZE + 0.5, 0.0).r * 1000.0 - 20.0 - wl;
 		vec3 ul = street_light(x), L = vec3(0.0);
+		// šířku odrazu určuje i příčný sklon vlnek; kde přesáhne políčko s lampou nebo dům, platí průměr
+		float sir = 1.3 + t * (0.0022 + 1.1 * sig * sin(th)), prum = smoothstep(10.0, 30.0, sir);
 		// ulice a nábřeží: světlý pruh u země
 		float e = atan(max(min(H, 11.0), 5.0), t);
 		if (e > em) { float c = podil((e - th) * 0.5 + sp, sig); L += ul * 0.75 * (c - cm); cm = c; em = e; }
@@ -118,22 +121,22 @@ vec3 sloupce(vec2 p, float wl, vec3 v, vec2 sl, float sig, out float kryti) {
 			if (e > em) {
 				vec2 bl = floor(x / 42.0);
 				float q = hash12(bl), q2 = hash12(bl + 71.0);
-				vec3 barva = mix(vec3(1.0, 0.60, 0.27), vec3(0.55, 0.80, 1.0), smoothstep(0.50, 0.80, q));
+				vec3 barva = mix(vec3(1.0, 0.60, 0.27), vec3(0.55, 0.80, 1.0), mix(smoothstep(0.50, 0.80, q), 0.12, prum));
 				float c = podil((e - th) * 0.5 + sp, sig);
-				L += barva * svit * (0.05 + 0.55 * q2 * q2 * q2) * mix(0.6, 1.5, smoothstep(40.0, 170.0, H)) * (c - cm);
+				L += barva * svit * mix(0.05 + 0.55 * q2 * q2 * q2, 0.19, prum) * mix(0.6, 1.5, smoothstep(40.0, 170.0, H)) * (c - cm);
 				cm = c; em = e;
 			}
 		}
 		// jednotlivé lampy na břehu: úzké sloupce
 		if (i < 5) {
 			vec2 bu = floor(x / 26.0), h = hash22(bu + 13.0);
-			float r = hash12(bu + 5.0), sir = 1.3 + 0.0022 * t;
+			float r = hash12(bu + 5.0);
 			float bok = dot((bu + 0.2 + 0.6 * h) * 26.0 - p, b) / sir, s = ((8.0 / t - th) * 0.5 + sp) / sig;
 			vec3 lamp = r > 0.965 ? vec3(0.35, 1.0, 0.62) : (r > 0.72 ? vec3(0.75, 0.88, 1.0) : vec3(1.0, 0.62, 0.28));
-			L += lamp * svit * step(0.42, r) * exp(-bok * bok - 0.5 * s * s) * 26.0 / (sir * sig * t) * smoothstep(0.02, 0.4, ul.g);
+			L += mix(lamp * step(0.42, r) * exp(-bok * bok) * 26.0 / sir, vec3(1.0, 0.64, 0.32), prum) * svit * exp(-0.5 * s * s) / (sig * t) * smoothstep(0.02, 0.4, ul.g);
 		}
 		o += L * exp(-t / 14000.0);
-		t += krok; krok *= 1.45;
+		t += krok; krok *= quality > 1 ? 1.45 : 1.75;
 	}
 	kryti = clamp((cm - c0) / max(1.0 - c0, 0.02), 0.0, 1.0);
 	o *= 3.6 * (0.02 + 0.98 * pow(1.0 - sin(th * 0.5 + 0.02), 5.0));
@@ -194,8 +197,8 @@ void fragment() {
 		bool tma_noc = noc > 0.5 && vecer < 0.5;
 		if (tma_noc && w > 0.0) {
 			float kr;
-			float sig = sqrt(0.0022 + 0.0042 * (1.0 - f1) * wind + 0.0010 * wind * gust + pow(min(vg.w * 0.4, 0.2), 2.0));
-			lesk = sloupce(p, wl, view_w, wv * 0.7 + vg.xy, sig * mix(0.6, 1.0, calm), kr) * w;
+			float sig = sqrt(0.0022 + 0.0042 * (1.0 - f1) * wind + 0.0010 * wind * gust + 0.010 * vl_bourka + pow(min(vg.w * 0.4, 0.2), 2.0));
+			lesk = sloupce(p, wl, view_w, wv * 0.7 + vg.xy * mix(1.0, 0.55, vl_bourka), sig * mix(0.6, 1.0, calm), kr) * w;
 			refl = vec4(sky_amb * 0.2, kr);
 		} else if (quality > 0 && w > 0.0) {
 			// rovnoměrný rozptyl: sousední body i po sobě jdoucí snímky se doplňují, takže odraz nezrní
