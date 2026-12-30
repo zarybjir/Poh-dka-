@@ -12,7 +12,7 @@ var gone := false
 func _ready() -> void: rig = Rig.new("velka_kanka"); add_child(rig); _srovnej(); boss.L.burst(global_position + Vector3.UP, Color("4a3b86"), 20)
 func _srovnej() -> void:
 	var v := boss.global_position - boss.c; var y := v.y; v.y = 0; if v.length() < 3.0: v = v.normalized() * 3.0 if v.length() > .1 else Vector3(3, 0, 0)
-	global_position = boss.c + v.rotated(Vector3.UP, TAU / 3.0 * kolikata) + Vector3.UP * y; rig.rotation.y = boss.rig.rotation.y + TAU / 3.0 * kolikata; rig.pose = boss.rig.pose
+	global_position = boss.clampa(boss.c + v.rotated(Vector3.UP, TAU / 3.0 * kolikata), 1.6) + Vector3.UP * y; rig.rotation.y = boss.rig.rotation.y + TAU / 3.0 * kolikata; rig.pose = boss.rig.pose
 func _physics_process(_dt: float) -> void:
 	if dead or not is_instance_valid(boss) or boss.dead: return
 	_srovnej(); var h := boss.L.hrac(global_position); var d := h.global_position - global_position

@@ -2029,7 +2029,11 @@
  },
  "zajic_6": {
   "kdo": "zajic",
-  "text": "Tuhle mrkev dám ježibabě k narozeninám. Půjdeme tam spolu!"
+  "text": "Tuhle mrkev dám ježibabě k narozeninám. Kousek půjdeme spolu!"
+ },
+ "zajic_napred": {
+  "kdo": "zajic",
+  "text": "Já běžím napřed. Ježibaba má tu mrkev slíbenou!"
  },
  "host_5": {
   "kdo": "pernicek",

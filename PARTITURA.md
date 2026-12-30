@@ -229,7 +229,9 @@ Ježibaba má narozeniny a zve celý les. Děti jdou jednou cestou za Kaňkalem 
 | 1-3 brána | perníčci s dárkem | za branou něco dupe | ježibaba, Velká kaňka |
 
 - Závěr 1-3: ježibaba jde s dětmi na palouk, dort má šest svíček. Zapálí se mávnutím nebo dotykem, setmí se, začne ohňostroj a otevře se cíl. Na oslavě jezdí kolotoč a vláček.
-- Host je `veci/host.gd`: `dela` (skace, mava, stoji, zkousi, diriguje, tanci, spi), `rec` a `dik` = věty před a po, `kdyz` = příznak vyřešení, `cesta` = kudy odejde, `dal` = co dělá u další překážky, `kdy` = od kdy tam je, `az` = od kdy mluví, `usek` = číslo překážky. V `cesta` může být bod, funkce (místo se zjistí až při běhu, třeba plovoucí bedna) nebo příznak společných dveří, u kterých host počká. `na()` přesune hosta dál, když ho scéna potřebuje jinde.
+- Host je `veci/host.gd`: `dela` (skace, mava, stoji, zkousi, diriguje, tanci, spi), `rec` a `dik` = věty před a po, `kdyz` = příznak vyřešení, `cesta` = kudy odejde, `dal` = co dělá u další překážky, `kdy` = od kdy tam je, `az` = od kdy mluví, `usek` = číslo překážky. V `cesta` může být bod, funkce (místo se zjistí až při běhu, třeba plovoucí bedna) nebo příznak společných dveří, u kterých host počká. `na()` přesune hosta dál, když ho scéna potřebuje jinde. Skok v cestě = čtvrtý prvek bodu. Na konci cesty host čeká a zmizí, až není v záběru; `zustane` + `pak` + `poloz` = zůstane, tančí a odloží dárek. Kolem hosta se krajina sama načrtne, nikdo nechodí po prázdném papíru.
+- Perníčci s dárkem dojdou z 1-1 až k dortu v 1-3 a dárek tam položí. Zajíc jde s dětmi po sovu v 1-2 a pak běží napřed s nimi (`odchod()` v úrovni).
+- Průvodce (`pruvodce.gd`): rozdělaný skok vždy doletí, u hráče uhne stranou, před očima nemizí
 - Tajná místa jsou odbočky, k postupu nejsou potřeba. 1-1: zahrádka za chalupou, ostrůvek, zajícova spíž (nora). 1-2: skrýš za dveřmi nakreslenými na skále, zahrádka za studánkou. 1-3: sklep pod chaloupkou (nora).
 - Zkoušky: `--uroven=u13 --sceny=1 --volej=_svicky --serie=5 --krok=2 --priznaky=bab,dl,jezi,boss,volna` (ohňostroj), `--bot=u12 --snimky=složka --krok=5` (celý průchod po snímcích).
 

@@ -28,7 +28,7 @@ func build() -> void:
 	b1 = dej(Bedna, 46.5, .5, {}); dej(Deska, 50.5, .5, {"id": "d1", "jen_bedna": true}); dej(Brana, 53.5, .5, {"kdyz": "d1"})
 	dej(Kasna, 60.5, 2.8, {}); dej(Kasna, 36, 3.0, {"dosah": 3.6})
 	mrkev = dej(Nosit, 66.5, -27.5, {"model": "mrkev"}); zajic = dej(Npc, 58, -26.5, {"model": "zajic", "vyska": .9, "chce": "mrkev", "reci": ["zajic_1", "zajic_2"], "prines": _mrkev, "nitky": 3, "dokresli": "u11", "dil": ["dar_kapsa"], "pozdeji": ["dar_mrkev"], "po_kresbe": _do_kapsy, "po": ["zajic_5", "zajic_6"], "da": "klic", "jde": "jde_zajic", "id": "zajic", "stripek": "u11"}); dej(Napoveda, 60, -25, {"veta": "u11_mrkev", "kdyz": "mluvil", "nez": "mrk|zajic", "r": 4.0, "vzdy": true}); dej(Predloha, 62.0, -22.6, {"k": "u11"})
-	dej(Brana, 68.5, -23.5, {"klic": true}); pm = dej(Nosit, 75.6, -21.2, {"model": "pismeno_M", "odstin": "ff7a4d"}); dej(Nosit, 70.6, -27.2, {"model": "pismeno_H", "odstin": "ff7a4d"})
+	dej(Brana, 68.5, -23.5, {"klic": true, "id": "zamek"}); pm = dej(Nosit, 75.6, -21.2, {"model": "pismeno_M", "odstin": "ff7a4d"}); dej(Nosit, 70.6, -27.2, {"model": "pismeno_H", "odstin": "ff7a4d"})
 	kost = dej(Slovo, 75.4, -24.6, {"slovo": "KOST", "cil": "MOST", "id": "most", "model_z": "kost_velka", "model_do": "mostek_kamenny", "vec": [4.6, 0, .6], "vec_z": [4.6, -2.0, 1.2], "mer": Vector3(1.36, .6, 1.2), "mer_z": 1.0, "pis": [2.6, 1.9, -2.0], "kol_do": Slovo.oblouk(Vector3(1.36, .6, 1.2), Vector3(4.6, 0, .6)), "po": func(): await rekni("u11_kost2"), "tajne": {"H": ["HOST", Taj.host.bind(self, 73.0, -21.6)], "T": ["TOST", Taj.tost.bind(self, 73.2, -21.6)]}}); dej(Nosit, 71.0, -21.0, {"model": "pismeno_T", "odstin": "ff7a4d"}); dej(Stranka, 73.0, -26.6, {"kdyz": "taj"})
 	dej(Pismeno, 38, -5.4, {"cislo": 0}); dej(Pismeno, 61, -17, {"cislo": 1, "znak": "E"}); dej(Truhla, 92.5, -21.4, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 55.5, 3.5, {"od": 1})
 	dvere_spolu(59.5, -7.5, [0, -1])
@@ -36,7 +36,7 @@ func build() -> void:
 ## Role se jen opakuje: zajíc mrkev dostane a nitky mu ji zase vyrazí z ruky. Pomůže až to, co mu Vypravěč vygumoval: kapsa.
 func _mrkev(z: Npc, h: Vec) -> void:
 	set_flag("mrk", true); scena(z.global_position + Vector3.UP * .5); zoom = 21.0; await rekni("zajic_3", z); await rekni("zajic_v"); Zvuk.play("nitka", .6); z.rig.play("hod", .5); cam.shake = .2
-	var a := h.global_position; var g := z.global_position + Vector3(1.0, 0, .9); var tw := create_tween(); tw.tween_method(func(k: float): h.global_position = a.lerp(g, k) + Vector3.UP * sin(k * PI) * 1.8; h.rotation.x = k * 12.0, 0.0, 1.0, dl(.7)); await tw.finished; h.rotation.x = 0.0; Zvuk.play("bedna_dopad", 1.5); await rekni("zajic_4", z); await rekni("u11_kapsa"); konec_sceny(); await z.dokresli()
+	var a := h.global_position; var g := z.global_position + Vector3(1.0, 0, .9); var tw := create_tween(); tw.tween_method(func(k: float): h.global_position = a.lerp(g, k) + Vector3.UP * sin(k * PI) * 1.8; h.rotation.x = k * TAU * 2.0, 0.0, 1.0, dl(.7)); await tw.finished; h.rotation.x = 0.0; Zvuk.play("bedna_dopad", 1.5); await rekni("zajic_4", z); await rekni("u11_kapsa"); konec_sceny(); await z.dokresli()
 func _do_kapsy(z: Npc) -> void:
 	var a := mrkev.global_position; var g := z.global_position + Vector3.UP * .5; var tw := create_tween(); tw.tween_method(func(k: float): mrkev.global_position = a.lerp(g, k) + Vector3.UP * sin(k * PI) * 1.2, 0.0, 1.0, dl(.55)); await tw.finished
 	mrkev.visible = false; (z.rig.m.find_child("dar_mrkev", true, false) as Node3D).visible = true; z.rig.squash(-.25); Zvuk.play("spravne"); await cekej(.5)
@@ -49,9 +49,10 @@ func _vyuka() -> void:
 	dej(Lekce, 38, 0, {"id": "l_kanka", "kde": [38, 0, 3.6], "veta": "u11_kanka", "akce": ["stetec"], "tx": "mávnout štětcem", "je": func(): return get_flag("k1") or hraci.any(func(h): return h.global_position.x > 42.6), "kroky": [["od", 36.4, -1.6], ["jdi", 37.2, -1.2], ["mavni"], ["mavni"], ["cekej", .3]]})
 ## Hosté na cestě na oslavu. Každý ukáže, na čem uvázl, a pak běží napřed.
 func _hoste() -> void:
-	dej(Host, 50.5, .5, {"id": "h1", "druh": "pernicek", "mer": 1.15, "dela": "skace", "cuka": [53.5, .5], "uhni": [50.7, -1.7], "rec": "host_1", "slysi": 6.5, "kdyz": "d1", "dik": "host_2", "cesta": [[53.4, .4], [58, .2], [59.4, -4.6], "sp595", [59.2, -10.6], [59, -14], [61, -17], [60.4, -20.4], [62.4, -23.0], [67.4, -23.6]]})
+	dej(Host, 50.5, .5, {"id": "h1", "druh": "pernicek", "mer": 1.15, "dela": "skace", "cuka": [53.5, .5], "uhni": [50.7, -1.7], "rec": "host_1", "slysi": 6.5, "kdyz": "d1", "dik": "host_2", "cesta": [[53.4, .4], [58, .2], [59.4, -4.6], "sp595", [59.2, -10.6], [59, -14, 1.5, 1], [61, -17, 1.5, 1], [60.4, -20.4, 1.5, 1], [62.4, -23.0], [66.9, -22.3], "zamek", [67.6, -23.5], [69.6, -23.5], [73.0, -22.8]],
+		"dal": {"dela": "zkousi", "kdyz": "most", "cesta": [[75.0, -24.0], [80.0, -24.2, 2.5], [84.4, -23.6], [91.8, -23.2]]}})
 	dej(Host, 73.6, -26.0, {"id": "h3", "druh": "pernicek", "mer": 1.35, "nese": "darecek", "dela": "stoji", "rec": "host_3", "slysi": 7.0, "kdyz": "most", "dik": "host_4", "cesta": [[75.8, -24.4], [80.0, -24.0, 2.5], [84.4, -24.2], [91, -24.5]]})
-	dej(Host, 74.8, -27.0, {"druh": "pernicek", "mer": 1.1, "dela": "zkousi", "kdyz": "most", "cesta": [[75.4, -25.0], [80.0, -24.4, 2.5], [84.4, -25.2], [91, -24.5]]})
+	dej(Host, 74.8, -27.0, {"druh": "pernicek", "mer": 1.1, "dela": "zkousi", "kdyz": "most", "cesta": [[75.4, -25.0], [80.0, -24.4, 2.5], [84.4, -25.2], [90.2, -25.6]]})
 func _tajne() -> void:
 	tajne("zahradka", 0, -14, 3.2); rada_kapek(-7, -5, -7, -11, 4); kap([[-3, -14], [-1, -14.6], [1, -13.6]]); dej(Truhla, 3.6, -14, {}); dej(Host, -.6, -13.2, {"druh": "pernicek", "mer": 1.1, "dela": "spi", "rot": -30.0}); kulisa("lavicka", -3.4, -15.2)
 	tajne("ostruvek", 47, 10, 2.6)

@@ -47,7 +47,7 @@ VLNA = [[("vypravec", "zaver_2 zaver_3 s53_3 bn_2 zl_u43 taj_ryma taj_konev ve_0
  [("jiskra", ["umi_o"])],      # víc hráčů, rozcestí v 1-2
  [("jiskra", "les_nora misto_nikdo".split())], [("zajic", ["les_zajic"])], [("pernicek", ["bab_2", "pomoc_pernicek"])],      # les osmi pastelek
  [("pernicek", "host_1 host_2 host_3 host_4 host_5 host_6 host_7 host_8 host_9 host_10 host_11 host_12 host_13".split())],
- [("jiskra", "oslava_1 oslava_2 party_2 les_vys les_rada navod_nos navod_drep navod_barva u12_nitka u12_voda".split()), ("jezibaba", "jezibaba_4 party_1 party_3".split())], [("zajic", ["zajic_6"]), ("vypravec", ["party_4"])]]      # cesta na oslavu
+ [("jiskra", "oslava_1 oslava_2 party_2 les_vys les_rada navod_nos navod_drep navod_barva u12_nitka u12_voda".split()), ("jezibaba", "jezibaba_4 party_1 party_3".split())], [("zajic", ["zajic_6", "zajic_napred"]), ("vypravec", ["party_4"])]]      # cesta na oslavu
 DOTOCENE = {"lo_1", "lo_2", "ji_3"}      # přibyly později, vlastní dávka, aby se neposílalo znovu všechno
 def davky():
     v = {k: [i for i, h in H.items() if h["kdo"] == k and i not in HOTOVE] for k in P}; pozd = [i for i in v["vypravec"] if i in DOTOCENE]; v["vypravec"] = [i for i in v["vypravec"] if i not in DOTOCENE]; D = [[("vypravec", pozd)]]

@@ -258,7 +258,7 @@ func until(f: Callable, tmax := 20.0, m := "čekání") -> void:
 	while not f.call():
 		await tick(); t += .0167; await _fight()
 		if t > tmax: bad("vypršelo: " + m); return
-func flag(k: String, tmax := 12.0) -> void: await until(func(): return L.cond(k), tmax, "příznak " + k)
+func flag(k: String, tmax := 12.0) -> void: await until(func(): return L.cond(k), tmax * (5.0 if Game.args.has("sceny") else 1.0), "příznak " + k)
 ## Tlačí bednu z místa (stojí za ní) n polí směrem dx,dz.
 var _zn := 0
 func push(b: Vec, dx: int, dz: int, n := 1) -> void:

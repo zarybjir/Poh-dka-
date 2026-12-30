@@ -30,9 +30,15 @@ static func prijmi(L_: Level, kdo: String, kde: Vector3, cep := "", m := 0.0) ->
 static func zacatek(L_: Level) -> void:
 	var o: Array = ODKUD.get(L_.id, []); if o.is_empty() or not (Game.save.stripky.has(o[1]) or Game.args.has("pruvodce")): return
 	var s := L_.start_p + Vector3(-1.3, 0, 0); prijmi(L_, o[0], Vector3(s.x, L_.floor_at(s.x, s.z), s.z)).rig.play("mavnuti", .6)
-func _rozluc() -> void: L.pruvodce = null; set_process(false); rig.speed = 0.0; rig.pose = "jasa"; var r := rig; var t := create_tween(); t.tween_interval(2.5); t.tween_callback(func(): L.burst(global_position + Vector3.UP * .6, Color(1, .92, .6), 12, "hvezda"); r.queue_free(); queue_free())
+## Zamává a zůstane stát, dokud je v záběru. Nikdo nemizí dětem před očima. Úroveň může říct, kam odběhne (odchod).
+func _rozluc() -> void:
+	L.pruvodce = null; set_process(false); rig.speed = 0.0; rig.pose = "jasa"
+	if L.has_method("odchod") and L.call("odchod", druh, rig.global_position): queue_free(); return
+	await get_tree().create_timer(2.0, false).timeout; rig.pose = "stoj"
+	while is_inside_tree() and L.v_zaberu(rig.global_position): await get_tree().create_timer(.4, false).timeout
+	queue_free()
 func _zeme(p: Vector3) -> bool: return L.is_floor(p.x, p.z) and absf(L.floor_at(p.x, p.z) - p.y) < .12
-func _schovej() -> void: if not _pryc: _pryc = true; L.burst(global_position + Vector3.UP * .5, Color(1, .95, .8), 10, "prach"); var t := rig.create_tween(); t.tween_property(rig, "scale", Vector3.ONE * .02, .18); t.tween_callback(func(): visible = false)
+func _schovej() -> void: if not _pryc: _pryc = true; _klid = 0.0; L.burst(global_position + Vector3.UP * .5, Color(1, .95, .8), 10, "prach"); var t := rig.create_tween(); t.tween_property(rig, "scale", Vector3.ONE * .02, .18); t.tween_callback(func(): visible = false)
 func _vrat(p: Vector3) -> void:
 	_pryc = false; _b = [p] as Array[Vector3]; _s = 0.0; global_position = p; visible = true; L.burst(p + Vector3.UP * .5, Color(1, .95, .8), 10, "prach"); rig.create_tween().tween_property(rig, "scale", Vector3.ONE * mer, .3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 func _boj() -> Boss:
@@ -50,18 +56,26 @@ func _process(dt: float) -> void:
 		return
 	if z and p.distance_to(_b[-1]) > .35: _b.append(p)
 	if _b.size() > 90: _b = _b.slice(-60); _s = maxf(0.0, _s - 31.0)
-	if global_position.distance_to(p) > 13.0 and z: _schovej(); return
+	var sk := _s < _b.size() - 1.001 and _b[int(_s)].distance_to(_b[int(_s) + 1]) > 1.0      # další úsek stopy je skok
+	if z and (global_position.distance_to(p) > 13.0 or sk and _b[int(_s)].distance_to(_b[int(_s) + 1]) > 7.0): _schovej(); return
 	# jde po stopě, dokud je dál než 1,5 m
-	var dal := Vector2(global_position.x - p.x, global_position.z - p.z).length(); var jde := dal > 1.5 + .35 * float(rig.speed < .1) and _s < _b.size() - 1.001 and _ted <= 0.0 and not L.talking
+	var dal := Vector2(global_position.x - p.x, global_position.z - p.z).length(); var jde := dal > 1.5 + .35 * float(rig.speed < .1) and _s < _b.size() - 1.001 and _ted <= 0.0 and not L.talking or sk and _s > floorf(_s) + .001      # rozdělaný skok vždy doletí
+	_stranou(p, jde and sk, dt)
 	if jde:
 		var i := int(_s); var a := _b[i]; var b := _b[i + 1]; var d := a.distance_to(b); _s = minf(_s + dt * clampf(dal * 2.3, 2.6, 8.5) / maxf(d, .05), _b.size() - 1.0); var f := _s - i if _s < i + 1 else 1.0; global_position = a.lerp(b, f) + Vector3.UP * sin(f * PI) * (.35 + d * .22 if d > 1.0 else 0.0)
 		var v := b - a; if Vector2(v.x, v.z).length() > .02: rig.rotation.y = lerp_angle(rig.rotation.y, atan2(v.x, v.z), 1.0 - exp(-dt * 12.0))
 		rig.pose = "skok" if d > 1.0 else "beh"; rig.speed = clampf(dal * .5, .5, 1.0); _klid = 0.0; return
-	rig.speed = 0.0; _klid += dt; if _s >= _b.size() - 1.001 or _s == floorf(_s): pass
-	else: global_position = _b[int(_s)].lerp(_b[int(_s) + 1], _s - int(_s)) if _b[int(_s)].distance_to(_b[int(_s) + 1]) < 1.0 else _b[int(_s)]
-	if _ted <= 0.0: rig.pose = "jasa" if bo and fmod(L.time, 6.0) < 2.0 else "stoj"; rig.rotation.y = lerp_angle(rig.rotation.y, atan2(p.x - global_position.x, p.z - global_position.z), 1.0 - exp(-dt * 5.0)); if _klid > 5.0: _klid = 0.0; rig.play("mavnuti", .6)
+	rig.speed = 0.0; _klid += dt; if _s < _b.size() - 1.001 and _s != floorf(_s): global_position = _b[int(_s)].lerp(_b[int(_s) + 1], _s - int(_s))
+	if _ted <= 0.0: rig.pose = "jasa" if bo and fmod(L.time, 6.0) < 2.0 else "stoj"; rig.rotation.y = lerp_angle(rig.rotation.y, atan2(p.x - rig.global_position.x, p.z - rig.global_position.z), 1.0 - exp(-dt * 5.0)); if _klid > 5.0: _klid = 0.0; rig.play("mavnuti", .6)
 	if L.talking or _ted > 0.0: return
 	_pomoz(h, p)
+## Nikdy nestojí v hráči: když je moc blízko, uhne stranou tam, kde je zem.
+func _stranou(p: Vector3, leti: bool, dt: float) -> void:
+	var g := global_position; var c := Vector3.ZERO; var v := Vector3(g.x - p.x, 0, g.z - p.z); var d := v.length()
+	if not leti and d < 1.05 and absf(g.y - p.y) < 1.2:
+		var o := v / d if d > .15 else Kamera.right()
+		for q in [o, o.rotated(Vector3.UP, 1.2), o.rotated(Vector3.UP, -1.2), -o]: var k: Vector3 = p + q * 1.1; if _zeme(Vector3(k.x, g.y, k.z)): c = k - g; c.y = 0.0; break
+	rig.position = rig.position.lerp(c, 1.0 - exp(-dt * 9.0))
 func _pomoz(h: Hrac, p: Vector3) -> void:
 	# srdíčko, když je zle
 	for q in L.hraci: if q.hearts == 1 and q.max_hearts > 1 and _srd <= 0.0 and not q.dead and q.um >= 0: _srd = 70.0; _ted = 1.0; _let("srdicko", func() -> Vector3: return q.global_position + Vector3.UP * .6, func(): if q.heal(): Zvuk.play("srdicko"); L.burst(q.global_position + Vector3.UP, Color(1, .45, .5), 14, "hvezda")); return

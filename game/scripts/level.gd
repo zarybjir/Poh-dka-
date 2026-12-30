@@ -498,6 +498,8 @@ func jiskra_say(k: String, once := false) -> void:
 	if once: if get_flag("_r_" + k): return; set_flag("_r_" + k, true)
 	hud.whisper(k, Zvuk.say(k)); jiskra.hop()
 ## Nikdo právě nemluví a poslední rada už zazněla celá. Rady na sebe čekají, aby jedna druhou neutnula.
+## Je místo právě vidět? S rezervou, ať nic nezmizí na kraji obrazu.
+func v_zaberu(p: Vector3) -> bool: return cam.is_inside_tree() and [Vector3.ZERO, Kamera.right() * 1.6, Kamera.right() * -1.6, Vector3.UP, Vector3.UP + Kamera.right(), Vector3.UP - Kamera.right(), Vector3.UP * 2.0].any(func(o): return cam.is_position_in_frustum(p + o))
 func ticho() -> bool: return not talking and not Zvuk.mluvi() and (hud == null or hud._wt <= .8)
 ## Rada, která si na řadu počká.
 func jiskra_pak(k: String) -> void:

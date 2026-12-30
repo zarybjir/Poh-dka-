@@ -26,7 +26,7 @@ func build() -> void:
 	jb = dej(Npc, 43.6, -28, {"model": "jezibaba", "vyska": 1.3, "reci": ["jezibaba_1", "jezibaba_4", "jezibaba_2"], "samo": true, "id": "jezi", "rot": 0}); dej(Brana, 50.5, -23.5, {"kdyz": "jezi"})
 	rada_kapek(1, 0, 9, 0, 5); rada_kapek(14, -6, 14, -8, 2); rada_kapek(22, 4, 22, 6.5, 3); rada_kapek(26.5, -3.6, 35, -3.6, 5); rada_kapek(43, -4, 43, -8.5, 3); kap([[41.5, -11.5], [44, -13.5]]); rada_kapek(45, -26.5, 49, -26.5, 3)
 	dej(Pismeno, 13, -9.2, {"cislo": 0}); dej(Pismeno, 44.3, -13.5, {"cislo": 1, "znak": "U"}); dej(Truhla, 36.6, -3.8, {"obsah": "pismeno", "cislo": 2, "kdyz": "dl"}); dej(Srdicko, 48.6, -17.8)
-	boss_ = BossKanka.new(); boss_.L = self; boss_.p = {"r": 8.4}; boss_.position = Vector3(62, 0, -23.5); enemies.append(boss_); dej(Srdicko, 60, -31.2); dej(Srdicko, 60, -15.8)
+	boss_ = BossKanka.new(); boss_.L = self; boss_.p = {"r": 8.4}; boss_.position = Vector3(60, 0, -23.5); enemies.append(boss_); dej(Srdicko, 60, -31.2); dej(Srdicko, 60, -15.8)
 	dej(Brana, 69.8, -23.5, {"kdyz": "boss"}); dej(Cil, 103.2, -24, {"kdyz": "oslava"}); dvere_spolu(43, -6, [0, -1], {"sirka": 4.0}); dej(Stranka, 48, -13)
 	dej(Predloha, 43.8, -21.2, {"k": "u13"}); dej(Utikac, 7, -2.2, {"mista": [[7, -2.3], [19.5, -6.2], [36.4, 3.6], [44.6, -5.4], [45.4, -29.6]]})
 ## Palouk s oslavou. Všechno se rozjede, jakmile je ježibaba volná.
@@ -42,10 +42,12 @@ func _slavnost() -> void:
 	vyhled(90.5, -23.6, 8.6, {"y": 0.0, "sklon": 24.0, "odstup": 37.0, "zdvih": 2.2, "volno": 0.0})
 ## Hosté: malý perníček u koberce, perníčci s dárkem čekají před zavřenou branou a pak všichni tančí na oslavě.
 func _hoste() -> void:
-	dej(Host, 27.6, 3.0, {"id": "h9", "druh": "pernicek", "mer": 1.15, "dela": "mava", "rec": "host_9", "az": "bab", "kdyz": "dl", "dik": "host_10", "cesta": [[36.6, 2.2], [38.4, .5], [43, .5], [43.2, -5]]})
-	dej(Host, 47.4, -20.8, {"id": "h13", "druh": "pernicek", "mer": 1.35, "nese": "darecek", "dela": "stoji", "rec": "host_13", "slysi": 4.2, "kdyz": "boss", "cesta": [[50.4, -23.4], [60, -23.5]]}); dej(Host, 46.2, -20.4, {"druh": "pernicek", "mer": 1.1, "dela": "zkousi", "kdyz": "boss", "cesta": [[50.4, -23.4], [60, -23.5]]})
+	var k_dortu := [[50.2, -23.4], [60, -23.5], [68.0, -23.5], [71.4, -23.0], [80, -23.2], [85.4, -21.4]]      # po souboji všichni běží na palouk
+	dej(Host, 27.6, 3.0, {"id": "h9", "druh": "pernicek", "mer": 1.15, "dela": "mava", "rec": "host_9", "az": "bab", "kdyz": "dl", "dik": "host_10", "cesta": [[36.6, 2.2], [38.4, .5], [43, .5], [43.0, -4.2], "sp430", [42.8, -8.4], [41.5, -11.5, 0, 1], [43.8, -13.5, 0, 1], [43.5, -17.4, 0, 1], [44.4, -21.6], [48.8, -21.9]],
+		"dal": {"dela": "skace", "kdyz": "boss", "cesta": k_dortu + [[88.4, -19.1], [95.4, -19.0], [96.6, -20.6]], "zustane": true, "pak": "tanci"}})
+	dej(Host, 47.4, -20.8, {"id": "h13", "druh": "pernicek", "mer": 1.35, "nese": "darecek", "dela": "stoji", "rec": "host_13", "slysi": 4.2, "kdyz": "boss", "cesta": k_dortu + [[90.0, -20.5]], "zustane": true, "pak": "tanci", "poloz": [91.4, -19.9]}); dej(Host, 46.2, -20.4, {"druh": "pernicek", "mer": 1.1, "dela": "zkousi", "kdyz": "boss", "cesta": k_dortu + [[85.4, -20.4]], "zustane": true, "pak": "tanci"})
 	var i := 0
-	for q in [["pernicek", 89.6, -20.4, 1.35], ["pernicek", 96.6, -20.6, 1.15], ["kachnatko", 90.2, -27.8, 1.1], ["pernicek", 95.4, -28.0, 1.2], ["kotatko", 97.4, -24.6, 1.2], ["pernicek", 85.4, -20.6, 1.1], ["kachnatko", 101.4, -21.6, .9], ["pernicek", 100.6, -27.4, 1.3]]: dej(Host, q[1], q[2], {"druh": q[0], "mer": q[3], "dela": "tanci", "kdy": "boss", "rot": i * 47.0}); i += 1
+	for q in [["kachnatko", 90.2, -28.6, 1.1], ["pernicek", 95.4, -28.0, 1.2], ["kotatko", 97.4, -26.8, 1.2], ["kachnatko", 101.4, -21.6, .9], ["pernicek", 100.6, -27.4, 1.3]]: dej(Host, q[1], q[2], {"druh": q[0], "mer": q[3], "dela": "tanci", "kdy": "boss", "rot": i * 47.0}); i += 1
 	dej(Host, 88.8, -26.4, {"druh": "zajic", "mer": 1.0, "nese": "mrkev", "nese_mer": 1.0, "dela": "mava", "kdy": "boss", "rot": 40})      # mrkev, kterou v 1-1 slíbil
 	tajne("sklep", 32, -30, 3.0); dej(Nora, 40.4, -28.6, {"kam": [33.6, -29.4]}); dej(Nora, 34.8, -31.6, {"kam": [41.8, -26.8]}); dej(Truhla, 30.4, -31.4, {}); dej(Srdicko, 32.2, -28.4); kap([[30.4, -29], [31.8, -30], [33, -31.6]]); kulisa("lampa", 29.8, -27.6)
 	for q in [["dzban_polevy", 27.4, -31.0, 2.2, .7], ["mouka", 31.8, -32.6, 0, 1.2], ["mouka", 32.8, -32.4, 0, 1.0]]: kulisa(q[0], q[1], q[2], {"plocha": q[3], "h": -.5, "meritko": q[4]} if q[3] > 0 else {"meritko": q[4]})
@@ -54,7 +56,7 @@ func _na_oslavu() -> void:
 	while _sc > 0 or talking: await get_tree().process_frame
 	await cekej(.4); if not is_instance_valid(jz): return
 	jz.visible = false; jz.enabled = false; for c in jz.get_children(): if c is AnimatableBody3D: c.collision_layer = 0
-	jh = pridej(Host, 72.6, -24.8, {"druh": "jezibaba", "cepice": "cep_kuchar", "dela": "mava", "kdyz": "volna", "dik": "party_1", "rychlost": 3.0, "cesta": [[78, -23.4], [86.2, -22.6], [88.8, -21.8]], "zustane": true})
+	jh = pridej(Host, 72.6, -24.8, {"druh": "jezibaba", "cepice": "cep_kuchar", "dela": "mava", "kdyz": "volna", "dik": "party_1", "rychlost": 3.0, "cesta": [[78, -23.4], [86.2, -22.6], [88.5, -21.7]], "zustane": true})
 ## Všechny svíčky hoří: setmí se a nad dortem začne ohňostroj.
 func _svicky() -> void:
 	await get_tree().create_timer(.7, false).timeout; while talking: await get_tree().process_frame
@@ -87,6 +89,6 @@ func solve(b: Bot) -> void:
 ## Automat obejde svíčky dokola po spodním patře a pak vyskočí na horní.
 func _obejdi(b: Bot) -> void:
 	for i in 9: var a := deg_to_rad(180.0 + i * 45.0); await b.go(DORT.x + cos(a) * 2.45, DORT.z + sin(a) * 2.45, .5)
-	await b.jump(DORT.x - .9, DORT.z); await b.wait(.3); await b.jump(95.6, -24.0); await b.jump(98.2, -24.0)
+	await b.jump(DORT.x - .9, DORT.z); await b.wait(1.4); await b.until(func(): return not talking, 60.0); await b.jump(95.6, -24.0); await b.jump(98.2, -24.0)
 func zk_bab() -> void: sb._rek = true; sb.zvuk(player.global_position)
 func zk_bab2() -> void: sb._rek = true; sb._q = player.global_position + Vector3(-1.2, 0, -.6); sb.rig.rotation.y = .8; sb._stop = 99.0; sb.rig.global_position = sb._q

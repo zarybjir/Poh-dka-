@@ -27,7 +27,7 @@ func build() -> void:
 	for i in 5: if i % 2 == 0 or Game.diff == 2: dej(Zvonek, 42 + i * 1.9, -9.2 + (.9 if i % 2 else 0.0), {"ton": i, "skupina": "s"})
 	dej(Brana, 46.5, 1.5, {"osa": "z", "kdyz": "mel"}); dej(Kasna, 43.2, 6.6)
 	b1 = dej(Bedna, 48.5, 5.5, {"id": "@bedna", "plav": [1.5, 0]}); b2 = dej(Bedna, 47.5, 3.5, {"od": 1, "id": "@bedna", "plav": [1.5, 0]})
-	s2 = dej(Npc, 60, 1.6 if Game.diff == 0 else 2.6, {"model": "sova", "vyska": .9, "reci": ["sova_u12"], "zada": "had_nitka", "hra": "klub", "dokresli": "u12", "dil": ["dar_bryle"], "vidi": ["sova_vidi"], "po": ["u12_nitka", "sova_ano"], "jde": "jde_sova", "id": "had", "stripek": "u12"}); dej(Brana, 63.5, 4.5, {"kdyz": "had"}); dej(Predloha, 57.2, 5.0, {"k": "u12"}); _klubka()
+	s2 = dej(Npc, 60, 1.6 if Game.diff == 0 else 2.6, {"model": "sova", "vyska": .9, "reci": ["sova_u12"], "zada": "had_nitka", "hra": "klub", "dokresli": "u12", "dil": ["dar_bryle"], "vidi": ["sova_vidi"], "po": ["u12_nitka", "sova_ano"], "jde": "jde_sova", "id": "had", "stripek": "u12", "stoji": true}); dej(Brana, 63.5, 4.5, {"kdyz": "had"}); dej(Predloha, 57.2, 5.0, {"k": "u12"}); _klubka()
 	dej(Kalisek, 70.5, 3.4, {"barva": "r"}); n3 = dej(Nacrt, 68, -2.6, {"barva": "r", "id": "n3", "v": 12.2}); dej(Plosina, 71.2, -6.5, {"model": "list_plosina", "meritko": 1.25, "body": [[75.8, 7.5, -6.5]], "rychlost": 1.6})
 	dej(Pismeno, 22.8, -4.6, {"cislo": 0, "y": 2.5}); dej(Pismeno, 50.2, -10.4, {"cislo": 1, "znak": "E"}); ros = dej(Slovo, 82.6, -8.2, {"slovo": "ROSA", "cil": "KOSA", "id": "kosa", "model_z": "rosa", "model_do": "kosa", "vec": [0, 0, 0], "pis": [0, 2.3, 0], "kol_z": [[1.2, .8, .9, 0, .4, 0]], "po": _kosa, "znovu": true, "tajne": {"B": ["BOSA", Taj.bosa.bind(self)], "V": ["VOSA", Taj.vosa.bind(self)]}}); dej(Nosit, 82.6, -4.0, {"model": "pismeno_V", "odstin": "ff7a4d"}); dej(Stranka, 81, -12); pk = dej(Nosit, 78.4, -3.0, {"model": "pismeno_K", "odstin": "ff7a4d"}); dej(Brana, 84.5, -6.5, {"druh": "trny", "kdyz": "kosa"}); dej(Napoveda, 80.6, -6.5, {"veta": "u12_rosa", "nez": "kosa"})
 	dej(Nosit, 78.2, -9.6, {"model": "pismeno_B", "odstin": "ff7a4d"})
@@ -44,8 +44,17 @@ func _hoste() -> void:
 			"dal": {"usek": 2, "dela": "zkousi" if i else "stoji", "kdyz": "n2", "cesta": [[22.0, -5.0], [22.0, -6.0], [22.0, -9.4, 5.0, 1], [31.0, -9.6], [36.0, -9.5, 5.95], [41.4, -9.0], [43.4, -5.6], [45.6, -3.0], [48.0 + .3 * i, -2.5 - i]],
 			"dal": {"usek": 3, "dela": "mava", "kdyz": "mel", "cesta": [[46.5, -2.9], "sp465", [46.5, -.4], [46.5, 2.8], [48.9 + i * .7, 6.9 - i * 4.5]],
 			"dal": {"usek": 4, "dela": "mava" if i else "stoji", "kdyz": "@bedna", "cesta": [_k_vode, _na_bednu, _za_vodu, [58.4, 7.6 + o * .5]]}.merged({"id": "h8", "rec": "host_11", "dik": "host_12"} if i == 0 else {}).merged({
-			"dal": {"usek": 5, "dela": "mava", "kdyz": "had", "id": "", "cesta": [[62.4, 4.6], [66, 4.6], [70, 6.4]]}})}}}.merged({"id": "h5", "rec": "host_5", "dik": "host_6"} if i == 0 else {}).merged(dar))
-	dej(Host, 44.6, -6.4, {"id": "h7", "druh": "pernicek", "mer": 1.15, "dela": "diriguje", "rec": "host_7", "slysi": 6.5, "kdyz": "mel", "dik": "host_8", "cesta": [[46.4, -4.4], [46.5, -3.4], "sp465", [46.5, 1.4], [44.6, 5.2]]})
+			"dal": {"usek": 5, "dela": "mava", "kdyz": "had", "id": "", "cesta": [[62.4, 4.6], [66, 4.6], [66.6 - i * .9, 1.4 + i * .5]],
+			"dal": {"usek": 6, "dela": "zkousi" if i else "stoji", "kdyz": "n3", "cesta": _na_houbu(i)}}})}}}.merged({"id": "h5", "rec": "host_5", "dik": "host_6"} if i == 0 else {}).merged(dar))
+	dej(Host, 44.6, -6.4, {"id": "h7", "druh": "pernicek", "mer": 1.15, "dela": "diriguje", "rec": "host_7", "slysi": 6.5, "kdyz": "mel", "dik": "host_8", "cesta": [[46.4, -4.4], [46.5, -3.4], "sp465", [46.5, 1.4], [44.6, 5.2]],
+		"dal": {"dela": "mava", "id": "", "kdyz": "@bedna", "cesta": [_k_vode, _na_bednu, _za_vodu, [56.8, 6.8]],
+		"dal": {"dela": "mava", "kdyz": "had", "cesta": [[60.4, 4.8], [66, 4.8], [70.2, 1.2]], "dal": {"dela": "mava", "kdyz": "n3", "cesta": _na_houbu(2)}}}})
+## Přes červenou houbu nahoru na polici.
+func _na_houbu(i: int) -> Array: return [[68, -1.0], [68, -2.4], [67.4 + i * .8, -5.6, 7.5, 1], [67.6 + i * .9, -7.4 + i * .5]]
+## Zajíc má mrkev slíbenou ježibabě, tak běží napřed s hosty.
+func odchod(kdo: String, kde: Vector3) -> bool:
+	if kdo != "zajic" or get_flag("n3"): return false
+	jiskra_pak("zajic_napred"); pridej(Host, kde.x, kde.z, {"druh": "zajic", "mer": 1.0, "dela": "mava", "kdyz": "had", "cesta": [[62.4, 4.4], [66.0, 4.0], [69.0, 1.0]], "dal": {"dela": "mava", "kdyz": "n3", "cesta": _na_houbu(3)}}); return true
 ## Bedna, která plave ve vodě, a kudy se přes ni jde.
 func _plave() -> Vector3:
 	for q in things: if is_instance_valid(q) and q is Bedna and q.floating: return q.global_position
@@ -83,18 +92,29 @@ func _kosa() -> void:
 	var k: Node3D = ros._b; var a := k.position; var t := create_tween(); t.tween_property(k, "position", a + Vector3(1.0, 1.0, 1.7), dl(.4)).set_trans(Tween.TRANS_BACK)
 	for i in 2: t.tween_callback(Zvuk.play.bind("stetec", .8)); t.tween_property(k, "rotation:y", TAU * (i + 1), dl(.45)).set_trans(Tween.TRANS_CUBIC)
 	await t.finished; burst(Vector3(84.5, 8.4, -6.5), Color(.4, .7, .3), 24)
-	var q := create_tween(); q.tween_property(k, "position", a + Vector3(-.4, 0, -.9), dl(.4)); q.parallel().tween_property(k, "rotation:y", 0.0, dl(.4)); await q.finished
+	k.rotation.y = 0.0; var q := create_tween(); q.tween_property(k, "position", a + Vector3(-.4, 0, -.9), dl(.4)); await q.finished
 func began() -> void:
 	add_child(BalonkyLet.new(self, Rect2(0, -40, 125, 50)))
 	br = Mats.model("mostek_kamenny"); add_child(br); br.position = Vector3(36, 4.9, -9.5); br.scale = Vector3(1.72, .7, 1.3)
 func _process(dt: float) -> void:
 	super(dt)
-	if player and not get_flag("prkno") and hraci.any(func(h): return h.global_position.x > 27.4 and h.is_on_floor()) and not talking: set_flag("prkno", true); _pres_most(33.0, 4); Pribeh.prepis(self, Vector3(35, 5, -9.5), Vector3(41.0, 5.0, -10.4), "sk12_1", "sk12_2", _bez_mostu, ["sk12_3", "sk12_4"])
-## Perníčci s dárkem musí být za roklí dřív, než most spadne. Kdo ještě není, přeběhne ho teď.
-func _pres_most(x: float, i: int) -> void:
-	var n := 0; for q in things: if is_instance_valid(q) and q is Host and int(q.p.get("usek", 9)) < 3 and (int(q.p.usek) < 2 or q.global_position.x < x and q.global_position.z < -7.0 or q.global_position.x < 31.0): q.na(2, i, Vector3(x - n * .9, floor_at(31.0, -9.6) if x < 40.0 else 5.0, -9.5)); n += 1
+	if player and not get_flag("prkno") and hraci.any(func(h): return h.global_position.x > 27.4 and h.is_on_floor()) and not talking:
+		set_flag("prkno", true); _rozbehni(); for x in [32, 36, 40, 43]: malba.linka(Vector3(x, 5, -9.5), 4.2, 12.0)
+		Pribeh.prepis(self, Vector3(35, 5, -9.5), Vector3(41.0, 5.0, -10.4), "sk12_1", "sk12_2", _bez_mostu, ["sk12_3", "sk12_4"])
+## Perníčci s dárkem musí být za roklí dřív, než most spadne. Kdo ještě stojí, rozběhne se hned odtud, kdo už běží, doběhne.
+func _rozbehni() -> void:
+	var n := 0
+	for q in things:
+		if not is_instance_valid(q) or not q is Host or int(q.p.get("usek", 9)) > 2: continue
+		var g: Vector3 = q.global_position
+		if int(q.p.usek) < 2: q.na(2, 3, Vector3(22.6 - n * .9, 5.0, -10.4))
+		elif not q.hotovo: q.na(2, 1 if g.z > -7.0 else 3, g)
+		n += 1
+## Kdo to do pádu mostu nestihl (přeskočená scéna), je rovnou na druhé straně.
+func _pres_most() -> void:
+	var n := 0; for q in things: if is_instance_valid(q) and q is Host and int(q.p.get("usek", 9)) < 3 and q.global_position.x < 40.4: q.na(2, 6, Vector3(41.4 - n * .9, 5.0, -9.5)); n += 1
 func _bez_mostu() -> void:
-	_pres_most(41.4, 6); cam.shake = .6; Zvuk.play("bedna_dopad", .6); burst(br.position + Vector3.UP, Color("4a3b86"), 30); var t := create_tween().set_parallel(); t.tween_property(br, "position:y", -9.0, dl(.9)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); t.tween_property(br, "rotation:z", .5, dl(.9)); await t.finished; br.queue_free()
+	_pres_most(); cam.shake = .6; Zvuk.play("bedna_dopad", .6); burst(br.position + Vector3.UP, Color("4a3b86"), 30); var t := create_tween().set_parallel(); t.tween_property(br, "position:y", -9.0, dl(.9)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); t.tween_property(br, "rotation:z", .5, dl(.9)); await t.finished; br.queue_free()
 func solve(b: Bot) -> void:
 	await b.at(k1, 0, 1, true); await b.go(12.8, 0); await b.brush(14.4, 0); await b.wait(.5); await b.bounce(14.4, 0, 17.2, 0); await b.go(22, -1); await b.go(22.8, -4.4); await b.go(22, -4.4); await b.brush(22, -6); await b.wait(.5); await b.bounce(22, -6, 22, -9.2)
 	await b.go(28.4, -9.5); await b.until(func(): return not talking, 60.0); await b.go(31.2, -9.5); await b.until(func(): return things.any(func(q): return q is Plosina and absf(q.global_position.x - 33.4) < .3)); await b.jump(33.4, -9.5); await b.until(func(): return pos_plos(0).x > 38.3); await b.jump(41, -9.5)

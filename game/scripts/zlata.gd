@@ -54,7 +54,8 @@ func _hraj() -> void:
 	_ucinek(v, m); await L.rekni("zl_" + id)
 	while not _hotov: await get_tree().process_frame
 	L.got_drops(15, s + Vector3.UP); L.malba.splash(s, 16.0); L.fountain(s + Vector3.UP); var k := n.create_tween(); k.tween_property(n, "scale", Vector3.ONE * .02, L.dl(.35)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); k.tween_callback(n.queue_free)
-	if is_instance_valid(v): L.kresli(v, .6, 1.0, 0.0).tween_callback(v.queue_free)
+	if is_instance_valid(v) and v.visible: L.kresli(v, .6, 1.0, 0.0).tween_callback(v.queue_free)
+	elif is_instance_valid(v): v.queue_free()      # medvídek už jde s dětmi, podruhé se nesmí objevit
 	await L.cekej(.5); L.konec_sceny(); bezi = false; if _konec: L.finish()
 func _sirka(q: Node3D) -> float:
 	var a := AABB(); for c in q.find_children("*", "MeshInstance3D", true, false): a = a.merge(c.get_aabb())
