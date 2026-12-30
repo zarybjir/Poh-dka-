@@ -189,7 +189,7 @@
  },
  "u21_lekniny": {
   "kdo": "jiskra",
-  "text": "Skákej z leknínu na leknín. Jeden z nich se hýbe, tak na něj počkej."
+  "text": "Skákej z leknínu na leknín až na druhý břeh."
  },
  "u21_gejzir": {
   "kdo": "jiskra",
@@ -347,14 +347,6 @@
   "kdo": "jiskra",
   "text": "Kaňkal visí na nitkách! Podívej se, jakou barvu má nad hlavou. Vyber stejnou, a až si sedne, mávni na něj. Nitka praskne."
  },
- "zaba_1": {
-  "kdo": "zaba",
-  "text": "Kvák. Kdysi jsem byla zelená. Vypravěč řekl, že šedá stačí."
- },
- "zaba_2": {
-  "kdo": "zaba",
-  "text": "Modrá a žlutá dohromady, to si pamatuju. Vrátíš mi moji barvu?"
- },
  "zaba_3": {
   "kdo": "zaba",
   "text": "Kvák! To jsem zase já! Tohle zlaté písmeno je za odměnu."
@@ -369,7 +361,7 @@
  },
  "mysak_1": {
   "kdo": "mysak",
-  "text": "Píp! Pomoc! Ten hlas mě sem zavřel. Prý do téhle kapitoly nepatřím."
+  "text": "Píp! Pomoc! Schoval jsem si svůj hlas a Vypravěč mě za to zavřel!"
  },
  "mysak_2": {
   "kdo": "mysak",
@@ -519,9 +511,65 @@
   "kdo": "kankal",
   "text": "Škrt! A vtom začaly pršet žáby!"
  },
- "sk21_3": {
+ "t21_1": {
   "kdo": "jiskra",
-  "text": "Pozor na hlavu!"
+  "text": "Žabky kvákají, ale nic není slyšet! Hlasy jim spadly do vody."
+ },
+ "t21_2": {
+  "kdo": "jiskra",
+  "text": "Podívej, ty hlasy svítí a plavou po proudu. Půjdeme za nimi!"
+ },
+ "t21_3": {
+  "kdo": "jiskra",
+  "text": "Teď je zase zelená. Jenom ten hlas jí pořád chybí."
+ },
+ "t21_4": {
+  "kdo": "jiskra",
+  "text": "Slyšíš? Ty kaňky kvákají! Spolkly žabí hlasy. Mávni na ně štětcem!"
+ },
+ "t21_5": {
+  "kdo": "zaba",
+  "text": "Kvák! Ostatní hlasy odnesla voda dál. Vodník je prý sbírá do hrnečků."
+ },
+ "t22_1": {
+  "kdo": "jiskra",
+  "text": "Mlýn se točí, ale vůbec neklape. I jemu Vypravěč vzal hlas."
+ },
+ "s22_1": {
+  "kdo": "vodnik",
+  "text": "Co tu chcete? Ty hlasy jsem našel ve vodě, takže jsou moje!"
+ },
+ "s22_2": {
+  "kdo": "vodnik",
+  "text": "Tak si zahrajeme. Dobře se dívej, pod kterým hrnečkem hlas je. Když ho najdeš, je tvůj."
+ },
+ "s22_3": {
+  "kdo": "vodnik",
+  "text": "Vedle! Dívej se ještě jednou."
+ },
+ "s22_4": {
+  "kdo": "vodnik",
+  "text": "No dobře, vyhráli jste. Ale ostatní hlasy mám doma a nikomu je nedám!"
+ },
+ "s22_5": {
+  "kdo": "jiskra",
+  "text": "Mlýn zase klape! Teď půjdeme za vodníkem na jeho dvůr."
+ },
+ "t23_1": {
+  "kdo": "jiskra",
+  "text": "Tady bydlí vodník. Slyšíš, jak to v těch hrnečkách šeptá? Tam jsou všechny hlasy."
+ },
+ "t23_2": {
+  "kdo": "vodnik",
+  "text": "Hlasy vám nedám! V tom tichu bych tu zůstal úplně sám."
+ },
+ "t23_3": {
+  "kdo": "vodnik",
+  "text": "Bez hlasů tu bude zase takové ticho. A v tichu neumím usnout."
+ },
+ "t23_4": {
+  "kdo": "jiskra",
+  "text": "Tak mu zahrajeme ukolébavku! Žabka nám ji předzpívá."
  },
  "u22_vlk": {
   "kdo": "jiskra",
@@ -1223,18 +1271,6 @@
   "kdo": "jiskra",
   "text": "Menší se může svézt! U kamaráda podrž tlačítko a vezmi ho na záda."
  },
- "talir_1": {
-  "kdo": "jiskra",
-  "text": "Pozor, porcelán praská! Utíkej a nezastavuj se."
- },
- "talir_2": {
-  "kdo": "jiskra",
-  "text": "Tenhle porcelán je tenoučký. Přikrč se a jdi po špičkách."
- },
- "talir_3": {
-  "kdo": "jiskra",
-  "text": "Vlevo se jde po špičkách, vpravo se skáče. Vyber si."
- },
  "skrab_1": {
   "kdo": "jiskra",
   "text": "Cesta je schovaná pod černou barvou. Mávni štětcem a seškrábni ji."
@@ -1646,10 +1682,6 @@
  "jde_sova": {
   "kdo": "sova",
   "text": "Hú! Poletím s vámi. S brýlemi uvidím i to, co je schované."
- },
- "jde_zaba": {
-  "kdo": "zaba",
-  "text": "Kvák! Půjdu kousek s vámi."
  },
  "jde_mysak": {
   "kdo": "mysak",

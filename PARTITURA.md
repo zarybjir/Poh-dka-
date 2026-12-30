@@ -13,9 +13,9 @@ Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hr
 | 1-1 Na kraji lesa | KOST → MOST | přestřižené nitky, ruka z nebe | děti jsou loutky, Kaňkal stříhá; pozvánka na ježibabiny narozeniny | ráno |
 | 1-2 Muchomůrková stezka | písnička na oslavu; vypravěčova věta se přepíše a most zmizí; ROSA → KOSA | **Ruka hledá**: stín obří ruky přejíždí stezku, schovat se jde jen pod klobouk muchomůrky | Kaňkal vypadá jako zloděj | odpoledne |
 | 1-3 Perníková chaloupka | slepá bába, vybarvené dlaždice, svíčky na dortu | Velká kaňka na nitkách | ježibaba chce varovat a zkamení na nitkách, děti jí vrátí oslavu, kterou Vypravěč nenapsal | podvečer, pak noc |
-| 2-1 Leknínová tůň | mlýnské kolo jako výtah | déšť žab, lekníny se pod dopady potápějí | vypravěč píše nesmysly, protože spěchá | ráno |
-| 2-2 Mlýnský náhon | cesta nakreslená přes vodu; VLK → VLAK, kterému děti nakreslí kola | **Jízda vlakem**, za ním guma maže koleje, větve a klády | poprvé je vidět, že stránku někdo maže | odpoledne |
-| 2-3 Vodníkův dvůr | odražené bubliny stříhají nitky | vodník usne uprostřed věty | záchrana prvního kamaráda | podvečer |
+| 2-1 Tichá tůň | hlasy svítí a plavou po proudu; mlýnské kolo jako výtah | kaňky spolkly žabí hlasy a samy kvákají | Vypravěč napíše „U vody bylo ticho“ a všem vezme hlas; Kaňkal ho chce přehlušit deštěm žab, jenže i ty jsou němé | ráno |
+| 2-2 Mlýn, který neklape | cesta nakreslená přes vodu; VLK → VLAK, kterému děti nakreslí kola | **Jízda vlakem**, za ním guma maže koleje; **skořápky** s vodníkem o hlas mlýna | hlasy sbírá vodník do hrnečků, našel je ve vodě | odpoledne |
+| 2-3 Vodníkův dvůr | odražené bubliny stříhají nitky a otevírají obří hrnečky s hlasy | noční **ukolébavka** na hrnečky, přidá se celý dvůr | vodník hlasy schovával, protože v tichu neumí usnout; usne uprostřed věty; záchrana prvního kamaráda | podvečer, pak noc |
 | 3-1 Dračí brána | HORA → NORA | **Balvan** v úzké chodbě, výklenky | hora se brání | tma |
 | 3-2 Krystalový sál | paprsky, světlo jako klíč; **barevné světlo**: paprsek si z obarveného zrcadla odnese barvu | **Láva stoupá**: výstup po schodech před stoupající lávou | Kaňkal beze slova rozsvítí celý sál motýly | krystaly |
 | 3-3 Škvárkovo hnízdo | DRAK → RAK | souboj, kde se zlo zmenší na raka | drak se bál, že bude zapomenut | láva |
@@ -32,13 +32,13 @@ Hmota světa určuje i to, jak se v něm dítě pohybuje. Pohyb se nikde nevysv�
 | Svět | Hmota | Co je jinak | Na začátku úrovně | Na konci úrovně | Před bossem |
 |---|---|---|---|---|---|
 | 1 dort | koláčová cesta | obyčejný krok a skok, želé je zrušené (malé děti v pohledu shora netrefily dopad) | – | 1-1 souboj o dárky, 1-2 záchrana kapely | – |
-| 2 porcelán | talíře na tyčkách | praskají pod nohama: přeběhnout; tenké unesou jen dřep | 2-1 přeběh, 2-2 pole s volbou cesty | 2-1 klikatá, 2-2 dvě cesty (tiše, nebo skokem) | 2-3 talíře nahoru |
+| 2 porcelán | hlasy ve vodě | cestu ukazují svítící hlasy, které plavou po proudu; velké lekníny blízko u sebe, prasklé talíře na tyčkách jsou zrušené (přesné skákání je v pohledu shora pro malé děti těžké) | – | 2-1 žabí sbor, 2-2 skořápky | – |
 | 3 škrabací obrázek | černá vrstva | cestu přes tmu je třeba vyškrábat štětcem, po chvíli zčerná | 3-1 čárkovaný obrys napovídá, 3-2 vzhůru | 3-1 bez obrysu, vedou jen kapky, 3-2 mezi dílky se skáče | 3-3 spěch |
 | 4 peřiny | hladká látka | na ledu a hladké peřině rozběh a dřep = skluz po břiše, zahání kaňky, mimo ni skluz hned dobrzdí; skok ze skluzu doletí 4 až 5 m | 4-1 první skluz, 4-2 tunelem | 4-1 tři skoky po sobě, 4-2 let dolů | 4-3 kuželky |
 | 5 knihy | listy | každý skok otočí listy, sudé a liché se střídají; po stejných se přechází | 5-1 střídání, 5-2 schody | 5-1 dvojice, 5-2 vír | 5-3 před trůnem |
 
 - Ve více hráčích by si děti otáčely listy navzájem pod nohama. Proto se tam otáčejí samy po 3,2 s, předem zašustí a zavírají se se zpožděním 1 s.
-- Podle stupně dítěte se mění, jak dlouho talíř vydrží (1,5 / 1,05 / 0,8 s) a cesta svítí (14 / 9 / 6,5 s) a jak široké jsou mezery. Nejmenším se skok ze skluzu navádí sám.
+- Podle stupně dítěte se mění, jak dlouho cesta svítí (14 / 9 / 6,5 s) a jak široké jsou mezery. Nejmenším se skok ze skluzu navádí sám.
 - Před každým úsekem je kontrolní bod.
 
 ## Kde se dokresluje
@@ -242,6 +242,19 @@ Ježibaba má narozeniny a zve celý les. Děti jdou jednou cestou za Kaňkalem 
 - Průvodce (`pruvodce.gd`): rozdělaný skok vždy doletí, u hráče uhne stranou, před očima nemizí
 - Tajná místa jsou odbočky, k postupu nejsou potřeba. 1-1: zahrádka za chalupou, ostrůvek, zajícova spíž (nora). 1-2: skrýš za dveřmi nakreslenými na skále, zahrádka za studánkou. 1-3: sklep pod chaloupkou (nora).
 - Zkoušky: `--uroven=u13 --sceny=1 --volej=_svicky --serie=5 --krok=2 --priznaky=bab,dl,jezi,boss,volna` (ohňostroj), `--bot=u12 --snimky=složka --krok=5` (celý průchod po snímcích).
+
+## Druhý svět: ztracené hlasy (2-1 až 2-3)
+Vypravěč napíše „U vody bylo ticho a nikdo nikoho nerušil“ a všem u vody vezme hlas. Hlasy (světýlka `dusicka`) spadnou do vody a plavou po proudu, děti jdou za nimi. Vodník Brčál je sbírá do hrnečků, protože se mu v tichu stýská a neumí v něm usnout. Není zlý, na konci mu děti místo cizích hlasů dají ukolébavku.
+
+| Stránka | Začátek | Závěr | Co se vrátí |
+|---|---|---|---|
+| 2-1 | žabky na leknínech zpívají, Vypravěč je umlčí (`_ticho`), odskáčou po leknínech napřed | `zabi_sbor.gd`: tři kaňky s hlasy samy kvákají, zahnaná hlas pustí a žabka se ozve; hlas velké žáby má tlustá kaňka | kvákání a hudba |
+| 2-2 | mlýn se točí a neklape, myšák si svůj hlas schoval | `skorapky.gd`: vodník míchá tři hrnečky (`hrnek.gd`), 2 až 3 kola; na nejlehčí obtížnosti a po dvou omylech hlas prosvítá | škatulata vrátí hudbu, skořápky klapání mlýna |
+| 2-3 | na dvoře to šeptá z obřích hrnečků | každý zásah vodníka otevře jeden hrneček (`hl1`…), pak padne noc a hraje se ukolébavka (`ukolebavka.gd`), táž melodie jako na začátku stránky | všechny hlasy |
+
+- `hlas.gd` = jeden hlas, který někam letí a vrátí se majiteli (`domu`), `Hlas.ozvi` = postava vydá zvuk a poskočí. `hlasky.gd` = proud hlasů po vodě, vždy směrem, kudy se jde dál.
+- Kdo nemá hlas, nemluví: jeho přání ukazuje bublina s hlasem, komentuje Jiskra. Do návratu hlasů hraje jen hudba `ticho`.
+- Kvákání a pípání (`kvak`, `pip`) jsou výstřižky z vlastních nahrávek (`tools/zvuk/hlasky.py`).
 
 ## Úkoly: vždy je vidět, co a proč
 - **Štítek** nahoře (`karta_ukolu.gd`, texty `ukoly.gd`): obrázky od věci k tomu, co se stane, co udělat a proč. Objeví se 15 m od úkolu, jinak ukazuje, kam se jde. Při rozhovoru, jízdě a souboji mlčí.

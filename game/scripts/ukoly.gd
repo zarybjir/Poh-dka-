@@ -25,27 +25,30 @@ const U := {
 		"boss": ["velka_kanka stetec", "Zažeň Velkou kaňku", "Stojí v cestě na oslavu."],
 		"volna": ["stetec jezibaba", "Přestřihni ježibabě nitky", "Drží ji u trouby a nepustí ji na oslavu."],
 		"svicky": ["stetec svicka dort", "Zapal svíčky na dortu", "Mávni na ně štětcem. Všichni hosté čekají."]},
-	"u21": {"": ["mlyn", "Po leknínech ke mlýnu", ""],
+	"u21": {"": ["dusicka", "Po proudu za ztracenými hlasy", ""],
 		"zaba": ["tvar_kapka tvar_hvezda zaba", "Vybarvi žábu zelenou", "Zelená vznikne z modré a žluté."],
 		"gz": ["tvar_kapka gejzir", "Vybarvi náčrt modrou", "Vytryskne z něj voda a vynese tě nahoru."],
 		"st": ["tvar_list kvetina", "Vybarvi květinu zelenou", "Vyroste z ní schodiště."],
 		"k1": ["ozubene_kolo_l mlyn", "Dokutálej velké kolo ke mlýnu", "Chybí mu tři kola, bez nich se netočí."],
 		"k2": ["ozubene_kolo_m mlyn", "Přines ke mlýnu prostřední kolo", "Nasaď ho na hřídel stejné velikosti."],
-		"k3": ["ozubene_kolo_s mlyn", "Přines ke mlýnu malé kolo", "Nasaď ho na hřídel stejné velikosti."]},
-	"u22": {"": ["vlak", "Mlýnem za vlakem", ""],
+		"k3": ["ozubene_kolo_s mlyn", "Přines ke mlýnu malé kolo", "Nasaď ho na hřídel stejné velikosti."],
+		"sbor21": ["velka_kanka stetec dusicka", "Vezmi kaňkám žabí hlasy", "Každá zahnaná kaňka jeden hlas pustí."]},
+	"u22": {"": ["dusicka", "Po proudu za ztracenými hlasy", ""],
 		"d1": ["tvar_list dvere_barevne", "Vybarvi dveře zelenou", "Zelená vznikne z modré a žluté."],
 		"mys": ["bedna mysak", "Odtáhni bednu od díry", "Je za ní zavřený myšák."],
 		"kal": ["kalamarnik stetec", "Namoč štětec do kalamáře", "Nakreslíš si cestu přes díru."],
 		"vlak": ["pismeno_A vlk vlak", "Přines písmeno A k vlkovi", "Ze slova VLK bude VLAK."],
 		"jizda": ["vlak", "Nastup do vlaku", "Nízké větve přeskoč, pod vysokými se skrč."],
+		"skor": ["hrnicek dusicka", "Najdi hlas pod pokličkou", "Sleduj hrneček a pak na něj mávni štětcem."],
 		"skat": ["mysak brana", "Zahraj si škatulata", "Až hudba ztichne, stoupni si na volné kolo."],
 		"gz": ["tvar_kapka gejzir", "Vybarvi náčrt modrou", "Voda tě vynese nahoru."]},
-	"u23": {"": ["brcal", "Na dvůr Vodníka Brčála", ""],
+	"u23": {"": ["brcal", "Na dvůr za Vodníkem Brčálem", ""],
 		"mel": ["zvonek nota brana", "Zahraj ukolébavku po žábě", "Bránu otevře písnička."],
 		"zab": ["kaminky most_drevo", "Hoď kamínek po hladině", "Mačkej, když se dotkne vody. Pak se objeví most."],
 		"zb": ["zaba", "Zeptej se žabky, co hledá", ""],
 		"had": ["tecka brana", "Najdi schovanou tečku", "Kruh pod nohama ukazuje samá voda, přihořívá, hoří."],
-		"boss": ["brcal stetec", "Odpal bubliny zpátky na vodníka", "Uklidní se, až ho zasáhnou."],
+		"boss": ["brcal stetec dusicka", "Odpal bubliny zpátky na vodníka", "Každý zásah vypustí jeden hlas z hrnečku."],
+		"zahrano": ["hrnicek nota brcal", "Zahraj vodníkovi ukolébavku", "Žabka předzpívá, zopakuj to na hrnečky."],
 		"kam1": ["stetec nitka", "Přestřihni nitky kamarádovi", ""]},
 	"u31": {"": ["skvarek", "Jeskyní za drakem", ""],
 		"pm": ["permonik lucerna", "Promluv s permoníkem", "Zhasla mu lucerna."],
@@ -125,7 +128,7 @@ static func ted(L: Level, k: String) -> Array:
 	var u := data(L.id, k); var kr: Array = L.kroky().filter(func(q): return q[0] != "?" and q[0] != "@")
 	if k == "": return ["knizka", "Dál po cestě k další stránce", ""] if u and kr and L.get_flag(kr[-1]) and L.id != "u52" else u
 	var v := L.vod._vec(k)
-	if v is Muzikant and not v.visi or k == "boss" and L.enemies.any(func(e): return is_instance_valid(e) and e is KankaZlodejka and not e.visible): return data(L.id, "")      # závěr stránky ještě nezačal, úkol se neprozrazuje
+	if v is Muzikant and not v.visi or (v is ZabiSbor or v is Skorapky) and not v.zacalo() or k == "boss" and L.enemies.any(func(e): return is_instance_valid(e) and e is KankaZlodejka and not e.visible): return data(L.id, "")      # závěr stránky ještě nezačal, úkol se neprozrazuje
 	if v is Npc and v.ceka: return ["stetec " + str(v.p.model), "Dokresli, co chybí", "Promluv s tím, kdo má nad hlavou vykřičník."]
 	if v is Policko and v.one(): return [u[0], "Projdi všechny dlaždice jedním tahem", "Začni na té se šipkou a na žádnou nešlapej dvakrát."]
 	if v is Honicka: return [" ".join(Array(str(v.p.slovo).split("")).map(func(c): return "pismeno_" + c) + ["brana"]), u[1], u[2]]

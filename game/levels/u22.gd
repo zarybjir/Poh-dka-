@@ -1,8 +1,10 @@
 extends Level
-## 2-2: valící se sudy, barevné dveře, voda a bedny, vory, řada tvarů, myšák.
+## 2-2 Mlýn, který neklape: hlasy plavou náhonem dál, myšák si ten svůj schoval. Závěr stránky (Useky.hrnky) = skořápky s vodníkem.
+## Valící se sudy, barevné dveře, voda a bedny, vory, řada tvarů, myšák.
 var kb: Vec; var ky: Vec; var kr: Vec; var d1: Vec; var d2: Vec; var kal: Vec; var v1: Vec; var v2: Vec; var bm: Vec; var mys: Vec; var sk: Skatulata; var tr: Vec; var gz: Vec; var pa: Vec; var vlk: Vec; var vla: Vlak; var po: Vec
 func build() -> void:
-	title = "Mlýnský náhon"; styl.vlneni = .55
+	title = "Mlýn, který neklape"; music = "ticho"; styl.vlneni = .55
+	dej(Hlasky, 50, -5, {"body": [[45.6, -5.4], [70, -5.8], [95, -5.6], [112, -5.2]], "n": 11}); dej(Hlasky, 33, 0, {"body": [[31.4, -3.0], [33.6, 3.0]], "n": 2}); dej(Napoveda, .4, 0, {"veta": "t22_1", "nez": "klape", "r": 1.8, "vzdy": true})
 	pole(-4, -3, 10, 6, 0); pole(6, -7, 14, 14, 0); pole(20, -4, 11, 8, 0); pole(26, -7, 3, 3, 0)
 	voda(36, -34, 40, 27, -.6); voda(31, -4, 5, 8, -.6); pole(36, -4, 9, 8, 0); pole(38, 4, 3, 3, 0)
 	voda(45, -7, 68, 12, -.6); pole(54, -2, 7, 4, 0); pole(54, 2, 3, 3, 1); pole(106, -2, 7, 4, 0)
@@ -11,7 +13,7 @@ func build() -> void:
 	# tajné místo: obrázek v zahradě 1-2 napoví, že poupě u myšáka má být žluté
 	voda(24, 4, 7, 5, -.6); pole(26, 9, 3, 3, 0); po = dej(Poupe, 27.4, 3.0, {"id": "pou", "h": 1.8, "smer": [-1, 0], "delka": 6.4, "osa": "z"}); dej(Truhla, 27.5, 11.2, {}); tajne("poupe", 27.4, 10.3)
 	kulisa("vetrnik", 12, -12, {"plocha": 4, "h": 1.25, "toci": "vrtule", "osa_toc": Vector3.BACK, "rychlost": .6}); _mlyn(); kulisa("mostek_kamenny", 120, -8.5, {"plocha": 3}); kulisa("lampa", 21.5, -3.5); kulisa("lampa", 114, -3.5); kulisa("sud", 7, -6.2); kulisa("sud", 8, -6.4); kulisa("sud", 18.8, -6.3)
-	dej(Napoveda, 4, 0, {"veta": "u22_sudy"}); dej(Napoveda, 22, 0, {"veta": "u22_dvere", "nez": "d1"}); dej(Napoveda, 29.4, .6, {"veta": "kalamar", "nez": "za_vodou", "r": 2.2}); dej(Napoveda, 43, 0, {"veta": "u22_vor"})
+	dej(Napoveda, 5.4, 0, {"veta": "u22_sudy", "r": 1.8}); dej(Napoveda, 22, 0, {"veta": "u22_dvere", "nez": "d1"}); dej(Napoveda, 29.4, .6, {"veta": "kalamar", "nez": "za_vodou", "r": 2.2}); dej(Napoveda, 43, 0, {"veta": "u22_vor"})
 	dej(Koule, 9, -5.5, {"model": "sud", "trasa": [[9, 5.5], [9, -5.5]], "rychlost": 3.0}); dej(Koule, 13, 5.5, {"model": "sud", "trasa": [[13, -5.5], [13, 5.5]], "rychlost": 3.4}); dej(Koule, 17, -5.5, {"model": "sud", "trasa": [[17, 5.5], [17, -5.5]], "rychlost": 4.2, "od": 1})
 	mys = dej(Npc, 27.5, -6.0, {"model": "mysak", "vyska": .7, "reci": ["mysak_1"], "az": "venku", "po": ["mysak_2"], "da": "pismeno", "cislo": 0, "jde": "jde_mysak", "id": "mys", "stripek": "u22"}); for x in [26.5, 28.5]: dej(Kulisa, x, -4.5, {"model": "sud", "kol": [1.0, 1.6, 1.0]})
 	bm = dej(Bedna, 27.5, -4.5, {}); dej(Napoveda, 28.2, -1.4, {"veta": "u22_mysak", "nez": "venku", "r": 2.6, "vzdy": true})
@@ -47,8 +49,11 @@ func solve(b: Bot) -> void:
 	await b.go(28.6, -1); await b.go(29.8, 1.4); await b.use(29.8, 2.6); await b.go(30.5, 1.2); await b.go(33.6, 1.2, .5); await b.go(37, .4); await b.go(38, 0)
 	await b.go(44.2, 0); await b.ride(v1, 55, 0); await b.go(55.6, .8); await b.jump(55.4, 2.6); await b.go(54.7, 4.0); await b.carry(pa, [[55.4, 1.2]], vlk, -.4, .9); await b.flag("vlak"); await b.until(func(): return not talking, 30.0); await b.vlak(vla); await b.go(107.4, 0); await b.go(114, 0)
 	await sk.resit(b); await b.until(func(): return not talking, 20.0); await b.go(121, 0); await b.wait(1); await b.go(123.6, 1.9); await b.brush(123.6, 3.0); await b.go(123.4, 0); await b.brush(125, 0); await b.wait(.6); await b.lift(gz, 128.4, 0); await b.go(138.6, -1.4); await b.at(tr, -.4, 1.2); await b.wait(1); await b.go(136.6, .4, .8)
+var _kl := 0.0
+var _ki := 0
 func _process(dt: float) -> void:
-	super(dt)
+	super(dt); _kl -= dt
+	if _kl <= 0.0 and get_flag("klape"): _kl = .5; _ki += 1; Zvuk.play("deska_dolu", .8 if _ki % 4 else 1.05, -15.0 if _ki % 4 else -11.0)      # mlýn zase klape
 	if player and player.global_position.x > 36.6 and not get_flag("za_vodou"): set_flag("za_vodou", true)
 	if bm and not get_flag("venku") and bm.global_position.distance_to(Vector3(27.5, 0, -4.5)) > .9 and not bm.moving: set_flag("venku", true)
 ## Počká, až sud odjede od cesty.

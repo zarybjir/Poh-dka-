@@ -753,6 +753,24 @@
    ],
    "smycka": false,
    "db": 0
+  },
+  "kvak": {
+   "varianty": [
+    "efekty/kvak_1.ogg",
+    "efekty/kvak_2.ogg",
+    "efekty/kvak_3.ogg"
+   ],
+   "smycka": false,
+   "db": 0
+  },
+  "pip": {
+   "varianty": [
+    "efekty/pip_1.ogg",
+    "efekty/pip_2.ogg",
+    "efekty/pip_3.ogg"
+   ],
+   "smycka": false,
+   "db": 0
   }
  }
 }

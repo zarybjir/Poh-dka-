@@ -6,7 +6,9 @@ var mel: Melodie
 var _cd := 0.0
 var _l := 0.0
 func setup() -> void:
-	m = model(p.get("model", "houba_zvuk")); reach = .3; var c := part("klobouk"); if c == null: c = part("barva")
+	m = model(p.get("model", "houba_zvuk")); reach = .3; if p.has("mer"): var o := m; m = Node3D.new(); add_child(m); o.reparent(m, false); o.scale = Vector3.ONE * float(p.mer); o.rotation.y = -.785; o.position.y = .6 * float(p.mer)      # pop() mění měřítko obalu, ne modelu
+	var c := part("klobouk"); if c == null: c = part("barva")
+	if c == null: c = part("poklicka")
 	if c: Mats.tint(c, Color(HUE[p.ton]))
 func paintable() -> bool: return true
 func can_use(q: Hrac) -> bool: return q.held == null

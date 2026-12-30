@@ -2,8 +2,8 @@ class_name Useky
 extends RefCounted
 ## Úseky, ve kterých hmota světa určuje, jak se dítě hýbe: dort odráží, porcelán praská, tma se škrábe, peřiny kloužou, listy se otáčejí.
 ## Úsek "z" se přistaví před začátek úrovně, "k" za její konec (posune cíl). Kreslí se v místních souřadnicích: x od začátku úseku, z od osy cesty, h od výšky podlahy.
-const Z := {"u21": ["prebeh", 33], "u22": ["pole", 24], "u23": ["talire_nahoru", 24], "u31": ["skrab", 28], "u32": ["skrab_nahoru", 24], "u33": ["skrab_spech", 26], "u41": ["skluz", 36], "u42": ["skluz_tunel", 32], "u43": ["skluz_kuzelky", 26], "u51": ["listy", 31], "u52": ["listy_schody", 26], "u53": ["listy_trun", 25]}
-const K := {"u11": ["zlodejka", 29], "u12": ["kapela", 29], "u21": ["klikata", 37], "u22": ["dve_cesty", 28], "u31": ["rozcesti", 27], "u32": ["skrab_skoky", 31], "u41": ["skluz_retez", 43], "u42": ["skluz_let", 37], "u51": ["dvojice", 27], "u52": ["listy_vir", 28]}
+const Z := {"u31": ["skrab", 28], "u32": ["skrab_nahoru", 24], "u33": ["skrab_spech", 26], "u41": ["skluz", 36], "u42": ["skluz_tunel", 32], "u43": ["skluz_kuzelky", 26], "u51": ["listy", 31], "u52": ["listy_schody", 26], "u53": ["listy_trun", 25]}
+const K := {"u11": ["zlodejka", 29], "u12": ["kapela", 29], "u21": ["zaby", 29], "u22": ["hrnky", 28], "u31": ["rozcesti", 27], "u32": ["skrab_skoky", 31], "u41": ["skluz_retez", 43], "u42": ["skluz_let", 37], "u51": ["dvojice", 27], "u52": ["listy_vir", 28]}
 var L: Level
 var x0 := 0
 var y0 := 0.0
@@ -49,24 +49,13 @@ func kapela() -> void:
 	for i in 3: krok(Muzikant, 12.0 + [-3.0, .4, 3.0][i], .5 + [-1.6, 2.2, -2.0][i], 0.0, {"id": "mu%d" % (i + 1), "nastroj": ["buben", "trubka", "housle"][i], "hlas": i})
 	dej(Kapela, 12, .5, 0.0, {"id": "kapela"}); dej(Brana, 21.5, .5, 0.0, {"kdyz": "kapela"}); var j := 0
 	for q in [["kachnatko", 6.6, -3.4, 1.0], ["pernicek", 7.6, 5.2, 1.2], ["kotatko", 16.6, 4.6, 1.1], ["kachnatko", 17.2, -3.6, .9], ["pernicek", 11.6, -5.4, 1.3]]: dej(Host, q[1], q[2], 0.0, {"druh": q[0], "mer": q[3], "dela": "tanci", "kdy": "hudba", "rot": j * 61.0}); j += 1
-# ================= 2 porcelán: přeběhnout, nebo po špičkách =================
-func prebeh() -> void:
-	zem(0, -3, 5, 7); mez(5, 12); cesta([[0, .5], [5, .5]]); rekni(2.8, "talir_1"); rada(Talir, 6, .5, 6, 2.0); rada_k(6, 16, .5, 6); zem(17, -3, 4, 7); rekni(19, "talir_2"); mez(21, 8); rada(Talir, 22, .5, 4, 2.0, {"tenky": true}); rada_k(22, 28, .5, 4); zem(29, -3, 4, 7)
-func klikata() -> void:
-	zem(0, -4, 5, 9); mez(5, 24); for i in 4: krok(Talir, 6.4 + i * 2.9, [.5, -1.2, .8, -.6][i]); kap([[6.4 + i * 2.9, [.5, -1.2, .8, -.6][i], .2]])
-	zem(17, -1, 2, 3); for i in 5: krok(Talir, 20 + i * 2, .5, 0.0, {"tenky": i in [2, 4]}); kap([[20 + i * 2, .5, 0]])
-	zem(29, -4, 8, 9); zly("letavka", 12, 1.5, .8, {"od": 2})
-func pole() -> void:
-	zem(0, -3, 5, 7); mez(5, 12); zem(17, -3, 7, 7); rekni(2.8, "talir_2"); var M := ["oo.oot", ".ott.o", "oo.oo."]
-	for j in 3: for i in 6: if M[j][i] != ".": var q := dej(Talir, 6 + i * 2, -1.5 + j * 2, 0, {"tenky": M[j][i] == "t"}); q.set_meta("ij", [i, j]); if M[j][i] == "t" or j == 2: kap([[6 + i * 2, -1.5 + j * 2]])
-	for c in [[0, 0], [1, 0], [1, 1], [2, 1], [3, 1], [3, 0], [4, 0], [5, 0]]: v.append(L.things.filter(func(q): return q is Talir and q.has_meta("ij") and q.get_meta("ij") == c)[-1])
-func dve_cesty() -> void:
-	zem(0, -4, 4, 9); mez(4, 16); rekni(2.2, "talir_3", 2.4); for i in 8: dej(Talir, 5 + i * 2, -2.0, 0, {"tenky": true}); kap([[4.7 + i * 2, -2.0], [5.5 + i * 2, -2.0]])
-	dej(Srdicko, 13, -2.0); for i in 5: krok(Talir, [5.2, 8.4, 11.6, 14.8, 18.0][i], [2.5, 3.0, 2.2, 3.0, 2.5][i]); kap([[[5.2, 8.4, 11.6, 14.8, 18.0][i], [2.5, 3.0, 2.2, 3.0, 2.5][i], .3]])
-	zly("letavka", 10, 4.4, .8, {"od": 1}); zem(20, -4, 8, 9)
-func talire_nahoru() -> void:
-	zem(0, -3, 5, 7); mez(5, 12); cesta([[0, .5], [5, .5]]); for i in 4: krok(Talir, 6.4 + i * 2.8, [.5, -.8, .8, .5][i], .9 * (i + 1)); kap([[6.4 + i * 2.8, [.5, -.8, .8, .5][i], .9 * (i + 1) + .2]])
-	zem(17, -3, 3, 7, 3.6); zem(20, -3, 4, 7); zly("kanka", 18.4, 2.2, 3.6, {"od": 1})
+# ================= 2 porcelán: závěry stránek, cestou se nikde nemusí přesně skákat =================
+## 2-1: kaňky spolkly žabí hlasy.
+func zaby() -> void:
+	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.6, y0); zem(20, -1, 3, 4); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]]); L._keep_r.append([Vector2(x0 + 13.0, z0 - 3.5), 5.0]); krok(ZabiSbor, 13, .5, 0.0, {"id": "sbor21"}); dej(Brana, 21.5, .5, 0.0, {"kdyz": "sbor21"})
+## 2-2: pod kterým hrnečkem je hlas?
+func hrnky() -> void:
+	zem(0, -4, 6, 9); L.kruh(x0 + 12.5, z0 + .5, 7.2, y0); zem(19, -1, 3, 4); zem(22, -4, 6, 9); cesta([[0, .5], [26, .5]]); L._keep_r.append([Vector2(x0 + 12.5, z0 - .5), 5.2]); krok(Skorapky, 12.5, .3, 0.0, {"id": "skor"}); dej(Brana, 20.5, .5, 0.0, {"kdyz": "skor"})
 # ================= 3 škrabací obrázek: cestu tmou je třeba si vyškrábat =================
 func skrab() -> void:
 	zem(0, -3, 5, 7); cesta([[0, .5], [5, .5]]); mez(5, 4); rekni(2.8, "skrab_1"); krok(Vryp, 6, .5, 0.0, {"ukaz": true}); krok(Vryp, 8, .5); zem(9, -3, 4, 7); rekni(11, "skrab_2"); mez(13, 10)
@@ -149,18 +138,8 @@ func _r_kapela() -> void:
 		while q.visi and B.fail == "" and n < 30: n += 1; if not await B._fight(): await B.brush(q.global_position.x, q.global_position.z); await B.wait(.3)
 		if q.visi: B.bad("muzikant")
 	await B.flag("kapela", 30.0); await B.until(func(): return not L.talking, 30.0); await jdi(17.5); await jdi(24)
-func talire(od: int, do_: int, x: float, z := .5) -> void:
-	for i in range(od, do_ + 1):
-		var q: Vec = v[i]; var d := (q.global_position - B.pos()) * Vector3(1, 0, 1); var sk: bool = d.length() > 2.35 or q.global_position.y > B.pos().y + .3; var te: bool = q.p.get("tenky", false); if te and not B.p().crouch: await B.crouch(true)
-		if not await mir(q.global_position.x, q.global_position.z, .5 if sk else .55, sk, 5.0): return
-		if not te and B.p().crouch: await B.crouch(false)
-	var f: Vec = v[do_]; var sk2: bool = x0 + x - f.global_position.x > 2.4; if B.p().crouch and sk2: await B.crouch(false)
-	await mir(x0 + x, z0 + z, .4, sk2, 5.0)
-func _r_prebeh() -> void: await zkus(4.0, 17, func(): await talire(0, 5, 17.8), "talíře"); await zkus(20.0, 29, func(): await talire(6, 9, 29.9), "tenké")
-func _r_klikata() -> void: await zkus(4.2, 17, func(): await talire(0, 3, 18.0), "klikatá"); await zkus(17.8, 29, func(): await talire(4, 8, 30.2), "běh")
-func _r_pole() -> void: await zkus(4.4, 17, func(): await talire(0, 7, 18.2, -1.0), "pole", -1.2)
-func _r_dve_cesty() -> void: await zkus(3.0, 20, func(): await talire(0, 4, 21.0, 1.5), "dvě cesty")
-func _r_talire_nahoru() -> void: await zkus(4.2, 17, func(): await talire(0, 3, 18.0), "talíře nahoru"); await jdi(21.4)
+func _r_zaby() -> void: await jdi(6.8); await (v[0] as ZabiSbor).resit(B); await jdi(19); await jdi(24)
+func _r_hrnky() -> void: await jdi(6.6); await (v[0] as Skorapky).resit(B); await jdi(18); await jdi(23.5)
 func vrypy(od: int, do_: int, x: float, z := .5) -> void:
 	for i in range(od, do_ + 1):
 		var q: Vryp = v[i]; var n := 0

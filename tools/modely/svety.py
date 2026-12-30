@@ -34,18 +34,6 @@ def bonbon(m, p, r, c, u="", m_=G): m.p(lathe([(r, 0), (r*1.02, r*.2), (r*.86, r
 SL = [("#c81e4a", "#ff6a8c"), ("#d98a10", "#ffd45a"), ("#2f9a5c", "#8ae08e"), ("#7a3cc0", "#c894ff"), ("#d8541c", "#ffa060")]
 
 # ================= věci, které mění pohyb (game/scripts/pohyb) =================
-def _tycka(m, tenky):
-    R = 1.08; m.p(lathe([(0, -.16), (.30, -.15), (.36, -.20), (.42, -.14), (R*.74, -.06), (R, .02), (R*.985, .045), (R*.72, .0), (.5, -.005), (0, 0)], 40), G, *(("#dfe8ff", "#ffffff") if not tenky else ("#a9c6f4", "#dcebff")), sh=.12)
-    m.p(lathe([(R*.90, .028), (R*1.012, .040), (R*1.0, .056), (R*.89, .036)], 40, cap=False), G, *((MO, MO2) if not tenky else ("#d0a040", "#ffe08a")), sh=0)
-    if tenky:
-        for i in range(10): m.p(kvitek(.085, P(R*.80, TAU*i/10, .035), 0), G, "#7ea6e8", "#a8c8ff", sh=0)
-    else:
-        for i in range(8): m.p(kvitek(.13, P(R*.76, TAU*i/8, .03), 0), G, MO, MO2, sh=0)
-        m.p(lathe([(.30, .0), (.33, .012), (.36, 0)], 28, cap=False), G, MO, MO2, sh=0)
-    r = .035 if tenky else .06; m.p(tube([(0, 0, -.16), (0, 0, -3.0), (0, 0, -6.5)], r, 8), "hladka", "#a8683c", "#e8b070", sh=.3)
-def talir_tycka(): m = Model(); _tycka(m, False); m.hotovo(ao=.3)
-def talir_tycka_tenky(): m = Model(); _tycka(m, True); m.hotovo(ao=.3)
-# ================= les: sladkosti =================
 def brana__les():
     m = Model(); m.uzel("mriz")
     for s in (-1, 1):

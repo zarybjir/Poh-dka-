@@ -33,7 +33,8 @@ func act(_dt: float) -> void:
 		"vynor": rig.position.y = -2.4 * (1.0 - smoothstep(0, .45, t)); turn(to_pl(), .5); if t > .5: rig.position.y = 0; go("hazej")
 func hit_by_bubble() -> void: if not dead and _inv <= 0: hit()
 func brushed(h: Hrac) -> void: h.velocity = -h.dir * 3.0
-func hurt_react() -> void: _k = 0; rig.play("au", .7); go("ponor"); t = -.5
+func hurt_react() -> void: L.set_flag("hl%d" % (hpm - hp), true); _k = 0; rig.play("au", .7); go("ponor"); t = -.5
 func outro() -> void:
+	for i in 6: L.set_flag("hl%d" % (i + 1), true)      # všechny hrnečky se otevřou a hlasy letí domů
 	rig.position.y = 0; rig.pose = "stoj"; if Game.test and not Game.args.has("sceny"): return
-	L.scena(global_position + Vector3.UP); L.zoom = 23.0; L.herci["vodnik"] = rig; await L.rekni("brcal_1"); await L.stripek("u23"); await L.rekni("brcal_2"); await L.rekni("brcal_3"); rig.pose = "spi"; Zvuk.play("dopad"); await L.cekej(.5); await L.rekni("brcal_4"); L.konec_sceny()
+	L.scena(global_position + Vector3.UP); L.zoom = 23.0; L.herci["vodnik"] = rig; await L.rekni("brcal_1"); await L.stripek("u23"); rig.pose = "smutny"; await L.rekni("t23_3"); await L.rekni("t23_4"); L.konec_sceny()

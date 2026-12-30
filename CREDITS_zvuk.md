@@ -101,6 +101,6 @@ Efekty, které tu nejsou uvedené, vznikly výpočtem v tools/zvuk/efekty.py.
 
 ## České hlasy
 
-Všechny věty namluvil počítač: **Gemini TTS**, Google (modely gemini-3.8-flash-tts a gemini-3.1-flash-tts-preview, bezplatná vrstva), přednastavené hlasy služby, žádný nenapodobuje konkrétního člověka. Nahrávky jsou rozstříhané na věty, mají zkrácené dlouhé pauzy a srovnanou hlasitost. Google si podle podmínek nenárokuje vlastnictví výstupu. Podmínky Gemini API: https://ai.google.dev/gemini-api/terms
+Všechny věty namluvil počítač: **Gemini TTS**, Google (modely gemini-3.8-flash-tts a gemini-3.1-flash-tts-preview, bezplatná vrstva), přednastavené hlasy služby, žádný nenapodobuje konkrétního člověka. Nahrávky jsou rozstříhané na věty, mají zkrácené dlouhé pauzy a srovnanou hlasitost. Google si podle podmínek nenárokuje vlastnictví výstupu. Podmínky Gemini API: https://ai.google.dev/gemini-api/terms Kvákání a pípání (`efekty/kvak_*.ogg`, `efekty/pip_*.ogg`) jsou výstřižky z týchž vět (`tools/zvuk/hlasky.py`).
 
 - Kontrola srozumitelnosti (ve hře není): Whisper large-v3-turbo, OpenAI, MIT

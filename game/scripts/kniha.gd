@@ -9,7 +9,7 @@ var _bk := Control.new()
 var _busy := false
 var _mode := ""
 var _tok := 0
-static var NAMES := {"u61": "Tři tečky", "u62": "Velká honička", "u11": "Na kraji lesa", "u12": "Muchomůrková stezka", "u13": "Perníková chaloupka", "u21": "Leknínová tůň", "u22": "Mlýnský náhon", "u23": "Vodníkův dvůr", "u31": "Dračí brána", "u32": "Krystalový sál", "u33": "Škvárkovo hnízdo", "u41": "Zasněžená pláň", "u42": "Klouzavý labyrint", "u43": "Palác krále Rampoucha", "u51": "Zakletá knihovna", "u52": "Věž s hodinami", "u53": "Inkoustový trůn"}
+static var NAMES := {"u61": "Tři tečky", "u62": "Velká honička", "u11": "Na kraji lesa", "u12": "Muchomůrková stezka", "u13": "Perníková chaloupka", "u21": "Tichá tůň", "u22": "Mlýn, který neklape", "u23": "Vodníkův dvůr", "u31": "Dračí brána", "u32": "Krystalový sál", "u33": "Škvárkovo hnízdo", "u41": "Zasněžená pláň", "u42": "Klouzavý labyrint", "u43": "Palác krále Rampoucha", "u51": "Zakletá knihovna", "u52": "Věž s hodinami", "u53": "Inkoustový trůn"}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; add_child(_ui); Ui.full(_root); _root.theme = Ui.theme(); _ui.add_child(_root)
 	var bg := TextureRect.new(); bg.texture = Mats.tex("drevo"); bg.stretch_mode = TextureRect.STRETCH_TILE; Ui.full(bg); bg.modulate = Color(.52, .34, .27); _root.add_child(bg); var g := TextureRect.new(); var gr := GradientTexture2D.new(); var gg := Gradient.new(); gg.set_color(0, Color(1, .85, .6, .30)); gg.set_color(1, Color(.08, .03, .10, .75)); gr.gradient = gg; gr.fill = GradientTexture2D.FILL_RADIAL; gr.fill_from = Vector2(.5, .42); gr.fill_to = Vector2(1.08, .95); g.texture = gr; Ui.full(g); _root.add_child(g)

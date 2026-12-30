@@ -102,6 +102,8 @@ func bounce(x1: float, z1: float, x2: float, z2: float, tmax := 9.0) -> void:
 		if t > tmax: bad("odraz na %.1f %.1f" % [x2, z2]); break
 	Input.action_release("skok"); stop(); for i in 3: await tick()
 func throw_down() -> void: if p().held: await tap("pouzit"); await wait(.6)
+## Nemá-li s kým bojovat, vrací se do středu arény.
+func _vrat_se(v: Vec) -> void: var d := (v.global_position - pos()) * Vector3(1, 0, 1); _move(d.normalized() * .7 if d.length() > 1.5 else Vector3.ZERO); await tick()
 func face(x: float, z: float) -> void: var d := Vector3(x, 0, z) - pos(); d.y = 0; _move(d.normalized() * .5); await tick(); await tick(); stop(); await tick()
 func brush(x: float, z: float) -> void:
 	if fail != "": return
@@ -214,7 +216,7 @@ func namichej(c: String, zbyva := 2) -> void:
 			var q := Vector2(floorf(pos().x) + .5 + i, floorf(pos().z) + .5 + j); if not L.is_floor(q.x, q.y) or absf(L.floor_at(q.x, q.y) - pos().y) > .2: continue
 			var n := 9.0; for t in L.things: if t.enabled and not t is Napoveda: n = minf(n, Vector2(t.global_position.x, t.global_position.z).distance_to(q) - t.reach)
 			var s := q.distance_to(Vector2(pos().x, pos().z)) - minf(n, 2.6) * 4.0; if s < bd: bd = s; m = q
-	var bo := .8 if L.is_floor(m.x + 1.4, m.y) else -.8; stin().posli(h, m.x + bo, m.y); await go(m.x, m.y); await until(func(): return stin().hotov(h), 15.0, "sraz")
+	var bo := .8 if L.is_floor(m.x + 1.4, m.y) and absf(L.floor_at(m.x + 1.4, m.y) - pos().y) < .2 else -.8; stin().posli(h, m.x + bo, m.y); await go(m.x, m.y); await until(func(): return stin().hotov(h), 15.0, "sraz")
 	for i in 3: if not p().ma(c): await tap("pouzit"); await wait(.5)
 	stin().volno(h)
 	if not p().ma(c) and zbyva > 0: await wait(1.0); await namichej(c, zbyva - 1); return      # druhý si mezitím při boji namočil štětec jinam

@@ -4,7 +4,7 @@ extends Node
 ## Pořadí kroků je v KROKY (příznaky věcí tak, jak se úroveň prochází), co s věcí udělat, pozná _krok() podle jejího druhu.
 const KROKY := {
 	"u11": ["d1", "zajic", "most", "boss"], "u12": ["n1", "n2", "mel", "@bedna", "?had", "had", "n3", "kosa", "mu1", "mu2", "mu3"], "u13": ["bab", "dl", "jezi", "boss", "volna", "svicky"],
-	"u21": ["zaba", "gz", "st", "k1", "k2", "k3"], "u22": ["d1", "mys", "kal", "vlak", "jizda", "skat", "gz"], "u23": ["mel", "zab", "zb", "had", "boss", "kam1"],
+	"u21": ["zaba", "gz", "st", "k1", "k2", "k3", "sbor21"], "u22": ["d1", "mys", "kal", "vlak", "jizda", "skat", "gz", "skor"], "u23": ["mel", "zab", "zb", "had", "boss", "zahrano", "kam1"],
 	"u31": ["pm", "so", "op", "nora"], "u32": ["k1", "k2", "k3", "ob"], "u33": ["o1", "o2", "o3", "pm", "had", "rak", "boss"],
 	"u41": ["?sn", "ledsn", "sn", "o1", "med"], "u42": ["d1", "brus", "jez", "st", "g1", "g3", "g2", "vel", "plavba"], "u43": ["o1", "o2", "?pr", "kou", "pr", "boss", "kam2"],
 	"u51": ["hon", "v1", "?had", "cap", "had", "z1", "z2", "z3", "hrad"], "u52": ["gz", "p", "kuk", "st", "ob", "noc1", "@hodiny"], "u53": ["kal1", "kal2", "mel", "dl", "ko", "p1", "boss", "ruce", "ne0", "ne1"],
