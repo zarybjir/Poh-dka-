@@ -37,6 +37,7 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 
 - První svět jako cesta na oslavu: automat na třech obtížnostech, ve dvou i ve třech. Ostatní úrovně po přidání štítku, stop a obyvatel: automat na všech třech obtížnostech, žádná chyba skriptu. Texty a obrázky úkolů: `--obrazovka=skola`. Vyhlídky všech úrovní na snímcích: postava je vždy vidět.
 
+- `tools/zkousky/brany.sh u12` zkusí obejít každou zavřenou bránu chůzí i skokem. 30. 12. 2026 našla, že se dalo projít kolem bran u závěrů kapitol (chodba 4 m, brána 3 m); opraveno, všech 15 úrovní bez průchodu. Ve 2-3 je truhla nově na ostrůvku, ke kterému vede jen žlutý most.
 - Detektor glitchů `tools/zkousky/glitche.sh u12` (věci pod zemí a ve vzduchu, skoky a mizení postav v záběru) nad celými běhy všech 15 úrovní ve skutečné rychlosti: v prvním světě opraveno, jinde jen záměry (dveře zajíždějící do země, vlak, velryba).
 - Kontrola logiky prvního světa: vodu ani mezery nejde přeskočit, brány obejít, hosté dojdou po zemi, úkol se sovou drží od hádanky po odpověď, tajná slova jdou složit i po proměně.
 

@@ -21,6 +21,7 @@ func _init(l: Level) -> void:
 		var x := floori(s.x); var z := floori(s.z); while L.is_floor(x - .5, z + .5): x -= 1
 		var n: int = Z[L.id][1]; x0 = x - n; y0 = s.y; z0 = z; v = []; call(Z[L.id][0]); _zz = {"x": x0, "y": y0, "z": z0, "v": v, "n": Z[L.id][0]}; L.start(x0 + 1.8, z0 + .5); dej(Kasna, n - 1.6, -2.2, L.floor_at(x0 + n - 1.6, z0 - 2.2) - y0 if L.is_floor(x0 + n - 1.6, z0 - 2.2) else 0.0, {"dosah": 3.4})
 # --- stavění
+## Chodba s bránou smí být nejvýš tak široká jako brána (3 m), jinak se dá závěr obejít. Hlídá to tools/zkousky/brany.sh.
 func zem(x: int, z: int, w: int, d: int, h := 0.0, t := 0) -> void: L.pole(x0 + x, z0 + z, w, d, y0 + h, t)
 func mez(x: int, w: int, dno := -4.5) -> void:
 	var hl := y0 - 1.3 if L.world == 1 else NAN; L.dira(x0 + x, z0 - 6, w, 13, hl)
@@ -41,21 +42,21 @@ func G_() -> int: return 4 if Game.diff == 0 else 5      # šířka mezery, kter
 # --- závěry prvních dvou stránek: každá má na konci svou událost, ne jen cestu ke knize
 ## 1-1: kaňka sebrala hostům dárky, malý souboj.
 func zlodejka() -> void:
-	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.6, y0); zem(20, -1, 3, 4); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]])
+	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.6, y0); zem(20, -1, 3, 3); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]])
 	var b := KankaZlodejka.new(); b.L = L; b.p = {"r": 7.0, "hp": 3, "nitky": false}; b.position = Vector3(x0 + 13.0, y0, z0 + .5); L.enemies.append(b); L.set("boss_", b); dej(Brana, 21.5, .5, 0.0, {"kdyz": "boss", "id": "zl_b"})
 ## 1-2: Vypravěč pověsil kapelu na nitky, děti ji odstřihnou a kapela zahraje.
 func kapela() -> void:
-	zem(0, -4, 4, 9); L.kruh(x0 + 12.0, z0 + .5, 8.2, y0); zem(19, -1, 4, 4); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]]); L._keep_r.append([Vector2(x0 + 12.0, z0 + .5), 6.5])
+	zem(0, -4, 4, 9); L.kruh(x0 + 12.0, z0 + .5, 8.2, y0); zem(19, -1, 4, 3); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]]); L._keep_r.append([Vector2(x0 + 12.0, z0 + .5), 6.5])
 	for i in 3: krok(Muzikant, 12.0 + [-3.0, .4, 3.0][i], .5 + [-1.6, 2.2, -2.0][i], 0.0, {"id": "mu%d" % (i + 1), "nastroj": ["buben", "trubka", "housle"][i], "hlas": i})
 	dej(Kapela, 12, .5, 0.0, {"id": "kapela"}); dej(Brana, 21.5, .5, 0.0, {"kdyz": "kapela"}); var j := 0
 	for q in [["kachnatko", 6.6, -3.4, 1.0], ["pernicek", 7.6, 5.2, 1.2], ["kotatko", 16.6, 4.6, 1.1], ["kachnatko", 17.2, -3.6, .9], ["pernicek", 11.6, -5.4, 1.3]]: dej(Host, q[1], q[2], 0.0, {"druh": q[0], "mer": q[3], "dela": "tanci", "kdy": "hudba", "rot": j * 61.0}); j += 1
 # ================= 2 porcelán: závěry stránek, cestou se nikde nemusí přesně skákat =================
 ## 2-1: kaňky spolkly žabí hlasy.
 func zaby() -> void:
-	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.6, y0); zem(20, -1, 3, 4); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]]); L._keep_r.append([Vector2(x0 + 13.0, z0 - 3.5), 5.0]); krok(ZabiSbor, 13, .5, 0.0, {"id": "sbor21"}); dej(Brana, 21.5, .5, 0.0, {"kdyz": "sbor21"})
+	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.6, y0); zem(20, -1, 3, 3); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]]); L._keep_r.append([Vector2(x0 + 13.0, z0 - 3.5), 5.0]); krok(ZabiSbor, 13, .5, 0.0, {"id": "sbor21"}); dej(Brana, 21.5, .5, 0.0, {"kdyz": "sbor21"})
 ## 2-2: pod kterým hrnečkem je hlas?
 func hrnky() -> void:
-	zem(0, -4, 6, 9); L.kruh(x0 + 12.5, z0 + .5, 7.2, y0); zem(19, -1, 3, 4); zem(22, -4, 6, 9); cesta([[0, .5], [26, .5]]); L._keep_r.append([Vector2(x0 + 12.5, z0 - .5), 5.2]); krok(Skorapky, 12.5, .3, 0.0, {"id": "skor"}); dej(Brana, 20.5, .5, 0.0, {"kdyz": "skor"})
+	zem(0, -4, 6, 9); L.kruh(x0 + 12.5, z0 + .5, 7.2, y0); zem(19, -1, 3, 3); zem(22, -4, 6, 9); cesta([[0, .5], [26, .5]]); L._keep_r.append([Vector2(x0 + 12.5, z0 - .5), 5.2]); krok(Skorapky, 12.5, .3, 0.0, {"id": "skor"}); dej(Brana, 20.5, .5, 0.0, {"kdyz": "skor"})
 # ================= 3 škrabací obrázek: cestu tmou je třeba si vyškrábat =================
 func skrab() -> void:
 	zem(0, -3, 5, 7); cesta([[0, .5], [5, .5]]); mez(5, 4); rekni(2.8, "skrab_1"); krok(Vryp, 6, .5, 0.0, {"ukaz": true}); krok(Vryp, 8, .5); zem(9, -3, 4, 7); rekni(11, "skrab_2"); mez(13, 10)
@@ -63,12 +64,12 @@ func skrab() -> void:
 	zem(23, -3, 5, 7)
 ## 3-1: permoníčci se zhasnutými lampičkami v úplné tmě.
 func lampicky() -> void:
-	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.8, y0); zem(20, -1, 3, 4); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]]); L._keep_r.append([Vector2(x0 + 13.0, z0 + .5), 6.0])
+	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.8, y0); zem(20, -1, 3, 3); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]]); L._keep_r.append([Vector2(x0 + 13.0, z0 + .5), 6.0])
 	for i in 4: dej(Permonicek, 13.0 + Lampicky.MISTA[i][0], .5 + Lampicky.MISTA[i][1], 0.0, {"id": "lamp%d" % (i + 1)})
 	krok(Lampicky, 13, .5, 0.0, {"id": "lampy"}); dej(Brana, 21.5, .5, 0.0, {"kdyz": "lampy"})
 ## 3-2: Zhasínač na krystalech.
 func zhasinac() -> void:
-	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.6, y0); zem(20, -1, 3, 4); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]]); L._keep_r.append([Vector2(x0 + 13.0, z0 + .5), 5.5])
+	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.6, y0); zem(20, -1, 3, 3); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]]); L._keep_r.append([Vector2(x0 + 13.0, z0 + .5), 5.5])
 	for i in 4: dej(SvitiKrystal, 13.0 + [-3.4, 3.4, 3.0, -3.0][i], .5 + [-3.4, -3.8, 3.6, 4.0][i], 0.0, {"barva": ["ff8fb0", "6fc8ff", "8ee08a", "ffd45a"][i]})
 	var st := KrystalStrom.new(L, L.kulisa("krystal_strom", x0 + 15.0, z0 - 10.4, {"plocha": 3, "h": y0 + .75, "vzdy": true, "meritko": .9}), [[x0 + 11.0, z0 + .5, 5.5, 0], [x0 + 14.0, z0 - 2.0, 6, 70], [x0 + 16.0, z0 + 3.0, 5.5, 140]], Rect2(x0 + 6.0, z0 - 6.0, 14.0, 13.0), 0.0)
 	var b := KankaZhasinac.new(); b.L = L; b.p = {"r": 6.8, "hp": 3, "nitky": false, "strom": st}; b.position = Vector3(x0 + 13.0, y0, z0 + .5); L.enemies.append(b); L.set("boss_", b); dej(Brana, 21.5, .5, 0.0, {"kdyz": "boss"})
@@ -78,12 +79,12 @@ func skluz() -> void:
 	zem(15, -3, 4, 7); zem(19, -2, 10, 5, 0, 1); rada_k(20, 28, .5, 5); zem(29, -3, 7, 7)
 ## 4-1: zvířátka zasypaná lavinou a oheň, který s každým zachráněným povyroste.
 func zaveje() -> void:
-	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.8, y0); zem(20, -1, 3, 4); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]], 2); L._keep_r.append([Vector2(x0 + 13.0, z0 + .5), 6.0]); var j := 0
+	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.8, y0); zem(20, -1, 3, 3); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]], 2); L._keep_r.append([Vector2(x0 + 13.0, z0 + .5), 6.0]); var j := 0
 	for q in Ohrivarna.MISTA: if j < Hra.diff(4, 5, 5): dej(Zavej, 13.0 + q[0], .5 + q[1], 0.0, {"druh": q[2], "mer": q[3], "id": "zv%d" % j}); j += 1
 	krok(Ohrivarna, 13, .5, 0.0, {"id": "ohrivarna"}); dej(Brana, 21.5, .5, 0.0, {"kdyz": "ohrivarna"})
 ## 4-2: stavba sněhuláka, který děti pustí do paláce.
 func snehulak() -> void:
-	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.8, y0); zem(20, -1, 3, 4); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]], 2); L._keep_r.append([Vector2(x0 + 13.0, z0 + .5), 7.5])
+	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.8, y0); zem(20, -1, 3, 3); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]], 2); L._keep_r.append([Vector2(x0 + 13.0, z0 + .5), 7.5])
 	krok(StavbaSnehulaka, 14.5, -2.0, 0.0, {"id": "stavba", "stred": [x0 + 13.0, z0 + .5]}); dej(Brana, 21.5, .5, 0.0, {"kdyz": "stavba"}); for q in [[19.0, -2.7], [19.0, 3.7]]: dej(Host, q[0], q[1], 0.0, {"druh": "snehulak", "mer": 1.15, "dela": "stoji", "hlida": true})
 func skluz_kuzelky() -> void:
 	zem(0, -3, 5, 7); zem(5, -3, 11, 7, 0, 1); for q in [[9, .5], [11, -.5], [11, 1.5], [13, -1.5], [13, .5], [13, 2.5]]: zly("kanka", q[0], q[1])
@@ -91,7 +92,7 @@ func skluz_kuzelky() -> void:
 # ================= 5 knihy: žádný zvláštní pohyb, otáčecí listy byly pro malé děti moc těžké =================
 ## 5-1: vygumované postavy, na které si děti vzpomenou.
 func vzpominka() -> void:
-	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.8, y0); zem(20, -1, 3, 4); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]]); L._keep_r.append([Vector2(x0 + 13.0, z0 + .5), 6.5])
+	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.8, y0); zem(20, -1, 3, 3); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]]); L._keep_r.append([Vector2(x0 + 13.0, z0 + .5), 6.5])
 	for q in Vzpominka.KDE: dej(Vygumovany, 13.0 + q[1], .5 + q[2], 0.0, {"druh": q[0], "id": "vz_" + q[0]})
 	krok(Vzpominka, 13, .5, 0.0, {"id": "vzpo"}); dej(Brana, 21.5, .5, 0.0, {"kdyz": "vzpo"})
 ## 5-2: stránka končí. Kdo děti odveze dál, to si vymyslí samy.

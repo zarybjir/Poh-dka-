@@ -17,9 +17,9 @@ func build() -> void:
 	# házení žabek: kamínek doskáče přes vodu ke zvonu a most se zvedne
 	zk = dej(Zabky, 32.8, -2.6, {"id": "zab", "zona": [27, -5, 34, 2], "cil": 40.6}); dej(Most, 34, 0, {"delka": 6.0, "kdyz": "zab"})
 	dej(Kasna, 42.4, -2.8, {}); zb = dej(Npc, 46, -3.4, {"model": "zajic" if false else "zaba", "vyska": .8, "reci": ["zaba_u23"], "samo": true, "id": "zb"}); vo = dej(SamaVoda, 45, 0, {"kdyz": "zb", "id": "had", "zona": [40, -5, 50, 5], "mista": [[41.4, 3.6], [48.8, -3.2], [44.2, .4], [41.2, -1.0], [48.6, 1.6]], "utek": [38.0, 1.5]}); dej(Brana, 50.6, .5, {"kdyz": "had"})
-	ky = dej(Kalisek, 47.4, 3.4, {"barva": "y"}); mo = dej(Nacrt, 45, 6.5, {"barva": "y", "delka": 4.0, "id": "mo"}); voda(45, 5, 4, 4, -.6); pole(49, 5, 3, 3, 0); tr = dej(Truhla, 50.8, 5.8, {"obsah": "pismeno", "cislo": 1})
+	ky = dej(Kalisek, 47.4, 3.4, {"barva": "y"}); voda(45, 5, 5, 13, -.6); voda(37, 5, 4, 13, -.6); voda(41, 9, 4, 9, -.6); pole(41, 13, 4, 3, 0); mo = dej(Nacrt, 43, 9, {"barva": "y", "delka": 4.0, "osa": "z", "id": "mo"}); tr = dej(Truhla, 43.8, 14.6, {"obsah": "pismeno", "cislo": 1})      # ostrůvek je celý ve vodě, bez mostu se na něj nedá dostat
 	nepritel("kanka", 13, -1); nepritel("letavka", 18, 0, {"od": 1}); nepritel("kanka", 28, 1.5); nepritel("plivnik", 32.5, 3.6, {}); nepritel("pichlous", 26, 3, {"od": 1, "trasa": [[23, 3], [30, 3]]}); nepritel("kalamarnik", 45, 1, {"od": 1}); nepritel("kanka", 44, 2, {"do": 0}); nepritel("letavka", 43, 7, {"od": 2})
-	rada_kapek(1, 0, 8, 0, 5); rada_kapek(23, .5, 31, .5, 5); rada_kapek(35, 0, 39, 0, 3); rada_kapek(41.5, 7.5, 44, 7.5, 3); rada_kapek(45.5, 6.5, 48.5, 6.5, 3); rada_kapek(52, .5, 55, .5, 3); rada_kapek(74, .5, 77, .5, 3)
+	rada_kapek(1, 0, 8, 0, 5); rada_kapek(23, .5, 31, .5, 5); rada_kapek(35, 0, 39, 0, 3); rada_kapek(41.5, 7.5, 44, 7.5, 3); rada_kapek(43, 9.5, 43, 12.5, 3); rada_kapek(52, .5, 55, .5, 3); rada_kapek(74, .5, 77, .5, 3)
 	dej(Pismeno, 33, -4.2, {"cislo": 0}); dej(Pismeno, 81.4, -3, {"cislo": 2}); dej(Srdicko, 48.6, -4)
 	ba = dej(Kasna, 53.6, -.0 + 0.0, {"dosah": 2.0}) if false else null; dej(Srdicko, 62, 4.4); dej(Srdicko, 62, -4.4)
 	dvere_spolu(71, .5)
@@ -55,7 +55,7 @@ func _vecer() -> void:
 func solve(b: Bot) -> void:
 	await b.go(10.6, -1.4); await b.melody(zv); await b.flag("mel"); await b.go(19, .5); await b.go(24, 0)
 	await b.go(28, -1); await zk.resit(b); await b.wait(1.5); await b.go(33, -3.4); await b.go(33, 0); await b.go(41, 0); await b.go(42.4, -.6)
-	await b.go(47.4, 1); await b.at(ky, 0, -1.1, true); await b.go(43.4, 4); await b.go(43.4, 6.5); await b.brush(45, 6.5); await b.wait(1.2); await b.go(49.6, 6.6); await b.at(tr, 0, 1.2); await b.wait(.8); await b.go(49.6, 6.5); await b.go(43.6, 6.5); await b.go(43.4, 2); await b.go(46, -2.2)
+	await b.go(47.4, 1); await b.at(ky, 0, -1.1, true); await b.go(43.4, 4); await b.go(43, 7.4); await b.brush(43, 9); await b.wait(1.2); await b.go(43, 13.6); await b.at(tr, -1.2, 0); await b.wait(.8); await b.go(43, 13.6); await b.go(43, 7.4); await b.go(43.4, 2); await b.go(46, -2.2)
 	await b.flag("zb", 30); await vo.resit(b); await b.until(func(): return not talking, 20.0); await b.go(49, .5); await b.wait(1); await b.go(60, .5); await b.until(func(): return boss_.active, 40.0, "vodník"); await b.boss(boss_); await b.flag("boss"); await b.until(func(): return uk.mel != null and not talking, 30.0); await b.melody(uk.mel); await b.flag("usnul", 60.0); await b.until(func(): return not talking, 60.0); await b.go(66, .5); await b.dvere(71, .5); await b.go(74, .5); await b.visi(vis); await b.go(81, -2.4); await b.go(79.6, .5, .8)
 func zk_voda() -> void: set_flag("zb", true); vo._rek = true; vo._kde = player.global_position + Vector3(1.0, 0, .3)
 
