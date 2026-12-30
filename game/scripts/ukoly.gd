@@ -50,12 +50,14 @@ const U := {
 		"boss": ["brcal stetec dusicka", "Odpal bubliny zpátky na vodníka", "Každý zásah vypustí jeden hlas z hrnečku."],
 		"zahrano": ["hrnicek nota brcal", "Zahraj vodníkovi ukolébavku", "Žabka předzpívá, zopakuj to na hrnečky."],
 		"kam1": ["stetec nitka", "Přestřihni nitky kamarádovi", ""]},
-	"u31": {"": ["skvarek", "Jeskyní za drakem", ""],
+	"u31": {"": ["lucerna", "Tmou pod horu", ""],
+		"lampy": ["permonik stetec lucerna", "Rozsviť permoníčkům lampičky", "Ve tmě je poznáš podle očí."],
 		"pm": ["permonik lucerna", "Promluv s permoníkem", "Zhasla mu lucerna."],
 		"so": ["lucerna podstavec brana", "Dones lucernu na podstavec", "Její světlo ukazuje schované kameny."],
 		"op": ["obrys brana", "Zahraj si na opičky", "Opakuj, co dělá stín na skále."],
 		"nora": ["pismeno_N skala_1 skala_tunel", "Přines písmeno N ke skále", "Ze slova HORA bude NORA a tou se projde."]},
-	"u32": {"": ["skvarek", "Křišťálovým sálem za drakem", ""],
+	"u32": {"": ["krystal_maly", "Rozsvítit křišťálový sál", ""],
+		"boss": ["krystal_maly stetec velka_kanka", "Nalákej Zhasínače na krystal", "Když na něm sedí, mávni na něj štětcem."],
 		"k1": ["zrcadlo krystal_maly brana", "Otoč zrcadlo na krystal", "Rozsvícený krystal otevře bránu."],
 		"k2": ["motyl krystal_maly brana", "Doveď světlem motýly ke krystalu", "Letí za prasátkem ze zrcátka."],
 		"k3": ["zrcadlo krystal_maly brana", "Obarvi zrcadla", "Krystal chce světlo stejné barvy."],
@@ -67,6 +69,7 @@ const U := {
 		"pm": ["permonik", "Promluv s permoníkem", "Hlídá cestu k hnízdu."],
 		"had": ["permonik brana", "Vyhraj kámen, nůžky, papír", "Vítěze pustí permoník dál."],
 		"boss": ["krystal_maly skvarek", "Hoď krystal po drakovi", "Shoří mu nitky a uklidní se."],
+		"duha": ["stetec tvar_hvezda skvarek", "Seškrábni tmu ze skal", "Z každé vyletí kus světla pro draka."],
 		"rak": ["stetec pismeno_D skvarek", "Sraz ze slova DRAK písmeno D", "Zbude z něj RAK a ten už nikoho nestraší."]},
 	"u41": {"": ["snehulak", "Zasněženou plání k paláci", ""],
 		"?sn": ["snehulak", "Zeptej se sněhuláka, co se stalo", "Je zavřený v ledu."],
@@ -128,7 +131,7 @@ static func ted(L: Level, k: String) -> Array:
 	var u := data(L.id, k); var kr: Array = L.kroky().filter(func(q): return q[0] != "?" and q[0] != "@")
 	if k == "": return ["knizka", "Dál po cestě k další stránce", ""] if u and kr and L.get_flag(kr[-1]) and L.id != "u52" else u
 	var v := L.vod._vec(k)
-	if v is Muzikant and not v.visi or (v is ZabiSbor or v is Skorapky) and not v.zacalo() or k == "boss" and L.enemies.any(func(e): return is_instance_valid(e) and e is KankaZlodejka and not e.visible): return data(L.id, "")      # závěr stránky ještě nezačal, úkol se neprozrazuje
+	if v is Muzikant and not v.visi or (v is ZabiSbor or v is Skorapky or v is Lampicky) and not v.zacalo() or k == "boss" and L.enemies.any(func(e): return is_instance_valid(e) and (e is KankaZlodejka or e is KankaZhasinac) and not e.visible): return data(L.id, "")      # závěr stránky ještě nezačal, úkol se neprozrazuje
 	if v is Npc and v.ceka: return ["stetec " + str(v.p.model), "Dokresli, co chybí", "Promluv s tím, kdo má nad hlavou vykřičník."]
 	if v is Policko and v.one(): return [u[0], "Projdi všechny dlaždice jedním tahem", "Začni na té se šipkou a na žádnou nešlapej dvakrát."]
 	if v is Honicka: return [" ".join(Array(str(v.p.slovo).split("")).map(func(c): return "pismeno_" + c) + ["brana"]), u[1], u[2]]

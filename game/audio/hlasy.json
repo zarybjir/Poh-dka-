@@ -607,6 +607,46 @@
   "kdo": "vypravec",
   "text": "Uprostřed jeskyně nebylo vůbec nic zajímavého."
  },
+ "t31_1": {
+  "kdo": "jiskra",
+  "text": "Slyšíš to? Pod horou někdo řve. A nikde není ani jedno světlo!"
+ },
+ "t31_2": {
+  "kdo": "jiskra",
+  "text": "Tady je úplná tma a někdo v ní šeptá. Najdi permoníčky podle očí a rozsviť jim štětcem lampičky!"
+ },
+ "t31_3": {
+  "kdo": "permonik",
+  "text": "Zdař Bůh, zase svítíme! Vypravěč zhasl světla všem. I drakovi."
+ },
+ "t31_4": {
+  "kdo": "permonik",
+  "text": "Slyšíte ho? On neřve. On ve tmě naříká."
+ },
+ "s32_1": {
+  "kdo": "jiskra",
+  "text": "To je Zhasínač! Rozsviť jeden krystal, on na něj hned skočí. A když na něm sedí, mávni!"
+ },
+ "s32_2": {
+  "kdo": "jiskra",
+  "text": "Křišťálový strom zase svítí! Teď je na řadě drak. Ten je ve tmě ze všech nejdéle."
+ },
+ "s33_1": {
+  "kdo": "rak",
+  "text": "Už se nebojím nitek. Jenom té tmy pořád trochu."
+ },
+ "s33_2": {
+  "kdo": "jiskra",
+  "text": "Ty skály jsou začerněné! Pod tou černou je světlo. Seškrábni ji štětcem!"
+ },
+ "s33_3": {
+  "kdo": "rak",
+  "text": "To jsem přece já! Takhle mě děti nakreslily. Drak ze samého světla!"
+ },
+ "s33_4": {
+  "kdo": "vypravec",
+  "text": "Zhasněte to! Pod horou má být tma!"
+ },
  "u31_hora": {
   "kdo": "jiskra",
   "text": "Hora nám stojí v cestě. Vyměň H za N a bude z ní nora. Tou se dá prolézt."
@@ -1278,10 +1318,6 @@
  "skrab_2": {
   "kdo": "jiskra",
   "text": "Pospěš si, vyškrábaná cesta zase zčerná."
- },
- "skrab_3": {
-  "kdo": "jiskra",
-  "text": "Tady cestu vidět není. Kapky ti napoví, kde škrábat."
  },
  "skluz_1": {
   "kdo": "jiskra",

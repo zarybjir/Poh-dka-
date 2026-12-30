@@ -62,6 +62,7 @@ var leze := false         # na stonku rozhodne o novém pokusu climb()
 var vzdej := false        # po pádu se nevrací na místo odrazu, rozhodne postup úrovně
 func jump(x: float, z: float, tol := .6, tmax := 3.0, na: Node3D = null) -> void:
 	if fail != "": return
+	var ck := 0; while L._sc > 0 and ck < 2400: ck += 1; await tick()      # během scény se nehýbe
 	if p().um < 0 and na == null:      # nejmenší jen drží směr, skáče se samo
 		var cas := 0.0; var stoji := 0.0; var od := pos()
 		while cas < 9.0:

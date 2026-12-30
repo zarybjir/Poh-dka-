@@ -2,8 +2,8 @@ class_name Useky
 extends RefCounted
 ## Úseky, ve kterých hmota světa určuje, jak se dítě hýbe: dort odráží, porcelán praská, tma se škrábe, peřiny kloužou, listy se otáčejí.
 ## Úsek "z" se přistaví před začátek úrovně, "k" za její konec (posune cíl). Kreslí se v místních souřadnicích: x od začátku úseku, z od osy cesty, h od výšky podlahy.
-const Z := {"u31": ["skrab", 28], "u32": ["skrab_nahoru", 24], "u33": ["skrab_spech", 26], "u41": ["skluz", 36], "u42": ["skluz_tunel", 32], "u43": ["skluz_kuzelky", 26], "u51": ["listy", 31], "u52": ["listy_schody", 26], "u53": ["listy_trun", 25]}
-const K := {"u11": ["zlodejka", 29], "u12": ["kapela", 29], "u21": ["zaby", 29], "u22": ["hrnky", 28], "u31": ["rozcesti", 27], "u32": ["skrab_skoky", 31], "u41": ["skluz_retez", 43], "u42": ["skluz_let", 37], "u51": ["dvojice", 27], "u52": ["listy_vir", 28]}
+const Z := {"u31": ["skrab", 28], "u41": ["skluz", 36], "u42": ["skluz_tunel", 32], "u43": ["skluz_kuzelky", 26], "u51": ["listy", 31], "u52": ["listy_schody", 26], "u53": ["listy_trun", 25]}
+const K := {"u11": ["zlodejka", 29], "u12": ["kapela", 29], "u21": ["zaby", 29], "u22": ["hrnky", 28], "u31": ["lampicky", 29], "u32": ["zhasinac", 29], "u41": ["skluz_retez", 43], "u42": ["skluz_let", 37], "u51": ["dvojice", 27], "u52": ["listy_vir", 28]}
 var L: Level
 var x0 := 0
 var y0 := 0.0
@@ -61,19 +61,17 @@ func skrab() -> void:
 	zem(0, -3, 5, 7); cesta([[0, .5], [5, .5]]); mez(5, 4); rekni(2.8, "skrab_1"); krok(Vryp, 6, .5, 0.0, {"ukaz": true}); krok(Vryp, 8, .5); zem(9, -3, 4, 7); rekni(11, "skrab_2"); mez(13, 10)
 	for q in [[14, .5], [16, .5], [16, 2.5], [18, 2.5], [20, 2.5], [20, .5], [22, .5]]: krok(Vryp, q[0], q[1]); kap([q])
 	zem(23, -3, 5, 7)
-func rozcesti() -> void:
-	zem(0, -3, 5, 7); mez(5, 14); rekni(2.8, "skrab_3"); for q in [[6, .5], [8, .5], [8, -1.5], [10, -1.5], [12, -1.5], [12, .5], [14, .5], [16, .5], [18, .5]]: krok(Vryp, q[0], q[1], 0, {"tajna": q[0] > 7}); kap([q])
-	for q in [[8, 2.5], [10, 2.5], [12, 2.5]]: dej(Vryp, q[0], q[1], 0, {"tajna": true})
-	dej(Srdicko, 12, 2.5); zem(19, -3, 8, 8)
-func skrab_nahoru() -> void:
-	zem(0, -3, 5, 7); cesta([[0, .5], [5, .5]]); mez(5, 10); for i in 4: krok(Vryp, 6.2 + i * 2.4, [.5, .9, .1, .5][i], .8 * (i + 1)); kap([[6.2 + i * 2.4, [.5, .9, .1, .5][i], .8 * (i + 1) + .2]])
-	zem(15, -4, 4, 8, 3.7); zem(19, -3, 5, 7); zly("kanka", 17.4, 2, 3.7, {"od": 1})
-func skrab_skoky() -> void:
-	zem(0, -4, 5, 8); mez(5, 18); for q in [[6.4, .5], [9.4, .5], [12.4, -.6], [15.4, -.2], [18.6, .8], [21.8, .5]]: krok(Vryp, q[0], q[1]); kap([[q[0], q[1], .3]])
-	zly("letavka", 14, 3.0, .8, {"od": 1}); zem(23, -4, 8, 9)
-func skrab_spech() -> void:
-	zem(0, -3, 5, 7); cesta([[0, .5], [5, .5]]); mez(5, 16); rekni(2.8, "skrab_2"); for i in 8: krok(Vryp, 6 + i * 2, .5, 0, {"zivot": .5}); kap([[6 + i * 2, .5]])
-	zem(21, -3, 5, 7); zly("letavka", 12, 3.0, .8, {"od": 2})
+## 3-1: permoníčci se zhasnutými lampičkami v úplné tmě.
+func lampicky() -> void:
+	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.8, y0); zem(20, -1, 3, 4); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]]); L._keep_r.append([Vector2(x0 + 13.0, z0 + .5), 6.0])
+	for i in 4: dej(Permonicek, 13.0 + Lampicky.MISTA[i][0], .5 + Lampicky.MISTA[i][1], 0.0, {"id": "lamp%d" % (i + 1)})
+	krok(Lampicky, 13, .5, 0.0, {"id": "lampy"}); dej(Brana, 21.5, .5, 0.0, {"kdyz": "lampy"})
+## 3-2: Zhasínač na krystalech.
+func zhasinac() -> void:
+	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.6, y0); zem(20, -1, 3, 4); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]]); L._keep_r.append([Vector2(x0 + 13.0, z0 + .5), 5.5])
+	for i in 4: dej(SvitiKrystal, 13.0 + [-3.4, 3.4, 3.0, -3.0][i], .5 + [-3.4, -3.8, 3.6, 4.0][i], 0.0, {"barva": ["ff8fb0", "6fc8ff", "8ee08a", "ffd45a"][i]})
+	var st := KrystalStrom.new(L, L.kulisa("krystal_strom", x0 + 15.0, z0 - 10.4, {"plocha": 3, "h": y0 + .75, "vzdy": true, "meritko": .9}), [[x0 + 11.0, z0 + .5, 5.5, 0], [x0 + 14.0, z0 - 2.0, 6, 70], [x0 + 16.0, z0 + 3.0, 5.5, 140]], Rect2(x0 + 6.0, z0 - 6.0, 14.0, 13.0), 0.0)
+	var b := KankaZhasinac.new(); b.L = L; b.p = {"r": 6.8, "hp": 3, "nitky": false, "strom": st}; b.position = Vector3(x0 + 13.0, y0, z0 + .5); L.enemies.append(b); L.set("boss_", b); dej(Brana, 21.5, .5, 0.0, {"kdyz": "boss"})
 # ================= 4 peřiny: skluz po břiše a dlouhý skok =================
 func skluz() -> void:
 	zem(0, -3, 5, 7); zem(5, -2, 10, 5, 0, 1); rekni(2.8, "skluz_1"); for i in 3: zly("kanka", 9 + i * 2, .5); rada_k(6, 14, .5, 5)
@@ -140,6 +138,8 @@ func _r_kapela() -> void:
 	await B.flag("kapela", 30.0); await B.until(func(): return not L.talking, 30.0); await jdi(17.5); await jdi(24)
 func _r_zaby() -> void: await jdi(6.8); await (v[0] as ZabiSbor).resit(B); await jdi(19); await jdi(24)
 func _r_hrnky() -> void: await jdi(6.6); await (v[0] as Skorapky).resit(B); await jdi(18); await jdi(23.5)
+func _r_lampicky() -> void: await jdi(6.2); await (v[0] as Lampicky).resit(B); await jdi(19); await jdi(24)
+func _r_zhasinac() -> void: await jdi(7.0); var o: KankaZhasinac = L.get("boss_"); await B.until(func(): return o.active, 60.0, "zhasínač přišel"); await o.resit(B); await B.flag("boss", 40.0); await B.until(func(): return not L.talking, 40.0); await jdi(19); await jdi(24)
 func vrypy(od: int, do_: int, x: float, z := .5) -> void:
 	for i in range(od, do_ + 1):
 		var q: Vryp = v[i]; var n := 0
@@ -154,10 +154,6 @@ func vrypy(od: int, do_: int, x: float, z := .5) -> void:
 		if not await mir(q.global_position.x + (.45 if i < do_ and v[i + 1].global_position.x > q.global_position.x + 2.6 else 0.0), q.global_position.z, .3, sk): return
 	await mir(x0 + x, z0 + z, .4, B.p().global_position.y < y0 + 3.4 and v[do_].p.y > y0 + 2.0)
 func _r_skrab() -> void: await zkus(4.4, 9, func(): await vrypy(0, 1, 10.0), "škrábání 1"); await zkus(12.4, 23, func(): await vrypy(2, 8, 24.0), "škrábání 2")
-func _r_rozcesti() -> void: await zkus(4.4, 19, func(): await vrypy(0, 8, 20.0), "rozcestí")
-func _r_skrab_nahoru() -> void: await zkus(4.4, 15, func(): await vrypy(0, 3, 16.0), "škrábání nahoru"); await jdi(20.4)
-func _r_skrab_skoky() -> void: await zkus(4.4, 23, func(): await vrypy(0, 5, 24.0), "škrábání skoky")
-func _r_skrab_spech() -> void: await zkus(4.4, 21, func(): await vrypy(0, 7, 22.0), "škrábání spěch")
 ## Rozběh, skluz a skok na každé hraně.
 func sklouzni(drep: float, hrany: Array, x: float) -> void:
 	var pad := B.p().falls; var c := 0.0; var i := 0; var dr := false; var td := 0.0

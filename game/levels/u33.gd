@@ -1,6 +1,7 @@
 extends Level
-## 3-3: ohniště (oranžová), hádanka permoníka, plazení, souboj s drakem Škvárkem.
-var kr: Vec; var ky: Vec; var o := []; var pm: Vec; var boss_: Boss; var tr: Vec; var b1: Vec; var kn: KamenNuzky; var _kb := false
+## 3-3: drak nestraší, bojí se tmy. Vrchol: děti seškrábnou tmu ze skal a složí draka ze samého světla (DuhovyDrak).
+## Ohniště (oranžová), hádanka permoníka, plazení, souboj s drakem Škvárkem.
+var kr: Vec; var ky: Vec; var o := []; var pm: Vec; var boss_: Boss; var tr: Vec; var b1: Vec; var kn: KamenNuzky; var _kb := false; var du: DuhovyDrak
 func build() -> void:
 	title = "Škvárkovo hnízdo"
 	pole(-4, -3, 10, 6, 0); pole(6, -6, 16, 12, 0); pole(22, -1, 1, 3, 0); pole(23, -3, 5, 6, 0); pole(28, -1, 3, 3, 0); pole(31, -4, 13, 8, 0); pole(34, -8, 3, 4, 0); pole(44, -1, 2, 3, 0)
@@ -24,14 +25,23 @@ func build() -> void:
 	nepritel("kanka", 12, 1); nepritel("kanka", 16, -2, {"od": 1}); nepritel("letavka", 17, 1); nepritel("pichlous", 11, 3, {"od": 1, "trasa": [[10, 2.6], [17, 2.6]]}); nepritel("letavka", 36, 1, {"od": 1}); nepritel("tlustokanka", 38, 1.5, {"od": 1}); nepritel("kanka", 37, 2, {"do": 0}); nepritel("kalamarnik", 35, -6, {"od": 2})
 	rada_kapek(1, .5, 5, .5, 3); rada_kapek(10, .5, 21, .5, 6); rada_kapek(24, .5, 27, .5, 2); rada_kapek(35.5, -7, 35.5, -4, 3); rada_kapek(34, 1.5, 42, 1.5, 4); rada_kapek(68, .5, 73, .5, 4)
 	dej(Pismeno, 35.5, -7.2, {"cislo": 0}); dej(Pismeno, 20.8, 5, {"cislo": 1}); tr = dej(Truhla, 78.6, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 24.6, -2.2); dej(Srdicko, 56, 9); dej(Srdicko, 56, -8.6); dej(Srdicko, 63, 5)
-	boss_ = BossDrak.new(); boss_.L = self; boss_.p = {"r": 9.6, "stred": [56, .5]}; boss_.position = Vector3(58, 0, .5); enemies.append(boss_); dej(Brana, 67.4, .5, {"kdyz": "boss"}); dej(Cil, 76.4, .8); dej(Plosina, 56, 12.4, {"model": "plosina_kamen", "meritko": .8}); dej(Stranka, 56, 12.4)
+	boss_ = BossDrak.new(); boss_.L = self; boss_.p = {"r": 9.6, "stred": [56, .5]}; boss_.position = Vector3(58, 0, .5); enemies.append(boss_); dej(Brana, 67.4, .5, {"kdyz": "duha"}); du = dej(DuhovyDrak, 56, .5, {"id": "duha"})
+	var j := 0; for q in [[50.6, 2.6], [51.4, -3.4], [59.6, 5.4], [60.8, -2.6]]: dej(Host, q[0], q[1], {"druh": "permonik", "mer": .85, "nese": "lucerna", "nese_y": .9, "nese_mer": .8, "dela": "tanci", "kdy": "lampicky", "rot": j * 80.0}); j += 1
+	; dej(Cil, 76.4, .8); dej(Plosina, 56, 12.4, {"model": "plosina_kamen", "meritko": 1.0}); dej(Stranka, 56, 12.4)
 func _process(dt: float) -> void:
 	super(dt)
 	if get_flag("had") and not _kb and not talking: _kb = true; talk(["permonik_u33b"], pm)
 	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(56, 0, .5), 8.4): boss_.begin()
+func began() -> void: priznak.connect(func(k: String): if k == "boss": _svetlo())
+## Rak si dojde doprostřed hnízda a požádá o světlo.
+func _svetlo() -> void:
+	while talking or _sc > 0: await get_tree().process_frame
+	var r: Rig = get_meta("rak", null); if not is_instance_valid(r): r = objev("rak", 56, .5, VOID)
+	else: dojdi(r, 56, .5, 1.2)
+	du.zacni(r)
 func solve(b: Bot) -> void:
 	for q in o:
 		await b.namichej("o")
 		await b.go(10, .5); await b.go(q.global_position.x - 1.3, .5); await b.go(q.global_position.x - 1.2, q.global_position.z); await b.brush(q.global_position.x, q.global_position.z)
-	await b.flag("o1&o2"); await b.go(18, .5); await b.go(21.4, .5); await b.wait(1); await b.go(27, .5); await b.crouch(true); await b.go(32, .5, .3, 20); await b.crouch(false); await b.go(35.5, -2.4); await b.go(35.5, -6.8); await b.go(35.5, -2.4); await b.go(37.4, -1.4); await b.flag("pm", 20.0); await kn.resit(b); await b.until(func(): return not talking, 20.0); await b.go(37.6, 2.6); await b.go(42.8, 3.0); await b.go(43, .5); await b.wait(1); await b.go(49, .5); await b.boss(boss_); await b.until(func(): return has_meta("slovo_rak") and not talking, 90.0); await b.wait(.3); await b.at(get_meta("slovo_rak"), 0, 1.7, true); await b.flag("boss"); await b.wait(1); await b.go(64.4, .5); await b.go(72, .5); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(75.2, .8, .8)
+	await b.flag("o1&o2"); await b.go(18, .5); await b.go(21.4, .5); await b.wait(1); await b.go(27, .5); await b.crouch(true); await b.go(32, .5, .3, 20); await b.crouch(false); await b.go(35.5, -2.4); await b.go(35.5, -6.8); await b.go(35.5, -2.4); await b.go(37.4, -1.4); await b.flag("pm", 20.0); await kn.resit(b); await b.until(func(): return not talking, 20.0); await b.go(37.6, 2.6); await b.go(42.8, 3.0); await b.go(43, .5); await b.wait(1); await b.go(49, .5); await b.boss(boss_); await b.until(func(): return has_meta("slovo_rak") and not talking, 90.0); await b.wait(.3); await b.at(get_meta("slovo_rak"), 0, 1.7, true); await b.flag("boss"); await du.resit(b); await b.go(64.4, .5); await b.go(72, .5); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(75.2, .8, .8)
 func zk_knp() -> void: set_flag("pm", true); kn._rek = true

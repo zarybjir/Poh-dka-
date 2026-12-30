@@ -16,9 +16,9 @@ Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hr
 | 2-1 Tichá tůň | hlasy svítí a plavou po proudu; mlýnské kolo jako výtah | kaňky spolkly žabí hlasy a samy kvákají | Vypravěč napíše „U vody bylo ticho“ a všem vezme hlas; Kaňkal ho chce přehlušit deštěm žab, jenže i ty jsou němé | ráno |
 | 2-2 Mlýn, který neklape | cesta nakreslená přes vodu; VLK → VLAK, kterému děti nakreslí kola | **Jízda vlakem**, za ním guma maže koleje; **skořápky** s vodníkem o hlas mlýna | hlasy sbírá vodník do hrnečků, našel je ve vodě | odpoledne |
 | 2-3 Vodníkův dvůr | odražené bubliny stříhají nitky a otevírají obří hrnečky s hlasy | noční **ukolébavka** na hrnečky, přidá se celý dvůr | vodník hlasy schovával, protože v tichu neumí usnout; usne uprostřed věty; záchrana prvního kamaráda | podvečer, pak noc |
-| 3-1 Dračí brána | HORA → NORA | **Balvan** v úzké chodbě, výklenky | hora se brání | tma |
-| 3-2 Krystalový sál | paprsky, světlo jako klíč; **barevné světlo**: paprsek si z obarveného zrcadla odnese barvu | **Láva stoupá**: výstup po schodech před stoupající lávou | Kaňkal beze slova rozsvítí celý sál motýly | krystaly |
-| 3-3 Škvárkovo hnízdo | DRAK → RAK | souboj, kde se zlo zmenší na raka | drak se bál, že bude zapomenut | láva |
+| 3-1 Dračí brána | HORA → NORA; lucerna ukazuje schované kameny | **Balvan** v úzké chodbě; v úplné tmě najít permoníčky podle očí | Vypravěč zhasl pod horou všechna světla, v hloubce někdo řve (a ve skutečnosti naříká) | tma |
+| 3-2 Krystalový sál | paprsky, světlo jako klíč; **barevné světlo**: paprsek si z obarveného zrcadla odnese barvu | **Láva stoupá**: výstup po schodech před stoupající lávou; **Zhasínač** na krystalech | Kaňkal beze slova rozsvítí celý sál motýly; křišťálový strom svítí na cestu k drakovi | krystaly |
+| 3-3 Škvárkovo hnízdo | DRAK → RAK | souboj, kde se zlo zmenší na raka; pak se tma seškrábne ze skal a poletí **drak ze samého světla** | drak se bojí tmy a toho, že bude zapomenut | láva, pak duha |
 | 4-1 Zasněžená pláň | LED → MED | **Lavina** | medvěd | ráno |
 | 4-2 Klouzavý labyrint | **Obrys**: hráč se nechá obkreslit a obrys drží desku; **RYBA → VELRYBA** převeze děti přes moře | vypravěč přepíše slunce na vánici | Vypravěč poprvé otevřeně zuří a prozradí, že se bojí tmy; velrybu, kterou „vůbec nikdo neviděl“, si děti vrátí do příběhu | vánice |
 | 4-3 Palác krále Rampoucha | nitky drží i lustry, ustřižený lustr spadne | souboj | **zvrat**: král prozradí, kdo drží nitky, záchrana druhého kamaráda | podvečer |
@@ -33,7 +33,7 @@ Hmota světa určuje i to, jak se v něm dítě pohybuje. Pohyb se nikde nevysv�
 |---|---|---|---|---|---|
 | 1 dort | koláčová cesta | obyčejný krok a skok, želé je zrušené (malé děti v pohledu shora netrefily dopad) | – | 1-1 souboj o dárky, 1-2 záchrana kapely | – |
 | 2 porcelán | hlasy ve vodě | cestu ukazují svítící hlasy, které plavou po proudu; velké lekníny blízko u sebe, prasklé talíře na tyčkách jsou zrušené (přesné skákání je v pohledu shora pro malé děti těžké) | – | 2-1 žabí sbor, 2-2 skořápky | – |
-| 3 škrabací obrázek | černá vrstva | cestu přes tmu je třeba vyškrábat štětcem, po chvíli zčerná | 3-1 čárkovaný obrys napovídá, 3-2 vzhůru | 3-1 bez obrysu, vedou jen kapky, 3-2 mezi dílky se skáče | 3-3 spěch |
+| 3 škrabací obrázek | černá vrstva | cestu přes tmu je třeba vyškrábat štětcem, po chvíli zčerná; jen tam, kde se po ní chodí, nikde se neskáče | 3-1 čárkovaný obrys napovídá | 3-1 permoníčci ve tmě, 3-2 Zhasínač | – |
 | 4 peřiny | hladká látka | na ledu a hladké peřině rozběh a dřep = skluz po břiše, zahání kaňky, mimo ni skluz hned dobrzdí; skok ze skluzu doletí 4 až 5 m | 4-1 první skluz, 4-2 tunelem | 4-1 tři skoky po sobě, 4-2 let dolů | 4-3 kuželky |
 | 5 knihy | listy | každý skok otočí listy, sudé a liché se střídají; po stejných se přechází | 5-1 střídání, 5-2 schody | 5-1 dvojice, 5-2 vír | 5-3 před trůnem |
 
@@ -255,6 +255,14 @@ Vypravěč napíše „U vody bylo ticho a nikdo nikoho nerušil“ a všem u vo
 - `hlas.gd` = jeden hlas, který někam letí a vrátí se majiteli (`domu`), `Hlas.ozvi` = postava vydá zvuk a poskočí. `hlasky.gd` = proud hlasů po vodě, vždy směrem, kudy se jde dál.
 - Kdo nemá hlas, nemluví: jeho přání ukazuje bublina s hlasem, komentuje Jiskra. Do návratu hlasů hraje jen hudba `ticho`.
 - Kvákání a pípání (`kvak`, `pip`) jsou výstřižky z vlastních nahrávek (`tools/zvuk/hlasky.py`).
+
+## Třetí svět: tma pod horou (3-1 až 3-3)
+Vypravěč zhasl všechna světla, aby nikdo neviděl kresbu na skále. Zhasl i draka. Kdo řve v hloubce, nestraší, bojí se tmy. Na každé stránce děti kus tmy rozsvítí: permoníčkům lampičky, křišťálovému stromu krystaly, drakovi celé hnízdo.
+
+- `tma.gd` = úplná tma na kus stránky, každé dítě má kolem sebe kruh světla (`Tma.zapni(L)`, `svetlo(k)`, `vypni()`).
+- 3-1 `lampicky.gd`: čtyři permoníčci, vidět jsou jen oči a je slyšet cinkání, čím blíž, tím hlasitější. Mladším dětem stačí dojít až k nim.
+- 3-2 `kanka_zhasinac.gd`: rozsvícený krystal Zhasínače přiláká; zasáhnout jde, jen když na něm sedí. Zasažený krystal už svítí napořád.
+- 3-3 `duhovy_drak.gd`: z každé seškrábnuté skály (`tabule.gd`) vyletí kus světla, dohromady složí draka, který obletí hnízdo.
 
 ## Úkoly: vždy je vidět, co a proč
 - **Štítek** nahoře (`karta_ukolu.gd`, texty `ukoly.gd`): obrázky od věci k tomu, co se stane, co udělat a proč. Objeví se 15 m od úkolu, jinak ukazuje, kam se jde. Při rozhovoru, jízdě a souboji mlčí.

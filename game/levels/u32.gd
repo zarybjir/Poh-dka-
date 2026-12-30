@@ -1,7 +1,8 @@
 extends Level
-## 3-2: paprsek a zrcadla, házení prasátek, plovoucí kameny nad lávou, páky podle obrázku, obláček (fialová).
-var z := []; var pras: Prasatka; var pl_ := []; var zb := []; var kj: Vec; var kc: Vec; var kr: Vec; var kb: Vec; var ob: Vec; var tr: Vec; const SCH := [-3, 0, -3, -1, 1, -2, -4, -1, 1, -1, -3]
-var st1: KrystalStrom; var la: Stoupa; var _sv := false
+## 3-2: světlo se posílá od zrcadla ke krystalu, výš a výš. Závěr stránky (Useky.zhasinac) = Zhasínač na krystalech.
+## Paprsek a zrcadla, házení prasátek, plovoucí kameny nad lávou, páky podle obrázku, obláček (fialová).
+var z := []; var pras: Prasatka; var zb := []; var kj: Vec; var kc: Vec; var kr: Vec; var kb: Vec; var ob: Vec; var tr: Vec; const SCH := [-3, 0, -3, -1, 1, -2, -4, -1, 1, -1, -3]
+var st1: KrystalStrom; var la: Stoupa; var _sv := false; var boss_: Boss; var _zh := false
 func build() -> void:
 	title = "Krystalový sál"
 	pole(-4, -4, 16, 8, 0); pole(12, -1, 1, 3, 0); pole(13, -6, 16, 12, 0); pole(29, -1, 1, 3, 0)
@@ -22,8 +23,7 @@ func build() -> void:
 	# druhý sál: házení prasátek, motýli letí za světlem přes lávu ke krystalu na ostrůvku
 	var zr := [dej(Nosit, 15.6, 2.6, {"model": "zrcadlo"})]; for i in Game.hraci.size() - 1: zr.append(dej(Nosit, 15.6 + (i + 1) * .1, 2.6 + (i + 1) * 1.1, {"model": "zrcadlo"}))
 	pras = dej(Prasatka, 21, .5, {"id": "k2", "zona": [13, -6, 29, 6], "zr": zr, "krystal": [21.5, -4.3], "draha": .5, "motyli": [[18.6, 4.6], [25.6, 4.6], [26.4, -4.4]] if Game.diff > 0 else [[18.6, 4.4], [25.4, 4.4]]}); dej(Brana, 29.5, .5, {"kdyz": "k2"})
-	pl_.append(dej(Plosina, 35.4, .5, {"model": "plosina_kamen", "body": [[39, 0, .5]], "rychlost": 1.5, "cekani": 1.0})); pl_.append(dej(Plosina, 42.6, .5, {"model": "plosina_kamen", "body": [[46.4, 0, .5]], "rychlost": 1.5, "cekani": 1.0}))
-	dej(Plosina, 40.8, .5, {"model": "plosina_kamen", "meritko": .75} if Game.diff == 0 else {"model": "plosina_kamen", "meritko": .6})
+	for x in [35.5, 38.2, 40.9, 43.6, 46.3]: dej(Plosina, x, .5, {"model": "plosina_kamen", "meritko": 1.1})      # velké a klidné kameny blízko u sebe
 	# barevné světlo: paprsek si z obarveného zrcadla odnese barvu a krystal chce oranžovou (těžší zelenou z modré a žluté, nebo dvě najednou)
 	dej(Paprsek, 49.4, -3.6, {"smer": [1, 0]}); zb.append(dej(Zrcadlo, 54.5, -3.6, {"uhel": 3 if Game.diff == 0 else 1, "barvi": true, "pevne": Game.diff == 0})); zb.append(dej(Zrcadlo, 54.5, 4.2, {"uhel": 7 if Game.diff == 0 else 5, "barvi": true, "pevne": Game.diff == 0}))
 	dej(Krystal, 57.8, 4.2, {"id": "k3", "barva": ["o", "o", "g"][Game.diff]}); kj = dej(Kalisek, 51.4, 3.4, {"barva": "y"}); kc = dej(Kalisek, 57.2, -3.6, {"barva": "b" if Game.diff == 2 else "r"})
@@ -32,7 +32,7 @@ func build() -> void:
 	kr = dej(Kalisek, 62.4, -2.8, {"barva": "r"}); kb = dej(Kalisek, 64.4, -2.8, {"barva": "b"}); ob = dej(Nacrt, 68.2, .5, {"barva": "p", "id": "ob", "body": [[73.4, 0, 1.4], [78.8, 1.0, .5]], "rychlost": 1.7})
 	dej(Vzkaz, 62.6, 2.0, {"stripek": "u32"}); dvere_spolu(83.5, .5)
 	nepritel("kanka", 24, .5, {"od": 1}); nepritel("kanka", 53, 2); nepritel("kalamarnik", 56, 1, {"od": 1}); nepritel("letavka", 44, 2, {"od": 2}); nepritel("plivnik", 58.6, 3.8, {"od": 1}); nepritel("letavka", 74, 0, {"od": 2}); nepritel("kanka", 84, 2); nepritel("pichlous", 85, -1, {"od": 1, "trasa": [[82, -2], [88, -2]]})
-	rada_kapek(0, .5, 6, .5, 4); rada_kapek(15, .5, 27, .5, 5); rada_kapek(31, .5, 33, .5, 2); kap([[37, .5], [40.8, .5], [44.5, .5]]); rada_kapek(50, .5, 58, .5, 4); rada_kapek(70, 1, 77, 1, 4); rada_kapek(82, .5, 87, .5, 3); kap([[41, -2.4], [40.6, -3.4]])
+	rada_kapek(0, .5, 6, .5, 4); rada_kapek(15, .5, 27, .5, 5); rada_kapek(31, .5, 33, .5, 2); kap([[38.2, .5], [40.9, .5], [43.6, .5]]); rada_kapek(50, .5, 58, .5, 4); rada_kapek(70, 1, 77, 1, 4); rada_kapek(82, .5, 87, .5, 3); kap([[41, -2.4], [40.6, -3.4]])
 	dej(Pismeno, 41, -3.4, {"cislo": 0}); dej(Pismeno, 73.4, 4.2, {"cislo": 1}); tr = dej(Truhla, 90.8, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 14.2, 5.0, {}); dej(Cil, 134.6, .4); dej(Kasna, 82.4, 2.6); dej(Kasna, 129, 2.2, {"dosah": 3.4}); dej(Stranka, 111.5, 4.0, {"y": 8.0}); dej(Plosina, 111.5, 4.0, {"model": "plosina_kamen", "y": 8.0, "meritko": .8})
 	la = dej(Stoupa, 92, 0, {"start": [93.5, -1, 1.9], "cil": [127, 0, 2.4], "zpet": [90, .5], "y0": -.8, "y1": 12.4, "plocha": [80, -26, 146, 26], "id": "lava"}); for i in 11: if i % 2: kap([[93.5 + i * 3, SCH[i] + 2, 2.0 + i]])
 	# hravé slovo: nic neřeší, ale každé písmeno s ním udělá něco jiného
@@ -40,6 +40,7 @@ func build() -> void:
 func _process(dt: float) -> void:
 	super(dt)
 	if not _sv and player and u(Vector3(50, 0, .5), 1.8) and not talking: _sv = true; _rozsvit()
+	if boss_ and not _zh and is_instance_valid(boss_) and ticho() and hraci.any(func(h): return not h.dead and h.is_on_floor() and h.global_position.x > boss_.c.x - 6.8 and h.global_position.y > boss_.c.y - 1.0): _zh = true; (boss_ as KankaZhasinac).prichod()
 ## Vypravěč tvrdí, že tu nic není. Kaňkal beze slova rozsvítí sál motýly.
 func _rozsvit() -> void:
 	scena(Vector3(54, .5, -.5)); zoom = 27.0; await rekni("sk32_1"); var k := objev("kankal", 54.5, -1.0, VOID, "kankal"); await cekej(.6); k.play("mavnuti", .6); await hud.skrtni(); Zvuk.play("promena")
@@ -49,7 +50,7 @@ func _lampicka(c: Color) -> OmniLight3D: var o := OmniLight3D.new(); o.light_col
 func solve(b: Bot) -> void:
 	await b.go(6, .5); await b.turn(z[0], 3); await b.flag("k1"); await b.wait(1); await b.go(11, .5); await b.go(14.4, .5)
 	await pras.resit(b); await b.go(28.4, .5); await b.wait(1); await b.go(33.4, .5)
-	await b.hop_on(pl_[0], 35.4, .5, 38.6, .5, 40.8, .5); await b.jump(41, -2.9, .5); await b.jump(40.8, .5, .3); await b.hop_on(pl_[1], 42.6, .5, 46.2, .5, 49.2, .5)
+	await b.jump(35.5, .5, .5); await b.jump(38.2, .5, .5); await b.jump(40.9, .5, .5); await b.jump(41, -2.9, .5); await b.jump(40.9, .5, .4); await b.jump(43.6, .5, .5); await b.jump(46.3, .5, .5); await b.jump(49.2, .5)
 	await b.go(52.6, .5)
 	if Game.diff > 0: await b.turn(zb[0], 3, 0.0, 1.2); await b.turn(zb[1], 7, 0.0, -1.2)
 	await b.namichej("b" if Game.diff == 2 else "r"); await b.go(54.5, -2.3); await _barvi(b, zb[0]); await b.namichej("y"); await b.go(54.5, 2.9); await _barvi(b, zb[1]); await b.flag("k3")
