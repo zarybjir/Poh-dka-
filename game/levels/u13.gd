@@ -9,10 +9,10 @@ func build() -> void:
 	pole(-4, -3, 14, 6, 0); pole(10, -5, 14, 10, 0); pole(12, -10, 4, 5, 1); pole(20, 5, 4, 4, 0); pole(24, -1, 1, 3, 0)
 	pole(25, -5, 13, 10, 0); pole(38, -1, 1, 3, 0); pole(39, -3, 7, 6, 0); pole(41, -9, 4, 6, 0)
 	voda(41, -17, 4, 8, -.7); pole(41, -12, 1, 1, 0); pole(43, -14, 2, 1, 0); if Game.diff == 0: pole(42, -16, 2, 1, 0)
-	voda(45, -17, 5, 8, -.7); pole(47, -14, 2, 2, 0); pole(39, -30, 11, 13, 0); pole(50, -25, 1, 3, 0); kruh(60, -23.5, 9.0, 0); pole(69, -25, 2, 3, 0); pole(71, -25, 12, 4, 0); kruh(93, -24, 12.0, 0); kruh(85.0, -32.4, 4.4, 0); kruh(93, -24, 4.0, 1.0); kruh(93, -24, 1.7, 2.0)      # palouk a na něm dort o dvou patrech
+	voda(45, -17, 5, 8, -.7); pole(47, -14, 2, 2, 0); pole(39, -30, 11, 13, 0); pole(50, -25, 1, 3, 0); kruh(60, -23.5, 9.0, 0); pole(69, -25, 2, 3, 0); pole(71, -25, 12, 4, 0); kruh(93, -24, 12.0, 0); pole(71, -28, 3, 3, 0); pole(74, -26, 2, 1, 0); kruh(85.0, -32.4, 4.4, 0); kruh(93, -24, 4.0, 1.0); kruh(93, -24, 1.7, 2.0)      # plácek před pecí, palouk a na něm dort o dvou patrech
 	pole(29, -33, 7, 6, -1.0)      # sklep
-	cesta([[-3, 0], [24, .5], [46, .5]], 2); cesta([[43, 0], [43, -9]], 2); cesta([[43, -17], [44, -23.5], [52, -23.5]], 2); cesta([[68, -23.5], [88, -23.5]], 2); _slavnost(); _hoste()
-	start(-1, 0); kulisa("pec", 73.6, -28.0, {"plocha": 2.6, "h": .1, "druh": "pec"}, Atrakce)
+	cesta([[-3, 0], [24, .5], [46, .5]], 2); cesta([[43, 0], [43, -9]], 2); cesta([[43, -17], [44, -23.5], [52, -23.5]], 2); cesta([[68, -23.5], [88, -23.5]], 2); cesta([[73.0, -23.5], [72.8, -27.2]], 2); _slavnost(); _hoste()
+	start(-1, 0); kulisa("pec", 75.2, -29.5, {"plocha": 2.6, "h": .1, "druh": "pec"}, Atrakce)
 	kulisa("chaloupka_kniha", 45.6, -34.4, {"plocha": 7.0, "h": .25}, Rozkladacka); vyhled(44.6, -26.0, 6.0, {"sklon": 23.0, "odstup": 31.0, "zdvih": 2.0, "volno": 0.0}); kulisa("lampa", 41, -28.5); kulisa("lampa", 48.6, -28.5); kulisa("lavicka", 40.2, -26, {"rot": 90}); kulisa("dzban_polevy", 30.5, -7.2, {"plocha": 2.6, "h": 2.5, "rot": 0, "vzdy": true}); kulisa("testo_valek", 20.0, -8.6, {"plocha": 3.4, "h": .5, "rot": -30, "vzdy": true}); kulisa("stan_trh", 4, -6.5, {"plocha": 3, "h": .5})
 	dej(Napoveda, 27, .5, {"veta": "u13_dlazdice" if Game.diff == 0 else "u13_tah", "nez": "dl", "kdyz": "h9", "vzdy": true}); dej(Napoveda, 48.6, -23.5, {"veta": "u13_brana", "nez": "jezi"}); dej(Napoveda, 43, -8, {"veta": "u11_kameny"}); dej(Napoveda, 53.2, -23.5, {"veta": "u13_boss", "r": 2.5, "nez": "boss", "vzdy": true})
 	# slepá bába: Perníček jde za zvukem, poleva je na podlaze v cestě
@@ -56,7 +56,7 @@ func _na_oslavu() -> void:
 	while _sc > 0 or talking: await get_tree().process_frame
 	await cekej(.4); if not is_instance_valid(jz): return
 	jz.visible = false; jz.enabled = false; for c in jz.get_children(): if c is AnimatableBody3D: c.collision_layer = 0
-	jh = pridej(Host, 72.6, -24.8, {"druh": "jezibaba", "cepice": "cep_kuchar", "dela": "mava", "kdyz": "volna", "dik": "party_1", "rychlost": 3.0, "cesta": [[78, -23.4], [86.2, -22.6], [88.5, -21.7]], "zustane": true})
+	jh = pridej(Host, 72.8, -27.0, {"druh": "jezibaba", "cepice": "cep_kuchar", "dela": "mava", "kdyz": "volna", "dik": "party_1", "rychlost": 3.0, "cesta": [[73.0, -25.2], [74.6, -23.9], [78, -23.4], [86.2, -22.6], [88.5, -21.7]], "zustane": true})
 ## Všechny svíčky hoří: setmí se a nad dortem začne ohňostroj.
 func _svicky() -> void:
 	await get_tree().create_timer(.7, false).timeout; while talking: await get_tree().process_frame
@@ -74,9 +74,9 @@ func _process(dt: float) -> void:
 	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(60, 0, -23.5), 7.2): boss_.begin()
 ## Ježibaba přijde varovat, ale vypravěč ji pošle zpátky k troubě.
 func _scena() -> void:
-	scena(Vector3(72.6, .5, -23.6)); zoom = 23.0
-	var r := objev("jezibaba", 73.6, -24.6, VOID, "jezibaba"); await cekej(.4); await rekni("s13_1"); r.play("mavnuti", .6); await rekni("s13_2"); Zvuk.play("nitka", .6); var n := Nitky.na(self, r, 3, 15.0, 1.2); r.set_meta("nitky", true); r.pose = "nitky"; cam.shake = .25; await cekej(.5); await rekni("s13_3")
-	await dojdi(r, 72.6, -24.8, 1.0); n.queue_free(); r.queue_free(); herci.erase("jezibaba"); jz = pridej(Npc, 72.6, -24.8, {"model": "jezibaba", "vyska": 1.3, "nitky": 3, "dokresli": "u13", "cepice": "cep_kuchar", "rovnou": true, "po": ["jezibaba_3"], "id": "volna", "stripek": "u13"}); await rekni("s13_4"); konec_sceny(); rada("visi_jiskra", "volna")
+	scena(Vector3(72.8, .5, -24.8)); zoom = 23.0
+	var r := objev("jezibaba", 73.6, -23.0, VOID, "jezibaba"); await cekej(.4); await rekni("s13_1"); r.play("mavnuti", .6); await rekni("s13_2"); Zvuk.play("nitka", .6); var n := Nitky.na(self, r, 3, 15.0, 1.2); r.set_meta("nitky", true); r.pose = "nitky"; cam.shake = .25; await cekej(.5); await rekni("s13_3")
+	await dojdi(r, 72.8, -27.0, 1.5); n.queue_free(); r.queue_free(); herci.erase("jezibaba"); jz = pridej(Npc, 72.8, -27.0, {"model": "jezibaba", "vyska": 1.3, "nitky": 3, "dokresli": "u13", "cepice": "cep_kuchar", "rovnou": true, "po": ["jezibaba_3"], "id": "volna", "stripek": "u13"}); await rekni("s13_4"); konec_sceny(); rada("visi_jiskra", "volna")
 func solve(b: Bot) -> void:
 	await b.go(10.8, .6); await sb.resit(b); await b.until(func(): return not talking, 20.0)
 	await b.go(12.5, 2.6); await b.go(12.5, -3); await b.jump(13.4, -6.2); await b.go(13.1, -8.4); await b.go(13.4, -5.6); await b.go(13.4, -3.4); await b.go(13.4, 2.4); await b.go(18, 2.4); await b.go(22, .5)

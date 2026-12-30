@@ -71,7 +71,8 @@ func _rozjed(dt: float) -> void:
 			for i in 2: Fx.set_column(_voda[i], [.36, .26][i], (.12 + [1.0, .7][i] * b) * (1.0 + .12 * sin(t * 2.3 + i)))
 			_uz("platek").position.y = _u.platek[1].y + sin(t * 1.4) * .05 * b; if L.u(global_position, 12.0): Zvuk.loop("gejzir", .22 * b)
 		"pec":
-			var u := _uz("ohen"); u.scale = Vector3.ONE * (1.0 + (.05 * sin(t * 9.0) + .04 * sin(t * 13.7)) * b); Mats.glow(u, (.55 + .35 * sin(t * 7.0)) * b); if L.u(global_position, 9.0): Zvuk.loop("ohen", .35 * b)
+			var u := _uz("ohen"); var s := 1.0 + (.05 * sin(t * 9.0) + .04 * sin(t * 13.7)) * b; u.scale = Vector3(s, s, 1.1);      # do hloubky se nezmenšuje, jinak zajede za černé pozadí a oheň bliká
+			Mats.glow(u, (.55 + .35 * sin(t * 7.0)) * b); if L.u(global_position, 9.0): Zvuk.loop("ohen", .35 * b)
 		"balonky": for i in 7: var u := _uz("b%d" % i); if u: u.rotation = Vector3(sin(t * .9 + i * 1.7), 0, cos(t * .75 + i * 2.3)) * (.05 + .07 * b)
 		"hora_darku":
 			for i in 4:
