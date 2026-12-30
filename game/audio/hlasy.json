@@ -173,7 +173,7 @@
  },
  "jezibaba_1": {
   "kdo": "jezibaba",
-  "text": "Neboj se, děťátko. Pečené jsou tu jenom perníčky."
+  "text": "Vítejte, děti! To jsem ráda, že jste došly až sem."
  },
  "jezibaba_2": {
   "kdo": "jezibaba",
@@ -985,7 +985,7 @@
  },
  "jezibaba_3": {
   "kdo": "jezibaba",
-  "text": "To se mi ulevilo! Já děti nikdy nepekla. Já dětem peču!"
+  "text": "To se mi ulevilo! Nic mě už netahá zpátky k troubě."
  },
  "st_u13": {
   "kdo": "jezibaba",
@@ -1218,14 +1218,6 @@
  "zele_1": {
   "kdo": "jiskra",
   "text": "Želé pruží! Skoč na něj a samo tě vynese nahoru."
- },
- "zele_2": {
-  "kdo": "jiskra",
-  "text": "Každý další odraz je vyšší. Zkus to třikrát za sebou."
- },
- "zele_3": {
-  "kdo": "jiskra",
-  "text": "Skákej z jednoho želé na druhé a nedotkni se země. Pak vyletíš nejvýš."
  },
  "talir_1": {
   "kdo": "jiskra",
@@ -2021,11 +2013,35 @@
  },
  "host_3": {
   "kdo": "pernicek",
-  "text": "Neseme dárek, ale není tu most. Jenom ta obrovská kost."
+  "text": "Neseme dárek na oslavu, ale není tu most. Jenom ta obrovská kost."
  },
  "host_4": {
   "kdo": "pernicek",
-  "text": "Máme most! Honem, ať dárek doneseme včas."
+  "text": "Máme most, děkujeme! Dárek neseme na oslavu. Pojďte s námi!"
+ },
+ "z11_1": {
+  "kdo": "pernicek",
+  "text": "Stůj! Ta kaňka sebrala dárky všem hostům!"
+ },
+ "z11_2": {
+  "kdo": "jiskra",
+  "text": "Skáče s nimi pořád dokola. Počkej, až se zadýchá, a mávni na ni štětcem!"
+ },
+ "z11_3": {
+  "kdo": "pernicek",
+  "text": "Všechny dárky jsou zpátky! Děkujeme! Sejdeme se na oslavě."
+ },
+ "z12_1": {
+  "kdo": "vypravec",
+  "text": "Žádná kapela! Do téhle kapitoly se hudba nehodí."
+ },
+ "z12_2": {
+  "kdo": "pernicek",
+  "text": "Jsme volní! A teď tu písničku pro ježibabu!"
+ },
+ "z12_3": {
+  "kdo": "jiskra",
+  "text": "Slyšíš? Kapela hraje a všichni tančí. Zbývá už jen dojít k ježibabě!"
  },
  "zajic_6": {
   "kdo": "zajic",

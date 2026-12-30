@@ -19,10 +19,10 @@ static func zacatek(L_: Level) -> void:
 		var q := Mazlik.new(); q.L = L_; q.druh = z[j]; q.i = j; q.h = L_.hraci[j % L_.hraci.size()]; L_.add_child(q); q._leta = z[j] == "motyl"; q.m = Mats.model(z[j], true); q.add_child(q.m); q.m.scale = Vector3.ONE * (2.2 if q._leta else 1.0); if q._leta: Mats.tint(q.m, Color("ff9ad0"))
 		for k in ["telo", "hlava", "v_ocas", "kridlo_l", "kridlo_p", "v_ucho_l", "v_ucho_p"]: var u := q.m.find_child(k, true, false) as Node3D; if u: q._n[k] = [u, u.rotation]
 		q._k_hraci(q.h.global_position)
-func _k_hraci(p: Vector3) -> void: _b = [p] as Array[Vector3]; _s = 0.0; global_position = p
+func _k_hraci(p: Vector3) -> void: _b = [p] as Array[Vector3]; _s = 0.0; global_position = p; reset_physics_interpolation()
 func _uzel(k: String, r: Vector3) -> void: if _n.has(k): _n[k][0].rotation = _n[k][1] + r
 func _poof(ven: bool) -> void: _pryc = ven; L.burst(global_position + Vector3.UP * .25, Color(1, .95, .8), 6, "prach"); visible = not ven
-func _process(dt: float) -> void:
+func _physics_process(dt: float) -> void:
 	if not L.ready_ or not is_instance_valid(h): return
 	_t += dt; var p := h.global_position; var jede: bool = L.things.any(func(q): return is_instance_valid(q) and (q is Vlak or q is Hon or q is Stoupa or q is Cukr) and q.get("bezi") == true)
 	if h.dead or jede:

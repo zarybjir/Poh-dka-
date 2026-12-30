@@ -1,8 +1,8 @@
 extends Level
-## 1-1: chůze, skok, plazení, štětec, bedna na desku, prosba zajíce, slovo KOST → MOST. Každou novou věc učí na místě Lekce s nakresleným předvaděčem.
+## 1-1: chůze, skok, plazení, štětec, bedna na desku, prosba zajíce, slovo KOST → MOST a na závěr souboj o dárky. Každou novou věc učí na místě Lekce s nakresleným předvaděčem.
 ## Příběh: ježibaba má narozeniny a zve celý les. Děti jdou po stopě Kaňkala stejnou cestou jako hosté a u každé překážky jim uvolní cestu (Host).
 ## Tajná místa: zahrádka za chalupou, ostrůvek za kalamářem a zajícova spíž, do které vede nora.
-var b1: Vec; var mrkev: Vec; var zajic: Vec; var kost: Vec; var pm: Vec; var kalam: Vec
+var b1: Vec; var mrkev: Vec; var zajic: Vec; var kost: Vec; var pm: Vec; var kalam: Vec; var boss_: Boss; var _zl := false
 func build() -> void:
 	title = "Na kraji lesa"
 	pole(-4, -3, 16, 6, 0); voda(12, -3, 2, 6)
@@ -49,10 +49,12 @@ func _vyuka() -> void:
 	dej(Lekce, 38, 0, {"id": "l_kanka", "kde": [38, 0, 3.6], "veta": "u11_kanka", "akce": ["stetec"], "tx": "mávnout štětcem", "je": func(): return get_flag("k1") or hraci.any(func(h): return h.global_position.x > 42.6), "kroky": [["od", 36.4, -1.6], ["jdi", 37.2, -1.2], ["mavni"], ["mavni"], ["cekej", .3]]})
 ## Hosté na cestě na oslavu. Každý ukáže, na čem uvázl, a pak běží napřed.
 func _hoste() -> void:
+	# Přes most jedním tahem a k závěru stránky (Useky.zlodejka), kde jim kaňka sebere dárky. Po souboji běží s dětmi dál ke knize.
+	var pres := func(d: float, k: float, dik := {}) -> Dictionary: return {"dela": "zkousi", "kdyz": "most", "rychlost": 4.6, "cesta": [[75.8, -24.1], [84.2, -24.0], [91.0, -24.4 + d], [98.0 + k, -21.0 - k * .5]], "dal": {"dela": "skace", "kdyz": "boss", "id": "", "cesta": [[102.4, -22.6], [108, -24.4 + d * .5], [114.6, -24.5], "zl_b", [118.6, -24.5], [122.0, -24.5 + d * 1.6]]}.merged(dik)}
 	dej(Host, 50.5, .5, {"id": "h1", "druh": "pernicek", "mer": 1.15, "dela": "skace", "cuka": [53.5, .5], "uhni": [50.7, -1.7], "rec": "host_1", "slysi": 6.5, "kdyz": "d1", "dik": "host_2", "cesta": [[53.4, .4], [58, .2], [59.4, -4.6], "sp595", [59.2, -10.6], [59, -14, 1.5, 1], [61, -17, 1.5, 1], [60.4, -20.4, 1.5, 1], [62.4, -23.0], [66.9, -22.3], "zamek", [67.6, -23.5], [69.6, -23.5], [73.0, -22.8]],
-		"dal": {"dela": "zkousi", "kdyz": "most", "cesta": [[75.0, -24.0], [80.0, -24.2, 2.5], [84.4, -23.6], [91.8, -23.2]]}})
-	dej(Host, 73.6, -26.0, {"id": "h3", "druh": "pernicek", "mer": 1.35, "nese": "darecek", "dela": "stoji", "rec": "host_3", "slysi": 7.0, "kdyz": "most", "dik": "host_4", "cesta": [[75.8, -24.4], [80.0, -24.0, 2.5], [84.4, -24.2], [91, -24.5]]})
-	dej(Host, 74.8, -27.0, {"druh": "pernicek", "mer": 1.1, "dela": "zkousi", "kdyz": "most", "cesta": [[75.4, -25.0], [80.0, -24.4, 2.5], [84.4, -25.2], [90.2, -25.6]]})
+		"dal": pres.call(1.2, 0.0)})
+	dej(Host, 73.6, -26.0, {"id": "h3", "druh": "pernicek", "mer": 1.35, "nese": "darecek", "dela": "stoji", "rec": "host_3", "slysi": 7.0, "chce": "mostek_kamenny", "chce_y": 3.0, "dik": "host_4"}.merged(pres.call(0.0, 1.4, {"dik": "z11_3"}).merged({"dela": "stoji"}, true)))
+	dej(Host, 74.8, -27.0, {"druh": "pernicek", "mer": 1.1}.merged(pres.call(-1.2, 2.8)))
 func _tajne() -> void:
 	tajne("zahradka", 0, -14, 3.2); rada_kapek(-7, -5, -7, -11, 4); kap([[-3, -14], [-1, -14.6], [1, -13.6]]); dej(Truhla, 3.6, -14, {}); dej(Host, -.6, -13.2, {"druh": "pernicek", "mer": 1.1, "dela": "spi", "rot": -30.0}); kulisa("lavicka", -3.4, -15.2)
 	tajne("ostruvek", 47, 10, 2.6)
@@ -67,6 +69,9 @@ func began() -> void:
 	var tw := create_tween(); tw.tween_method(func(k: float): q.global_position = a.lerp(g, k) + Kamera.right() * sin(k * 9.0) * .8 * (1.0 - k); q.rotation.z = sin(k * 9.0) * .35 * (1.0 - k), 0.0, 1.0, dl(1.9)); await tw.finished; Zvuk.play("stranka")
 	await rekni("oslava_1"); await rekni("oslava_2"); konec_sceny(); set_flag("pozvanka", true)
 	var u := create_tween(); u.tween_property(q, "scale", Vector3.ONE * .02, .4).set_delay(1.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); u.tween_callback(q.queue_free)
+func _process(dt: float) -> void:
+	super(dt)
+	if boss_ and not _zl and is_instance_valid(boss_) and get_flag("most") and ticho() and hraci.any(func(h): return not h.dead and h.is_on_floor() and h.global_position.x > boss_.c.x - 6.6): _zl = true; (boss_ as KankaZlodejka).prichod()
 func solve(b: Bot) -> void:
 	await b.until(func(): return not talking and time > .5 and get_flag("pozvanka"), 90.0, "úvod")
 	await b.go(11.3, 0); await b.jump(14.8, 0); await b.go(19, 0); await b.jump(20.9, 0); await b.jump(23.9, 0); await b.jump(26.9, 0); await b.go(30, .5); await b.crouch(true); await b.go(34.6, .5, .25, 20); await b.crouch(false)

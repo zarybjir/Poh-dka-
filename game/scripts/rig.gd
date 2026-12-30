@@ -30,6 +30,30 @@ func _init(model := "kubik") -> void:
 		var q := m.find_child(k, true, false)
 		if q: n[k] = q; rest[k] = q.transform
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT; if m.find_child("rad_l", true, false) or m.find_child("mekke", true, false): mek = Mekky.new(self, model)
+## Boty zmizí a místo nich jsou bosé nohy z kůže stejné jako ruce. Zůstávají na uzlu boty, takže chodí s ní.
+var _bos := []
+func boty(o: bool) -> void:
+	if _bos.is_empty() == o: return
+	if o:
+		for q in _bos:
+			if q[1] < 0: q[0].queue_free()
+			else: q[0].layers = q[1]
+		_bos = []; return
+	var d := m.find_child("dlan_l", true, false) as MeshInstance3D; if d == null: return
+	var kuze: Color = d.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR][0]
+	for k in ["bota_l", "bota_p"]:
+		var b := m.find_child(k, true, false) as MeshInstance3D; if b == null: continue
+		for q: MeshInstance3D in [b] + b.find_children("*", "MeshInstance3D", true, false): _bos.append([q, q.layers]); q.layers = 0
+		var c := MeshInstance3D.new(); c.mesh = _chodidlo(kuze, 1.0 if k == "bota_l" else -1.0); c.set_surface_override_material(0, d.get_active_material(0)); b.add_child(c); _bos.append([c, -1])
+static func _chodidlo(kuze: Color, s: float) -> ArrayMesh:
+	var k := SphereMesh.new(); k.radius = 1.0; k.height = 2.0; k.radial_segments = 14; k.rings = 7; var a := k.get_mesh_arrays(); var v := PackedVector3Array(); var n := PackedVector3Array(); var i := PackedInt32Array()
+	var c := [[Vector3(0, -.012, .022), Vector3(.047, .032, .078)], [Vector3(0, .012, -.012), Vector3(.040, .048, .042)]]      # chodidlo a kotník
+	for j in 5: c.append([Vector3(s * (-.034 + j * .0165), -.020, .100 - absf(j - .8) * .0062), Vector3.ONE * (.0165 if j == 0 else .0125)])      # prsty, palec dovnitř
+	for q in c:
+		var z := v.size(); for p: Vector3 in a[Mesh.ARRAY_VERTEX]: v.append(q[0] + p * q[1]); n.append((p / q[1]).normalized())
+		for p: int in a[Mesh.ARRAY_INDEX]: i.append(z + p)
+	var b := PackedColorArray(); b.resize(v.size()); b.fill(kuze); var o := []; o.resize(Mesh.ARRAY_MAX); o[Mesh.ARRAY_VERTEX] = v; o[Mesh.ARRAY_NORMAL] = n; o[Mesh.ARRAY_COLOR] = b; o[Mesh.ARRAY_INDEX] = i
+	var r := ArrayMesh.new(); r.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, o); return r
 func play(a: String, l := .35) -> void: act = a; act_t = 0.0; act_len = l
 func squash(v: float) -> void:
 	_sv = v; if mek: mek.dopad(-v * 7.0)

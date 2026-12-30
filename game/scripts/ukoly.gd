@@ -1,11 +1,13 @@
 class_name Ukoly
 ## Karta úkolu: co se má právě teď udělat a proč. Obrázky říkají totéž beze slov (čím › s čím › co se tím stane).
 ## Klíč = úroveň a krok z Vodic.KROKY, "" = kam se jde, když žádný úkol není na řadě. [obrázky z ui/ikony, co udělat, proč]
+const MUZIKANT := ["stetec pernicek nota", "Přestřihni kapele nitky", "Volní muzikanti zase zahrají."]
 const U := {
 	"u11": {"": ["dort", "Po cestě na oslavu k ježibabě", ""],
 		"d1": ["bedna deska brana", "Zatlač bednu na desku s hvězdou", "Perníček je lehký. Bedna je těžší."],
 		"zajic": ["mrkev zajic", "Přines zajícovi mrkev", "Je to jeho dárek na oslavu. Leží na skále."],
-		"most": ["pismeno_M kost_velka mostek_kamenny", "Přines písmeno M ke kosti", "Ze slova KOST bude MOST a hosté přejdou."]},
+		"most": ["pismeno_M kost_velka mostek_kamenny", "Přines písmeno M ke kosti", "Ze slova KOST bude MOST a hosté přejdou."],
+		"boss": ["velka_kanka stetec darecek", "Vezmi kaňce dárky", "Počkej, až se zadýchá, a mávni na ni štětcem."]},
 	"u12": {"": ["dort", "Po cestě na oslavu k ježibabě", ""],
 		"n1": ["kalisek houba_pruzna", "Naber červenou a vybarvi houbu", "Červená houba pruží. Vyskočíš z ní nahoru."],
 		"n2": ["tvar_jablko houba_pruzna", "Vybarvi červenou i druhou houbu", "Vyskočíš z ní zase o kus výš."],
@@ -14,7 +16,8 @@ const U := {
 		"?had": ["sova", "Promluv se sovou", "Má hádanku a nemůže ji přečíst."],
 		"had": ["sova klubko brana", "Jdi po nitce, kterou drží sova", "Na jejím konci je odpověď na hádanku."],
 		"n3": ["tvar_jablko houba_pruzna", "Vybarvi houbu červenou", "Cesta pokračuje nahoře."],
-		"kosa": ["pismeno_K rosa kosa", "Přines písmeno K ke slovu ROSA", "Bude z ní KOSA a ta poseká trní."]},
+		"kosa": ["pismeno_K rosa kosa", "Přines písmeno K ke slovu ROSA", "Bude z ní KOSA a ta poseká trní."],
+		"mu1": MUZIKANT, "mu2": MUZIKANT, "mu3": MUZIKANT},
 	"u13": {"": ["dort", "Po cestě na oslavu k ježibabě", ""],
 		"bab": ["pernicek chaloupka_pernik", "Doveď Perníčka domů", "Nic nevidí a jde za zvukem. Skoč, ať tě slyší."],
 		"dl": ["dlazdice_hvezda brana", "Projdi po všech dlaždicích", "Bude z nich barevný koberec pro hosty."],
@@ -122,6 +125,7 @@ static func ted(L: Level, k: String) -> Array:
 	var u := data(L.id, k); var kr: Array = L.kroky().filter(func(q): return q[0] != "?" and q[0] != "@")
 	if k == "": return ["knizka", "Dál po cestě k další stránce", ""] if u and kr and L.get_flag(kr[-1]) and L.id != "u52" else u
 	var v := L.vod._vec(k)
+	if v is Muzikant and not v.visi or k == "boss" and L.enemies.any(func(e): return is_instance_valid(e) and e is KankaZlodejka and not e.visible): return data(L.id, "")      # závěr stránky ještě nezačal, úkol se neprozrazuje
 	if v is Npc and v.ceka: return ["stetec " + str(v.p.model), "Dokresli, co chybí", "Promluv s tím, kdo má nad hlavou vykřičník."]
 	if v is Policko and v.one(): return [u[0], "Projdi všechny dlaždice jedním tahem", "Začni na té se šipkou a na žádnou nešlapej dvakrát."]
 	if v is Honicka: return [" ".join(Array(str(v.p.slovo).split("")).map(func(c): return "pismeno_" + c) + ["brana"]), u[1], u[2]]
@@ -141,5 +145,6 @@ static func ikona(v: Vec) -> String:
 	if v is KamenNuzky: return "permonik"
 	if v is Capicka: return "sova"
 	if v is Honicka: return "pismeno_" + str(v.p.slovo)[0]
-	if v is Slovo: return "pismeno_" + str(v.klic()).trim_prefix("pismeno_")
+	if v is Slovo:      # bránu neotevře písmeno, ale věc, která ze slova vznikne; písmeno by vedle slova vypadalo jako jeho součást
+		var o := str(v.p.get("model_do", "")); return o if obr(o) else "pismeno_" + str(v.klic()).trim_prefix("pismeno_")
 	return ""

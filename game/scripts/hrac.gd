@@ -201,7 +201,7 @@ func _exit_tree() -> void: Engine.time_scale = 1.0
 func _process(dt: float) -> void:
 	if kava > 0.0: kava -= dt
 	if bosa > 0.0:
-		bosa -= dt; if not Game.bonus("boty"): for k in ["bota_l", "bota_p"]: if rig.n.has(k): rig.n[k].visible = bosa <= 0.0
+		bosa -= dt; if not Game.bonus("boty"): rig.boty(bosa <= 0.0)
 	if _kr: _kr.visible = nosic == null
 	if brush: brush.rotation.x = lerpf(brush.rotation.x, 2.75 if _swing > 0.0 else 1.6, 1.0 - exp(-dt * 26.0))
 func _physics_process(dt: float) -> void:

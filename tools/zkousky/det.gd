@@ -52,7 +52,8 @@ func _process(_dt: float) -> void:
 		_pos[r] = g; _vis[r] = v
 		if not v or not iv: continue
 		if o is Host: g.y -= o._y
-		var f := l.floor_at(g.x, g.z); var dira := not l.is_floor(g.x, g.z); var by := l.base_y(g.x, g.z)
+		var f := l.floor_at(g.x, g.z); var dira := not l.is_floor(g.x, g.z); var pa := l.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(g + Vector3.UP * .5, g + Vector3.DOWN * 3.0, 1)); if pa and (dira or pa.position.y > f): f = pa.position.y; dira = false      # most a jiné pevné věci
+		var by := l.base_y(g.x, g.z)
 		var s := ""
 		if not dira and g.y < f - .12: s = "POD ZEMI %.2f" % (f - g.y)
 		elif dira and absf(g.y - by) < .3: s = "NAD DIROU chodi vzduchem"

@@ -117,7 +117,7 @@ func _vyzva(h: Hrac, v: Array) -> void:
 		return
 	v[0].visible = t != null and _pause == null
 	if t:
-		v[0].reset_size(); v[2].text = "dát" if h.held else ("chytit" if t is Bedna else ("vzít" if t is Nosit else ("mluvit" if t is Npc else "")))
+		v[0].reset_size(); v[2].text = "dát" if h.held else ("chytit" if t is Bedna else ("vzít" if t is Nosit else ("mluvit" if t is Npc or t is Host else "")))
 		Ui.znacka(v[1], h.vst.popisek("pouzit")); v[0].position = _to_ui(L.cam.unproject_position(t.global_position + Vector3.UP * (1.0 if t is Nosit else 1.75))) - Vector2(36, 70) + Vector2(h.por * 34, sin(L.time * 5.0) * 4.0)
 static var _vez_rek := false
 func _obnov_spol() -> void:

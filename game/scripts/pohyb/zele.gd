@@ -27,4 +27,6 @@ func _odraz(h: Hrac) -> void:
 	L.burst(global_position + Vector3.UP * .6, Color(1, .85, .3) if h.odraz == 3 else Color(1, .75, .85), 6 * h.odraz, "hvezda" if h.odraz == 3 else "kapka")
 	if h.um < 0 and h.vst.pohyb().length() > .25 and not _dalsi(h): for a in [0.0, .2, -.2, .4, -.4]: if h._doskok(h.dir.rotated(Vector3.UP, a), 6.0, V[h.odraz - 1] * V[h.odraz - 1] / 44.0 - .25, 14, 1.9): break
 	if taje(): _pryc = 2.6; _b.collision_layer = 0; var t2 := create_tween(); t2.tween_property(m, "scale", Vector3(1.35, .08, 1.35), .3); t2.tween_callback(func(): m.visible = false); return
+	pruzi()
+func pruzi() -> void:
 	var tw := create_tween(); m.scale = Vector3(1.25, .45, 1.25); tw.tween_property(m, "scale", Vector3.ONE, .6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)

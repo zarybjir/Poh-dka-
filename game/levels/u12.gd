@@ -1,5 +1,5 @@
 extends Level
-## 1-2: kalíšek a červené náčrty, pružicí houby, písnička na oslavu, bedny do vody, sova, ROSA → KOSA.
+## 1-2: kalíšek a červené náčrty, pružicí houby, písnička na oslavu, bedny do vody, sova, ROSA → KOSA a na závěr záchrana kapely.
 ## Jedna cesta. Perníčci s dárkem jdou stejným směrem a u každé překážky ukážou, co nejde: zeď je vysoká, bez písničky je zavřeno, ve vodě by se rozmočili.
 ## Tajná místa: skrýš za dveřmi nakreslenými na skále a zahrádka za vyschlou studánkou.
 var k1: Vec; var n1: Vec; var n2: Vec; var n3: Vec; var sova: Vec; var b1: Vec; var b2: Vec; var s2: Vec; var tr: Vec; var pk: Vec; var ros: Vec; var br: Node3D; var hl: Hledac; var kb: Klubka
@@ -9,7 +9,7 @@ func build() -> void:
 	pole(20, -12, 4, 4, 5.0); pole(24, -12, 8, 5, 5.0)
 	voda(32, -12, 8, 5, 3.7); pole(40, -13, 11, 9, 5.0); pole(44, -4, 5, 5, 5.0)
 	pole(45, 1, 3, 1, 5.0); pole(42, 2, 9, 6, 5.0); voda(51, 2, 4, 6, 4.4); pole(55, 0, 8, 9, 5.0)
-	pole(63, 3, 1, 3, 5.0); pole(64, 0, 9, 9, 5.0); pole(66, -4, 4, 4, 5.0); pole(66, -9, 4, 5, 7.5); dira(70, -9, 7, 5); pole(77, -11, 7, 9, 7.5); pole(84, -8, 1, 3, 7.5); pole(85, -11, 8, 9, 7.5); pole(79, -13, 4, 2, 9.35); pole(93, -11, 21, 9, 7.5); pole(114, -10, 7, 7, 7.5)
+	pole(63, 3, 1, 3, 5.0); pole(64, 0, 9, 9, 5.0); pole(66, -4, 4, 4, 5.0); pole(66, -9, 4, 5, 7.5); dira(70, -9, 7, 5); pole(77, -11, 7, 9, 7.5); pole(84, -8, 1, 3, 7.5); pole(85, -11, 8, 9, 7.5); pole(79, -13, 4, 2, 8.7); pole(93, -11, 21, 9, 7.5); pole(114, -10, 7, 7, 7.5)
 	pole(48, -15, 4, 2, 8.4); pole(46, -34, 8, 5, 5.0); pole(46, -36, 8, 2, 8.0)      # skrýš za dveřmi
 	pole(78, 3, 6, 6, 5.0); dira(73, 4, 5, 4)      # zahrádka za studánkou
 	cesta([[-3, 0], [15, 0]], 2); cesta([[16, 0], [22, 0], [22, -8]], 2); cesta([[22, -10], [32, -9.5]], 2); cesta([[40, -9], [46.5, -8], [46.5, 5], [51, 5]], 2); cesta([[55, 4.5], [68, 4.5], [68, -9]], 2); cesta([[77, -6.5], [119, -6.5]], 2)
@@ -41,7 +41,7 @@ func _hoste() -> void:
 	for i in 2:
 		var o: float = i * .95; var dar := {"nese": "darecek"} if i == 0 else {}
 		dej(Host, 12.6 - o, 2.2 + o * .6, {"usek": 1, "druh": "pernicek", "mer": 1.35 - .25 * i, "dela": "zkousi" if i else "stoji", "kdyz": "n1", "cesta": [[14.2, .9], [14.4, 0], [17.6, .2 + o, 2.5, 1], [20.6, -4.6 + o]], "slysi": 6.0,
-			"dal": {"usek": 2, "dela": "zkousi" if i else "stoji", "kdyz": "n2", "cesta": [[22.0, -5.0], [22.0, -6.0], [22.0, -9.4, 5.0, 1], [31.0, -9.6], [36.0, -9.5, 5.95], [41.4, -9.0], [43.4, -5.6], [45.6, -3.0], [48.0 + .3 * i, -2.5 - i]],
+			"dal": {"usek": 2, "dela": "zkousi" if i else "stoji", "kdyz": "n2", "cesta": [[22.0, -5.0], [22.0, -6.0], [22.0, -9.4, 5.0, 1], [31.4, -9.6], [33.4, -9.5, 5.36], [36.0, -9.5, 5.58], [38.6, -9.5, 5.36], [41.4, -9.0], [43.4, -5.6], [45.6, -3.0], [48.0 + .3 * i, -2.5 - i]],
 			"dal": {"usek": 3, "dela": "mava", "kdyz": "mel", "cesta": [[46.5, -2.9], "sp465", [46.5, -.4], [46.5, 2.8], [48.9 + i * .7, 6.9 - i * 4.5]],
 			"dal": {"usek": 4, "dela": "mava" if i else "stoji", "kdyz": "@bedna", "cesta": [_k_vode, _na_bednu, _za_vodu, [58.4, 7.6 + o * .5]]}.merged({"id": "h8", "rec": "host_11", "dik": "host_12"} if i == 0 else {}).merged({
 			"dal": {"usek": 5, "dela": "mava", "kdyz": "had", "id": "", "cesta": [[62.4, 4.6], [66, 4.6], [66.6 - i * .9, 1.4 + i * .5]],
@@ -82,9 +82,9 @@ func _les() -> void:
 		var n := obr(o[0], 2, 0, o[1], o[2], o[3], o[4], o[5]); var lu: Node3D = n.find_child("lupeny", true, false); Mats.flash(n, Color(.42, .60, .74, clampf(o[2] / 60.0 - .10, 0, .5))); Mats.flash(lu, Color(1, .74, .42, clampf(o[2] / 60.0 - .2, 0, .4))); Mats.glow(lu, .35)
 	kulisa("muchomurka_vysoka", 17.4, -8.2, {"plocha": 2.0, "h": 2.5, "vys": 9.0, "okruh": 3.6, "rot": 20}, Muchomurka)
 	kulisa("muchomurka_obri", 39.5, -19.5, {"plocha": 5.8, "h": -2.0, "rot": 40, "dosah": 13.0}, Muchomurka)
-	kulisa("muchomurka_obri", 59.2, -3.4, {"plocha": 2.4, "h": 5.5, "rot": -45}, Muchomurka); kulisa("muchomurka_vysoka", 66, 13.5, {"plocha": 4.4, "h": -5.0, "vys": 9.0, "okruh": 3.6, "rot": 60, "dosah": 12.0, "svetlo": false}, Muchomurka)
+	kulisa("muchomurka_obri", 59.2, -3.4, {"plocha": 3.4, "h": 6.25, "rot": -45}, Muchomurka); kulisa("muchomurka_vysoka", 66, 13.5, {"plocha": 4.4, "h": -5.0, "vys": 9.0, "okruh": 3.6, "rot": 60, "dosah": 12.0, "svetlo": false}, Muchomurka)
 	for h in [[99, 3.4, -4.5], [108.5, 4.4, -5.5]]: kulisa("muchomurka_vysoka", h[0], h[1], {"plocha": 4.4, "h": h[2], "vys": 9.0, "okruh": 3.6, "rot": h[0] * 30.0, "dosah": 12.0, "svetlo": false}, Muchomurka)
-	kulisa("muchomurka_obri", 121, -13.4, {"plocha": 2.6, "h": 8.0}, Muchomurka)
+	kulisa("muchomurka_obri", 121, -13.8, {"plocha": 4.4, "h": 9.25}, Muchomurka)
 	dej(Houbicky, 0, 0, {"mista": [[42.6, -12.3], [44.2, -12.5], [47.8, -12.5]], "ton": 0}); dej(Houbicky, 0, 0, {"mista": [[114.6, -9.3], [115.8, -9.5], [117.0, -9.4], [118.2, -9.5], [119.4, -9.3], [120.3, -8.4]], "ton": 0})
 const UKRYT := [[97, -8.4, 1.5], [101.6, -4.4, 1.5], [106.2, -8.4, 1.5], [110.6, -4.4, 1.5]]
 ## Kosa vyletí, dvakrát sekne do trní a zapíchne se do země.
@@ -112,7 +112,7 @@ func _rozbehni() -> void:
 		n += 1
 ## Kdo to do pádu mostu nestihl (přeskočená scéna), je rovnou na druhé straně.
 func _pres_most() -> void:
-	var n := 0; for q in things: if is_instance_valid(q) and q is Host and int(q.p.get("usek", 9)) < 3 and q.global_position.x < 40.4: q.na(2, 6, Vector3(41.4 - n * .9, 5.0, -9.5)); n += 1
+	var n := 0; for q in things: if is_instance_valid(q) and q is Host and int(q.p.get("usek", 9)) < 3 and q.global_position.x < 40.4: q.na(2, 8, Vector3(41.4 - n * .9, 5.0, -9.5)); n += 1
 func _bez_mostu() -> void:
 	_pres_most(); cam.shake = .6; Zvuk.play("bedna_dopad", .6); burst(br.position + Vector3.UP, Color("4a3b86"), 30); var t := create_tween().set_parallel(); t.tween_property(br, "position:y", -9.0, dl(.9)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); t.tween_property(br, "rotation:z", .5, dl(.9)); await t.finished; br.queue_free()
 func solve(b: Bot) -> void:

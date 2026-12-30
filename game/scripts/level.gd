@@ -555,7 +555,7 @@ func zmiz(r: Rig) -> void:
 ## Postava dojde nebo doskáče na místo.
 func dojdi(r: Rig, x: float, z: float, dur: float, skok := 0.0) -> void:
 	var a := r.global_position; var g := Vector3(x, floor_at(x, z) if is_floor(x, z) else a.y, z); r.rotation.y = atan2(g.x - a.x, g.z - a.z); r.speed = 1.0; r.pose = "beh" if skok <= 0.0 else "skok"
-	var t := create_tween(); t.tween_method(func(k: float): if is_instance_valid(r): r.global_position = a.lerp(g, k) + Vector3.UP * sin(k * PI) * skok, 0.0, 1.0, dl(dur)); await t.finished
+	var t := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS); t.tween_method(func(k: float): if is_instance_valid(r): r.global_position = a.lerp(g, k) + Vector3.UP * sin(k * PI) * skok, 0.0, 1.0, dl(dur)); await t.finished
 	if is_instance_valid(r): r.speed = 0.0; r.pose = "stoj"; if skok > 0.0: r.squash(-.25)
 ## Zkoušky vzhledu (--volej=…): složené zlaté slovo a hravé slovo s písmenem --taj=X.
 func zk_zlata() -> void:

@@ -228,6 +228,9 @@ Ježibaba má narozeniny a zve celý les. Děti jdou jednou cestou za Kaňkalem 
 | 1-3 dlaždice | malý perníček | koberec pro hosty je zašedlý | vybarvit dlaždice |
 | 1-3 brána | perníčci s dárkem | za branou něco dupe | ježibaba, Velká kaňka |
 
+- Každá stránka má na konci vlastní událost, ne jen cestu ke knize (`Useky.K`):
+  - 1-1 (`zlodejka`, `kanka_zlodejka.gd`): kaňka sebere hostům tři dárky a skáče s nimi po kruhu. Dotyk neublíží, na střední a těžké obtížnosti dopad pošle vlnu. Po 2 až 3 skocích se zadýchá, každý zásah vrátí jeden dárek hostům.
+  - 1-2 (`kapela`, `kapela.gd`, `muzikant.gd`): Vypravěč pověsí bubeníka, trubače a houslistu na nitky. Každý odstřižený hned hraje svůj hlas a přilákal kaňky, celá kapela je rozežene a hosté tančí. Dokud závěr nezačne, štítek ho neprozradí (`Ukoly.ted`).
 - Závěr 1-3: ježibaba jde s dětmi na palouk, dort má šest svíček. Zapálí se mávnutím nebo dotykem, setmí se, začne ohňostroj a otevře se cíl. Na oslavě jezdí kolotoč a vláček.
 - Host je `veci/host.gd`: `dela` (skace, mava, stoji, zkousi, diriguje, tanci, spi), `rec` a `dik` = věty před a po, `kdyz` = příznak vyřešení, `cesta` = kudy odejde, `dal` = co dělá u další překážky, `kdy` = od kdy tam je, `az` = od kdy mluví, `usek` = číslo překážky. V `cesta` může být bod, funkce (místo se zjistí až při běhu, třeba plovoucí bedna) nebo příznak společných dveří, u kterých host počká. `na()` přesune hosta dál, když ho scéna potřebuje jinde. Skok v cestě = čtvrtý prvek bodu. Na konci cesty host čeká a zmizí, až není v záběru; `zustane` + `pak` + `poloz` = zůstane, tančí a odloží dárek. Kolem hosta se krajina sama načrtne, nikdo nechodí po prázdném papíru.
 - Perníčci s dárkem dojdou z 1-1 až k dortu v 1-3 a dárek tam položí. Zajíc jde s dětmi po sovu v 1-2 a pak běží napřed s nimi (`odchod()` v úrovni).

@@ -15,7 +15,7 @@ func setup() -> void:
 	for i in p.nitky.size():
 		var b := Stuha.krivka(p.nitky[i], global_position.y); _b.append(b); var y: float = .035 + i * .016
 		var s1 := Stuha.nova(self); var s2 := Stuha.nova(self); s1.kresli(b, .30, Color("5b4038"), y); s2.kresli(b, .19, Color(PRIZE[i][0]), y + .007, Color(PRIZE[i][1])); if i == 0: _pod = [s1, s2]
-		var q := model("klubko", true); q.scale = Vector3.ONE * .82; q.global_position = b[-1]; Mats.flash(q, Color(Color(PRIZE[i][0]), .85)); _kl.append(q)
+		var q := model("klubko", true); q.scale = Vector3.ONE * .82; q.global_position = b[-1] + Vector3.UP * .05; Mats.flash(q, Color(Color(PRIZE[i][0]), .85)); _kl.append(q)
 		var u := q.find_child("koule", true, false); q.set_meta("stred", u if u else q)
 	_zl = Stuha.nova(self); if p.has("drzi"): _drzena()
 ## Konec nitky od ruky postavy až na zem a první kousek po zemi svítí, aby bylo jasné, která to je.

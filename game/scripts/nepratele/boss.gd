@@ -15,6 +15,7 @@ var gone := false
 var c := Vector3.ZERO
 var ar := 7.0
 var active := false
+var ublizi := true         # dotyk hráče zraní
 var barvou := false       # zásah stojí porci barvy
 var weak := 0.0           # zbývající čas zranitelnosti
 var t := 0.0
@@ -52,7 +53,7 @@ func _physics_process(dt: float) -> void:
 	t += dt
 	if weak > 0: weak -= dt; if weak <= 0: weak_end()
 	act(dt)
-	if weak <= 0 and to_pl().length() < radius + .3 and absf(pl().global_position.y - global_position.y) < height * .7: pl().hurt(global_position)
+	if ublizi and weak <= 0 and to_pl().length() < radius + .3 and absf(pl().global_position.y - global_position.y) < height * .7: pl().hurt(global_position)
 func act(_dt: float) -> void: pass
 func weak_end() -> void: go("cekej")
 func brushed(h: Hrac) -> void:
