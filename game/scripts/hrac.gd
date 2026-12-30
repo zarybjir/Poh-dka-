@@ -51,8 +51,6 @@ var _vy := 0.0
 var _col: CollisionShape3D
 var _shp: CapsuleShape3D
 var _busy := 0.0
-var odraz := 0            # kolikátý odraz od želé po sobě (na zemi se nuluje)
-var odrazu := 0
 var _brzdi := false
 var skl := 0.0             # rychlost skluzu po břiše, 0 = neklouže
 var dlouhy := false        # letí skokem ze skluzu
@@ -233,7 +231,7 @@ func _physics_process(dt: float) -> void:
 	if _grab: _grab_move(w); return
 	_skluz(w, dt, fl, drepl, want)
 	# rychlost
-	var sp := (CROUCH if crouch and fl else SPEED * (1.35 if kava > 0.0 else 1.0) * (.88 if held else 1.18 if odraz > 0 and not fl else 1.0)); var tv := w * sp; var hv := Vector3(velocity.x, 0, velocity.z)
+	var sp := (CROUCH if crouch and fl else SPEED * (1.35 if kava > 0.0 else 1.0) * (.88 if held else 1.0)); var tv := w * sp; var hv := Vector3(velocity.x, 0, velocity.z)
 	var acc := (38.0 if fl else 0.0 if frozen else 20.0)      # kdo při scéně zrovna skáče, doletí
 	ice = fl and L.slippery(global_position)
 	if ice: acc = 5.0 if iv.length() > .1 else 2.2
@@ -250,7 +248,7 @@ func _physics_process(dt: float) -> void:
 	if not fl:
 		if velocity.y > 0 and not vst.drzi("skok") and _vy > 0: velocity.y -= 26.0 * dt; 
 		velocity.y = maxf(-17.0, velocity.y - (G_UP if velocity.y > 0 else G_DN) * dt); _air += dt
-	else: _vy = 0; odraz = 0
+	else: _vy = 0
 	var pv := velocity.y; floor_snap_length = 0.0 if _op > 0.0 else .25; move_and_slide()
 	if is_on_floor() and _air > .12:
 		rig.squash(-clampf(-pv * .02, .05, .25)); Zvuk.play("dopad", randf_range(.95, 1.05), -8 if pv > -9 else -3)
@@ -549,7 +547,7 @@ func _let(dt: float) -> void:
 	if _za_t > doba and (_za.is_on_floor() or _za_t > doba + 4.0): var s := _za.global_position; var s2 := _za.safe; _za = null; _z_bubliny(_za_plne); global_position = s + Vector3.UP * .35; safe = s if L.safe_at(s) else s2; reset_physics_interpolation()
 func _do_bubliny(kam := safe) -> void:
 	if nosic: nosic = null; process_physics_priority = 0
-	dead = true; skl = 0.0; dlouhy = false; odraz = 0; _kam = null; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.enabled = true; h.global_position = kam
+	dead = true; skl = 0.0; dlouhy = false; _kam = null; _grab = null; velocity = Vector3.ZERO; if held: var h := held; held = null; h.enabled = true; h.global_position = kam
 	_bub.visible = true; rig.pose = "bublina"; rig.visible = true; _col.disabled = true; Zvuk.play("navrat")
 func _z_bubliny(plne: bool) -> void:
 	_bub.visible = false; dead = false; _col.disabled = false; inv = 1.5; velocity = Vector3.ZERO; _vy = 0; Zvuk.play("prasknuti"); if plne: hearts = max_hearts

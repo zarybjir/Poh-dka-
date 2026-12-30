@@ -2,7 +2,7 @@ class_name Useky
 extends RefCounted
 ## Úseky, ve kterých hmota světa určuje, jak se dítě hýbe: dort odráží, porcelán praská, tma se škrábe, peřiny kloužou, listy se otáčejí.
 ## Úsek "z" se přistaví před začátek úrovně, "k" za její konec (posune cíl). Kreslí se v místních souřadnicích: x od začátku úseku, z od osy cesty, h od výšky podlahy.
-const Z := {"u12": ["schody", 22], "u13": ["studna", 20], "u21": ["prebeh", 33], "u22": ["pole", 24], "u23": ["talire_nahoru", 24], "u31": ["skrab", 28], "u32": ["skrab_nahoru", 24], "u33": ["skrab_spech", 26], "u41": ["skluz", 36], "u42": ["skluz_tunel", 32], "u43": ["skluz_kuzelky", 26], "u51": ["listy", 31], "u52": ["listy_schody", 26], "u53": ["listy_trun", 25]}
+const Z := {"u21": ["prebeh", 33], "u22": ["pole", 24], "u23": ["talire_nahoru", 24], "u31": ["skrab", 28], "u32": ["skrab_nahoru", 24], "u33": ["skrab_spech", 26], "u41": ["skluz", 36], "u42": ["skluz_tunel", 32], "u43": ["skluz_kuzelky", 26], "u51": ["listy", 31], "u52": ["listy_schody", 26], "u53": ["listy_trun", 25]}
 const K := {"u11": ["zlodejka", 29], "u12": ["kapela", 29], "u21": ["klikata", 37], "u22": ["dve_cesty", 28], "u31": ["rozcesti", 27], "u32": ["skrab_skoky", 31], "u41": ["skluz_retez", 43], "u42": ["skluz_let", 37], "u51": ["dvojice", 27], "u52": ["listy_vir", 28]}
 var L: Level
 var x0 := 0
@@ -37,14 +37,7 @@ func zly(druh: String, x: float, z: float, h := 0.0, p := {}) -> void: p.y = y0 
 func ozdoba(m: String, x: float, z: float, h := 0.0, p := {}) -> void: p.y = y0 + h; p.vzdy = true; L.kulisa(m, x0 + x, z0 + z, p)
 func G_() -> int: return 4 if Game.diff == 0 else 5      # šířka mezery, kterou přeletí jen skok ze skluzu
 
-# ================= 1 dort: želé odráží, tři odrazy po sobě vynesou nejvýš =================
-func schody() -> void:
-	zem(0, -3, 5, 7); mez(5, 12); cesta([[0, .5], [5, .5]]); rekni(2.6, "zele_1")
-	for i in 3: zem(6 + i * 4, [0, -2, 0][i], 2, 2, i * .8); krok(Zele, 7 + i * 4, [1.0, -1.0, 1.0][i], i * .8); oblouk(4.6 + i * 4, 7 + i * 4, [.8, 0.0, 0.0][i], .4 + i * .8, .8 + i * .8, 1.6, 3)
-	zem(17, -3, 5, 7, 2.6); zly("kanka", 19.5, 2, 2.6); zly("kanka", 20.5, -1, 2.6, {"od": 1}); L.pole(x0 + 21, z0 - 3, 1, 7, y0)
-func studna() -> void:
-	zem(0, -3, 6, 7); krok(Zele, 4.9, .5); zem(6, -3, 3, 7, 3.5); for i in 4: kap([[4.9, .5, 1.3 + i * .8]])
-	mez(9, 7); zem(10, -2, 2, 2, 2.4); krok(Zele, 11, -1, 2.4, {"taje": true}); zem(13, 1, 2, 2, 1.2); krok(Zele, 14, 2, 1.2, {"taje": true}); oblouk(9, 11, -.6, 3.4, 3.0, .8, 3); oblouk(11, 14, .5, 3.4, 2.0, 1.4, 3); zem(16, -3, 4, 7)
+# ================= 1 dort: žádný zvláštní pohyb, skákání po želé bylo pro malé děti v pohledu shora moc těžké =================
 # --- závěry prvních dvou stránek: každá má na konci svou událost, ne jen cestu ke knize
 ## 1-1: kaňka sebrala hostům dárky, malý souboj.
 func zlodejka() -> void:
@@ -147,17 +140,6 @@ func mir(x: float, z: float, tol: float, skok := false, t := 4.0) -> bool:
 		if B.p().falls != pad or B.p().dead: B.stop(); return false
 		if d.length() < tol and (not skok or B.p().is_on_floor() and c > .3): B.stop(); return true
 	B.stop(); return false
-## Odrazy po želé: i, ... = kolikrát se na které věci odrazit; potom dopad na (x, z).
-func odrazy(q: Array, kr: Array, x: float, z: float, vyska: float) -> void:
-	var pad := B.p().falls; var c := 0.0; var i := 0; var n: int = B.p().odrazu; Input.action_press("skok")
-	while c < 14.0:
-		var hotovo: bool = i >= q.size(); var g := Vector3(x0 + x, 0, z0 + z) if hotovo else (q[i] as Vec).global_position
-		var d := g - B.pos(); d.y = 0; B._move(d.normalized() * clampf(d.length() * 2.6, 0, 1)); await B.tick(); c += .0167; if c > .3: Input.action_release("skok")
-		if B.p().falls != pad or B.p().dead: return
-		if B.p().odrazu > n: n = B.p().odrazu; if not hotovo: kr[i] -= 1; if kr[i] <= 0: i += 1
-		if B.p().is_on_floor() and c > .5: if hotovo and B.pos().y > y0 + vyska - .3 or not hotovo: return
-func _r_schody() -> void: await zkus(4.4, 17, func(): await odrazy([v[0], v[1], v[2]], [1, 1, 1], 18.4, .5, 2.6), "želé"); await jdi(20.4); await jdi(21.6)
-func _r_studna() -> void: await zkus(2.8, 6, func(): await odrazy([v[0]], [3], 7.4, .5, 3.5), "želé 1"); await zkus(8.4, 16, func(): await odrazy([v[1], v[2]], [1, 1], 17.4, .5, 0), "želé 2")
 func _r_zlodejka() -> void:
 	await jdi(7.5); var o: Boss = L.get("boss_"); await B.until(func(): return o.active or o.dead, 60.0, "zlodějka přišla"); await B.boss(o); await B.flag("boss"); await B.until(func(): return not L.talking, 30.0); await jdi(19); await jdi(24)
 func _r_kapela() -> void:

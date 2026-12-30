@@ -173,7 +173,11 @@
  },
  "jezibaba_1": {
   "kdo": "jezibaba",
-  "text": "Vítejte, děti! To jsem ráda, že jste došly až sem."
+  "text": "Vy jste opravdu přišly! Já se tak bála, že na oslavu nikdo nepřijde."
+ },
+ "jezibaba_5": {
+  "kdo": "jezibaba",
+  "text": "Povídá se o mně, že peču děti. To ale není pravda! Já peču dorty."
  },
  "jezibaba_2": {
   "kdo": "jezibaba",
@@ -497,7 +501,7 @@
  },
  "s13_2": {
   "kdo": "vypravec",
-  "text": "A ježibaba se vrátila ke své troubě!"
+  "text": "A ježibaba, která peče děti, se vrátila ke své troubě!"
  },
  "s13_3": {
   "kdo": "jezibaba",
@@ -985,7 +989,11 @@
  },
  "jezibaba_3": {
   "kdo": "jezibaba",
-  "text": "To se mi ulevilo! Nic mě už netahá zpátky k troubě."
+  "text": "Moje kuchařská čepice! Teď každý uvidí, že peču dorty, a ne děti."
+ },
+ "jezibaba_6": {
+  "kdo": "jezibaba",
+  "text": "Dřív každý hned poznal, že jsem kuchařka. Jenže mi někdo něco vygumoval."
  },
  "st_u13": {
   "kdo": "jezibaba",
@@ -1214,10 +1222,6 @@
  "vez_1": {
   "kdo": "jiskra",
   "text": "Menší se může svézt! U kamaráda podrž tlačítko a vezmi ho na záda."
- },
- "zele_1": {
-  "kdo": "jiskra",
-  "text": "Želé pruží! Skoč na něj a samo tě vynese nahoru."
  },
  "talir_1": {
   "kdo": "jiskra",
@@ -2037,11 +2041,11 @@
  },
  "z12_1": {
   "kdo": "vypravec",
-  "text": "Žádná kapela! Do téhle kapitoly se hudba nehodí."
+  "text": "Žádná kapela! K ježibabě se na oslavu nechodí. Ta přece peče děti!"
  },
  "z12_2": {
   "kdo": "pernicek",
-  "text": "Jsme volní! A teď tu písničku pro ježibabu!"
+  "text": "To není pravda, ježibaba je hodná! A teď tu písničku pro ni!"
  },
  "z12_3": {
   "kdo": "jiskra",
@@ -2079,10 +2083,6 @@
   "kdo": "pernicek",
   "text": "Ten je krásný! Teď můžou hosté přijít."
  },
- "jezibaba_4": {
-  "kdo": "jezibaba",
-  "text": "Dneska mám narozeniny a pozvala jsem celý les."
- },
  "party_1": {
   "kdo": "jezibaba",
   "text": "Pojďte se mnou! Dort už stojí a hosté čekají."
@@ -2093,7 +2093,7 @@
  },
  "party_3": {
   "kdo": "jezibaba",
-  "text": "Moje svíčky hoří! Děkuju vám. Tohle je ta nejkrásnější oslava!"
+  "text": "Přišli úplně všichni! Děkuju vám. Tohle je ta nejkrásnější oslava!"
  },
  "party_4": {
   "kdo": "vypravec",

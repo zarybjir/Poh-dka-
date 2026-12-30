@@ -108,8 +108,7 @@ func _bez(i: int) -> void:
 		_tw = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS); _tw.tween_method(_posun.bind(a, g, n, ob, skok), 0.0, 1.0, s if not skok else maxf(s, .6)); await _tw.finished
 		if not is_inside_tree() or b != _beh: return
 		rig.position.y = 0.0
-		if skok:
-			rig.squash(-.25); for u in L.things: if is_instance_valid(u) and u is Zele and u.global_position.distance_to(global_position) < 1.2: u.pruzi()
+		if skok: rig.squash(-.25)
 	_klid(); if _dalsi(): return
 	if p.get("zustane", false): _doma(); return
 	_zmiz(true)

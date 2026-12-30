@@ -34,12 +34,6 @@ def bonbon(m, p, r, c, u="", m_=G): m.p(lathe([(r, 0), (r*1.02, r*.2), (r*.86, r
 SL = [("#c81e4a", "#ff6a8c"), ("#d98a10", "#ffd45a"), ("#2f9a5c", "#8ae08e"), ("#7a3cc0", "#c894ff"), ("#d8541c", "#ffa060")]
 
 # ================= věci, které mění pohyb (game/scripts/pohyb) =================
-def zele_blok():
-    """Kostka želé na papírovém košíčku, barví se ve hře."""
-    m = Model(); m.uzel("zele", (0, 0, 0)); b = fn(polstar((1.92, 1.92, .54), (0, 0, .31), .20, (9, 9, 4)), lambda v: Vector((v.x*(1-.10*max(0, v.z)), v.y*(1-.10*max(0, v.z)), v.z+.03*math.sin(v.x*4)*math.sin(v.y*4)*(v.z > .4)))); m.p(b, "lesk.krystal", "#c8c8d0", "#ffffff", u="zele", sh=.1)
-    m.p(polstar((1.2, .34, .05), (-.12, .42, .575), .10, (5, 3, 2)), G, "#ffffff", "#ffffff", u="zele", sh=0)
-    for i in range(22): a = i*2.4; r = .84*math.sqrt((i+.5)/22); m.p(ball(.034, P(r, a, .585), 1), "hladka", "#fff4f8", "#ffffff", sh=0, ao=0)
-    m.p(lat((1.98, 1.98, .06), (0, 0, .03), .02), "hladka", "#d8455e", "#ff94a4", sh=0); m.hotovo(ao=.3)
 def _tycka(m, tenky):
     R = 1.08; m.p(lathe([(0, -.16), (.30, -.15), (.36, -.20), (.42, -.14), (R*.74, -.06), (R, .02), (R*.985, .045), (R*.72, .0), (.5, -.005), (0, 0)], 40), G, *(("#dfe8ff", "#ffffff") if not tenky else ("#a9c6f4", "#dcebff")), sh=.12)
     m.p(lathe([(R*.90, .028), (R*1.012, .040), (R*1.0, .056), (R*.89, .036)], 40, cap=False), G, *((MO, MO2) if not tenky else ("#d0a040", "#ffe08a")), sh=0)

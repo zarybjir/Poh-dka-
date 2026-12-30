@@ -62,7 +62,7 @@ func _process(_dt: float) -> void:
 		_air[r] = _air.get(r, 0) + 1; if _air[r] in [4, 60, 240]: p_("%s %s u %s (snimku %d)" % [s, jm(r), g.snappedf(.1), _air[r]])
 	if _f % 5: return
 	for t in l.things:
-		if not is_instance_valid(t) or t is Kulisa or t is Atrakce or t is Brana or t is Hledac or t is Kalamar or t is Muchomurka or t is Nora or t is KresbaDvere or t is Zele: continue
+		if not is_instance_valid(t) or t is Kulisa or t is Atrakce or t is Brana or t is Hledac or t is Kalamar or t is Muchomurka or t is Nora or t is KresbaDvere: continue
 		if t.global_position.distance_to(l.player.global_position) > 16.0: continue
 		for m in t.find_children("*", "MeshInstance3D", true, false):
 			if not m.is_visible_in_tree() or String(m.name).begins_with("@"): continue

@@ -31,14 +31,14 @@ Hmota světa určuje i to, jak se v něm dítě pohybuje. Pohyb se nikde nevysv�
 
 | Svět | Hmota | Co je jinak | Na začátku úrovně | Na konci úrovně | Před bossem |
 |---|---|---|---|---|---|
-| 1 dort | želé | odráží; druhý a třetí odraz bez dotyku země je vyšší (2,2 / 3 / 4 m) | 1-2 schody z želé | 1-1 tři lekce, 1-2 řetěz po želé, které po odrazu roztaje | 1-3 studna |
+| 1 dort | koláčová cesta | obyčejný krok a skok, želé je zrušené (malé děti v pohledu shora netrefily dopad) | – | 1-1 souboj o dárky, 1-2 záchrana kapely | – |
 | 2 porcelán | talíře na tyčkách | praskají pod nohama: přeběhnout; tenké unesou jen dřep | 2-1 přeběh, 2-2 pole s volbou cesty | 2-1 klikatá, 2-2 dvě cesty (tiše, nebo skokem) | 2-3 talíře nahoru |
 | 3 škrabací obrázek | černá vrstva | cestu přes tmu je třeba vyškrábat štětcem, po chvíli zčerná | 3-1 čárkovaný obrys napovídá, 3-2 vzhůru | 3-1 bez obrysu, vedou jen kapky, 3-2 mezi dílky se skáče | 3-3 spěch |
 | 4 peřiny | hladká látka | na ledu a hladké peřině rozběh a dřep = skluz po břiše, zahání kaňky, mimo ni skluz hned dobrzdí; skok ze skluzu doletí 4 až 5 m | 4-1 první skluz, 4-2 tunelem | 4-1 tři skoky po sobě, 4-2 let dolů | 4-3 kuželky |
 | 5 knihy | listy | každý skok otočí listy, sudé a liché se střídají; po stejných se přechází | 5-1 střídání, 5-2 schody | 5-1 dvojice, 5-2 vír | 5-3 před trůnem |
 
 - Ve více hráčích by si děti otáčely listy navzájem pod nohama. Proto se tam otáčejí samy po 3,2 s, předem zašustí a zavírají se se zpožděním 1 s.
-- Podle stupně dítěte se mění, jak dlouho talíř vydrží (1,5 / 1,05 / 0,8 s) a cesta svítí (14 / 9 / 6,5 s) a jak široké jsou mezery. Nejmenším se odraz i skok ze skluzu navádí sám.
+- Podle stupně dítěte se mění, jak dlouho talíř vydrží (1,5 / 1,05 / 0,8 s) a cesta svítí (14 / 9 / 6,5 s) a jak široké jsou mezery. Nejmenším se skok ze skluzu navádí sám.
 - Před každým úsekem je kontrolní bod.
 
 ## Kde se dokresluje
@@ -235,6 +235,7 @@ Ježibaba má narozeniny a zve celý les. Děti jdou jednou cestou za Kaňkalem 
 - Každá stránka má na konci vlastní událost, ne jen cestu ke knize (`Useky.K`):
   - 1-1 (`zlodejka`, `kanka_zlodejka.gd`): kaňka sebere hostům tři dárky a skáče s nimi po kruhu. Dotyk neublíží, na střední a těžké obtížnosti dopad pošle vlnu. Po 2 až 3 skocích se zadýchá, každý zásah vrátí jeden dárek hostům.
   - 1-2 (`kapela`, `kapela.gd`, `muzikant.gd`): Vypravěč pověsí bubeníka, trubače a houslistu na nitky. Každý odstřižený hned hraje svůj hlas a přiláká kaňky, celá kapela je rozežene a hosté tančí. V 1-3 hraje kapela u dortu. Dokud závěr nezačne, štítek ho neprozradí (`Ukoly.ted`).
+- **Ježibaba:** Vypravěč jí vygumoval kuchařskou čepici a rozhlásil, že peče děti (`z12_1` v 1-2, `s13_2`). Bála se proto, že na oslavu nikdo nepřijde (`jezibaba_1`, `jezibaba_5`). Dokreslená čepice pověst vyvrátí (`jezibaba_6`, `jezibaba_3`) a přijdou všichni (`party_3`).
 - Závěr 1-3: ježibaba jde s dětmi na palouk, dort má šest svíček. Zapálí se mávnutím nebo dotykem, setmí se, začne ohňostroj a otevře se cíl. Na oslavě jezdí kolotoč a vláček.
 - Host je `veci/host.gd`: `dela` (skace, mava, stoji, zkousi, diriguje, tanci, spi), `rec` a `dik` = věty před a po, `kdyz` = příznak vyřešení, `cesta` = kudy odejde, `dal` = co dělá u další překážky, `kdy` = od kdy tam je, `az` = od kdy mluví, `usek` = číslo překážky. V `cesta` může být bod, funkce (místo se zjistí až při běhu, třeba plovoucí bedna) nebo příznak společných dveří, u kterých host počká. `na()` přesune hosta dál, když ho scéna potřebuje jinde. Skok v cestě = čtvrtý prvek bodu. Na konci cesty host čeká a zmizí, až není v záběru; `zustane` + `pak` + `poloz` = zůstane, tančí a odloží dárek. Kolem hosta se krajina sama načrtne, nikdo nechodí po prázdném papíru.
 - Perníčci s dárkem dojdou z 1-1 až k dortu v 1-3 a dárek tam položí. Zajíc jde s dětmi po sovu v 1-2 a pak běží napřed s nimi (`odchod()` v úrovni).
