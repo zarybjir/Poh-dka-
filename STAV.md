@@ -1,5 +1,5 @@
 # Stav prací
-Stav: vydaná verze 202612300747 má přestavěné první dva světy. Ve větvi čekají na vydání přestavěné světy 3 až 5. Hlasy jsou ve větvi až na deset vět ve světech 3 a 4 (dávky 87, 88 a 90), do namluvení je u nich jen titulek.
+Stav: vydaná verze 202612300747 má přestavěné první dva světy. Ve větvi čekají na vydání přestavěné světy 3 až 5. Hlasy jsou ve větvi až na jedenáct vět (dávky 87, 88, 90 a 92), do namluvení je u nich jen titulek.
 
 Poslední změna: první svět je znovu po stránkách 1-1 až 1-3 jako **cesta na oslavu** (viz PARTITURA a SPEC). V celé hře přibyl štítek úkolu, stopy po zemi, obrázky nad bránami a obyvatelé; průsvitné je jen to, co stojí před postavou. Potom kontrola prvního světa a štítků celé hry (asi 60 nálezů: obcházení bran, hosté ve vzduchu, neplatné rady, nesmyslné štítky), nálezy jsou opravené. Čeká na namluvení: dávky 80 až 82 v `gemini.py`, do té doby jen titulky.
 
@@ -47,7 +47,7 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Hry ze dvorka (šestnáct, `scripts/hry/`) s dětmi: tempo, srozumitelnost a zábavnost posoudí jen děti. Automat prochází 15 úrovní na třech obtížnostech, ve dvou, ve třech a v mobilní podobě.
 - Telefon: uživatel hru spustil, první verze byla pomalá při spouštění a v nastavení. Po úpravě znovu nezkoušeno: plynulost, zahřívání, velikost tlačítek, zvuk. V přestávce je vidět počet snímků a rozlišení obrazu.
 - Skutečné Legion Go S: plynulost, ovladač, zvuk, přidání do Steamu.
-- Černý blikající most v 5-3 (fotka z Legionu): v softwarovém vykreslování se nepodařilo vyvolat. Svítící plochy jsou předělané z průsvitných na plné, na skutečné kartě je třeba to potvrdit.
+- Černý blikající most v 5-3 (fotka z Legionu): pravděpodobná příčina nalezena na žlutém mostě v 2-1. Prkna ležela přesně ve výšce břehu a překreslovala se s ním, teď vyčnívají o 5 cm. Na skutečné kartě je třeba to potvrdit.
 - Poslech hlasů, efektů a hudby (posouzeno jen měřením).
 - Hra s dětmi: obtížnost, srozumitelnost hádanek.
 - Víc skutečných ovladačů najednou.

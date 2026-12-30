@@ -13,7 +13,7 @@ Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hr
 | 1-1 Na kraji lesa | KOST → MOST | přestřižené nitky, ruka z nebe | děti jsou loutky, Kaňkal stříhá; pozvánka na ježibabiny narozeniny | ráno |
 | 1-2 Muchomůrková stezka | písnička na oslavu; vypravěčova věta se přepíše a most zmizí; ROSA → KOSA | **Ruka hledá**: stín obří ruky přejíždí stezku, schovat se jde jen pod klobouk muchomůrky | Kaňkal vypadá jako zloděj | odpoledne |
 | 1-3 Perníková chaloupka | slepá bába, vybarvené dlaždice, svíčky na dortu | Velká kaňka na nitkách | ježibaba chce varovat a zkamení na nitkách, děti jí vrátí oslavu, kterou Vypravěč nenapsal | podvečer, pak noc |
-| 2-1 Tichá tůň | hlasy svítí a plavou po proudu; mlýnské kolo jako výtah | kaňky spolkly žabí hlasy a samy kvákají | Vypravěč napíše „U vody bylo ticho“ a všem vezme hlas; Kaňkal ho chce přehlušit deštěm žab, jenže i ty jsou němé | ráno |
+| 2-1 Tichá tůň | hlasy svítí a plavou po proudu; mlýnské kolo jako výtah | kaňky spolkly žabí hlasy a samy kvákají | Vypravěč všem upře hlas; ticho mu Kaňkal škrtne deštěm žab, jenže i ty jsou němé | ráno |
 | 2-2 Mlýn, který neklape | cesta nakreslená přes vodu; VLK → VLAK, kterému děti nakreslí kola | **Jízda vlakem**, za ním guma maže koleje; **skořápky** s vodníkem o hlas mlýna | hlasy sbírá vodník do hrnečků, našel je ve vodě | odpoledne |
 | 2-3 Vodníkův dvůr | odražené bubliny stříhají nitky a otevírají obří hrnečky s hlasy | noční **ukolébavka** na hrnečky, přidá se celý dvůr | vodník hlasy schovával, protože v tichu neumí usnout; usne uprostřed věty; záchrana prvního kamaráda | podvečer, pak noc |
 | 3-1 Dračí brána | HORA → NORA; lucerna ukazuje schované kameny | **Balvan** v úzké chodbě; v úplné tmě najít permoníčky podle očí | Vypravěč zhasl pod horou všechna světla, v hloubce někdo řve (a ve skutečnosti naříká) | tma |
@@ -247,7 +247,7 @@ Vypravěč napíše „U vody bylo ticho a nikdo nikoho nerušil“ a všem u vo
 
 | Stránka | Začátek | Závěr | Co se vrátí |
 |---|---|---|---|
-| 2-1 | žabky na leknínech zpívají, Vypravěč je umlčí (`_ticho`), odskáčou po leknínech napřed | `zabi_sbor.gd`: tři kaňky s hlasy samy kvákají, zahnaná hlas pustí a žabka se ozve; hlas velké žáby má tlustá kaňka | kvákání a hudba |
+| 2-1 | žabky na leknínech zpívají, Vypravěč jim upře hlas a ony tiše odskáčou (`_ticho`); nad prázdnou tůní pak řekne „U vody bylo ticho“ a tu větu mu Kaňkal škrtne deštěm žab | `zabi_sbor.gd`: tři kaňky s hlasy samy kvákají, zahnaná hlas pustí a žabka se ozve; hlas velké žáby má tlustá kaňka | kvákání a hudba |
 | 2-2 | mlýn se točí a neklape, myšák si svůj hlas schoval | `skorapky.gd`: vodník míchá tři hrnečky (`hrnek.gd`), 2 až 3 kola; na nejlehčí obtížnosti a po dvou omylech hlas prosvítá | škatulata vrátí hudbu, skořápky klapání mlýna |
 | 2-3 | na dvoře to šeptá z obřích hrnečků | každý zásah vodníka otevře jeden hrneček (`hl1`…), pak padne noc a hraje se ukolébavka (`ukolebavka.gd`), táž melodie jako na začátku stránky | všechny hlasy |
 

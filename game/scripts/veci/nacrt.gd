@@ -40,10 +40,11 @@ func _obrys_mostu() -> Node3D:
 			var r := MeshInstance3D.new(); var x := BoxMesh.new(); x.size = e[0]; r.mesh = x; r.position = q.position + e[1]; r.material_override = q.material_override; n.add_child(r)
 		q.queue_free()
 	return n
+## Prkna vyčnívají 5 cm nad podlahu: začátek a konec mostu leží na břehu a ve stejné výšce by se s ním překreslovaly (blikání).
 func _bridge() -> Node3D:
 	var n := Node3D.new(); var l: float = absf(p.get("delka", 4.0)); var k := maxi(2, roundi(l / .8)); var a := _ax()
 	for i in k:
-		var q := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(l / k * .86, .14, 1.9) if p.get("osa", "x") == "x" else Vector3(1.9, .14, l / k * .86); q.mesh = b; q.position = a * ((i + .5) * l / k) - Vector3.UP * .07; q.material_override = Mats.get_mat("hladka", true); n.add_child(q)
+		var q := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(l / k * .86, .14, 1.9) if p.get("osa", "x") == "x" else Vector3(1.9, .14, l / k * .86); q.mesh = b; q.position = a * ((i + .5) * l / k) + Vector3.DOWN * .02; q.material_override = Mats.get_mat("hladka", true); n.add_child(q)
 	return n
 ## Schodiště z listů: vodorovná délka je násobek výšky. RAMPA = stoupání, zbytek do SCHODY je květ nahoře.
 const RAMPA := 4.4 / 3.0
@@ -54,7 +55,7 @@ func _smer() -> Vector3:
 	if p.has("smer"): return Vector3(p.smer[0], 0, p.smer[1])
 	var h := _gh(); for d in [Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK, Vector3.LEFT]: var q: Vector3 = global_position + d * (h * SCHODY + .5); if absf(L.floor_at(q.x, q.z) - global_position.y - h) < .4: return d
 	return Vector3.RIGHT
-func _schody() -> Node3D: var n := Node3D.new(); var d := _smer(); n.add_child(Mats.model("stonek")); n.scale = Vector3.ONE * _gh() / 3.0; n.scale.z = 1.0; n.rotation.y = atan2(-d.z, d.x); return n
+func _schody() -> Node3D: var n := Node3D.new(); var d := _smer(); n.add_child(Mats.model("stonek")); n.scale = Vector3.ONE * _gh() / 3.0; n.scale.z = 1.0; n.position.y = .02; n.rotation.y = atan2(-d.z, d.x); return n
 ## Vodorovná vzdálenost od věci. U schodiště se měří ke celé jeho délce.
 func _odstup(q: Vector3) -> float:
 	var d := q - global_position; d.y = 0; if bar != "g": return d.length()
