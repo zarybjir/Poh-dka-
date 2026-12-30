@@ -570,7 +570,8 @@ func _in_cloud(_dt: float) -> void:
 		c.planes[i * 3 + 1] = Vector4(b.x.x, b.x.y, b.x.z, 0.0)
 		c.planes[i * 3 + 2] = Vector4(b.z.x, b.z.y, b.z.z, L * 0.5)
 	c.kind.y = 0.22 if cam_mode != 1 else 1.0
-	c.kind.z = cam.global_position.distance_to(player.global_position) if cam_mode != 1 else 2.0
+	c.kind.z = 3.5
+	if cam_mode != 1: c.kind.z = cam.global_position.distance_to(player.global_position) + 0.6 * maxf(float(player.stats.get("length", 9.0)), float(player.stats.get("span", 9.0)))
 	c.kind.w = 1.0 if world.in_cloud(cam.global_position) > 0.0 else 0.0
 	if state != "play": return
 	if player.ice > 0.35 and _cl_said == 0:

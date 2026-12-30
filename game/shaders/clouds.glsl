@@ -23,7 +23,7 @@ layout(set = 0, binding = 0, std140) uniform U {
 	vec4 misc;      // snímek, kroky, historie platná, zataženo
 	vec4 bolt;      // místo blesku v mraku, síla
 	vec4 expo;      // přizpůsobení oka, základní expozice
-	vec4 kind;      // 0 kupa .. 1 souvislá vrstva, prosvětlení mlhy mezi kamerou a letadlem, délka letadla, je kamera v mraku
+	vec4 kind;      // 0 kupa .. 1 souvislá vrstva, prosvětlení mlhy mezi kamerou a letadlem, kam až sahá vlastní letadlo, je kamera v mraku
 	vec4 pl[6];     // dvě letadla: poloha a poloviční rozpětí, osa křídel, osa trupu a poloviční délka
 	vec4 town;      // noční svit města do mraků: barva, síla
 	vec4 pohyb;     // zapisovat vektory pohybu mraků, historie podle nejbližšího okraje, počítat s posunem snímku, podíl historie mimo meze okolí
@@ -103,7 +103,7 @@ float density(vec3 p, bool fine, float t) {
 		e = mix(1.0 - e, e, clamp(h * 4.0, 0.0, 1.0));
 		d = clamp((d - e * 0.48) / (1.0 - e * 0.48), 0.0, 1.0);
 		// ani uvnitř není mrak stejnoměrný: řidší a hustší chomáče míjejí kameru
-		if (t < 500.0) d *= mix(1.0, 0.08 + 1.9 * smoothstep(0.28, 0.72, puffs(q * 0.6, t)), smoothstep(500.0, 200.0, t));
+		if (t < 500.0) d *= mix(1.0, 0.32 + 1.4 * smoothstep(0.28, 0.72, puffs(q * 0.6, t)), smoothstep(500.0, 200.0, t));
 	}
 	return d * u.layer.z;
 }
@@ -240,6 +240,15 @@ void main() {
 		int empty = 0;
 		float hop_l = 0.0;
 		if (in_layer) t = 4.0 + 5.0 * bn;
+		// Vlastní letadlo má být v mraku vidět: mlha se zředí jen v úzkém svazku od kamery k němu. Kolem, pod ním i za ním zůstane hustá.
+		float svazek = 0.0, konec = 0.0, pul = 1.0;
+		if (u.kind.y < 0.99) {
+			vec3 v = u.pl[0].xyz - ro;
+			float s = dot(v, rd);
+			pul = max(max(u.pl[0].w, u.pl[2].w), 2.0);
+			konec = length(v);
+			svazek = s > 0.0 ? smoothstep(pul * 2.0, pul * 0.8, length(v - rd * s)) : 0.0;
+		}
 		for (int i = 0; i < N * 2 + (in_layer ? 24 : 0); i++) {
 			if (t > tb || ct < 0.015) break;
 			vec3 p = ro + rd * t;
@@ -254,7 +263,7 @@ void main() {
 				t += hop_l;
 				continue;
 			}
-			d *= mix(u.kind.y, 1.0, smoothstep(u.kind.z, u.kind.z * 3.5 + 20.0, t));
+			if (svazek > 0.0) d *= mix(1.0, u.kind.y, svazek * smoothstep(konec + pul * 0.6, konec - pul * 0.6, t));
 			if (d > 0.0) {
 				float hrel = clamp((p.y - y0) / u.layer.y, 0.0, 1.0);
 				float od = 0.0; float ls = 45.0; vec3 lp = p;
@@ -343,6 +352,15 @@ void main() {
 	if (u.misc.z > 0.5 && pc.w > 0.0) {
 		vec2 pu = pc.xy / pc.w * vec2(0.5, -0.5) + 0.5;
 		if (all(greaterThan(pu, vec2(0.0))) && all(lessThan(pu, vec2(1.0)))) {
+			// vlastní letadlo letí s kamerou, mlha před ním má historii na stejném místě obrazu
+			bool moje = dp.x < u.kind.z, zakryto = false;
+			if (moje) pu = uv;
+			else {
+				// Mlha, která minule byla za letadlem, by si odtud vzala průhledný obrys letadla a táhla ho za ním.
+				ivec2 m = ivec2(floor(pu * u.res.xy - 0.5));
+				for (int k = 0; k < 4; k++) zakryto = zakryto || texelFetch(dep_tex, clamp(m + ivec2(k & 1, k >> 1), ivec2(0), sz - 1), 0).r < u.kind.z;
+				if (zakryto) pu = uv;
+			}
 			vec4 h = textureLod(hist_tex, pu, 0.0);
 			// Historie se do mezí okolí jen přitahuje: okraj mraku nezmizí, když ho jeden snímek mine, a stopa za letadlem přitom do čtyř snímků vyhasne.
 			h = mix(clamp(h, m1 - sg * 1.6 - 0.002, m1 + sg * 1.6 + 0.002), h, u.pohyb.w);
@@ -397,7 +415,15 @@ void main() {
 			vec3 dir = mat3(u.cam) * normalize(ray_dir(uv));
 			vec4 pc = u.prev_vp * vec4(u.cam[3].xyz + dir * zw / zs, 1.0);
 			vec4 pz = u.prev_vp * vec4(u.cam[3].xyz + dir * min(z * length(ray_dir(uv)), 1e6), 1.0);
-			if (pc.w > 0.0 && pz.w > 0.0) imageStore(vel_img, id, vec4(mix(pz.xy / pz.w, pc.xy / pc.w, k) * vec2(0.5, -0.5) + 0.5 - uv, 0.0, 0.0));
+			if (pc.w > 0.0 && pz.w > 0.0) {
+				vec2 mv = mix(pz.xy / pz.w, pc.xy / pc.w, k) * vec2(0.5, -0.5) + 0.5 - uv;
+				// na místě vlastního letadla žádná mlha nebyla, její minulý obraz se bere odsud
+				ivec2 m = ivec2(round((uv + mv) * u.res.xy - 0.5));
+				float zm = 1e9;
+				for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) zm = min(zm, texelFetch(dep_tex, clamp(m + ivec2(x, y), ivec2(0), sz - 1), 0).r);
+				if (zm < u.kind.z) mv = vec2(0.0);
+				imageStore(vel_img, id, vec4(mv, 0.0, 0.0));
+			}
 		}
 	}
 	if (near > 0.4) {
