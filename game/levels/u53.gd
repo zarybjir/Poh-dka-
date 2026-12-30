@@ -68,7 +68,7 @@ func _vybarvi() -> void:
 	hud.refresh(); await _az("ruce"); await cekej(1.0); await _pismena()
 func _az(f: String) -> void: while not get_flag(f): await get_tree().physics_frame
 ## Vysvobozené postavy: kdo řekl svůj střípek, ten přijde pomoct.
-const VOLNI := {"u22": "mysak", "u13": "jezibaba", "u11": "zajic", "u21": "zaba", "u31": "permonik", "u41": "snehulak", "u42": "jezek", "u43": "princezna"}
+const VOLNI := {"u22": "mysak", "u13": "jezibaba", "u11": "zajic", "u21": "zaba", "u31": "permonik", "u41": "snehulak", "u42": "jezek", "u43": "princezna", "u23": "brcal", "u33": "rak"}
 var pra := []
 func _volni() -> void:
 	var i := 0; cam.focus = Vector3(52.6, .8, -3.4); zoom = 26.0

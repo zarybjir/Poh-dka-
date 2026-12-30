@@ -22,8 +22,8 @@ Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hr
 | 4-1 Zasněžená pláň | LED → MED | **Lavina**, po ní vyhrabat zvířátka ze sněhu a zahřát je u ohně | všechno mrzne, protože král přišel o srdce; medvěd mu slíbí med | ráno |
 | 4-2 Klouzavý labyrint | **Obrys**: hráč se nechá obkreslit a obrys drží desku; **RYBA → VELRYBA** převeze děti přes moře; **stavba sněhuláka**, který děti pustí do paláce | vypravěč přepíše slunce na vánici | Vypravěč poprvé otevřeně zuří a prozradí, že se bojí tmy; velrybu, kterou „vůbec nikdo neviděl“, si děti vrátí do příběhu | vánice |
 | 4-3 Palác krále Rampoucha | nitky drží i lustry, ustřižený lustr spadne | souboj; pak **tání**: kamarádi donesou králi něco teplého a palác roztaje v louku | **zvrat**: král prozradí, kdo drží nitky, záchrana druhého kamaráda | podvečer, pak jaro |
-| 5-1 Zakletá knihovna | **Vypravěč lže**: dveře, které doporučí, jsou past; HAD → HRAD | **Cukr, káva, limonáda**: Vypravěč odříkává se zavřenýma očima, pak se nikdo nesmí hnout | hráč poprvé neposlechne | okna |
-| 5-2 Věž s hodinami | **Den a noc**: ručička přepíná, na hvězdy se dá šlapat jen v noci; NIC → NOC | věž se pod hráčem maže | **zvrat**: na první stránce jsou podpisy dětí, knihu nakreslily ony | den a noc |
+| 5-1 Zakletá knihovna | **Vypravěč lže**: dveře, které doporučí, jsou past; HAD → HRAD | **Cukr, káva, limonáda**: Vypravěč odříkává se zavřenýma očima, pak se nikdo nesmí hnout; **Vzpomínka**: vygumované postavy z předchozích světů | hráč poprvé neposlechne | okna |
+| 5-2 Věž s hodinami | **Den a noc**: ručička přepíná, na hvězdy se dá šlapat jen v noci; NIC → NOC | věž se pod hráčem maže; stránka končí a děti si **samy vyberou, kdo je odveze dál** | **zvrat**: na první stránce jsou podpisy dětí, knihu nakreslily ony | den a noc |
 | 5-3 Inkoustový trůn | KONEC → NEKONEC | písmena jako obři, ruce loutkaře | Vypravěč je slovo KONEC | tma, pak úsvit |
 
 ## Každý svět se hýbe jinak
@@ -35,9 +35,8 @@ Hmota světa určuje i to, jak se v něm dítě pohybuje. Pohyb se nikde nevysv�
 | 2 porcelán | hlasy ve vodě | cestu ukazují svítící hlasy, které plavou po proudu; velké lekníny blízko u sebe, prasklé talíře na tyčkách jsou zrušené (přesné skákání je v pohledu shora pro malé děti těžké) | – | 2-1 žabí sbor, 2-2 skořápky | – |
 | 3 škrabací obrázek | černá vrstva | cestu přes tmu je třeba vyškrábat štětcem, po chvíli zčerná; jen tam, kde se po ní chodí, nikde se neskáče | 3-1 čárkovaný obrys napovídá | 3-1 permoníčci ve tmě, 3-2 Zhasínač | – |
 | 4 peřiny | hladká látka | na ledu a hladké peřině rozběh a dřep = skluz po břiše, zahání kaňky; dlouhé skoky ze skluzu jsou zrušené | 4-1 první skluz | 4-1 zvířátka u ohně, 4-2 sněhulák | 4-3 kuželky |
-| 5 knihy | listy | každý skok otočí listy, sudé a liché se střídají; po stejných se přechází | 5-1 střídání, 5-2 schody | 5-1 dvojice, 5-2 vír | 5-3 před trůnem |
+| 5 knihy | listy | žádný zvláštní pohyb, otáčecí listy jsou zrušené (malé děti nestíhaly) | – | 5-1 vzpomínka na postavy, 5-2 volba cesty | – |
 
-- Ve více hráčích by si děti otáčely listy navzájem pod nohama. Proto se tam otáčejí samy po 3,2 s, předem zašustí a zavírají se se zpožděním 1 s.
 - Podle stupně dítěte se mění, jak dlouho cesta svítí (14 / 9 / 6,5 s).
 - Před každým úsekem je kontrolní bod.
 
@@ -270,6 +269,13 @@ Král přišel o srdce a od té doby všechno mrzne. Komu děti cestou pomohou, 
 - 4-1 `ohrivarna.gd`, `zavej.gd`: lavina zasypala zvířátka, po odhrnutí doběhnou k ohni a oheň s každým povyroste.
 - 4-2 `stavba_snehulaka.gd`, `koule_kutali.gd`: koule kutálením roste, dost velká patří do zlatého kruhu. Ze tří koulí ožije sněhulák.
 - 4-3 `tani.gd`, `ledovy_kamarad.gd`: po dokreslení srdce děti vysekají kamarády z ledu, s každým darem vyraší kolem krále kytky, nakonec celá louka. Teprve potom král prozradí, kdo drží nitky.
+
+## Pátý svět: kniha, kterou píšou děti (5-1 až 5-3)
+Vypravěč chce knihu dopsat a zavřít. Děti zjistí, že ji kdysi nakreslily ony, a začnou ji samy psát dál.
+
+- 5-1 `vzpominka.gd`, `vygumovany.gd`: Vypravěč vygumuje ježibabu, vodníka, draka a krále. Dítě si u každé rozmazané postavy vybere ze tří obrázků, kdo to je, a ta se vrátí. Na koho si někdo vzpomene, toho vygumovat nejde.
+- 5-2 `volba_cesty.gd`, `cesta_karta.gd`: po podpisech stránka končí a děti si vyberou velrybu, draka, nebo vlak. Správná je každá odpověď.
+- 5-3: na pomoc proti slovu KONEC přijdou i vodník a rak.
 
 ## Úkoly: vždy je vidět, co a proč
 - **Štítek** nahoře (`karta_ukolu.gd`, texty `ukoly.gd`): obrázky od věci k tomu, co se stane, co udělat a proč. Objeví se 15 m od úkolu, jinak ukazuje, kam se jde. Při rozhovoru, jízdě a souboji mlčí.

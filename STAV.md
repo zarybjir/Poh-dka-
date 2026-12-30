@@ -1,5 +1,5 @@
 # Stav prací
-Stav: vydaná verze 202612300717 má závěry 1-1 a 1-2, příběh ježibaby, studánku na každé stránce a truhly s viditelným obsahem. Chybí jí hlasy nových vět. Ve větvi čeká na vydání přestavěný druhý svět (ztracené hlasy), i k němu chybí hlasy.
+Stav: vydaná verze 202612300747 má přestavěné první dva světy. Ve větvi čekají na vydání přestavěné světy 3 až 5. Hlasy nových vět chybí (dávky od 79 výš), do namluvení je u nich titulek.
 
 Poslední změna: první svět je znovu po stránkách 1-1 až 1-3 jako **cesta na oslavu** (viz PARTITURA a SPEC). V celé hře přibyl štítek úkolu, stopy po zemi, obrázky nad bránami a obyvatelé; průsvitné je jen to, co stojí před postavou. Potom kontrola prvního světa a štítků celé hry (asi 60 nálezů: obcházení bran, hosté ve vzduchu, neplatné rady, nesmyslné štítky), nálezy jsou opravené. Čeká na namluvení: dávky 80 až 82 v `gemini.py`, do té doby jen titulky.
 
@@ -17,7 +17,7 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 
 ## Ověřeno
 - Automatický hráč: 15 úrovní × 3 obtížnosti, u61 a u62, všechny úrovně i pro 2 nebo 3 hráče. Bot si doplňuje srdíčka, výsledek proto neříká nic o náročnosti pro děti. Po poslední kontrole znovu: u11 a u22, u52, u53 (i ve dvou a třech), u23, u42.
-- Úseky s vlastním pohybem světa (18, čtyři z nich jsou závěry stránek 1-1 až 2-2, `scripts/useky.gd`): automat je hraje jako součást úrovní. Prošel všech 15 úrovní na obtížnosti Dobrodružství, většinu i na lehčí a těžší, všechny ve dvou nebo ve třech, a stupeň Nejmenší ve všech světech. Ve více hráčích automat v 5-2 předává barvu kamarádovi přímo, plácnutí samo nezkouší. V 4-3 na nejtěžší obtížnosti ho jednou ze tří pokusů zdržela kutálející se koule.
+- Úseky s vlastním pohybem světa (13, z toho deset závěrů stránek, `scripts/useky.gd`): automat je hraje jako součást úrovní. Prošel všech 15 úrovní na obtížnosti Dobrodružství, většinu i na lehčí a těžší, všechny ve dvou nebo ve třech, a stupeň Nejmenší ve všech světech. Ve více hráčích automat v 5-2 předává barvu kamarádovi přímo, plácnutí samo nezkouší. V 4-3 na nejtěžší obtížnosti ho jednou ze tří pokusů zdržela kutálející se koule.
 - Stupeň Nejmenší: bot, který jen drží směr a neskáče, projde všech 15 úrovní. Nošení na zádech: 1-1, 1-2, 1-3, 2-1, 2-3, 3-3, 4-1, 4-3 ve dvou, 4-3 i ve třech, s různými stupni.
 - Vodítko (`scripts/vodic.gd`): `--bot=u12 --vod` vypíše pořadí kroků, které by Jiskra ukázala, `--vodic=1` ho ukáže hned (pro snímky). Pořadí kroků u nové věci k postupu patří do `KROKY`.
 - Zlatá slova, překlepy, průvodci, velryba: `--volej=zk_zlata`, `--volej=zk_taj --taj=X`, `--pruvodce`, u42 `--volej=zk_vel`, `--obrazovka=slova [--vse]`. Výhled a písmena slov schovaná za terénem hlídá `--bot=uXY --zakryt`, místa pádů vypisuje automat (`res://pad`). Na Pohádce automat projde všech 15 úrovní bez pádu.

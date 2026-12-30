@@ -7,7 +7,7 @@ const KROKY := {
 	"u21": ["zaba", "gz", "st", "k1", "k2", "k3", "sbor21"], "u22": ["d1", "mys", "kal", "vlak", "jizda", "skat", "gz", "skor"], "u23": ["mel", "zab", "zb", "had", "boss", "zahrano", "kam1"],
 	"u31": ["pm", "so", "op", "nora", "lampy"], "u32": ["k1", "k2", "k3", "ob", "boss"], "u33": ["o1", "o2", "o3", "pm", "had", "rak", "boss", "duha"],
 	"u41": ["?sn", "ledsn", "sn", "o1", "med", "ohrivarna"], "u42": ["d1", "brus", "jez", "st", "g1", "g3", "g2", "vel", "plavba", "stavba"], "u43": ["o1", "o2", "?pr", "kou", "pr", "boss", "taje", "kam2"],
-	"u51": ["hon", "v1", "?had", "cap", "had", "z1", "z2", "z3", "hrad"], "u52": ["gz", "p", "kuk", "st", "ob", "noc1", "@hodiny"], "u53": ["kal1", "kal2", "mel", "dl", "ko", "p1", "boss", "ruce", "ne0", "ne1"],
+	"u51": ["hon", "v1", "?had", "cap", "had", "z1", "z2", "z3", "hrad", "vzpo"], "u52": ["gz", "p", "kuk", "st", "ob", "noc1", "@hodiny", "volba"], "u53": ["kal1", "kal2", "mel", "dl", "ko", "p1", "boss", "ruce", "ne0", "ne1"],
 	"u61": ["te0", "te1"], "u62": []}
 ## "?id" = promluvit s postavou id, "@" = krok bez příznaku. NEPOVINNE: kdo je minul a je blíž k dalšímu kroku, tomu se už nepřipomínají.
 const NEPOVINNE := {"u21": ["zaba"], "u22": ["mys"]}

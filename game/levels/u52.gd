@@ -1,5 +1,6 @@
 extends Level
-## 5-2: stoupání na věž: gejzír, houpačky a zastavený čas, kukačkové hodiny, stonek, obláček.
+## 5-2: závěr stránky (Useky.odvoz) = děti si samy vymyslí, kdo je odveze dál.
+## stoupání na věž: gejzír, houpačky a zastavený čas, kukačkové hodiny, stonek, obláček.
 var k := {}; var gz: Vec; var st: Vec; var ob: Vec; var hp := []; var zv: Stopky; var ku: Kukacka; var tr: Vec; var nic: Vec; var pc: Vec; var hd := []; var ho: Hon; var _s1 := false
 const G := "kuk"
 func build() -> void:

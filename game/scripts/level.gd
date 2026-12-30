@@ -215,14 +215,7 @@ func _ready() -> void:
 	Zvuk.music(music if music != "" else Game.WORLDS[world]); Zvuk.ambient(Game.WORLDS[world]); hud.refresh(); ready_ = true; Zivot.zacatek(self); Pribeh.kamaradi(self); Pruvodce.zacatek(self); Mazlik.zacatek(self); await Pribeh.pridan(self)
 	began()
 func began() -> void: pass
-# --- listy knihy: otevřená je vždy jedna strana, skok ji otočí
 var useky: Useky
-var strana := 0
-var list_t := 0.0
-var list_kdo: ListKnihy = null
-func otoc() -> void: strana = 1 - strana; Zvuk.play("stranka", randf_range(1.05, 1.2), -2)
-func skocil(h: Hrac) -> void:
-	if world == 4 and hraci.size() == 1: for q in get_tree().get_nodes_in_group("listy"): if q.global_position.distance_to(h.global_position) < 9.0: otoc(); return
 var _ryba := Vector3(-8, -2, 0)     # velryba pod ledem: x, z, úhel
 func _process(dt: float) -> void:
 	time += dt

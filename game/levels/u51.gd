@@ -1,5 +1,6 @@
 extends Level
-## 5-1: létající knihy, inkoustové louže, skládání slova, barevné dveře (všechny míchané barvy).
+## 5-1: závěr stránky (Useky.vzpominka) = Vypravěč vygumoval postavy z příběhu a děti si na ně vzpomenou.
+## létající knihy, inkoustové louže, skládání slova, barevné dveře (všechny míchané barvy).
 var hon: Honicka; var kn := []; var pi := []; var so := []; var ka := {}; var dv := []; var tr: Vec; var sv: Vec; var sl := ""; var cu: Cukr; var had: Vec; var pr: Vec; var _s2 := false; var cp: Capicka
 const UK := [[93, -2.0, 1.3], [98, 2.6, 1.3], [103, -2.0, 1.3], [108, 2.6, 1.3]]
 func build() -> void:
@@ -12,7 +13,7 @@ func build() -> void:
 	dvere_spolu(71.5, .5); dej(Napoveda, 3, .5, {"veta": "u51_louze", "r": 2}); dej(Napoveda, 8.6, .5, {"veta": "u51_knihy", "r": 2}); dej(Napoveda, 44, .5, {"veta": "u51_dvere", "nez": "v1"})
 	for q in [[4.6, .5], [5.4, -1.2], [5, 2.2]]: dej(Louze, q[0], q[1], {"w": 1.8})
 	if Game.diff > 0: dej(Louze, 7.4, .2, {"w": 1.6})
-	kn.append(dej(Plosina, 11.6, .5, {"model": "kniha_plosina"})); kn.append(dej(Plosina, 14.4, 1.4, {"model": "kniha_plosina", "body": [[14.4, 1.2, 1.4]], "rychlost": .9, "cekani": 1.0})); kn.append(dej(Plosina, 17.2, .5, {"model": "kniha_plosina", "y": 1.0})); kn.append(dej(Plosina, 20, -.4, {"model": "kniha_plosina", "y": 1.0, "body": [[20, 2.0, -.4]], "rychlost": .9, "cekani": 1.0})); kn.append(dej(Plosina, 22.8, .5, {"model": "kniha_plosina", "y": 2.0}))
+	for i in 5: kn.append(dej(Plosina, 11.6 + i * 2.75, [.5, .8, .5, .2, .5][i], {"model": "kniha_plosina", "y": i * .5, "meritko": 1.15}))      # schody z létajících knih, stojí a jsou blízko u sebe
 	dej(Plosina, 17.2, -2.6, {"model": "kniha_plosina", "y": 1.6})
 	# slovo: písmena leží po místnosti, sokly ukazují tvar (na nejvyšší obtížnosti jen obrázek)
 	var P := [[27, 3.4], [36.6, 3.6], [31, 3.0], [26.6, -2.8]]
@@ -28,7 +29,7 @@ func build() -> void:
 	for q in [["r", 57.9], ["b", 60.5], ["y", 63.1]]: ka[q[0]] = dej(Kalisek, q[1], -4.2, {"barva": q[0]})
 	sv = dej(Npc, 65.6, -3.4, {"model": "sova", "vyska": .9, "reci": ["sova_u51"], "samo": true, "az": "cap", "po": ["sova_ano2"], "da": "pismeno", "cislo": 1, "jde": "jde_sova", "id": "had", "stripek": "u51", "dovetek": ["ji_0"]}); cp.npc = sv
 	nepritel("kanka", 7, 2.4); nepritel("letavka", 30, 1); nepritel("kanka", 35, 2, {"od": 1}); nepritel("kalamarnik", 45, 1.6, {"od": 1}); nepritel("kanka", 45, 2.4, {"do": 0}); nepritel("letavka", 53, 1, {"od": 1}); nepritel("plivnik", 55, 3, {"od": 1}); nepritel("tlustokanka", 46, 2.4)
-	rada_kapek(0, .5, 3, .5, 3); kap([[11.6, .5], [14.4, 1.4, .8], [17.2, .5, 1.0], [20, -.4, 1.8], [22.8, .5, 2.0]]); rada_kapek(27, .5, 38, .5, 6); rada_kapek(42, .5, 47, .5, 4); rada_kapek(51, .5, 55, .5, 3); rada_kapek(58, .5, 63, .5, 4)
+	rada_kapek(0, .5, 3, .5, 3); kap([[11.6, .5], [14.35, .8, .5], [17.1, .5, 1.0], [19.85, .2, 1.5], [22.6, .5, 2.0]]); rada_kapek(27, .5, 38, .5, 6); rada_kapek(42, .5, 47, .5, 4); rada_kapek(51, .5, 55, .5, 3); rada_kapek(58, .5, 63, .5, 4)
 	dej(Pismeno, 17.2, -2.6, {"cislo": 0, "y": 1.6}); tr = dej(Truhla, 61.5, 6.0, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 39, 3.8, {}); dej(Cil, 133, 1); dej(Kasna, 71, 2.8, {"dosah": 3.6}); dej(Kasna, 88.4, -1.8, {"dosah": 3.6})
 	for q in [[72.6, "z1"], [78, "z2"], [83, "z3"]]: dej(Napoveda, q[0], .5, {"veta": "lez_4", "nez": q[1], "tise": true})
 	dej(DvereLez, 75, .5, {"barvy": ["b", "y"], "ok": 1, "veta": "lez_1", "sir": 1.75, "slysi": 3.2, "id": "z1"}); dej(DvereLez, 80, .5, {"barvy": ["r", "y"], "ok": 0, "veta": "lez_2", "sir": 1.75, "kdyz": "z1", "id": "z2"}); dej(DvereLez, 85, .5, {"barvy": ["g", "b"], "ok": 0, "veta": "lez_3", "sir": 1.75, "kdyz": "z2", "id": "z3"})
@@ -67,7 +68,7 @@ func _setkani() -> void:
 func solve(b: Bot) -> void:
 	await b.go(2.6, .5); await b.brush(4.6, .5)
 	if Game.diff > 0: await b.go(5.4, .5); await b.brush(7.4, .2)
-	await b.go(9.4, .5); await b.jump(11.6, .5, .5); await b.until(func(): return kn[1].global_position.y < .7); await b.jump(14.4, 1.4, .5, 3.0, kn[1]); await b.until(func(): return kn[1].global_position.y > .9); await b.jump(17.2, .5, .5); await b.jump(17.2, -2.6, .5); await b.jump(17.2, .5, .5); await b.until(func(): return kn[3].global_position.y < 1.4); await b.jump(20, -.4, .5, 3.0, kn[3]); await b.until(func(): return kn[3].global_position.y > 1.6); await b.jump(22.8, .5, .5); await b.jump(26, .5)
+	await b.go(9.4, .5); await b.jump(11.6, .5, .5); await b.jump(14.35, .8, .5); await b.jump(17.1, .5, .5); await b.jump(17.2, -2.4, .5); await b.jump(17.1, .5, .5); await b.jump(19.85, .2, .5); await b.jump(22.6, .5, .5); await b.jump(26, .5)
 	await b.go(29, .5); await hon.resit(b)
 	await b.go(39, .5); await b.wait(1); await b.go(42, .5); await b.mix("p", ka); await b.go(47.8, .5); await b.brush(49.5, .5); await b.flag("v1"); await b.wait(1); await b.go(54.6, .5)
 	await b.go(59, .5); await b.go(61.5, 3); await b.at(tr, 0, -1.2); await b.wait(1); await b.go(61.5, 2); await b.go(65.2, -1.6); await b.flag("sv", 20.0); await cp.resit(b); await b.flag("had", 30); await b.go(67.6, .6); await b.dvere(71.5, .5); await b.go(72, .5)

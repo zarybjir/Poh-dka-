@@ -271,7 +271,7 @@ func _assist(w: Vector3) -> Vector3:
 	if absf(d) < lim: a = q
 	return Vector3(cos(a), 0, sin(a)) * l
 func jump(v := JUMP) -> void:
-	_dop = []; dlouhy = skl > 3.6; L.skocil(self)
+	_dop = []; dlouhy = skl > 3.6
 	if um < 0 and (L.hole_at(global_position.x + dir.x, global_position.z + dir.z) or _pod(global_position + dir * .9) < -1.5): _doskok(dir, 5.0 if dlouhy else 1.4, 1.0, 30 if dlouhy else 14)
 	if bosa > 0.0: v *= 1.27
 	velocity.y = v; _vy = v; _buf = 0; _coy = 0; _air = .13; rig.squash(.22); Zvuk.play("skok", randf_range(.95, 1.08), -4); L.dust(global_position, 3)
@@ -406,14 +406,13 @@ func _veden(w: Vector3) -> Vector3:
 	elif a < -1.5 and nakres == null:      # s namočeným štětcem se vykročí nad díru, cesta se kreslí pod nohama
 		var dira: bool = a < -13.0 or L.hole_at(global_position.x + d.x * .55, global_position.z + d.z * .55)
 		if not _doskok(d) and not (dira and _doskok(d, 4.5)): return Vector3.ZERO if dira else w      # na zem dole se dá seběhnout
-		if L.hraci.size() > 1 and not _dop.is_empty() and _dop[0] is AnimatableBody3D and _dop[0].collision_layer == 64: _dop = []; return Vector3.ZERO      # zavřený list: počká, až se otevře
 		if _pod(global_position + d * .2) < -1.5: _skoc_sam()      # odráží se až na hraně
 	return w
 func _skoc_sam() -> void: if _buf <= 0.0: jump(); _vy = 0
 ## Najde místo dopadu ve směru d: [těleso, bod v jeho souřadnicích]. Skok nejmenších se na něj sám navede.
 var _dop := []
 func _doskok(d: Vector3, dolu := 1.4, nahoru := 1.0, kroku := 14, od_l := .9) -> bool:
-	_dop = []; var ne: Array[RID] = [get_rid()]; var na := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * .3, global_position + Vector3.DOWN * .4, 1, ne)); if na and na.collider.get_parent() is ListKnihy: ne.append(na.rid)      # list, ze kterého skáče, se právě zavírá
+	_dop = []; var ne: Array[RID] = [get_rid()]
 	var od := -1.0; var po_ := 0.0; var tel: Node3D = null; var y := 0.0
 	for i in kroku:
 		var l := od_l + i * .25; var q := global_position + d * l; var r := PhysicsRayQueryParameters3D.create(q + Vector3.UP * (nahoru + .5), q + Vector3.DOWN * dolu, 1 | 8 | 16 | 64, ne); var v := get_world_3d().direct_space_state.intersect_ray(r); var ok: bool = not v.is_empty() and v.normal.y > .7 and v.position.y - global_position.y < nahoru

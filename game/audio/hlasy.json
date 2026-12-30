@@ -313,7 +313,7 @@
  },
  "u51_knihy": {
   "kdo": "jiskra",
-  "text": "Knihy tu létají. Naskoč, když jsou dole."
+  "text": "Knihy tu létají. Přeskákej po nich nahoru."
  },
  "u51_dvere": {
   "kdo": "jiskra",
@@ -762,6 +762,34 @@
  "s51_2": {
   "kdo": "kankal",
   "text": "Pst! Nechoď za mnou. Čím blíž jsi u mě, tím blíž je on."
+ },
+ "t51_1": {
+  "kdo": "vypravec",
+  "text": "Tyhle postavy už v příběhu nepotřebuju. Vygumoval jsem je."
+ },
+ "t51_2": {
+  "kdo": "jiskra",
+  "text": "Vždyť to jsou naši kamarádi! Dojdi ke každé vygumované postavě a vzpomeň si, kdo to je."
+ },
+ "t51_kdo": {
+  "kdo": "jiskra",
+  "text": "Kdo to je?"
+ },
+ "t51_3": {
+  "kdo": "jiskra",
+  "text": "Na nikoho jsme nezapomněli! A na koho si někdo vzpomene, toho nejde vygumovat."
+ },
+ "t52_1": {
+  "kdo": "vypravec",
+  "text": "Tady stránka končí. Dál už nic není."
+ },
+ "t52_2": {
+  "kdo": "jiskra",
+  "text": "Počkat! Tuhle knihu přece píšete vy. Vyberte si, kdo vás odveze dál!"
+ },
+ "t52_3": {
+  "kdo": "jiskra",
+  "text": "A je to v knize! Takhle vznikají pohádky. Stačí si něco vymyslet."
  },
  "u51_had": {
   "kdo": "jiskra",
@@ -1362,18 +1390,6 @@
  "skluz_1": {
   "kdo": "jiskra",
   "text": "Rozběhni se po ledu a přikrč se. Pojedeš po břiše!"
- },
- "list_1": {
-  "kdo": "jiskra",
-  "text": "Každý skok otočí listy v knize. Skoč a další se otevře."
- },
- "list_2": {
-  "kdo": "jiskra",
-  "text": "Listy se stejným obrázkem jsou otevřené spolu. Mezi nimi neskákej, jen přejdi."
- },
- "list_3": {
-  "kdo": "jiskra",
-  "text": "Listy se tu otáčejí samy. Počkej, až zašustí, a skoč."
  },
  "dok_co": {
   "kdo": "jiskra",

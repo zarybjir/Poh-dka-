@@ -99,6 +99,7 @@ const U := {
 		"taje": ["stetec med_hrnec rampouch", "Rozbij led a pusť kamarády ke králi", "Každý mu nese něco teplého."],
 		"kam2": ["stetec nitka", "Přestřihni nitky kamarádovi", ""]},
 	"u51": {"": ["hrad", "Knihovnou za Kaňkalem", ""],
+		"vzpo": ["otaznik jezibaba skvarek", "Vzpomeň si, kdo to je", "Koho si pamatujeme, toho nejde vygumovat."],
 		"hon": ["pismeno_L pismeno_E pismeno_S brana", "Chyť písmenka a slož slovo", "Složené slovo otevře bránu."],
 		"v1": ["tvar_oblacek dvere_barevne", "Vybarvi dveře fialovou", "Vznikne z červené a modré."],
 		"?had": ["sova", "Promluv se sovou", "Zná hru, která otevře bránu."],
@@ -109,6 +110,7 @@ const U := {
 		"z3": ["dvere_barevne", "Vyber si dveře", "Vypravěč lže. Zkus opak toho, co říká."],
 		"hrad": ["pismeno_R had_velky hrad", "Přines písmeno R k hadovi", "Ze slova HAD bude HRAD."]},
 	"u52": {"": ["tvar_mesic", "Nahoru na věž s hodinami", ""],
+		"volba": ["velryba dracek vlak", "Vyber, kdo vás odveze dál", "Správná je každá odpověď."],
 		"gz": ["tvar_kapka gejzir", "Vybarvi náčrt modrou", "Voda tě vynese do prvního patra."],
 		"p": ["zvonek", "Zazvoň na zvon a zastav houpačky", "Počkej, až budou v řadě."],
 		"kuk": ["hodiny_velke brana", "Nastav hodiny podle kukačky", "Spočítej, kolikrát zakuká."],
@@ -135,7 +137,7 @@ static func ted(L: Level, k: String) -> Array:
 	if k == "": return ["knizka", "Dál po cestě k další stránce", ""] if u and kr and L.get_flag(kr[-1]) and L.id != "u52" else u
 	var v := L.vod._vec(k)
 	if v is StavbaSnehulaka and v.zacalo() and v.ks and not v.ks[-1].dost(): return [u[0], "Kutálej sněhovou kouli, ať vyroste", "Pak patří do zlatého kruhu."]
-	if v is Muzikant and not v.visi or (v is ZabiSbor or v is Skorapky or v is Lampicky or v is Ohrivarna or v is StavbaSnehulaka) and not v.zacalo() or k == "boss" and L.enemies.any(func(e): return is_instance_valid(e) and (e is KankaZlodejka or e is KankaZhasinac) and not e.visible): return data(L.id, "")      # závěr stránky ještě nezačal, úkol se neprozrazuje
+	if v is Muzikant and not v.visi or (v is ZabiSbor or v is Skorapky or v is Lampicky or v is Ohrivarna or v is StavbaSnehulaka or v is Vzpominka or v is VolbaCesty) and not v.zacalo() or k == "boss" and L.enemies.any(func(e): return is_instance_valid(e) and (e is KankaZlodejka or e is KankaZhasinac) and not e.visible): return data(L.id, "")      # závěr stránky ještě nezačal, úkol se neprozrazuje
 	if v is Npc and v.ceka: return ["stetec " + str(v.p.model), "Dokresli, co chybí", "Promluv s tím, kdo má nad hlavou vykřičník."]
 	if v is Policko and v.one(): return [u[0], "Projdi všechny dlaždice jedním tahem", "Začni na té se šipkou a na žádnou nešlapej dvakrát."]
 	if v is Honicka: return [" ".join(Array(str(v.p.slovo).split("")).map(func(c): return "pismeno_" + c) + ["brana"]), u[1], u[2]]

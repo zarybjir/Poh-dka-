@@ -2,8 +2,8 @@ class_name Useky
 extends RefCounted
 ## Úseky, ve kterých hmota světa určuje, jak se dítě hýbe: dort odráží, porcelán praská, tma se škrábe, peřiny kloužou, listy se otáčejí.
 ## Úsek "z" se přistaví před začátek úrovně, "k" za její konec (posune cíl). Kreslí se v místních souřadnicích: x od začátku úseku, z od osy cesty, h od výšky podlahy.
-const Z := {"u31": ["skrab", 28], "u41": ["skluz", 36], "u43": ["skluz_kuzelky", 26], "u51": ["listy", 31], "u52": ["listy_schody", 26], "u53": ["listy_trun", 25]}
-const K := {"u11": ["zlodejka", 29], "u12": ["kapela", 29], "u21": ["zaby", 29], "u22": ["hrnky", 28], "u31": ["lampicky", 29], "u32": ["zhasinac", 29], "u41": ["zaveje", 29], "u42": ["snehulak", 29], "u51": ["dvojice", 27], "u52": ["listy_vir", 28]}
+const Z := {"u31": ["skrab", 28], "u41": ["skluz", 36], "u43": ["skluz_kuzelky", 26]}
+const K := {"u11": ["zlodejka", 29], "u12": ["kapela", 29], "u21": ["zaby", 29], "u22": ["hrnky", 28], "u31": ["lampicky", 29], "u32": ["zhasinac", 29], "u41": ["zaveje", 29], "u42": ["snehulak", 29], "u51": ["vzpominka", 29], "u52": ["odvoz", 44]}
 var L: Level
 var x0 := 0
 var y0 := 0.0
@@ -88,18 +88,17 @@ func snehulak() -> void:
 func skluz_kuzelky() -> void:
 	zem(0, -3, 5, 7); zem(5, -3, 11, 7, 0, 1); for q in [[9, .5], [11, -.5], [11, 1.5], [13, -1.5], [13, .5], [13, 2.5]]: zly("kanka", q[0], q[1])
 	zem(16, -3, 10, 7); rekni(2.8, "skluz_1"); rada_k(6, 15, .5, 5)
-# ================= 5 knihy: skok otočí listy =================
-func listy_(b: Array) -> void: for i in b.size(): var q: Array = b[i]; krok(ListKnihy, q[0], q[1], q[3] if q.size() > 3 else 0.0, {"s": q[2], "prvni": i == 0}); kap([[q[0], q[1], (q[3] if q.size() > 3 else 0.0) + .1]])
-func listy() -> void:
-	zem(0, -3, 5, 7); cesta([[0, .5], [5, .5]]); mez(5, 8); rekni(2.8, "list_1" if Game.hraci.size() == 1 else "list_3"); listy_([[6.4, .5, 1], [9.0, .5, 0], [11.6, .5, 1]]); zem(13, -3, 4, 7); mez(17, 10); listy_([[18.3, .5, 1], [20.8, -.2, 0], [23.3, .8, 1], [25.7, .5, 0]]); zem(27, -3, 4, 7)
-func dvojice() -> void:
-	zem(0, -4, 5, 9); mez(5, 13); rekni(2.8, "list_2" if Game.hraci.size() == 1 else "list_3"); listy_([[6.2, .5, 1], [8.4, .5, 1], [11.0, .5, 0], [11.0, -1.7, 0], [13.6, -1.7, 1], [15.8, -1.7, 1]]); zem(18, -4, 9, 9)
-func listy_schody() -> void:
-	zem(0, -4, 5, 8); mez(5, 10); listy_([[6.4, .5, 1, .7], [8.9, .5, 0, 1.4], [11.4, .5, 1, 2.1], [13.8, .5, 0, 2.8]]); zem(15, -4, 4, 8, 3.4); zem(19, -4, 7, 8); zly("kanka", 17, 2, 3.4, {"od": 1})
-func listy_vir() -> void:
-	zem(0, -4, 5, 8); mez(5, 15); listy_([[6.4, .5, 1], [8.9, .5, 0], [8.9, -2.1, 1], [11.5, -2.1, 0], [13.7, -2.1, 0], [13.7, .5, 1], [16.3, .5, 0], [18.7, .5, 1]]); zly("letavka", 11, 1.4, 1.0, {"od": 2}); zem(20, -4, 8, 8)
-func listy_trun() -> void:
-	zem(0, -3, 5, 7); cesta([[0, .5], [5, .5]]); mez(5, 15); listy_([[6.2, .5, 1], [8.4, .5, 1], [11.0, 1.2, 0], [13.6, .5, 1], [15.8, .5, 1], [18.4, .5, 0]]); zem(20, -3, 5, 7)
+# ================= 5 knihy: žádný zvláštní pohyb, otáčecí listy byly pro malé děti moc těžké =================
+## 5-1: vygumované postavy, na které si děti vzpomenou.
+func vzpominka() -> void:
+	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.8, y0); zem(20, -1, 3, 4); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]]); L._keep_r.append([Vector2(x0 + 13.0, z0 + .5), 6.5])
+	for q in Vzpominka.KDE: dej(Vygumovany, 13.0 + q[1], .5 + q[2], 0.0, {"druh": q[0], "id": "vz_" + q[0]})
+	krok(Vzpominka, 13, .5, 0.0, {"id": "vzpo"}); dej(Brana, 21.5, .5, 0.0, {"kdyz": "vzpo"})
+## 5-2: stránka končí. Kdo děti odveze dál, to si vymyslí samy.
+func odvoz() -> void:
+	zem(0, -4, 11, 9); mez(11, 24, -9.0); zem(35, -4, 9, 9); cesta([[0, .5], [10, .5]]); cesta([[36, .5], [42, .5]]); L._keep_r.append([Vector2(x0 + 7.0, z0 + .5), 5.5])
+	for i in 3: dej(CestaKarta, [7.6, 8.8, 7.6][i], [-2.6, .5, 3.6][i], 0.0, {"i": i})
+	krok(VolbaCesty, 6.6, .5, 0.0, {"id": "volba", "kam": [x0 + 37.0, z0 + .5]})
 
 # ================= automatický hráč =================
 func projdi(b: Bot) -> void:
@@ -140,6 +139,8 @@ func _r_lampicky() -> void: await jdi(6.2); await (v[0] as Lampicky).resit(B); a
 func _r_zhasinac() -> void: await jdi(7.0); var o: KankaZhasinac = L.get("boss_"); await B.until(func(): return o.active, 60.0, "zhasínač přišel"); await o.resit(B); await B.flag("boss", 40.0); await B.until(func(): return not L.talking, 40.0); await jdi(19); await jdi(24)
 func _r_zaveje() -> void: await jdi(6.8); await (v[0] as Ohrivarna).resit(B); await jdi(17.0); await jdi(19); await jdi(24)
 func _r_snehulak() -> void: await jdi(7.4); await (v[0] as StavbaSnehulaka).resit(B); await jdi(19); await jdi(24)
+func _r_vzpominka() -> void: await jdi(6.8); await (v[0] as Vzpominka).resit(B); await jdi(13); await jdi(19); await jdi(24)
+func _r_odvoz() -> void: await jdi(4.6); await (v[0] as VolbaCesty).resit(B); await jdi(38)
 func vrypy(od: int, do_: int, x: float, z := .5) -> void:
 	for i in range(od, do_ + 1):
 		var q: Vryp = v[i]; var n := 0
@@ -168,17 +169,3 @@ func sklouzni(drep: float, hrany: Array, x: float) -> void:
 func _hr(a: Array) -> Array: return a if G_() == 5 else a.map(func(q): return q + 1)
 func _r_skluz() -> void: await zkus(3.4, 15, func(): await sklouzni(5.4, [], 15.6), "skluz 1"); await jdi(31.0)
 func _r_skluz_kuzelky() -> void: await zkus(3.4, 16, func(): await sklouzni(5.6, [], 16.6), "kuželky")
-func po_listech(od: int, do_: int, x: float) -> void:
-	for i in range(od, do_ + 1):
-		var q: ListKnihy = v[i]
-		if L.hraci.size() > 1: await B.until(func(): return L.strana == q.p.s and L.list_t > .15 and L.list_t < (1.9 if i > od and v[i - 1].p.s == q.p.s else .5) or B.p().dead, 12.0, "list")
-		elif i == od and L.strana == q.p.s: await B.wait(.8); if L.strana == q.p.s: await B.tap("skok"); await B.wait(.8)
-		if B.p().dead: return
-		var st: bool = L.strana == q.p.s and L.hraci.size() == 1
-		if not await mir(q.global_position.x, q.global_position.z, .4, not st or q.global_position.y > B.pos().y + .3): return
-	await mir(x0 + x, z0 + .5, .4, true)
-func _r_listy() -> void: await zkus(4.5, 13, func(): await po_listech(0, 2, 14.2), "listy 1"); await zkus(16.5, 27, func(): await po_listech(3, 6, 28.2), "listy 2")
-func _r_dvojice() -> void: await zkus(4.5, 19, func(): await po_listech(0, 5, 20.2), "dvojice")
-func _r_listy_schody() -> void: await zkus(4.5, 15, func(): await po_listech(0, 3, 16.2), "listy schody"); await jdi(20.4)
-func _r_listy_vir() -> void: await zkus(4.5, 20, func(): await po_listech(0, 7, 21.2), "vír listů")
-func _r_listy_trun() -> void: await zkus(4.5, 20, func(): await po_listech(0, 5, 21.2), "listy")

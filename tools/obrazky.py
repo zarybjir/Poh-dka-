@@ -9,7 +9,7 @@ from scipy import ndimage as nd
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "game", "ui"); INK = np.array([58, 38, 58])/255.
 KTERE = ("kotatko stenatko kachnatko dracek cep_ pismeno_ slabika_ perina baterka velryba motyl vlak lod_papirova polstare lampa_stolni hrnicek pastelka_velka svicen tvar_ kubik anicka lucinka kankal_barevny medved rak pes kankal sova zajic jezibaba brcal skvarek rampouch kral princezna pernicek jezek zaba permonik snehulak mysak jiskra kapka stetec zamek srdicko klic krystal_maly mrkev rohlik rybicka jablko "
          "brana bedna__led chaloupka_pernik deska dlazdice_hvezda dort_obzor dvere_barevne had_velky hodiny_velke houba_pruzna houba_zvuk hrad kalamarnik kalisek kaminky kosa kost_velka koule_snih kvetina med_hrnec mlyn most_drevo mostek_kamenny ohniste podstavec rosa skala_1 skala_tunel pismeno_VEL stena_led svicka velka_kanka vlk zrcadlo pozvanka darecek darecky mlyn "
-         "dusicka poupe tecka rukavice konec knizka bedna zvonek syr klubko koruna houba_jedla lucerna truhla sud ozubene_kolo_ vedro").split()
+         "dusicka otaznik poupe tecka rukavice konec knizka bedna zvonek syr klubko koruna houba_jedla lucerna truhla sud ozubene_kolo_ vedro").split()
 def samolepka(im, n):
     im = im.convert("RGBA"); im = im.crop(im.getbbox()); W = 1024; s = (W-128)/max(im.size); im = im.resize((max(1, round(im.width*s)), max(1, round(im.height*s))), Image.LANCZOS)
     c = Image.new("RGBA", (W, W)); c.paste(im, ((W-im.width)//2, (W-im.height)//2)); p = np.asarray(c).astype(float)/255; a = p[..., 3]; rgb = p[..., :3]/np.maximum(a, 1e-3)[..., None]*(a > 0)[..., None] if False else p[..., :3]

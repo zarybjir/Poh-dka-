@@ -1,7 +1,7 @@
 class_name Studanka
 extends Vec
 ## Vyschlá studánka, na každé stránce jedna u cesty (před bossem). Děti do ní nalijí kapky ze společné zásoby; plná rozkvete, všem přidá srdíčko navíc, zapne příznak a zůstane plná i příště. cena = [lehká, střední, těžká].
-const KDE := {"u11": [91.5, -26.8], "u13": [34, 3], "u21": [37, -2.5], "u22": [40.5, -2.5], "u23": [26, -3.5], "u31": [68.5, -3], "u32": [52, -2.5], "u33": [33, 2], "u41": [69, -2], "u42": [53, -4], "u43": [38.5, -3.5], "u51": [72.5, -1.5], "u52": [37, -2], "u53": [24, -2]}      # v 1-2 ji staví úroveň, otevírá zahradu
+const KDE := {"u11": [91.5, -26.8], "u13": [34, 3], "u21": [37, -2.5], "u22": [40.5, -2.5], "u23": [26, -3.5], "u31": [68.5, -3], "u32": [52, -2.5], "u33": [33, 2], "u41": [69, -2], "u42": [53, -4], "u43": [38.5, -3.5], "u51": [72.5, -1.5], "u52": [71, 3], "u53": [24, -2]}      # v 1-2 ji staví úroveň, otevírá zahradu
 const CENA := {"u11": [12, 18, 24]}      # první stránka: kapek je zatím málo
 static func postav(l: Level) -> void:
 	if not KDE.has(l.id): return
