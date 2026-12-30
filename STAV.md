@@ -1,5 +1,5 @@
 # Stav prací
-Stav: vydaná verze 202612300747 má přestavěné první dva světy. Ve větvi čekají na vydání přestavěné světy 3 až 5. Hlasy nových vět chybí (dávky od 79 výš), do namluvení je u nich titulek.
+Stav: vydaná verze 202612300747 má přestavěné první dva světy. Ve větvi čekají na vydání přestavěné světy 3 až 5. Hlasy jsou ve větvi až na deset vět ve světech 3 a 4 (dávky 87, 88 a 90), do namluvení je u nich jen titulek.
 
 Poslední změna: první svět je znovu po stránkách 1-1 až 1-3 jako **cesta na oslavu** (viz PARTITURA a SPEC). V celé hře přibyl štítek úkolu, stopy po zemi, obrázky nad bránami a obyvatelé; průsvitné je jen to, co stojí před postavou. Potom kontrola prvního světa a štítků celé hry (asi 60 nálezů: obcházení bran, hosté ve vzduchu, neplatné rady, nesmyslné štítky), nálezy jsou opravené. Čeká na namluvení: dávky 80 až 82 v `gemini.py`, do té doby jen titulky.
 
