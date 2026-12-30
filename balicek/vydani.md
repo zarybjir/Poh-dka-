@@ -19,6 +19,7 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **Letadla bez odlesků.** Lak, sklo kabiny ani budíky už nezrcadlí okolí, výhled z kabiny je čistý.
 - **Vlny.** Na jezerech, fjordech i u měst je vlnění podle větru. Za bouře je voda rozbouřená, vlny měří na otevřené vodě přes tři metry, lámou se a pění. Člun, letoun na plovácích i lodě se na nich houpou, v rychlosti člun z hřebene odskočí. U břehu a v závětří je klidněji.
 - **Noc a kontrast.** Noční města vycházejí ze skutečných leteckých fotografií. Fasády a parky jsou tmavé, svítí ulice, okna a lampy, nebe je tmavé bez hnědého nádechu. Světla se na vodě odrážejí v dlouhých sloupcích, které se vlní podle hladiny. Ve dne jsou hlubší stíny a sytější barvy. Jas se plynule přizpůsobuje směru pohledu.
 - **Déšť.** Nové počasí s kapkami na hladině, loužemi a mokrým povrchem. Blesk osvětlí krajinu ve svém okolí.

@@ -74,7 +74,7 @@ static func leg(model: Node3D, w: World, n: String, at: Vector3, reach: float, a
 	model.add_child(pv)
 	pv.position = at
 	pv.add_child(x)
-	Mats.convert(x, w, {})
+	Mats.convert(x, w, {matny = true})
 	var sc := maxf(reach, 0.2) / (axle + r)
 	x.scale = Vector3(sc * side, sc, sc)
 	return {n = pv, wheel = x.find_child("Wheel", true, false), side = side, r = r * sc, nose = n == "gear_nose"}

@@ -9,6 +9,7 @@ uniform sampler2D t_n : filter_linear_mipmap_anisotropic, hint_normal;
 uniform sampler2D t_mr : filter_linear_mipmap_anisotropic, hint_default_white;
 uniform sampler2D t_e : source_color, filter_linear_mipmap, hint_default_black;
 uniform vec4 col : source_color = vec4(1.0);
+uniform bool matny = false;     // letadlo: lak, sklo ani přístroje nezrcadlí okolí
 uniform float metallic = 0.0;
 uniform float roughness = 0.6;
 uniform vec3 emission = vec3(0.0);
@@ -138,7 +139,10 @@ void fragment() {
 	// Horní plochy jsou lesklejší, nad místní vrstvou deště film mizí.
 	float drops = rain_film * (1.0 - smoothstep(0.12, 0.72, (wpos.y - cloud_a.x) / max(cloud_a.y, 1.0)));
 	float film = max(wetness, drops * (0.32 + 0.68 * max(wnor.y, 0.0)));
-	ROUGHNESS = max(0.045, ROUGHNESS * (1.0 - 0.55 * film));
+	if (matny) {
+		METALLIC *= 0.2; ROUGHNESS = max(ROUGHNESS, 0.75);
+		RADIANCE = vec4(0.0, 0.0, 0.0, 1.0);
+	} else ROUGHNESS = max(0.045, ROUGHNESS * (1.0 - 0.55 * film));
 	if (snowy > 0.0) {
 		float k = smoothstep(0.35, 0.7, wnor.y + (vnoise(wpos.xz * 1.3) - 0.5) * 0.25) * snowy;
 		a.rgb = mix(a.rgb, vec3(0.80, 0.84, 0.88), k);
@@ -156,11 +160,7 @@ void fragment() {
 	NORMAL_MAP_DEPTH = nscale;
 	AO = mix(1.0, mr.r, ao_strength);
 #ifdef SKODA
-	{
-		vec4 od = odlesk(wpos, reflect(normalize(wpos - CAMERA_POSITION_WORLD), normalize(wnor)), ROUGHNESS);
-		RADIANCE = od;
-		IRRADIANCE = svit_zeme(wpos, normalize(wnor));
-	}
+	IRRADIANCE = svit_zeme(wpos, normalize(wnor));
 #endif
 	vec4 ml = mountain_light(wpos, wnor);
 	AO *= mix(0.42, 1.0, ml.w);

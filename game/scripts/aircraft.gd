@@ -100,7 +100,7 @@ func _load_model() -> void:
 		m.set_surface_override_material(0, StandardMaterial3D.new())
 		model.add_child(m)
 	bind_model(model)
-	mats = Mats.convert(model, sim.world, stats.get("mat", {}))
+	mats = Mats.convert(model, sim.world, (stats.get("mat", {}) as Dictionary).merged({matny = true}))
 	skody.setup(sim, self, model, p)
 	mats.append_array(skody.mats)
 	_make_discs()

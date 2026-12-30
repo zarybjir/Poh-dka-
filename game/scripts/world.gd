@@ -287,11 +287,11 @@ func register(m: ShaderMaterial) -> ShaderMaterial:
 	if region and region.rany: region.rany.use(m)
 	return m
 
-## Odlesk krajiny na letadle; na nízké kvalitě zůstává jen obloha
-func odlesky(m: ShaderMaterial) -> void:
+## Světlo od země pod letadlem; na nízké kvalitě chybí
+func svetlo_zeme(m: ShaderMaterial) -> void:
 	var p := {ok_dal = region.t_far_albedo, ok_barva = region.t_albedo if region.t_albedo else region.t_far_albedo, ok_blizko = region.t_albedo != null,
 		ok_mesto = town_tex != null, ok_ulice = town_tex,
-		ok_kroku = 0 if Game.args.has("bez_odlesku") else [0, 10, 16, 20][quality], ok_slunce = sun_col, ok_obloha = amb, ok_zima = winter}
+		ok_zeme = quality > 0, ok_slunce = sun_col, ok_obloha = amb, ok_zima = winter}
 	for k: String in p: m.set_shader_parameter(k, p[k])
 
 ## Barevné ladění: mírná S-křivka, teplá světla a nepatrně chladné stíny. Nejtmavší místa neztmavuje.

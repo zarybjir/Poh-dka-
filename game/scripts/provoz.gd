@@ -93,7 +93,7 @@ func _stroj(id: String, role: String, barva: int) -> Stroj:
 	if DisplayServer.get_name() == "headless" or e.is_empty(): return x
 	x.model = Mats.scena(Planes._path("aircraft", e)).instantiate()
 	x.add_child(x.model)
-	Planes.paint_mats(Mats.convert(x.model, w), barva)
+	Planes.paint_mats(Mats.convert(x.model, w, {matny = true}), barva)
 	var hroty: Array[Node3D] = []
 	for n: Node3D in x.model.find_children("*", "Node3D", true, false):
 		if String(n.name).begins_with("Wingtip"): hroty.append(n)

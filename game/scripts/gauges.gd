@@ -41,7 +41,7 @@ func setup(s: Seat, pl: Aircraft) -> void:
 		var b := StandardMaterial3D.new()
 		b.albedo_color = Color(0.03, 0.03, 0.032)
 		b.roughness = 0.9
-		k.material_override = Mats.make(b, sim.world)
+		k.material_override = Mats.make(b, sim.world, {matny = true})
 		add_child(k)
 	_hide_pilot()
 	var sh: Shader = load("res://shaders/gauge.gdshader")
@@ -70,7 +70,8 @@ func setup(s: Seat, pl: Aircraft) -> void:
 ## Oči jsou obvykle uvnitř pilotovy helmy, která zevnitř není vidět. Kde jsou posunuté mimo ni (stats.eye),
 ## se v pohledu z kabiny hlava a ramena nevykreslují, jinak by při rozhlížení zasahovaly do obrazu.
 func _hide_pilot() -> void:
-	_skin = p.skody.mats
+	_skin = p.skody.mats.duplicate()
+	for m: ShaderMaterial in p.mats: if m.shader == Mats._glass: _skin.append(m)
 	if not p.stats.has("eye"): return
 	var c := p.model.find_child("CockpitCam", true, false) as Node3D
 	var body := p.model.find_child("Body", true, false) as MeshInstance3D

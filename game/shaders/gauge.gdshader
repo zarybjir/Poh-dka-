@@ -92,8 +92,9 @@ void fragment() {
 	c = mix(c, vec3(0.055), smoothstep(0.93 - px, 0.93 + px, r));
 	ALBEDO = c;
 	METALLIC = 0.0;
-	ROUGHNESS = 0.32;
-	SPECULAR = 0.35;
+	ROUGHNESS = 0.8; // sklíčko nezrcadlí, ciferník zůstává čitelný
+	SPECULAR = 0.1;
+	RADIANCE = vec4(0.0, 0.0, 0.0, 1.0);
 	vec4 ml = mountain_light(wpos, wnor);
 	EMISSION = c * ml.rgb * 0.8 + c * glow;
 	v_sun = sun_vis(wpos) * cloud_shadow(wpos);
