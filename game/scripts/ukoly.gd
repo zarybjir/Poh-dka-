@@ -72,12 +72,14 @@ const U := {
 		"duha": ["stetec tvar_hvezda skvarek", "Seškrábni tmu ze skal", "Z každé vyletí kus světla pro draka."],
 		"rak": ["stetec pismeno_D skvarek", "Sraz ze slova DRAK písmeno D", "Zbude z něj RAK a ten už nikoho nestraší."]},
 	"u41": {"": ["snehulak", "Zasněženou plání k paláci", ""],
+		"ohrivarna": ["stetec kotatko ohniste", "Vyhrab zvířátka ze sněhu", "Oheň je zahřeje a s každým povyroste."],
 		"?sn": ["snehulak", "Zeptej se sněhuláka, co se stalo", "Je zavřený v ledu."],
 		"ledsn": ["tvar_plamen bedna snehulak", "Obarvi bednu oranžovou", "Přistrč ji k ledu. Hřeje a led roztaje."],
 		"sn": ["snehulak klic", "Promluv se sněhulákem", "Má klíč od brány."],
 		"o1": ["tvar_plamen ohniste brana", "Zapal ohniště oranžovou", "Roztaví ledovou stěnu."],
 		"med": ["pismeno_M stena_led med_hrnec", "Přines písmeno M k ledu", "Ze slova LED bude MED."]},
 	"u42": {"": ["rampouch", "Klouzavým labyrintem k paláci", ""],
+		"stavba": ["koule_snih snehulak brana", "Postav sněhuláka", "Kutálej kouli, dokud nevyroste, a pak do kruhu."],
 		"d1": ["bedna__led deska brana", "Dostaň ledovou kostku na desku", "Klouže, dokud do něčeho nenarazí."],
 		"brus": ["tecka rybicka", "Projeď na ledě všechny tečky", "Smazaný obrázek ožije."],
 		"jez": ["jablko jezek", "Vybarvi ježkovi tři jablka", "Červené, žluté a zelené."],
@@ -94,6 +96,7 @@ const U := {
 		"kou": ["koule_snih snehulak koruna", "Tref sněhuláka s teplou korunkou", "Stoupá z ní pára."],
 		"pr": ["koruna princezna brana", "Přines princezně její korunku", "Umí otevřít bránu."],
 		"boss": ["tvar_plamen rampouch", "Zahřej krále oranžovou", "Počkej, až narazí do zdi a zatočí se mu hlava."],
+		"taje": ["stetec med_hrnec rampouch", "Rozbij led a pusť kamarády ke králi", "Každý mu nese něco teplého."],
 		"kam2": ["stetec nitka", "Přestřihni nitky kamarádovi", ""]},
 	"u51": {"": ["hrad", "Knihovnou za Kaňkalem", ""],
 		"hon": ["pismeno_L pismeno_E pismeno_S brana", "Chyť písmenka a slož slovo", "Složené slovo otevře bránu."],
@@ -131,7 +134,8 @@ static func ted(L: Level, k: String) -> Array:
 	var u := data(L.id, k); var kr: Array = L.kroky().filter(func(q): return q[0] != "?" and q[0] != "@")
 	if k == "": return ["knizka", "Dál po cestě k další stránce", ""] if u and kr and L.get_flag(kr[-1]) and L.id != "u52" else u
 	var v := L.vod._vec(k)
-	if v is Muzikant and not v.visi or (v is ZabiSbor or v is Skorapky or v is Lampicky) and not v.zacalo() or k == "boss" and L.enemies.any(func(e): return is_instance_valid(e) and (e is KankaZlodejka or e is KankaZhasinac) and not e.visible): return data(L.id, "")      # závěr stránky ještě nezačal, úkol se neprozrazuje
+	if v is StavbaSnehulaka and v.zacalo() and v.ks and not v.ks[-1].dost(): return [u[0], "Kutálej sněhovou kouli, ať vyroste", "Pak patří do zlatého kruhu."]
+	if v is Muzikant and not v.visi or (v is ZabiSbor or v is Skorapky or v is Lampicky or v is Ohrivarna or v is StavbaSnehulaka) and not v.zacalo() or k == "boss" and L.enemies.any(func(e): return is_instance_valid(e) and (e is KankaZlodejka or e is KankaZhasinac) and not e.visible): return data(L.id, "")      # závěr stránky ještě nezačal, úkol se neprozrazuje
 	if v is Npc and v.ceka: return ["stetec " + str(v.p.model), "Dokresli, co chybí", "Promluv s tím, kdo má nad hlavou vykřičník."]
 	if v is Policko and v.one(): return [u[0], "Projdi všechny dlaždice jedním tahem", "Začni na té se šipkou a na žádnou nešlapej dvakrát."]
 	if v is Honicka: return [" ".join(Array(str(v.p.slovo).split("")).map(func(c): return "pismeno_" + c) + ["brana"]), u[1], u[2]]

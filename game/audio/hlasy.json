@@ -687,6 +687,46 @@
   "kdo": "medved",
   "text": "Mňam. Ten byl skoro celý ze zimy. Teď si půjdu zase lehnout."
  },
+ "t41_1": {
+  "kdo": "jiskra",
+  "text": "Lavina zasypala zvířátka! Slyšíš je? Odhrň sníh štětcem a pusť je k ohni."
+ },
+ "t41_2": {
+  "kdo": "medved",
+  "text": "Brr, zase mě vzbudila zima. Takhle umí mrazit jenom král Rampouch."
+ },
+ "t41_3": {
+  "kdo": "medved",
+  "text": "Mám ještě jeden hrnec medu. Donesu mu ho, ať se zahřeje."
+ },
+ "t42_1": {
+  "kdo": "jiskra",
+  "text": "Bránu paláce hlídají sněhuláci a pustí jen sněhuláka. Tak si jednoho postavíme! Kutálej kouli, ať vyroste."
+ },
+ "t42_2": {
+  "kdo": "jiskra",
+  "text": "Už je dost velká! Dokutálej ji do zlatého kruhu."
+ },
+ "t42_3": {
+  "kdo": "snehulak",
+  "text": "Jé, já jsem na světě! Děkuju, že jste mě postavili."
+ },
+ "t42_4": {
+  "kdo": "snehulak",
+  "text": "Bráškové, pusťte nás dál! Jdeme ke králi."
+ },
+ "t43_1": {
+  "kdo": "jiskra",
+  "text": "Naši kamarádi nesli králi něco teplého a cestou zmrzli! Rozbij štětcem led a pusť je k němu."
+ },
+ "t43_2": {
+  "kdo": "kral_led",
+  "text": "Klubko. Med. Jablko. A polštář! Nikdo mi nikdy nepřinesl nic teplého. Děkuju."
+ },
+ "t43_3": {
+  "kdo": "princezna",
+  "text": "Podívejte, všechno taje! Pod sněhem byla celou dobu louka."
+ },
  "sk42_1": {
   "kdo": "vypravec",
   "text": "Nad kluzištěm svítilo sluníčko a vůbec nefoukalo."
@@ -1322,14 +1362,6 @@
  "skluz_1": {
   "kdo": "jiskra",
   "text": "Rozběhni se po ledu a přikrč se. Pojedeš po břiše!"
- },
- "skluz_2": {
-  "kdo": "jiskra",
-  "text": "Když skočíš při klouzání, doletíš mnohem dál."
- },
- "skluz_3": {
-  "kdo": "jiskra",
-  "text": "Klouzej, skoč a klouzej dál. Tlačítko pro dřep drž pořád."
  },
  "list_1": {
   "kdo": "jiskra",

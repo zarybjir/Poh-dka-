@@ -2,8 +2,8 @@ class_name Useky
 extends RefCounted
 ## Úseky, ve kterých hmota světa určuje, jak se dítě hýbe: dort odráží, porcelán praská, tma se škrábe, peřiny kloužou, listy se otáčejí.
 ## Úsek "z" se přistaví před začátek úrovně, "k" za její konec (posune cíl). Kreslí se v místních souřadnicích: x od začátku úseku, z od osy cesty, h od výšky podlahy.
-const Z := {"u31": ["skrab", 28], "u41": ["skluz", 36], "u42": ["skluz_tunel", 32], "u43": ["skluz_kuzelky", 26], "u51": ["listy", 31], "u52": ["listy_schody", 26], "u53": ["listy_trun", 25]}
-const K := {"u11": ["zlodejka", 29], "u12": ["kapela", 29], "u21": ["zaby", 29], "u22": ["hrnky", 28], "u31": ["lampicky", 29], "u32": ["zhasinac", 29], "u41": ["skluz_retez", 43], "u42": ["skluz_let", 37], "u51": ["dvojice", 27], "u52": ["listy_vir", 28]}
+const Z := {"u31": ["skrab", 28], "u41": ["skluz", 36], "u43": ["skluz_kuzelky", 26], "u51": ["listy", 31], "u52": ["listy_schody", 26], "u53": ["listy_trun", 25]}
+const K := {"u11": ["zlodejka", 29], "u12": ["kapela", 29], "u21": ["zaby", 29], "u22": ["hrnky", 28], "u31": ["lampicky", 29], "u32": ["zhasinac", 29], "u41": ["zaveje", 29], "u42": ["snehulak", 29], "u51": ["dvojice", 27], "u52": ["listy_vir", 28]}
 var L: Level
 var x0 := 0
 var y0 := 0.0
@@ -75,18 +75,16 @@ func zhasinac() -> void:
 # ================= 4 peřiny: skluz po břiše a dlouhý skok =================
 func skluz() -> void:
 	zem(0, -3, 5, 7); zem(5, -2, 10, 5, 0, 1); rekni(2.8, "skluz_1"); for i in 3: zly("kanka", 9 + i * 2, .5); rada_k(6, 14, .5, 5)
-	zem(15, -3, 4, 7); rekni(17, "skluz_2"); zem(19, -1, 5, 3, 0, 1); mez(24, 5); if G_() == 4: zem(24, -1, 1, 3, 0, 1)
-	oblouk(24, 29, .5, .3, .3, 1.5); zem(29, -3, 7, 7)
-func skluz_retez() -> void:
-	zem(0, -4, 4, 9); mez(4, 31); zem(4, -1, 6, 3, 0, 1); zem(15, -1, 5, 3, 0, 1); zem(25, -1, 5, 3, 0, 1); rekni(2.2, "skluz_3", 2.4); if G_() == 4: for x in [10, 20, 30]: zem(x, -1, 1, 3, 0, 1)
-	for x in [10, 20, 30]: oblouk(x, x + 5, .5, .3, .3, 1.5)
-	zem(35, -4, 8, 9)
-func skluz_tunel() -> void:
-	zem(0, -3, 6, 7); mez(6, 19); zem(6, -1, 14, 3, 0, 1); dej(Tunel, 10.5, .5, 0, {"delka": 3.0, "model": "kmen_tunel"}); zly("kanka", 14.5, .5); zly("kanka", 16.5, .5, 0, {"od": 1}); if G_() == 4: zem(20, -1, 1, 3, 0, 1)
-	oblouk(20, 25, .5, .3, .3, 1.5); zem(25, -3, 7, 7)
-func skluz_let() -> void:
-	zem(0, -4, 4, 9); mez(4, 25, -8.0); zem(4, -1, 7, 3, 0, 1); zem(17, -1, 6, 3, -2.4, 1); if G_() == 4: zem(23, -1, 1, 3, -2.4, 1)
-	zem(29, -4, 8, 9, -4.8); oblouk(11, 17, .5, .4, -2.0, 1.9, 6); oblouk(23, 29, .5, -2.0, -4.4, 1.9, 6); rekni(2.2, "skluz_3", 2.4)
+	zem(15, -3, 4, 7); zem(19, -2, 10, 5, 0, 1); rada_k(20, 28, .5, 5); zem(29, -3, 7, 7)
+## 4-1: zvířátka zasypaná lavinou a oheň, který s každým zachráněným povyroste.
+func zaveje() -> void:
+	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.8, y0); zem(20, -1, 3, 4); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]], 2); L._keep_r.append([Vector2(x0 + 13.0, z0 + .5), 6.0]); var j := 0
+	for q in Ohrivarna.MISTA: if j < Hra.diff(4, 5, 5): dej(Zavej, 13.0 + q[0], .5 + q[1], 0.0, {"druh": q[2], "mer": q[3], "id": "zv%d" % j}); j += 1
+	krok(Ohrivarna, 13, .5, 0.0, {"id": "ohrivarna"}); dej(Brana, 21.5, .5, 0.0, {"kdyz": "ohrivarna"})
+## 4-2: stavba sněhuláka, který děti pustí do paláce.
+func snehulak() -> void:
+	zem(0, -4, 6, 9); L.kruh(x0 + 13.0, z0 + .5, 7.8, y0); zem(20, -1, 3, 4); zem(23, -4, 6, 9); cesta([[0, .5], [27, .5]], 2); L._keep_r.append([Vector2(x0 + 13.0, z0 + .5), 7.5])
+	krok(StavbaSnehulaka, 14.5, -2.0, 0.0, {"id": "stavba", "stred": [x0 + 13.0, z0 + .5]}); dej(Brana, 21.5, .5, 0.0, {"kdyz": "stavba"}); for q in [[19.0, -2.7], [19.0, 3.7]]: dej(Host, q[0], q[1], 0.0, {"druh": "snehulak", "mer": 1.15, "dela": "stoji", "hlida": true})
 func skluz_kuzelky() -> void:
 	zem(0, -3, 5, 7); zem(5, -3, 11, 7, 0, 1); for q in [[9, .5], [11, -.5], [11, 1.5], [13, -1.5], [13, .5], [13, 2.5]]: zly("kanka", q[0], q[1])
 	zem(16, -3, 10, 7); rekni(2.8, "skluz_1"); rada_k(6, 15, .5, 5)
@@ -140,6 +138,8 @@ func _r_zaby() -> void: await jdi(6.8); await (v[0] as ZabiSbor).resit(B); await
 func _r_hrnky() -> void: await jdi(6.6); await (v[0] as Skorapky).resit(B); await jdi(18); await jdi(23.5)
 func _r_lampicky() -> void: await jdi(6.2); await (v[0] as Lampicky).resit(B); await jdi(19); await jdi(24)
 func _r_zhasinac() -> void: await jdi(7.0); var o: KankaZhasinac = L.get("boss_"); await B.until(func(): return o.active, 60.0, "zhasínač přišel"); await o.resit(B); await B.flag("boss", 40.0); await B.until(func(): return not L.talking, 40.0); await jdi(19); await jdi(24)
+func _r_zaveje() -> void: await jdi(6.8); await (v[0] as Ohrivarna).resit(B); await jdi(17.0); await jdi(19); await jdi(24)
+func _r_snehulak() -> void: await jdi(7.4); await (v[0] as StavbaSnehulaka).resit(B); await jdi(19); await jdi(24)
 func vrypy(od: int, do_: int, x: float, z := .5) -> void:
 	for i in range(od, do_ + 1):
 		var q: Vryp = v[i]; var n := 0
@@ -166,10 +166,7 @@ func sklouzni(drep: float, hrany: Array, x: float) -> void:
 		if B.p().falls != pad or B.p().dead or lx > x: break
 	Input.action_release("drep"); Input.action_release("skok"); B.stop(); await B.wait(.4)
 func _hr(a: Array) -> Array: return a if G_() == 5 else a.map(func(q): return q + 1)
-func _r_skluz() -> void: await zkus(3.4, 15, func(): await sklouzni(5.4, [], 15.6), "skluz 1"); await zkus(17.0, 29, func(): await sklouzni(19.0, _hr([24]), 29.6), "skluz 2")
-func _r_skluz_retez() -> void: await zkus(2.0, 35, func(): await sklouzni(4.4, _hr([10, 20, 30]), 35.6), "řetěz skluzů")
-func _r_skluz_tunel() -> void: await zkus(4.6, 25, func(): await sklouzni(7.4, _hr([20]), 25.6), "skluz tunelem")
-func _r_skluz_let() -> void: await zkus(2.0, 17, func(): await sklouzni(5.0, [11], 17.6), "let 1"); await zkus(17.4, 29, func(): await sklouzni(20.0, _hr([23]), 29.6), "let 2")
+func _r_skluz() -> void: await zkus(3.4, 15, func(): await sklouzni(5.4, [], 15.6), "skluz 1"); await jdi(31.0)
 func _r_skluz_kuzelky() -> void: await zkus(3.4, 16, func(): await sklouzni(5.6, [], 16.6), "kuželky")
 func po_listech(od: int, do_: int, x: float) -> void:
 	for i in range(od, do_ + 1):

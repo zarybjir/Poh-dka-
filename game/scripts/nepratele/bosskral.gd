@@ -55,7 +55,9 @@ func lustr() -> void:
 	weak = 0.0; hit()
 func outro() -> void:
 	rig.pose = "smutny"; if Game.test and not Game.args.has("sceny"): return
-	L.scena(global_position + Vector3.UP); L.zoom = 24.0; L.herci["kral_led"] = rig; await L.rekni("ramp_1"); await _srdce(); await L.rekni("ramp_5"); await L.rekni("ramp_2"); await L.rekni("ramp_3"); rig.pose = "spi"; Zvuk.play("dopad"); L.cam.shake = .4; await L.cekej(.5); await L.rekni("ramp_4"); L.konec_sceny()
+	L.scena(global_position + Vector3.UP); L.zoom = 24.0; L.herci["kral_led"] = rig; await L.rekni("ramp_1"); await _srdce(); await L.rekni("ramp_5")
+	if p.get("tani", false): L.konec_sceny(); return      # další scéna je až po tání
+	await L.rekni("ramp_2"); await L.rekni("ramp_3"); rig.pose = "spi"; Zvuk.play("dopad"); L.cam.shake = .4; await L.cekej(.5); await L.rekni("ramp_4"); L.konec_sceny()
 ## Vypravěč mu vygumoval srdce. Děti ho dokreslí podle vzpomínky princezny.
 func _srdce() -> void:
 	await L.hud.dokresli("u43", true); L.zoom = 15.0; await L.cekej(.3); var s: Node3D = rig.m.find_child("dar_srdce", true, false); L.kresli(s, 1.0); L.burst(global_position + Vector3.UP * 1.3, Color(1, .45, .4), 26, "hvezda"); await L.cekej(1.2); L.zoom = 24.0; rig.pose = "jasa"; await L.cekej(.6); rig.pose = "smutny"

@@ -1,5 +1,6 @@
 extends Level
-## 4-2: ledová bedna klouže až k překážce, kreslení bruslemi, kluziště s dírami, stonek, melodie zvonků.
+## 4-2: závěr stránky (Useky.snehulak) = děti postaví sněhuláka a ten je pustí do paláce.
+## ledová bedna klouže až k překážce, kreslení bruslemi, kluziště s dírami, stonek, melodie zvonků.
 var bd := []; var ky: Vec; var kb: Vec; var st: Vec; var tr: Vec; var jz: Vec; var ja := []; var ob1: Obrys; var ob2: Obrys; var dk := []; var b9: Vec; var br: Brusle; var ryb: Vec; var pv: Vec; var vel: Velryba; var _sk := false; var _oc := false
 func build() -> void:
 	title = "Klouzavý labyrint"

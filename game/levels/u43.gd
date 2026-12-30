@@ -1,6 +1,7 @@
 extends Level
-## 4-3: předpokoj se svícny, princezna, kluzké schody, souboj s ledovým králem Rampouchem.
-var o := []; var pr: Vec; var ko: Vec; var ku: Koulovacka; var boss_: Boss; var tr: Vec; var pk := []; var vis: Visici; var lus: Lustr
+## 4-3: vrchol = kamarádi přinesou králi něco teplého a palác roztaje v louku (Tani).
+## předpokoj se svícny, princezna, kluzké schody, souboj s ledovým králem Rampouchem.
+var o := []; var pr: Vec; var ko: Vec; var ku: Koulovacka; var boss_: Boss; var tr: Vec; var pk := []; var vis: Visici; var lus: Lustr; var ta: Tani
 func build() -> void:
 	title = "Palác krále Rampoucha"
 	pole(-4, -3, 12, 6, 0); pole(8, -6, 15, 12, 0); pole(23, -1, 1, 3, 0); pole(24, -4, 4, 8, .75, 1); pole(28, -4, 4, 8, 1.5, 1); pole(32, -5, 11, 10, 1.5); pole(43, -1, 2, 3, 1.5)
@@ -26,16 +27,22 @@ func build() -> void:
 	rada_kapek(0, .5, 7, .5, 4); rada_kapek(11, .5, 21, .5, 5); rada_kapek(25, .5, 31, .5, 4); rada_kapek(34, .5, 42, .5, 4); rada_kapek(67, .5, 73, .5, 4)
 	dej(Pismeno, 21.6, 5, {"cislo": 0}); dej(Pismeno, 31, -3.4, {"cislo": 1}); tr = dej(Truhla, 77.6, -2.6, {"obsah": "pismeno", "cislo": 2}); dej(Srdicko, 34, -4, {}); dej(Srdicko, 55, 8.6); dej(Srdicko, 55, -7.6)
 	dej(Kalisek, 50, 4.6, {"barva": "r"}); dej(Kalisek, 50, -3.6, {"barva": "y"}); dej(Kalisek, 60, 4.6, {"barva": "y"}); dej(Kalisek, 60, -3.6, {"barva": "r"})
-	boss_ = BossKral.new(); boss_.L = self; boss_.p = {"r": 9.8, "stred": [55, .5]}; boss_.position = Vector3(57, 1.5, .5); enemies.append(boss_); dej(Brana, 66.4, .5, {"kdyz": "boss"}); dej(Cil, 76.4, .5, {"kdyz": "kam2"}); vis = dej(Visici, 72, .5, {"kolikaty": 1, "kdyz": "boss", "id": "kam2", "vety": ["d2_*", "d2_jiskra"]}); dej(Napoveda, 69.0, .5, {"veta": "visi_jiskra", "tise": true, "kdyz": "boss", "nez": "kam2", "r": 6.0}); dej(Stranka, 33.4, 3.9, {"kdyz": "l0"})
+	boss_ = BossKral.new(); boss_.L = self; boss_.p = {"r": 9.8, "stred": [55, .5], "tani": true}; boss_.position = Vector3(57, 1.5, .5); enemies.append(boss_); dej(Brana, 66.4, .5, {"kdyz": "taje"}); ta = dej(Tani, 55, .5, {"id": "taje"}); dej(Cil, 76.4, .5, {"kdyz": "kam2"}); vis = dej(Visici, 72, .5, {"kolikaty": 1, "kdyz": "taje", "id": "kam2", "vety": ["d2_*", "d2_jiskra"]}); dej(Napoveda, 69.0, .5, {"veta": "visi_jiskra", "tise": true, "kdyz": "taje", "nez": "kam2", "r": 6.0}); dej(Stranka, 33.4, 3.9, {"kdyz": "l0"})
 	lus = dej(Lustr, 35.2, 3.6, {"kam": [37.6, 1.6], "id": "l0", "kdyz": "pr"}); for q in [[48.6, .5, 51.6, .5], [55, 9, 55, 5.8], [55, -8, 55, -4.8], [61.6, .5, 58.8, .5]]: dej(Lustr, q[0], q[1], {"kam": [q[2], q[3]]})
 	# hravé slovo: nic neřeší, ale každé písmeno s ním udělá něco jiného
 	dej(Slovo, 72.6, -2.8, {"slovo": "KRÁL", "cil": "KRÁL", "id": "hrave", "pis": [0, 2.3, 0], "tajne": {"B": ["KRAB", Taj.krab.bind(self, 72.4, .4)]}}); dej(Nosit, 71.2, 2.8, {"model": "pismeno_B", "odstin": "ff7a4d"}); dej(Napoveda, 72.6, -1.4, {"veta": "hrave_1", "nez": "_hrave", "r": 2.6})
 func _process(dt: float) -> void:
 	super(dt)
 	if boss_ and is_instance_valid(boss_) and not boss_.active and not boss_.dead and player and u(Vector3(55, 1.5, .5), 8.4): boss_.begin()
+func began() -> void: priznak.connect(func(k: String): if k == "boss": _taje())
+## Král má zase srdce, ale palác je pořád zmrzlý.
+func _taje() -> void:
+	while talking or _sc > 0: await get_tree().process_frame
+	for q in things: if is_instance_valid(q) and q is Lustr and q != lus: q.visible = false; q.enabled = false      # lustry a jejich kruhy už nejsou potřeba
+	ta.zacni(boss_.rig)
 func solve(b: Bot) -> void:
 	# [věc, barva]: co se z ní vezme, nebo co se do ní přidá (o = ohniště, pak dva gejzíry)
 	for q in ([[2, "r"], [1, "r"], [3, "y"], [0, "y"]] if Game.diff < 2 else [[0, "b"], [3, "b"], [2, "r"], [0, "r"], [1, "b"], [2, "b"], [1, "y"]]): await b.go(17 if q[0] else 13.4, .5, .6); await b.uprav(o[q[0]], q[1])
 	await b.go(19, 2); await b.flag("o1&o2"); await b.go(21.6, 4.6); await b.go(21.8, .5); await b.wait(1.6); await b.go(23.4, .5); await b.jump(25, .5, .9); await b.go(26.8, .5, .5); await b.jump(29, .5, .9); await b.go(31, .5, .5); await b.go(31.2, -3, .5); await b.go(33.4, 0)
-	await b.go(34.4, -1.8); await b.until(func(): return get_flag("mluvil") and not talking, 25.0, "princezna"); await ku.resit(b); await b.wait(.3); await b.carry(ko, [[36, -1.4]], pr, 0, 1.3); await b.flag("pr", 30); await b.go(42.4, .5); await b.wait(1); await b.go(48, .5); await b.boss(boss_); await b.flag("boss"); await b.wait(1); await b.go(player.global_position.x, clampf(player.global_position.z, -3.0, 3.6), .8); await b.go(55, player.global_position.z * .5, 1.0); await b.go(63.4, .5, .5); await b.go(70, .5); await b.visi(vis); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(75.2, .5, .8)
+	await b.go(34.4, -1.8); await b.until(func(): return get_flag("mluvil") and not talking, 25.0, "princezna"); await ku.resit(b); await b.wait(.3); await b.carry(ko, [[36, -1.4]], pr, 0, 1.3); await b.flag("pr", 30); await b.go(42.4, .5); await b.wait(1); await b.go(48, .5); await b.boss(boss_); await b.flag("boss"); await ta.resit(b); await b.wait(.3); await b.go(player.global_position.x, clampf(player.global_position.z, -3.0, 3.6), .8); await b.go(55, player.global_position.z * .5, 1.0); await b.go(63.4, .5, .5); await b.go(70, .5); await b.visi(vis); await b.at(tr, -.5, 1.2); await b.wait(1); await b.go(75.2, .5, .8)
 func zk_kou() -> void: set_flag("mluvil", true); ku._rek = true; ku._ma[player] = 3; ku._ukaz(player); for e in ku.sn: e.st = "venku"; e.t = 3.0

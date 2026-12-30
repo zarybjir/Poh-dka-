@@ -19,9 +19,9 @@ Obtížnost nemění jen čísla: Pohádka = jedna myšlenka, jedna možnost, hr
 | 3-1 Dračí brána | HORA → NORA; lucerna ukazuje schované kameny | **Balvan** v úzké chodbě; v úplné tmě najít permoníčky podle očí | Vypravěč zhasl pod horou všechna světla, v hloubce někdo řve (a ve skutečnosti naříká) | tma |
 | 3-2 Krystalový sál | paprsky, světlo jako klíč; **barevné světlo**: paprsek si z obarveného zrcadla odnese barvu | **Láva stoupá**: výstup po schodech před stoupající lávou; **Zhasínač** na krystalech | Kaňkal beze slova rozsvítí celý sál motýly; křišťálový strom svítí na cestu k drakovi | krystaly |
 | 3-3 Škvárkovo hnízdo | DRAK → RAK | souboj, kde se zlo zmenší na raka; pak se tma seškrábne ze skal a poletí **drak ze samého světla** | drak se bojí tmy a toho, že bude zapomenut | láva, pak duha |
-| 4-1 Zasněžená pláň | LED → MED | **Lavina** | medvěd | ráno |
-| 4-2 Klouzavý labyrint | **Obrys**: hráč se nechá obkreslit a obrys drží desku; **RYBA → VELRYBA** převeze děti přes moře | vypravěč přepíše slunce na vánici | Vypravěč poprvé otevřeně zuří a prozradí, že se bojí tmy; velrybu, kterou „vůbec nikdo neviděl“, si děti vrátí do příběhu | vánice |
-| 4-3 Palác krále Rampoucha | nitky drží i lustry, ustřižený lustr spadne | souboj | **zvrat**: král prozradí, kdo drží nitky, záchrana druhého kamaráda | podvečer |
+| 4-1 Zasněžená pláň | LED → MED | **Lavina**, po ní vyhrabat zvířátka ze sněhu a zahřát je u ohně | všechno mrzne, protože král přišel o srdce; medvěd mu slíbí med | ráno |
+| 4-2 Klouzavý labyrint | **Obrys**: hráč se nechá obkreslit a obrys drží desku; **RYBA → VELRYBA** převeze děti přes moře; **stavba sněhuláka**, který děti pustí do paláce | vypravěč přepíše slunce na vánici | Vypravěč poprvé otevřeně zuří a prozradí, že se bojí tmy; velrybu, kterou „vůbec nikdo neviděl“, si děti vrátí do příběhu | vánice |
+| 4-3 Palác krále Rampoucha | nitky drží i lustry, ustřižený lustr spadne | souboj; pak **tání**: kamarádi donesou králi něco teplého a palác roztaje v louku | **zvrat**: král prozradí, kdo drží nitky, záchrana druhého kamaráda | podvečer, pak jaro |
 | 5-1 Zakletá knihovna | **Vypravěč lže**: dveře, které doporučí, jsou past; HAD → HRAD | **Cukr, káva, limonáda**: Vypravěč odříkává se zavřenýma očima, pak se nikdo nesmí hnout | hráč poprvé neposlechne | okna |
 | 5-2 Věž s hodinami | **Den a noc**: ručička přepíná, na hvězdy se dá šlapat jen v noci; NIC → NOC | věž se pod hráčem maže | **zvrat**: na první stránce jsou podpisy dětí, knihu nakreslily ony | den a noc |
 | 5-3 Inkoustový trůn | KONEC → NEKONEC | písmena jako obři, ruce loutkaře | Vypravěč je slovo KONEC | tma, pak úsvit |
@@ -34,11 +34,11 @@ Hmota světa určuje i to, jak se v něm dítě pohybuje. Pohyb se nikde nevysv�
 | 1 dort | koláčová cesta | obyčejný krok a skok, želé je zrušené (malé děti v pohledu shora netrefily dopad) | – | 1-1 souboj o dárky, 1-2 záchrana kapely | – |
 | 2 porcelán | hlasy ve vodě | cestu ukazují svítící hlasy, které plavou po proudu; velké lekníny blízko u sebe, prasklé talíře na tyčkách jsou zrušené (přesné skákání je v pohledu shora pro malé děti těžké) | – | 2-1 žabí sbor, 2-2 skořápky | – |
 | 3 škrabací obrázek | černá vrstva | cestu přes tmu je třeba vyškrábat štětcem, po chvíli zčerná; jen tam, kde se po ní chodí, nikde se neskáče | 3-1 čárkovaný obrys napovídá | 3-1 permoníčci ve tmě, 3-2 Zhasínač | – |
-| 4 peřiny | hladká látka | na ledu a hladké peřině rozběh a dřep = skluz po břiše, zahání kaňky, mimo ni skluz hned dobrzdí; skok ze skluzu doletí 4 až 5 m | 4-1 první skluz, 4-2 tunelem | 4-1 tři skoky po sobě, 4-2 let dolů | 4-3 kuželky |
+| 4 peřiny | hladká látka | na ledu a hladké peřině rozběh a dřep = skluz po břiše, zahání kaňky; dlouhé skoky ze skluzu jsou zrušené | 4-1 první skluz | 4-1 zvířátka u ohně, 4-2 sněhulák | 4-3 kuželky |
 | 5 knihy | listy | každý skok otočí listy, sudé a liché se střídají; po stejných se přechází | 5-1 střídání, 5-2 schody | 5-1 dvojice, 5-2 vír | 5-3 před trůnem |
 
 - Ve více hráčích by si děti otáčely listy navzájem pod nohama. Proto se tam otáčejí samy po 3,2 s, předem zašustí a zavírají se se zpožděním 1 s.
-- Podle stupně dítěte se mění, jak dlouho cesta svítí (14 / 9 / 6,5 s) a jak široké jsou mezery. Nejmenším se skok ze skluzu navádí sám.
+- Podle stupně dítěte se mění, jak dlouho cesta svítí (14 / 9 / 6,5 s).
 - Před každým úsekem je kontrolní bod.
 
 ## Kde se dokresluje
@@ -263,6 +263,13 @@ Vypravěč zhasl všechna světla, aby nikdo neviděl kresbu na skále. Zhasl i 
 - 3-1 `lampicky.gd`: čtyři permoníčci, vidět jsou jen oči a je slyšet cinkání, čím blíž, tím hlasitější. Mladším dětem stačí dojít až k nim.
 - 3-2 `kanka_zhasinac.gd`: rozsvícený krystal Zhasínače přiláká; zasáhnout jde, jen když na něm sedí. Zasažený krystal už svítí napořád.
 - 3-3 `duhovy_drak.gd`: z každé seškrábnuté skály (`tabule.gd`) vyletí kus světla, dohromady složí draka, který obletí hnízdo.
+
+## Čtvrtý svět: teplo pro zmrzlého krále (4-1 až 4-3)
+Král přišel o srdce a od té doby všechno mrzne. Komu děti cestou pomohou, ten králi něco teplého nese: sněhulák klubko, medvěd med, ježek jablko, kotě polštář.
+
+- 4-1 `ohrivarna.gd`, `zavej.gd`: lavina zasypala zvířátka, po odhrnutí doběhnou k ohni a oheň s každým povyroste.
+- 4-2 `stavba_snehulaka.gd`, `koule_kutali.gd`: koule kutálením roste, dost velká patří do zlatého kruhu. Ze tří koulí ožije sněhulák.
+- 4-3 `tani.gd`, `ledovy_kamarad.gd`: po dokreslení srdce děti vysekají kamarády z ledu, s každým darem vyraší kolem krále kytky, nakonec celá louka. Teprve potom král prozradí, kdo drží nitky.
 
 ## Úkoly: vždy je vidět, co a proč
 - **Štítek** nahoře (`karta_ukolu.gd`, texty `ukoly.gd`): obrázky od věci k tomu, co se stane, co udělat a proč. Objeví se 15 m od úkolu, jinak ukazuje, kam se jde. Při rozhovoru, jízdě a souboji mlčí.

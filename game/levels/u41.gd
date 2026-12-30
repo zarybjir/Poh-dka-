@@ -1,11 +1,12 @@
 extends Level
-## 4-1: led, sněhové koule, sněhulákův nos, vítr na úzké cestě, oheň roztaví ledovou stěnu.
+## 4-1: všechno mrzne, protože králi někdo vzal srdce. Závěr stránky (Useky.zaveje) = zvířátka zasypaná lavinou a oheň.
+## led, sněhové koule, sněhulákův nos, vítr na úzké cestě, oheň roztaví ledovou stěnu.
 var sn: Vec; var bs: Vec; var k0 := []; var vz: Vec; var ky: Vec; var oh: Vec; var tr: Vec; var ku: Vec; var led: Vec; var pm: Vec; var me: Vec; var ho: Hon; var _prem := false
 const SV := [[78, -3, 7, 7, 0.0], [85, -3, 6, 6, -.6], [91, -2, 6, 6, -1.2], [99, -4, 6, 7, -1.8], [105, -3, 7, 6, -2.4], [112, -2, 6, 6, -3.0], [120, -3, 6, 6, -3.6], [126, -3, 7, 7, -4.2]]
 func build() -> void:
-	title = "Zasněžená pláň"
+	title = "Zasněžená pláň"; styl.mlha_y = -10.0
 	pole(-4, -3, 12, 6, 0); pole(8, -6, 15, 12, 0, 1); povrch(13, -2, 4, 5, 0); dira(9, -5, 3, 2); dira(18, 2, 3, 3); pole(23, -4, 8, 8, 0); pole(31, -1, 1, 3, 0)
-	pole(32, -3, 4, 6, 0); dira(36, -7, 16, 14); pole(36, -1, 5, 3, 0); pole(41, -2, 3, 4, 0); pole(44, -1 if Game.diff == 0 else 0, 8, 3 if Game.diff == 0 else 2, 0); pole(41, -5, 2, 3, 0); pole(52, -4, 9, 8, 0); pole(61, -1, 1, 3, 0); pole(62, -5, 13, 10, 0); pole(64, -2, 6, 4, 0, 1); pole(75, -1, 3, 3, 0)
+	pole(32, -3, 4, 6, 0); dira(36, -7, 16, 14); pole(36, -1, 5, 3, 0); pole(41, -2, 3, 4, 0); pole(44, -1 if Game.diff < 2 else 0, 8, 3 if Game.diff < 2 else 2, 0); pole(41, -5, 2, 3, 0); pole(52, -4, 9, 8, 0); pole(61, -1, 1, 3, 0); pole(62, -5, 13, 10, 0); pole(64, -2, 6, 4, 0, 1); pole(75, -1, 3, 3, 0)
 	for q in SV: pole(q[0], q[1], q[2], q[3], q[4])
 	pole(97, -4, 2, 7, -1.8) if Game.diff == 0 else dira(97, -5, 2, 9); pole(118, -3, 2, 6, -3.6) if Game.diff == 0 else dira(118, -5, 2, 10); dira(133, -5, 2, 10); pole(135, -4, 11, 8, -4.2)
 	cesta([[-3, .5], [8, .5]], 2, 2); cesta([[23, .5], [36, .5]], 2, 2); cesta([[52, .5], [63, .5]], 2, 2); cesta([[70, .5], [82, .5], [94, 1], [104, -.5], [122, 0], [132, .5]], 2, 2); cesta([[135, .5], [144, .5]], 2, 2); start(-1, .5)
