@@ -19,7 +19,7 @@ float h13(ivec3 c) { return float(h3(c) >> 8u) / 16777216.0; }
 vec3 street_light(vec2 p) {
 	vec3 g = texture(t_glow, p / NEAR_SIZE + 0.5).rgb; // textura je uložená jako odmocnina v sRGB
 	g = mix(1.055 * pow(g, vec3(0.41667)) - 0.055, g * 12.92, lessThan(g, vec3(0.0031308)));
-	g *= g * 15.0;
+	g *= g * 15.0 * smoothstep(0.05, 0.27, max(g.r, g.g)); // mezi ulicemi je tma
 	return g / (1.0 + 0.42 * max(g.r, g.g)) * svit;
 }
 // Otevřenost oblohy nad ulicí, s výškou roste

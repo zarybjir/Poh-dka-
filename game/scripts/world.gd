@@ -3,7 +3,7 @@ extends Node3D
 ## Krajina, obloha, světlo a počasí jedné oblasti.
 
 ## Síla umělého světla ve městech, v jednotkách slunečního světla hry
-const LIGHT := 1.6 # svítidla a okna proti okolní tmě
+const LIGHT := 2.1 # svítidla a okna proti okolní tmě
 
 static var tex_dir := "res://textures"
 
@@ -121,7 +121,7 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 		# v noci svítí měsíc, město si svítí samo
 		se = clampf(cfg.get("moon_elev", 38.0), 12.0, 70.0)
 		# nad horami je exponováno na měsíc, ve městě na umělé světlo
-		sun_e = 0.045 if City.has_city(cfg.region) else 0.85
+		sun_e = 0.022 if City.has_city(cfg.region) else 0.85
 	sun_dir = sun_from(se, cfg.get("sun_az", 200.0))
 	night = 1.0 if moon else smoothstep(9.0, 2.0, se)
 	dusk = 0.35 if moon else 1.0
@@ -143,7 +143,7 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	region.precompute(sun_dir)
 	if not region.city:
 		night = 0.0
-	elif moon: city_glow = Vector3(0.0074, 0.0073, 0.0098) * (1.0 + 0.9 * weather.over + 0.5 * cover) * (1.0 if region.id == "newyork" else 0.8)
+	elif moon: city_glow = Vector3(0.0036, 0.0041, 0.0060) * (1.0 + 0.9 * weather.over + 0.5 * cover) * (1.0 if region.id == "newyork" else 0.8)
 	await step.call(0.55, "Příprava povrchu")
 	_common()
 	_sky(cfg)
@@ -237,7 +237,7 @@ func _common() -> void:
 	if moon:
 		# měsíc je chladnější, zbytek světla nad městem je teplý
 		sun_col *= Vector3(0.80, 0.93, 1.12)
-		amb = amb * Vector3(0.8, 0.95, 1.2) + city_glow + Vector3(0.0013, 0.0021, 0.0042)
+		amb = amb * Vector3(0.8, 0.95, 1.2) + city_glow + Vector3(0.0013, 0.0021, 0.0042) * (0.3 if region.city else 1.0)
 	common = {
 		rain_film = float(weather.rain) * (1.0 - winter), t_noise = noise_tex(), podzim = autumn,
 		amb_col = amb * lerpf(1.0, 0.35, winter) * lerpf(1.0, 0.8, tvrde),
@@ -569,7 +569,7 @@ func _cloud_effect() -> CloudEffect:
 			town_map.resize(96, 96, Image.INTERPOLATE_LANCZOS)
 			town_tex = ImageTexture.create_from_image(town_map)
 		clouds.town_tex = town_tex
-		clouds.town = Vector4(1.0, 0.86, 0.70, 3.2)
+		clouds.town = Vector4(0.86, 0.88, 1.0, 1.5)
 	return clouds
 
 ## Druhý pohled do téhož světa pro hru dvou hráčů na rozdělené obrazovce

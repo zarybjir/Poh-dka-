@@ -202,6 +202,7 @@ void main() {
 				float edge = max(abs(uvTown.x - 0.5), abs(uvTown.y - 0.5));
 				vec3 lamps = textureLod(town_tex, uvTown, 0.0).rgb;
 				float falloff = exp(-h / 235.0) * (1.0 - smoothstep(0.45, 0.5, edge));
+				lamps = vec3(dot(lamps, vec3(0.3, 0.6, 0.1)));
 				li += (sm + sf) * u.town.rgb * lamps * lamps * falloff * u.town.w * 0.55;
 			}
 			vec3 integ = li * dt * (vec3(1.0) - att) / max(ex, vec3(1e-6));
@@ -268,6 +269,7 @@ void main() {
 				if (u.town.w > 0.0) {
 					// světla ulic prosvětlují mrak zespodu, nejvíc nad rušnými třídami
 					vec3 q = textureLod(town_tex, p.xz / 24576.0 + 0.5, 0.0).rgb;
+					q = mix(vec3(dot(q, vec3(0.3, 0.6, 0.1))), q, 0.25); // záře se v mraku smísí do šeda, jinak nebe zhnědne
 					S += u.town.rgb * q * sqrt(q) * exp(-max(p.y - y0, 0.0) / 58.0 - max(y0, 0.0) / 800.0) * u.town.w;
 				}
 				if (u.bolt.w > 0.0) S += u.bolt.w * vec3(0.72, 0.80, 1.0) * 1.9 * exp(-length((p - u.bolt.xyz) * vec3(1.0, 1.6, 1.0)) / 460.0);

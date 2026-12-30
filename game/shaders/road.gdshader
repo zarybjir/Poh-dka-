@@ -182,7 +182,7 @@ void fragment() {
 		vec2 d = vec2((fract(st.x / sp) - 0.5) * sp, st.y - sg * (rh - 1.0));
 		float pool = 1.0 / pow(1.0 + dot(d, d) / 60.0, 2.0);
 		float highway = (v_flag & 2u) != 0u ? 1.0 : 0.0;
-		vec3 tint = mix(vec3(0.94, 1.03, 1.17), vec3(1.35, 0.91, 0.59), highway);
+		vec3 tint = mix(vec3(1.18, 0.97, 0.74), vec3(1.38, 0.90, 0.55), highway);
 		Eg *= tint * mix(0.53 + 3.1 * pool, 1.12, smoothstep(6.0, 16.0, ps));
 		// Průsečík odraženého paprsku s rovinou svítidel osm metrů nad vozovkou.
 		if (film > 0.0 && dist < 550.0) {
@@ -202,7 +202,7 @@ void fragment() {
 		// Z výšky se jednotlivé lampy spojí do pásu podél hlavních tahů.
 		if (!under && v_kind == 0u) {
 			float far_lamps = smoothstep(500.0, 2600.0, dist);
-			emi += Eg * far_lamps * (0.012 + 0.034 * highway);
+			emi += Eg * far_lamps * (0.034 + 0.036 * highway);
 		}
 	}
 	emi += a * Eg / PI;

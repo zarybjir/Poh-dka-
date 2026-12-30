@@ -73,7 +73,7 @@ Vysledek fasada(vec3 wp, vec3 n, vec3 V, float dist, float u, vec2 wall, Dum d) 
 	float body = max(d.H - d.parap - gh, 1.0);
 	float nf = max(round(body / F.w), 1.0), fh = body / nf;
 	bool blank = d.kind == 1 || d.kind == 4 || d.kind == 0 && (h > d.H - d.parap || h < 0.0 && !ground);
-	vec3 glowE = street_light(at) * (exp(-max(h, 0.0) / 9.0) + 0.10 * exp(-max(h, 0.0) / 60.0) + 0.02) * noc;
+	vec3 glowE = street_light(at) * (0.85 * exp(-max(h, 0.0) / 7.0) + 0.05 * exp(-max(h, 0.0) / 40.0) + 0.003) * noc;
 	if (blank) {
 		// slepá zeď, atika nebo strojovna
 		float px = dist * 0.0012;
@@ -185,7 +185,7 @@ Vysledek fasada(vec3 wp, vec3 n, vec3 V, float dist, float u, vec2 wall, Dum d) 
 	float lit_group = mix(block < p ? 1.0 : 0.0, occupancy, 0.45 + 0.55 * far_view);
 	// Mipmap už obsahuje podíl skla. Druhý práh by vzdálená malá okna zhasl.
 	float lit_glass = mix(glass * cover, A.a * 0.88, blur);
-	r.emi += lit_glass * win * mix(lc * in_, lcm * lit_group * 0.71, blur) * noc * svit * (ground ? 1.95 : (office ? 1.28 : 1.52));
+	r.emi += lit_glass * win * mix(lc * in_, lcm * lit_group * 0.71, blur) * noc * svit * (ground ? 1.8 : (office ? 0.80 : 1.45));
 	// ve dne je do místností vidět jen slabě
 	r.emi += glass * win * (sky_amb * 0.10 + 0.01) * (1.0 - noc) * mix(0.7 + r1 * 0.6, 1.0, blur) * r.ao;
 	// sklo zrcadlí oblohu a okolní domy
@@ -219,8 +219,8 @@ Vysledek fasada(vec3 wp, vec3 n, vec3 V, float dist, float u, vec2 wall, Dum d) 
 		if (q < 0.42 && !office || q < 0.24) {
 			float top = smoothstep(d.H * 0.80, d.H, h);
 			vec3 fc = q < 0.10 ? vec3(1.0, 0.80, 0.55) : (q < 0.17 ? vec3(0.55, 0.75, 1.0) : (q < 0.20 ? vec3(1.0, 0.42, 0.62) : vec3(1.0, 0.92, 0.80)));
-			Eg += fc * top * (0.6 + 1.7 * (1.0 - top)) * noc * svit * 1.05;
-			r.emi += fc * top * top * (0.015 + 0.035 * glass) * noc * svit;
+			Eg += fc * top * (0.6 + 1.7 * (1.0 - top)) * noc * svit * 0.42;
+			r.emi += fc * top * top * (0.005 + 0.012 * glass) * noc * svit;
 		}
 	}
 	// světelné linky na hranách a pod korunou
@@ -246,7 +246,7 @@ Vysledek atika(vec3 wp, vec3 n, Dum d, float dist) {
 	r.alb = mix(vec3(0.24), fas_w[d.sty].rgb * d.tint, 0.5) * (0.7 + 0.4 * vnoise(vec2(dot(wp.xz, vec2(0.7, 0.7)), wp.y * 0.4)));
 	r.rough = 0.9; r.metal = 0.0; r.spec = 0.3; r.n = n; r.ao = 0.75;
 	r.sun = city_sun(wp, wp.xz + n.xz * 7.0, dist);
-	r.emi = r.alb * street_light(wp.xz) * 0.05 * noc / PI;
+	r.emi = r.alb * street_light(wp.xz) * 0.012 * noc / PI;
 	return r;
 }
 
@@ -270,6 +270,6 @@ Vysledek strecha(vec3 wp, vec3 n, vec3 V, float dist, int k, vec3 tint, Dum d, i
 	r.rough = clamp(a.a, 0.25, 1.0); r.metal = 0.0; r.spec = 0.35;
 	r.ao = mix(1.0, canyon(wp, wp.xz, d.y0), 0.5);
 	r.sun = city_sun(wp + vec3(0.0, 2.0, 0.0), wp.xz, dist);
-	r.emi = r.alb * street_light(wp.xz) * (exp(-max(wp.y - d.y0, 0.0) / 14.0) * 0.35 + 0.035) * noc / PI;
+	r.emi = r.alb * street_light(wp.xz) * (exp(-max(wp.y - d.y0, 0.0) / 14.0) * 0.35 + 0.006) * noc / PI;
 	return r;
 }

@@ -24,6 +24,7 @@ uniform float wind = 1.0;
 uniform float wet = 0.0;
 uniform float ny = 1.0;
 uniform int quality = 2;
+uniform float vecer = 0.0;
 uniform vec3 sun_col = vec3(1.0);
 uniform vec3 water_deep : source_color = vec3(0.012, 0.045, 0.05);
 #include "rain.gdshaderinc"
@@ -76,6 +77,69 @@ vec3 seen(vec3 x, float t) {
 	return l;
 }
 
+// Odrazy nočního města. Od břehu se po směru pohledu posbírají okna, ulice a lampy a rozloží se podle toho,
+// jak často sklon vlnky světlo odrazí do oka. Všechny body jednoho sloupce míří na totéž místo břehu, proto odraz nezrní.
+float podil(float s, float sig) { return 0.5 + 0.5 * tanh(1.25 * s / sig); }
+vec3 sloupce(vec2 p, float wl, vec3 v, vec2 sl, float sig, out float kryti) {
+	kryti = 0.0;
+	float th = asin(clamp(-v.y, 0.0, 1.0));
+	vec2 d = normalize(v.xz + vec2(1e-5, 0.0)), b = vec2(-d.y, d.x);
+	float sp = dot(sl, d);
+	d = normalize(d + b * clamp(2.0 * dot(sl, b) * sin(th), -0.12, 0.12));
+	b = vec2(-d.y, d.x);
+	// břeh
+	float t = 3.0; int lv = 2; bool breh = false;
+	vec2 rs = step(0.0, d), ri = 1.0 / (abs(d) + 1e-5);
+	for (int i = 0; i < 44; i++) {
+		vec2 s = p + d * t;
+		if (max(abs(s.x), abs(s.y)) > NEAR_SIZE * 0.5) break;
+		float cs = 192.0 * float(1 << lv); vec2 cq = (s + FAR_SIZE * 0.5) / cs;
+		if (wl + 2.0 > texelFetch(t_hmax, clamp(ivec2(floor(cq)), ivec2(0), ivec2((512 >> lv) - 1)), lv).r + 0.5) { vec2 ex = abs(floor(cq) + rs - cq) * cs * ri; t += min(ex.x, ex.y) + 0.5; lv = min(lv + 1, 5); continue; }
+		if (lv > 0) { lv--; continue; }
+		float sd = (textureLod(t_masks, s / NEAR_SIZE + 0.5, 0.0).b - 0.5) * 96.0;
+		if (sd <= 0.0) { t += max(sd, -6.0); breh = true; break; }
+		t += max(sd * 0.92, 4.0);
+	}
+	if (!breh) return vec3(0.0);
+	vec3 o = vec3(0.0);
+	float c0 = podil(sp - th * 0.5, sig), cm = c0, em = 0.0, krok = 9.0;
+	t += 4.0;
+	for (int i = 0; i < 13; i++) {
+		vec2 x = p + d * t;
+		if (max(abs(x.x), abs(x.y)) > NEAR_SIZE * 0.5) break;
+		float H = textureLod(t_top, x / NEAR_SIZE + 0.5, 0.0).r * 1000.0 - 20.0 - wl;
+		vec3 ul = street_light(x), L = vec3(0.0);
+		// ulice a nábřeží: světlý pruh u země
+		float e = atan(max(min(H, 11.0), 5.0), t);
+		if (e > em) { float c = podil((e - th) * 0.5 + sp, sig); L += ul * 0.75 * (c - cm); cm = c; em = e; }
+		// okna domu nad ním
+		if (H > 12.0) {
+			e = atan(H, t);
+			if (e > em) {
+				vec2 bl = floor(x / 42.0);
+				float q = hash12(bl), q2 = hash12(bl + 71.0);
+				vec3 barva = mix(vec3(1.0, 0.60, 0.27), vec3(0.55, 0.80, 1.0), smoothstep(0.50, 0.80, q));
+				float c = podil((e - th) * 0.5 + sp, sig);
+				L += barva * svit * (0.05 + 0.55 * q2 * q2 * q2) * mix(0.6, 1.5, smoothstep(40.0, 170.0, H)) * (c - cm);
+				cm = c; em = e;
+			}
+		}
+		// jednotlivé lampy na břehu: úzké sloupce
+		if (i < 5) {
+			vec2 bu = floor(x / 26.0), h = hash22(bu + 13.0);
+			float r = hash12(bu + 5.0), sir = 1.3 + 0.0022 * t;
+			float bok = dot((bu + 0.2 + 0.6 * h) * 26.0 - p, b) / sir, s = ((8.0 / t - th) * 0.5 + sp) / sig;
+			vec3 lamp = r > 0.965 ? vec3(0.35, 1.0, 0.62) : (r > 0.72 ? vec3(0.75, 0.88, 1.0) : vec3(1.0, 0.62, 0.28));
+			L += lamp * svit * step(0.42, r) * exp(-bok * bok - 0.5 * s * s) * 26.0 / (sir * sig * t) * smoothstep(0.02, 0.4, ul.g);
+		}
+		o += L * exp(-t / 14000.0);
+		t += krok; krok *= 1.45;
+	}
+	kryti = clamp((cm - c0) / max(1.0 - c0, 0.02), 0.0, 1.0);
+	o *= 3.6 * (0.02 + 0.98 * pow(1.0 - sin(th * 0.5 + 0.02), 5.0));
+	return o / (1.0 + 1.6 * max(o.r, max(o.g, o.b))); // blízký břeh nesmí přezářit město nad ním
+}
+
 void fragment() {
 	vec2 p = wp.xz;
 	float w = near_w(p);
@@ -126,7 +190,14 @@ void fragment() {
 		if (w < 1.0 && ny < 0.5) col = mix(vec3(0.006, 0.040, 0.062), col, w);
 		// odraz města: víc paprsků se liší sklonem vlnek, takže se světla protáhnou ke kameře
 		vec4 refl = vec4(0.0);
-		if (quality > 0 && w > 0.0) {
+		vec3 lesk = vec3(0.0);
+		bool tma_noc = noc > 0.5 && vecer < 0.5;
+		if (tma_noc && w > 0.0) {
+			float kr;
+			float sig = sqrt(0.0022 + 0.0042 * (1.0 - f1) * wind + 0.0010 * wind * gust + pow(min(vg.w * 0.4, 0.2), 2.0));
+			lesk = sloupce(p, wl, view_w, wv * 0.7 + vg.xy, sig * mix(0.6, 1.0, calm), kr) * w;
+			refl = vec4(sky_amb * 0.2, kr);
+		} else if (quality > 0 && w > 0.0) {
 			// rovnoměrný rozptyl: sousední body i po sobě jdoucí snímky se doplňují, takže odraz nezrní
 			vec2 fc = FRAGCOORD.xy + 5.588238 * mod(floor(TIME * 60.0), 64.0);
 			float dith = fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715)))), dt2 = fract(52.9829189 * fract(dot(fc.yx + 17.3, vec2(0.06711056, 0.00583715))));
@@ -169,7 +240,8 @@ void fragment() {
 		// vlnky nastavují oku i strmější plošky, takže světla města září na vodě víc než na hladkém zrcadle
 		float gz = 1.0 - clamp(dot(-view_w, wn), 0.0, 1.0);
 		float ripple = clamp(0.5 + 6.0 * dot(wv.xy, view_w.xz), 0.0, 1.0);
-		EMISSION += refl.rgb * refl.a * noc * (0.065 + 0.48 * gz * gz * gz) * mix(0.52, 1.82, ripple) * mix(1.0, 0.45, vl_bourka) * (1.0 - fm);
+		EMISSION += lesk * (1.0 - fm);
+		if (!tma_noc) EMISSION += refl.rgb * refl.a * noc * (0.065 + 0.48 * gz * gz * gz) * mix(0.52, 1.82, ripple) * (1.0 - fm);
 		EMISSION += noc * sky_amb * vec3(0.8, 0.95, 1.15) * (0.05 + 2.6 * max(wv.y * 0.7 + wv.x * 0.5, 0.0) + 0.5 * gz * gz) * 0.6;
 		AO = 1.0;
 		if (tma > 0.0) { ALBEDO *= 1.0 - tma; EMISSION *= 1.0 - tma; RADIANCE = mix(RADIANCE, vec4(vec3(0.03), 1.0), tma); }

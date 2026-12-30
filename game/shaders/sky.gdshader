@@ -13,8 +13,8 @@ uniform vec3 glow = vec3(0.0);  // záře města nad obzorem
 uniform float moon = 0.0;
 vec3 lit_air(vec3 d) {
 	float y = max(d.y, 0.0);
-	vec3 horizon = glow * vec3(1.85, 1.04, 0.59) * 2.4 * exp(-y * 9.0);
-	return horizon + glow * 0.10 + vec3(0.0020, 0.0040, 0.0095) * moon;
+	vec3 horizon = glow * vec3(1.18, 1.0, 0.98) * 2.4 * exp(-y * 9.0);
+	return horizon + glow * 0.10 + vec3(0.0020, 0.0040, 0.0095) * moon * (dot(glow, vec3(1.0)) > 0.0 ? 0.35 : 1.0);
 }
 
 vec3 base(vec3 d, int n) {
