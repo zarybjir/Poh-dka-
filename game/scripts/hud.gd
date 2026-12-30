@@ -117,8 +117,8 @@ func _vyzva(h: Hrac, v: Array) -> void:
 		return
 	v[0].visible = t != null and _pause == null
 	if t:
-		v[0].reset_size(); v[2].text = "dát" if h.held else ("chytit" if t is Bedna else ("vzít" if t is Nosit else ("mluvit" if t is Npc or t is Host else "")))
-		Ui.znacka(v[1], h.vst.popisek("pouzit")); v[0].position = _to_ui(L.cam.unproject_position(t.global_position + Vector3.UP * (1.0 if t is Nosit else 1.75))) - Vector2(36, 70) + Vector2(h.por * 34, sin(L.time * 5.0) * 4.0)
+		v[0].reset_size(); v[2].text = "dát" if h.held else ("chytit" if t is Bedna else ("vzít" if t is Nosit else ("mluvit" if t is Npc or t is Host else ("nalít" if t is Studanka else ""))))
+		Ui.znacka(v[1], h.vst.popisek("pouzit")); v[0].position = _to_ui(L.cam.unproject_position(t.global_position + Vector3.UP * (1.0 if t is Nosit else .5 if t is Studanka else 1.75))) - Vector2(36, 70) + Vector2(h.por * 34, sin(L.time * 5.0) * 4.0)
 static var _vez_rek := false
 func _obnov_spol() -> void:
 	_hearts.visible = false; _brush.visible = false; _bshape.modulate.a = 0.0; _keys.position = Vector2(34, 20 + L.hraci.size() * 82); for c in _spol.get_children(): c.free()
@@ -281,6 +281,10 @@ func results() -> void:
 		if not (float(i) in got or i in got): t.modulate = Color(.25, .2, .3, .3)
 		ls.add_child(t); t.scale = Vector2.ZERO; t.pivot_offset = Vector2(100, 100); var tw := create_tween(); tw.tween_interval(.3 + i * .3); tw.tween_property(t, "scale", Vector2.ONE, .4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); if i in got or float(i) in got: tw.tween_callback(Zvuk.play.bind("kapka", 1.0 + i * .25))
 	var dr := Ui.hbox(12); dr.add_child(Ui.icon("kapka", 84)); dr.add_child(Ui.label("%d" % L.drops_n, 56)); v.add_child(dr)
+	var nej := Game.KRAMEK.filter(func(q): return not Game.bonus_mam(q)); nej.sort_custom(func(m, n): return m[3] < n[3])      # na co kapky stačí, nebo kolik jich do nejbližší věci chybí
+	if nej:
+		var ma: Array = nej.filter(func(q): return q[3] <= int(Game.save.kapky)); var q: Array = ma[-1] if ma else nej[0]; var kr := Ui.hbox(12); kr.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(kr); kr.add_child(Ui.icon(q[2], 84))
+		kr.add_child(Ui.label("V krámku kapky stačí na: %s" % q[1] if ma else "V krámku: %s. Chybí %s." % [q[1], Game.kapek(q[3] - int(Game.save.kapky))], 40))
 	var b := Ui.hbox(24); v.add_child(b); var i := Game.ORDER.find(L.id)
 	var nx := Ui.button("Závěr příběhu", func(): Main.I.ending()) if L.id == "u53" else Ui.button("Další stránka", func(): Main.I.play(Game.ORDER[i + 1])) if i >= 0 and i + 1 < Game.ORDER.size() and (i % 3) < 2 else Ui.button("Závěr kapitoly", func(): Main.I.kapitola(L.world)) if i % 3 == 2 and L.world < 4 else Ui.button("Zpět do knihy", func(): Main.I.book(L.world))
 	b.add_child(nx); if i % 3 < 2: b.add_child(Ui.button("Kniha", func(): Main.I.book(L.world)))

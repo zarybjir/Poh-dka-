@@ -162,5 +162,5 @@ func die(c := "") -> void:
 			if not _ok(global_position + o): o = Vector3.ZERO
 			e.position = Vector3(global_position.x, L.floor_at(global_position.x, global_position.z), global_position.z) + o; L.enemies.append(e); L.add_child(e); e.setup(); e._kn = Vector3(s * 3, 0, 0); e.stun = .8
 	if bar != "": L.upust_barvu(bar, global_position)
-	L.got_drops(2, global_position + Vector3.UP * .5); var tw := create_tween(); tw.tween_property(rig, "scale", Vector3(1.4, .1, 1.4), .12); tw.tween_callback(func():
+	L.got_drops(1, global_position + Vector3.UP * .5); var tw := create_tween(); tw.tween_property(rig, "scale", Vector3(1.4, .1, 1.4), .12); tw.tween_callback(func():
 		rig.queue_free(); var m := Motyl.new(); L.add_child(m); m.global_position = global_position + Vector3.UP * .4; m.go(col); gone = true; queue_free())

@@ -1,5 +1,5 @@
 # Stav prací
-Stav: vydaná verze 202612292236 má první svět znovu po stránkách (cesta na oslavu) a opravy z kontroly logiky. Chybí jí hlasy nových vět, ty se doplní.
+Stav: vydaná verze 202612292236 má první svět znovu po stránkách (cesta na oslavu) a opravy z kontroly logiky. Chybí jí hlasy nových vět, ty se doplní. Ve větvi čekají na vydání: závěry 1-1 a 1-2 s vlastní událostí, studánka na každé stránce, truhly s viditelným obsahem, plynulejší průvodci a opravy z hraní uživatele. Chybí k nim hlasy (dávky 80 až 83).
 
 Poslední změna: první svět je znovu po stránkách 1-1 až 1-3 jako **cesta na oslavu** (viz PARTITURA a SPEC). V celé hře přibyl štítek úkolu, stopy po zemi, obrázky nad bránami a obyvatelé; průsvitné je jen to, co stojí před postavou. Potom kontrola prvního světa a štítků celé hry (asi 60 nálezů: obcházení bran, hosté ve vzduchu, neplatné rady, nesmyslné štítky), nálezy jsou opravené. Čeká na namluvení: dávky 80 až 82 v `gemini.py`, do té doby jen titulky.
 

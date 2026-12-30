@@ -48,6 +48,8 @@ func _hoste() -> void:
 	dej(Host, 47.4, -20.8, {"id": "h13", "druh": "pernicek", "mer": 1.35, "nese": "darecek", "dela": "stoji", "rec": "host_13", "slysi": 4.2, "kdyz": "boss", "cesta": k_dortu + [[90.0, -20.5]], "zustane": true, "pak": "tanci", "poloz": [91.4, -19.9]}); dej(Host, 46.2, -20.4, {"druh": "pernicek", "mer": 1.1, "dela": "zkousi", "kdyz": "boss", "cesta": k_dortu + [[85.4, -20.4]], "zustane": true, "pak": "tanci"})
 	var i := 0
 	for q in [["kachnatko", 90.2, -28.6, 1.1], ["pernicek", 95.4, -28.0, 1.2], ["kotatko", 97.4, -26.8, 1.2], ["kachnatko", 101.4, -21.6, .9], ["pernicek", 100.6, -27.4, 1.3]]: dej(Host, q[1], q[2], {"druh": q[0], "mer": q[3], "dela": "tanci", "kdy": "boss", "rot": i * 47.0}); i += 1
+	for j in 3: dej(Muzikant, 88.4 + j * 1.9, -16.4 + [0.0, .8, .2][j], {"nastroj": ["buben", "trubka", "housle"][j], "hlas": j})      # kapela z 1-2 dorazila
+	dej(Kapela, 90.3, -16.2, {"jen": true, "kdyz": "volna"})
 	dej(Host, 88.8, -26.4, {"druh": "zajic", "mer": 1.0, "nese": "mrkev", "nese_mer": 1.0, "dela": "mava", "kdy": "boss", "rot": 40})      # mrkev, kterou v 1-1 slíbil
 	tajne("sklep", 32, -30, 3.0); dej(Nora, 40.4, -28.6, {"kam": [33.6, -29.4]}); dej(Nora, 34.8, -31.6, {"kam": [41.8, -26.8]}); dej(Truhla, 30.4, -31.4, {}); dej(Srdicko, 32.2, -28.4); kap([[30.4, -29], [31.8, -30], [33, -31.6]]); kulisa("lampa", 29.8, -27.6)
 	for q in [["dzban_polevy", 27.4, -31.0, 2.2, .7], ["mouka", 31.8, -32.6, 0, 1.2], ["mouka", 32.8, -32.4, 0, 1.0]]: kulisa(q[0], q[1], q[2], {"plocha": q[3], "h": -.5, "meritko": q[4]} if q[3] > 0 else {"meritko": q[4]})

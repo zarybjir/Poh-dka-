@@ -1845,7 +1845,7 @@
  },
  "studna_1": {
   "kdo": "jiskra",
-  "text": "Tahle studánka vyschla. Kapky z tvé zásoby ji zase naplní."
+  "text": "Tahle studánka vyschla. Kapky ji naplní a ona za to dá srdíčko navíc!"
  },
  "studna_2": {
   "kdo": "jiskra",
@@ -1853,7 +1853,11 @@
  },
  "studna_3": {
   "kdo": "jiskra",
-  "text": "Studánka je plná! Všechno kolem rozkvetlo a něco se otevřelo."
+  "text": "Studánka je plná! Máme srdíčko navíc a otevřela se cesta do zahrady."
+ },
+ "studna_4": {
+  "kdo": "jiskra",
+  "text": "Studánka je plná! Máme srdíčko navíc a všechno kolem rozkvetlo."
  },
  "ka_u11": {
   "kdo": "kankal",

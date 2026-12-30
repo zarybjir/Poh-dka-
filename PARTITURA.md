@@ -192,6 +192,10 @@ Po bossovi 1. až 4. světa se otevře závěrečná stránka (`Kniha.kapitola`)
 
 **Album v knize** skládá nalezené stránky do pohádky o kaňce (věty `ka_uXY`). Patnáct stránek otevře Tři tečky (tajná úroveň, příběh Kaňkala po konci). Na nejlehčí obtížnosti prozradí stránky Jiskra cinknutím.
 
+**Kapky** se utrácejí přímo na stránce. U cesty (před bossem) stojí vyschlá studánka (`studanka.gd`, místa v `KDE`), nad ní cena a srdíčko. Naplnění stojí 20, 30 nebo 40 kapek podle obtížnosti (v 1-1 12, 18, 24), všem dá srdíčko navíc a zůstane plná i příště. V 1-2 otevře i zahradu. Při nalévání nejde dítě zranit. Kapky nedávají kulisy, kaňka dá jednu. Na konci stránky je napsáno, na co kapky v krámku stačí nebo kolik jich chybí.
+
+**Truhly** (`truhla.gd`): obsah vždycky viditelně vyletí, písmeno a klíč vystoupají z truhly, kapky vyskočí a doletí k dítěti. Komu chybí srdíčko, dostane ho k tomu.
+
 **Krámek** (`Game.KRAMEK`, `kniha.gd`) prodává za kapky, stránky v něm nic neodemykají. Co si děti odemkly dřív, zůstalo jim.
 
 | Druh | Věc | Kapky |
@@ -230,7 +234,7 @@ Ježibaba má narozeniny a zve celý les. Děti jdou jednou cestou za Kaňkalem 
 
 - Každá stránka má na konci vlastní událost, ne jen cestu ke knize (`Useky.K`):
   - 1-1 (`zlodejka`, `kanka_zlodejka.gd`): kaňka sebere hostům tři dárky a skáče s nimi po kruhu. Dotyk neublíží, na střední a těžké obtížnosti dopad pošle vlnu. Po 2 až 3 skocích se zadýchá, každý zásah vrátí jeden dárek hostům.
-  - 1-2 (`kapela`, `kapela.gd`, `muzikant.gd`): Vypravěč pověsí bubeníka, trubače a houslistu na nitky. Každý odstřižený hned hraje svůj hlas a přilákal kaňky, celá kapela je rozežene a hosté tančí. Dokud závěr nezačne, štítek ho neprozradí (`Ukoly.ted`).
+  - 1-2 (`kapela`, `kapela.gd`, `muzikant.gd`): Vypravěč pověsí bubeníka, trubače a houslistu na nitky. Každý odstřižený hned hraje svůj hlas a přiláká kaňky, celá kapela je rozežene a hosté tančí. V 1-3 hraje kapela u dortu. Dokud závěr nezačne, štítek ho neprozradí (`Ukoly.ted`).
 - Závěr 1-3: ježibaba jde s dětmi na palouk, dort má šest svíček. Zapálí se mávnutím nebo dotykem, setmí se, začne ohňostroj a otevře se cíl. Na oslavě jezdí kolotoč a vláček.
 - Host je `veci/host.gd`: `dela` (skace, mava, stoji, zkousi, diriguje, tanci, spi), `rec` a `dik` = věty před a po, `kdyz` = příznak vyřešení, `cesta` = kudy odejde, `dal` = co dělá u další překážky, `kdy` = od kdy tam je, `az` = od kdy mluví, `usek` = číslo překážky. V `cesta` může být bod, funkce (místo se zjistí až při běhu, třeba plovoucí bedna) nebo příznak společných dveří, u kterých host počká. `na()` přesune hosta dál, když ho scéna potřebuje jinde. Skok v cestě = čtvrtý prvek bodu. Na konci cesty host čeká a zmizí, až není v záběru; `zustane` + `pak` + `poloz` = zůstane, tančí a odloží dárek. Kolem hosta se krajina sama načrtne, nikdo nechodí po prázdném papíru.
 - Perníčci s dárkem dojdou z 1-1 až k dortu v 1-3 a dárek tam položí. Zajíc jde s dětmi po sovu v 1-2 a pak běží napřed s nimi (`odchod()` v úrovni).

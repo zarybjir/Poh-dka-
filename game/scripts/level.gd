@@ -36,6 +36,7 @@ var hint := ""
 var hint_nez := ""         # podmínka, po které rada neplatí
 var letters := {}
 var drops_n := 0
+var navic := 0             # srdíčko navíc od plné studánky
 var drops_all := 0
 var _drops := []
 var _drop_i := {}
@@ -178,7 +179,7 @@ func cond(e: String) -> bool:
 
 # ---------------------------------------------------------------- spuštění
 func prepare() -> void:     # běží ve vlákně
-	styl = Styly.S[Game.WORLDS[world]].duplicate(true); styl.svet = Game.WORLDS[world]; Mats.svet = styl.svet; styl.doba = clampi(int(id[2]) - 1, 0, 2); Game.cas("  styl"); build(); Game.cas("  věci"); useky = Useky.new(self); ter.styl = styl; Game.cas("  úseky"); ter.build(); Game.cas("  terén")
+	styl = Styly.S[Game.WORLDS[world]].duplicate(true); styl.svet = Game.WORLDS[world]; Mats.svet = styl.svet; styl.doba = clampi(int(id[2]) - 1, 0, 2); Game.cas("  styl"); build(); Game.cas("  věci"); useky = Useky.new(self); Studanka.postav(self); ter.styl = styl; Game.cas("  úseky"); ter.build(); Game.cas("  terén")
 	for c in ter.cells: min_y = minf(min_y, ter.cells[c][0])
 	_spoje = Spoj.cesty(self); _scatter(); Game.cas("  porost"); _water(); Game.cas("  voda"); _zmer()
 func _ready() -> void:

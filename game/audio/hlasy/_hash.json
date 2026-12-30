@@ -572,7 +572,7 @@
 "jezibaba_1": {
 "cer": 0.0,
 "delka": 5.22,
-"hash": "2a5fd2cb91517d95",
+"hash": "b94883627c545393",
 "zdroj": "gemini"
 },
 "jezibaba_2": {
@@ -584,7 +584,7 @@
 "jezibaba_3": {
 "cer": 0.0,
 "delka": 5.74,
-"hash": "937c45d471d27f37",
+"hash": "0f0d0fea9a1944dc",
 "zdroj": "gemini"
 },
 "ji_0": {
@@ -1850,7 +1850,7 @@
 "studna_1": {
 "cer": 0.0,
 "delka": 4.45,
-"hash": "a623f1702437415e",
+"hash": "893eb421337ca2b5",
 "zdroj": "gemini"
 },
 "studna_2": {
@@ -1862,7 +1862,7 @@
 "studna_3": {
 "cer": 0.0,
 "delka": 4.6,
-"hash": "b63a6e5af0a99352",
+"hash": "7aea6b8de901b125",
 "zdroj": "gemini"
 },
 "svet_1": {
@@ -2853,18 +2853,6 @@
 "cer": 0.0,
 "delka": 3.9,
 "hash": "4e9639674a5a7024",
-"zdroj": "gemini"
-},
-"zele_2": {
-"cer": 0.0,
-"delka": 4.17,
-"hash": "39d230fd3f7688c4",
-"zdroj": "gemini"
-},
-"zele_3": {
-"cer": 0.0,
-"delka": 5.95,
-"hash": "980892cc97fe7f23",
 "zdroj": "gemini"
 },
 "zl_0": {

@@ -50,7 +50,7 @@ func _vyuka() -> void:
 ## Hosté na cestě na oslavu. Každý ukáže, na čem uvázl, a pak běží napřed.
 func _hoste() -> void:
 	# Přes most jedním tahem a k závěru stránky (Useky.zlodejka), kde jim kaňka sebere dárky. Po souboji běží s dětmi dál ke knize.
-	var pres := func(d: float, k: float, dik := {}) -> Dictionary: return {"dela": "zkousi", "kdyz": "most", "rychlost": 4.6, "cesta": [[75.8, -24.1], [84.2, -24.0], [91.0, -24.4 + d], [98.0 + k, -21.0 - k * .5]], "dal": {"dela": "skace", "kdyz": "boss", "id": "", "cesta": [[102.4, -22.6], [108, -24.4 + d * .5], [114.6, -24.5], "zl_b", [118.6, -24.5], [122.0, -24.5 + d * 1.6]]}.merged(dik)}
+	var pres := func(d: float, k: float, dik := {}) -> Dictionary: return {"dela": "zkousi", "kdyz": "most", "rychlost": 4.6, "cesta": [[75.8, -24.1], [84.2, -24.0], [91.0, -24.4 + d * .5], [98.0 + k, -21.0 - k * .5]], "dal": {"dela": "skace", "kdyz": "boss", "id": "", "cesta": [[102.4, -22.6], [108, -24.4 + d * .5], [114.6, -24.5], "zl_b", [118.6, -24.5], [122.0, -24.5 + d * 1.6]]}.merged(dik)}
 	dej(Host, 50.5, .5, {"id": "h1", "druh": "pernicek", "mer": 1.15, "dela": "skace", "cuka": [53.5, .5], "uhni": [50.7, -1.7], "rec": "host_1", "slysi": 6.5, "kdyz": "d1", "dik": "host_2", "cesta": [[53.4, .4], [58, .2], [59.4, -4.6], "sp595", [59.2, -10.6], [59, -14, 1.5, 1], [61, -17, 1.5, 1], [60.4, -20.4, 1.5, 1], [62.4, -23.0], [66.9, -22.3], "zamek", [67.6, -23.5], [69.6, -23.5], [73.0, -22.8]],
 		"dal": pres.call(1.2, 0.0)})
 	dej(Host, 73.6, -26.0, {"id": "h3", "druh": "pernicek", "mer": 1.35, "nese": "darecek", "dela": "stoji", "rec": "host_3", "slysi": 7.0, "chce": "mostek_kamenny", "chce_y": 3.0, "dik": "host_4"}.merged(pres.call(0.0, 1.4, {"dik": "z11_3"}).merged({"dela": "stoji"}, true)))

@@ -83,7 +83,7 @@ func _ready() -> void:
 	if Game.bonus("boty"): bosa = 1e9
 	if L.hraci.size() > 1: _krouzek()
 	brush = Mats.model("stetec", true); (rig.n.dlan_p if rig.n.has("dlan_p") else rig).add_child(brush); set_color("")
-	max_hearts = po(5, 4, 3); hearts = max_hearts
+	max_hearts = po(5, 4, 3) + L.navic; hearts = max_hearts
 	_bub = MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = .85; s.height = 1.7; _bub.mesh = s; var bm := ShaderMaterial.new(); bm.shader = preload("res://shaders/bublina.gdshader"); _bub.material_override = bm; _bub.position.y = .5; _bub.visible = false; _bub.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_bub)
 func set_color(c: String) -> void:
 	color = c; if c != "": saje = ""
