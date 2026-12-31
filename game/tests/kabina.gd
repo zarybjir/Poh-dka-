@@ -1,5 +1,5 @@
 extends Node
-## Snímky letadla z kabiny a zvenku, čas mezi nimi stojí: --plane=p8 --region=hallstatt --weather=jasno [--noc] --pohledy=1,0 --out= --tag=
+## Snímky letadla z kabiny a zvenku, čas mezi nimi stojí: --plane=p8 --region=hallstatt --weather=jasno [--noc] [--nad=30 --smer=20] --pohledy=1,0 --out= --tag=
 func _ready() -> void:
 	var a := Game.args
 	Game.save.plane = a.get("plane", "p8")
@@ -17,6 +17,12 @@ func _ready() -> void:
 		s._process(1.0 / 60.0)
 		await get_tree().process_frame # úvod letu ukončuje app
 	print("načteno ", Time.get_ticks_msec())
+	if a.has("nad"): # nízko nad vodou: --nad=výška
+		var v: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rybareni/dno/vody.json"))[a.get("region", "hallstatt")][0]
+		var o := Vector3(v.spot[0], 0, v.spot[1])
+		o.y = s.world.region.water_level(o.x, o.z) + float(a.nad)
+		s.player.spawn(o, World.sun_from(0.0, float(a.get("smer", "20"))), float(s.player.stats.vmax) * 0.45)
+		s.seats[0]._cam_rot = s.player.global_transform.basis.get_rotation_quaternion()
 	for m: String in String(a.get("pohledy", "1,0")).split(","):
 		s.cam_mode = int(m)
 		for i in 40: s._process(1.0 / 60.0)

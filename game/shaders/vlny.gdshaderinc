@@ -59,5 +59,5 @@ float vl_pena(vec2 p, float h, float m, float bod) {
 	// pruhy: tenké čáry pěny, které vítr táhne po hladině
 	float pr = texture(t_foam, (r - vec2(wtime * 1.6, 0.0)) / vec2(58.0, 6.5)).r * smoothstep(0.35, 0.75, vnoise(r / vec2(150.0, 13.0)));
 	o = max(o, 0.55 * smoothstep(0.34, 0.72, pr + (jm - 0.5) * 0.25 * (1.0 - smoothstep(0.2, 1.0, bod))));
-	return clamp(o, 0.0, 1.0) * b;
+	return clamp(o, 0.0, 1.0) * b * mix(1.0, 0.62, smoothstep(0.15, 1.2, bod));
 }

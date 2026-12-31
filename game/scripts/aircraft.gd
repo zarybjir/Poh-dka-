@@ -117,6 +117,7 @@ func _load_model() -> void:
 		model.add_child(sto)
 		sto.setup(self, model, mats, sim.world)
 	if sim.world.moon or sim.world.night > 0.3: nav_lights(model, tips)
+	if is_player and sim.world.svetla: sim.world.svetla.letadlo(self)
 
 func bind_model(root: Node) -> void:
 	for n: Node in root.find_children("*", "Node3D", true, false):

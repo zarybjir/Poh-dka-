@@ -19,6 +19,9 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **Počasí Po bouři.** Mezerami v mracích prochází slunce a kreslí nad krajinou paprsky, v noci stejně svítí měsíc.
+- **Polární záře.** Za jasných nocí se vlní nad Geirangerfjordem.
+- **Světla na vodě.** Lodě mají v noci poziční světla, rozsvícená okna a reflektor s viditelným paprskem. Jejich barvy i světla letadla se odrážejí na vlnách. Letadlo má nízko nad zemí přistávací světlo.
 - **Oprava: let mrakem.** Mrak pod letadlem a kolem něj je souvislý, dřív tam zůstávala průhledná stopa. Obrys letadla v mraku už neposkakuje.
 - **Letadla bez odlesků.** Lak, sklo kabiny ani budíky už nezrcadlí okolí, výhled z kabiny je čistý.
 - **Vlny.** Na jezerech, fjordech i u měst je vlnění podle větru. Za bouře je voda rozbouřená, vlny měří na otevřené vodě přes tři metry, lámou se a pění. Člun, letoun na plovácích i lodě se na nich houpou, v rychlosti člun z hřebene odskočí. U břehu a v závětří je klidněji.

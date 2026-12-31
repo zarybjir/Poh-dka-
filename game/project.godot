@@ -25,6 +25,10 @@ window/vsync/vsync_mode=1
 
 [shader_globals]
 
+cas_oblohy={
+"type": "float",
+"value": 0.0
+}
 t_mrak={
 "type": "sampler2D",
 "value": ""

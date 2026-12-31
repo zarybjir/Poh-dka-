@@ -27,6 +27,7 @@ layout(set = 0, binding = 0, std140) uniform U {
 	vec4 pl[6];     // dvě letadla: poloha a poloviční rozpětí, osa křídel, osa trupu a poloviční délka
 	vec4 town;      // noční svit města do mraků: barva, síla
 	vec4 pohyb;     // zapisovat vektory pohybu mraků, historie podle nejbližšího okraje, počítat s posunem snímku, podíl historie mimo meze okolí
+	vec4 paprsky;   // síla paprsků pod mraky, počet kroků oparu, vlhkost vzduchu
 } u;
 // Rekonstrukce obrazu (FSR2) posouvá každý snímek o zlomek bodu. Mraky se počítají bez posunu, proto se při skládání čtou z posunutého místa,
 // jinak by jejich okraje po každém snímku poskočily. Posun je v matici, se kterou se kreslí celá scéna; jiná část bufferu se nečte.
@@ -143,7 +144,7 @@ float cloud_sh(vec3 p) {
 	float c = cov_at(p.xz + u.sun.xz / max(u.sun.y, 0.12) * (mid - p.y));
 	float t = 1.0 - u.sun.w;
 	float depth = smoothstep(0.0, max(0.25 * u.layer.y, 1.0), mid - p.y);
-	return 1.0 - 0.82 * (1.0 - u.misc.w) * depth * smoothstep(t - 0.02, t + 0.16, c);
+	return 1.0 - mix(0.82, 0.97, clamp(u.paprsky.x, 0.0, 1.0)) * (1.0 - u.misc.w) * depth * smoothstep(t - 0.02, t + 0.16, c);
 }
 
 void main() {
@@ -176,12 +177,14 @@ void main() {
 	float pr = ph_r(c), pm = ph_m(c, 0.72) * 0.85 + ph_m(c, 0.0) * 0.15, pf = ph_m(c, 0.55) * 0.6 + ph_m(c, -0.1) * 0.4;
 	vec3 amb = u.amb.rgb;
 	vec3 st0 = sun_trans(max(ro.y, 0.0), u.sun.y, bm);
-	const int HN = 14;
+	int HN = int(u.paprsky.y);
+	// Vlhký vzduch pod protrhanými mraky: světlo prošlé mezerami v něm kreslí paprsky, nejvíc proti slunci nebo měsíci.
+	float vlh = u.paprsky.x * u.paprsky.z * 1e-5, pv = ph_m(c, 0.66) * 0.7 + ph_m(c, 0.1) * 0.3;
 	float tp = 0.0;
 	vec3 hz_L = vec3(0.0), hz_T = vec3(1.0);
 	float mist_tau = 0.0;
-	if (!sky || u.fog.x > 0.0) {
-		float he = sky ? min(30000.0, rd.y > 0.0 ? max((u.fog.y + u.fog.z * 5.0 - ro.y) / max(rd.y, 1e-3), 0.0) : 30000.0) : hz_end;
+	if (!sky || u.fog.x > 0.0 || vlh > 0.0) {
+		float he = sky ? min(30000.0, rd.y > 0.0 ? max((max(u.fog.y + u.fog.z * 5.0, vlh > 0.0 ? u.layer.x + u.layer.y * 0.2 : 0.0) - ro.y) / max(rd.y, 1e-3), 0.0) : 30000.0) : hz_end;
 		for (int i = 0; i < HN; i++) {
 			float f = (float(i) + 1.0) / float(HN);
 			float t = he * f * f;
@@ -191,11 +194,12 @@ void main() {
 			float h = max(p.y, 0.0);
 			float dr = sky ? 0.0 : exp(-h / HR), dm = sky ? 0.0 : exp(-h / HM);
 			float fg = u.fog.x * exp(-max(p.y - u.fog.y, 0.0) / u.fog.z);
+			float fv = vlh * (1.0 - smoothstep(u.layer.x - 100.0, u.layer.x + u.layer.y * 0.2, p.y)) * exp(-t / 22000.0);
 			vec3 sr = BR * dr, sm = vec3(bm * dm), sf = vec3(fg);
-			vec3 ex = (sr + BO * dr + sm * 1.1 + sf) * dt;
+			vec3 ex = (sr + BO * dr + sm * 1.1 + sf + fv) * dt;
 			vec3 att = exp(-ex);
 			float v = sun_vis(p) * cloud_sh(p);
-			vec3 li = (sr * pr + sm * pm + sf * pf) * E * sun_trans(h, u.sun.y, bm) * v + (sr + sm + sf) * amb * 0.9 / 1.0;
+			vec3 li = (sr * pr + sm * pm + sf * pf + fv * pv) * E * sun_trans(h, u.sun.y, bm) * v + (sr + sm + sf + fv * 0.15) * amb * 0.9;
 			// Rozptyl nad osvětlenými čtvrtěmi. Nad řekou zůstane vzduch tmavší.
 			if (u.town.w > 0.0 && h < 900.0) {
 				vec2 uvTown = p.xz / 24576.0 + 0.5;

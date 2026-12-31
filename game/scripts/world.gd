@@ -63,6 +63,7 @@ var sun_e := 11.0     # osvětlení nad ovzduším; v noci měsíc
 var moon := false
 var town_tex: ImageTexture
 var town_map: Image # zmenšená mapa světel pro oba pohledy
+var zare := 0.0 # polární záře
 var city_glow := Vector3.ZERO # záře města odražená od ovzduší
 var common := {}
 var cam: Camera3D
@@ -73,6 +74,7 @@ var cover_: GroundCover:
 	get: return eyes[0].cover
 	set(v): eyes[0].cover = v
 var props: Props
+var svetla: Svetla # noční světla lodí a letadel
 var fields: Array[Field] = [] # místa k přistání
 var birds: Birds
 var horizon: Horizon:
@@ -91,6 +93,7 @@ const WEATHER := {
 	"opar": {cover = 0.35, base = 2700.0, thick = 900.0, dens = 0.05, mie = 8.5e-5, fog = Vector3(0.00012, 150, 260), over = 0.0, rain = 0.0, wind = 2.0, turb = 0.15},
 	"zataženo": {cover = 0.78, base = 2500.0, thick = 1000.0, dens = 0.05, mie = 5e-5, fog = Vector3(0.00008, 100, 300), over = 0.6, rain = 0.0, wind = 7.0, turb = 0.45, lift = 2.0, rough = 0.6},
 	"déšť": {cover = 0.74, base = 2050.0, thick = 1250.0, dens = 0.055, mie = 3.8e-5, fog = Vector3(0.00009, 100, 320), over = 0.56, rain = 0.74, wind = 6.0, turb = 0.32, lift = 1.0, rough = 0.95},
+	"protrhané": {cover = 0.60, base = 1900.0, thick = 1500.0, dens = 0.07, mie = 2.6e-5, fog = Vector3(0.00010, 60, 300), over = 0.12, rain = 0.0, wind = 11.0, turb = 0.55, lift = 7.0, rough = 1.7, paprsky = 1.0, jas = 0.60, stin = 0.62},
 	"bouře": {cover = 0.86, base = 2150.0, thick = 1700.0, dens = 0.07, mie = 3.6e-5, fog = Vector3(0.00007, 100, 300), over = 0.85, rain = 1.0, wind = 13.0, turb = 1.0, lift = 15.0, rough = 2.6},
 	"sněžení": {cover = 0.80, base = 2900.0, thick = 1100.0, dens = 0.05, mie = 6e-5, fog = Vector3(0.00026, 400, 900), over = 0.75, rain = 1.0, wind = 10.0, turb = 0.7, lift = 3.0, rough = 0.9},
 }
@@ -171,6 +174,12 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	props = Props.new()
 	add_child(props)
 	props.setup(self)
+	if Svetla.patri(self):
+		svetla = Svetla.new()
+		add_child(svetla)
+		svetla.setup(self)
+		for b in props.boats: svetla.lod(b.n, Svetla.box(b.n), Vector3.RIGHT, not b.sail)
+		if city and city.things: for b in city.things.boats: svetla.lod(b.n, Svetla.box(b.n), Vector3.FORWARD, float(b.v) != 3.0)
 	if DisplayServer.get_name() != "headless":
 		birds = Birds.new()
 		add_child(birds)
@@ -234,6 +243,7 @@ func _common() -> void:
 	for d: Vector3 in dirs: amb += Atmo.radiance(h, d.normalized(), sun_dir, weather.mie) * sun_e / dirs.size()
 	var cl: Vector3 = (tr * sun_e * maxf(sun_dir.y, 0.05) * 0.16 + amb * 1.1)
 	amb = amb.lerp(cl, clampf(cover * 0.6 + weather.over * 0.5, 0.0, 1.0)) * lerpf(1.0, 0.55, weather.over)
+	amb *= float(weather.get("stin", 1.0)) # protržená obloha: osluněná místa vystupují z temné krajiny
 	if moon:
 		# měsíc je chladnější, zbytek světla nad městem je teplý
 		sun_col *= Vector3(0.80, 0.93, 1.12)
@@ -319,6 +329,9 @@ func _sky(cfg: Dictionary) -> void:
 	sky_mat.set_shader_parameter("stars", (0.38 if region.city else 0.75) if moon else clampf(1.0 - sun_dir.y * 12.0, 0.0, 1.0) * 0.5)
 	sky_mat.set_shader_parameter("glow", city_glow)
 	sky_mat.set_shader_parameter("moon", 1.0 if moon else 0.0)
+	# polární záře patří k severským fjordům, pod souvislými mraky není vidět
+	zare = clampf(1.0 - float(weather.over) * 1.4, 0.0, 1.0) if moon and region.id == "geiranger" else 0.0
+	sky_mat.set_shader_parameter("zare", zare)
 	sky_mat.set_shader_parameter("ground", Vector3(0.6, 0.63, 0.68) if winter > 0.5 else Vector3(0.10, 0.12, 0.08))
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
@@ -340,6 +353,7 @@ func _sky(cfg: Dictionary) -> void:
 	var lum := sun_col.dot(Vector3(0.3, 0.6, 0.1)) / PI * maxf(sun_dir.y, 0.15) + amb.dot(Vector3(0.3, 0.6, 0.1))
 	env.tonemap_exposure = clampf(1.4 / pow(maxf(lum, 0.02), 0.72), 0.3, 3.0) * ex * lerpf(1.0, 0.63, winter) * lerpf(1.0, 0.72, smoothstep(0.6, 0.85, float(weather.over)) * (1.0 - winter))
 	if moon: env.tonemap_exposure = NIGHT_EX * ex
+	env.tonemap_exposure *= lerpf(1.0, float(weather.get("jas", 1.0)), 0.6 if moon else 1.0)
 	base_exposure = env.tonemap_exposure
 	env.tonemap_white = 12.0
 	env.tonemap_agx_contrast = lerpf(1.45, 1.62, tvrde)
@@ -556,6 +570,10 @@ func _cloud_effect() -> CloudEffect:
 	clouds.fog = Vector4(fg.x, maxf(region.h_min + 0.0, region.valley) + fg.y, fg.z, 0)
 	clouds.steps = [20, 28, 40, 56][quality]
 	clouds.div = 3 if quality == 0 else 2
+	# paprsky mezerami v mracích; pod souvislou vrstvou a bez mraků nejsou
+	clouds.paprsky = weather.get("paprsky", 0.22 * smoothstep(0.2, 0.42, cover) * (1.0 - float(weather.over)) * (0.0 if weather.get("kind", 0.0) > 0.5 else 1.0))
+	clouds.vlhko = 15.0 if moon else 1.7 # měsíční světlo potřebuje víc vlhkosti, aby bylo ve vzduchu znát
+	if clouds.paprsky > 0.5: clouds.opar = [14, 18, 24, 32][quality]
 	clouds.shadow_rid = region.t_shadow.get_rid()
 	clouds.far_shadow_rid = region.t_far_shadow.get_rid()
 	clouds.weather_rid = t_weather.get_rid()
@@ -715,6 +733,7 @@ func update(c: Vector3, dt: float, c2 := Vector3.INF) -> void:
 	wtime += dt
 	cloud_off += Vector2(-wind.x, -wind.z) * dt * 1.5
 	if DisplayServer.get_name() == "headless": return
+	if zare > 0.0: RenderingServer.global_shader_parameter_set("cas_oblohy", fmod(wtime, 3600.0))
 	_cas_materialu()
 	if pod_zemi: return
 	region.rany.flush()
@@ -747,6 +766,7 @@ func update(c: Vector3, dt: float, c2 := Vector3.INF) -> void:
 		_zakryj(_zakryt)
 		_zakryt += 1
 	props.step(dt)
+	if svetla: svetla.step(dt, c)
 	birds.step(c, dt)
 	if city: city.update_cam(c, c2)
 	(terrain.mat as ShaderMaterial).set_shader_parameter("wtime", fmod(wtime, 3600.0))

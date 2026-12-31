@@ -165,6 +165,11 @@ void fragment() {
 	vec4 ml = mountain_light(wpos, wnor);
 	AO *= mix(0.42, 1.0, ml.w);
 	EMISSION = emission * texture(t_e, UV).rgb + a.rgb * ml.rgb * (1.0 - METALLIC * 0.6);
+	if (okna < 0.0 && dot(a.rgb, vec3(0.3, 0.6, 0.1)) < 0.03 && abs(wnor.y) < 0.35 && lpos.y > 3.0 && lpos.y < 14.0 && abs(dot(wnor, normalize(MODEL_MATRIX[0].xyz))) < 0.5) {
+		// kajuty lodi: tmavá skla na bocích, většina se svítí
+		float h = hash12(floor(vec2(lpos.x / 2.4, lpos.y / 2.6)) + 3.0);
+		EMISSION += step(0.22, h) * mix(vec3(1.0, 0.62, 0.30), vec3(1.0, 0.84, 0.60), fract(h * 37.0)) * -okna * (0.5 + 0.7 * fract(h * 91.0));
+	}
 	if (okna > 0.0 && mr.g < 0.35 && UV.x < 0.93) {
 		// okna se rozsvěcejí po místnostech, část domů spí
 		vec2 dum = floor(wpos.xz / 24.0), mist = floor(vec2(dot(wpos.xz, vec2(0.7, 0.71)) / 3.1, wpos.y / 2.8));

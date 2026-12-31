@@ -38,6 +38,16 @@ func _ready() -> void:
 		elif s.begins_with("voda"):
 			var v: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://rybareni/dno/vody.json"))[id][int(q[1])]
 			q = PackedFloat64Array([v.spot[0], v.spot[1], q[2], q[3], q[4]])
+		if s.begins_with("lod,"): # lod,pořadí,odstup,výška,otočení kolem lodi
+			var bs: Array = w.props.boats if not r.city else w.city.things.boats
+			bs.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x.look) > float(y.look))
+			var b: Dictionary = bs[int(q[1])]
+			w.update((b.n as Node3D).global_position, 0.03)
+			var bp := (b.n as Node3D).global_position
+			var ya := (b.n as Node3D).global_rotation.y + deg_to_rad(q[4])
+			var od := Vector3(sin(ya), 0, cos(ya)) * float(q[2])
+			b.v = 0.0
+			q = PackedFloat64Array([bp.x + od.x, bp.z + od.z, q[3], rad_to_deg(atan2(-od.x, od.z)), -rad_to_deg(atan2(float(q[3]) - 6.0, float(q[2])))])
 		var p := Vector3(q[0], r.obstacle(q[0], q[1]) + q[2], q[1])
 		cam.position = p
 		cam.rotation = Vector3(deg_to_rad(q[4]), deg_to_rad(-q[3]), 0)

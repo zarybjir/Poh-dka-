@@ -28,6 +28,9 @@ var far_shadow_rid: RID
 var weather_rid: RID
 var blue_rid: RID
 var town := Vector4.ZERO
+var paprsky := 0.0 # světlo mezerami v mracích
+var opar := 14 # kroky oparu
+var vlhko := 2.0
 var town_tex: Texture2D
 var shape_data: PackedByteArray
 var detail_data: PackedByteArray
@@ -110,7 +113,7 @@ func _setup() -> void:
 	_s_rep = _rd.sampler_create(ss)
 	_shape = _tex3(shape_data, 128)
 	_detail = _tex3(detail_data, 32)
-	_ubo = _rd.uniform_buffer_create(128 + 16 * 20)
+	_ubo = _rd.uniform_buffer_create(128 + 16 * 21)
 	_no_vel = _mk(1, 1, RenderingDevice.DATA_FORMAT_R16G16_SFLOAT)
 	_veil_n += 1
 	if not _veil.is_valid(): _veil = _mk(480, 300, RenderingDevice.DATA_FORMAT_R16G16_SFLOAT)
@@ -210,7 +213,7 @@ func _render_callback(_type: int, data: RenderData) -> void:
 	for v: Vector4 in planes: a.append_array([v.x, v.y, v.z, v.w])
 	a.append_array([town.x, town.y, town.z, town.w])
 	var mv := rsb.has_texture(&"render_buffers", &"velocity")
-	a.append_array([1.0 if mv and _hist_ok and vektory & 1 else 0.0, 1.0 if vektory & 2 else 0.0, 1.0 if vektory & 4 else 0.0, 0.7 if vektory & 8 else 0.0])
+	a.append_array([1.0 if mv and _hist_ok and vektory & 1 else 0.0, 1.0 if vektory & 2 else 0.0, 1.0 if vektory & 4 else 0.0, 0.7 if vektory & 8 else 0.0, paprsky, float(opar), vlhko, 0.0])
 	_prev_vp = vp
 	var bytes := a.to_byte_array()
 	_rd.buffer_update(_ubo, 0, bytes.size(), bytes)

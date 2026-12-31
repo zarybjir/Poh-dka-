@@ -76,6 +76,7 @@ const int L_ROAD = 6;
 #include "rain.gdshaderinc"
 #include "hladina.gdshaderinc"
 #include "vlny.gdshaderinc"
+#include "lampy.gdshaderinc"
 float water_h(vec2 p) { return h_range.x + textureLod(t_water, p / NEAR_SIZE + 0.5, 0.0).r * h_range.y; }
 
 // Hladina ve vzdálené oblasti, -9999 = souš
@@ -578,6 +579,7 @@ void fragment() {
 			vec2 vs = wv + vg.xy;
 			EMISSION = 0.22 * mesic * sky_amb * vec3(0.8, 0.95, 1.15) * (0.10 + 2.2 * max(vs.y * 0.7 + vs.x * 0.5, 0.0) + 0.55 * gz * gz) * (1.0 - tma);
 		}
+		if (lamp_n > 0) EMISSION += lampy_odraz(wp, view_w, wv + vg.xy, sqrt(0.0030 + 0.0035 * (1.0 - f1) + pow(min(vg.w * 0.4, 0.2), 2.0))) * (1.0 - fm) * (1.0 - tma);
 		SPECULAR = 0.35;
 		METALLIC = 0.0;
 		NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);

@@ -30,6 +30,7 @@ uniform vec3 water_deep : source_color = vec3(0.012, 0.045, 0.05);
 #include "rain.gdshaderinc"
 #include "hladina.gdshaderinc"
 #include "vlny.gdshaderinc"
+#include "lampy.gdshaderinc"
 varying vec3 wp;
 
 float water_h(vec2 p) { return h_range.x + textureLod(t_water, p / NEAR_SIZE + 0.5, 0.0).r * h_range.y; }
@@ -244,6 +245,7 @@ void fragment() {
 		float gz = 1.0 - clamp(dot(-view_w, wn), 0.0, 1.0);
 		float ripple = clamp(0.5 + 6.0 * dot(wv.xy, view_w.xz), 0.0, 1.0);
 		EMISSION += lesk * (1.0 - fm);
+		if (lamp_n > 0) EMISSION += lampy_odraz(wp, view_w, wv + vg.xy, sqrt(0.0030 + 0.0035 * (1.0 - f1) + pow(min(vg.w * 0.4, 0.2), 2.0))) * (1.0 - fm);
 		if (!tma_noc) EMISSION += refl.rgb * refl.a * noc * (0.065 + 0.48 * gz * gz * gz) * mix(0.52, 1.82, ripple) * (1.0 - fm);
 		EMISSION += noc * sky_amb * vec3(0.8, 0.95, 1.15) * (0.05 + 2.6 * max(wv.y * 0.7 + wv.x * 0.5, 0.0) + 0.5 * gz * gz) * 0.6;
 		AO = 1.0;

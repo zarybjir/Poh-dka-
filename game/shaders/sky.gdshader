@@ -11,6 +11,8 @@ uniform float overcast = 0.0;
 uniform float stars = 0.0;
 uniform vec3 glow = vec3(0.0);  // záře města nad obzorem
 uniform float moon = 0.0;
+uniform float zare = 0.0; // polární záře
+global uniform float cas_oblohy; // TIME by při každém snímku nechal znovu počítat odlesky oblohy
 vec3 lit_air(vec3 d) {
 	float y = max(d.y, 0.0);
 	vec3 horizon = glow * vec3(1.18, 1.0, 0.98) * 2.4 * exp(-y * 9.0);
@@ -25,6 +27,34 @@ vec3 base(vec3 d, int n) {
 }
 float h31(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 
+float zn(vec2 p) {
+	vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7)), dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7)), dot(i + 1.0, vec2(127.1, 311.7)))) * 43758.5453);
+	return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+}
+// Závěsy polární záře: tenké zvlněné pásy ve výšce, spodní okraj zelený, nahoru přecházejí do modré a fialové
+vec3 polarni(vec3 d, float t, int n) {
+	if (d.y < 0.015) return vec3(0.0);
+	vec3 o = vec3(0.0);
+	float hladce = 0.0;
+	for (int i = 0; i < n; i++) {
+		float v = (float(i) + 0.5) / float(n), h = 1.0 + v * 0.42;
+		vec2 p = d.xz / (d.y + 0.16) * h;
+		vec2 w = vec2(zn(p * 0.55 + t * 0.012), zn(p * 0.55 + 9.7 - t * 0.010)) - 0.5;
+		vec2 q = p + w * 2.4 + vec2(0.0, t * 0.006);
+		// pásy běží od východu k západu, několik za sebou
+		float s = abs(fract(q.y * 0.42 + 0.35 * sin(q.x * 0.55)) - 0.5) * 2.0;
+		float pas = exp(-s * s * 90.0) + 0.10 * exp(-s * s * 9.0);
+		float jem = zn(vec2(q.x * 21.0 + t * 0.22, q.y * 2.0)), hrub = zn(vec2(q.x * 6.0 - t * 0.09, q.y));
+		float zahyb = 0.22 + 1.9 * jem * jem * hrub + 0.5 * hrub * hrub;
+		float kde = smoothstep(0.30, 0.68, zn(p * 0.32 + vec2(t * 0.004, 21.0)));
+		hladce = mix(hladce, pas * zahyb * kde, 0.75);
+		vec3 b = mix(vec3(0.10, 1.0, 0.48), mix(vec3(0.08, 0.55, 0.72), vec3(0.45, 0.18, 0.75), smoothstep(0.45, 1.0, v)), smoothstep(0.10, 0.55, v));
+		o += b * hladce * exp(-v * 2.6);
+	}
+	return o / float(n) * smoothstep(0.015, 0.14, d.y);
+}
+
 void sky() {
 	if (AT_CUBEMAP_PASS) {
 		vec3 c = base(EYEDIR, 16);
@@ -37,9 +67,11 @@ void sky() {
 		vec3 g = ground * (st * max(sun_d.y, 0.0) / PI * (1.0 - overcast * 0.8) + amb);
 		c = mix(c, g, smoothstep(0.0, -0.12, EYEDIR.y));
 		c += lit_air(EYEDIR) * mix(1.0, 1.4, cover);
+		if (zare > 0.0) c += polarni(EYEDIR, 40.0, 10) * zare * 0.9 * (1.0 - 0.6 * cover);
 		COLOR = min(c, vec3(24.0));
 	} else if (AT_QUARTER_RES_PASS) {
 		COLOR = base(EYEDIR, 24) + lit_air(EYEDIR);
+		if (zare > 0.0) COLOR += polarni(EYEDIR, cas_oblohy + 40.0, 30) * zare * 0.9;
 	} else {
 		vec3 c = QUARTER_RES_COLOR.rgb;
 		float mu = dot(EYEDIR, sun_d);
