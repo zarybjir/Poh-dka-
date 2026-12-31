@@ -9,6 +9,17 @@ const float VL_S = 1.2;
 const float VL_POSUN = 0.4196;
 const float VL_ROZSAH = 2.2;
 
+// Rozladění: fáze každé vlny se po hladině pomalu posouvá jinak a vlny chodí ve skupinách. Bez toho se součet deseti vln
+// na velké ploše opakuje jako tapeta. xy = posuny fáze, z = síla skupiny; táž čísla má scripts/vlny.gd.
+vec3 vl_rozlad(vec2 p) {
+	vec3 a = sin(vec3(dot(p, vec2(0.0121, 0.0163)) + 0.3, dot(p, vec2(-0.0274, 0.0187)) + 1.9, dot(p, vec2(0.0098, -0.0391)) + 4.1));
+	vec3 b = sin(vec3(dot(p, vec2(-0.0148, 0.0129)) + 2.2, dot(p, vec2(0.0311, 0.0226)) + 0.7, dot(p, vec2(0.0367, -0.0143)) + 5.3));
+	vec3 c = sin(vec3(dot(p, vec2(0.0207, 0.0119)) + 0.9 - wtime * 0.099484, dot(p, vec2(-0.0093, 0.0231)) + 3.4 - wtime * 0.050615, dot(p, vec2(0.0053, -0.0081)) + 1.1 + wtime * 0.020944));
+	return vec3(a.x + a.y + a.z, b.x + b.y + b.z, c.x + c.y + c.z) / 3.0;
+}
+float vl_faze(int i, vec3 r) { float f = float(i); return (3.3 + 0.4 * f) * (cos(f * 2.4) * r.x + sin(f * 2.4) * r.y); }
+// síla jednotlivé vlny kolísá, takže v každém místě převládá jiná
+float vl_sila(int i, vec3 r) { float f = float(i) * 2.4 + 1.9; return max(1.0 + cos(f) * r.x + sin(f) * r.y, 0.15); }
 // Podíl plné výšky vln v místě; sd = vzdálenost od břehu
 float vl_misto(vec2 p, float sd) {
 	float s = clamp(sd / 42.0, 0.0, 1.0);
@@ -21,29 +32,31 @@ float vl_zdvih(vec2 p, float d, float lod) {
 	float m = vl_misto(p, (textureLod(t_masks, p / NEAR_SIZE + 0.5, 0.0).b - 0.5) * 96.0) * (1.0 - smoothstep(11200.0, 11700.0, o));
 	float c = max(vl_sit, d / (32.0 * lod)), h = 0.0;
 	if (m <= 0.0) return 0.0;
+	vec3 r = vl_rozlad(p);
 	for (int i = 0; i < 10; i++) {
 		vec4 q = vl_k[i];
 		float f = smoothstep(2.5 * c, 5.0 * c, TAU / length(q.xy));
 		if (f <= 0.0) break; // seřazené od nejdelší
-		h += q.w * f * (exp(VL_S * (sin(dot(q.xy, p) - q.z * wtime) - 1.0)) - VL_POSUN);
+		h += q.w * f * vl_sila(i, r) * (exp(VL_S * (sin(dot(q.xy, p) - q.z * wtime + vl_faze(i, r)) - 1.0)) - VL_POSUN);
 	}
-	return h * m * VL_ROZSAH;
+	return h * m * VL_ROZSAH * (1.0 + 0.45 * r.z);
 }
 // Sklon hladiny xy, zdvih z; w = podíl sklonu, který je menší než bod obrazu a projeví se jen matnějším leskem
 vec4 vl_plocha(vec2 p, float m, float bod) {
 	vec4 o = vec4(0.0);
-	float vse = 0.0;
+	vec3 r = vl_rozlad(p);
 	for (int i = 0; i < 10; i++) {
 		vec4 q = vl_k[i];
 		float kk = length(q.xy), f = smoothstep(1.2 * bod, 4.0 * bod, TAU / kk);
 		if (f <= 0.0) { o.w += q.w * kk; continue; } // menší než bod obrazu
-		float th = dot(q.xy, p) - q.z * wtime;
+		float th = dot(q.xy, p) - q.z * wtime + vl_faze(i, r);
+		q.w *= vl_sila(i, r);
 		float e = exp(VL_S * (sin(th) - 1.0)) * q.w;
 		o.xy += q.xy * (e * VL_S * cos(th) * f);
 		o.z += (e - VL_POSUN * q.w) * f;
 		o.w += q.w * kk * (1.0 - f);
 	}
-	return o * m * VL_ROZSAH;
+	return o * m * VL_ROZSAH * (1.0 + 0.45 * r.z);
 }
 // Pěna na lámajících se hřebenech a pruhy pěny po větru; h = zdvih proti plné výšce vln, z = podíl plné výšky v místě
 float vl_pena(vec2 p, float h, float m, float bod) {
@@ -52,7 +65,9 @@ float vl_pena(vec2 p, float h, float m, float bod) {
 	vec2 r = vec2(dot(p, vl_smer), dot(p, vec2(-vl_smer.y, vl_smer.x)));
 	float hr = texture(t_foam, (r + vec2(-wtime * 0.9, 0.0)) / vec2(9.0, 6.0)).r, jm = texture(t_foam, (r.yx + vec2(wtime * 0.2, 0.0)) / 2.7).r;
 	float kus = smoothstep(0.30, 0.62, vnoise(r / vec2(31.0, 19.0) - vec2(wtime * 0.22, 0.0))); // láme se jen část hřebene
-	float hreben = smoothstep(0.07, 0.38, h) * (0.35 + 0.65 * kus);
+	// pěna se drží ve shlucích, kam zrovna dolehl poryv
+	float poryv = smoothstep(0.34, 0.66, vnoise(p / 210.0 - vl_smer * wtime * 0.018) * 0.65 + vnoise(p / 83.0 - vl_smer * wtime * 0.03) * 0.35);
+	float hreben = smoothstep(0.07, 0.38, h) * (0.35 + 0.65 * kus) * mix(0.30, 1.0, poryv);
 	float n = mix(hr * 0.62 + jm * 0.38, 0.5, smoothstep(0.3, 2.5, bod));
 	// na lomu souvislá bílá, níž po hřbetu vlny krajka
 	float o = smoothstep(0.0, 0.35, hreben) * smoothstep(0.62 - 0.52 * hreben, 1.12 - 0.36 * hreben, n + 0.25 * hreben);

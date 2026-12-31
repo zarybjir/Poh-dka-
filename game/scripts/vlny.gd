@@ -18,6 +18,8 @@ var smer := Vector2(1, 0)
 var sit := 3.0 # krok sítě terénu u kamery; kratší vlny síť nezobrazí, proto je nepočítá ani procesor
 var w: World
 var k := PackedVector4Array() # vlnový vektor x, z, úhlová rychlost, výška
+var _sila := PackedVector2Array() # a jak kolísá její síla
+var _faz := PackedVector2Array() # jak se u které vlny posouvá fáze
 var _bliz := PackedFloat32Array() # podíl vlny, který síť u kamery zobrazí
 var mapa := PackedFloat32Array()
 var t_mapa: ImageTexture
@@ -40,6 +42,8 @@ func setup(world: World) -> void:
 		var h := pow(DELKY[i], 0.95)
 		s2 += h * h * 0.47
 		k.append(Vector4(d.x * kk, d.y * kk, om, h))
+		_faz.append(Vector2.from_angle(i * 2.4) * (3.3 + 0.4 * i))
+		_sila.append(Vector2.from_angle(i * 2.4 + 1.9))
 		_bliz.append(smoothstep(2.5 * sit, 5.0 * sit, l))
 	var n := vyska * 0.25 / sqrt(s2)
 	for i in POCET: k[i].w *= n
@@ -114,11 +118,15 @@ func h(x: float, z: float, po := 0.0) -> float:
 	var m := misto(x, z)
 	if m <= 0.0: return 0.0
 	var t := fmod(w.wtime + po, 3600.0)
+	# rozladění fází a skupiny vln, táž čísla jako vl_rozlad v shaderu
+	var ra := (sin(0.0121 * x + 0.0163 * z + 0.3) + sin(-0.0274 * x + 0.0187 * z + 1.9) + sin(0.0098 * x - 0.0391 * z + 4.1)) / 3.0
+	var rb := (sin(-0.0148 * x + 0.0129 * z + 2.2) + sin(0.0311 * x + 0.0226 * z + 0.7) + sin(0.0367 * x - 0.0143 * z + 5.3)) / 3.0
+	var rc := (sin(0.0207 * x + 0.0119 * z + 0.9 - t * 0.099484) + sin(-0.0093 * x + 0.0231 * z + 3.4 - t * 0.050615) + sin(0.0053 * x - 0.0081 * z + 1.1 + t * 0.020944)) / 3.0
 	var o := 0.0
 	for i in POCET:
 		var q := k[i]
-		if _bliz[i] > 0.0: o += q.w * _bliz[i] * (exp(OSTROST * (sin(q.x * x + q.y * z - q.z * t) - 1.0)) - POSUN)
-	return o * m * ROZSAH
+		if _bliz[i] > 0.0: o += q.w * _bliz[i] * maxf(1.0 + _sila[i].x * ra + _sila[i].y * rb, 0.15) * (exp(OSTROST * (sin(q.x * x + q.y * z - q.z * t + _faz[i].x * ra + _faz[i].y * rb) - 1.0)) - POSUN)
+	return o * m * ROZSAH * (1.0 + 0.45 * rc)
 
 ## Plovoucí věc délky d a šířky s s přídí ve směru f: x zdvih, y sklon přídě vzhůru, z náklon doprava dolů (radiány)
 func plave(p: Vector3, f: Vector2, d: float, s: float) -> Vector3:
