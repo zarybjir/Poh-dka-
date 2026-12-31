@@ -12,6 +12,7 @@ G=(godot --headless); if command -v xvfb-run >/dev/null; then G=(xvfb-run -a -s 
 echo "$V" > "$D/hra/verze.txt"
 cp "$K/balicek/spustit.sh" "$K/balicek/aktualizace.sh" "$D/hra/"; cp "$K/balicek/spustit.sh" "$D/$B"
 cp "$K/CREDITS.md" "$K/balicek/instalace.sh" "$K/game/ui/ikona.png" "$D/"
+cp -r "$K/balicek/steam" "$D/hra/steam"      # obrázky do knihovny Steamu, ukládá je scripts/steam.gd
 chmod +x "$D/$B" "$D/hra/$B" "$D/hra/"*.sh
 T="$K/dist/ztracene-barvy-linux.tar.gz"; tar -czf "$T" -C "$K/dist" ztracene-barvy
 printf '%s\n%s\n%s\n' "$V" "$(sha256sum "$T" | cut -d' ' -f1)" "$(stat -c %s "$T")" > "$K/dist/verze.txt"

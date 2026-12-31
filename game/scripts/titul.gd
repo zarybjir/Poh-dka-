@@ -12,7 +12,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var l := Dekorace.new(); add_child(l); l.les(true); add_child(cam); cam.pitch = SKLON; cam.dist = 31; cam.odst = 31; cam.jump_to(Vector3(2.4, 2.7, .4)); cam.current = true; _obraz(l)
 	_ui = CanvasLayer.new(); add_child(_ui); var cr := ColorRect.new(); Ui.full(cr); var cm := ShaderMaterial.new(); cm.shader = preload("res://shaders/papir.gdshader"); cm.set_shader_parameter("papir", Mats.tex("papir")); cr.material = cm; cr.mouse_filter = Control.MOUSE_FILTER_IGNORE; _ui.add_child(cr)
-	_root = Control.new(); Ui.full(_root); _root.theme = Ui.theme(); _ui.add_child(_root); main(); Aktualizace.start(); Zvuk.music("menu"); Zvuk.ambient("les")
+	_root = Control.new(); Ui.full(_root); _root.theme = Ui.theme(); _ui.add_child(_root); main(); Aktualizace.start(); Steam.dopln(); Zvuk.music("menu"); Zvuk.ambient("les")
 const SKLON := 9.0
 var malba := Malba.new()
 ## Obří brk s kalamářem na obzoru. Svět se po spuštění sám nakreslí: běží linky a za nimi barva.

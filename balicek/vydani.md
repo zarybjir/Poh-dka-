@@ -9,7 +9,7 @@ V režimu plochy otevřít Konsole a vložit:
 curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/ztracene-barvy/instalace.sh | bash
 ```
 
-Skript hru nainstaluje do `~/Games/ztracene-barvy` a přidá ji do Steamu mezi hry mimo Steam. Uložený postup zůstává i při nové instalaci.
+Skript hru nainstaluje do `~/Games/ztracene-barvy` a přidá ji do Steamu mezi hry mimo Steam. Uložený postup zůstává i při nové instalaci. Obrázky do knihovny Steamu si hra doplní při prvním spuštění, zobrazí se po dalším startu Steamu.
 
 ## Aktualizace
 Hra se aktualizuje sama. Po spuštění zjistí na pozadí novou verzi, stáhne ji (asi 140 MB) a použije ji při příštím spuštění. Kdyby se nová verze nespustila, vrátí se předchozí. Vypnout to lze v Nastavení → Automatické aktualizace.
