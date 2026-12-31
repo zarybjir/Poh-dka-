@@ -53,7 +53,12 @@ VLNA = [[("vypravec", "zaver_2 zaver_3 s53_3 bn_2 zl_u43 taj_ryma taj_konev ve_0
  # krále a princeznu zvlášť: ve společné krátké dávce přečetla obě věty princezna
  [("jiskra", "t41_1 t42_1 t42_2 t43_1".split())], [("medved", ["t41_2", "t41_3"]), ("snehulak", ["t42_3", "t42_4"])], [("kral_led", ["t43_2"])], [("princezna", ["t43_3"])],
  [("jiskra", "u51_knihy t51_2 t51_kdo t51_3 t52_2 t52_3".split())],
- [("vypravec", ["t21_0"])]]      # cesta na oslavu, druhý svět: ztracené hlasy
+ [("vypravec", ["t21_0"])],
+ # Postavy, které po dávkách s pár větami měnily hlas (zajíc měl tři): celá postava vždy jednou dávkou. Novou větu proto nenamlouvat samotnou, ale přidat ji sem a namluvit postavu znovu celou.
+ [("zajic", "zajic_1 zajic_2 zajic_3 zajic_4 zajic_5 zajic_6 st_u11 jde_zajic zajic_napred les_zajic".split())],
+ [("snehulak", "snehulak_1 snehulak_2 snehulak_3 snehulak_z st_u41 jde_snehulak t42_3 t42_4".split())],
+ [("kral_led", "ramp_1 ramp_2 ramp_5 t43_2".split())],
+ [("rak", "skvarek_3 skvarek_4 st_u33 s33_1 s33_3".split())]]      # cesta na oslavu, druhý svět: ztracené hlasy
 DOTOCENE = {"lo_1", "lo_2", "ji_3"}      # přibyly později, vlastní dávka, aby se neposílalo znovu všechno
 def davky():
     v = {k: [i for i, h in H.items() if h["kdo"] == k and i not in HOTOVE] for k in P}; pozd = [i for i in v["vypravec"] if i in DOTOCENE]; v["vypravec"] = [i for i in v["vypravec"] if i not in DOTOCENE]; D = [[("vypravec", pozd)]]
