@@ -50,7 +50,8 @@ VLNA = [[("vypravec", "zaver_2 zaver_3 s53_3 bn_2 zl_u43 taj_ryma taj_konev ve_0
  [("jiskra", "z11_2 z12_3 studna_1 studna_3 studna_4".split())],
  [("jiskra", "u21_lekniny t21_1 t21_2 t21_3 t21_4 t22_1 s22_5 t23_1 t23_4".split())], [("vodnik", "s22_1 s22_2 s22_3 s22_4 t23_2 t23_3".split())], [("zaba", ["t21_5"]), ("mysak", ["mysak_1"])],
  [("jiskra", "t31_1 t31_2 s32_1 s32_2 s33_2".split())], [("permonik", ["t31_3", "t31_4"]), ("rak", ["s33_1", "s33_3"])],
- [("jiskra", "t41_1 t42_1 t42_2 t43_1".split())], [("medved", ["t41_2", "t41_3"]), ("snehulak", ["t42_3", "t42_4"])], [("kral_led", ["t43_2"]), ("princezna", ["t43_3"])],
+ # krále a princeznu zvlášť: ve společné krátké dávce přečetla obě věty princezna
+ [("jiskra", "t41_1 t42_1 t42_2 t43_1".split())], [("medved", ["t41_2", "t41_3"]), ("snehulak", ["t42_3", "t42_4"])], [("kral_led", ["t43_2"])], [("princezna", ["t43_3"])],
  [("jiskra", "u51_knihy t51_2 t51_kdo t51_3 t52_2 t52_3".split())],
  [("vypravec", ["t21_0"])]]      # cesta na oslavu, druhý svět: ztracené hlasy
 DOTOCENE = {"lo_1", "lo_2", "ji_3"}      # přibyly později, vlastní dávka, aby se neposílalo znovu všechno
