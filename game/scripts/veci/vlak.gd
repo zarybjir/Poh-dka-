@@ -43,7 +43,7 @@ func tick(dt: float) -> void:
 	if not _zivy: _zivy = true; m.visible = true; m.scale = Vector3(1.3, .1, 1.3); create_tween().tween_property(m, "scale", Vector3.ONE, .7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); Zvuk.play("pist"); L.burst(loko.global_position + Vector3.UP, Color(1, 1, 1), 20, "prach")
 	if hotovo: return
 	if not bezi:
-		var zivi := L.hraci.filter(func(h): return not h.dead); _cek = _cek + dt if zivi.size() > 0 and zivi.all(func(h): return na(h) and h.is_on_floor()) else 0.0
+		var zivi := L.vedouci().filter(func(h): return not h.dead); _cek = _cek + dt if zivi.size() > 0 and zivi.all(func(h): return na(h) and h.is_on_floor()) else 0.0
 		if _cek > .35 and not L.talking: _start()
 		return
 	if L.talking or not L.hraci.any(func(h): return not h.dead): return
@@ -53,7 +53,7 @@ func tick(dt: float) -> void:
 		var u: float = e0[1] - x
 		if not e0[5] and u < 2.3 * maxf(v, 1.6): e0[5] = true; _rekni(e0)
 		if Game.diff == 0:
-			var hl := L.pesi().filter(func(h): return not h.dead); _dal = _dal or u < .75 and (ceka > 9.0 or not hl.is_empty() and (hl.any(func(h): return h.velocity.y > 2.0) if e0[2] == "dole" else hl.all(func(h): return h.crouch)))
+			var hl := L.pesi().filter(func(h): return not h.dead and not h.maly()); _dal = _dal or u < .75 and (ceka > 9.0 or not hl.is_empty() and (hl.any(func(h): return h.velocity.y > 2.0) if e0[2] == "dole" else hl.all(func(h): return h.crouch)))
 			if _dal: cil = 3.2; br = 30.0
 			elif u > .55: cil = minf(cil, sqrt(2.0 * 2.2 * (u - .5))); br = 9.0
 			else: cil = 0.0; br = 30.0; ceka += dt; if fmod(ceka, 3.4) > 3.4 - dt * 1.01: _rekni(e0)

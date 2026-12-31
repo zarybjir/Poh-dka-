@@ -19,6 +19,10 @@ const STUPNE := ["Nejmenší", "Pohádka", "Dobrodružství", "Hrdina"]
 const STUPNE_OD := ["od 3 let", "od 6 let", "od 8 let", "od 10 let"]
 const STUPNE_CO := ["Srdíčka neubývají,\npostava skáče sama.", "Pět srdíček,\npád nic nestojí.", "Čtyři srdíčka,\npád jedno stojí.", "Tři srdíčka,\nnejtěžší hádanky."]
 func stupen(h: String) -> int: return clampi(int(save.vek.get(h, set_.obtiznost)), -1, 2)
+## Hraje s někým starším i někdo na stupni Nejmenší? Pak vede obraz starší hráč, malé dítě k němu nosí bublina a na nikoho se nečeká.
+func s_malym() -> bool: return hraci.size() > 1 and hraci.any(func(q): return stupen(q.h) < 0) and hraci.any(func(q): return stupen(q.h) >= 0)
+## Úkoly, na které jsou potřeba dva (dveře s deskami, těžká bedna, míchání barev plácnutím). S někým na stupni Nejmenší ve hře nejsou.
+func spoluprace() -> bool: return hraci.size() > 1 and not hraci.any(func(q): return stupen(q.h) < 0)
 var diff: int:
 	get:
 		var m := 0

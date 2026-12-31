@@ -42,7 +42,7 @@ func _do_kapsy(z: Npc) -> void:
 	mrkev.visible = false; (z.rig.m.find_child("dar_mrkev", true, false) as Node3D).visible = true; z.rig.squash(-.25); Zvuk.play("spravne"); await cekej(.5)
 ## Výuka na místě: štítek s tlačítkem drží a nakreslená postavička předvádí, dokud si to dítě nezkusí.
 func _vyuka() -> void:
-	var vse := func(f: Callable) -> bool: return hraci.any(func(h): return not h.dead) and hraci.all(func(h): return h.dead or f.call(h))
+	var vse := func(f: Callable) -> bool: return vedouci().any(func(h): return not h.dead) and vedouci().all(func(h): return h.dead or f.call(h))
 	dej(Lekce, 0, 0, {"id": "l_chuze", "kde": [0, 0, 7.0], "kdyz": "pozvanka", "veta": "u11_barvy", "akce": ["chuze"], "tx": "jít", "je": func(): return vse.call(func(h): return h.global_position.x > 3.2 or h.global_position.x < -5.0), "kroky": [["od", .4, 1.4], ["jdi", 3.8, 1.4], ["cekej", .4]]})
 	dej(Lekce, 9.6, 0, {"id": "l_skok", "kde": [9.6, 0, 3.4], "veta": "u11_skok", "akce": ["skok"], "tx": "skočit", "je": func(): return vse.call(func(h): return h.global_position.x > 14.0 and h.is_on_floor()), "kroky": [["od", 9.6, 1.4], ["jdi", 11.2, 1.4], ["skok", 14.8, 1.4, 1.2], ["jdi", 15.6, 1.4]]})
 	dej(Lekce, 29.4, .5, {"id": "l_drep", "kde": [29.4, .5, 2.8], "veta": "u11_drep", "akce": ["drep"], "tx": "držet a plazit se", "je": func(): return vse.call(func(h): return h.global_position.x > 34.0), "kroky": [["od", 28.8, 1.6], ["jdi", 30.4, .7], ["drep"], ["drepjdi", 34.6, .5], ["vstan"], ["jdi", 35.4, .5]]})

@@ -189,7 +189,7 @@ func _ready() -> void:
 	for i in Game.hraci.size():
 		var h := Hrac.new(); h.L = self; h.por = i; h.kdo = Game.hraci[i].h; h.vst = Vstup.new(Game.hraci[i].d); h.position = start_p + Vector3(0, 0, [0, 1.1, -1.1][i]); if not is_floor(h.position.x, h.position.z): h.position = start_p
 		h.position.y = floor_at(h.position.x, h.position.z); h.safe = h.position; hraci.append(h)
-	player = hraci[0]; for h in hraci: add_child(h)
+	player = vedouci()[0]; for h in hraci: add_child(h)
 	if hraci.any(func(h): return h.vst.d == "sim"): var st := Stin.new(); st.L = self; st.name = "stin"; add_child(st)
 	Game.settings_changed.connect(func(): for h in hraci: h.vst.d = Game.hraci[h.por].d)
 	jiskra = Jiskra.new(); jiskra.L = self; add_child(jiskra); vod = Vodic.new(self); add_child(vod); zlata = Zlata.new(); zlata.L = self; add_child(zlata); jiskra.global_position = start_p + Vector3(-1, 2, 0)
@@ -244,11 +244,12 @@ func _rozhled(dt: float) -> void:
 ## Kamera sleduje střed mezi hráči a podle rozestupu se oddálí. Kdo zůstane mimo obraz, toho bublina odnese k ostatním.
 func _sleduj(dt: float) -> void:
 	var zivi := hraci.filter(func(h): return not h.dead and h.nosic == null)
+	if Game.s_malym(): _deti(dt, zivi); zivi = zivi.filter(func(h): return not h.maly())
 	_zatoulani(dt, zivi); zivi = zivi.filter(func(h): return not zat.has(h))
 	if hraci.size() == 1:
 		if not player.dead: cam.target = cam.target.lerp(player.global_position + player.dir * (0.0 if player.frozen else 2.6 if player.skl > 0.0 or player.dlouhy else .8), 1.0 if time < .1 else minf(1, dt * 6.0))
 		return
-	if zivi.is_empty(): zivi = hraci
+	if zivi.is_empty(): zivi = vedouci()
 	var mn := Vector2(1e9, 1e9); var mx := -mn; var y := 0.0
 	for h in zivi: var q := Vector2(h.global_position.dot(Kamera.right()), h.global_position.dot(Kamera.up_dir())); mn = mn.min(q); mx = mx.max(q); y += h.global_position.y / zivi.size()
 	var c := (mn + mx) * .5; cam.target = cam.target.lerp(Kamera.right() * c.x + Kamera.up_dir() * c.y + Vector3.UP * y, 1.0 if time < .1 else minf(1, dt * 5.0))
@@ -259,6 +260,19 @@ func _sleduj(dt: float) -> void:
 		_mimo = 0.0; var l := _pozadu(zivi)
 		if _spech(): l.za(parak(l), false)
 		else: zat[l] = 0.0; jiskra_pak("zatoulal")
+## Kdo vede obraz: všichni, nebo jen starší, když s nimi hraje někdo na stupni Nejmenší.
+func vedouci() -> Array: return hraci.filter(func(h): return not h.maly()) if Game.s_malym() else hraci
+## Malé dítě obraz neposouvá ani nezdržuje. Sotva z něj zmizí, přenese ho bublina k nejbližšímu staršímu.
+var _z_obrazu := {}
+const Z_OBRAZU := .6
+func _deti(dt: float, zivi: Array) -> void:
+	for h in zivi:
+		if not h.maly(): continue
+		if _sc > 0 or talking or cam.focus != null or v_obraze(h.global_position): _z_obrazu[h] = 0.0; continue
+		_z_obrazu[h] = _z_obrazu.get(h, 0.0) + dt; var k := parak(h)
+		if _z_obrazu[h] > Z_OBRAZU and k and not k.maly(): _z_obrazu[h] = 0.0; h.za(k, false)
+## Je z postavy na místě p něco vidět? (aspoň nohy nebo hlava)
+func v_obraze(p: Vector3) -> bool: return cam.is_inside_tree() and (cam.is_position_in_frustum(p + Vector3.UP * .2) or cam.is_position_in_frustum(p + Vector3.UP * 1.0))
 ## Kdo je vzadu. Kdo řeší hádanku, za tím přijdou ostatní.
 func _pozadu(zivi: Array) -> Hrac:
 	var hr := zivi.filter(func(h): return not _hraje(h)); if not hr.is_empty() and hr.size() < zivi.size(): hr.sort_custom(func(a, b): return a.aktiv < b.aktiv); return hr[0]
@@ -319,8 +333,9 @@ func kroky() -> Array: return Vodic.KROKY.get(id, [])
 var volno := false         # úseky se dají projít v libovolném pořadí
 ## Nejbližší jiný hráč, který není v bublině.
 func parak(h: Hrac) -> Hrac:
-	var b: Hrac = null
-	for q in hraci: if q != h and not q.dead and q.nosic == null and not zat.has(q) and (b == null or q.global_position.distance_to(h.global_position) < b.global_position.distance_to(h.global_position)): b = q
+	var b: Hrac = null; var u := hraci.filter(func(q): return q != h and not q.dead and q.nosic == null and not zat.has(q))
+	if u.any(func(q): return not q.maly()): u = u.filter(func(q): return not q.maly())
+	for q in u: if (b == null or q.global_position.distance_to(h.global_position) < b.global_position.distance_to(h.global_position)): b = q
 	return b
 func vidno(p: Vector3) -> bool: var q := p - cam.target; return absf(q.dot(Kamera.right())) < 7.0 and absf(q.dot(Kamera.up_dir())) < 6.0
 ## Všichni hráči se vrátí ke kašně.
@@ -469,11 +484,11 @@ func upust_barvu(c: String, q: Vector3) -> void:
 func nabral(h: Hrac) -> void:
 	var n := ["r", "b", "y"].filter(func(c): return h.ma(c)).size()
 	if n > 1: jiskra_say("paleta_2", true)
-	elif hraci.size() > 1 and world > 0: jiskra_say("paleta_spolu", true)
+	elif Game.spoluprace() and world > 0: jiskra_say("paleta_spolu", true)
 ## Dveře pro víc hráčů: otevřené jsou, jen dokud někdo stojí na desce před nimi, nebo za nimi. Jeden podrží, druhý projde a podrží zase jemu.
 ## smer = kterým směrem se jde: [1, 0], [0, 1], [0, -1]. Desky leží stranou, uprostřed se prochází.
 func dvere_spolu(x: float, z: float, smer := [1, 0], p := {}) -> void:
-	if Game.hraci.size() < 2: return
+	if not Game.spoluprace(): return
 	var n := "sp%d" % roundi(x * 10); var ox: bool = smer[0] != 0; p.osa = "x" if ox else "z"; var w := Vector2(smer[0], smer[1]); var bok := Vector2(absf(w.y), absf(w.x)); var a := Vector2(x, z) - w * 1.7 + bok; var b := Vector2(x, z) + w * 1.7 + bok; var y := base_y(x, z)
 	for s in [-1, 1]:
 		for k in range(2, 9):

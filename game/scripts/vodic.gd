@@ -135,7 +135,7 @@ func krok() -> Dictionary:
 	return {}
 ## Deska je dole jen proto, že na ní dítě stojí. Sám hráč na ní musí nechat obrys.
 func jen_stoji(k: String) -> bool:
-	var v := _vec(k) as Deska; return v != null and L.hraci.size() == 1 and not v.p.get("jen_bedna", false) and v.u_mne(L.player, .72, .5) and _veci().any(func(o): return o is Obrys and o.global_position.distance_to(v.global_position) < 9.0) and not _veci().any(func(o): return o is Obrys and o.stopa().distance_to(v.global_position) < .85)
+	var v := _vec(k) as Deska; return v != null and not Game.spoluprace() and not v.p.get("jen_bedna", false) and v.u_mne(L.player, .72, .5) and _veci().any(func(o): return o is Obrys and o.global_position.distance_to(v.global_position) < 9.0) and not _veci().any(func(o): return o is Obrys and o.stopa().distance_to(v.global_position) < .85)
 ## Nepovinný krok už je za hráčem a další je blíž.
 func _minul(k: String, h: Hrac) -> bool:
 	var v := _vec(k); if v == null or h.global_position.x < v.global_position.x + 1.5: return false

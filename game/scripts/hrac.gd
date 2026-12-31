@@ -66,6 +66,8 @@ var falls := 0
 var um: int:
 	get: return Game.stupen(kdo)
 func po(a: Variant, b: Variant, c: Variant) -> Variant: return [a, a, b, c][um + 1]
+## Malé dítě, které hraje s někým starším: obraz na ně nečeká.
+func maly() -> bool: return um < 0 and Game.s_malym()
 var nosic: Hrac = null     # kdo tohoto hráče nese na zádech
 var _kam: Hrac = null      # kamarád, u kterého hráč drží tlačítko
 var _kam_t := 0.0
@@ -91,7 +93,7 @@ func set_color(c: String) -> void:
 
 # --- paleta: barvy se nosí s sebou, vybírají a míchají přímo u postavy
 ## Ve více hráčích unese každý jen jednu základní barvu, míchá se plácnutím.
-func spolu() -> bool: return L.hraci.size() > 1
+func spolu() -> bool: return Game.spoluprace()
 func ma(c: String) -> bool: return c != "" and (int(zas.get(c, 0)) > 0 or not spolu() and Game.Z_CEHO.has(c) and Game.Z_CEHO[c].all(func(q): return int(zas.get(q, 0)) > 0))
 func porci(c: String) -> int:
 	if int(zas.get(c, 0)) > 0 or not Game.Z_CEHO.has(c) or spolu(): return zas.get(c, 0)
@@ -175,7 +177,7 @@ func _paleta(dt: float) -> void:
 			if o < b: b = o; n = KOLO[i]
 		if n != _pal_n: _pal_n = n; _pal_nt = 0.0
 		_pal_nt += d; if pal_c == "" or _pal_nt > .09: pal_c = n      # při puštění dvou šipek najednou výběr neuskočí
-	if pal > .16 and not spolu() and not Game.test: Engine.time_scale = .25
+	if pal > .16 and L.hraci.size() == 1 and not Game.test: Engine.time_scale = .25
 	if not _pal_o:
 		if vst.drzi("paleta"): return
 		if pal_c != "": _potvrd()
@@ -183,7 +185,7 @@ func _paleta(dt: float) -> void:
 		return
 	_pal_t = 0.0 if mir else _pal_t + d
 	if pal_c != "" and v.length() < .3 or vst.ted("stetec") or vst.ted("skok") or vst.ted("pouzit"): _buf = 0.0; _potvrd()
-	elif vst.ted("paleta") or vst.ted("drep") or _pal_t > (4.0 if spolu() else 8.0): _zavri()
+	elif vst.ted("paleta") or vst.ted("drep") or _pal_t > (4.0 if L.hraci.size() > 1 else 8.0): _zavri()
 var _pal_o := false        # paleta zůstala otevřená po krátkém stisku
 var _pal_t := 0.0          # jak dlouho v ní nikdo nic nedělá
 var _pal_v := Vector2.ZERO

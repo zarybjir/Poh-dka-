@@ -262,6 +262,7 @@ static func screen(m: Main) -> void:
 		"skola": _skola(m); return
 		"dotyk": _dotyk(m); return
 		"kamera": _kamera(m); return
+		"dite": _dite(m); return
 		"zachrana": _zachrana(m); return
 		"ikony": Fotograf.ikony(m); return
 		"sceny": Fotograf.sceny(m); return
@@ -299,6 +300,28 @@ static func _zachrana(m: Main) -> void:
 	for q in ["", ".bak"]: c.call(Game.SAVE + q, Game.SAVE + q + ".odloz")
 	Game.test = false; Game.save.kapky = 340; Game.store(); Game.store(); var s := FileAccess.get_file_as_string(Game.SAVE); var w := FileAccess.open(Game.SAVE, FileAccess.WRITE); w.store_string(s.left(s.length() / 2)); w.close(); Game.save.kapky = 0; Game.load_all(); Game.test = true; over.call("z poškozeného postupu zbyde záloha", Game.save.kapky == 340)
 	for q in ["", ".bak"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.SAVE + q)); c.call(Game.SAVE + q + ".odloz", Game.SAVE + q); DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.SAVE + q + ".odloz"))
+	t.quit()
+## Starší hráč a dítě na stupni Nejmenší: obraz jde se starším, dítě přenese bublina, úkoly pro dva nejsou. Zkouší se i pořadí, kdy je dítě první hráč.
+static func _dite(m: Main) -> void:
+	Game.test = true; var t := m.get_tree(); var over := func(n: String, ok: bool) -> void: print("res://dite ", "OK     " if ok else "CHYBA  ", n)
+	var cekej := func(s: float) -> void: await t.create_timer(s, false).timeout
+	var byla := 0
+	for k in 2:
+		Game.hraci = [{"h": "anicka", "d": "kb1"}, {"h": "kubik", "d": "kb2"}]; Game.save.vek = {"anicka": 1 if k == 0 else -1, "kubik": -1 if k == 0 else 1}; m.play("u11")
+		while Hra.L == null or not is_instance_valid(Hra.L) or Hra.L.get_instance_id() == byla or not Hra.L.ready_ or Hra.L.time < 1.5: await t.process_frame
+		var L: Level = Hra.L; byla = L.get_instance_id(); var s: Hrac = L.hraci[k]; var d: Hrac = L.hraci[1 - k]; var n := "dítě je %d. hráč: " % (2 - k); L.talking = false; L.mraz(false)
+		over.call(n + "hlavní je starší", L.player == s and d.maly() and not s.maly())
+		over.call(n + "dveře pro dva nejsou", not L.things.any(func(q): return q is Brana and q.has_meta("spolu")))
+		s.pridej("y"); s.pridej("b"); over.call(n + "starší si barvy namíchá sám", s.ma("g"))
+		d.global_position = L.floor_pos(s.global_position + Vector3(2.0, 0, 0)); await cekej.call(1.2); var c: Vector3 = L.cam.target; d.global_position = L.floor_pos(s.global_position + Vector3(-2.0, 0, 0)); await cekej.call(1.2)
+		over.call(n + "pohyb dítěte obrazem nehne", L.cam.target.distance_to(c) < .1 and not d.dead)
+		s.global_position = L.floor_pos(Vector3(22, 0, 0)) + Vector3.UP * .1; var let := false; var tt := 0.0
+		while tt < 5.0: await t.process_frame; tt += t.root.get_process_delta_time(); let = let or d.dead
+		over.call(n + "obraz šel se starším", Vector2(L.cam.target.x - s.global_position.x, L.cam.target.z - s.global_position.z).length() < 1.5)
+		over.call(n + "dítě přenesla bublina", let and not d.dead and d.global_position.distance_to(s.global_position) < 2.5 and L.zat.is_empty())
+		d.global_position = L.floor_pos(Vector3(48, 0, 0)) + Vector3.UP * .1; await cekej.call(4.0); over.call(n + "vrátí se, i když uteče napřed", not d.dead and d.global_position.distance_to(s.global_position) < 2.5)
+	Game.save.vek = {"anicka": 1, "kubik": 0}; over.call("dva starší spolupracují dál", Game.spoluprace() and not Game.s_malym())
+	Game.save.vek = {"anicka": -1, "kubik": -1}; over.call("dvě malé děti: úkoly pro dva nejsou, obraz drží oba", not Game.spoluprace() and not Game.s_malym())
 	t.quit()
 static func _kamera(m: Main) -> void:
 	Game.test = true; m.play("u11"); var t := m.get_tree()

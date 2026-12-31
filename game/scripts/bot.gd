@@ -192,7 +192,7 @@ func namichej(c: String, zbyva := 2) -> void:
 	if fail != "": return
 	if p().ma(c): await vyber(c); return
 	await until(func(): return p().is_on_floor(), 3.0, "na zemi"); var z: Array = Game.Z_CEHO.get(c, [c])
-	if z.size() == 1 or L.hraci.size() == 1:
+	if z.size() == 1 or not Game.spoluprace():
 		for q in z:
 			if p().ma(q): continue
 			var k := _kal(q); if k == null: return
@@ -236,7 +236,7 @@ func _drz(a: Vec, f: Callable, co: String) -> void:
 		else: await tick()
 ## Dveře, které drží deska: jeden stojí na desce a druhý projde.
 func dvere(x: float, z: float) -> void:
-	if fail != "" or L.hraci.size() < 2: return
+	if fail != "" or not Game.spoluprace(): return
 	var g: Brana = null; for t in L.things: if t is Brana and t.has_meta("spolu") and Vector2(t.global_position.x - x, t.global_position.z - z).length() < 1.0: g = t
 	if g == null: bad("nejsou dveře spolu"); return
 	var a: Vec = g.get_meta("spolu")[0]; var b: Vec = g.get_meta("spolu")[1]; var w: Vector2 = g.get_meta("smer"); var o: Vector2 = Vector2(x, z) - g.get_meta("bok") * .7
@@ -429,7 +429,7 @@ func _dodge() -> void:
 				Input.action_release("skok")
 func _mix(c: String) -> void:
 	if p().ma(c): await vyber(c); return
-	if L.hraci.size() > 1 and Game.Z_CEHO.has(c): await namichej(c); return
+	if Game.spoluprace() and Game.Z_CEHO.has(c): await namichej(c); return
 	var nxt := ""; for q in Game.Z_CEHO.get(c, [c]): if not p().ma(q): nxt = q
 	var k := _kal(nxt); if k == null: return
 	var d := k.global_position - pos(); d.y = 0

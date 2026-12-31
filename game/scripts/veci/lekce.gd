@@ -19,9 +19,9 @@ func tick(dt: float) -> void:
 	if p.has("kroky") and not Game.args.has("bot"):
 		if _pv == null: _pv = Predvadec.new(L, p.kroky); L.add_child(_pv)
 		_pv.hraj()
-func veta() -> String: return p.spolu if p.has("spolu") and L.hraci.size() > 1 else p.veta
+func veta() -> String: return p.spolu if p.has("spolu") and Game.spoluprace() else p.veta
 func rekni() -> void: _rek += 1; _rt = 15.0; L.jiskra_say(veta())
-func akce() -> Array: return p.get("akce_spolu", p.akce) if L.hraci.size() > 1 else p.akce
+func akce() -> Array: return p.get("akce_spolu", p.akce) if Game.spoluprace() else p.akce
 func _splneno() -> void:
 	var byla := bezi or _rek > 0; hotovo = true; bezi = false; L.hud.lekce(null, byla); flag(); if is_instance_valid(_pv): _pv.skonci()
 	if byla: Zvuk.play("spravne", 1.1, -4); for h in L.hraci: if not h.dead: L.burst(h.global_position + Vector3.UP * 1.4, Color(1, .85, .3), 14, "hvezda")

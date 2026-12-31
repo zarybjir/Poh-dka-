@@ -1,7 +1,7 @@
 class_name Bedna
 extends Vec
 ## Bedna 1×1×1 na mřížce. Jde tlačit i táhnout. Obarvená bedna dostane vlastnost barvy: r pruží, b klouže, y svítí, g vyroste, o hřeje a taví led, p se vznáší nad dírou.
-## Ve více hráčích je kamenná bedna těžká a hýbou s ní dva najednou.
+## Ve více hráčích je kamenná bedna těžká a hýbou s ní dva najednou (ne s někým na stupni Nejmenší).
 ## druh: drevo, led (klouže až k překážce), kamen (jen tlačit na dlažbě...stejná jako dřevo, neplave).
 var moving := false
 var home := Vector3.ZERO
@@ -14,7 +14,7 @@ var _tlaci := {}           # kdo se do těžké bedny právě opírá: hráč �
 var _rol: Node3D
 var _dr: Node3D            # tečky na ledu: kam bedna dojede, když se do ní šťouchne
 var _dr_t := 0.0
-func tezka() -> bool: return p.get("druh", "") == "kamen" and L.hraci.size() > 1
+func tezka() -> bool: return p.get("druh", "") == "kamen" and Game.spoluprace()
 func klouze() -> bool: return p.get("druh", "") == "led" or bar == "b"
 func paintable() -> bool: return L.ma_paletu() and p.get("druh", "") != "led" and not moving and not floating
 func painted(q: Hrac) -> void:
