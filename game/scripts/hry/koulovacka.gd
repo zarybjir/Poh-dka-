@@ -42,10 +42,10 @@ func _ukaz(h: Hrac) -> void:
 	if not _ko.has(h): var n := Node3D.new(); h.add_child(n); n.position.y = 1.75; _ko[h] = n; for i in 3: var o := MeshInstance3D.new(); o.mesh = _sm(0); o.scale = Vector3.ONE * .13; o.material_override = Mats.get_mat("snih", true); o.position = Kamera.right() * (i - 1) * .32; n.add_child(o)
 	for i in 3: _ko[h].get_child(i).visible = i < int(_ma.get(h, 0))
 func tick(dt: float) -> void:
-	_leti(dt); if hotovo: return
-	var hr := hraji(); var h_ := on() and not L.talking
-	for e in sn:
+	_leti(dt); for e in sn:
 		var cil: float = 0.0 if e.st == "venku" and not e.von else DOLU; e.y = lerpf(e.y, cil, 1.0 - exp(-dt * 7.0)); e.r.position = e.x + Vector3.UP * e.y
+	if hotovo: return
+	var hr := hraji(); var h_ := on() and not L.talking
 	if hr.is_empty() or not h_: return
 	if not uvod("kou_0"): return
 	for h in hr:
@@ -67,7 +67,7 @@ func _leti(dt: float) -> void:
 		if _p(q): for i in sn.size(): if not pryc and not sn[i].von and sn[i].y > -.8 and g.distance_to(_hlava(i) - Vector3.UP * .25) < .75: _zasah(i); pryc = true
 		for h in L.hraci:
 			if pryc or h == _p(q) or h.dead or g.distance_to(h.global_position + Vector3.UP * .5) > .55: continue
-			pryc = true; h.rig.squash(-.35); h.rig.play("au", .35); L.burst(h.global_position + Vector3.UP * .9, Color.WHITE, 14, "snih"); if not _p(q): h.velocity += Vector3(q.v.x, 0, q.v.z).limit_length(1.0) * 3.5; h._busy = maxf(h._busy, .2); h.ztrata(2)
+			pryc = true; h.rig.squash(-.35); h.rig.play("au", .35); L.burst(h.global_position + Vector3.UP * .9, Color.WHITE, 14, "snih"); if not _p(q): h.velocity += Vector3(q.v.x, 0, q.v.z).limit_length(1.0) * 3.5; h._busy = maxf(h._busy, .2); if h.um >= 2 and h.inv <= 0.0 and not h.frozen and not hotovo: h.inv = 1.4; h.ztrata(2)
 		if pryc: L.burst(g, Color.WHITE, 8, "snih"); Zvuk.play("dopad", 1.5, -4, g); q.n.queue_free(); koule.erase(q)
 func _zasah(i: int) -> void:
 	var e: Dictionary = sn[i]; e.hp -= 1; e.r.play("au", .4); e.r.squash(-.4); Zvuk.play("spravne", 1.2); L.burst(_hlava(i), Color.WHITE, 18, "snih"); if e.hp > 0: e.t = minf(e.t, .5); return

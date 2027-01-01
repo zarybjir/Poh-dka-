@@ -62,7 +62,7 @@ func tick(dt: float) -> void:
 		return
 	if not _zname: _kr.visible = false; return
 	for h in hr: if not _hot.has(h) and _u(h): _hot[h] = true; Zvuk.play("spravne", 1.2 + .1 * _hot.size()); L.burst(h.global_position + Vector3.UP, Hra.c(volana()), 14, "hvezda"); h.rig.play("jasa", .5); h.rig.squash(.25)
-	if hr.all(func(h): return _hot.has(h) or h.um < 0 and hr.size() > 1): _kolo_ok(); return
+	if hr.all(func(h): return _hot.has(h) or h.um < 0 and hr.any(func(q): return q.um >= 0)): _kolo_ok(); return
 	if michat(): _kr.visible = false; return
 	_cas -= dt; var k := clampf(_cas / _max, 0.0, 1.0); _kr.visible = true; _kr.material_override = Fx.glow_mat(Hra.c(volana()), 1.1, false); _kr.scale = Vector3(1, .35, 1) * maxf(.05, k * 4.6)
 	if _cas < 2.0 and fmod(_cas, .5) < dt: Zvuk.play("menu_pohyb", 1.6 - _cas * .2, -3)

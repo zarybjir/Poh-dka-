@@ -43,7 +43,7 @@ func tick(dt: float) -> void:
 	if not _zivy: _zivy = true; m.visible = true; m.scale = Vector3(1.3, .1, 1.3); create_tween().tween_property(m, "scale", Vector3.ONE, .7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); Zvuk.play("pist"); L.burst(loko.global_position + Vector3.UP, Color(1, 1, 1), 20, "prach")
 	if hotovo: return
 	if not bezi:
-		var zivi := L.vedouci().filter(func(h): return not h.dead); _cek = _cek + dt if zivi.size() > 0 and zivi.all(func(h): return na(h) and h.is_on_floor()) else 0.0
+		var zivi := L.vedouci().filter(func(h): return not h.dead); _cek = _cek + dt if zivi.size() > 0 and zivi.all(func(h): return na(h) and (h.nosic != null or h.is_on_floor())) else 0.0
 		if _cek > .35 and not L.talking: _start()
 		return
 	if L.talking or not L.hraci.any(func(h): return not h.dead): return
@@ -92,7 +92,7 @@ func respawn() -> void:
 	if not bezi: return
 	bezi = false; v = 0.0; mez = 9.0; _cek = 0.0; _um = 0.0; _steny(false); L.zoom = 0.0; global_position.x = _x0; Zvuk.music(Game.WORLDS[L.world])
 	if is_instance_valid(gumak): gumak.queue_free()
-	for k in _kol: k.visible = true
+	for k in _kol: if not k.visible: k.visible = true; L.malba.obnov(k.global_position, 3.4)
 	ceka = 0.0; _dal = false
 	for e in _vet: e[3] = false; e[4] = []; e[5] = false; e[0].rotation.y = 0.0 if Game.diff == 0 else 1.25
 func _start() -> void:

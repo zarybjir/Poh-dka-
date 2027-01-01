@@ -98,7 +98,7 @@ func pull(ax: Vector3i, q: Hrac) -> bool:
 	if not _unesou(ax, q): return false
 	_go(global_position + Vector3(ax), .34); _drag(q, Vector3(ax)); _druhy(q, Vector3(ax)); return true
 ## S těžkou bednou jdou oba.
-func _druhy(q: Hrac, d: Vector3) -> void: if tezka(): for h in _tlaci: if h != q and is_instance_valid(h): _drag(h, d)
+func _druhy(q: Hrac, d: Vector3) -> void: if tezka(): for h in _tlaci: if h != q and is_instance_valid(h) and _tlaci[h][1] == Vector3i(d) and L.time - _tlaci[h][0] < .3: _drag(h, d)
 func _drag(q: Hrac, d: Vector3) -> void:
 	q._busy = maxf(q._busy, .0); var a := q.global_position; var tw := q.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS); tw.tween_method(func(k: float): if not q.dead: q.global_position = Vector3(a.x + d.x * k, q.global_position.y, a.z + d.z * k), 0.0, 1.0, .3)
 func _go(g: Vector3, dur: float) -> void:

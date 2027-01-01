@@ -12,29 +12,31 @@ var _u := 0.0
 var _nt := 0.0
 var _ni := 0
 var _kolo := 0
+var _ucast := []           # kdo hraje tohle kolo: kdo přijde později, kolo nekazí
+var _bez_hudby := false
 func setup() -> void:
 	enabled = false
 	for i in int(p.get("mysi", 3)): var r := Rig.new("mysak"); add_child(r); Mats.pruhledna(r); r.scale = Vector3.ONE * 1.25; mysi.append({"r": r, "q": Vector3.ZERO, "ma": false, "ven": false, "ceka": 0.0, "i": i}); r.position = Vector3(cos(i * 2.1) * 2.2, 0, sin(i * 2.1) * 2.2); mysi[i].q = r.position
-	L.herci["mysak"] = mysi[0].r
 func _kol() -> int: return mini(mysi.size(), Hra.diff(2, 3, 3))
 func _disk(i: int, n: int) -> void:
 	var q := Node3D.new(); add_child(q); var c := CylinderMesh.new(); c.top_radius = .74; c.bottom_radius = .80; c.height = .12; c.radial_segments = 28; var o := MeshInstance3D.new(); o.mesh = c; o.material_override = Mats.get_mat("latka", true); Mats.tint(o, Color(BARVY[i % 6])); o.position.y = .06; q.add_child(o)
 	c = CylinderMesh.new(); c.top_radius = .48; c.bottom_radius = .48; c.height = .13; c.radial_segments = 24; o = MeshInstance3D.new(); o.mesh = c; o.material_override = Mats.get_mat("latka", true); Mats.tint(o, Color("fff3da")); o.position.y = .065; q.add_child(o); ds.append({"n": q, "kdo": null, "u": i * TAU / n})
 func _zacni() -> void:
 	for d in ds: d.n.queue_free()
-	ds.clear(); var n := hraji().size() + mysi.filter(func(e): return not e.ven).size() - 1
+	ds.clear(); _ucast = hraji(); var n := _ucast.size() + mysi.filter(func(e): return not e.ven).size() - 1
 	for i in n: _disk(i, n)
 	for e in mysi: e.ma = false
-	_st = "hraje"; _t = randf_range(3.2, 5.5) + (.8 if _kolo == 0 else 0.0); _nt = 0.0; Zvuk.music("ticho")
+	_st = "hraje"; _t = randf_range(3.2, 5.5) + (.8 if _kolo == 0 else 0.0); _nt = 0.0; Zvuk.music("ticho"); _bez_hudby = true
 func _mist(d: Dictionary) -> Vector3: return Vector3(cos(d.u + _u), 0, sin(d.u + _u)) * float(p.r)
 func tick(dt: float) -> void:
 	for e in mysi: var r: Rig = e.r; r.position = e.q
 	if hotovo: return
 	var hr := hraji()
 	if hr.is_empty() or L.talking or not on():
-		if _st == "hraje": _st = "nic"; Zvuk.music(Game.WORLDS[L.world])
+		if _st != "konec": _st = "nic"
+		if _bez_hudby: _bez_hudby = false; Zvuk.music(Game.WORLDS[L.world])
 		return
-	if not _rek: _rek = true; L.talk(["skat_1", "skat_0"], mysi[0].r); rec = "skat_0"; L.rada("skat_0", id); return
+	if not _rek: _rek = true; L.herci["mysak"] = mysi[0].r; L.talk(["skat_1", "skat_0"], mysi[0].r); rec = "skat_0"; L.rada("skat_0", id); return
 	match _st:
 		"nic": _zacni()
 		"hraje":
@@ -48,7 +50,7 @@ func tick(dt: float) -> void:
 				for e in mysi: e.ceka = float(Hra.diff(1.1, .6, .3)) + e.i * .15
 		"stop":
 			_t += dt
-			for h in hr: if not ds.any(func(d): return d.kdo == h): for d in ds: if d.kdo == null and _u_d(h.global_position - global_position, d) < .85 and h.is_on_floor(): _obsad(d, h); h.rig.squash(.3); break
+			for h in hr.filter(func(q): return q in _ucast): if not ds.any(func(d): return d.kdo == h): for d in ds: if d.kdo == null and _u_d(h.global_position - global_position, d) < .85 and h.is_on_floor(): _obsad(d, h); h.rig.squash(.3); break
 			for e in mysi:
 				if e.ven or e.ma: continue
 				e.ceka -= dt; if e.ceka > 0.0: continue
@@ -59,7 +61,7 @@ func _u_d(q: Vector3, d: Dictionary) -> float: var m_ := _mist(d); return Vector
 func _obsad(d: Dictionary, k: Object) -> void: d.kdo = k; Zvuk.play("spravne", 1.3, -4); L.burst(d.n.global_position + Vector3.UP * .4, Color(1, .9, .5), 10, "hvezda"); var w := create_tween(); w.tween_property(d.n, "scale", Vector3(1.2, .7, 1.2), .08); w.tween_property(d.n, "scale", Vector3.ONE, .2)
 func _bez(e: Dictionary, g: Vector3, v: float, dt: float) -> void: var d: Vector3 = g - e.q; d.y = 0; e.r.speed = clampf(d.length() * 3.0, 0.0, 1.0); if d.length() > .05: e.q += d.normalized() * minf(d.length(), v * dt); e.r.rotation.y = lerp_angle(e.r.rotation.y, atan2(d.x, d.z), .2)
 func _konec_kola(hr: Array) -> void:
-	var bez := hr.filter(func(h): return not ds.any(func(d): return d.kdo == h) and h.um >= 0)
+	var bez := hr.filter(func(h): return h in _ucast and not ds.any(func(d): return d.kdo == h) and h.um >= 0)
 	if bez.is_empty():
 		var v := mysi.filter(func(e): return not e.ven and not e.ma)
 		if not v.is_empty(): var e: Dictionary = v[0]; e.ven = true; e.r.play("au", .4); e.r.speed = 0.0; var kam := Vector3(-1.4 + e.i * 1.4, 0, -float(p.r) - 1.0); var a: Vector3 = e.q; create_tween().tween_method(func(k: float): e.q = a.lerp(kam, k) + Vector3.UP * sin(k * PI) * 1.2, 0.0, 1.0, .7); e.r.pose = "jasa"; e.r.rotation.y = -.785

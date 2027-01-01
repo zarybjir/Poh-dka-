@@ -43,7 +43,7 @@ func _kamen(x: float, z: float) -> void: dej(Kulisa, x, z, {"model": "skala_snih
 func _process(dt: float) -> void:
 	super(dt)
 	if not _oc and player and u(Vector3(-1.5, 0, .5), 2.2) and ticho(): _oc = true; _ocas()
-	if not _sk and player and u(Vector3(36, 0, .5), 1.5) and not talking: _sk = true; Pribeh.prepis(self, Vector3(44, .5, 0), Vector3(39.5, 0, -1.6), "sk42_1", "sk42_2", _vanice, ["sk42_3", "sk42_4"])
+	if not _sk and player and v_pruhu(34.8, 38.5, -4.5, 4.5) and not talking: _sk = true; Pribeh.prepis(self, Vector3(44, .5, 0), Vector3(39.5, 0, -1.6), "sk42_1", "sk42_2", _vanice, ["sk42_3", "sk42_4"])
 func _ocas() -> void: hud.pas("ve_0", Zvuk.say("ve_0")); await get_tree().create_timer(dl(1.0), false).timeout; jiskra_pak("ve_1")
 func _vanice() -> void:
 	set_flag("vanice", true); Zvuk.play("lavina", 1.3); cam.shake = .5; create_tween().tween_property(_slunce, "light_energy", _slunce.light_energy * .45, dl(1.6)); var e := _env.environment; create_tween().tween_property(e, "fog_density", maxf(e.fog_density, .004) * 1.8, dl(1.6))

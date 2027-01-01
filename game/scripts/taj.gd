@@ -100,9 +100,11 @@ static func moda(L: Level) -> void:
 	for i in 6:
 		k.shuffle(); for j in L.hraci.size(): L.hraci[j].rig.hat(k[j]); L.hraci[j].rig.squash(.25); L.burst(L.hraci[j].global_position + Vector3.UP * 1.3, Color.from_hsv(randf(), .6, 1), 8, "hvezda")
 		Zvuk.play("kapka", 1.0 + i * .12); if L.rychle(): break
-		await L.get_tree().create_timer(.3 if i < 5 else 14.0, false).timeout
+		await L.get_tree().create_timer(.3, false).timeout
 		if i == 0: _dar(L, "moda", L.player.global_position)
-	for h in L.hraci: if is_instance_valid(h): h.rig.hat(Game.cepice(h.kdo))
+	var zpet := func() -> void: for h in L.hraci: if is_instance_valid(h): h.rig.hat(Game.cepice(h.kdo))
+	if L.rychle(): zpet.call()
+	else: L.create_tween().tween_callback(zpet).set_delay(14.0)      # slovo na to nečeká, hned jde zkoušet další písmeno
 	if L.rychle(): _dar(L, "moda", L.player.global_position)
 ## LÁVA → KÁVA: dvacet sekund se běhá rychleji.
 static func kava(L: Level) -> void:
@@ -113,8 +115,8 @@ static func kava(L: Level) -> void:
 static func hlava(L: Level) -> void:
 	L.jiskra_say("taj_hlava"); Zvuk.play("oblacek", .8); _dar(L, "hlava", L.player.global_position)
 	for h in L.hraci: h.rig.m.create_tween().tween_property(h.rig, "hlava_x", 1.75, L.dl(.6)).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	await L.get_tree().create_timer(L.dl(16.0), false).timeout
-	for h in L.hraci: if is_instance_valid(h): h.rig.m.create_tween().tween_property(h.rig, "hlava_x", 1.0, .4).set_trans(Tween.TRANS_BACK)
+	L.create_tween().tween_callback(func(): for h in L.hraci: if is_instance_valid(h): h.rig.m.create_tween().tween_property(h.rig, "hlava_x", 1.0, .4).set_trans(Tween.TRANS_BACK)).set_delay(L.dl(16.0))
+	await L.get_tree().create_timer(L.dl(1.0), false).timeout
 ## LÁVA → SLÁVA: ohňostroj.
 static func slava(L: Level) -> void:
 	var s := L.player.global_position; L.scena(s + Vector3.UP * 1.5); L.zoom = 27.0; for h in L.hraci: h.rig.set_meta("poza", "jasa")

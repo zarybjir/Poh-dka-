@@ -63,7 +63,7 @@ func _kolo(h: Hrac, k: float) -> void:
 		var n := h.porci(c); for j in n: var e := q + Vector2((j - (n - 1) * .5) * 20.0, r - 4); draw_circle(e, 8.5, Ui.INK); draw_circle(e, 6.0, Color(1, .97, .88))
 	_st[h] = o
 	if k > .6:      # co s otevřenou paletou dělat
-		var tx := "ťuknout na barvu" if Game.mobil and h.vst.d in ["vse", "dotyk"] and not Game.pad else ("vybrat páčkou" if h.vst.d.begins_with("joy") or h.vst.d == "vse" and Game.pad else "vybrat šipkami"); var f := Ui.font(); var w := f.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+		var tx := "ťuknout na barvu" if Game.mobil and h.vst.d in ["vse", "dotyk"] and not Game.pad else ("vybrat páčkou" if h.vst.d.begins_with("joy") or h.vst.d == "vse" and Game.pad else "vybrat klávesami WASD" if h.vst.d == "kb1" else "vybrat šipkami"); var f := Ui.font(); var w := f.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
 		draw_string_outline(f, o + Vector2(-w * .5, R + 112), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 14, Color(.16, .09, .18, .9)); draw_string(f, o + Vector2(-w * .5, R + 112), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(1, .97, .88))
 	var c: String = h.pal_c if h.pal_c != "" else h.color
 	if c != "" and Game.Z_CEHO.has(c) and not h.ma(c):       # chybějící složka

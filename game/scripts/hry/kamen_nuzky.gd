@@ -40,7 +40,10 @@ func setup() -> void:
 		_st[i] = q; o.visible = false
 	for i in _cil(): var h := model("tvar_hvezda", true, _pl); h.scale = Vector3.ONE * .55; h.position = Vector3((i - (_cil() - 1) * .5) * .7, 2.95, 0); Mats.tint(h, Color(.45, .42, .50)); _hv.append(h)
 	_nove()
-func _cil() -> int: return int(p.get("kol", Hra.diff(2, 3, 3)))
+var _cile := 0            # podle obtížnosti na začátku stránky, tolik je i hvězd
+func _cil() -> int:
+	if _cile == 0: _cile = int(p.get("kol", Hra.diff(2, 3, 3)))
+	return _cile
 func _posledni() -> bool: return _vyhry == _cil() - 1
 func _nove() -> void: var a := [0, 1, 2]; a.erase(_min); _ma = a[randi() % a.size()]; _min = _ma; _pr = 0.0
 func tick(dt: float) -> void:

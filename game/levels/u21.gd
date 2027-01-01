@@ -43,7 +43,7 @@ func began() -> void:
 func _process(dt: float) -> void:
 	super(dt); _kv -= dt
 	if _kv <= 0.0 and not get_flag("ticho") and not _sk and sbor and near_x(24.0): _kv = randf_range(.35, .8); Hlas.ozvi(sbor.pick_random(), "kvak", self, randf_range(.9, 1.3))
-	if not _sk and player and u(Vector3(5.6, 0, 0), 1.7) and not talking: _sk = true; _ticho()
+	if not _sk and player and v_pruhu(4.2, 8.0, -4.0, 4.0) and not talking: _sk = true; _ticho()
 func near_x(d: float) -> bool: return player != null and absf(player.global_position.x - 12.0) < d
 ## Žabky zpívají. Vypravěč napíše, že žádný hlas nemají, a tak jim vypadne do vody a ony tiše odskáčou. Teprve nad prázdnou tůní spokojeně řekne, že tu bylo ticho,
 ## a tuhle větu mu Kaňkal škrtne a spustí déšť žab (DestZab). Žáby v tůni zůstanou, jenže i ony jsou němé, a tak se děti vydají za hlasy.

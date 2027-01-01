@@ -19,11 +19,13 @@ func act(_dt: float) -> void:
 		"cekej", "hazej":
 			turn(to_pl())
 			if faze() > 0 and _leti(): t = 0; return      # dokud se hraje o bublinu, nikam se neponoří
+			if faze() == 0 and _k >= Hra.diff(2, 3, 3):      # počká, jestli se mu poslední bublina nevrátí
+				if t > .3 and not _leti() or t > 4.0: _k = 0; go("ponor")
+				return
 			if faze() > 0 and _k >= 2 and t > .3: _k = 0; go("ponor"); return
 			if t > (.35 if _k == 0 else Hra.diff(1.25, 1.0, .75)):      # po vynoření hází skoro hned
 				t = 0; _k += 1; rig.play("hod", .5); var s := Strela.new(); s.L = L; L.add_child(s); var o := global_position + Vector3.UP * .9 + face * .8; var v := pl().global_position + Vector3.UP * .55 - o; _bub = s; s.vraci = faze(); s.fly(o, v.normalized() * Hra.diff(3.8, 4.8, 5.8), self); Zvuk.play("plivnuti", .8)
 				if faze() == 2: _voda()
-				if faze() == 0 and _k >= Hra.diff(2, 3, 3): _k = 0; go("ponor")
 		"ponor":
 			if t < .6: rig.position.y = -2.4 * smoothstep(0, .6, t)
 			if t >= .8:

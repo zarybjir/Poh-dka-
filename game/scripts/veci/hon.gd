@@ -52,7 +52,7 @@ func spust() -> void:
 func tick(dt: float) -> void:
 	if hotovo or not on(): return
 	if not bezi:
-		var o: Array = p.start; for h in L.hraci: if not h.dead and Vector2(h.global_position.x - o[0], h.global_position.z - o[1]).length() < o[2] and h.is_on_floor(): spust(); break
+		var o: Array = p.start; for h in L.hraci: if not h.dead and Vector2(h.global_position.x - o[0], h.global_position.z - o[1]).length() < o[2] and h.is_on_floor() or not h.dead and p.has("cara") and h.global_position.x > o[0] and h.global_position.x < o[0] + 4.0 and absf(h.global_position.z - o[1]) < 4.5 and h.is_on_floor(): spust(); break
 		return
 	if L.talking: return
 	var zadni := 1e9; for h in L.hraci: if not h.dead: zadni = minf(zadni, kde(h.global_position))

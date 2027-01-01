@@ -8,11 +8,12 @@ var sim := {}
 var _ted := {}
 var _pred := {}
 func _init(dev := "vse") -> void: d = dev
-static func stisk(dev: String, a: String) -> bool:
+## spoust = počítají se i spouště, jen v nabídkách ne.
+static func stisk(dev: String, a: String, spoust := true) -> bool:
 	if dev == "dotyk": return Dotyk.drzene.get(a, false)
 	if dev.begins_with("joy"):
 		var j := int(dev.trim_prefix("joy")); for q in B.get(a, []): if Input.is_joy_button_pressed(j, Game.fyz(j, q)): return true
-		return a == "stetec" and Input.get_joy_axis(j, JOY_AXIS_TRIGGER_RIGHT) > .5 or a == "drep" and Input.get_joy_axis(j, JOY_AXIS_TRIGGER_LEFT) > .5
+		return spoust and (a == "stetec" and Input.get_joy_axis(j, JOY_AXIS_TRIGGER_RIGHT) > .5 or a == "drep" and Input.get_joy_axis(j, JOY_AXIS_TRIGGER_LEFT) > .5)
 	for q in (K1 if dev == "kb1" else K2).get(a, []): if Input.is_physical_key_pressed(q): return true
 	return false
 static func smer(dev: String) -> Vector2:
@@ -56,8 +57,12 @@ func pohled() -> Vector2:
 	if d == "vse": return Input.get_vector("pohled_l", "pohled_p", "pohled_d", "pohled_n", 0.0)
 	if not d.begins_with("joy"): return Vector2.ZERO
 	var j := int(d.trim_prefix("joy")); return Vector2(Input.get_joy_axis(j, JOY_AXIS_RIGHT_X), -Input.get_joy_axis(j, JOY_AXIS_RIGHT_Y)).limit_length(1.0)
+## Co je na klávese natištěné: na české klávesnici leží = a - jinde než na anglické.
+static func znak(k: int) -> String:
+	var z := int(DisplayServer.keyboard_get_label_from_physical(k)) if DisplayServer.get_name() != "headless" else k; if z <= 32 or z > 0x2ff: z = k
+	return "–" if z == KEY_MINUS else String.chr(z)
 func popisek(a: String) -> String:
 	if d == "vse" or d == "dotyk": return Dotyk.SLOVA.get(a, a) if d == "dotyk" else Game.key(a)
 	if d == "kb1": return {"skok": "Mezerník", "drep": "Ctrl", "stetec": "F", "pouzit": "E", "paleta": "Q"}.get(a, a)
-	if d == "kb2": return {"skok": "Enter", "drep": "–", "stetec": ".", "pouzit": ",", "paleta": "/"}.get(a, a)
+	if d == "kb2": return "Enter" if a == "skok" else znak(K2[a][0]) if K2.has(a) else a
 	return Game.pismeno(a, int(d.trim_prefix("joy")))

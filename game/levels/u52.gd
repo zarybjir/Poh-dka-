@@ -49,7 +49,7 @@ func began() -> void:
 	for i in 2: Zar.nalad(self, i, {"mlhy": Color(.36, .25, .56), "nahore": Color(.03, .03, .16), "dole": Color(.40, .26, .62) if i else Color(.92, .52, .52), "mrak": Color(.20, .14, .42) if i else Color(.62, .34, .56), "druh": 4.0})
 func _process(dt: float) -> void:
 	super(dt)
-	if not _s1 and player and u(Vector3(165.5, 16, 0), 1.8) and not talking: _s1 = true; _tecka()
+	if not _s1 and player and v_pruhu(163.7, 174.0, -5.0, 5.0, 16.0) and not talking: _s1 = true; _tecka()
 func _tecka() -> void:
 	scena(Vector3(167, 16.6, 0)); zoom = 22.0; var k := objev("kankal", 168.2, -1.0, VOID, "kankal"); k.pose = "sedi"; await cekej(.5); await rekni("s52_1"); k.pose = "stoj"; await rekni("s52_2"); await _podpisy(); await cekej(.3); zmiz(k); herci.erase("kankal"); konec_sceny(); noc(true); pridej(Vzkaz, 168.2, -1.0, {"stripek": "u52", "r": 2.4})
 ## Zvrat: na první stránce jsou podpisy. Děti poznají vlastní písmo.

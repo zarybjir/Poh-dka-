@@ -57,6 +57,6 @@ static func radek() -> String:
 ## Engine se po konci hry občas zasekne při čekání na pracovní vlákno a na Androidu při úklidu padá. Postup se ukládá předem, proces proto skončí rovnou.
 static func pojistka() -> void:
 	match OS.get_name():
-		"Linux": OS.create_process("/bin/sh", ["-c", "sleep 5; kill -9 %d 2>/dev/null" % OS.get_process_id()])
+		"Linux": OS.create_process("/bin/sh", ["-c", "exec 9>&-; sleep 5; kill -9 %d 2>/dev/null" % OS.get_process_id()])
 		"Windows": OS.create_process("cmd.exe", ["/c", "ping -n 6 127.0.0.1 >nul & taskkill /F /FI \"PID eq %d\" /FI \"IMAGENAME eq %s\"" % [OS.get_process_id(), OS.get_executable_path().get_file()]])
 		"Android": OS.kill(OS.get_process_id())

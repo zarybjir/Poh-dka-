@@ -44,19 +44,20 @@ func main() -> void:
 	await get_tree().process_frame; Ui.focus_first(h)
 func _go(has: bool) -> void:
 	if not await Vyber.otevri(_ui): main(); return
+	while Main.I._bezi: await get_tree().process_frame      # papír po startu ještě odjíždí
 	Main.I.book(_world() if has else 0)
 func _world() -> int:
 	for i in Game.ORDER.size(): if not Game.save.hotovo.has(Game.ORDER[i]): return i / 3
 	return 0
 func _ask_new() -> void:
 	var p := PanelContainer.new(); var v := Ui.vbox(20); p.add_child(v); v.add_child(Ui.label("Uložený postup se smaže.", 48)); var n := Ui.button("Ponechat postup", main); v.add_child(n)
-	v.add_child(Ui.button("Smazat a začít znovu", func(): Game.save.hotovo = {}; Game.save.pismena = {}; Game.save.kapky = 0; Game.save.uvod = false; Game.save.zaver = false; Game.save.cepice = ""; Game.save.cepice2 = {}; Game.save.stranky = []; Game.save.stripky = []; Game.save.preklepy = []; Game.save.volni = []; Game.save.bonusy = []; Game.save.zapnuto = []; Game.save.honicka = 0; Game.save.studny = []; Game.save.unos = []; Game.save.tajna = {}; Game.save.mapa = {}; Game.store(); _go(false))); _swap(p)
+	v.add_child(Ui.button("Smazat a začít znovu", func(): Game.save.hotovo = {}; Game.save.pismena = {}; Game.save.kapky = 0; Game.save.uvod = false; Game.save.zaver = false; Game.save.cepice = ""; Game.save.cepice2 = {}; Game.save.stranky = []; Game.save.stripky = []; Game.save.preklepy = []; Game.save.volni = []; Game.save.bonusy = []; Game.save.zapnuto = []; Game.save.honicka = 0; Game.save.studny = []; Game.save.lito = {}; if FileAccess.file_exists(Dokreslovani.soubor()): DirAccess.remove_absolute(ProjectSettings.globalize_path(Dokreslovani.soubor())); Game.save.unos = []; Game.save.tajna = {}; Game.save.mapa = {}; Game.store(); _go(false))); _swap(p)
 func _credits() -> void:
 	var p := PanelContainer.new(); var v := Ui.vbox(16); p.add_child(v); var s := ScrollContainer.new(); s.set_meta("rolovat", true); _scr = s; s.custom_minimum_size = Vector2(1300, 800); v.add_child(s); var l := Ui.label(FileAccess.get_file_as_string("res://credits.txt"), 28, Ui.INK, Ui.font("baloo-2", 600)); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(1260, 0); s.add_child(l)
 	var b := Ui.button("Zpět", main); v.add_child(b); _swap(p); while is_instance_valid(s) and s.is_inside_tree(): s.scroll_vertical += int(Input.get_axis("nahoru", "dolu") * 24); await get_tree().process_frame
 func _swap(c: Control) -> void:
 	for q in _root.get_children(): q.queue_free()
-	Ui.fade(_root, .25); Ui.center(_root, c); await get_tree().process_frame; if is_instance_valid(c) and not get_viewport().gui_get_focus_owner(): Ui.focus_first(c)
+	Ui.fade(_root, .25); Ui.center(_root, c); await get_tree().process_frame; if is_instance_valid(c): Ui.focus_first(c)
 func _process(dt: float) -> void:
 	if is_instance_valid(_scr): _scr.scroll_vertical += int(Input.get_axis("nahoru", "dolu") * 1100.0 * dt)
 	_vt -= dt
@@ -66,4 +67,4 @@ func _process(dt: float) -> void:
 	if _klid > 2.0 and Aktualizace.pripravena(): _klid = -99.0; _okno()
 	if lg: for c in lg.get_children(): c.position.y = sin(_t * 1.6 + c.get_meta("i") * .5) * 9.0
 	cam.target = Vector3(2.4 + sin(_t * .16) * .8, 2.7, .1 + cos(_t * .13) * .5)
-	if Input.is_action_just_pressed("ui_cancel") and lg == null and _ui.get_children().all(func(q): return not q is Vyber): main()
+	if Input.is_action_just_pressed("ui_cancel") and lg == null and _ui.get_children().all(func(q): return not q is Vyber) and not get_children().any(func(q): return q is CanvasLayer and q != _ui): main()

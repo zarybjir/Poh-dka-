@@ -40,7 +40,7 @@ func tick(dt: float) -> void:
 		var s := Vector3.ZERO; for h in L.hraci: s += h.global_position / L.hraci.size()
 		L.cam.focus = s.lerp(global_position + Vector3.UP * 1.5, .42)
 		_pis -= dt
-		if _pis <= 0.0: _pis = Hra.diff(4.5, 2.6, 1.7); _pada()
+		if _pis <= 0.0 and ruce.any(func(r): return not r.dead): _pis = Hra.diff(4.5, 2.6, 1.7); _pada()
 ## Z nebe spadne písmeno a po dopadu se rozbije.
 func _pada() -> void:
 	var h: Hrac = L.hraci[randi() % L.hraci.size()]; var v: Vector3 = h.global_position + Vector3(randf_range(-2.4, 2.4), 0, randf_range(-2.4, 2.4)) * Hra.diff(1.3, .9, .5) - c; v.y = 0; var g: Vector3 = c + v.limit_length(ar - 1.0); var mk := Strela.mark(L, g, .8, Color(.35, .15, .5)); L.add_child(mk); mk.global_position = g + Vector3.UP * .05; var q := Mats.model("pismeno_" + "KONEC"[randi() % 5], true); q.scale = Vector3.ONE * 1.7; Mats.tint(q, Color("4a3b86")); L.add_child(q); q.global_position = g + Vector3.UP * 11.0; q.rotation.y = -.785

@@ -51,10 +51,11 @@ func navod() -> void:
 func turn(d: int) -> void:
 	if _busy or w + d < 0 or w + d > 4: return
 	_busy = true; w += d; Zvuk.play("stranka"); var fl := ColorRect.new(); fl.color = Color(.97, .92, .80); fl.size = Vector2(840, 1000); fl.position = Vector2(880 if d > 0 else 40, 50); fl.pivot_offset = Vector2(0 if d > 0 else 840, 0); _bk.add_child(fl); fl.scale.x = 0.0 if d < 0 else 1.0
-	var t := create_tween(); fl.scale.x = 1; fl.modulate.a = 0; t.tween_property(fl, "modulate:a", 1.0, .12); t.tween_property(fl, "scale:x", -1.0, .42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT); await t.finished; page(); _busy = false
+	var t := create_tween(); fl.scale.x = 1; fl.modulate.a = 0; t.tween_property(fl, "modulate:a", 1.0, .12); t.tween_property(fl, "scale:x", -1.0, .42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT); await t.finished; _busy = false; if _mode == "strana": page()      # mezitím mohl někdo otevřít šatnu nebo krámek
 func _input(e: InputEvent) -> void:
 	if _mode != "strana" or _busy: 
-		if _mode in ["satna", "album"] and e.is_action_pressed("ui_cancel"): Zvuk.play("menu_zpet"); page()
+		if _mode == "z_alba" and e.is_action_pressed("ui_cancel"): Zvuk.play("menu_zpet"); album(); get_viewport().set_input_as_handled()
+		elif _mode in ["satna", "album"] and e.is_action_pressed("ui_cancel"): Zvuk.play("menu_zpet"); page()
 		return
 	var f := get_viewport().gui_get_focus_owner()
 	if f and f.get_parent() == _bk:
@@ -189,7 +190,7 @@ func _kup(q: Array) -> void:
 	kramek()
 ## Střípky: dětské kresby, které vyprávějí, co bylo v knize před Vypravěčem. Vybraná se zvětší a přečte.
 func stripky() -> void:
-	_clear(); _mode = "album"; Zvuk.play("stranka"); var n: int = Game.save.stripky.size(); _lab("Střípky příběhu", Rect2(80, 66, 760, 90), 66, Ui.title(), Color(.55, .16, .14)); _lab("%d z 15" % (15 if Game.args.has("vse") else n), Rect2(80, 946, 760, 60), 40)
+	_clear(); _mode = "z_alba"; Zvuk.play("stranka"); var n: int = Game.save.stripky.size(); _lab("Střípky příběhu", Rect2(80, 66, 760, 90), 66, Ui.title(), Color(.55, .16, .14)); _lab("%d z 15" % (15 if Game.args.has("vse") else n), Rect2(80, 946, 760, 60), 40)
 	var vel := Control.new(); vel.position = Vector2(930, 150); _bk.add_child(vel); var tx := Ui.label("", 40, Ui.INK, Ui.font("baloo-2", 600)); tx.position = Vector2(930, 690); tx.size = Vector2(730, 230); tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; tx.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _bk.add_child(tx); var prvni: Button = null
 	for i in Game.ORDER.size():
 		var id: String = Game.ORDER[i]; var mam: bool = Game.save.stripky.has(id) or Game.args.has("vse"); var b := Button.new(); b.position = Vector2(86 + (i % 3) * 256, 164 + (i / 3) * 156); b.size = Vector2(240, 150); b.disabled = not mam
@@ -208,7 +209,7 @@ func stripky() -> void:
 	elif is_instance_valid(zp): zp.grab_focus()
 ## Slova: vlevo dětský pokoj, kde přibývá všechno, co se složilo ze zlatých slabik, vpravo slova vyrobená překlepem.
 func slova() -> void:
-	_clear(); _mode = "album"; Zvuk.play("stranka"); var vse: bool = Game.args.has("vse"); _lab("Dětský pokoj", Rect2(80, 66, 760, 90), 66, Ui.title(), Color(.55, .16, .14)); _lab("Hravá slova", Rect2(910, 66, 770, 90), 66, Ui.title(), Color(.55, .16, .14))
+	_clear(); _mode = "z_alba"; Zvuk.play("stranka"); var vse: bool = Game.args.has("vse"); _lab("Dětský pokoj", Rect2(80, 66, 760, 90), 66, Ui.title(), Color(.55, .16, .14)); _lab("Hravá slova", Rect2(910, 66, 770, 90), 66, Ui.title(), Color(.55, .16, .14))
 	var pk := Zlata.pokoj(770.0, vse); pk.position = Vector2(76, 164); _bk.add_child(pk); var tx := _lab("Zlaté slabiky z každé úrovně složí jedno slovo. Co znamená, to se objeví tady.", Rect2(96, 762, 730, 170), 34, Ui.font("baloo-2", 600)); var prvni: Button = null; var by := {}
 	for q in pk.get_children():
 		var id: String = q.get_meta("slovo"); if by.has(id): continue

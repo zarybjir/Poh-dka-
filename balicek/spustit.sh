@@ -20,6 +20,11 @@ hlavni() {
 					else mv hra.stara hra; fi
 				fi
 			fi
+			# Nová verze se ani na druhý pokus nedostala k titulu (černá obrazovka, kterou člověk vypnul): vrátí se předchozí.
+			if [ -f hra/ZKOUSKA ] && [ -d hra.stara ]; then
+				if [ "$(wc -l < hra/ZKOUSKA)" -ge 2 ]; then head -n 1 hra/verze.txt > vadna.txt; rm -rf hra; mv hra.stara hra
+				else echo pokus >> hra/ZKOUSKA; fi
+			fi
 		fi
 		if [ -f hra.nova/HOTOVO ]; then export BARVY_RESTART=0; fi      # výměna se nepovedla, hra ať to při startu nezkouší znovu
 		"hra/$B" "$@"; kod=$?

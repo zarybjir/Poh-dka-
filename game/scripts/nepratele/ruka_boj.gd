@@ -27,7 +27,8 @@ func brushed(h: Hrac) -> void:
 	else: st = "nahoru"; t = 0.0
 func stomped(_h: Hrac) -> void: pass
 func _uvolni() -> void:
-	dead = true; _mk.visible = false; ru.sevreni = 0.0; Zvuk.play("vyreseno"); var tw := create_tween(); tw.tween_property(ru, "rotation:z", .5, .25); tw.tween_property(ru, "rotation:z", -.5, .3); tw.tween_property(ru, "rotation:z", .3, .25); tw.tween_property(self, "global_position:y", global_position.y + 16.0, 1.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); tw.tween_callback(func(): visible = false; gone = true; k.ruka_pryc())
+	dead = true; if k.ruce.all(func(r): return r.dead): for h in L.hraci: h.inv = 5.5      # vyhráno: písmena, která ještě letí, už nezraní
+	_mk.visible = false; ru.sevreni = 0.0; Zvuk.play("vyreseno"); var tw := create_tween(); tw.tween_property(ru, "rotation:z", .5, .25); tw.tween_property(ru, "rotation:z", -.5, .3); tw.tween_property(ru, "rotation:z", .3, .25); tw.tween_property(self, "global_position:y", global_position.y + 16.0, 1.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN); tw.tween_callback(func(): visible = false; gone = true; k.ruka_pryc())
 func _physics_process(dt: float) -> void:
 	if dead or L.talking or not k.bezi: return
 	t += dt; var y0 := k.c.y

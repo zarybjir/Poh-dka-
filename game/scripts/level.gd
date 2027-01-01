@@ -193,7 +193,10 @@ func _ready() -> void:
 		h.position.y = floor_at(h.position.x, h.position.z); h.safe = h.position; hraci.append(h)
 	player = vedouci()[0]; for h in hraci: add_child(h)
 	if hraci.any(func(h): return h.vst.d == "sim"): var st := Stin.new(); st.L = self; st.name = "stin"; add_child(st)
-	Game.settings_changed.connect(func(): for h in hraci: h.vst.d = Game.hraci[h.por].d)
+	Game.settings_changed.connect(func():
+		for h in hraci:
+			h.vst.d = Game.hraci[h.por].d; var m: int = h.po(5, 4, 3) + navic      # změna obtížnosti uprostřed stránky
+			if h.is_node_ready() and m != h.max_hearts: h.hearts = clampi(h.hearts + m - h.max_hearts, 1, m); h.max_hearts = m; hud.refresh())
 	jiskra = Jiskra.new(); jiskra.L = self; add_child(jiskra); vod = Vodic.new(self); add_child(vod); zlata = Zlata.new(); zlata.L = self; add_child(zlata); jiskra.global_position = start_p + Vector3(-1, 2, 0)
 	for t in things:
 		if (t is Kulisa or t.p.has("plocha")) and not t.p.has("y"): t.position.y = ter.any_height(t.position.x, t.position.z)
@@ -381,6 +384,8 @@ func pesi() -> Array[Hrac]:
 ## Je místo blízko středu obrazu? Co je dál, nemusí se hýbat.
 func vidi(p: Vector3, r: float) -> bool: return Vector2(p.x - cam.target.x, p.z - cam.target.z).length() < r
 func u(p: Vector3, r: float) -> bool: return hraci.any(func(h): return not h.dead and h.global_position.distance_to(p) < r)
+## Stojí někdo v pruhu přes celou cestu? Na rozdíl od kruhu se nedá obejít po kraji.
+func v_pruhu(x0: float, x1: float, z0: float, z1: float, y := 0.0) -> bool: return hraci.any(func(h): return not h.dead and h.global_position.x > x0 and h.global_position.x < x1 and h.global_position.z > z0 and h.global_position.z < z1 and absf(h.global_position.y - y) < 1.5)
 func mraz(v: bool) -> void: for h in hraci: h.frozen = v
 func _physics_process(_dt: float) -> void:
 	if beams_dirty or (beams.size() > 0 and Engine.get_physics_frames() % 6 == 0):
@@ -429,7 +434,7 @@ func got_letter(n: int, pos: Vector3, k := "") -> void:
 func got_page(pos: Vector3, k := "") -> void:
 	if k == "": k = id
 	if not k in Game.save.stranky: Game.save.stranky.append(k); Game.store()
-	Zvuk.play("vytrzena_stranka"); burst(pos, Color(1, .92, .7), 30, "hvezda"); fountain(pos); Game.rumble(.3, .6, .4); hud.nalez_stranky(Game.save.stranky.size()); jiskra_say("stranka_1", true)
+	Zvuk.play("vytrzena_stranka"); burst(pos, Color(1, .92, .7), 30, "hvezda"); fountain(pos); Game.rumble(.3, .6, .4); hud.nalez_stranky(Game.save.stranky.size())
 ## Den a noc: světlo se během chvíle promění.
 func noc(n: bool) -> void:
 	if get_flag("noc") == n: return

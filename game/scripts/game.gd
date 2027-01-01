@@ -13,7 +13,7 @@ const WORLD_NAMES := ["Perníkový les", "Vodníkův mlýn", "Dračí jeskyně",
 const HATS := ["", "cep_papirova", "cep_kvetiny", "cep_muchomurka", "cep_kuchar", "cep_zajic", "cep_namornik", "cep_carodej", "cep_rytir", "cep_ledova", "cep_drak", "cep_koruna", "cep_duha"]
 const HAT_COST := [0, 2, 5, 8, 11, 15, 19, 23, 27, 31, 35, 40, 45]
 var set_ := {"obtiznost": 0, "hudba": .7, "zvuky": .9, "hlas": 1.0, "kvalita": 1, "pomoc_smer": true, "titulky": true, "vibrace": true, "cela_obrazovka": true, "aktualizace": true, "rozlozeni": {}, "ovladac": "", "sc": []}
-var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "stranky": [], "bonusy": [], "zapnuto": [], "honicka": 0, "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false, "stripky": [], "preklepy": [], "volni": [], "vek": {}, "studny": [], "kramek": false, "unos": [], "tajna": {}, "mapa": {}}
+var save := {"hrdina": "kubik", "cepice": "", "cepice2": {}, "stranky": [], "bonusy": [], "zapnuto": [], "honicka": 0, "hotovo": {}, "pismena": {}, "kapky": 0, "uvod": false, "zaver": false, "stripky": [], "preklepy": [], "volni": [], "vek": {}, "studny": [], "lito": {}, "kramek": false, "unos": [], "tajna": {}, "mapa": {}}
 ## Stupeň si volí každé dítě zvlášť: -1 = nejmenší … 2 = hrdina. Hádanky a nepřátelé se řídí nejvyšším z nich.
 const STUPNE := ["Nejmenší", "Pohádka", "Dobrodružství", "Hrdina"]
 const STUPNE_OD := ["od 3 let", "od 6 let", "od 8 let", "od 10 let"]
@@ -176,7 +176,7 @@ func _ovladac(j: int, je: bool) -> void:
 	if hraci.size() < 2:
 		var byl: String = hraci[0].d; if byl != "sim": hraci[0].d = jeden()
 		if hraci[0].d != byl: settings_changed.emit()
-		if not je and byl == "joy%d" % j and is_instance_valid(Hra.L) and Hra.L.hud and not get_tree().paused and not Hra.L.finished: Hra.L.hud.pause()
+		if not je and (byl == "joy%d" % j or byl == "vse" and posledni == "joy%d" % j) and is_instance_valid(Hra.L) and Hra.L.hud and not get_tree().paused and not Hra.L.finished: Hra.L.hud.pause()
 		return
 	if je:
 		var mam := Input.get_connected_joypads().map(func(q): return "joy%d" % q)
@@ -198,7 +198,7 @@ func dej_cepici(h: String, c: String) -> void:
 func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch and mobil:
 		posledni = "dotyk"; pad = false; if e.pressed and (Hra.L == null or not is_instance_valid(Hra.L)): tuk("skok")
-	if e is InputEventJoypadButton: posledni = "joy%d" % e.device
+	if e is InputEventJoypadButton or e is InputEventJoypadMotion and absf(e.axis_value) > .5: posledni = "joy%d" % e.device
 	elif e is InputEventKey: posledni = "kb2" if Vstup.K2.values().any(func(q): return e.physical_keycode in q) else "kb1"
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > .5): pad = true
 	elif e is InputEventKey: pad = false
@@ -229,6 +229,7 @@ func load_all() -> void:
 			set_.ovladac = str(set_.ovladac)
 			if not save.hrdina in DETI: save.hrdina = "kubik"
 			set_.obtiznost = clampi(int(set_.obtiznost), 0, 2); set_.kvalita = clampi(int(set_.kvalita), 0, 2); save.kapky = int(save.kapky); _na_kramek(); return
+	save.kramek = true      # nová hra: bonusy za stránky dostal jen starý postup
 ## Bonusy se dřív otevíraly i za stránky. Co děti měly, zůstane jejich.
 func _na_kramek() -> void:
 	if save.kramek: return
@@ -239,8 +240,11 @@ func store() -> void:
 	if test: return
 	var f := FileAccess.open(SAVE + ".tmp", FileAccess.WRITE)
 	if f == null: return
-	f.store_string(JSON.stringify({"nastaveni": set_, "postup": save}, " ")); f.close(); if FileAccess.file_exists(SAVE): DirAccess.copy_absolute(ProjectSettings.globalize_path(SAVE), ProjectSettings.globalize_path(SAVE + ".bak"))
+	f.store_string(JSON.stringify({"nastaveni": set_, "postup": save}, " ")); f.close()
+	if not _cely(SAVE + ".tmp"): return      # plný disk: zůstane poslední dobrý postup
+	if _cely(SAVE): DirAccess.copy_absolute(ProjectSettings.globalize_path(SAVE), ProjectSettings.globalize_path(SAVE + ".bak"))
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE + ".tmp"), ProjectSettings.globalize_path(SAVE))
+func _cely(f: String) -> bool: return FileAccess.file_exists(f) and JSON.parse_string(FileAccess.get_file_as_string(f)) is Dictionary
 ## Nastavení se použije hned, obraz jen když se opravdu změnil: nové vyhlazování znamená nové vyrovnávací paměti a překlad shaderů, na telefonu i vteřiny.
 var _obraz_ma := ""
 func apply_settings(hned := false) -> void:

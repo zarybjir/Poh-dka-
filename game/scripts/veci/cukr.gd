@@ -29,7 +29,7 @@ func tick(dt: float) -> void:
 		elif _f == 1 and _c <= 0.0: _f = 2; _c = Hra.diff(1.5, 1.8, 2.3); _vz = Hra.diff(.55, .38, .22); Zvuk.play("oci"); L.cam.shake = .25
 		elif _f == 2:
 			_vz -= dt
-			if _vz <= 0.0: for h in tam: if not skryt(h) and Vector2(h.velocity.x, h.velocity.z).length() > .7 or absf(h.velocity.y) > 1.5: _videl(h); break
+			if _vz <= 0.0: for h in tam: if not skryt(h) and (Vector2(h.velocity.x, h.velocity.z).length() > .7 or absf(h.velocity.y) > 1.5): _videl(h); break
 			if _c <= 0.0: _odrikej()
 	_o = lerpf(_o, 1.0 if _f == 2 else (.12 if fmod(t, 5.0) < .3 else 0.0), 1.0 - exp(-dt * 14.0))
 	for k in ["vicko_l", "vicko_p"]: if _w[k]: _w[k].rotation.x = (1.35 if p.get("sleduj", false) else 1.2) * (1.0 - _o)

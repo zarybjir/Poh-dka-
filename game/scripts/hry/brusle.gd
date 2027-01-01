@@ -15,7 +15,10 @@ var _c2: Stuha
 var _st := {}          # hráč -> [Stuha, body]
 var _klid := 0.0
 var _pauza := false
-func _obrazky() -> Array: return ["ryba"] if Game.diff == 0 else ["hvezda", "ryba"]
+var _obr := []            # podle obtížnosti na začátku stránky, změna v přestávce hru nerozbije
+func _obrazky() -> Array:
+	if _obr.is_empty(): _obr = ["ryba"] if Game.diff == 0 else ["hvezda", "ryba"]
+	return _obr
 func setup() -> void: enabled = false; _c1 = Stuha.nova(self); _c2 = Stuha.nova(self); _novy()
 func _novy() -> void:
 	var k: String = _obrazky()[_kolo]; var s := []; for q in TVARY[k]: var w := (Kamera.right() * float(q[0]) - Kamera.up_dir() * float(q[1]) * 1.25) * float(p.r); s.append([global_position.x + w.x, global_position.z + w.z])

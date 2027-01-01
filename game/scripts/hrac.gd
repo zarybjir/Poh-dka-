@@ -375,7 +375,8 @@ func _drz_kam(dt: float) -> void:
 func vezmi(q: Hrac) -> void:
 	if q == self or dead or q.dead or nosic or q.nosic or _jezdec() or q._jezdec() or crouch or q.crouch: return
 	if q.held: q.drop(false)
-	q._grab = null; q.nakres = null; q.nosic = self; q._vez_t = 0.0; q._col.disabled = true; q.process_physics_priority = 1; q.velocity = Vector3.ZERO
+	q._grab = null; if q.nakres: (q.nakres as Kalamar)._dopsal(q, false)
+	q.nosic = self; q._vez_t = 0.0; q._col.disabled = true; q.process_physics_priority = 1; q.velocity = Vector3.ZERO
 	rig.play("zvedni", .3); rig.squash(.2); q.rig.squash(-.3); Zvuk.play("zvednuti"); Zvuk.play("spravne", 1.4, -10); L.burst(global_position + Vector3.UP, Color(1, .85, .3), 10, "hvezda")
 func _vez(dt: float) -> void:
 	if not is_instance_valid(nosic): nosic = null; _col.disabled = false; return

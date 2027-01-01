@@ -44,13 +44,13 @@ func tick(dt: float) -> void:
 			b.w.scale = Vector3(1.3, .6, 1.3); create_tween().tween_property(b.w, "scale", Vector3.ONE, .4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); L.burst(b.n.global_position + Vector3.UP * .5, Color(1, .85, .4), 10, "hvezda"); b.odp = .5
 		return
 	if not _rek: uvod("hon_0")
-	for b in _be: if not b.n.used: _bez(b, hr, dt)
+	for b in _be: if not b.n.used and not (hotovo and b.i < 0): _bez(b, hr, dt)
 func _bez(b: Beh, hr: Array, dt: float) -> void:
 	var g := b.n.global_position; var h: Hrac = null; var l := 99.0; b.odp -= dt; b.f += dt * (4.0 + b.v * 5.0)
 	for q: Hrac in hr: var e := Vector2(q.global_position.x - g.x, q.global_position.z - g.z).length(); if e < l: l = e; h = q
 	if h and l < (.95 if h.um < 0 else .72) and b.odp < 1.2:      # chycené
 		if _chce(b): _chyceno(b, h); return
-		b.odp = 0.0; b.dech = _dech() * 1.2; b.kam = 0.0; if _ticho <= 0.0: _ticho = 5.0; Zvuk.play("skok_houba", 1.5, -6); zvolej("hon_ne")
+		b.odp = 0.0; b.dech = _dech() * 1.2; b.kam = 0.0; if _ticho <= 0.0: _ticho = 5.0; Zvuk.play("skok_houba", 1.5, -6); if b.i >= 0: zvolej("hon_ne")
 	var utika := h != null and l < float(Hra.diff(2.3, 2.8, 3.3)) and b.odp <= 0.0 and b.dech > 0.0
 	if utika:
 		b.dech -= dt; b.kam -= dt

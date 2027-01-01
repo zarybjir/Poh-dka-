@@ -109,7 +109,7 @@ func _ukazka() -> void:
 func _vyzva(h: Hrac, v: Array) -> void:
 	var t := h._nearest(func(q): return q.accepts(h.held) if h.held else q.can_use(h), 1.6 if not h.held else 1.7) if not h.frozen and not h.dead and L.ready_ else null
 	if h._grab and _pause == null:
-		v[0].visible = true; v[2].text = "táhnout páčkou, pustit" if h._grab_kl else "držet a táhnout páčkou"; Ui.znacka(v[1], h.vst.popisek("pouzit")); v[0].reset_size(); v[0].position = _to_ui(L.cam.unproject_position(h._grab.global_position + Vector3.UP * 1.75)) - Vector2(140, 70); return
+		v[0].visible = true; var cim: String = {"páčka": "páčkou", "levá půlka": "prstem", "šipky": "šipkami", "WASD": "klávesami WASD"}[_chuze(h)]; v[2].text = ("táhnout %s, pustit" if h._grab_kl else "držet a táhnout %s") % cim; Ui.znacka(v[1], h.vst.popisek("pouzit")); v[0].reset_size(); v[0].position = _to_ui(L.cam.unproject_position(h._grab.global_position + Vector3.UP * 1.75)) - Vector2(140, 70); return
 	var vz: Array = h.vezeni() if t == null and L.ready_ and _pause == null else []
 	if not vz.is_empty():
 		v[0].visible = true; v[2].text = vz[1]; Ui.znacka(v[1], h.vst.popisek(vz[0])); v[0].reset_size(); v[0].position = _to_ui(L.cam.unproject_position(h.global_position + Vector3.UP * 1.9)) - Vector2(80, 70)
@@ -195,7 +195,7 @@ func close_speech() -> void: _sp.visible = false; _vp.visible = false; _uklid_sk
 ## Dokreslení chybějící věci (Dokreslovani). Vrací false, když děti odešly hledat předlohu.
 func dokresli(k: String, nutne := false) -> bool:
 	if Game.test and not Game.args.has("kresli"): await get_tree().process_frame; return true
-	close_speech(); _wt = 0.0; _wh.visible = false; L._preskoc = false; var q := Dokreslovani.new(); q.L = L; q.k = k; q.nutne = nutne; q.ma_predlohu = nutne or L.get_flag("pr_" + k); root.add_child(q); return await q.hotovo
+	close_speech(); _wt = 0.0; _wh.visible = false; L._preskoc = false; var q := Dokreslovani.new(); q.L = L; q.k = k; q.nutne = nutne; q.ma_predlohu = nutne or L.get_flag("pr_" + k); root.add_child(q); var ok: bool = await q.hotovo; L._preskoc = false; return ok      # pauza během kreslení nepřeskočí zbytek scény
 ## Poslední stránka: děti nakreslí, co chtějí. Vrací true, když na ní něco je.
 func volna_stranka() -> bool:
 	if Game.test and not Game.args.has("kresli"): await get_tree().process_frame; return false
@@ -203,7 +203,7 @@ func volna_stranka() -> bool:
 ## Slovní hádanka: h = {ob: [tři ikony], ok: index}
 func ask(k: String, h: Dictionary, dur: float) -> bool:
 	if Game.test: await get_tree().process_frame; return true
-	var r := Control.new(); Ui.full(r); root.add_child(r); Ui.fade(r, .35); var p := PanelContainer.new(); Ui.center(r, p); var v := Ui.vbox(26); p.add_child(v); var top := Ui.hbox(24); v.add_child(top); var kd := Zvuk.who(k); top.add_child(Ui.icon(PIC.get(kd, kd), 170)); var l := Ui.label(Zvuk.text(k), 46); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(1080, 0); top.add_child(l)
+	var pr := L._preskoc; var r := Control.new(); Ui.full(r); root.add_child(r); Ui.fade(r, .35); var p := PanelContainer.new(); Ui.center(r, p); var v := Ui.vbox(26); p.add_child(v); var top := Ui.hbox(24); v.add_child(top); var kd := Zvuk.who(k); top.add_child(Ui.icon(PIC.get(kd, kd), 170)); var l := Ui.label(Zvuk.text(k), 46); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(1080, 0); top.add_child(l)
 	var row := Ui.hbox(34); v.add_child(row); var ord := [0, 1, 2]; ord.shuffle(); var res := [-1]; var bs := []
 	for i in ord:
 		var b := Button.new(); b.custom_minimum_size = Vector2(330, 390); for e in [["normal", "karta"], ["focus", "karta_f"], ["hover", "karta_f"], ["pressed", "karta_f"]]: b.add_theme_stylebox_override(e[0], Ui.box(e[1], 40, 20))
@@ -212,7 +212,7 @@ func ask(k: String, h: Dictionary, dur: float) -> bool:
 	while res[0] < 0: 
 		await get_tree().process_frame
 		if Input.is_action_just_pressed("napoveda"): Zvuk.say(k)
-	r.queue_free(); return res[0] == h.ok
+	r.queue_free(); L._preskoc = pr; return res[0] == h.ok
 func mix(n: String, a: String, b: String) -> void:
 	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Ui.box("rec", 50, 22)); var h := Ui.hbox(14); p.add_child(h)
 	for q in [a, "+", b, "=", n]: h.add_child(Ui.icon(Game.SHAPE[q], 96) if Game.SHAPE.has(q) else Ui.label(q, 64))
@@ -231,7 +231,7 @@ func boss(v: float) -> void:
 	_boss.visible = v > 0.0; create_tween().tween_property(_boss, "value", v, .4)
 func pause() -> void:
 	if Time.get_ticks_msec() - _od < 250: return
-	_fok = get_viewport().gui_get_focus_owner(); _od = Time.get_ticks_msec(); get_tree().paused = true; Zvuk.play("stranka"); _pause = Control.new(); Ui.full(_pause); _pause.theme = Ui.theme(); add_child(_pause); _pause_menu()
+	_fok = get_viewport().gui_get_focus_owner(); _od = Time.get_ticks_msec(); get_tree().paused = true; Engine.time_scale = 1.0; Zvuk.play("stranka"); _pause = Control.new(); Ui.full(_pause); _pause.theme = Ui.theme(); add_child(_pause); _pause_menu()
 ## Start nebo B pauzu zavře, v podnabídce vrátí o krok zpět.
 var _od := 0
 var _zavr := -9             # snímek, kdy se pauza zavřela: stejný stisk ji na pomalém telefonu nesmí hned otevřít

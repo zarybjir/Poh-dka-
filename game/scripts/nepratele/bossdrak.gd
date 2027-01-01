@@ -21,9 +21,14 @@ func tma(n: bool) -> void:
 		for o in _sv.l: if is_instance_valid(o): o.queue_free()
 		_sv = {}
 func _pruhy() -> void:
-	var w := ar * 2.0 / 6.0; var j := clampi(int((pl().global_position.z - c.z + ar) / w), 0, 5); var volny := clampi(j + (1 if randf() < .5 else -1), 0, 5); if volny == j: volny = j - 1 if j > 0 else 1
+	var w := ar * 2.0 / 6.0; var volne := []; var volny := 0      # vedle každého hráče zůstane jeden pruh volný
+	for h: Hrac in [pl()] + L.pesi().filter(func(q): return q != pl() and not q.dead):
+		var j := clampi(int((h.global_position.z - c.z + ar) / w), 0, 5); if not volne.is_empty() and volne.any(func(q): return absi(q - j) <= 1): continue
+		var n := clampi(j + (1 if randf() < .5 else -1), 0, 5); if n == j: n = j - 1 if j > 0 else 1
+		if volne.is_empty(): volny = n
+		volne.append(n)
 	for i in 6:
-		if i == volny or Game.diff < 2 and (i - volny) % 2 == 0: continue
+		if i in volne or Game.diff < 2 and (i - volny) % 2 == 0: continue
 		var z := -ar + (i + .5) * w; Pruh.na(L, Vector3(c.x, c.y, c.z + z), Vector2(2.0 * sqrt(maxf(4.0, ar * ar - z * z)) - .8, w - .15), Hra.diff(2.2, 1.7, 1.35))
 func init() -> void: radius = 1.7; height = 3.0; rig.wings(3, .25)
 func act(dt: float) -> void:

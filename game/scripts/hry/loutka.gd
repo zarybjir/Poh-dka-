@@ -32,7 +32,10 @@ func tick(dt: float) -> void:
 	if hotovo: return
 	var hr := hraji()
 	if hr.is_empty() or L.talking or not on(): _kdo = null
-	elif not _kdo in hr: _kdo = hr[0]
+	else:      # loutka poslouchá toho, kdo je u jeviště nejblíž, starší mají přednost před nejmenšími
+		var s := hr.filter(func(h): return not h.maly()); if s.is_empty(): s = hr
+		s.sort_custom(func(a, b): return a.global_position.distance_to(global_position) < b.global_position.distance_to(global_position))
+		if not _kdo in s or _kdo.global_position.distance_to(global_position) > s[0].global_position.distance_to(global_position) + 1.5: _kdo = s[0]
 	if _kdo and not _rekl and L.ticho(): _rekl = true; L.hud.pas("lout_1", Zvuk.say("lout_1"))
 	elif _kdo and _rekl: uvod("lout_2")
 	var vx := Vector3.ZERO

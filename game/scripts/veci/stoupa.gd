@@ -27,4 +27,4 @@ func tick(dt: float) -> void:
 		elif L.parak(h): h.za(L.parak(h), false)
 		else: h.bubble(L.floor_pos(Vector3(p.zpet[0], 0, p.zpet[1])), false); y = float(p.y0); bezi = false; Zvuk.music(Game.WORLDS[L.world])
 	if _u("cil"): hotovo = true; flag(); Zvuk.music(Game.WORLDS[L.world]); Zvuk.play("vyreseno"); L.cam.shake = .5
-func respawn() -> void: if bezi: bezi = false; y = float(p.y0)
+func respawn() -> void: if bezi: bezi = false; y = float(p.y0); Zvuk.music(Game.WORLDS[L.world])

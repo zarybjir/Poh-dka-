@@ -7,7 +7,7 @@ func tick(_dt: float) -> void:
 	if not v: for h in L.hraci: if h.is_on_floor() and not h.dead and (u_mne(h, p.get("dosah", 2.9), 2.0) or _minul(h)): activate(); break
 	if v and pl().global_position.distance_to(global_position) < 25: Mats.tint(part("barva"), Color.from_hsv(fmod(t * .12, 1.0), .55, 1.0))
 	if v: for h in L.hraci: if h.held is Nosit and h.held.home != L.checkpoint and u_mne(h, 6.0, 2.0) and L.checkpoint.distance_to(global_position) < 3.0: h.held.home = L.checkpoint
-	if v and p.get("leci", true) and near(1.7) and pl().hearts < pl().max_hearts and fmod(t, .5) < .02: pl().heal(); Zvuk.play("srdicko")
+	if v and p.get("leci", true) and fmod(t, .5) < .02: for h in L.hraci: if u_mne(h, 1.7) and h.heal(): Zvuk.play("srdicko")
 ## Kdo kašnu mine po stejné plošině, ten ji zapne také.
 func _minul(h: Hrac) -> bool: var d := h.global_position - global_position; return d.x > 0.0 and d.x < 3.5 and absf(d.z) < 7.0 and absf(d.y) < .6
 ## Návratové místo vedle kašny, celé na podlaze ve výšce kašny.

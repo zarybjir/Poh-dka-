@@ -12,7 +12,7 @@ var _kr := {}             # hráč -> kruh pod nohama
 var _tec: Rig
 var _leti := false
 var _posl := -1
-func setup() -> void: enabled = false; _tec = Rig.new("kanka"); add_child(_tec); _tec.scale = Vector3.ONE * .55; _tec.visible = false; _schovej()
+func setup() -> void: enabled = false; _tec = Rig.new("kanka"); add_child(_tec); _tec.top_level = true; _tec.scale = Vector3.ONE * .55; _tec.visible = false; _schovej()
 func _schovej() -> void:
 	var g := range(p.mista.size()); g.erase(_posl); g = g.filter(func(i): return not L.u(Vector3(p.mista[i][0], L.floor_at(p.mista[i][0], p.mista[i][1]), p.mista[i][1]), 3.0)) if _kolo > 0 else g
 	if g.is_empty(): g = range(p.mista.size())

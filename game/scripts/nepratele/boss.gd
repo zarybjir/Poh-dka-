@@ -21,6 +21,7 @@ var weak := 0.0           # zbývající čas zranitelnosti
 var t := 0.0
 var st := ""
 var _inv := 0.0
+var _klid := 0.0           # chvíli po zásahu nebo po konci slabé chvíle dotyk nezraní, ať je čas odejít
 var face := Vector3(-1, 0, 0)
 var _stars: Node3D
 var nit: Nitky             # nitky, za které boss visí: každý zásah jednu přetrhne
@@ -47,13 +48,13 @@ func go(s: String) -> void: st = s; t = 0.0
 func to_pl() -> Vector3: var v := pl().global_position - global_position; v.y = 0; return v
 func turn(v: Vector3, k := .08) -> void: if v.length() > .05: face = v.normalized(); rig.rotation.y = lerp_angle(rig.rotation.y, atan2(face.x, face.z), k)
 func _physics_process(dt: float) -> void:
-	_inv = maxf(0, _inv - dt); _stars.rotation.y += dt * 4.0; _stars.visible = weak > 0 and not dead
+	_inv = maxf(0, _inv - dt); _klid = maxf(0, _klid - dt); _stars.rotation.y += dt * 4.0; _stars.visible = weak > 0 and not dead
 	if dead or not active: return
 	if L.talking: return
 	t += dt
-	if weak > 0: weak -= dt; if weak <= 0: weak_end()
+	if weak > 0: weak -= dt; if weak <= 0: _klid = .8; weak_end()
 	act(dt)
-	if ublizi and weak <= 0 and to_pl().length() < radius + .3 and absf(pl().global_position.y - global_position.y) < height * .7: pl().hurt(global_position)
+	if ublizi and weak <= 0 and _klid <= 0.0 and to_pl().length() < radius + .3 and absf(pl().global_position.y - global_position.y) < height * .7: pl().hurt(global_position)
 func act(_dt: float) -> void: pass
 func weak_end() -> void: go("cekej")
 func brushed(h: Hrac) -> void:
@@ -65,7 +66,8 @@ func brushed(h: Hrac) -> void:
 func accept(_h: Hrac) -> bool: return true
 func stomped(_h: Hrac) -> void: pass
 func hit() -> void:
-	var f := faze(); hp -= 1; _inv = .8; if nit: nit.strihni(1)
+	if dead: return
+	var f := faze(); hp -= 1; _inv = .8; _klid = 1.2; if nit: nit.strihni(1)
 	L.hud.boss(float(hp) / hpm); L.cam.shake = .7; Game.rumble(.5, .7, .3); Zvuk.play("boss_au"); rig.squash(.35); L.burst(global_position + Vector3.UP * height * .6, Color.from_hsv(randf(), .6, 1), 30); L.malba.splash(global_position, 6.0)
 	create_tween().tween_method(func(k: float): Mats.flash(rig, Color(1, 1, 1, k)), 1.0, 0.0, .4)
 	if hp <= 0: defeat()

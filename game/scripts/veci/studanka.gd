@@ -16,15 +16,17 @@ func setup() -> void:
 	m = model("studanka"); m.rotation.y = -.785; solid(Vector3(1.5, .55, 1.5), Vector3(0, .27, 0)); reach = .9; _hladina(0.0)
 	_ik = Mats.model("kapka", true); _ik.scale = Vector3.ONE * 1.5; _ik.position = Vector3(0, 1.75, 0) - Kamera.right() * .42; Mats.tint(_ik, Color("4ab4ff")); add_child(_ik); _l = Label3D.new(); _l.font = Hud.font(); _l.font_size = 130; _l.outline_size = 40; _l.pixel_size = .004; _l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; _l.outline_modulate = Color(.25, .15, .25); _l.position = Vector3(0, 2.0, 0) + Kamera.right() * .22; add_child(_l); _napis()
 	_sr = Mats.model("srdicko", true); _sr.scale = Vector3.ONE * .8; _sr.position = Vector3(0, 2.55, 0); _sr.rotation.y = -.785; add_child(_sr); Mats.glow(_sr, .25)
-func link() -> void: if L.id in Game.save.studny: _hotovo(false)
+func link() -> void:
+	if L.id in Game.save.studny: _hotovo(false); return
+	_n = int(Game.save.lito.get(L.id, 0)); _napis(); _hladina(minf(1.0, float(_n) / _cena()))      # co už děti nalily, zůstane
 func _cena() -> int: return p.get("cena", [20, 30, 40])[Game.diff]
-func _napis() -> void: _l.text = str(_cena() - _n)
+func _napis() -> void: _l.text = str(maxi(0, _cena() - _n))
 func _hladina(k: float) -> void: var v := part("voda") as Node3D; if v: v.visible = k > .0; v.scale = Vector3(1, lerpf(.1, 1.0, k), 1)
 func can_use(q: Hrac) -> bool: return not plna and not _lije and q.held == null
 func use(q: Hrac) -> void:
 	_lije = true
 	while _n < _cena() and Game.save.kapky > 0 and is_instance_valid(q) and u_mne(q, 3.4):
-		q.inv = maxf(q.inv, .6); Game.save.kapky -= 1; _n += 1; L.hud.refresh(); _kapka(q); _napis(); _hladina(float(_n) / _cena()); Zvuk.play("kapka", .8 + .8 * _n / _cena(), -4); await get_tree().create_timer(.09, false).timeout
+		q.inv = maxf(q.inv, .6); Game.save.kapky -= 1; _n += 1; Game.save.lito[L.id] = _n; L.hud.refresh(); _kapka(q); _napis(); _hladina(float(_n) / _cena()); Zvuk.play("kapka", .8 + .8 * _n / _cena(), -4); await get_tree().create_timer(.09, false).timeout
 		if not is_inside_tree(): return
 	_lije = false
 	if _n >= _cena(): _hotovo(true)
@@ -40,5 +42,5 @@ func _hotovo(fx: bool) -> void:
 		var t := Mats.model(["trs_kytky", "trs_kytky_2", "trs_jetel"][i % 3], true); L.add_child(t); t.global_position = q; t.rotation.y = a * 2.0; if fx: t.scale = Vector3.ONE * .01; var w := t.create_tween(); w.tween_interval(i * .07); w.tween_property(t, "scale", Vector3.ONE * 1.3, .5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	L.navic = 1; for h in L.hraci: h.max_hearts = h.po(5, 4, 3) + 1; h.hearts = h.max_hearts
 	L.hud.refresh(); if not fx: return
-	if not L.id in Game.save.studny: Game.save.studny.append(L.id)
+	if not L.id in Game.save.studny: Game.save.studny.append(L.id); Game.save.lito.erase(L.id)
 	Game.store(); L.solved(self, 16.0, false); L.fountain(global_position + Vector3.UP * .8); Zvuk.play("vyreseno"); L.jiskra_say("studna_3" if L.id == "u12" else "studna_4"); for h in L.hraci: L.burst(h.global_position + Vector3.UP, Color(1, .4, .5), 16, "hvezda")

@@ -24,6 +24,7 @@ func _postav() -> void:
 	var g := GridContainer.new(); g.columns = 4; g.add_theme_constant_override("h_separation", 24); g.add_theme_constant_override("v_separation", 8); _v.add_child(g)
 	for e in [["páčka" if Game.pad else "WASD", "chůze, tlačení beden"], ["L / R" if Game.key("paleta") == "R" else ("LB / RB" if Game.pad else Game.key("paleta")), "paleta barev"], [Game.key("skok"), "skok, podržet: výš"], [Game.key("drep"), "dřep a plazení"], [Game.key("stetec"), "mávnutí štětcem"], [Game.key("napoveda"), "nápověda od Jiskry"], [Game.key("pouzit"), "použít, vzít, chytit bednu"], [Game.key("pauza"), "přestávka"]]: g.add_child(Ui.key(e[0], 52)); g.add_child(Ui.label(e[1], 33))
 	if Game.hraci.size() > 1: var k := Ui.label("U kamaráda: krátce %s = plácnutí a míchání barev, podržet = na záda." % Game.key("pouzit"), 30, Color(.4, .28, .36)); k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _v.add_child(k)
+	if Game.hraci.any(func(q): return q.d == "kb2"): var s2 := Vstup.new("kb2"); var k2 := Ui.label("Klávesnice, šipky:  %s skok,  %s dřep,  %s štětec,  %s použít,  %s paleta" % ["skok", "drep", "stetec", "pouzit", "paleta"].map(func(a): return s2.popisek(a)), 30, Color(.4, .28, .36)); k2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _v.add_child(k2)
 	var z := Ui.button("Zpět", done); _v.add_child(z); tl.append(z); await get_tree().process_frame
 	if is_inside_tree() and is_instance_valid(z): var f: Button = tl[mini(_fok, tl.size() - 1)]; (f if not f.disabled else z).grab_focus()
 ## Přehled dotykových tlačítek.
