@@ -19,7 +19,8 @@ func _ready() -> void:
 	add_theme_stylebox_override("panel", s); modulate.a = 0.0
 	set_anchors_preset(Control.PRESET_CENTER_TOP); grow_horizontal = Control.GROW_DIRECTION_BOTH; offset_top = 18; L.priznak.connect(_splneno)
 func _splneno(f: String) -> void:
-	if f != k or k == "" or not visible: return
+	if f.trim_suffix("_pres") != k or k == "" or not visible: return
+	if f == k and L.vod.nedosel(k): return      # namočený štětec ještě není druhý břeh
 	if L.vod.jen_stoji(f): return      # kdo jen stojí na desce, nemá ještě hotovo
 	_u = []
 	_hot = 1.9; for c in _ob.get_children(): c.queue_free()
@@ -37,7 +38,15 @@ func _process(dt: float) -> void:
 	var o := not _pryc() and _co.text != ""; modulate.a = move_toward(modulate.a, 1.0 if o else 0.0, dt * 4.0); visible = modulate.a > .01; _hot -= dt; _tk -= dt
 	if _hot > 0.0 or _tk > 0.0 or L.vod == null: return
 	_tk = .3; var f: String = L.vod._id; var ma := not Ukoly.ted(L, f).is_empty() and f != ""; var d := _daleko(f) if ma else 1e9
-	_ukaz(f if ma and (d < BLIZ or f == k and d < DAL) else "")
+	if L.player.is_on_floor(): var q := L.kus(L.player.global_position, 1); if q > 0: _kde = q
+	_ukaz(f if ma and (f == k and d < DAL or d < BLIZ and (d < U_CILE or _dojde(f))) else "")
+## Úkol za vodou nebo o patro výš se ukáže, až když k němu vede cesta. Do té doby je na štítku, kam se jde.
+const U_CILE := 6.5
+const PRES := {"u21": ["k2", "k3"], "u12": ["mel"]}      # úkoly, ke kterým se jde přes lekníny nebo po houbách a jiný krok je neohlásí
+var _kde := 0
+func _dojde(f: String) -> bool:
+	if f == "boss" or f in PRES.get(L.id, []): return true
+	var q := L.kus(L.vod.misto(), 3); return q > 0 and q == _kde
 func _ukaz(f: String) -> void:
 	var u := Ukoly.ted(L, f); if f == k and u == _u: return
 	k = f; _u = u; for c in _ob.get_children(): c.free()

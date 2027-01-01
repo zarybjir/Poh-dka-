@@ -35,8 +35,9 @@ const U := {
 		"sbor21": ["velka_kanka stetec dusicka", "Vezmi kaňkám žabí hlasy", "Každá zahnaná kaňka jeden hlas pustí."]},
 	"u22": {"": ["dusicka", "Po proudu za ztracenými hlasy", ""],
 		"d1": ["tvar_list dvere_barevne", "Vybarvi dveře zelenou", "Zelená vznikne z modré a žluté."],
-		"mys": ["bedna mysak", "Odtáhni bednu od díry", "Je za ní zavřený myšák."],
-		"kal": ["kalamarnik stetec", "Namoč štětec do kalamáře", "Nakreslíš si cestu přes díru."],
+		"mys": ["bedna mysak", "Pusť myšáka ven", "Chyť bednu, za kterou je zavřený, a táhni ji k sobě."],
+		"kal": ["kalamar stetec", "Namoč štětec do kalamáře", "Nakreslíš si cestu přes vodu."],
+		"@vor": ["vor", "Nastup na vor", "Převeze tě přes vodu k vlkovi."],
 		"vlak": ["pismeno_A vlk vlak", "Přines písmeno A k vlkovi", "Ze slova VLK bude VLAK."],
 		"jizda": ["vlak", "Nastup do vlaku", "Nízké větve přeskoč, pod vysokými se skrč."],
 		"skor": ["hrnicek dusicka", "Najdi hlas pod pokličkou", "Sleduj hrneček a pak na něj mávni štětcem."],
@@ -119,8 +120,8 @@ const U := {
 		"noc1": ["pismeno_O tvar_mesic", "Dej do slova NIC písmeno O", "Bude z něj NOC a rozsvítí se hvězdy."],
 		"@hodiny": ["hodiny_velke tvar_mesic", "Zatáhni za ručičku hodin", "Přepnou den a noc a cesta se ukáže."]},
 	"u53": {"": ["kankal", "K inkoustovému trůnu", ""],
-		"kal1": ["kalamarnik stetec", "Namoč štětec do kalamáře", "Nakreslíš si cestu nad propastí."],
-		"kal2": ["kalamarnik stetec", "Znovu namoč štětec", "Další kalamář je na cestu přes druhou díru."],
+		"kal1": ["kalamar stetec", "Namoč štětec do kalamáře", "Nakreslíš si cestu nad propastí."],
+		"kal2": ["kalamar stetec", "Znovu namoč štětec", "Další kalamář je na cestu přes druhou díru."],
 		"mel": ["zvonek nota brana", "Zahraj písničku po žábě", "Je to první ze tří pečetí na bráně."],
 		"dl": ["tvar_hvezda brana", "Doveď loutku na hvězdu", "Loutka dělá všechno po tobě. Druhá pečeť."],
 		"ko": ["koruna podstavec brana", "Dej korunu na podstavec", "Třetí pečeť na bráně."],
@@ -136,6 +137,7 @@ static func ted(L: Level, k: String) -> Array:
 	var u := data(L.id, k); var kr: Array = L.kroky().filter(func(q): return q[0] != "?" and q[0] != "@")
 	if k == "": return ["knizka", "Dál po cestě k další stránce", ""] if u and kr and L.get_flag(kr[-1]) and L.id != "u52" else u
 	var v := L.vod._vec(k)
+	if v is Kalamar and not v._zb.is_empty(): return [u[0], "Běž po čárkách na druhou stranu", "Inkoust ti kreslí cestu pod nohama."]
 	if v is StavbaSnehulaka and v.zacalo() and v.ks and not v.ks[-1].dost(): return [u[0], "Kutálej sněhovou kouli, ať vyroste", "Pak patří do zlatého kruhu."]
 	if v is Muzikant and not v.visi or (v is ZabiSbor or v is Skorapky or v is Lampicky or v is Ohrivarna or v is StavbaSnehulaka or v is Vzpominka or v is VolbaCesty) and not v.zacalo() or k == "boss" and L.enemies.any(func(e): return is_instance_valid(e) and (e is KankaZlodejka or e is KankaZhasinac) and not e.visible): return data(L.id, "")      # závěr stránky ještě nezačal, úkol se neprozrazuje
 	if v is Npc and v.ceka: return ["stetec " + str(v.p.model), "Dokresli, co chybí", "Promluv s tím, kdo má nad hlavou vykřičník."]

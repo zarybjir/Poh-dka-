@@ -18,7 +18,7 @@ static func zacatek(L: Level) -> void:
 	for h in hr: nt.append(Nitky.na(L, h.rig, 3)); h.rig.set_meta("nitky", true); h.dir = Vector3(-.3, 0, .9); h.brush.visible = false
 	for i in 2: var r := Rig.new(k[i]); L.add_child(r); r.global_position = o + Vector3(1.7 * (i + 1), 0, .25 * (i + 1) - (.6 if hr.size() > 1 else 0.0)); r.rotation.y = -.5; r.pose = "nitky"; d.append(r); L.herci[k[i]] = r; nt.append(Nitky.na(L, r, 3))
 	await L.cekej(.8); await L.rekni("s11_1"); await skubej(L, 4, 6.0)
-	var ka := L.objev("kankal", o.x + .3, o.z + 1.9, Level.VOID, "kankal"); await L.cekej(.5); ka.play("mavnuti", .5); await L.rekni("s11_2"); await L.hud.skrtni(); ka.play("mavnuti", .4); await L.cekej(.18)
+	var ka := L.objev("kankal", o.x + .3, o.z + 1.9, Level.VOID, "kankal"); await L.cekej(.5); ka.play("mavnuti", .5); await L.hud.skrtni(); await L.rekni("s11_2"); ka.play("mavnuti", .4); await L.cekej(.18)
 	for i in hr.size(): nt[i].strihni(9); hr[i].rig.set_meta("nitky", false); hr[i].rig.squash(-.4)
 	await L.cekej(.7); for h in hr: h.rig.set_meta("poza", "jasa")
 	await L.cekej(1.0); for h in hr: h.rig.remove_meta("poza")
@@ -74,8 +74,8 @@ static func skubej(L: Level, kolik: int, nejdele: float, kdo: Hrac = null) -> vo
 ## Kaňkal přepíše vypravěči větu: vypravěč čte, Kaňkal škrtne, promena() změní svět.
 static func prepis(L: Level, kam: Vector3, kde: Vector3, prvni: String, kanka: String, promena: Callable, potom := []) -> void:
 	L.scena(kam); await L.cekej(.3); await L.rekni(prvni); var ka := L.objev("kankal", kde.x, kde.z, kde.y, "kankal"); await L.cekej(.35); ka.play("mavnuti", .5)
-	if kanka != "": await L.rekni(kanka)
-	ka.play("mavnuti", .5); await L.hud.skrtni(); await promena.call(); await L.cekej(.5); ka.pose = "jasa"
+	await L.hud.skrtni(); if kanka != "": await L.rekni(kanka)
+	ka.play("mavnuti", .5); await promena.call(); await L.cekej(.5); ka.pose = "jasa"
 	for k in potom: await L.rekni(k)
 	L.zmiz(ka); L.herci.erase("kankal"); await L.cekej(.25); L.konec_sceny()
 ## Zachráněné děti stojí na začátku dalších úrovní a mávají.

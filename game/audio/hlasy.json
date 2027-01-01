@@ -105,7 +105,7 @@
  },
  "kalamar": {
   "kdo": "jiskra",
-  "text": "Kalamář plný inkoustu! Namoč do něj štětec a vykroč nad díru. Cesta se ti nakreslí pod nohama."
+  "text": "Kalamář plný inkoustu! Namoč do něj štětec a vykroč přes okraj. Cesta se ti nakreslí pod nohama."
  },
  "kalamar_dosel": {
   "kdo": "jiskra",
@@ -521,7 +521,7 @@
  },
  "t21_2": {
   "kdo": "jiskra",
-  "text": "Podívej, ty hlasy svítí a plavou po proudu. Půjdeme za nimi!"
+  "text": "Ani tyhle žabky nekvákají! Podívej, hlasy svítí a plavou po proudu. Půjdeme za nimi!"
  },
  "t21_3": {
   "kdo": "jiskra",

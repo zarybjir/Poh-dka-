@@ -37,6 +37,7 @@ func _hrad() -> void:
 	var lu := Vector4(-.150, .012, .052, 1.0); _keep_r.append([Vector2(36, -7), 5.0]); vyhled(44, 0, 5.6, {"sklon": 6.5, "odstup": 30.0, "zdvih": 3.6, "volno": 15.0, "od": 3, "dno": -5.0, "amp": .35, "luna": lu, "luna_barva": Color(1, .78, .42)}); HradVeVode.jezero(self, 44, 0, -12.6, 50.0, 1.6, 1.28, lu)
 func began() -> void:
 	for q in things: if q is Plosina and q.p.model == "lekin": for n: MeshInstance3D in q.find_children("*", "MeshInstance3D", true, false): n.layers = Odraz.BEZ   # ať nezakrývají hrad
+	dest = DestZab.new(); dest.L = self; add_child(dest)
 	for i in 3: var r := Rig.new("zaba"); add_child(r); r.global_position = Vector3(lek[i].global_position.x + .3, .02, lek[i].global_position.z - .3); r.rotation.y = -1.3; r.scale = Vector3.ONE * [.95, .8, 1.05][i]; sbor.append(r)
 	priznak.connect(func(k: String): if k == "zaba": _zelena())
 func _process(dt: float) -> void:
@@ -45,15 +46,17 @@ func _process(dt: float) -> void:
 	if not _sk and player and u(Vector3(5.6, 0, 0), 1.7) and not talking: _sk = true; _ticho()
 func near_x(d: float) -> bool: return player != null and absf(player.global_position.x - 12.0) < d
 ## Žabky zpívají. Vypravěč napíše, že žádný hlas nemají, a tak jim vypadne do vody a ony tiše odskáčou. Teprve nad prázdnou tůní spokojeně řekne, že tu bylo ticho,
-## a tuhle větu mu Kaňkal škrtne deštěm žab. Jenže i ty jsou němé.
+## a tuhle větu mu Kaňkal škrtne a spustí déšť žab (DestZab). Žáby v tůni zůstanou, jenže i ony jsou němé, a tak se děti vydají za hlasy.
 func _ticho() -> void:
 	scena(Vector3(11.4, .6, .3)); zoom = 24.0; for i in 3: Hlas.ozvi(sbor[i], "kvak", self, [1.2, 1.35, 1.05][i]); await cekej(.32)
 	await rekni("t21_0"); Zvuk.play("skrt", .8)
 	for i in 3: var r := sbor[i]; r.pose = "smutny"; var h := Hlas.na(self, r.global_position + Vector3.UP * .5, Color(["ff9a5a", "ffd84a", "6fc8ff"][i])); _plop(h, r.global_position + Vector3(.5, -.5, 1.6)); await cekej(.3)
 	await cekej(.7); set_flag("ticho", true); for r in sbor: r.squash(.3)
-	await rekni("t21_1"); for i in 3: _skoky(sbor[i], i)
+	for i in 3: _skoky(sbor[i], i)      # odskáčou už během Jiskřiny věty
+	await rekni("t21_1")
 	while _pryc < 3: await get_tree().process_frame
-	await cekej(.5); await rekni("sk21_1"); await cekej(.4); var ka := objev("kankal", 7.0, 1.6, 0.0, "kankal"); await cekej(.35); ka.play("mavnuti", .5); await rekni("sk21_2"); await hud.skrtni(); _dest(); await cekej(2.4); ka.pose = "smutny"; await rekni("t21_2"); zmiz(ka); herci.erase("kankal"); await cekej(.25); konec_sceny()
+	await cekej(.3); await rekni("sk21_1"); var ka := objev("kankal", 7.0, 1.6, 0.0, "kankal"); await cekej(.35); ka.play("mavnuti", .5); await hud.skrtni(); cam.focus = Vector3(13.0, -.2, .4); zoom = 31.0; malba.splash(Vector3(13.5, 0, 0), 15.0, 7.0); dest.prs(14); await rekni("sk21_2"); await cekej(2.2); ka.pose = "smutny"; await rekni("t21_2"); zmiz(ka); herci.erase("kankal"); await cekej(.25); konec_sceny()
+var dest: DestZab
 var _pryc := 0
 func _plop(h: Hlas, kam: Vector3) -> void: await h.let(kam, .8, 1.4); burst(kam, Color(.6, .9, 1), 14); Zvuk.play("kapka", .8); h.queue_free()
 ## Žabky odskáčou po leknínech napřed a ukážou dětem cestu.
@@ -63,12 +66,6 @@ func _skoky(r: Rig, i: int) -> void:
 		if not is_instance_valid(r): _pryc += 1; return
 		var g: Vector3 = (lek[j].global_position if j < 5 else Vector3(23.6, 0, -.6)) + Vector3(.2, .02, -.3 + i * .2); await dojdi(r, g.x, g.z, .42, 1.0); await get_tree().create_timer(dl(.12), false).timeout
 	_pryc += 1; if is_instance_valid(r): zmiz(r)
-func _dest() -> void: Zvuk.play("promena"); for i in 7: _zaba(Vector3(6.5 + randf() * 9.0, 0, randf_range(-3.0, 3.0)), i * .12)
-## Na břeh a na leknín žába dopadne, ve vodě s cáknutím zmizí.
-func _zaba(q: Vector3, c: float) -> void:
-	var voda := not is_floor(q.x, q.z) and not lek.any(func(l: Vec): return Vector2(l.global_position.x - q.x, l.global_position.z - q.z).length() < 1.0)
-	var z := Rig.new("zaba"); add_child(z); z.pose = "pad"; z.global_position = q + Vector3.UP * 12.0; z.rotation.y = randf() * TAU; var tw := z.create_tween(); tw.tween_interval(dl(c)); if voda: tw.tween_property(z, "global_position:y", -1.6, dl(.7)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(func(): burst(Vector3(q.x, -.5, q.z), Color(.6, .9, 1), 18); Zvuk.play("namoceni", randf_range(1.0, 1.3), -8); z.queue_free()); return
-	tw.tween_property(z, "global_position:y", 0.0, dl(.6)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(func(): z.squash(-.45); Zvuk.play("dopad", randf_range(1.3, 1.7), -8); z.pose = "stoj"); tw.tween_property(z, "global_position:y", 1.6, dl(.3)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_property(z, "global_position:y", 0.0, dl(.3)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_interval(1.2); tw.tween_property(z, "scale", Vector3.ONE * .03, .2); tw.tween_callback(z.queue_free)
 ## Zelená žába je pořád němá, tak běží za svým hlasem napřed.
 func _zelena() -> void:
 	while _sc > 0 or talking: await get_tree().process_frame

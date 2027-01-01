@@ -55,7 +55,7 @@ func _loutky() -> void:
 		Zvuk.play("krok_kamen"); await cekej(.85)
 	await cekej(1.6); await rekni("lo_3"); await Pribeh.skubej(self, Hra.diff(6, 8, 10), 9.0)
 	var x := player.global_position; for h in hraci: if h.global_position.x > x.x: x = h.global_position
-	var k := objev("kankal", x.x + 1.3, x.z + .9, VOID, "kankal"); k.play("mavnuti", .5); await rekni("lo_4"); await hud.skrtni()
+	var k := objev("kankal", x.x + 1.3, x.z + .9, VOID, "kankal"); k.play("mavnuti", .5); await hud.skrtni(); await rekni("lo_4")
 	for i in hraci.size(): n[i].strihni(9); hraci[i].rig.set_meta("nitky", false); hraci[i].rig.squash(-.4)
 	await cekej(.6); await rekni("lo_5"); await rekni("lo_6"); await dojdi(k, x.x + 3.4, .5, .5, 1.0); zmiz(k); herci.erase("kankal"); for q in n: q.queue_free()
 	await rekni("lo_7"); konec_sceny(); Zvuk.music("zamek"); set_flag("lou", true)

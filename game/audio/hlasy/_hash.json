@@ -811,8 +811,8 @@
 },
 "kalamar": {
 "cer": 0.0,
-"delka": 7.09,
-"hash": "e87c417213f4a003",
+"delka": 6.94,
+"hash": "10d3381694b635b6",
 "zdroj": "gemini"
 },
 "kalamar_2": {
@@ -2089,8 +2089,8 @@
 },
 "t21_2": {
 "cer": 0.0,
-"delka": 4.34,
-"hash": "9d678f95933ff457",
+"delka": 6.54,
+"hash": "73c4237239d48b01",
 "zdroj": "gemini"
 },
 "t21_3": {

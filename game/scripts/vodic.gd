@@ -4,7 +4,7 @@ extends Node
 ## Pořadí kroků je v KROKY (příznaky věcí tak, jak se úroveň prochází), co s věcí udělat, pozná _krok() podle jejího druhu.
 const KROKY := {
 	"u11": ["d1", "zajic", "most", "boss"], "u12": ["n1", "n2", "mel", "@bedna", "?had", "had", "n3", "kosa", "mu1", "mu2", "mu3"], "u13": ["bab", "dl", "jezi", "boss", "volna", "svicky"],
-	"u21": ["zaba", "gz", "st", "k1", "k2", "k3", "sbor21"], "u22": ["d1", "mys", "kal", "vlak", "jizda", "skat", "gz", "skor"], "u23": ["mel", "zab", "zb", "had", "boss", "zahrano", "kam1"],
+	"u21": ["zaba", "gz", "st", "k1", "k2", "k3", "sbor21"], "u22": ["d1", "mys", "kal", "@vor", "vlak", "jizda", "skat", "gz", "skor"], "u23": ["mel", "zab", "zb", "had", "boss", "zahrano", "kam1"],
 	"u31": ["pm", "so", "op", "nora", "lampy"], "u32": ["k1", "k2", "k3", "ob", "boss"], "u33": ["o1", "o2", "o3", "pm", "had", "rak", "boss", "duha"],
 	"u41": ["?sn", "ledsn", "sn", "o1", "med", "ohrivarna"], "u42": ["d1", "brus", "jez", "st", "g1", "g3", "g2", "vel", "plavba", "stavba"], "u43": ["o1", "o2", "?pr", "kou", "pr", "boss", "taje", "kam2"],
 	"u51": ["hon", "v1", "?had", "cap", "had", "z1", "z2", "z3", "hrad", "vzpo"], "u52": ["gz", "p", "kuk", "st", "ob", "noc1", "@hodiny", "volba"], "u53": ["kal1", "kal2", "mel", "dl", "ko", "p1", "boss", "ruce", "ne0", "ne1"],
@@ -108,8 +108,8 @@ func _vec(id: String) -> Vec:
 func krok() -> Dictionary:
 	_id = ""; var h := L.player; var x := L.postup(h.global_position)
 	for k: String in L.kroky():
-		if L.get_flag(k) and not jen_stoji(k): continue
-		if _byl.has(k) and not jen_stoji(k): var w := _vec(k); if not w is Deska or x > L.postup(w.global_position) + 4.0: continue
+		if L.get_flag(k) and not jen_stoji(k) and not nedosel(k): continue
+		if _byl.has(k) and not jen_stoji(k) and not nedosel(k): var w := _vec(k); if not w is Deska or x > L.postup(w.global_position) + 4.0: continue
 		if k.begins_with("?"):
 			var n := _vec(k.substr(1)) as Npc; if n == null or not n.visible or n._said or n.done: continue
 			_id = k; return {"v": n, "u": "pouzit", "tx": "mluvit"}
@@ -117,6 +117,9 @@ func krok() -> Dictionary:
 			var c := _hodiny(h); if c == null: continue
 			_id = k; return {"v": c, "u": "stetec", "tx": "přepnout"}
 		if k == "g3" and Game.diff == 0 or k in NEPOVINNE.get(L.id, []) and _minul(k, h): continue
+		if k == "@vor":
+			var vo := _vec("vor"); if vo == null or h.global_position.x > 53.4: continue      # už je za vodou
+			_id = k; return {"v": vo, "tx": "nastoupit"}
 		if k == "@bedna":
 			if h.global_position.x > 54.5: continue      # už je za vodou
 			var b := _bedna(Vector3(52.5, 5, 5.5)); if b == null: continue
@@ -133,6 +136,8 @@ func krok() -> Dictionary:
 		return r
 	for q in _veci(): if q is Cil: return {"v": q}
 	return {}
+## Kalamář je hotový, až když je hráč po nakreslené cestě na druhé straně (příznak <id>_pres), ne hned po namočení.
+func nedosel(k: String) -> bool: var v := _vec(k) as Kalamar; return v != null and v.p.has("naznak") and not L.get_flag(k + "_pres")
 ## Deska je dole jen proto, že na ní dítě stojí. Sám hráč na ní musí nechat obrys.
 func jen_stoji(k: String) -> bool:
 	var v := _vec(k) as Deska; return v != null and not Game.spoluprace() and not v.p.get("jen_bedna", false) and v.u_mne(L.player, .72, .5) and _veci().any(func(o): return o is Obrys and o.global_position.distance_to(v.global_position) < 9.0) and not _veci().any(func(o): return o is Obrys and o.stopa().distance_to(v.global_position) < .85)
@@ -201,7 +206,9 @@ func _krok(v: Vec, h: Hrac) -> Dictionary:
 		var r := Vector3(1, 0, 1); var d := 1e9; for k in v.tiles: if not v.tiles[k][1]: var q := Vector3(k.x, 0, k.y); var e := (v.global_position + q).distance_to(h.global_position); if e < d: d = e; r = q
 		return {"v": v, "o": r}
 	if v is DvereLez: return {"v": v, "o": Vector3(0, 0, float(v.p.sir) * (1.0 if v.p.ok else -1.0)), "tx": "tudy"}
-	if v is Kalamar: return {"v": v, "u": "pouzit", "tx": "namočit štětec"}
+	if v is Kalamar:
+		if not v._zb.is_empty(): var n: Array = v.p.naznak[-1] if v.p.has("naznak") else [v.global_position.x, 0.0, v.global_position.z]; return {"v": v, "tx": "po čárkách", "o": Vector3(n[0] - v.global_position.x, 0, n[-1] - v.global_position.z)}
+		return {"v": v, "u": "pouzit", "tx": "namočit štětec"}
 	if v is Visici: return {"v": v, "u": "stetec", "tx": "přestřihnout"}
 	if v is Stopky: return {"v": v, "u": "stetec", "tx": "zazvonit"}
 	if v is Konec: return {}

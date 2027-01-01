@@ -247,7 +247,7 @@ Vypravěč napíše „U vody bylo ticho a nikdo nikoho nerušil“ a všem u vo
 
 | Stránka | Začátek | Závěr | Co se vrátí |
 |---|---|---|---|
-| 2-1 | žabky na leknínech zpívají, Vypravěč jim upře hlas a ony tiše odskáčou (`_ticho`); nad prázdnou tůní pak řekne „U vody bylo ticho“ a tu větu mu Kaňkal škrtne deštěm žab | `zabi_sbor.gd`: tři kaňky s hlasy samy kvákají, zahnaná hlas pustí a žabka se ozve; hlas velké žáby má tlustá kaňka | kvákání a hudba |
+| 2-1 | žabky na leknínech zpívají, Vypravěč jim upře hlas a ony tiše odskáčou (`_ticho`); nad prázdnou tůní pak řekne „U vody bylo ticho“ a tu větu mu Kaňkal škrtne deštěm žab (`DestZab`), spadlé žáby v tůni zůstanou | `zabi_sbor.gd`: tři kaňky s hlasy samy kvákají, zahnaná hlas pustí a žabka se ozve; hlas velké žáby má tlustá kaňka | kvákání a hudba |
 | 2-2 | mlýn se točí a neklape, myšák si svůj hlas schoval | `skorapky.gd`: vodník míchá tři hrnečky (`hrnek.gd`), 2 až 3 kola; na nejlehčí obtížnosti a po dvou omylech hlas prosvítá | škatulata vrátí hudbu, skořápky klapání mlýna |
 | 2-3 | na dvoře to šeptá z obřích hrnečků | každý zásah vodníka otevře jeden hrneček (`hl1`…), pak padne noc a hraje se ukolébavka (`ukolebavka.gd`), táž melodie jako na začátku stránky | všechny hlasy |
 

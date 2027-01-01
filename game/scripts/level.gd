@@ -57,6 +57,8 @@ var herci := {}           # kdo mluví -> Rig na scéně
 var zoom := 0.0           # odstup kamery při scéně, 0 = běžný
 var _sc := 0
 var _preskoc := false
+var _opakuje := false      # úroveň začíná znovu jen kvůli výměně hráčů: scény, které už děti viděly, proběhnou hned
+var _klic_sc := ""
 
 # ---------------------------------------------------------------- stavba
 func build() -> void: pass                       # přepíše úroveň
@@ -212,7 +214,7 @@ func _ready() -> void:
 	malba.splash(start_p, 12.0, 14.0, 1.0)
 	if styl.get("tma", false): var l := OmniLight3D.new(); l.light_color = Color(1, .85, .6); l.light_energy = 1.3; l.omni_range = 6.5; l.position = Vector3(0, 1.6, 0); player.add_child(l)
 	if styl.get("tma", false): for h in hraci.slice(1): var l2 := OmniLight3D.new(); l2.light_color = Color(1, .85, .6); l2.light_energy = .8; l2.omni_range = 5.0; l2.position = Vector3(0, 1.6, 0); h.add_child(l2)
-	Zvuk.music(music if music != "" else Game.WORLDS[world]); Zvuk.ambient(Game.WORLDS[world]); hud.refresh(); ready_ = true; Zivot.zacatek(self); Pribeh.kamaradi(self); Pruvodce.zacatek(self); Mazlik.zacatek(self); await Pribeh.pridan(self)
+	Zvuk.music(music if music != "" else Game.WORLDS[world]); Zvuk.ambient(Game.WORLDS[world]); hud.refresh(); ready_ = true; Zivot.zacatek(self); Pribeh.kamaradi(self); Pruvodce.zacatek(self); Mazlik.zacatek(self); await Pribeh.pridan(self); _opakuje = Game.has_meta("vymena"); Game.remove_meta("vymena")
 	began()
 func began() -> void: pass
 var useky: Useky
@@ -300,6 +302,22 @@ func _zmer() -> void:
 		var c: Vector2i = f[i]; i += 1
 		for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: if not _dal.has(c + o) and (ter.cells.has(c + o) or ter.holes.has(c + o)): _dal[c + o] = _dal[c] + 1; f.append(c + o)
 func postup(p: Vector3) -> float: return _dal.get(Vector2i(floori(p.x), floori(p.z)), p.x)
+## Kusy země, mezi kterými se dá přejít pěšky nebo obyčejným skokem (mezera 1 m). Mosty, vory a houby se nepočítají. Podle toho karta pozná, že k úkolu ještě nevede cesta.
+var _kus := {}
+func _kusy() -> void:
+	var n := 0
+	for s: Vector2i in ter.cells:
+		if _kus.has(s): continue
+		n += 1; _kus[s] = n; var f := [s]; var i := 0
+		while i < f.size():
+			var c: Vector2i = f[i]; i += 1
+			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]: if not _kus.has(c + o) and ter.cells.has(c + o) and absf(ter.cells[c + o][0] - ter.cells[c][0]) < 1.3: _kus[c + o] = n; f.append(c + o)
+## Číslo kusu země nejblíž k místu, 0 = nikde blízko žádná není.
+func kus(p: Vector3, r := 2) -> int:
+	if _kus.is_empty(): _kusy()
+	var s := Vector2i(floori(p.x), floori(p.z)); var b := 0; var bd := 1e9
+	for x in range(-r, r + 1): for z in range(-r, r + 1): var c := s + Vector2i(x, z); var d := Vector2(x, z).length(); if d < bd and _kus.has(c): bd = d; b = _kus[c]
+	return b
 ## Mapa: kam už hráči došli (čtverce 3 × 3 m, ukládá se), a tajná místa [název, střed, poloměr].
 const MRIZ := 3
 var tajna := []
@@ -530,12 +548,14 @@ func talk(ids: Array, who: Node = null) -> void:
 # ---------------------------------------------------------------- scény
 ## Začne scénu: hrdina stojí, kamera se podívá na místo f. Scény se smějí vnořit. Tlačítko pauzy scénu přeskočí.
 func scena(f: Variant = null) -> void:
+	if _sc == 0: _klic_sc = "%s %s" % [id, (f as Vector3).round()] if f is Vector3 else ""; if _opakuje and _klic_sc != "" and Game.get_meta("sceny", {}).has(_klic_sc): _preskoc = true
 	_sc += 1; talking = true; mraz(true); for h in hraci: if h.is_on_floor(): h.velocity = Vector3.ZERO
 	if f != null: cam.focus = f
 	hud.pruhy(true)
 func konec_sceny() -> void:
 	_sc = maxi(0, _sc - 1); hud.close_speech(); Zvuk.hush()
 	if _sc == 0: talking = false; mraz(false); for h in hraci: h._buf = 0
+	if _sc == 0 and _klic_sc != "": var vi: Dictionary = Game.get_meta("sceny", {}); vi[_klic_sc] = true; Game.set_meta("sceny", vi)
 	if _sc == 0: cam.focus = null; cam.naklon = 0.0; zoom = 0.0; _preskoc = false; hud.pruhy(false)
 func rychle() -> bool: return _preskoc or (Game.test and not Game.args.has("sceny"))
 func dl(s: float) -> float: return .02 if rychle() else s

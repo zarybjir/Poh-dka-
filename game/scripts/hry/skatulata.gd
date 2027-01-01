@@ -1,7 +1,7 @@
 class_name Skatulata
 extends Hricka
 ## „Škatulata, hejbejte se!“ Dokud hraje hudba, kola na podlaze krouží a všichni běhají. Když ztichne, kolo má mít každý, a vždycky jedno chybí.
-## Vypadne-li myška, jedno kolo se odebere a hraje se dál. Vypadnou-li děti, kolo se opakuje. r = poloměr kroužení, mysi = kolik jich hraje.
+## Vypadne-li myška, jedno kolo se odebere a hraje se dál. Vypadnou-li děti, všechny myšky se vrátí a hraje se od začátku. r = poloměr kroužení, mysi = kolik jich hraje.
 const PISEN := [0, 2, 4, 2, 0, 2, 4, 4, 3, 3, 1, 1, 0, 2, 4, 5]
 const BARVY := ["ff6f61", "ffc83d", "5fc28a", "4f9be8", "b277dd", "ff9d4a"]
 var ds := []               # {n: kolo, kdo: Object, u: úhel}
@@ -66,8 +66,12 @@ func _konec_kola(hr: Array) -> void:
 		_kolo += 1; Zvuk.play("vyreseno", 1.0 + .08 * _kolo)
 		if _kolo >= _kol(): Zvuk.music(Game.WORLDS[L.world]); vyhra(global_position); await get_tree().create_timer(.5, false).timeout; await L.talk(["skat_2"], mysi[0].r); return
 		zvolej("skat_ano")
-	else: Zvuk.play("spatna_barva"); zvolej("skat_ne"); for h in bez: h.rig.play("au", .4); h.ztrata(2)
+	else:
+		Zvuk.play("spatna_barva"); zvolej("skat_ne"); _kolo = 0; for h in bez: h.rig.play("au", .4); h.ztrata(2)
+		for e in mysi: if e.ven: _vrat(e)      # prohra začíná znovu, se všemi myškami
 	await get_tree().create_timer(.3 if Game.test else 1.8, false).timeout; _st = "nic"
+func _vrat(e: Dictionary) -> void:
+	e.ven = false; e.r.pose = "stoj"; var a: Vector3 = e.q; var g := Vector3(cos(e.i * 2.1), 0, sin(e.i * 2.1)) * 2.2; create_tween().tween_method(func(k: float): e.q = a.lerp(g, k) + Vector3.UP * sin(k * PI) * 1.2, 0.0, 1.0, .7)
 func vodit() -> Dictionary:
 	if _st == "stop": for d in ds: if d.kdo == null: return {"v": self, "o": _mist(d), "tx": "stoupnout si"}
 	return {"v": self, "tx": "běhat, dokud hraje hudba"}

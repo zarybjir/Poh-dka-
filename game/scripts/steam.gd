@@ -20,6 +20,7 @@ static func dopln(zdroj := "", kde := []) -> int:
 			for id in cisla(FileAccess.get_file_as_bytes(v)):
 				if byl.has(u + str(id)): continue      # ~/.steam/steam bývá odkaz na tutéž složku
 				byl[u + str(id)] = true; DirAccess.make_dir_recursive_absolute(c + "/grid")
+				var lp := "%s/grid/%d.json" % [c, id]; if not FileAccess.file_exists(lp): var w := FileAccess.open(lp, FileAccess.WRITE); if w: w.store_string('{"nVersion":1,"logoPosition":{"pinnedPosition":"BottomLeft","nWidthPct":42,"nHeightPct":60}}')      # kde na stránce hry leží logo
 				for s: String in SOUBORY: if _uloz("%s/%s.png" % [zdroj, s], "%s/grid/%d%s" % [c, id, SOUBORY[s]], za): n += 1
 	if n > 0: var f := FileAccess.open(ZAZNAM, FileAccess.WRITE); if f: f.store_string(JSON.stringify(za))
 	return n

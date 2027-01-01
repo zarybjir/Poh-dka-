@@ -55,6 +55,7 @@ func _predved() -> void:
 	j.predvadi = null
 var _uk := false
 func tick(dt: float) -> void:
+	if id != "" and pouzito and p.has("naznak") and not L.get_flag(id + "_pres"): var e: Array = p.naznak[-1]; if L.hraci.any(func(h): return h.is_on_floor() and Vector2(h.global_position.x - e[0], h.global_position.z - e[-1]).length() < 1.9 and L.is_floor(h.global_position.x, h.global_position.z)): L.set_flag(id + "_pres", true)
 	if p.get("ukaz", false) and not _uk and not pouzito and on() and near(5.0, 3.0) and not L.talking: _predved()
 	if _na: _na.visible = _zb.is_empty() and on() and near(12.0, 4.0); if _na.visible: for i in _na.get_child_count(): _na.get_child(i).scale = Vector3.ONE * (.75 + .35 * maxf(0.0, sin(t * 4.0 - i * .6)))
 	for q: Hrac in _zb.keys():

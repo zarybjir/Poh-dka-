@@ -257,7 +257,7 @@ func _swap(c: Control) -> void:
 	Ui.fade(_pause); Ui.center(_pause, c); Ui.focus_first(c)
 ## Změna hráčů začne stránku znovu.
 func _hraci() -> void:
-	var a := str(Game.hraci, Game.hraci.map(func(q): return Game.stupen(q.h))); if await Vyber.otevri(_pause) and str(Game.hraci, Game.hraci.map(func(q): return Game.stupen(q.h))) != a: resume(); Main.I.play(L.id)
+	var a := str(Game.hraci, Game.hraci.map(func(q): return Game.stupen(q.h))); if await Vyber.otevri(_pause) and str(Game.hraci, Game.hraci.map(func(q): return Game.stupen(q.h))) != a: resume(); Game.set_meta("vymena", true); Main.I.play(L.id)
 	else: _pause_menu()
 func _controls() -> void: _swap(controls(_pause_menu))
 static func controls(done: Callable) -> Control: return Ovladani.new(done)

@@ -12,7 +12,7 @@ curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/ztracene-barvy/i
 Skript hru nainstaluje do `~/Games/ztracene-barvy` a přidá ji do Steamu mezi hry mimo Steam. Uložený postup zůstává i při nové instalaci. Obrázky do knihovny Steamu si hra doplní při prvním spuštění, zobrazí se po dalším startu Steamu.
 
 ## Aktualizace
-Hra se aktualizuje sama. Po spuštění zjistí na pozadí novou verzi, stáhne ji (asi 140 MB) a použije ji při příštím spuštění. Kdyby se nová verze nespustila, vrátí se předchozí. Vypnout to lze v Nastavení → Automatické aktualizace.
+Hra se aktualizuje sama. Při startu zjistí, zda je nová verze, stáhne ji (asi 180 MB, průběh je vidět) a rovnou ji spustí. Tlačítkem „Hrát hned“ se dá pokračovat ve staré, nová se pak převezme na úvodní obrazovce. Kdyby se nová verze nespustila, vrátí se předchozí. Vypnout to lze v Nastavení → Automatické aktualizace.
 
 Verze vydané před 25. 12. 2026 to ještě neumějí, je potřeba je jednou znovu nainstalovat příkazem výše.
 
