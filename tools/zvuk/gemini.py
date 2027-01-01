@@ -27,7 +27,7 @@ P = {  # postava: (hlas, popis pro režii)
  "rak": ("Autonoe", "a tiny little crab, relieved and shy. Small, high, thin voice"),
  "medved": ("Alnilam", "a big sleepy bear. Very deep, slow, grumbling male voice, first eager, then full and sleepy"),
  "kral_led": ("Enceladus", "a frozen ice king. Cold, tired, whispery deep male voice, sorrowful"),
- "pernicek": ("Zephyr", "a small gingerbread boy. Light, cheerful, childlike voice"),
+ "pernicek": ("Callirrhoe", "a small gingerbread boy, about six years old. Light, cheerful, childlike voice. He speaks pure standard Czech from Prague, never Slovak"),
  "anicka": ("Aoede", "Anička, a dreamy eight-year-old girl. High, gentle child voice"), "kubik": ("Laomedeia", "Kubík, a five-year-old little boy. High child voice, earnest"), "lucinka": ("Kore", "Lucinka, a confident ten-year-old girl. Brave girl's voice")}
 DETI = [[(j, [f"{k}_{j}" for k in ("pomoc", "d1", "d2", "d3")]) for j in ("anicka", "lucinka")], [("kubik", [f"{k}_kubik" for k in ("pomoc", "d1", "d2", "d3")]), ("vodnik", ["brcal_1", "brcal_2"])]]; PRIDANE = [[("jiskra", ["brat_1", "brat_plno", "pijak_1", "u41_prem", "u52_prem"])], [("vypravec", ["prem_1"])], [("vypravec", ["kap_1", "kap_2", "kap_3", "kap_4"])], [("kankal", ["kap_4b"])], [("jiskra", ["bk_1", "bk_2", "bv_1", "bv_2"])], [("jiskra", ["bd_1", "bd_2", "br_1", "br_2", "vez_1"])], [("kankal", ["bn_1"])], [("vypravec", ["bn_2"])], [("jiskra", ["skrab_1", "skrab_2"])], [("jiskra", ["skluz_1"])], [("jiskra", ["dok_co", "dok_co2", "dok_barva", "dok_tah", "dok_ne"])], [("jiskra", ["predloha", "u11_mrkev", "u11_kapsa"])], [("sova", ["sova_u12", "sova_vidi"])], [("zajic", ["zajic_5"])], [("jezibaba", ["jezibaba_3"])], [("permonik", ["permonik_2", "permonik_3"])], [("kral_led", ["ramp_5"])], [("vypravec", ["stranka_2"])], [("jiskra", ["dok_nitky", "dok_rada", "u11_kost", "u22_kola", "u22_vlak"])], [("jiskra", ["tecky_s", "u42_bedna", "u31_hora", "u32_barva", "u41_led2", "u43_prem", "u52_prem2"])], [("snehulak", ["snehulak_z"])], [("kankal", ["stranka_1"])], [("jiskra", ["u22_kola", "u22_vlak", "voda_0"])], [("jiskra", ["knp_0", "knp_k", "knp_n", "knp_p"])], [("jiskra", ["u52_hodiny", "u53_pecete", "cap_0", "cap_mix", "stop_0", "kuk_ne", "lout_2", "lout_3"])], [("jiskra", ["bab_0", "skat_0", "opic_0", "opic_ty", "opic_ne", "opic_2", "kou_0"])], [("zaba", ["zaba_u23", "zaba_u23b", "voda_1", "voda_2", "voda_3", "voda_4"])], [("permonik", ["permonik_u33", "permonik_u33b", "knp_2", "knp_ano", "knp_posl", "knp_ne", "knp_st"])], [("sova", ["sova_u51", "sova_ano2", "cap_r", "cap_b", "cap_y", "cap_g", "cap_o", "cap_p", "cap_ne"])], [("pernicek", ["bab_1", "bab_kde", "bab_mam", "bab_fuj", "bab_2"])], [("mysak", ["skat_1", "skat_ted", "skat_ano", "skat_ne", "skat_2"])], [("princezna", ["princezna_2", "kou_led"])], [("vypravec", ["lout_1"])], [("jiskra", ["klub_0", "klub_ne", "brus_0", "brus_ano", "hon_0", "hon_ne"])], [("jiskra", ["u21_obruc", "pras_0", "pras_1", "pras_ano", "zab_0", "zab_ne"])]]; HOTOVE = {i for d in DETI + PRIDANE for _, L in d for i in L}      # vlastní dávky
 OPRAVY = [[("jiskra", ["u53_pecete"]), ("jezibaba", ["st_u13", "volni_2"])], [("zaba", ["st_u21", "had_tecka"])]]      # model je vynechal nebo změnil
@@ -58,7 +58,13 @@ VLNA = [[("vypravec", "zaver_2 zaver_3 s53_3 bn_2 zl_u43 taj_ryma taj_konev ve_0
  [("zajic", "zajic_1 zajic_2 zajic_3 zajic_4 zajic_5 zajic_6 st_u11 jde_zajic zajic_napred les_zajic".split())],
  [("snehulak", "snehulak_1 snehulak_2 snehulak_3 snehulak_z st_u41 jde_snehulak t42_3 t42_4".split())],
  [("kral_led", "ramp_1 ramp_2 ramp_5 t43_2".split())],
- [("rak", "skvarek_3 skvarek_4 st_u33 s33_1 s33_3".split())]]      # cesta na oslavu, druhý svět: ztracené hlasy
+ [("rak", "skvarek_3 skvarek_4 st_u33 s33_1 s33_3".split())],
+ [("pernicek", "host_1 host_2 host_3 host_4 z11_1 z11_3 host_5 host_6 host_7 host_8 host_11 host_12 z12_2 host_9 host_10 bab_1 bab_kde bab_mam bab_fuj bab_2 host_13 pomoc_pernicek d1_pernicek d2_pernicek d3_pernicek".split())],      # hlas Zephyr měl v 1-3 slovenský přízvuk
+ [("jezibaba", "jezibaba_1 jezibaba_5 jezibaba_2 s13_1 s13_3 jezibaba_3 jezibaba_6 st_u13 volni_2 party_1 party_3".split())],
+ [("medved", "u41_med u41_med2 t41_2 t41_3".split())],
+ [("vodnik", "brcal_1 brcal_2 s22_1 s22_2 s22_3 s22_4 t23_2 t23_3 st_u23".split())],
+ [("princezna", "princezna_1 princezna_2 princezna_3 kou_led st_u43 jde_princezna t43_3".split())],
+ [("sova", "sova_u12 sova_ano sova_u51 sova_ano2 had_nitka st_u12 st_u51 sova_vidi cap_r cap_b cap_y cap_g cap_o cap_p cap_ne jde_sova".split())]]      # cesta na oslavu, druhý svět: ztracené hlasy
 DOTOCENE = {"lo_1", "lo_2", "ji_3"}      # přibyly později, vlastní dávka, aby se neposílalo znovu všechno
 def davky():
     v = {k: [i for i, h in H.items() if h["kdo"] == k and i not in HOTOVE] for k in P}; pozd = [i for i in v["vypravec"] if i in DOTOCENE]; v["vypravec"] = [i for i in v["vypravec"] if i not in DOTOCENE]; D = [[("vypravec", pozd)]]
@@ -74,13 +80,13 @@ KRATCE = "--kratce" in sys.argv
 def zadost(d, model):
     dva = len(d) > 1; T = "\n\n".join((f"{k}: " if dva else "") + H[i]["text"] for k, L in d for i in L)
     prof = "\n".join(f"{k + ' – ' if dva else 'Character in a Czech fairy-tale game for children: '}{P[k][1]}." for k, _ in d)
-    txt = f"# AUDIO PROFILE\n{prof}\n\n# DIRECTOR'S NOTES\nNative Czech speaker, standard Czech pronunciation, natural lively Czech intonation, every line acted with the emotion of its text. Fluent phrasing, no odd pauses inside sentences. The lines are separate game cues: leave a clear pause of about one second between paragraphs. Speak only the transcript, exactly once.\n\n# TRANSCRIPT\n{T}"
+    txt = f"# AUDIO PROFILE\n{prof}\n\n# DIRECTOR'S NOTES\nNative Czech speaker from Prague, standard Czech pronunciation (not Slovak), natural lively Czech intonation, every line acted with the emotion of its text. Fluent phrasing, no odd pauses inside sentences. The lines are separate game cues: leave a clear pause of about one second between paragraphs. Speak only the transcript, exactly once.\n\n# TRANSCRIPT\n{T}"
     h = lambda k: {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": P[k][0]}}}
     sc = {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [{"speaker": k, **h(k)} for k, _ in d]}} if dva else h(d[0][0])
     casti = [{"text": txt}]
     if KRATCE: txt = f"Say in standard Czech{', lively fairy-tale dialogue' if dva else ', ' + P[d[0][0]][1].split('. ', 1)[-1]}:\n\n{T}"; casti = [{"text": txt}]      # krátká dávka: dlouhé pokyny by model přečetl nahlas
     if dva: hl = txt[:len(txt) - len(T)]; casti = [{"text": (hl if j == 0 else "") + H[i]["text"], "speechMetadata": {"speaker": k}} for j, (k, i) in enumerate((k, i) for k, L in d for i in L)]
-    b = {"contents": [{"role": "user", "parts": casti}], "generationConfig": {"responseModalities": ["AUDIO"], "maxOutputTokens": int(400 + len(T)/6*25), "speechConfig": {"languageCode": "cs-CZ", **sc}}}
+    b = {"contents": [{"role": "user", "parts": casti}], "generationConfig": {"responseModalities": ["AUDIO"], "maxOutputTokens": int(1500 + len(T)/6*25), "speechConfig": {"languageCode": "cs-CZ", **sc}}}
     r = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", json.dumps(b).encode(), {"Content-Type": "application/json", "x-goog-api-key": os.environ.get("GEMINI_API_KEY", "dummy")})
     return json.load(urllib.request.urlopen(r, timeout=600))
 def namluv(cisla, model):
