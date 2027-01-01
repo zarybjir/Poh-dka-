@@ -320,6 +320,10 @@ static func _dite(m: Main) -> void:
 		over.call(n + "obraz šel se starším", Vector2(L.cam.target.x - s.global_position.x, L.cam.target.z - s.global_position.z).length() < 1.5)
 		over.call(n + "dítě přenesla bublina", let and not d.dead and d.global_position.distance_to(s.global_position) < 2.5 and L.zat.is_empty())
 		d.global_position = L.floor_pos(Vector3(48, 0, 0)) + Vector3.UP * .1; await cekej.call(4.0); over.call(n + "vrátí se, i když uteče napřed", not d.dead and d.global_position.distance_to(s.global_position) < 2.5)
+	var L2: Level = Hra.L; var packa := func(j: int, x: float) -> void: var e := InputEventJoypadMotion.new(); e.device = j; e.axis = JOY_AXIS_RIGHT_X; e.axis_value = x; Input.parse_input_event(e)
+	Game.pad = true; L2.hraci[0].vst.d = "joy0"; L2.hraci[1].vst.d = "joy1"; var hl := 0 if L2.player == L2.hraci[0] else 1      # druhý ovladač kamerou neuhne
+	packa.call(1 - hl, 1.0); await cekej.call(.4); over.call("páčka druhého hráče kamerou nehne", L2.cam.look.length() < .01); packa.call(1 - hl, 0.0)
+	packa.call(hl, 1.0); await cekej.call(.4); over.call("hlavní hráč se rozhlédne", L2.cam.look.x > .5); packa.call(hl, 0.0); await cekej.call(.3)
 	Game.save.vek = {"anicka": 1, "kubik": 0}; over.call("dva starší spolupracují dál", Game.spoluprace() and not Game.s_malym())
 	Game.save.vek = {"anicka": -1, "kubik": -1}; over.call("dvě malé děti: úkoly pro dva nejsou, obraz drží oba", not Game.spoluprace() and not Game.s_malym())
 	t.quit()

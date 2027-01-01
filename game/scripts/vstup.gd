@@ -51,6 +51,11 @@ func ted(a: String) -> bool: return Input.is_action_just_pressed(a) if d == "vse
 func pohyb() -> Vector2:
 	if d == "vse": return Input.get_vector("vlevo", "vpravo", "nahoru", "dolu", .2)
 	return sim.get("smer", Vector2.ZERO) if d == "sim" else smer(d)
+## Rozhlížení pravou páčkou, nahoru je kladné y.
+func pohled() -> Vector2:
+	if d == "vse": return Input.get_vector("pohled_l", "pohled_p", "pohled_d", "pohled_n", 0.0)
+	if not d.begins_with("joy"): return Vector2.ZERO
+	var j := int(d.trim_prefix("joy")); return Vector2(Input.get_joy_axis(j, JOY_AXIS_RIGHT_X), -Input.get_joy_axis(j, JOY_AXIS_RIGHT_Y)).limit_length(1.0)
 func popisek(a: String) -> String:
 	if d == "vse" or d == "dotyk": return Dotyk.SLOVA.get(a, a) if d == "dotyk" else Game.key(a)
 	if d == "kb1": return {"skok": "Mezerník", "drep": "Ctrl", "stetec": "F", "pouzit": "E", "paleta": "Q"}.get(a, a)

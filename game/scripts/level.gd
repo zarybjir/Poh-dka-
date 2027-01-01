@@ -238,7 +238,7 @@ var _drzi := Vector2.ZERO
 var _drzi_t := 0.0
 func _rozhled(dt: float) -> void:
 	if Game.mobil and not Game.pad: cam.look = Vector2.ZERO; return
-	var v := Input.get_vector("pohled_l", "pohled_p", "pohled_d", "pohled_n", 0.0)
+	var v := player.vst.pohled()      # společnou kamerou se rozhlíží jen hlavní hráč, ostatní jí neuhnou
 	if v.distance_to(_drzi) > .06: _drzi = v; _drzi_t = 0.0
 	_drzi_t += dt
 	if _drzi_t > 2.5 and _drzi.length() < .6: _klid = _drzi
