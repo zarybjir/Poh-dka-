@@ -65,7 +65,10 @@ VLNA = [[("vypravec", "zaver_2 zaver_3 s53_3 bn_2 zl_u43 taj_ryma taj_konev ve_0
  [("vodnik", "brcal_1 brcal_2 s22_1 s22_2 s22_3 s22_4 t23_2 t23_3 st_u23".split())],
  [("princezna", "princezna_1 princezna_2 princezna_3 kou_led st_u43 jde_princezna t43_3".split())],
  [("sova", "sova_u12 sova_ano sova_u51 sova_ano2 had_nitka st_u12 st_u51 sova_vidi cap_r cap_b cap_y cap_g cap_o cap_p cap_ne jde_sova".split())],
- [("jiskra", ["t21_2", "kalamar"])]]      # cesta na oslavu, druhý svět: ztracené hlasy
+ [("jiskra", ["t21_2", "kalamar"])],
+ # 2. 1. 2027: z nových dávek sovy a žáby se vzaly jen sova_ano2 a zaba_3, ostatní věty mají starší, vyrovnanější střih (a časy barev v capicka.gd SLOVO platí pro něj)
+ [("zaba", "zaba_3 zaba_u23 zaba_u23b t21_5 st_u21 had_tecka voda_1 voda_2 voda_3 voda_4".split())],
+ [("vypravec", ["svet_2"])]]      # cesta na oslavu, druhý svět: ztracené hlasy
 DOTOCENE = {"lo_1", "lo_2", "ji_3"}      # přibyly později, vlastní dávka, aby se neposílalo znovu všechno
 def davky():
     v = {k: [i for i, h in H.items() if h["kdo"] == k and i not in HOTOVE] for k in P}; pozd = [i for i in v["vypravec"] if i in DOTOCENE]; v["vypravec"] = [i for i in v["vypravec"] if i not in DOTOCENE]; D = [[("vypravec", pozd)]]

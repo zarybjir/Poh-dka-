@@ -1879,8 +1879,8 @@
 },
 "sova_ano2": {
 "cer": 0.0,
-"delka": 5.36,
-"hash": "34b5e9ca0830ccae",
+"delka": 5.21,
+"hash": "ee13b786772d840b",
 "zdroj": "gemini"
 },
 "sova_u12": {
@@ -2053,8 +2053,8 @@
 },
 "svet_2": {
 "cer": 0.0,
-"delka": 5.58,
-"hash": "c962f57e54487fec",
+"delka": 7.01,
+"hash": "288744b5fd628629",
 "zdroj": "gemini"
 },
 "svet_3": {
@@ -3163,8 +3163,8 @@
 },
 "zaba_3": {
 "cer": 0.0,
-"delka": 5.2,
-"hash": "d4dd79d674c91f6d",
+"delka": 5.15,
+"hash": "4f563a2537f41b84",
 "zdroj": "gemini"
 },
 "zaba_u23": {

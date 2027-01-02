@@ -46,7 +46,7 @@ Hotovo: 15 úrovní s vlastním nápadem a napínavou pasáží, finále KONEC �
 - Kontrola logiky prvního světa: vodu ani mezery nejde přeskočit, brány obejít, hosté dojdou po zemi, úkol se sovou drží od hádanky po odpověď, tajná slova jdou složit i po proměně.
 
 - Kontrola celé hry (1. 1. 2027): čtení kódu, automat (17 úrovní, obtížnosti, 1 až 3 hráči, dítě na stupni Nejmenší), snímky. Opraveno asi 50 chyb, hlavní přehrané ve staré i nové verzi. Automat při `--bot=u53 --hraci=3 --obtiznost=2 --seed=5` neprojde melodii: druhý hráč za ním chodí přes zvonek. Je to slabina automatu, ne hry.
-- Zbývá namluvit: `svet_2` („Těch nitek si, prosím, nevšímej“), `zaba_3` a `sova_ano2` (má být zlatá slabika, ne písmeno).
+- Přemluvené věty `svet_2`, `zaba_3` a `sova_ano2` (2. 1. 2027). Sova a žába se namluvily celé, ve hře jsou ale jen opravené věty: nová dávka sovy byla méně vyrovnaná a říkanka o čápovi má v `capicka.gd` pevné časy.
 
 ## Neověřeno
 - Výuka: jestli dětem stačí předvedení a jestli věty nejsou moc časté.
