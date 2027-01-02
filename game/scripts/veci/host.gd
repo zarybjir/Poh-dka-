@@ -63,7 +63,7 @@ func tick(dt: float) -> void:
 	if p.has("kdyz") and not hotovo and on(): _vyraz(); return
 	if d < 6.5 and p.get("dela", "") != "spi": rig.rotation.y = lerp_angle(rig.rotation.y, atan2(v.x, v.z), 1.0 - exp(-dt * 5.0))
 	_rt -= dt; _delej(dt, d)
-	if p.has("rec") and not hotovo and L.cond(p.get("az", "")) and d < float(p.get("slysi", 5.0)) and absf(v.y) < 2.5 and _rt <= 0.0 and _rek < 3 and L.ticho() and not L.things.any(func(q): return q is Lekce and q.bezi): _rek += 1; _rt = 24.0; rekni(p.rec)
+	if p.has("rec") and not hotovo and L.cond(p.get("az", "")) and d < float(p.get("slysi", 5.0)) and absf(v.y) < 2.5 and _rt <= 0.0 and _rek < 3 and L.volno_na_radu() and not L.things.any(func(q): return q is Lekce and q.bezi): _rek += 1; _rt = 24.0; rekni(p.rec)
 ## Řekne větu, aniž by se hra zastavila. Obrázek mluvčího je u titulku.
 func rekni(k: String) -> void:
 	L.jiskra_say(k); rig.talk = 2.6; rig.play("mavnuti", .6); if id != "": L.set_flag(id, true)

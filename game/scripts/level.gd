@@ -223,7 +223,7 @@ func began() -> void: pass
 var useky: Useky
 var _ryba := Vector3(-8, -2, 0)     # velryba pod ledem: x, z, úhel
 func _process(dt: float) -> void:
-	time += dt
+	time += dt; _od_reci = _od_reci + dt if ticho() else 0.0
 	if not player: return
 	for o in obri: o.visible = cam.pitch + cam._nak < 34.0
 	if Game.mobil: _slunce.directional_shadow_max_distance = 60.0 if cam.pitch < 34.0 else minf(60.0, cam.dist * 1.8)
@@ -506,7 +506,7 @@ func upust_barvu(c: String, q: Vector3) -> void:
 ## Hráč nabral barvu: první kalíšek a první dvojice barev mají nápovědu.
 func nabral(h: Hrac) -> void:
 	var n := ["r", "b", "y"].filter(func(c): return h.ma(c)).size()
-	if n > 1: jiskra_say("paleta_2", true)
+	if n > 1: jiskra_pak("paleta_2")      # počká, až doběhne věta o tom, co se má obarvit
 	elif Game.spoluprace() and world > 0: jiskra_say("paleta_spolu", true)
 ## Dveře pro víc hráčů: otevřené jsou, jen dokud někdo stojí na desce před nimi, nebo za nimi. Jeden podrží, druhý projde a podrží zase jemu.
 ## smer = kterým směrem se jde: [1, 0], [0, 1], [0, -1]. Desky leží stranou, uprostřed se prochází.
@@ -532,11 +532,15 @@ func jiskra_say(k: String, once := false) -> void:
 ## Nikdo právě nemluví a poslední rada už zazněla celá. Rady na sebe čekají, aby jedna druhou neutnula.
 ## Je místo právě vidět? S rezervou, ať nic nezmizí na kraji obrazu.
 func v_zaberu(p: Vector3) -> bool: return cam.is_inside_tree() and [Vector3.ZERO, Kamera.right() * 1.6, Kamera.right() * -1.6, Vector3.UP, Vector3.UP + Kamera.right(), Vector3.UP - Kamera.right(), Vector3.UP * 2.0].any(func(o): return cam.is_position_in_frustum(p + o))
+## Chvilka oddechu mezi radami: dokud od poslední věty neuplyne, další úkol ani rada se neohlásí, ať nejdou jedna hned za druhou.
+const ODDECH := 2.5
+var _od_reci := 0.0           # jak dlouho už nikdo nemluví (i na začátku stránky je chvilka klidu)
+func volno_na_radu() -> bool: return ticho() and (_od_reci > ODDECH or rychle())
 func ticho() -> bool: return not talking and not Zvuk.mluvi() and (hud == null or hud._wt <= .8)
 ## Rada, která si na řadu počká.
 func jiskra_pak(k: String) -> void:
 	if get_flag("_r_" + k): return
-	set_flag("_r_" + k, true); while not ticho(): await get_tree().process_frame
+	set_flag("_r_" + k, true); while not volno_na_radu(): await get_tree().process_frame
 	if not finished: jiskra_say(k)
 ## Střípek starého příběhu: dětská kresba a věta, kterou k ní postava řekne. Ukládá se do alba.
 func stripek(k: String, who: Node = null) -> void:

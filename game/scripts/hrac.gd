@@ -148,7 +148,7 @@ static func uhel(i: int) -> float: return -PI / 2 + i * PI / 3
 func vyber(c: String) -> void:
 	if not ma(c) and c in ["r", "y", "b"]:      # prázdná sklenička: štětec bude tuhle barvu brát z věcí
 		saje = c; set_color(""); Zvuk.play("vysati", 1.7, -10)
-		if L.world >= 3: L.jiskra_say("brat_1", true)
+		if L.world >= 3: L.jiskra_pak("brat_1")
 		return
 	if not ma(c):
 		Zvuk.play("spatna_barva", 1.2, -4)

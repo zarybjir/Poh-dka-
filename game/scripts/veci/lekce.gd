@@ -15,7 +15,7 @@ func tick(dt: float) -> void:
 	var o := na_rade(); if o != bezi: bezi = o; L.hud.lekce(self if o else null)
 	if not o: return
 	_rt -= dt
-	if _rt <= 0.0 and _rek < 4 and L.ticho(): rekni()
+	if _rt <= 0.0 and _rek < 4 and L.volno_na_radu(): rekni()
 	if p.has("kroky") and not Game.args.has("bot"):
 		if _pv == null: _pv = Predvadec.new(L, p.kroky); L.add_child(_pv)
 		_pv.hraj()
