@@ -134,7 +134,7 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 V režimu plochy otevřít Konsole a vložit:
 
 ```
-curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/instalace.sh | bash
+curl -fL https://github.com/zarybjir/Nad-hrebeny/releases/download/nad-hrebeny/instalace.sh | bash
 ```
 
 Stahuje se přibližně 1,7 GB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a sám ji přidá do knihovny Steamu do oddílu **Mimo Steam**. Běžící Steam se kvůli tomu může jednou restartovat. Výsledek skript na konci vypíše. Uložený postup zůstává.

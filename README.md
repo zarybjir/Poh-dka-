@@ -17,7 +17,7 @@ Letecká hra nad skutečnými horami a městy pro Lenovo Legion Go S se systéme
 V režimu plochy otevřít Konsole a vložit:
 
 ```
-curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/instalace.sh | bash
+curl -fL https://github.com/zarybjir/Nad-hrebeny/releases/download/nad-hrebeny/instalace.sh | bash
 ```
 
 Stahuje se přibližně 1,7 GB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a přidá ji do knihovny Steamu, pokud to systém umožňuje. Jinak se přidá ve Steamu přes **Hry > Přidat hru mimo Steam**. Opětovné spuštění hru aktualizuje, uložený postup zůstává.
@@ -25,7 +25,7 @@ Stahuje se přibližně 1,7 GB. Skript nepotřebuje práva správce. Hru uloží
 Obrázky a ikonu do knihovny Steamu přidá samostatně tento příkaz, také v režimu plochy:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/zarybjir/Poh-dka-/claude/stoic-pasteur-45gakj/balicek/steam/obrazky.sh | bash
+curl -fsSL https://raw.githubusercontent.com/zarybjir/Nad-hrebeny/main/balicek/steam/obrazky.sh | bash
 ```
 
 Vydání se aktualizuje ručním spuštěním běhu **Sestavení** (Actions > Sestavení > Run workflow).

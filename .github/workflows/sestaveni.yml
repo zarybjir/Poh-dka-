@@ -3,7 +3,7 @@ name: Sestavení
 
 on:
   push:
-    branches: ["claude/**"]
+    branches: [main, "claude/**"]
   workflow_dispatch:
 
 defaults:
@@ -65,8 +65,12 @@ jobs:
 
       - name: Export
         env:
-          CISLO: ${{ github.run_number }}
-        run: balicek/sestavit.sh
+          BEH: ${{ github.run_number }}
+          REPO: ${{ github.event.repository.name }}
+        # Po přesunu z repa Poh-dka- se běhy počítají znovu od jedné. Číslo verze musí dál růst, jinak by ji nainstalovaná hra nepřijala jako novější.
+        run: |
+          if [ "$REPO" = "Nad-hrebeny" ]; then export CISLO=$((BEH + 300)); else export CISLO=$BEH; fi
+          balicek/sestavit.sh
 
       - name: Zkouška exportu a spouštěče
         run: |

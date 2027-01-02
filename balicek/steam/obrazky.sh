@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Obrázky a ikona hry Nad hřebeny v knihovně Steamu.
-#   curl -fsSL https://raw.githubusercontent.com/zarybjir/Poh-dka-/claude/stoic-pasteur-45gakj/balicek/steam/obrazky.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/zarybjir/Nad-hrebeny/main/balicek/steam/obrazky.sh | bash
 # Hra už musí být v knihovně (přidá ji instalace.sh). Nepotřebuje práva správce. Opakované spuštění obrázky jen obnoví.
 set -euo pipefail
 steam_py() { cat <<'PY'
@@ -164,7 +164,7 @@ sys.exit(main())
 PY
 }
 main() {
-ZDROJ="${ZDROJ:-https://raw.githubusercontent.com/zarybjir/Poh-dka-/claude/stoic-pasteur-45gakj/balicek/steam}"
+ZDROJ="${ZDROJ:-https://raw.githubusercontent.com/zarybjir/Nad-hrebeny/main/balicek/steam}"
 CIL="${CIL:-$HOME/Games/nad-hrebeny}"
 command -v python3 >/dev/null 2>&1 || { echo "CHYBA: chybí python3."; exit 1; }
 SKRIPT="${BASH_SOURCE[0]:-}"; OBR=""; TMP=""

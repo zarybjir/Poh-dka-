@@ -4,7 +4,7 @@ extends Node
 ## části, zbytek složí z nainstalovaných souborů, ověří SHA-256 a připraví novou verzi pro spouštěč
 ## (balicek/spoustec.sh), který na ni přepne při příštím startu. Kromě stažení souborů se nic neposílá.
 
-const URL := "https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/"
+const URL := "https://github.com/zarybjir/Nad-hrebeny/releases/download/nad-hrebeny/"
 const PART := 16 << 20 # nejvíc bajtů v jednom požadavku
 
 enum S {NONE, CHECK, LOAD, READY, SPACE, ERROR}
