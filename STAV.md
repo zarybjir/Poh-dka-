@@ -1,5 +1,5 @@
 # Stav prací
-Stav: vydaná verze 202701011646 má přestavěných všech pět světů a hlas u všech 558 vět.
+Stav: vydaná verze 202701020543 má přestavěných všech pět světů a hlas u všech 558 vět.
 
 Poslední změna: první svět je znovu po stránkách 1-1 až 1-3 jako **cesta na oslavu** (viz PARTITURA a SPEC). V celé hře přibyl štítek úkolu, stopy po zemi, obrázky nad bránami a obyvatelé; průsvitné je jen to, co stojí před postavou. Potom kontrola prvního světa a štítků celé hry (asi 60 nálezů: obcházení bran, hosté ve vzduchu, neplatné rady, nesmyslné štítky), nálezy jsou opravené. Čeká na namluvení: dávky 80 až 82 v `gemini.py`, do té doby jen titulky.
 
