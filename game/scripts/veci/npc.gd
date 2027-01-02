@@ -111,7 +111,9 @@ func _prechazej(dt: float) -> void:
 	var v := (_px - o) / maxf(dt, .001); rig.speed = clampf(absf(v) * .8, 0, .7)
 	if absf(v) > .05: rig.pose = "beh"; var r := Kamera.right() * signf(v); rig.rotation.y = lerp_angle(rig.rotation.y, atan2(r.x, r.z), .12)
 	elif rig.pose == "beh": rig.pose = "stoj"; rig.speed = 0.0
-func can_use(q: Hrac) -> bool: return not _busy and q.held == null and (ceka or p.has("reci")) and visible
+## Kdo věty odklepává tlačítkem Použít, nesmí tím postavu hned oslovit znovu. Kdo odchází s dětmi, ten už nic neopakuje.
+var _kon := -9.0              # kdy tu naposledy někdo mluvil
+func can_use(q: Hrac) -> bool: return not _busy and not (done and p.has("jde")) and t - _kon > .8 and q.held == null and (ceka or p.has("reci")) and visible
 func use(_q: Hrac) -> void:
 	_busy = true
 	if ceka: await dokresli(); return
@@ -125,6 +127,7 @@ func use(_q: Hrac) -> void:
 	_busy = false
 func tick(dt: float) -> void:
 	if has_meta("odesel"): return
+	if _busy or L.talking: _kon = t
 	if p.has("kdyz"): var o := on(); if visible != o: visible = o; enabled = o; for c in get_children(): if c is AnimatableBody3D: c.collision_layer = 8 if o else 0
 	if not visible: return
 	if p.has("az") and not done and not _busy and not ceka and L.cond(p.az) and not L.talking:
