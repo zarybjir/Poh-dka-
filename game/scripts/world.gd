@@ -74,6 +74,7 @@ var cover_: GroundCover:
 	get: return eyes[0].cover
 	set(v): eyes[0].cover = v
 var props: Props
+var brazdy: Brazdy # brázdy a tříšť lodí
 var svetla: Svetla # noční světla lodí a letadel
 var fields: Array[Field] = [] # místa k přistání
 var birds: Birds
@@ -174,6 +175,8 @@ func build(cfg: Dictionary, progress: Callable = Callable()) -> void:
 	props = Props.new()
 	add_child(props)
 	props.setup(self)
+	brazdy = Brazdy.new()
+	brazdy.setup(self)
 	if Svetla.patri(self):
 		svetla = Svetla.new()
 		add_child(svetla)
@@ -766,6 +769,7 @@ func update(c: Vector3, dt: float, c2 := Vector3.INF) -> void:
 		_zakryj(_zakryt)
 		_zakryt += 1
 	props.step(dt)
+	brazdy.step(dt, c)
 	if svetla: svetla.step(dt, c)
 	birds.step(c, dt)
 	if city: city.update_cam(c, c2)

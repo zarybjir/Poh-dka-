@@ -41,6 +41,14 @@ float vl_zdvih(vec2 p, float d, float lod) {
 	}
 	return h * m * VL_ROZSAH * (1.0 + 0.45 * r.z);
 }
+// Jemné čeření po větru na hřbetech velkých vln: tři velikosti, každá natočená jinak, aby se kresba neopakovala. o = síla 0 až 1
+vec2 vl_ceren(vec2 p, float o, float d) {
+	vec2 a = mat2(vec2(0.825, 0.565), vec2(-0.565, 0.825)) * p, b = mat2(vec2(0.363, -0.932), vec2(0.932, 0.363)) * p, c = mat2(vec2(-0.682, 0.731), vec2(-0.731, -0.682)) * p;
+	vec2 n = (texture(t_wn_a, (a - vec2(wtime * 0.95, 0.0)) / vec2(8.7, 11.3)).rg * 2.0 - 1.0) * mat2(vec2(0.825, 0.565), vec2(-0.565, 0.825)) * 0.085 * (1.0 - smoothstep(350.0, 1400.0, d));
+	if (d < 420.0) n += (texture(t_wn_b, (b + vec2(0.0, wtime * 0.62)) / vec2(3.9, 3.1)).rg * 2.0 - 1.0) * mat2(vec2(0.363, -0.932), vec2(0.932, 0.363)) * 0.075 * (1.0 - smoothstep(120.0, 420.0, d));
+	if (d < 110.0) n += (texture(t_wn_a, (c + vec2(wtime * 0.38, 0.0)) / vec2(1.3, 1.7)).rg * 2.0 - 1.0) * mat2(vec2(-0.682, 0.731), vec2(-0.731, -0.682)) * 0.060 * (1.0 - smoothstep(30.0, 110.0, d));
+	return n * o * mix(1.0, 1.7, 1.0 - smoothstep(25.0, 160.0, d));
+}
 // Sklon hladiny xy, zdvih z; w = podíl sklonu, který je menší než bod obrazu a projeví se jen matnějším leskem
 vec4 vl_plocha(vec2 p, float m, float bod) {
 	vec4 o = vec4(0.0);

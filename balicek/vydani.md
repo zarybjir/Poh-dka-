@@ -19,6 +19,9 @@ Hratelná verze, která se ještě ladí. Plynulost na Legion Go S se zatím dol
 
 ## Novinky
 
+- **Brázdy a tříšť.** Lodě za sebou nechávají zpěněnou brázdu a příďovou vlnu, v bouři od přídě stříká voda. Brázda za člunem je delší.
+- **Jemnější hladina.** Zblízka je na vlnách vidět drobné čeření a odrazy hor mají měkčí okraje.
+- **Obrázky ve Steamu.** Hra má v knihovně plakát, pozadí, nápis a novou ikonu.
 - **Počasí Po bouři.** Mezerami v mracích prochází slunce a kreslí nad krajinou paprsky, v noci stejně svítí měsíc.
 - **Polární záře.** Za jasných nocí se vlní nad Geirangerfjordem.
 - **Světla na vodě.** Lodě mají v noci poziční světla, rozsvícená okna a reflektor s viditelným paprskem. Jejich barvy i světla letadla se odrážejí na vlnách. Letadlo má nízko nad zemí přistávací světlo.

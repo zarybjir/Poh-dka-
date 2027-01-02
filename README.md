@@ -22,6 +22,12 @@ curl -fL https://github.com/zarybjir/Poh-dka-/releases/download/nad-hrebeny/inst
 
 Stahuje se přibližně 1,7 GB. Skript nepotřebuje práva správce. Hru uloží do `~/Games/nad-hrebeny` a přidá ji do knihovny Steamu, pokud to systém umožňuje. Jinak se přidá ve Steamu přes **Hry > Přidat hru mimo Steam**. Opětovné spuštění hru aktualizuje, uložený postup zůstává.
 
+Obrázky a ikonu do knihovny Steamu přidá samostatně tento příkaz, také v režimu plochy:
+
+```
+curl -fsSL https://raw.githubusercontent.com/zarybjir/Poh-dka-/claude/stoic-pasteur-45gakj/balicek/steam/obrazky.sh | bash
+```
+
 Vydání se aktualizuje ručním spuštěním běhu **Sestavení** (Actions > Sestavení > Run workflow).
 
 ## Ovládání

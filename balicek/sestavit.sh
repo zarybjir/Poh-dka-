@@ -20,6 +20,7 @@ echo "$ID" > "$D/data/verze"
 cp "$K/balicek/spoustec.sh" "$D/nad-hrebeny.x86_64"
 cp "$K/balicek/instalace.sh" "$D/"
 cp "$K/game/ui/ikona.png" "$D/ikona.png"
+cp -r "$K/balicek/steam" "$D/steam"
 chmod +x "$V/hra.x86_64" "$D/nad-hrebeny.x86_64"
 # stejné soubory pod názvy s číslem verze, aby starší rozpracované stahování nedostalo jiný obsah
 python3 - "$V" "$A" <<'P'

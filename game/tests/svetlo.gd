@@ -46,7 +46,7 @@ func _ready() -> void:
 			var bp := (b.n as Node3D).global_position
 			var ya := (b.n as Node3D).global_rotation.y + deg_to_rad(q[4])
 			var od := Vector3(sin(ya), 0, cos(ya)) * float(q[2])
-			b.v = 0.0
+			b.v = 0.0 if a.has("stoji") else b.v
 			q = PackedFloat64Array([bp.x + od.x, bp.z + od.z, q[3], rad_to_deg(atan2(-od.x, od.z)), -rad_to_deg(atan2(float(q[3]) - 6.0, float(q[2])))])
 		var p := Vector3(q[0], r.obstacle(q[0], q[1]) + q[2], q[1])
 		cam.position = p

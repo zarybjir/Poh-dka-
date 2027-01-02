@@ -1,5 +1,5 @@
 extends Node
-## Snímky letadla z kabiny a zvenku, čas mezi nimi stojí: --plane=p8 --region=hallstatt --weather=jasno [--noc] [--nad=30 --smer=20] --pohledy=1,0 --out= --tag=
+## Snímky letadla z kabiny a zvenku, čas mezi nimi stojí: --plane=p8 --region=hallstatt --weather=jasno [--noc] [--nad=30 --smer=20] [--u_lodi=0,60,12,60] --pohledy=1,0 --out= --tag=
 func _ready() -> void:
 	var a := Game.args
 	Game.save.plane = a.get("plane", "p8")
@@ -26,6 +26,20 @@ func _ready() -> void:
 	for m: String in String(a.get("pohledy", "1,0")).split(","):
 		s.cam_mode = int(m)
 		for i in 40: s._process(1.0 / 60.0)
+		if a.has("u_lodi"): # --u_lodi=pořadí,odstup,výška,otočení: kamera stojí u lodi, kvůli tříšti a brázdě
+			var q := String(a.u_lodi).split_floats(",")
+			var wo := s.world
+			var bs: Array = wo.props.boats if not wo.region.city else wo.city.things.boats
+			bs.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x.look) > float(y.look))
+			var n: Node3D = bs[int(q[0])].n
+			RenderingServer.render_loop_enabled = true
+			for i in 7:
+				var ya := n.global_rotation.y + deg_to_rad(q[3])
+				s.cam.global_position = n.global_position + Vector3(sin(ya) * q[1], q[2], cos(ya) * q[1])
+				s.cam.look_at(n.global_position + Vector3(0, 4, 0))
+				wo.update(s.cam.global_position, 0.2)
+				s.fx.step(0.2)
+				await RenderingServer.frame_post_draw
 		RenderingServer.render_loop_enabled = true
 		for i in 3: await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s%s_%s.png" % [a.get("out", "/tmp"), a.get("tag", ""), a.get("plane", "p8"), m])

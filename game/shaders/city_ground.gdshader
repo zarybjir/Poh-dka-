@@ -31,6 +31,7 @@ uniform vec3 water_deep : source_color = vec3(0.012, 0.045, 0.05);
 #include "hladina.gdshaderinc"
 #include "vlny.gdshaderinc"
 #include "lampy.gdshaderinc"
+#include "brazdy.gdshaderinc"
 varying vec3 wp;
 
 float water_h(vec2 p) { return h_range.x + textureLod(t_water, p / NEAR_SIZE + 0.5, 0.0).r * h_range.y; }
@@ -169,7 +170,9 @@ void fragment() {
 		vec2 wv = (nA * 0.45 * f1 + nB * 0.35 * f1 * f1 + nC * 0.45 + nD * 0.3) * 0.15 * wind * gust * mix(0.55, 1.0, calm);
 		float nearw = 1.0 - smoothstep(40.0, 420.0, vd);
 		wv += ((texture(t_wn_b, (p + vec2(wtime * 0.9, -wtime * 0.5)) / 6.3).rg * 2.0 - 1.0) * 0.6 + nB) * 0.075 * nearw;
+		wv += vl_ceren(p, clamp(0.30 + 0.45 * wind * gust, 0.0, 1.3), vd);
 		vec3 st = stopa(p, stopa_a, stopa_k.x) + stopa(p, stopa_b, stopa_k.y);
+		if (lodi > 0) st += brazdy(p);
 		wv += st.xy;
 		float tma = 0.0;
 		if (vd < 130.0) {
@@ -206,7 +209,7 @@ void fragment() {
 			vec2 fc = FRAGCOORD.xy + 5.588238 * mod(floor(TIME * 60.0), 64.0);
 			float dith = fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715)))), dt2 = fract(52.9829189 * fract(dot(fc.yx + 17.3, vec2(0.06711056, 0.00583715))));
 			float spread = 0.035 + 0.05 * gust * wind * mix(0.5, 1.0, calm);
-			vec3 r = reflect(view_w, normalize(vec3(vg.x * 0.85 + wv.x * 0.5 + (dith - 0.5) * spread * 0.4, 1.0, vg.y * 0.85 + wv.y * 0.5 + (dt2 - 0.5) * spread)));
+			vec3 r = reflect(view_w, normalize(vec3(vg.x * 0.85 + wv.x * 0.8 + (dith - 0.5) * spread * 0.4, 1.0, vg.y * 0.85 + wv.y * 0.8 + (dt2 - 0.5) * spread)));
 			r.y = max(r.y, 0.01);
 			float t = 4.0 + 10.0 * dith; int steps = quality > 1 ? 46 : 24; float pt = 0.0; int lv = 2;
 			vec2 rs = step(0.0, r.xz), ri = 1.0 / (abs(r.xz) + 1e-5);

@@ -195,6 +195,7 @@ func plates(at: Vector3, v: Vector3, n: int) -> void:
 
 ## Pohyb trosek; volá se jen za letu, takže v pauze stojí
 func step(dt: float) -> void:
+	if w.brazdy and w.eyes[0].pos.is_finite(): w.brazdy.trist(self, dt, w.eyes[0].pos)
 	for i in range(_pieces.size() - 1, -1, -1):
 		var e := _pieces[i]
 		var n: Node3D = e.n

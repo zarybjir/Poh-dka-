@@ -317,6 +317,8 @@ if command -v python3 >/dev/null 2>&1; then
 	V=0; P="$(python3 -I -c "$(steam_py)" "$CIL/nad-hrebeny.x86_64" "$ZASTUPCE" "$CIL/ikona.png" </dev/null 2>&1)" || V=$?
 	if [ -n "$P" ]; then rekni "$P"; fi
 fi
+# obrázky a ikona v knihovně; když se nepovedou, hra je nainstalovaná i bez nich
+if [ "$V" = 0 ] && [ -f "$CIL/steam/obrazky.sh" ]; then rekni "$(CIL="$CIL" bash "$CIL/steam/obrazky.sh" </dev/null 2>&1 || true)"; fi
 HOTOVO=1
 rekni ""
 case "$V" in

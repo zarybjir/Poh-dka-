@@ -77,6 +77,7 @@ const int L_ROAD = 6;
 #include "hladina.gdshaderinc"
 #include "vlny.gdshaderinc"
 #include "lampy.gdshaderinc"
+#include "brazdy.gdshaderinc"
 float water_h(vec2 p) { return h_range.x + textureLod(t_water, p / NEAR_SIZE + 0.5, 0.0).r * h_range.y; }
 
 // Hladina ve vzdálené oblasti, -9999 = souš
@@ -479,7 +480,9 @@ void fragment() {
 		// zblízka drobné vlnky, podle kterých je při nízkém letu poznat rychlost
 		float nearw = 1.0 - smoothstep(40.0, 420.0, vd);
 		wv += ((texture(t_wn_b, (p + vec2(wtime * 0.9, -wtime * 0.5)) / 6.3).rg * 2.0 - 1.0) * 0.6 + nB) * 0.075 * nearw;
+		wv += vl_ceren(p, clamp(0.30 + 0.45 * wind * gust, 0.0, 1.3), vd);
 		vec3 st = stopa(p, stopa_a, stopa_k.x) + stopa(p, stopa_b, stopa_k.y);
+		if (lodi > 0) st += brazdy(p);
 		wv += st.xy;
 		float tma = 0.0;
 		if (vd < 130.0) {
@@ -503,7 +506,7 @@ void fragment() {
 		vec3 hlub = mix(water_deep, vec3(0.022, 0.042, 0.044), vl_bourka * 0.7) + vec3(0.004, 0.044, 0.036) * smoothstep(0.05, 0.6, vh) * vl_bourka;
 		vec3 col = mix(hlub, bedc * 0.55, trans);
 		// odraz hor paprskem nad výškovou mapou
-		vec3 r = reflect(view_w, normalize(vec3(wv.x * 0.45 + vg.x * 0.85, 1.0, wv.y * 0.45 + vg.y * 0.85)));
+		vec3 r = reflect(view_w, normalize(vec3(wv.x * 0.78 + vg.x * 0.85, 1.0, wv.y * 0.78 + vg.y * 0.85)));
 		r.y = max(r.y, 0.015);
 		vec4 refl = vec4(0.0);
 		if (quality > 0) {
@@ -515,7 +518,7 @@ void fragment() {
 			float pt = 0.0;
 			int lv = 2;
 			vec2 rs = step(0.0, r.xz), ri = 1.0 / (abs(r.xz) + 1e-5);
-			float th = -1.0;
+			float th = -1.0, volno = 1e6, tv = 0.0, kryje = 1.0; // jak těsně paprsek mine hřeben a kde
 			bool sky = false;
 			for (int i = 0; i < steps; i++) {
 				vec3 s = vec3(p.x, wl, p.y) + r * t;
@@ -523,7 +526,9 @@ void fragment() {
 				// nad nejvyšším místem dlaždice paprsek přeskočí na její konec
 				float cs = 192.0 * float(1 << lv);
 				vec2 cq = (s.xz + FAR_SIZE * 0.5) / cs;
-				if (s.y > texelFetch(t_hmax, clamp(ivec2(floor(cq)), ivec2(0), ivec2((512 >> lv) - 1)), lv).r + 1.0) {
+				float nej = texelFetch(t_hmax, clamp(ivec2(floor(cq)), ivec2(0), ivec2((512 >> lv) - 1)), lv).r;
+				if (s.y > nej + 1.0) {
+					if (lv < 2 && (s.y - nej) / t < volno) { volno = (s.y - nej) / t; tv = t; }
 					vec2 ex = abs(floor(cq) + rs - cq) * cs * ri;
 					t += min(ex.x, ex.y) + 1.0;
 					pt = t;
@@ -540,10 +545,13 @@ void fragment() {
 					th = b;
 					break;
 				}
+				if ((s.y - h) / t < volno) { volno = (s.y - h) / t; tv = t; }
 				pt = t; t += max((s.y - h) * 0.7, 9.0 + t * kst) * (0.85 + 0.3 * dith);
 			}
 			// když paprsku dojdou kroky těsně nad břehem, zrcadlí se břeh, ne obloha
 			if (th < 0.0 && !sky) th = t;
+			// obrys hor v odrazu je měkký: vlnky menší než bod obrazu ho rozmažou
+			if (th < 0.0 && volno < 0.16) { th = tv; kryje = 1.0 - smoothstep(0.0, 0.16, volno); }
 			if (th > 0.0) {
 				vec3 x = vec3(p.x, wl, p.y) + r * th;
 				vec3 c = macro_albedo(x.xz);
@@ -553,7 +561,7 @@ void fragment() {
 				float vis = sun_vis(x) * cloud_shadow(x);
 				vec3 lit = c * (sky_amb * 1.15 + sun_col * vis * max(dot(hn, sun_dir), 0.0) / PI);
 				float haze = 1.0 - exp(-th / 26000.0);
-				refl = vec4(mix(lit, sky_amb * 0.8, haze), 1.0);
+				refl = vec4(mix(lit, sky_amb * 0.8, haze), kryje);
 			}
 			if (lod_on > 0.0 && distance(p, lod_a.xy) < 900.0) {
 				vec4 lo = lod_odraz(p, r);
@@ -573,11 +581,13 @@ void fragment() {
 		fm = max(fm, vl_pena(p, vh, vm, bod));
 		ALBEDO = mix(col, vec3(0.75), fm);
 		ROUGHNESS = mix(rough + min(vg.w * 0.5, 0.25), 0.7, fm);
+		// světlo oblohy rozptýlené v hloubce: voda ve stínu hor není černá
+		EMISSION += hlub * sky_amb * 0.55 * (1.0 - fm);
 		if (mesic > 0.0) {
 			// i za noci je na hladině znát světlejší obloha a kresba vln
 			float gz = 1.0 - clamp(dot(-view_w, wn), 0.0, 1.0);
 			vec2 vs = wv + vg.xy;
-			EMISSION = 0.22 * mesic * sky_amb * vec3(0.8, 0.95, 1.15) * (0.10 + 2.2 * max(vs.y * 0.7 + vs.x * 0.5, 0.0) + 0.55 * gz * gz) * (1.0 - tma);
+			EMISSION += 0.22 * mesic * sky_amb * vec3(0.8, 0.95, 1.15) * (0.10 + 2.2 * max(vs.y * 0.7 + vs.x * 0.5, 0.0) + 0.55 * gz * gz) * (1.0 - tma);
 		}
 		if (lamp_n > 0) EMISSION += lampy_odraz(wp, view_w, wv + vg.xy, sqrt(0.0030 + 0.0035 * (1.0 - f1) + pow(min(vg.w * 0.4, 0.2), 2.0))) * (1.0 - fm) * (1.0 - tma);
 		SPECULAR = 0.35;
