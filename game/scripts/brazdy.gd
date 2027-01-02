@@ -59,7 +59,7 @@ func step(dt: float, c: Vector3) -> void:
 func trist(fx: Fx, dt: float, c: Vector3) -> void:
 	if DisplayServer.get_name() == "headless": return
 	while _p.size() < STRIK:
-		var p := fx.puffs(fx.m_water, 260, 1.7, 0.5, 3.6, 8.0, {one = false, expl = 0.0, dir = Vector3.UP, spread = 52.0, grav = Vector3(w.wind.x * 0.5, -8.5, w.wind.z * 0.5), alpha = 0.55, er = 1.7, inh = 0.35, damp = 0.9, fin = 0.08, box = 90.0})
+		var p := fx.puffs(fx.m_water, 420, 1.5, 0.25, 2.1, 12.5, {one = false, expl = 0.0, dir = Vector3.UP, spread = 50.0, grav = Vector3(w.wind.x * 0.5, -8.5, w.wind.z * 0.5), alpha = 0.40, er = 3.2, inh = 0.35, damp = 0.5, fin = 0.05, box = 90.0})
 		p.emitting = false
 		_p.append(p)
 	for i in STRIK:
@@ -68,11 +68,11 @@ func trist(fx: Fx, dt: float, c: Vector3) -> void:
 		p.emitting = not d.is_empty() and float(d.b.v) > 1.5 and (d.n as Node3D).global_position.distance_to(c) < 650.0
 		if not p.emitting: continue
 		var n: Node3D = d.n
-		var pr := n.global_transform * ((d.stred as Vector3) + (d.osa as Vector3) * float(d.hl) * 0.92)
-		pr.y = float(d.b.y) + w.region.vlna(pr.x, pr.z) + 0.2
+		var pr := n.global_transform * ((d.stred as Vector3) + (d.osa as Vector3) * (float(d.hl) + 1.6))
+		pr.y = float(d.b.y) + w.region.vlna(pr.x, pr.z) + 0.9
 		var vy := (n.global_transform * ((d.osa as Vector3) * float(d.hl))).y
 		var pad := (_y0[i] - vy) / maxf(dt, 0.001) # jak rychle příď klesá
 		_y0[i] = vy
 		_zatez[i] = maxf(_zatez[i] - dt * 1.6, clampf((pad - 0.35) * 0.9, 0.0, 1.0))
-		p.amount_ratio = clampf((0.14 + 0.16 * w.region.vlny.bourka) * smoothstep(1.5, 7.0, float(d.b.v)) + 0.75 * _zatez[i], 0.05, 1.0)
+		p.amount_ratio = clampf((0.16 + 0.24 * w.region.vlny.bourka) * smoothstep(1.5, 7.0, float(d.b.v)) + 0.75 * _zatez[i], 0.05, 1.0)
 		p.global_position = pr

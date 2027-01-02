@@ -33,7 +33,7 @@ func _ready() -> void:
 			bs.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x.look) > float(y.look))
 			var n: Node3D = bs[int(q[0])].n
 			RenderingServer.render_loop_enabled = true
-			for i in 7:
+			for i in 14:
 				var ya := n.global_rotation.y + deg_to_rad(q[3])
 				s.cam.global_position = n.global_position + Vector3(sin(ya) * q[1], q[2], cos(ya) * q[1])
 				s.cam.look_at(n.global_position + Vector3(0, 4, 0))
